@@ -247,7 +247,9 @@ func _montar_hud() -> void:
 ## diferentes: onde o loadout é gravado, se a preparação aparece e se a
 ## captura por cronômetro dispara.
 func _modo_conferencia() -> bool:
-	return _demo_auto or _demo_ocioso or _demo_menu or _demo_magia\n		or _demo_critico or _demo_tela != "" or Snapshot.pedido()\n		or Snapshot.tira_pedida()
+	return (_demo_auto or _demo_ocioso or _demo_menu or _demo_magia
+		or _demo_critico or _demo_tela != "" or Snapshot.pedido()
+		or Snapshot.tira_pedida())
 
 
 func _iniciar_batalha() -> void:
