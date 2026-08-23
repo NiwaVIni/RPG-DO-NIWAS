@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(winget search Godot)",
+      "PowerShell(winget search Godot --source winget --accept-source-agreements)",
+      "PowerShell(winget install --id GodotEngine.GodotEngine --source winget --accept-source-agreements --accept-package-agreements)",
+      "Bash(ls \"/c/Users/Jennifer/AppData/Local/Microsoft/WinGet/Packages/\" | grep -i godot)",
+      "Bash(cp '/c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis/GDD_Projeto_RPG.md' '/c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis/Sistemas_Detalhados_e_Conteudo.md' '/c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis/Arvores_BP_Completas.md' '/c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis/Descricoes_Habilidades.md' '/c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/docs/')",
+      "Read(//c/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/docs/**)",
+      "Bash(\"/c/Users/Jennifer/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --quit)",
+      "Bash(\"/c/Users/Jennifer/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --editor --path . --quit)",
+      "Bash(\"/c/Users/Jennifer/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --script res://scripts/core/BattleTest.gd)",
+      "Bash(ls \"/c/Users/Jennifer/AppData/Roaming/Godot/export_templates/\" 2>/dev/null || echo \"NENHUM TEMPLATE INSTALADO\")",
+      "Read(//c/Users/Jennifer/AppData/Roaming/Godot//**)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(./godot.exe --headless --path ./jogo --quit)",
+      "PowerShell(Get-Process -Id 9096 -ErrorAction SilentlyContinue | Select-Object Id, MainWindowTitle, @{n='Responding';e={$_.Responding}})"
+    ]
+  }
+}

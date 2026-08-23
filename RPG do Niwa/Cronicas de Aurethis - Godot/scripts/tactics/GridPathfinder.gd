@@ -1,0 +1,128 @@
+class_name GridPathfinder
+extends RefCounted
+
+## Alcance de movimento, caminho até o destino e formas de área.
+##
+## O alcance usa Dijkstra e não busca em largura, porque os tiles têm custos
+## diferentes (escombro 2, água 3). É isso, somado ao limite de degrau, que faz
+## o alcance sair com recorte irregular em vez de um losango de manual.
+
+## Resultado de uma varredura: até onde dá para chegar e por onde se chegou.
+class Alcance extends RefCounted:
+	## cell -> custo acumulado para chegar nela
+	var custos: Dictionary = {}
+	## cell -> cell anterior no caminho mais barato
+	var veio_de: Dictionary = {}
+	## Subconjunto de `custos` onde a unidade pode de fato PARAR: tirando os
+	## tiles ocupados por aliados, que dá para atravessar mas não pousar.
+	var paradas: Array[Vector2i] = []
+
+	func alcanca(c: Vector2i) -> bool:
+		return custos.has(c)
+
+	func custo_de(c: Vector2i) -> int:
+		return int(custos.get(c, BattleGrid.CUSTO_BLOQUEADO))
+
+
+## Varre tudo que `unidade` alcança com o orçamento de movimento dela.
+static func varrer(grid: BattleGrid, unidade: TacticalUnit, orcamento: int = -1) -> Alcance:
+	var limite := unidade.move_range if orcamento < 0 else orcamento
+	var r := Alcance.new()
+	r.custos[unidade.cell] = 0
+
+	## Fila de abertos. O tabuleiro tem ~140 tiles e o orçamento é pequeno, então
+	## varrer a fila atrás do menor custo sai mais barato que manter um heap.
+	var abertos: Array[Vector2i] = [unidade.cell]
+	var fechados := {}
+
+	while not abertos.is_empty():
+		var melhor := 0
+		for i in range(1, abertos.size()):
+			if int(r.custos[abertos[i]]) < int(r.custos[abertos[melhor]]):
+				melhor = i
+		var atual: Vector2i = abertos[melhor]
+		abertos.remove_at(melhor)
+		if fechados.has(atual):
+			continue
+		fechados[atual] = true
+
+		var custo_atual := int(r.custos[atual])
+		for d in BattleGrid.CARDEAIS:
+			var viz: Vector2i = atual + d
+			if fechados.has(viz):
+				continue
+			if not grid.passagem_livre(unidade, atual, viz):
+				continue
+			var novo := custo_atual + grid.custo(viz)
+			if novo > limite:
+				continue
+			if not r.custos.has(viz) or novo < int(r.custos[viz]):
+				r.custos[viz] = novo
+				r.veio_de[viz] = atual
+				abertos.append(viz)
+
+	for c in r.custos.keys():
+		if c == unidade.cell or grid.livre(c):
+			r.paradas.append(c)
+	return r
+
+
+## Reconstrói o caminho do ponto de partida até `destino`, incluindo os dois.
+## Devolve vazio se o destino não foi alcançado.
+static func caminho(r: Alcance, origem: Vector2i, destino: Vector2i) -> Array[Vector2i]:
+	var saida: Array[Vector2i] = []
+	if not r.alcanca(destino):
+		return saida
+	var atual := destino
+	while atual != origem:
+		saida.push_front(atual)
+		if not r.veio_de.has(atual):
+			return [] as Array[Vector2i]
+		atual = r.veio_de[atual]
+	saida.push_front(origem)
+	return saida
+
+
+## Anel de alcance por distância de Manhattan. Alcance de arma atravessa altura e
+## abismo — quem checa se há alguém para acertar é quem chamou.
+static func anel(grid: BattleGrid, centro: Vector2i, minimo: int, maximo: int) -> Array[Vector2i]:
+	var saida: Array[Vector2i] = []
+	for dy in range(-maximo, maximo + 1):
+		var folga := maximo - absi(dy)
+		for dx in range(-folga, folga + 1):
+			var c := centro + Vector2i(dx, dy)
+			if not grid.dentro(c):
+				continue
+			var d := absi(dx) + absi(dy)
+			if d < minimo:
+				continue
+			saida.append(c)
+	return saida
+
+
+## Forma da área de efeito, centrada no tile confirmado.
+static func area(grid: BattleGrid, centro: Vector2i, forma: String, tamanho: int) -> Array[Vector2i]:
+	var saida: Array[Vector2i] = []
+	match forma:
+		"unico":
+			saida.append(centro)
+		"cruz":
+			saida.append(centro)
+			for d in BattleGrid.CARDEAIS:
+				for i in range(1, tamanho + 1):
+					saida.append(centro + d * i)
+		"losango":
+			saida = anel(grid, centro, 0, tamanho)
+		"linha":
+			## Reta para o norte a partir do centro. Quem conjura gira a forma
+			## antes de mandar, então aqui basta a versão canônica.
+			for i in range(tamanho):
+				saida.append(centro + Vector2i(0, -i))
+		_:
+			saida.append(centro)
+
+	var filtrada: Array[Vector2i] = []
+	for c in saida:
+		if grid.dentro(c) and not filtrada.has(c):
+			filtrada.append(c)
+	return filtrada

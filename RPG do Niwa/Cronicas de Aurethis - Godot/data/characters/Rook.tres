@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
+[ext_resource type="Resource" path="res://data/classes/Ladino.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+character_name = "Rook"
+role_name = "Ladino"
+weapon = "Arco"
+element = "Físico"
+class_data = ExtResource("2")
+subtype = "ofensivo"
+skill_ids = Array[String](["rook_flecha_certeira", "rook_flecha_juizo"])

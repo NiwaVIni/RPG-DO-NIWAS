@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Monge"
+mhp_base = 120.0
+mhp_growth = 22.0
+mmp_base = 22.0
+mmp_growth = 2.0
+atk_base = 17.0
+atk_growth = 3.0
+def_base = 13.0
+def_growth = 2.0
+mat_base = 9.0
+mat_growth = 1.2
+mdf_base = 11.0
+mdf_growth = 1.7
+agi_base = 17.0
+agi_growth = 2.4
+luk_base = 11.0
+luk_growth = 1.4

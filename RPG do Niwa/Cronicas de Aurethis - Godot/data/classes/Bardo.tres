@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Bardo/Suporte"
+mhp_base = 100.0
+mhp_growth = 17.0
+mmp_base = 38.0
+mmp_growth = 4.0
+atk_base = 10.0
+atk_growth = 1.5
+def_base = 11.0
+def_growth = 1.6
+mat_base = 13.0
+mat_growth = 2.2
+mdf_base = 13.0
+mdf_growth = 2.1
+agi_base = 13.0
+agi_growth = 1.7
+luk_base = 17.0
+luk_growth = 2.2

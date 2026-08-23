@@ -1,0 +1,8 @@
+NSLocationUsageDescription = "Når Chromium har adgang, kan websites bede dig om adgang.";
+NSCameraUsageDescription = "Når Chromium har adgang, kan websites bede dig om adgang.";
+CFBundleName = "nwjs";
+CFBundleDisplayName = "nwjs";
+CFBundleGetInfoString = "nwjs 80.0.3987.149, Copyright 2020 The Chromium Authors, NW.js contributors, Node.js. All rights reserved.";
+NSHumanReadableCopyright = "Copyright 2020 The Chromium Authors, NW.js contributors, Node.js. All rights reserved.";
+NSBluetoothPeripheralUsageDescription = "Når Chromium har adgang, kan websites bede dig om adgang.";
+NSMicrophoneUsageDescription = "Når Chromium har adgang, kan websites bede dig om adgang.";

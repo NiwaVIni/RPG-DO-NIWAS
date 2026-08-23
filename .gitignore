@@ -1,0 +1,30 @@
+# Windows/macOS temporary files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
+*.temp
+*.log
+
+# Godot generated/editor cache
+**/.godot/
+**/.import/
+**/imported/
+**/shader_cache/
+**/*.vulkan.cache
+
+# Godot exports/build output
+**/exports/
+**/export/
+**/build/
+**/builds/
+**/dist/
+
+# RPG Maker/generated runtime caches
+**/save/
+**/www/save/
+**/www/js/plugins/Debug/
+
+# Recreated package dependencies
+**/node_modules/
+

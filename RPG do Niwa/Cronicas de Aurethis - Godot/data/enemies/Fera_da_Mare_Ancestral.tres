@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Fera da Mare Ancestral"
+family = "Feras da Mare"
+level = 20
+mhp = 448.0
+mmp = 0.0
+atk = 115.0
+def = 51.0
+mat = 38.0
+mdf = 38.0
+agi = 22.0
+luk = 12.0
+exp_reward = 38
+is_boss = false

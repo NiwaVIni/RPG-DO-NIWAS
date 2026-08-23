@@ -1,0 +1,1322 @@
+extends Node
+
+## A cena de batalha tática: junta grade, mundo 3D, câmera, HUD e entrada.
+##
+## Ela é a ÚNICA que espera. `TacticsBattle` resolve as regras num piscar e
+## devolve o resultado; aqui é que se decide quanto tempo cada coisa fica na
+## tela. Manter essa fronteira é o que permite a suíte de testes rodar uma
+## batalha inteira sem abrir janela.
+##
+## O campo 3D é desenhado num SubViewport de resolução baixa e ampliado com
+## filtro nearest — é daí que vem o pixel grosso de PS1. A HUD fica FORA dele,
+## em resolução cheia, senão o texto ficaria ilegível numa tela moderna.
+
+## Altura interna aproximada do render 3D. O fator de ampliação é sempre
+## inteiro, senão o pixel sai retangular e a imagem "cintila" ao girar a câmera.
+## Altura alvo do render 3D, em linhas. Perto das 240 do console original, mas
+## um pouco acima: com 240 o texto do HUD que ainda cai dentro do mundo (número
+## de dano, nome de tile) fica ilegível.
+const ALTURA_RETRO := 360.0
+
+enum Estado { ESPERA, MOVER, MENU, MIRAR, FIM }
+
+var batalha: TacticsBattle = null
+var terreno: TerrainBuilder = null
+var overlay: TileOverlay = null
+var cam: TacticsCamera = null
+var hud: TacticsHUD = null
+var fx: BattleFX = null
+var rede: ProgressionScreen = null
+var prep: BattlePrepScreen = null
+
+## O loadout fica guardado porque a tela de progressao mexe nele e a batalha
+## precisa reler dali quando ela fecha.
+var _loadout: PartyLoadout = null
+
+var _retro: SubViewportContainer = null
+var _mundo: SubViewport = null
+
+var _estado := Estado.ESPERA
+var _sprites: Dictionary = {}          ## TacticalUnit -> UnitSprite3D
+var _cursor := Vector2i.ZERO
+var _mira_skill: TacticalSkill = null
+## Id do item sendo mirado, vazio quando a mira e de ataque ou habilidade.
+var _mira_item := ""
+## "acoes" ou "itens" — de qual lista o menu esta mostrando.
+var _menu_modo := "acoes"
+## Guardados para o cancelamento devolver a unidade exatamente onde estava.
+var _origem_turno := Vector2i.ZERO
+var _facing_turno := Vector2i.ZERO
+var _fator_retro := 2
+
+## Demonstracao automatica: a IA joga TAMBEM o lado do jogador. Existe so para
+## conferencia visual — e a unica forma de eu ver movimento, golpe, magia, morte
+## e vitoria numa captura, ja que nao consigo operar a janela do jogo.
+var _demo_auto := false
+## Demonstracao de camera ociosa: ninguem age, so o passeio roda.
+var _demo_ocioso := false
+## Abre o menu de acao e segura, para eu conferir menu e caixa de descricao.
+var _demo_menu := false
+## Forca a conjuracao de uma habilidade, para eu conferir o efeito visual dela.
+var _demo_magia := false
+## Qual tela abrir na conferencia: "menu", "itens" ou "status".
+var _demo_tela := ""
+## Fotografa o primeiro critico que acontecer. Critico e raro por design, entao
+## nao da para acertar por cronometro.
+var _demo_critico := false
+
+
+## Rede de seguranca: se a cena morrer no meio de uma parada de impacto, a
+## escala de tempo global ficaria em camera lenta para sempre.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _ready() -> void:
+	_demo_auto = OS.get_cmdline_user_args().has("--demo-auto")
+	## Sem vsync o jogo passa de 600 quadros por segundo, e a tira de conferencia
+	## conta QUADROS. Sem travar aqui, "a cada 300 quadros" vira meio segundo e a
+	## captura cobre um piscar de olhos em vez do trecho que eu quero ver.
+	if Snapshot.tira_pedida() or Snapshot.pedido():
+		Engine.max_fps = 60
+	_demo_ocioso = OS.get_cmdline_user_args().has("--demo-ocioso")
+	_demo_menu = OS.get_cmdline_user_args().has("--demo-menu")
+	_demo_magia = OS.get_cmdline_user_args().has("--demo-magia")
+	_demo_tela = Snapshot.arg("--demo-tela", "")
+	_demo_critico = OS.get_cmdline_user_args().has("--demo-critico")
+	_montar_render()
+	_montar_mundo()
+	_montar_hud()
+	_iniciar_batalha()
+	get_viewport().size_changed.connect(_ajustar_render)
+	_ajustar_render()
+	_rodar_demo_se_pedida()
+
+
+## --- Render retrô ---
+
+func _montar_render() -> void:
+	_retro = SubViewportContainer.new()
+	_retro.stretch = true
+	_retro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	## Nearest na AMPLIAÇÃO: é este filtro que transforma 400p em pixel duro em
+	## vez de borrão. Sem ele todo o resto do trabalho retrô se perde aqui.
+	_retro.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_retro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_retro)
+
+	_mundo = SubViewport.new()
+	_mundo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_mundo.handle_input_locally = false
+	## Suavização de borda desligada: serrilhado é parte da estética, e antialias
+	## brigaria com o pixel grosso.
+	_mundo.msaa_3d = Viewport.MSAA_DISABLED
+	_mundo.positional_shadow_atlas_size = 2048
+	_retro.add_child(_mundo)
+
+
+## O rebaixamento é feito por `stretch_shrink`, e NÃO mexendo em `_mundo.size`.
+## Com `stretch` ligado o container reimpõe o próprio tamanho ao SubViewport a
+## cada quadro, então atribuir o tamanho à mão não fazia nada — só imprimia um
+## aviso e o jogo rodava em resolução cheia, sem nenhum dos pixels grossos que o
+## resto do trabalho pressupõe.
+##
+## `arredondar` e não `truncar`: a 720p o truncamento dava fator 1, ou seja,
+## rebaixamento nenhum.
+func _ajustar_render() -> void:
+	var tela := get_viewport().get_visible_rect().size
+	if tela.y <= 0.0:
+		return
+	_fator_retro = clampi(int(roundf(tela.y / ALTURA_RETRO)), 1, 4)
+	_retro.stretch_shrink = _fator_retro
+
+
+## --- Mundo ---
+
+func _montar_mundo() -> void:
+	terreno = TerrainBuilder.new()
+	terreno.name = "Terreno"
+	_mundo.add_child(terreno)
+
+	overlay = TileOverlay.new()
+	overlay.name = "Overlay"
+	_mundo.add_child(overlay)
+
+	fx = BattleFX.new()
+	fx.name = "FX"
+	_mundo.add_child(fx)
+
+	cam = TacticsCamera.new()
+	cam.name = "Camera"
+	_mundo.add_child(cam)
+	var camera := Camera3D.new()
+	camera.current = true
+	cam.add_child(camera)
+
+	_montar_luz()
+
+
+## Luz de fim de tarde: uma direcional quente com sombra, uma fria fraca de
+## preenchimento, e ambiente com névoa. A sombra é o que dá volume ao relevo —
+## sem ela um degrau de 0,42 some.
+func _montar_luz() -> void:
+	var sol := DirectionalLight3D.new()
+	sol.rotation_degrees = Vector3(-48.0, -38.0, 0.0)
+	sol.light_energy = 1.75
+	sol.light_color = Color(1.0, 0.94, 0.84)
+	sol.shadow_enabled = true
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sol.directional_shadow_max_distance = 60.0
+	_mundo.add_child(sol)
+
+	var frio := DirectionalLight3D.new()
+	frio.rotation_degrees = Vector3(-28.0, 145.0, 0.0)
+	## A contraluz fria recorta a silhueta contra o chão. Subiu junto com o sol:
+	## com iluminação por vértice e sem specular, é ela que impede que o
+	## personagem de roupa escura vire uma mancha preta sem forma.
+	frio.light_energy = 0.62
+	frio.light_color = Color(0.68, 0.78, 1.0)
+	frio.shadow_enabled = false
+	_mundo.add_child(frio)
+
+	var amb := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	var ceu := Sky.new()
+	var mat := ProceduralSkyMaterial.new()
+	mat.sky_top_color = Color(0.24, 0.30, 0.48)
+	mat.sky_horizon_color = Color(0.66, 0.56, 0.52)
+	mat.ground_bottom_color = Color(0.10, 0.10, 0.14)
+	mat.ground_horizon_color = Color(0.34, 0.30, 0.32)
+	mat.sun_angle_max = 24.0
+	ceu.sky_material = mat
+	env.sky = ceu
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 1.15
+
+	## Névoa distante: esconde a borda do mundo e dá profundidade, do jeito que
+	## a geração de PS1 escondia o alcance curto de desenho.
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.42, 0.40, 0.46)
+	env.fog_density = 0.008
+	env.fog_sky_affect = 0.3
+
+	amb.environment = env
+	_mundo.add_child(amb)
+
+
+func _montar_hud() -> void:
+	hud = TacticsHUD.new()
+	hud.name = "HUD"
+	add_child(hud)
+	hud.comando_escolhido.connect(_ao_comando)
+	hud.selecao_mudou.connect(_ao_navegar_menu)
+	hud.definir_dica("Setas mover · Enter confirmar · Esc voltar · Q/E girar câmera · P rede")
+
+	rede = ProgressionScreen.new()
+	rede.name = "Rede"
+	add_child(rede)
+	rede.grupo_mudou.connect(_aplicar_progressao)
+	rede.fechado.connect(_ao_fechar_rede)
+
+	prep = BattlePrepScreen.new()
+	prep.name = "Preparacao"
+	add_child(prep)
+	prep.comecar.connect(_ao_confirmar_preparacao)
+	prep.editar_rede.connect(_abrir_rede_de)
+
+
+## --- Início ---
+
+## A batalha começa em duas etapas: primeiro a preparação, onde o jogador
+## escolhe o slot de cada um e a ordem de entrada; só quando ele confirma é
+## que o grupo é montado. Montar antes e remontar depois seria mais simples
+## de escrever e mentiria na tela de preparação, que mostra a ficha de quem
+## ainda não existe.
+func _iniciar_batalha() -> void:
+	_loadout = PartyLoadout.carregar()
+	## Captura e demo entram direto no combate: a preparação é decisão do
+	## jogador, e não há jogador nesses modos. A exceção é a captura da
+	## própria tela de preparação.
+	if _demo_tela == "preparacao":
+		prep.abrir(_loadout)
+		return
+	if _demo_auto or _demo_ocioso or _demo_menu or _demo_magia \
+		or _demo_critico or _demo_tela != "" or Snapshot.pedido() \
+		or Snapshot.tira_pedida():
+		_montar_batalha()
+		return
+	prep.abrir(_loadout)
+
+
+func _ao_confirmar_preparacao() -> void:
+	prep.fechar()
+	_montar_batalha()
+
+
+func _montar_batalha() -> void:
+	var party := UnitFactory.party_do_loadout(_loadout)
+	var inimigos := UnitFactory.carregar_inimigos([
+		"Eco_Comum", "Eco_Elite", "Guardiao_de_Pedra_Comum",
+		"Trapaceiro_Comum", "Eco_Comum",
+	])
+
+	batalha = TacticsBattle.new()
+	batalha.iniciar("vaelthar", party, inimigos)
+
+	terreno.construir(batalha.grid)
+	overlay.montar(terreno)
+	cam.montar(_mundo.get_camera_3d(), terreno)
+
+	for u in batalha.aliados + batalha.inimigos:
+		var s := UnitSprite3D.new()
+		_mundo.add_child(s)
+		s.montar(u, terreno)
+		_sprites[u] = s
+
+	batalha.turno_iniciou.connect(_ao_turno_iniciar)
+	batalha.unidade_caiu.connect(_ao_cair)
+	batalha.aviso.connect(func(t): hud.avisar(t, Color(0.85, 0.92, 1.0)))
+	batalha.batalha_terminou.connect(_ao_fim)
+	batalha.exp_ganho.connect(_ao_exp)
+
+	cam.plano_geral()
+	_atualizar_candidatos_camera()
+	hud.anunciar_turno("Ruínas de Vaelthar")
+	## Um respiro antes de entregar o controle: a primeira coisa que o jogador
+	## vê é o campo, não um menu.
+	await get_tree().create_timer(1.6).timeout
+	_ao_turno_iniciar(batalha.atual)
+
+
+## --- Turnos ---
+
+func _ao_turno_iniciar(u: TacticalUnit) -> void:
+	if u == null or batalha.terminou():
+		return
+	for outro in _sprites.keys():
+		_sprites[outro].marcar_ativo(outro == u)
+
+	_origem_turno = u.cell
+	_facing_turno = u.facing
+	hud.mostrar_unidade(u)
+	_atualizar_candidatos_camera()
+
+	if _demo_ocioso:
+		## Ninguem age: e exatamente o cenario de "deixei o jogo aberto e sai".
+		_estado = Estado.MOVER
+		overlay.pintar("movimento", batalha.tiles_de_movimento())
+		overlay.mostrar_cursor(true)
+		overlay.mover_cursor(u.cell)
+		return
+
+	if u.is_ally and _demo_magia:
+		_forcar_magia(u)
+		return
+
+	if u.is_ally and (_demo_menu or _demo_tela != ""):
+		cam.focar_unidade(terreno.topo(u.cell))
+		u.moved = true
+		batalha.fase = TacticsBattle.Fase.MENU
+		_entrar_menu()
+		match _demo_tela:
+			"itens":
+				_abrir_menu_itens()
+				hud.mover_selecao(1)
+			"status":
+				hud.abrir_status(u, batalha)
+			"rede":
+				_abrir_rede()
+			"rede_slot":
+				## Confere o aviso de que o slot em edição NÃO é o que entra em
+				## campo — o erro mais fácil de cometer nesta tela.
+				_abrir_rede()
+				rede._editar_slot(1)
+			"rede_confirma":
+				## A caixa de confirmação de compra, que agora aparece em toda
+				## compra e precisa mostrar preço E efeito.
+				_abrir_rede()
+				rede._navegar(Vector2(0.4, -1.0))
+				rede._tentar_adquirir()
+			"rede_build":
+				_abrir_rede()
+				rede._abrir_builds()
+			"rede_trilha":
+				_abrir_rede()
+				rede._abrir_trilhas()
+			"rede_troca":
+				## Confere a promessa central: trocar build na tela e voltar
+				## com o combate ja refletindo a troca — modelo, atributos e
+				## lista de habilidades.
+				var antes := "%s atq %d mov %d hab %d" % [u.role_name,
+					int(u.atk), u.move_range, batalha.habilidades_de(u).size()]
+				_loadout.atribuir(u.unit_name, "baluarte")
+				_aplicar_progressao()
+				await get_tree().create_timer(0.4).timeout
+				var d := batalha.atual
+				print("[troca de build ao vivo]
+  antes:  %s
+  depois: %s atq %d mov %d hab %d" % [
+					antes, d.role_name, int(d.atk), d.move_range,
+					batalha.habilidades_de(d).size()])
+				_entrar_menu()
+			"rede_andada":
+				## Anda alguns nós e compra um, para a captura mostrar a rede
+				## com trilha percorrida em vez de recém-aberta.
+				_abrir_rede()
+				for i in range(3):
+					rede._navegar(Vector2(0.4, -1.0))
+					rede._tentar_adquirir()
+					## Toda compra passa por confirmação agora; sem este
+					## Enter a demo pararia na primeira caixa.
+					rede._confirmar_modal()
+			_:
+				hud.mover_selecao(1)
+		return
+
+	if u.is_ally and not _demo_auto:
+		hud.anunciar_turno("Turno de %s" % u.unit_name, Color(0.78, 0.92, 1.0))
+		cam.focar_unidade(terreno.topo(u.cell))
+		_entrar_mover()
+	else:
+		hud.anunciar_turno("%s age" % u.unit_name, Color(1.0, 0.76, 0.72))
+		_turno_ia(u)
+
+
+func _entrar_mover() -> void:
+	_estado = Estado.MOVER
+	_mira_skill = null
+	hud.fechar_menu()
+	hud.esconder_descricao()
+	overlay.limpar_tudo()
+	overlay.pintar("movimento", batalha.tiles_de_movimento())
+	_cursor = batalha.atual.cell
+	overlay.mostrar_cursor(true)
+	overlay.mover_cursor(_cursor)
+	hud.mostrar_unidade(batalha.atual)
+
+
+func _entrar_menu() -> void:
+	_estado = Estado.MENU
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	var u := batalha.atual
+
+	_menu_modo = "acoes"
+	var itens := [
+		{"id": "atacar", "texto": "Atacar", "ativo": _tem_alvo_de_ataque(u),
+		 "nota": "alc %d" % u.attack_range},
+	]
+	## Uma linha por habilidade. Antes era uma so, porque a build dava uma so —
+	## a rede de progressao pode conceder mais, e esconder as extras num submenu
+	## faria o investimento parecer nao ter acontecido.
+	var lista := batalha.habilidades_de(u)
+	for i in range(lista.size()):
+		var s: TacticalSkill = lista[i]
+		## Item desabilitado sempre diz POR QUE. Menu cinza mudo e o jeito mais
+		## rapido de fazer o jogador achar que o jogo travou.
+		var pode := batalha.pode_usar(u, s)
+		var nota := "MP %d" % int(s.custo_mp)
+		if not pode:
+			nota = batalha.motivo_bloqueio(u, s)
+		itens.append({"id": "hab_%d" % i, "texto": s.nome, "ativo": pode, "nota": nota})
+
+	var bolsa_cheia := batalha.inventario != null and not batalha.inventario.vazia()
+	itens.append({"id": "item", "texto": "Item", "ativo": bolsa_cheia,
+		"nota": "%d" % _total_de_itens() if bolsa_cheia else "vazia"})
+	itens.append({"id": "voltar", "texto": "Refazer", "ativo": not u.acted, "nota": ""})
+	itens.append({"id": "aguardar", "texto": "Aguardar", "ativo": true, "nota": ""})
+	itens.append({"id": "status", "texto": "Status", "ativo": true, "nota": ""})
+	itens.append({"id": "rede", "texto": "Rede", "ativo": true,
+		"nota": "%d BP" % _loadout.progresso_de(u.unit_name).pontos()})
+
+	hud.abrir_menu(itens)
+	cam.focar_unidade(terreno.topo(u.cell))
+
+
+## Conjura a habilidade da unidade no primeiro alvo valido ao alcance, ou passa
+## a vez se nao houver. Existe so para conferencia do efeito visual.
+func _forcar_magia(u: TacticalUnit) -> void:
+	var s := batalha.habilidade_de(u)
+	u.moved = true
+	batalha.fase = TacticsBattle.Fase.MENU
+	if s == null or not batalha.pode_usar(u, s):
+		batalha.aguardar()
+		_encerrar_turno()
+		return
+	## Procura um tile que realmente cubra alguem — para habilidade de area, ter
+	## alvo valido nao basta, o efeito precisa alcancar alguem de fato.
+	for c in batalha.tiles_de_habilidade(s):
+		if not batalha.alvo_valido(s, c):
+			continue
+		var pega := false
+		for a in GridPathfinder.area(batalha.grid, c, s.forma, s.tamanho):
+			var quem := batalha.grid.ocupante(a)
+			if quem == null or not quem.is_alive():
+				continue
+			if (s.tipo == "cura") == (quem.is_ally == u.is_ally):
+				pega = true
+		if pega:
+			await _executar_habilidade(s, c)
+			return
+	batalha.aguardar()
+	_encerrar_turno()
+
+
+func _total_de_itens() -> int:
+	var n := 0
+	for id in batalha.inventario.disponiveis():
+		n += batalha.inventario.quantidade(String(id))
+	return n
+
+
+## Submenu da bolsa. Reaproveita o mesmo menu vertical: uma segunda janela com
+## regras proprias seria mais codigo e mais coisa para o jogador aprender.
+func _abrir_menu_itens() -> void:
+	_menu_modo = "itens"
+	var itens: Array = []
+	for id in batalha.inventario.disponiveis():
+		var d: Dictionary = Inventory.info(String(id))
+		itens.append({
+			"id": String(id), "texto": String(d["nome"]), "ativo": true,
+			"nota": "x%d" % batalha.inventario.quantidade(String(id))})
+	itens.append({"id": "voltar_acoes", "texto": "Voltar", "ativo": true, "nota": ""})
+	hud.abrir_menu(itens)
+
+
+## A caixa de descricao acompanha a navegacao do menu. Ler o que a habilidade
+## faz ANTES de gastar MP nela nao deveria exigir tentar e descobrir.
+func _ao_navegar_menu(id: String) -> void:
+	if _estado != Estado.MENU:
+		return
+	var u := batalha.atual
+
+	if _menu_modo == "itens":
+		if id == "voltar_acoes":
+			hud.mostrar_descricao("Voltar", "Retorna ao menu de ações.", "")
+		else:
+			var d: Dictionary = Inventory.info(id)
+			if not d.is_empty():
+				var si := Inventory.como_habilidade(id)
+				hud.mostrar_descricao(String(d["nome"]), String(d["descricao"]),
+					"x%d · %s" % [batalha.inventario.quantidade(id), si.resumo()])
+		return
+
+	if id.begins_with("hab_"):
+		var s := _habilidade_do_item(u, id)
+		if s != null:
+			hud.mostrar_descricao(s.nome, s.descricao, s.resumo())
+		return
+
+	match id:
+		"atacar":
+			hud.mostrar_descricao("Atacar",
+				"Golpe com a arma. De cima ou pelas costas machuca mais.",
+				"Alcance %d" % u.attack_range)
+		"voltar":
+			hud.mostrar_descricao("Refazer", "Desfaz o movimento e escolhe outro destino.", "")
+		"item":
+			hud.mostrar_descricao("Item", "Usa algo da bolsa do grupo. Gasta a ação, não o passo.", "")
+		"status":
+			hud.mostrar_descricao("Status", "Abre a ficha completa: atributos, alcance e resistências.", "")
+		"rede":
+			hud.mostrar_descricao("Rede",
+				"Abre a rede de progressão: gastar BP, trocar build, escolher trilha e trocar de slot.",
+				"%d BP livres" % _loadout.progresso_de(u.unit_name).pontos())
+		"aguardar":
+			hud.mostrar_descricao("Aguardar", "Encerra o turno segurando a posição.", "")
+		_:
+			hud.esconder_descricao()
+
+
+## Traduz o id do menu ("hab_2") na habilidade correspondente. Guardar o indice
+## no id, e nao a habilidade inteira, mantem o HUD sem saber o que e uma skill.
+func _habilidade_do_item(u: TacticalUnit, id: String) -> TacticalSkill:
+	var lista := batalha.habilidades_de(u)
+	var i := int(id.substr(4))
+	return lista[i] if i >= 0 and i < lista.size() else null
+
+
+func _tem_alvo_de_ataque(u: TacticalUnit) -> bool:
+	for c in batalha.tiles_de_ataque(u):
+		var o := batalha.grid.ocupante(c)
+		if o != null and o.is_alive() and o.is_ally != u.is_ally:
+			return true
+	return false
+
+
+func _entrar_mira(s: TacticalSkill) -> void:
+	_estado = Estado.MIRAR
+	_mira_skill = s
+	_mira_item = ""
+	hud.fechar_menu()
+	overlay.limpar_tudo()
+
+	var tiles: Array = batalha.tiles_de_ataque() if s == null else batalha.tiles_de_habilidade(s)
+	var camada := "ataque"
+	if s != null and s.tipo == "cura":
+		camada = "apoio"
+	overlay.pintar(camada, tiles)
+
+	if s != null:
+		hud.mostrar_descricao(s.nome, s.descricao, s.resumo())
+
+	## Começa mirado em algo válido, se houver. Obrigar o jogador a caçar o
+	## primeiro alvo com as setas é atrito puro.
+	_cursor = _primeiro_alvo(tiles, s)
+	overlay.mostrar_cursor(true)
+	overlay.mover_cursor(_cursor)
+	_atualizar_mira()
+
+
+## Mira de item. O item vira uma habilidade temporaria, entao alcance, area e
+## validacao de alvo passam pelo mesmo caminho da magia.
+func _entrar_mira_item(id: String) -> void:
+	var s := Inventory.como_habilidade(id)
+	if s == null:
+		return
+	_mira_item = id
+	_entrar_mira(s)
+	_mira_item = id
+
+
+func _primeiro_alvo(tiles: Array, s: TacticalSkill) -> Vector2i:
+	for c in tiles:
+		if s == null:
+			var o := batalha.grid.ocupante(c)
+			if o != null and o.is_alive() and o.is_ally != batalha.atual.is_ally:
+				return c
+		elif batalha.alvo_valido(s, c) and batalha.grid.ocupante(c) != null:
+			return c
+	return tiles[0] if not tiles.is_empty() else batalha.atual.cell
+
+
+## Redesenha a prévia de área e mostra a ficha de quem está sob o cursor. É o
+## que permite decidir antes de confirmar, em vez de descobrir depois.
+func _atualizar_mira() -> void:
+	overlay.limpar("area")
+	if _mira_skill != null and _mira_skill.area_ativa():
+		overlay.pintar("area", GridPathfinder.area(batalha.grid, _cursor,
+			_mira_skill.forma, _mira_skill.tamanho))
+
+	var sob := batalha.grid.ocupante(_cursor)
+	hud.mostrar_unidade(sob if sob != null else batalha.atual)
+
+
+## --- Comandos ---
+
+func _ao_comando(id: String) -> void:
+	## No submenu da bolsa, qualquer id que nao seja "voltar_acoes" e um item.
+	if _menu_modo == "itens":
+		if id == "voltar_acoes":
+			_entrar_menu()
+		else:
+			_entrar_mira_item(id)
+		return
+
+	if id.begins_with("hab_"):
+		_entrar_mira(_habilidade_do_item(batalha.atual, id))
+		return
+
+	match id:
+		"atacar":
+			_entrar_mira(null)
+		"item":
+			_abrir_menu_itens()
+		"status":
+			hud.abrir_status(batalha.atual, batalha)
+		"rede":
+			_abrir_rede()
+		"voltar":
+			if batalha.cancelar_movimento(_origem_turno, _facing_turno):
+				_sprites[batalha.atual].ir_para(_origem_turno, true)
+				_entrar_mover()
+		"aguardar":
+			batalha.aguardar()
+			_encerrar_turno()
+
+
+func _confirmar() -> void:
+	match _estado:
+		Estado.MOVER:
+			var rota := batalha.mover_para(_cursor)
+			if rota.is_empty():
+				return
+			_estado = Estado.ESPERA
+			cam.travar(true)
+			var s: UnitSprite3D = _sprites[batalha.atual]
+			s.andar(rota)
+			await s.animacao_terminou
+			cam.travar(false)
+			_entrar_menu()
+		Estado.MIRAR:
+			if _mira_item != "":
+				await _executar_item(_mira_item, _cursor)
+			elif _mira_skill == null:
+				await _executar_ataque(_cursor)
+			else:
+				await _executar_habilidade(_mira_skill, _cursor)
+		_:
+			pass
+
+
+func _cancelar() -> void:
+	## A ficha e o primeiro a fechar: ela esta por cima de tudo.
+	if hud.status_aberto():
+		hud.fechar_status()
+		return
+	if _estado == Estado.MENU and _menu_modo == "itens":
+		_entrar_menu()
+		return
+
+	match _estado:
+		Estado.MIRAR:
+			hud.esconder_descricao()
+			_entrar_menu()
+		Estado.MENU:
+			if batalha.cancelar_movimento(_origem_turno, _facing_turno):
+				_sprites[batalha.atual].ir_para(_origem_turno, true)
+				_entrar_mover()
+		_:
+			pass
+
+
+## --- Execução ---
+
+func _executar_ataque(alvo_celula: Vector2i) -> void:
+	var atacante := batalha.atual
+	var alvo := batalha.grid.ocupante(alvo_celula)
+	if alvo == null or alvo.is_ally == atacante.is_ally or not alvo.is_alive():
+		return
+	var golpe := batalha.atacar(alvo_celula)
+	if golpe == null:
+		return
+
+	_estado = Estado.ESPERA
+	cam.travar(true)
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	hud.esconder_descricao()
+
+	var de := terreno.topo(atacante.cell)
+	var para := terreno.topo(alvo_celula)
+	cam.focar_golpe(de, para)
+	## Um instante de câmera antes do golpe: sem isso o impacto acontece durante
+	## a viagem da câmera e não se vê nada.
+	await get_tree().create_timer(0.30).timeout
+
+	var sa: UnitSprite3D = _sprites[atacante]
+	sa.golpear(para - de, 1.0)
+	await get_tree().create_timer(0.17).timeout
+
+	await _aplicar_visual_do_golpe(atacante, golpe, para)
+	await get_tree().create_timer(0.55).timeout
+	_encerrar_turno()
+
+
+func _executar_habilidade(s: TacticalSkill, centro: Vector2i) -> void:
+	var lancador := batalha.atual
+	var golpes := batalha.usar_habilidade(s, centro)
+	if golpes.is_empty():
+		## Nada foi atingido. A regra garante que nem MP nem turno foram gastos,
+		## entao o certo aqui e devolver o jogador ao menu — nunca deixar a maquina
+		## de estados pendurada, que foi como o jogo travou na primeira versao.
+		if batalha.pode_usar(lancador, s):
+			hud.avisar("Sem alvo", Color(0.85, 0.82, 0.70))
+		if _estado != Estado.ESPERA:
+			_entrar_menu()
+		return
+
+	_estado = Estado.ESPERA
+	cam.travar(true)
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	hud.esconder_descricao()
+
+	var de := terreno.topo(lancador.cell)
+	var alvo_pos := terreno.topo(centro)
+	cam.focar_golpe(de, alvo_pos)
+
+	## Conjuração: primeiro quem lança, depois o efeito, depois os números. A
+	## ordem importa — mostrar o dano antes do efeito rouba o impacto dele.
+	var sl: UnitSprite3D = _sprites[lancador]
+	sl.conjurar()
+	await get_tree().create_timer(0.42).timeout
+
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	cam.tremer(0.5 if s.tipo != "cura" else 0.0)
+
+	## Gatilho de conferencia: o efeito dura fracao de segundo e nao da para
+	## acertar esse instante por cronometro de fora. Disparar a captura DAQUI e a
+	## unica forma de eu ver o quadro que interessa.
+	if _demo_magia and Snapshot.pedido():
+		await get_tree().create_timer(0.16).timeout
+		Snapshot.capturar_e_sair(self)
+		return
+
+	await get_tree().create_timer(0.22).timeout
+
+	for g in golpes:
+		await _aplicar_visual_do_golpe(lancador, g, terreno.topo(g.alvo.cell))
+	await get_tree().create_timer(0.65).timeout
+	_encerrar_turno()
+
+
+## Usa um item. Segue o mesmo roteiro da habilidade — sem conjuracao, porque
+## quem age e o objeto, nao o personagem.
+func _executar_item(id: String, centro: Vector2i) -> void:
+	var usuario := batalha.atual
+	var s := Inventory.como_habilidade(id)
+	var golpes := batalha.usar_item(id, centro)
+	if golpes.is_empty():
+		hud.avisar("Sem alvo", Color(0.85, 0.82, 0.70))
+		if _estado != Estado.ESPERA:
+			_entrar_menu()
+		return
+
+	_estado = Estado.ESPERA
+	cam.travar(true)
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	hud.esconder_descricao()
+
+	var alvo_pos := terreno.topo(centro)
+	cam.focar_golpe(terreno.topo(usuario.cell), alvo_pos)
+	await get_tree().create_timer(0.26).timeout
+
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	await get_tree().create_timer(0.18).timeout
+	for g in golpes:
+		await _aplicar_visual_do_golpe(usuario, g, terreno.topo(g.alvo.cell))
+	await get_tree().create_timer(0.5).timeout
+	_encerrar_turno()
+
+
+## Traduz um golpe já resolvido em imagem: número, etiqueta, tremor e queda.
+func _aplicar_visual_do_golpe(autor: TacticalUnit, g: TacticalCombat.Golpe, pos: Vector3) -> void:
+	var alvo_sprite: UnitSprite3D = _sprites.get(g.alvo, null)
+
+	if g.mp > 0.0:
+		BattleFX.numero(fx, pos, "+%d MP" % int(g.mp), Color(0.50, 0.80, 0.99))
+		hud.mostrar_unidade(g.alvo)
+		return
+
+	if g.cura > 0.0:
+		BattleFX.numero(fx, pos, "+%d" % int(g.cura), Color(0.55, 0.98, 0.66))
+		if alvo_sprite:
+			alvo_sprite.curar_efeito()
+		hud.mostrar_unidade(g.alvo)
+		return
+
+	if not g.acertou:
+		BattleFX.etiqueta(fx, pos, "Errou", Color(0.82, 0.84, 0.90))
+		return
+
+	## Imunidade e resistencia sao ditas em voz alta. O jogador precisa entender
+	## por que o feitiço rendeu pouco, senão parece que o jogo comeu o dano.
+	if g.fator_elemental <= 0.01:
+		BattleFX.etiqueta(fx, pos, "Imune", Elements.cor_do_rotulo(0.0))
+		if alvo_sprite:
+			alvo_sprite.curar_efeito()
+		return
+
+	if alvo_sprite:
+		alvo_sprite.apanhar(terreno.topo(autor.cell))
+	BattleFX.impacto(fx, pos, Color(1.0, 0.92, 0.75))
+	BattleFX.numero(fx, pos, str(int(g.dano)), Color(1.0, 0.85, 0.55) if not g.critico else Color(1.0, 0.55, 0.35), g.critico)
+
+	var rot_elem := Elements.rotulo(g.fator_elemental)
+	if rot_elem != "":
+		BattleFX.etiqueta(fx, pos, rot_elem, Elements.cor_do_rotulo(g.fator_elemental))
+
+	if g.critico and _demo_critico and Snapshot.pedido():
+		BattleFX.estouro(fx, pos, Color(1.0, 0.66, 0.36))
+		BattleFX.etiqueta(fx, pos, "Crítico", Color(1.0, 0.62, 0.38))
+		hud.avisar("Crítico", Color(1.0, 0.66, 0.40))
+		cam.tremer(1.4)
+		await get_tree().create_timer(0.14).timeout
+		Snapshot.capturar_e_sair(self)
+		return
+
+	if g.critico:
+		BattleFX.estouro(fx, pos, Color(1.0, 0.66, 0.36))
+		BattleFX.etiqueta(fx, pos, "Crítico", Color(1.0, 0.62, 0.38))
+		cam.tremer(1.4)
+		hud.avisar("Crítico", Color(1.0, 0.66, 0.40))
+		await _parada_de_impacto(0.09)
+	elif g.pelas_costas:
+		BattleFX.etiqueta(fx, pos, "Pelas costas", Color(0.78, 0.62, 0.98))
+		cam.tremer(0.55)
+	elif g.vantagem_altura > 0:
+		BattleFX.etiqueta(fx, pos, "De cima", Color(0.72, 0.88, 0.98))
+		cam.tremer(0.45)
+	else:
+		cam.tremer(0.4)
+
+	hud.mostrar_unidade(g.alvo)
+	## Pausa de impacto: o quadro congela por um instante depois do número. É
+	## barato e é metade da sensação de peso num golpe.
+	await get_tree().create_timer(0.16).timeout
+
+
+## Congela o jogo por um instante REAL. E o truque mais barato e mais eficaz de
+## peso num golpe: o quadro para, o jogador registra o numero, e o movimento
+## volta. O temporizador ignora a escala de tempo, senao ele congelaria junto.
+func _parada_de_impacto(segundos: float) -> void:
+	Engine.time_scale = 0.06
+	await get_tree().create_timer(segundos, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func _ao_cair(u: TacticalUnit) -> void:
+	var s: UnitSprite3D = _sprites.get(u, null)
+	if s:
+		s.cair()
+	_sprites.erase(u)
+	_atualizar_candidatos_camera()
+
+
+func _ao_exp(u: TacticalUnit, quanto: int, subiu: int) -> void:
+	BattleFX.etiqueta(fx, terreno.topo(u.cell), "+%d EXP" % quanto, Color(0.92, 0.72, 0.88))
+	hud.mostrar_unidade(u)
+	if subiu <= 0:
+		return
+	## Subir de nivel ganha encenacao propria: a EXP aparece primeiro, o jogador
+	## registra, e so entao vem a luz. Tudo junto vira ruido.
+	_subir_de_nivel(u, subiu)
+
+
+func _subir_de_nivel(u: TacticalUnit, quantos: int) -> void:
+	await get_tree().create_timer(0.35).timeout
+	var sprite: UnitSprite3D = _sprites.get(u, null)
+	if sprite:
+		sprite.definir_pose("magia", 1.0)
+	BattleFX.nivel(fx, terreno.topo(u.cell))
+	cam.tremer(0.35)
+	hud.avisar("Nível %d" % u.level if quantos == 1 else "Nível %d!" % u.level,
+		Color(1.0, 0.88, 0.45))
+	hud.anunciar_turno("%s subiu de nível" % u.unit_name, Color(1.0, 0.90, 0.52))
+	hud.mostrar_unidade(u)
+
+
+func _encerrar_turno() -> void:
+	cam.travar(false)
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	hud.fechar_menu()
+	hud.esconder_descricao()
+	if batalha.terminou():
+		return
+	batalha.avancar_turno()
+
+
+## --- Turno inimigo ---
+
+## Turno conduzido pela IA. Serve para inimigo e, em demonstracao, tambem para
+## o grupo — TacticsAI nao pergunta de que lado a unidade esta.
+func _turno_ia(u: TacticalUnit) -> void:
+	_estado = Estado.ESPERA
+	cam.travar(true)
+	## Um instante olhando para quem vai agir: sem isso o inimigo age fora da
+	## tela e o jogador só vê o resultado.
+	cam.focar_unidade(terreno.topo(u.cell))
+	await get_tree().create_timer(0.5).timeout
+
+	var plano := TacticsAI.decidir(batalha, u)
+
+	if plano.destino != u.cell:
+		var alcance := GridPathfinder.varrer(batalha.grid, u)
+		var rota := GridPathfinder.caminho(alcance, u.cell, plano.destino)
+		if not rota.is_empty():
+			overlay.pintar("ataque", [plano.destino])
+			batalha.grid.colocar(u, plano.destino)
+			var s: UnitSprite3D = _sprites.get(u, null)
+			if s:
+				s.andar(rota)
+				await s.animacao_terminou
+			overlay.limpar("ataque")
+	u.moved = true
+
+	match plano.acao:
+		"atacar":
+			await _executar_ataque_ia(u, plano.alvo)
+		"habilidade":
+			await _executar_habilidade_ia(u, plano.habilidade, plano.alvo)
+		_:
+			await get_tree().create_timer(0.35).timeout
+
+	_encerrar_turno()
+
+
+func _executar_ataque_ia(u: TacticalUnit, alvo_celula: Vector2i) -> void:
+	var golpe := batalha.atacar(alvo_celula)
+	if golpe == null:
+		return
+	var de := terreno.topo(u.cell)
+	var para := terreno.topo(alvo_celula)
+	cam.focar_golpe(de, para)
+	await get_tree().create_timer(0.28).timeout
+	var s: UnitSprite3D = _sprites.get(u, null)
+	if s:
+		s.golpear(para - de, 1.0)
+	await get_tree().create_timer(0.17).timeout
+	await _aplicar_visual_do_golpe(u, golpe, para)
+	await get_tree().create_timer(0.5).timeout
+
+
+func _executar_habilidade_ia(u: TacticalUnit, s: TacticalSkill, centro: Vector2i) -> void:
+	var golpes := batalha.usar_habilidade(s, centro)
+	if golpes.is_empty():
+		return
+	var alvo_pos := terreno.topo(centro)
+	cam.focar_golpe(terreno.topo(u.cell), alvo_pos)
+	var sp: UnitSprite3D = _sprites.get(u, null)
+	if sp:
+		sp.conjurar()
+	await get_tree().create_timer(0.42).timeout
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	cam.tremer(0.5)
+	await get_tree().create_timer(0.22).timeout
+	for g in golpes:
+		await _aplicar_visual_do_golpe(u, g, terreno.topo(g.alvo.cell))
+	await get_tree().create_timer(0.6).timeout
+
+
+## --- Fim ---
+
+func _ao_fim(vitoria: bool) -> void:
+	_estado = Estado.FIM
+	overlay.limpar_tudo()
+	overlay.mostrar_cursor(false)
+	hud.fechar_menu()
+	hud.esconder_descricao()
+	await get_tree().create_timer(0.7).timeout
+
+	## Vitória sem perder ninguém tem anúncio próprio. É um detalhe que só
+	## aparece para quem joga bem, e é de graça.
+	var intactos := batalha.vivos(batalha.aliados).size() == batalha.aliados.size()
+	cam.travar(true)
+	## Enquadra quem sobrou, e nao o centro do mapa: a tela de desfecho e sobre o
+	## grupo, e mirar o meio do tabuleiro jogava os sobreviventes para a beirada.
+	var sobreviventes: Array = []
+	for u in batalha.vivos(batalha.aliados):
+		sobreviventes.append(terreno.topo(u.cell))
+	if sobreviventes.is_empty():
+		cam.plano_geral()
+	else:
+		cam.focar_grupo(sobreviventes)
+
+	## O rodape volta a falar do grupo. Terminar a partida com a ficha do ultimo
+	## inimigo morto na tela e um detalhe pequeno que estraga o desfecho inteiro.
+	var vivos_agora := batalha.vivos(batalha.aliados)
+	if not vivos_agora.is_empty():
+		hud.mostrar_unidade(vivos_agora[0])
+
+	if vitoria:
+		## Comemoracao em cascata: cada sobrevivente ergue os bracos com um
+		## intervalo curto. Todos ao mesmo tempo lia como bug de animacao.
+		for u in batalha.vivos(batalha.aliados):
+			var sp: UnitSprite3D = _sprites.get(u, null)
+			if sp:
+				sp.definir_pose("magia", 4.0)
+			BattleFX.celebrar(fx, terreno.topo(u.cell))
+			await get_tree().create_timer(0.16).timeout
+
+		hud.anunciar_turno("Ruínas de Vaelthar — campo limpo", Color(1.0, 0.92, 0.58))
+		await get_tree().create_timer(0.3).timeout
+		## Vencer sem perder ninguem tem anuncio proprio. So aparece para quem joga
+		## bem, e nao custa nada.
+		hud.avisar("Vitória impecável" if intactos else "Vitória",
+			Color(0.72, 0.98, 0.82) if intactos else Color(0.98, 0.88, 0.45))
+		if batalha.segredos_achados() > 0:
+			await get_tree().create_timer(1.1).timeout
+			hud.anunciar_turno("Segredos encontrados: %d" % batalha.segredos_achados(),
+				Color(0.80, 0.92, 1.0))
+	else:
+		await _parada_de_impacto(0.25)
+		hud.avisar("Derrota", Color(0.90, 0.42, 0.40))
+		hud.anunciar_turno("O santuário fica com as ruínas", Color(0.86, 0.56, 0.54))
+
+	## A camera solta no fim: a batalha acabou, o passeio pode voltar a rodar.
+	await get_tree().create_timer(1.6).timeout
+	cam.travar(false)
+
+	## Gatilho de conferencia do desfecho — o unico jeito de eu fotografar a
+	## vitoria, que so acontece depois de uma batalha inteira.
+	if _demo_auto and Snapshot.pedido():
+		Snapshot.capturar_e_sair(self)
+
+
+## --- Rede de progressão ---
+
+## Abre a rede de um personagem escolhido na preparação. A rede fica numa
+## camada acima da preparação, então voltar dela cai de volta na lista em
+## vez de cair na batalha que ainda nem começou.
+func _abrir_rede_de(nome: String) -> void:
+	if rede == null or _loadout == null:
+		return
+	rede.abrir(_loadout, nome)
+
+
+func _abrir_rede() -> void:
+	if rede == null or _loadout == null:
+		return
+	hud.fechar_menu()
+	hud.esconder_descricao()
+	## A cena para de responder enquanto a rede está aberta. Sem isso a batalha
+	## continuaria escutando teclas por baixo e o cursor do mapa andaria junto
+	## com o cursor da rede.
+	_estado = Estado.ESPERA
+	cam.travar(true)
+	rede.abrir(_loadout, batalha.atual.unit_name if batalha.atual != null else "")
+
+
+func _ao_fechar_rede() -> void:
+	## Fechou a rede com a preparação aberta atrás: volta para ela, e não
+	## para uma batalha que ainda não foi montada.
+	if prep != null and prep.aberto():
+		prep.revalidar()
+		return
+	if batalha == null or batalha.fase == TacticsBattle.Fase.FIM:
+		return
+	hud.mostrar_unidade(batalha.atual)
+	## Volta exatamente para onde o jogador estava: se ele ainda não moveu, para
+	## o passo; se já moveu, para o menu de ações.
+	if batalha.atual != null and batalha.atual.moved:
+		_entrar_menu()
+	else:
+		_entrar_mover()
+
+
+## Reconstrói cada aliado vivo a partir do loadout novo, sem interromper a
+## batalha. É o que faz a promessa da tela valer: trocar build ali muda o número
+## aqui, no mesmo turno, sem reiniciar nada.
+##
+## A vida e a ânima são preservadas em PROPORÇÃO, não em valor absoluto. Trocar
+## para uma build de mais HP com o valor absoluto preservado deixaria o
+## personagem ferido sem motivo; preservar a proporção mantém a situação tática
+## que o jogador construiu.
+func _aplicar_progressao() -> void:
+	if batalha == null or _loadout == null:
+		return
+	for u in batalha.aliados:
+		if not u.is_alive():
+			continue
+		var razao_hp := u.hp / maxf(1.0, u.max_hp)
+		var razao_mp := u.mp / maxf(1.0, u.max_mp)
+		var paleta_antiga := u.palette_key
+
+		var novo := UnitFactory.do_personagem(u.unit_name,
+			_loadout.build_de(u.unit_name), _loadout.nivel,
+			_loadout.progresso_de(u.unit_name))
+
+		u.build_id = novo.build_id
+		u.role_name = novo.role_name
+		u.max_hp = novo.max_hp
+		u.max_mp = novo.max_mp
+		u.atk = novo.atk
+		u.def = novo.def
+		u.mat = novo.mat
+		u.mdf = novo.mdf
+		u.agi = novo.agi
+		u.luk = novo.luk
+		u.move_range = novo.move_range
+		u.attack_range = novo.attack_range
+		u.palette_key = novo.palette_key
+		u.resistencias = novo.resistencias
+		u.definir_habilidades(novo.skills)
+		u.hp = clampf(roundf(razao_hp * u.max_hp), 1.0, u.max_hp)
+		u.mp = clampf(roundf(razao_mp * u.max_mp), 0.0, u.max_mp)
+
+		if u.palette_key != paleta_antiga:
+			_refazer_modelo(u)
+
+	hud.mostrar_unidade(batalha.atual)
+
+
+## Troca o modelo 3D quando a build muda de paleta. O modelo é montado uma vez
+## no `montar`, então mudar a aparência exige um nó novo — mas a posição na
+## grade é da unidade, não do nó, e por isso nada se perde.
+func _refazer_modelo(u: TacticalUnit) -> void:
+	var velho: UnitSprite3D = _sprites.get(u, null)
+	if velho != null:
+		velho.queue_free()
+	var s := UnitSprite3D.new()
+	_mundo.add_child(s)
+	s.montar(u, terreno)
+	s.marcar_ativo(u == batalha.atual)
+	_sprites[u] = s
+
+
+## --- Entrada ---
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento is InputEventKey and evento.pressed and not evento.echo:
+		_tecla(evento as InputEventKey)
+	elif evento is InputEventMouseButton and evento.pressed:
+		_clique(evento as InputEventMouseButton)
+	elif evento is InputEventMouseMotion:
+		_apontar((evento as InputEventMouseMotion).position)
+
+
+func _tecla(e: InputEventKey) -> void:
+	## Qualquer tecla acorda a câmera do passeio, mesmo as que não fazem nada
+	## aqui — se o jogador voltou ao teclado, ele voltou ao jogo.
+	cam.acordar()
+
+	match e.keycode:
+		KEY_Q:
+			cam.girar(-1)
+			return
+		KEY_E:
+			cam.girar(1)
+			return
+		KEY_PAGEUP:
+			cam.aproximar(-1.2)
+			return
+		KEY_PAGEDOWN:
+			cam.aproximar(1.2)
+			return
+		KEY_P:
+			## Atalho direto: a rede também está no menu de ações, mas quem já
+			## sabe onde ela fica não deveria ter que passar pelo menu.
+			if _estado != Estado.ESPERA or batalha.atual != null:
+				_abrir_rede()
+			return
+
+	var passo := Vector2i.ZERO
+	match e.keycode:
+		KEY_UP, KEY_W: passo = Vector2i(0, 1)
+		KEY_DOWN, KEY_S: passo = Vector2i(0, -1)
+		KEY_LEFT, KEY_A: passo = Vector2i(-1, 0)
+		KEY_RIGHT, KEY_D: passo = Vector2i(1, 0)
+
+	if passo != Vector2i.ZERO:
+		if _estado == Estado.MENU:
+			hud.mover_selecao(-passo.y if passo.y != 0 else 0)
+		else:
+			_mover_cursor(cam.direcao_de_tela(passo))
+		return
+
+	match e.keycode:
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if _estado == Estado.MENU:
+				hud.confirmar()
+			else:
+				_confirmar()
+		KEY_ESCAPE, KEY_BACKSPACE:
+			_cancelar()
+
+
+## Move o cursor um tile, respeitando a borda do mapa.
+func _mover_cursor(d: Vector2i) -> void:
+	if _estado != Estado.MOVER and _estado != Estado.MIRAR:
+		return
+	var novo := _cursor + d
+	if not batalha.grid.dentro(novo):
+		return
+	_cursor = novo
+	overlay.mover_cursor(_cursor)
+	if _estado == Estado.MIRAR:
+		_atualizar_mira()
+	else:
+		var sob := batalha.grid.ocupante(_cursor)
+		hud.mostrar_unidade(sob if sob != null else batalha.atual)
+
+
+## --- Ponteiro ---
+
+func _apontar(pos_tela: Vector2) -> void:
+	var c: Variant = _celula_sob(pos_tela)
+	if c == null or _estado == Estado.ESPERA or _estado == Estado.FIM:
+		return
+	if c == _cursor:
+		return
+	cam.acordar()
+	_cursor = c
+	overlay.mover_cursor(_cursor)
+	if _estado == Estado.MIRAR:
+		_atualizar_mira()
+
+
+func _clique(e: InputEventMouseButton) -> void:
+	cam.acordar()
+	if e.button_index == MOUSE_BUTTON_RIGHT:
+		_cancelar()
+		return
+	if e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var c: Variant = _celula_sob(e.position)
+	if c == null:
+		return
+	_cursor = c
+	overlay.mover_cursor(_cursor)
+	_confirmar()
+
+
+## Raio da câmera até o tile sob o ponteiro. A posição precisa ser convertida
+## para dentro do SubViewport, senão o raio sai do lugar errado — o campo é
+## desenhado em resolução menor que a janela.
+func _celula_sob(pos_tela: Vector2):
+	var camera := _mundo.get_camera_3d()
+	if camera == null:
+		return null
+	var escala := Vector2(_mundo.size) / get_viewport().get_visible_rect().size
+	var p := pos_tela * escala
+
+	var de := camera.project_ray_origin(p)
+	var para := de + camera.project_ray_normal(p) * 200.0
+	var consulta := PhysicsRayQueryParameters3D.create(de, para)
+	var achado := _mundo.world_3d.direct_space_state.intersect_ray(consulta)
+	if achado.is_empty():
+		return null
+	var corpo = achado.get("collider", null)
+	if corpo == null or not corpo.has_meta("celula"):
+		return null
+	return corpo.get_meta("celula")
+
+
+## --- Câmera ociosa ---
+
+## Mantém a lista de pontos que o passeio pode escolher olhar. Sem isto a câmera
+## passearia em torno do centro geométrico e nunca mostraria ninguém.
+func _atualizar_candidatos_camera() -> void:
+	var pontos: Array = []
+	for u in _sprites.keys():
+		if u.is_alive():
+			pontos.append(terreno.topo(u.cell))
+	cam.definir_candidatos(pontos)
+
+
+func _process(_delta: float) -> void:
+	## O passeio só é permitido quando ninguém está agindo. A trava precisa
+	## espelhar o estado nos DOIS sentidos: se ela só ligasse, o estado ESPERA do
+	## primeiro quadro travaria a câmera para sempre e o passeio nunca começaria.
+	cam.travar(_estado == Estado.ESPERA)
+	if cam.esta_passeando():
+		## Durante o passeio a lista precisa acompanhar quem ainda está vivo.
+		_atualizar_candidatos_camera()
+
+
+## --- Captura para conferência ---
+
+## Suporte às capturas de tela que uso para verificar o resultado visual, já que
+## a janela do jogo não pode ser inspecionada de fora.
+func _rodar_demo_se_pedida() -> void:
+	if Snapshot.tira_pedida():
+		var atraso := float(Snapshot.arg("--demo-atraso", "0"))
+		if atraso > 0.0:
+			await get_tree().create_timer(atraso).timeout
+		Snapshot.gravar_tira(self, Snapshot.tira_prefixo(),
+			Snapshot.tira_quantos(), Snapshot.tira_cada())
+	elif Snapshot.pedido() and not _tem_gatilho_proprio():
+		await get_tree().create_timer(float(Snapshot.arg("--snap-atraso", "2.5"))).timeout
+		Snapshot.capturar_e_sair(self)
+
+
+## Alguns modos de conferencia disparam a captura de dentro do momento que
+## interessa (o clarao da magia, a tela de vitoria). Nesses, a captura por
+## cronometro tem que ficar calada — senao ela fotografa o comeco da partida e
+## some com o jogo antes de a cena acontecer.
+func _tem_gatilho_proprio() -> bool:
+	return _demo_auto or _demo_magia or _demo_critico

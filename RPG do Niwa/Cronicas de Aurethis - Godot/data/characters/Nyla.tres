@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
+[ext_resource type="Resource" path="res://data/classes/Bardo.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+character_name = "Nyla"
+role_name = "Bardo/Suporte"
+weapon = "Flauta"
+element = "Som/Status"
+class_data = ExtResource("2")
+subtype = "estavel"
+skill_ids = Array[String](["nyla_compasso_rapido", "nyla_compasso_acelerado"])

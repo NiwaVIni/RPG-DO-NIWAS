@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Invocador"
+mhp_base = 85.0
+mhp_growth = 15.0
+mmp_base = 55.0
+mmp_growth = 6.0
+atk_base = 7.0
+atk_growth = 1.0
+def_base = 8.0
+def_growth = 1.2
+mat_base = 19.0
+mat_growth = 3.4
+mdf_base = 13.0
+mdf_growth = 2.0
+agi_base = 10.0
+agi_growth = 1.2
+luk_base = 13.0
+luk_growth = 1.6

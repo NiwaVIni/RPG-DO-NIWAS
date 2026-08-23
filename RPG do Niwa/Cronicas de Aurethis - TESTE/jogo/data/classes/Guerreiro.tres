@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Guerreiro"
+mhp_base = 150.0
+mhp_growth = 28.0
+mmp_base = 20.0
+mmp_growth = 2.0
+atk_base = 18.0
+atk_growth = 3.2
+def_base = 16.0
+def_growth = 2.6
+mat_base = 8.0
+mat_growth = 1.0
+mdf_base = 10.0
+mdf_growth = 1.6
+agi_base = 12.0
+agi_growth = 1.3
+luk_base = 10.0
+luk_growth = 1.2

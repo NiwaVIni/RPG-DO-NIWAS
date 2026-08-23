@@ -1,0 +1,115 @@
+CRÔNICAS DE AURETHIS — Build de teste
+Batalha 3D no modelo Chrono Cross
+=============================================================
+
+COMO JOGAR
+----------
+Duplo clique em "Jogar Cronicas de Aurethis.bat".
+Não precisa instalar nada. Para levar a outro PC, copie a PASTA INTEIRA.
+
+
+A TELA
+------
+  topo-esquerda .... Efeito de Campo (3 anéis de cor)
+  topo-direita ..... nome da ação + log de batalha
+  centro ........... arena 3D com os 6 combatentes
+  base-esquerda .... menu: Atacar / Elemento / Defender / Trocar / Fugir
+  base-centro ...... painéis dos 3 personagens (LV, HP, Stamina)
+
+Para passar o comando a outro personagem, CLIQUE NO PAINEL dele embaixo.
+A reserva só aparece dentro da opção "Trocar" — quem está em campo tem
+modelo em cena, como você pediu.
+
+
+OS MODELOS
+----------
+Montados por código a partir de primitivas, com proporção por classe:
+  Guerreiro .... torso largo, espada longa em arco por cima
+  Tanque ....... o mais corpulento, escudo no braço esquerdo
+  Ladino ....... esguio, capuz, adagas nas duas mãos ou arco
+  Mago ......... manto, chapéu cônico, cajado com orbe
+  Clérigo ...... manto, auréola brilhante
+  Monge ........ enxuto, faixa na testa, sem arma (punhos)
+  Invocador .... manto e orbe flutuando ao lado
+  Bardo ........ capa e instrumento
+
+Cada personagem usa a paleta do seu elemento no GDD. Os inimigos têm
+forma própria por família (Geleiforme em gota, Trapaceiro com orelhas).
+
+Todos têm respiração/balanço contínuo — não ficam parados como estátua.
+
+
+AS ANIMAÇÕES
+------------
+ATAQUE   avança até o alvo, gira o braço em arco e volta à marca.
+         Quanto mais forte o golpe, maior o avanço e o arco.
+         No impacto sai um rasgo luminoso; a cor e o tamanho mudam
+         entre Fraco, Forte e Feroz.
+
+MAGIA    tem quatro fases: conjuração (ergue os braços e recua),
+         carga (orbe cresce nas mãos com anel girando e luz própria),
+         liberação (gesto de lançar) e viagem até o alvo.
+
+         O impacto é próprio de cada cor:
+           Fogo ..... estouro com partículas subindo
+           Água ..... lascas de gelo caindo em círculo
+           Vento .... anéis que sobem girando e se abrem
+           Terra .... estacas de pedra irrompendo do chão
+           Luz ...... coluna descendo do alto
+           Trevas ... esfera que cresce e implode
+
+CURA     brilho verde subindo em volta do alvo.
+DANO     o alvo pisca e recua.
+MORTE    tomba para trás e desvanece.
+TROCA    quem sai afunda no chão, quem entra desce do alto.
+
+A câmera acompanha de leve quem está agindo e volta ao centro no fim.
+
+
+OS SISTEMAS
+-----------
+STAMINA (7 pontos) — sem ordem de turno fixa. Agir gasta Stamina e
+devolve metade dela aos outros, o que faz o combate alternar.
+
+ATAQUE EM TRÊS NÍVEIS — Fraco (1 Sta, 95%), Forte (2 Sta, 75%),
+Feroz (3 Sta, 55%). Cada acerto sobe a precisão dos seguintes.
+
+GRADE DE ELEMENTOS (no lugar de MP) — acertar libera níveis:
+Fraco +1, Forte +2, Feroz +3. Elemento de nível alto fica travado
+até você liberar. Cada um se esgota ao usar e volta na próxima batalha.
+
+EFEITO DE CAMPO — as 3 últimas cores dão ±10% de poder por slot.
+Fogo x Água, Vento x Terra, Luz x Trevas.
+
+TROCA LIVRE — não custa Stamina (GDD, seção 5).
+
+
+PONTO EM ABERTO — decisão de design
+-----------------------------------
+A fórmula de dano físico é `ataque x poder - defesa`, com a defesa
+subtraindo integralmente. Como a Defesa do Tanque cresce +3,8 por
+nível, o Garrik já é quase imune aos inimigos comuns no nível 5 —
+você vai ver "1 de dano" no log com frequência.
+
+Isso piora conforme os níveis sobem. Duas saídas:
+  a) a defesa subtrair só metade (igual à fórmula mágica), ou
+  b) mitigação proporcional: dano x (1 - def/(def+K)).
+O GDD não define essa fórmula, então a escolha é sua.
+
+
+AINDA NÃO EXISTE
+----------------
+- Som e música.
+- Modelos de artista (os atuais são primitivas geométricas).
+- Árvore de BP completa (cada personagem tem 2 dos 20 nós, então só
+  2 Elementos aparecem na grade).
+- Bestiário completo, mapas, diálogos, menus, progressão de nível.
+
+
+DETALHE TÉCNICO
+---------------
+A janela abre com "(DEBUG)" no título porque roda pelo binário do
+editor. Para um .exe único é preciso baixar os export templates do
+Godot (~1 GB do site oficial) e exportar o projeto.
+
+Projeto-fonte: ..\Cronicas de Aurethis - Godot

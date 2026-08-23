@@ -1,0 +1,67 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Crônicas de Aurethis"
+run/main_scene="res://scenes/tactics/TacticsScene.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+BattleManager="*res://scripts/core/BattleManager.gd"
+PsxVisualsGd4AutoLoad="res://addons/psx_visuals_gd4/scripts/AutoLoad.gd"
+PsxVisualsGd4AutoApply="res://addons/psx_visuals_gd4/scripts/AutoApply.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+## canvas_items + expand: a HUD acompanha o tamanho da janela sem esticar o
+## texto, que e o que faz a mesma tela servir monitor e celular.
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ps1_shader_mixer/plugin.cfg", "res://addons/psx_visuals_gd4/plugin.cfg")
+
+[shader_globals]
+
+; Usado pelos shaders de addons/psx_style. 1.0 = grade de snap 160x120, que e a
+; resolucao de vertice do console original. Baixar o valor engrossa o tremor.
+precision_multiplier={
+"type": "float",
+"value": 1.0
+}
+psx_affine_strength={
+"type": "float",
+"value": 1.0
+}
+psx_bit_depth={
+"type": "int",
+"value": 5
+}
+psx_fog_color={
+"type": "color",
+"value": Color(0.35, 0.33, 0.45, 0)
+}
+psx_fog_far={
+"type": "float",
+"value": 26.0
+}
+psx_fog_near={
+"type": "float",
+"value": 13.0
+}
+psx_snap_distance={
+"type": "float",
+"value": 0.025
+}

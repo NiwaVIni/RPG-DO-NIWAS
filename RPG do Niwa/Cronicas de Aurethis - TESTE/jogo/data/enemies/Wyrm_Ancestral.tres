@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Wyrm Ancestral"
+family = "Wyrms"
+level = 20
+mhp = 640.0
+mmp = 0.0
+atk = 141.0
+def = 83.0
+mat = 83.0
+mdf = 70.0
+agi = 30.0
+luk = 20.0
+exp_reward = 38
+is_boss = false

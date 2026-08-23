@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Trapaceiro Elite"
+family = "Trapaceiros das Sombras"
+level = 12
+mhp = 136.0
+mmp = 0.0
+atk = 66.0
+def = 16.0
+mat = 20.0
+mdf = 16.0
+agi = 23.0
+luk = 13.0
+exp_reward = 23
+is_boss = false

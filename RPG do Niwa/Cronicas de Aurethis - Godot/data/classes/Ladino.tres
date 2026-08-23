@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Ladino"
+mhp_base = 110.0
+mhp_growth = 20.0
+mmp_base = 25.0
+mmp_growth = 2.2
+atk_base = 15.0
+atk_growth = 2.6
+def_base = 10.0
+def_growth = 1.6
+mat_base = 8.0
+mat_growth = 1.0
+mdf_base = 9.0
+mdf_growth = 1.4
+agi_base = 18.0
+agi_growth = 2.6
+luk_base = 14.0
+luk_growth = 1.8

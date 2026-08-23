@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ClassData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ClassData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+role_name = "Clérigo"
+mhp_base = 95.0
+mhp_growth = 16.0
+mmp_base = 45.0
+mmp_growth = 5.0
+atk_base = 9.0
+atk_growth = 1.3
+def_base = 10.0
+def_growth = 1.5
+mat_base = 16.0
+mat_growth = 2.8
+mdf_base = 18.0
+mdf_growth = 3.0
+agi_base = 9.0
+agi_growth = 1.1
+luk_base = 14.0
+luk_growth = 1.7
