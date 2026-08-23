@@ -84,6 +84,15 @@ func _ready() -> void:
 	_demo_magia = OS.get_cmdline_user_args().has("--demo-magia")
 	_demo_tela = Snapshot.arg("--demo-tela", "")
 	_demo_critico = OS.get_cmdline_user_args().has("--demo-critico")
+	## Demo e captura NUNCA escrevem no save do jogador. Um roteiro de
+	## conferência gasta BP, troca slot e reordena a party; rodar a captura
+	## não pode custar a build de ninguém. De quebra, partir sempre da
+	## sugestão inicial deixa as capturas iguais entre execuções.
+	if _modo_conferencia():
+		PartyLoadout.caminho_ativo = "user://loadout_demo.json"
+		if FileAccess.file_exists(PartyLoadout.caminho_ativo):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(
+				PartyLoadout.caminho_ativo))
 	_montar_render()
 	_montar_mundo()
 	_montar_hud()
@@ -233,6 +242,14 @@ func _montar_hud() -> void:
 ## que o grupo é montado. Montar antes e remontar depois seria mais simples
 ## de escrever e mentiria na tela de preparação, que mostra a ficha de quem
 ## ainda não existe.
+## Estamos numa execução automatizada (demo ou captura), e não com um jogador
+## na frente? Reunido numa função só porque a resposta decide três coisas
+## diferentes: onde o loadout é gravado, se a preparação aparece e se a
+## captura por cronômetro dispara.
+func _modo_conferencia() -> bool:
+	return _demo_auto or _demo_ocioso or _demo_menu or _demo_magia\n		or _demo_critico or _demo_tela != "" or Snapshot.pedido()\n		or Snapshot.tira_pedida()
+
+
 func _iniciar_batalha() -> void:
 	_loadout = PartyLoadout.carregar()
 	## Captura e demo entram direto no combate: a preparação é decisão do
@@ -241,12 +258,62 @@ func _iniciar_batalha() -> void:
 	if _demo_tela == "preparacao":
 		prep.abrir(_loadout)
 		return
-	if _demo_auto or _demo_ocioso or _demo_menu or _demo_magia \
+	if _demo_tela == "prep_fluxo":
+		_conferir_fluxo_de_preparacao()
+		return
+	if _modo_conferencia():
 		or _demo_critico or _demo_tela != "" or Snapshot.pedido() \
 		or Snapshot.tira_pedida():
 		_montar_batalha()
 		return
 	prep.abrir(_loadout)
+
+
+## Percorre por código o caminho inteiro que o jogador percorre com as mãos:
+## preparação → trocar slot → abrir a rede → comprar → voltar para a
+## preparação → começar a batalha. É o único jeito de conferir a AMARRAÇÃO
+## entre as duas telas por linha de comando; cada peça isolada já tem teste.
+func _conferir_fluxo_de_preparacao() -> void:
+	prep.abrir(_loadout)
+	await get_tree().process_frame
+	var quem := _loadout.ordem[0]
+	print("[fluxo] preparação aberta com %d em campo" % _loadout.ordem.size())
+
+	## 1. trocar o slot ativo pela tela de preparação.
+	prep._definir_slot(quem, 1)
+	print("[fluxo] slot ativo de %s: %d" % [quem, _loadout.slot_ativo(quem) + 1])
+
+	## 2. abrir a rede a partir dela e comprar um nó de verdade.
+	_abrir_rede_de(quem)
+	await get_tree().process_frame
+	var p := _loadout.slot_de(quem, 1)
+	var antes := p.pontos()
+	var g := ProgressionGraph.obter()
+	for id in g.ordem:
+		if g.pode_adquirir(id, p.adquiridos, p.pontos()):
+			rede._sel = id
+			rede._tentar_adquirir()
+			rede._confirmar_modal()
+			break
+	print("[fluxo] BP de %s no slot 2: %d -> %d" % [quem, antes, p.pontos()])
+
+	## 3. fechar a rede: tem de cair de volta na preparação, não na batalha.
+	rede.fechar()
+	await get_tree().create_timer(0.4).timeout
+	print("[fluxo] rede fechada; preparação aberta? %s" % str(prep.aberto()))
+
+	## 4. confirmar e conferir que o grupo montou com o que foi escolhido.
+	_ao_confirmar_preparacao()
+	await get_tree().process_frame
+	var u: TacticalUnit = null
+	for a in batalha.aliados:
+		if a.unit_name == quem:
+			u = a
+			break
+	print("[fluxo] em campo: %s build %s, %d habilidades, Golpe %d" % [
+		u.unit_name, u.build_id, batalha.habilidades_de(u).size(), int(u.atk)])
+	print("[fluxo] arquivo salvo tem slot ativo %d" % (
+		PartyLoadout.carregar().slot_ativo(quem) + 1))
 
 
 func _ao_confirmar_preparacao() -> void:
@@ -336,7 +403,15 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				## A caixa de confirmação de compra, que agora aparece em toda
 				## compra e precisa mostrar preço E efeito.
 				_abrir_rede()
-				rede._navegar(Vector2(0.4, -1.0))
+				## Escolhe um nó que REALMENTE dá para comprar. Navegar às cegas caía
+				## num nó bloqueado e a captura saía sem a caixa que ela existe para
+				## mostrar.
+				var pr := _loadout.progresso_de(batalha.atual.unit_name)
+				for id in ProgressionGraph.obter().ordem:
+					if ProgressionGraph.obter().pode_adquirir(id, pr.adquiridos, pr.pontos()):
+						rede._sel = id
+						rede._atualizar()
+						break
 				rede._tentar_adquirir()
 			"rede_build":
 				_abrir_rede()

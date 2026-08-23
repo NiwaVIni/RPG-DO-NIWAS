@@ -141,12 +141,20 @@ func _montar_fita() -> void:
 	_fita = HBoxContainer.new()
 	_fita.add_theme_constant_override("separation", 6)
 	_fita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	## Os chips somados podem passar da largura da tela quando o grupo é
+	## grande. Aqui eles CORTAM em vez de empurrar o contador de BP para fora
+	## da tela — perder o último chip é ruim, perder o contador é pior.
+	_fita.clip_contents = true
 	linha.add_child(_fita)
 
+	## O contador fica fora do HBox e é posicionado à mão em `_ajustar`. Dentro
+	## do container ele dependia da largura mínima somada dos chips e saía
+	## cortado pela borda direita ("Slot 1 · BP 5 /").
 	_pontos_rot = _rotulo("", 17, PONTO, false)
 	_pontos_rot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_pontos_rot.size_flags_horizontal = Control.SIZE_SHRINK_END
-	linha.add_child(_pontos_rot)
+	_pontos_rot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pontos_rot.name = "Contador"
+	_raiz.add_child(_pontos_rot)
 
 
 func _montar_painel() -> void:
@@ -290,6 +298,14 @@ func _ajustar() -> void:
 	_modal.custom_minimum_size.x = minf(540.0 * _escala, tela.x - 32.0)
 
 	_pontos_rot.add_theme_font_size_override("font_size", int(17.0 * _escala))
+	var largura_contador := roundf(220.0 * _escala)
+	_pontos_rot.size = Vector2(largura_contador, altura_fita)
+	_pontos_rot.position = Vector2(tela.x - largura_contador - 12.0, 0.0)
+	_pontos_rot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	## Os chips param antes de onde o contador começa.
+	barra.size.x = tela.x
+	_fita.custom_minimum_size.x = 0.0
+	_fita.size.x = maxf(40.0, tela.x - largura_contador - 32.0)
 
 
 ## --- Dados -------------------------------------------------------------------
@@ -443,7 +459,12 @@ func _montar_detalhe() -> void:
 			_conteudo.add_child(_rotulo(previa, int(13.0 * _escala), BOM))
 
 	_conteudo.add_child(_separador())
-	_conteudo.add_child(_rotulo("Em campo agora", int(11.0 * _escala), TEXTO_FRACO))
+	## Editando um slot guardado, a ficha abaixo é hipotética. Chamá-la de "em
+	## campo agora" seria mentira — e é justamente o engano que esta tela
+	## precisa evitar.
+	_conteudo.add_child(_rotulo(
+		"Em campo agora" if _editando_o_ativo() else "Se usar o slot %d" % (_slot + 1),
+		int(11.0 * _escala), TEXTO_FRACO))
 	_conteudo.add_child(_rotulo(_ficha(u), int(12.0 * _escala), TEXTO))
 
 	var nomes_hab: Array[String] = []
