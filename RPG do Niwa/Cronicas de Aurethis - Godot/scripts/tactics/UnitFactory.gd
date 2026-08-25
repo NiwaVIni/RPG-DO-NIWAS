@@ -15,11 +15,27 @@ const CHARACTER_DIR := "res://data/characters/"
 const ENEMY_DIR := "res://data/enemies/"
 
 
+## Passo de cada família do bestiario. Fora daqui, 4.
+const PASSO_DA_FAMILIA := {
+	"Chefes": 3,
+	"Guardioes de Pedra": 2,
+	"Geleiformes": 3,
+	"Wyrms": 4,
+	"Feras da Mare": 5,
+	"Trapaceiros das Sombras": 5,
+	"Espiritos Elementais": 4,
+	"Ecos": 3,
+}
+
+
 ## `progresso` e opcional: sem ele a unidade sai so com o que a build da, que e
 ## exatamente o comportamento de antes da rede existir. Com ele, os nos entram
 ## por cima.
+## `arma_id` é o que o jogador equipou (ver `Armory`). Vazio significa "a arma
+## de identidade" — e continua sendo o padrão, para todo chamador antigo
+## (testes, folhas de contato, prévia de slot) sair exatamente como saía.
 static func do_personagem(nome: String, build_id: String, nivel: int,
-		progresso: CharacterProgress = null) -> TacticalUnit:
+		progresso: CharacterProgress = null, arma_id: String = "") -> TacticalUnit:
 	var build := BuildLibrary.obter(build_id)
 	var u := TacticalUnit.new()
 	u.unit_name = nome
@@ -46,7 +62,18 @@ static func do_personagem(nome: String, build_id: String, nivel: int,
 	u.move_range = build.mobilidade
 	u.attack_range = build.alcance
 	u.palette_key = build.paleta
-	u.definir_habilidades(_habilidades(build, progresso))
+	## A identidade entra por cima da build, e só nos campos dela. Arma,
+	## adereço e traço são da PESSOA; cor, curva e papel continuam da build.
+	u.arma = Identidades.arma(nome, "")
+	u.adereco = Identidades.adereco(nome, "")
+	u.traco = Identidades.traco(nome)
+	## A arma equipada entra por cima da de identidade, e só se houver uma.
+	## Vem ANTES da rede de propósito: os nós somam valor fixo e as passivas
+	## multiplicam o resultado, então a arma precisa já estar na conta quando
+	## a porcentagem passar — senão equipar tarde renderia menos que equipar
+	## cedo, e nada na tela explicaria por quê.
+	_equipar(u, arma_id)
+	u.definir_habilidades(_habilidades(build, progresso, nome))
 	## A resistencia vem da build, nao da pessoa: e mais uma coisa que a
 	## escolha do jogador decide, e nao a ficha do personagem.
 	u.resistencias = Elements.tabela_de_build(build.id)
@@ -58,9 +85,46 @@ static func do_personagem(nome: String, build_id: String, nivel: int,
 	## mesmo no renderia o dobro em quem estivesse na build certa.
 	_aplicar_rede(u, progresso)
 
+	## Os traços que mexem na FICHA entram aqui, depois de build, rede e
+	## passivas. Os que só se sabem no momento do golpe moram em
+	## `TacticalCombat`; os que dependem do turno, em `TacticsBattle`.
+	_aplicar_traco(u)
+
 	## O .tres serve para retrato e texto de tela, não para número.
 	u.source = _carregar_personagem(nome)
 	return u
+
+
+## Põe a arma equipada na mão da unidade: troca o DESENHO e soma os números.
+##
+## O desenho é o ponto todo do sistema de armas: o cliente pediu que trocar
+## arco por espada apareça no personagem. Como a chave do cache de sprite já
+## inclui `u.arma`, mudar esta string é o suficiente para o tabuleiro inteiro
+## — parado, andando, atacando e no retrato — mostrar a arma nova.
+##
+## Id desconhecido cai de volta na arma de identidade em vez de deixar a
+## unidade desarmada: save antigo citando arma removida é caso normal, e
+## sprite sem arma lê como desenho quebrado.
+static func _equipar(u: TacticalUnit, arma_id: String) -> void:
+	if arma_id == "" or not Armory.tem(arma_id):
+		return
+	u.arma_id = arma_id
+	var desenho := Armory.visual(arma_id)
+	if desenho != "":
+		u.arma = desenho
+	u.atk += float(Armory.modificador(arma_id, "atk"))
+	u.mat += float(Armory.modificador(arma_id, "mat"))
+	u.def += float(Armory.modificador(arma_id, "def"))
+	u.mdf += float(Armory.modificador(arma_id, "mdf"))
+	u.agi += float(Armory.modificador(arma_id, "agi"))
+	u.luk += float(Armory.modificador(arma_id, "luk"))
+	u.attack_range += Armory.modificador(arma_id, "alcance")
+	u.move_range += Armory.modificador(arma_id, "mobilidade")
+	## Piso de 1: uma arma pesada não pode zerar o passo nem o alcance. Uma
+	## unidade com alcance 0 não consegue atacar nada, e a tela não teria
+	## como dizer que a culpa é da espada.
+	u.attack_range = maxi(1, u.attack_range)
+	u.move_range = maxi(1, u.move_range)
 
 
 ## Soma os nos de atributo da rede. Valores fixos, nunca percentuais: o jogador
@@ -79,15 +143,53 @@ static func _aplicar_rede(u: TacticalUnit, progresso: CharacterProgress) -> void
 	u.luk += float(b.get("luk", 0))
 	u.move_range += int(b.get("mobilidade", 0))
 	u.attack_range += int(b.get("alcance", 0))
+
+	## As passivas de atributo entram DEPOIS dos nós, e em porcentagem.
+	## A ordem importa: aplicadas antes, elas multiplicariam só a curva da
+	## build e o jogador não veria o ganho crescer conforme a rede anda.
+	_aplicar_passivas_de_atributo(u, progresso)
+
+	## Só depois de tudo somado: encher a barra antes deixaria HP e MP
+	## parados no valor antigo e a unidade nasceria com a barra pela metade.
 	u.hp = u.max_hp
 	u.mp = u.max_mp
+
+
+## Passivas que mexem em número da ficha. Cada uma multiplica UM atributo, e
+## a porcentagem é lida em cima do total já somado (curva da build + nós da
+## rede), que é o que faz a passiva valer mais em quem investiu naquilo.
+##
+## Toda passiva de `NodeCatalog.PASSIVAS` precisa de efeito real — aqui ou em
+## `_habilidades`. `ProgressionTests` percorre a tabela inteira e reprova
+## qualquer uma que não mude nada.
+static func _aplicar_passivas_de_atributo(u: TacticalUnit,
+		progresso: CharacterProgress) -> void:
+	if progresso.tem_passiva("reserva_funda"):
+		u.max_mp = roundf(u.max_mp * 1.15)
+	if progresso.tem_passiva("folego_longo"):
+		u.max_hp = roundf(u.max_hp * 1.12)
+	if progresso.tem_passiva("couraca_batida"):
+		u.def = roundf(u.def * 1.12)
+	if progresso.tem_passiva("foco_aceso"):
+		u.mat = roundf(u.mat * 1.12)
+	if progresso.tem_passiva("sangue_frio"):
+		u.luk = roundf(u.luk * 1.15)
 
 
 ## Monta a lista de habilidades: a da build primeiro, as da rede depois, com as
 ## passivas aplicadas por cima de todas.
 static func _habilidades(build: TacticalBuild,
-		progresso: CharacterProgress) -> Array[TacticalSkill]:
+		progresso: CharacterProgress, nome := "") -> Array[TacticalSkill]:
 	var lista: Array[TacticalSkill] = []
+	## A ASSINATURA vem primeiro, antes até da habilidade da build.
+	##
+	## A ordem é a prova da promessa: seja qual for a build, a primeira
+	## linha do menu depois de Atacar é sempre a habilidade daquela pessoa.
+	## Se ela viesse depois, uma build com muitos nós de rede empurraria a
+	## assinatura para o fim da lista e o personagem sumiria dentro do papel.
+	var propria := Identidades.assinatura(nome)
+	if propria != null:
+		lista.append(propria)
 	var principal := build.skill()
 	if principal != null:
 		lista.append(principal)
@@ -107,21 +209,59 @@ static func _habilidades(build: TacticalBuild,
 		if progresso.tem_passiva("projecao"):
 			for s3 in lista:
 				s3.alcance_max += 1
+		## Recarga um turno menor, nunca abaixo de zero. Vale mais nas
+		## habilidades caras, que é onde a espera realmente pesa.
+		if progresso.tem_passiva("cadencia"):
+			for s4 in lista:
+				s4.recarga = maxi(0, s4.recarga - 1)
 
 	return lista
+
+
+## Traços de ficha: alcance, movimento e MP inicial.
+##
+## Cada um destes muda um número que o jogador VÊ na tela de status — essa é
+## a regra do arquivo `Identidades`, e ela existe porque traço invisível é
+## indistinguível de traço inexistente.
+static func _aplicar_traco(u: TacticalUnit) -> void:
+	match u.traco:
+		Identidades.LONGO_ALCANCE:
+			u.attack_range += 1
+			for s in u.skills:
+				s.alcance_max += 1
+		Identidades.VENTO:
+			u.move_range += 1
+		Identidades.MARE:
+			## Começa com uma reserva maior, e ainda repõe por turno em
+			## `TacticsBattle`. Os dois juntos são o que a faz durar a batalha
+			## inteira lançando, que é o jeito de jogar dela.
+			u.max_mp = roundf(u.max_mp * 1.10)
+			u.mp = u.max_mp
 
 
 static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	var u := TacticalUnit.new()
 	u.source = ed
 	u.unit_name = ed.enemy_name
-	u.role_name = ed.family
+	## O rótulo do HUD junta família e papel: "Ecos · Suporte". Sem o papel,
+	## dois Ecos que fazem coisas opostas apareciam com a mesma legenda, e o
+	## jogador só descobria a diferença apanhando.
+	u.role_name = "%s · %s" % [ed.family,
+		Bestiario.nome_do_papel(Bestiario.papel_de(ed))]
 	u.is_ally = false
 	u.level = maxi(1, ed.level)
 	u.exp_reward = ed.exp_reward
 
+	u.papel = Bestiario.papel_de(ed)
 	u.max_hp = ed.mhp
-	u.max_mp = ed.mmp
+	## O MP sai da CONTA, e não do `.tres`.
+	##
+	## Todo inimigo do jogo tinha `mmp = 0` e toda habilidade de família
+	## custa MP, então `pode_usar` recusava sempre: oito truques
+	## desenhados e nenhum disparado uma vez. O `.tres` continua com o
+	## campo por compatibilidade, mas quem manda é `Bestiario.mp_de`,
+	## para um bicho novo nunca mais nascer mudo.
+	u.max_mp = maxf(ed.mmp, Bestiario.mp_de(ed))
 	u.atk = ed.atk
 	u.def = ed.def
 	u.mat = ed.mat
@@ -131,12 +271,17 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	u.hp = u.max_hp
 	u.mp = u.max_mp
 
-	## Corpo grande anda menos; corpo sem corpo alcança mais longe. Sai da
-	## família, que é o que o bestiário do GDD define.
-	u.move_range = 3 if ed.family in ["Colossos", "Guardioes de Pedra"] else 4
-	u.attack_range = 2 if ed.family in ["Ecos", "Espiritos"] else 1
+	## Passo por família, na mesma faixa 2..5 dos aliados.
+	##
+	## Antes eram dois valores para o bestiario inteiro (3 ou 4) e o campo
+	## ficava sem geografia: qualquer inimigo cobria a mesma distância, então
+	## reconhecer QUEM está vindo não mudava nada no plano. Com a tabela, o
+	## jogador aprende o bestiario pelo passo — o Trapaceiro chega antes de
+	## todo mundo, o Colosso demora dois turnos e dá tempo de sair da frente.
+	u.move_range = int(PASSO_DA_FAMILIA.get(ed.family, 4))
+	u.attack_range = 2 if ed.family in ["Ecos", "Espiritos Elementais"] else 1
 	u.palette_key = "inimigo_" + ed.family.to_lower().replace(" ", "_")
-	u.skill = TacticalSkillbook.da_familia(ed.family)
+	u.skill = Bestiario.habilidade_de(ed)
 	u.resistencias = Elements.tabela_de_familia(ed.family)
 	u.visual_seed = _semente(ed.enemy_name)
 	u.facing = Vector2i(0, 1)
@@ -148,7 +293,7 @@ static func party_do_loadout(l: PartyLoadout) -> Array[TacticalUnit]:
 	var saida: Array[TacticalUnit] = []
 	for nome in l.ordem:
 		saida.append(do_personagem(nome, l.build_de(nome), l.nivel,
-			l.progresso_de(nome)))
+			l.progresso_de(nome), l.arma_de(nome)))
 	return saida
 
 
@@ -157,6 +302,28 @@ static func _carregar_personagem(nome: String) -> Resource:
 	if not ResourceLoader.exists(caminho):
 		return null
 	return load(caminho)
+
+
+## Todos os ids de uma família, em ordem de posto. Serve ao harness de
+## captura: sem isto, cinco das oito famílias nunca aparecem em jogo, porque
+## o grupo do mapa é fixo e só traz três delas.
+##
+## A família sai do `.tres` lido, e não do nome do arquivo: nome de arquivo
+## é convenção, `family` é dado.
+static func ids_da_familia(familia: String) -> Array[String]:
+	var saida: Array[String] = []
+	var dir := DirAccess.open(ENEMY_DIR)
+	if dir == null:
+		push_warning("Sem pasta de inimigos: " + ENEMY_DIR)
+		return saida
+	for arquivo in dir.get_files():
+		if not arquivo.ends_with(".tres"):
+			continue
+		var ed := load(ENEMY_DIR + arquivo) as EnemyData
+		if ed != null and ed.family == familia:
+			saida.append(arquivo.trim_suffix(".tres"))
+	saida.sort()
+	return saida
 
 
 static func carregar_inimigos(ids: Array) -> Array[TacticalUnit]:

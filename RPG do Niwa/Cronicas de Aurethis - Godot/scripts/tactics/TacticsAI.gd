@@ -47,6 +47,17 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	var skill := b.habilidade_de(u)
 	var pode_skill := b.pode_usar(u, skill)
 
+	## O SUPORTE decide antes de todo mundo.
+	##
+	## Um curandeiro que é avaliado pelo mesmo laço dos outros nunca cura:
+	## a pontuação inteira é sobre ATACAR, e a cura não soma nada nela. Ele
+	## sairia com uma habilidade de cura na ficha e passaria a batalha
+	## dando socos — o papel existiria só na etiqueta.
+	if pode_skill and skill.tipo == "cura":
+		var socorro := _plano_de_cura(b, u, skill)
+		if socorro != null:
+			return socorro
+
 	var melhor_nota := -INF
 	for destino in destinos:
 		var avaliacao := _avaliar(b, u, destino, alvos, skill if pode_skill else null)
@@ -59,6 +70,62 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 			plano.habilidade = avaliacao["habilidade"]
 
 	return plano
+
+
+## O turno de quem cura: acha o companheiro mais machucado ao alcance e remenda.
+##
+## Devolve `null` quando não vale a pena, e aí o curandeiro cai no comportamento
+## normal e vai bater em alguém. É de propósito: um suporte que fica parado
+## esperando alguém se machucar é um inimigo que não faz nada, e inimigo que não
+## faz nada é pior que inimigo fácil.
+##
+## `LIMIAR_DE_CURA` existe para ele não gastar o remendo num arranhão. Curar
+## alguém com 95% de vida queima o MP dos três usos e não muda nada na luta — e
+## deixa o jogador achando que o bicho é burro, que é pior do que ele ser fraco.
+const LIMIAR_DE_CURA := 0.72
+
+static func _plano_de_cura(b: TacticsBattle, u: TacticalUnit,
+		skill: TacticalSkill) -> Plano:
+	## O "meu time" visto de dentro: se `u` é inimigo, os companheiros dele são
+	## os inimigos do jogador. Um laço só serve aos dois lados.
+	var meu_time := b.vivos(b.inimigos) if not u.is_ally else b.vivos(b.aliados)
+	var feridos: Array[TacticalUnit] = []
+	for quem: TacticalUnit in meu_time:
+		if quem.hp / maxf(1.0, quem.max_hp) <= LIMIAR_DE_CURA:
+			feridos.append(quem)
+	if feridos.is_empty():
+		return null
+
+	var alcance := GridPathfinder.varrer(b.grid, u)
+	var destinos: Array[Vector2i] = alcance.paradas.duplicate()
+	if not destinos.has(u.cell):
+		destinos.append(u.cell)
+
+	var origem := u.cell
+	var melhor: Plano = null
+	var melhor_nota := 0.0
+	for destino: Vector2i in destinos:
+		u.cell = destino
+		for alvo: TacticalUnit in feridos:
+			var d := BattleGrid.distancia(destino, alvo.cell)
+			if d < skill.alcance_min or d > skill.alcance_max:
+				continue
+			## A nota é o BURACO na barra, e não a vida que falta em pontos: um
+			## tanque com 400 de vida a 80% teria buraco maior que um frágil a
+			## 20%, e o curandeiro socorreria o errado.
+			var buraco := 1.0 - alvo.hp / maxf(1.0, alvo.max_hp)
+			## Ficar parado desempata: mover para curar expõe o curandeiro sem
+			## necessidade quando o alvo já estava ao alcance.
+			var nota := buraco * 100.0 + (4.0 if destino == origem else 0.0)
+			if nota > melhor_nota:
+				melhor_nota = nota
+				melhor = Plano.new()
+				melhor.destino = destino
+				melhor.acao = "habilidade"
+				melhor.alvo = alvo.cell
+				melhor.habilidade = skill
+	u.cell = origem
+	return melhor
 
 
 ## Quanto vale terminar o turno neste tile. Simula o ataque a partir dali sem

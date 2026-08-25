@@ -55,11 +55,11 @@ const POR_BUILD := {
 ## Resistência por família do bestiário.
 const POR_FAMILIA := {
 	"Ecos":               {ECO: IMUNE, LUZ: FRACO, FISICO: FORTE},
-	"Espiritos":          {GELO: FORTE, BRASA: FRACO},
+	"Espiritos Elementais": {GELO: FORTE, BRASA: FRACO},
 	"Geleiformes":        {GELO: IMUNE, BRASA: FRACO},
-	"Colossos":           {FISICO: FORTE, TERRA: FORTE, ECO: FRACO},
+	"Chefes":              {FISICO: FORTE, TERRA: FORTE, ECO: FRACO},
 	"Guardioes de Pedra": {TERRA: IMUNE, FISICO: FORTE, GELO: FRACO},
-	"Trapaceiros":        {SOMBRA: FORTE, LUZ: FRACO},
+	"Trapaceiros das Sombras": {SOMBRA: FORTE, LUZ: FRACO},
 	"Wyrms":              {BRASA: IMUNE, GELO: FRACO},
 	"Feras da Mare":      {GELO: FORTE, BRASA: FORTE, ECO: FRACO},
 }

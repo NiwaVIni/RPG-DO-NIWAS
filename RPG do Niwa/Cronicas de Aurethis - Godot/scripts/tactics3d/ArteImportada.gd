@@ -1,0 +1,794 @@
+class_name ArteImportada
+extends RefCounted
+
+## A arte desenhada à mão, recortada das folhas que o cliente entregou.
+##
+## Até aqui TODO sprite do jogo era gerado por código em `SpriteFactory`. Isso
+## resolvia um problema real — dezesseis pessoas × dezesseis poses × três vistas
+## × doze armas são milhares de combinações que nenhuma folha desenhada cobre —
+## e cobrava um preço óbvio na tela: os bonecos eram blocos de cor com braços.
+##
+## As folhas mudam isso onde elas alcançam. A regra de convivência é simples e
+## está toda aqui:
+##
+##   **arte desenhada ganha sempre que existir; onde não existir, o gerador
+##   continua respondendo.**
+##
+## Nada é apagado. O gerador continua sendo o único caminho para os dez
+## personagens que a folha não cobre, para as armas equipáveis e para qualquer
+## bicho novo — e continua sendo o que faz a troca de arma aparecer.
+##
+## O recorte é feito FORA do jogo (as células já estão em `art/importado/` no
+## tamanho final, 64×80, com os pés no chão). Recortar em tempo de execução
+## exigiria carregar duas imagens de 1536×1024 e fatiá-las a cada abertura, para
+## um resultado que nunca muda.
+
+const PASTA := "res://art/importado/"
+
+## --- O que a folha cobre ------------------------------------------------------
+##
+## Seis arquétipos de pessoa e oito de bicho. Os oito bichos cobrem as OITO
+## famílias do bestiário — nenhuma fica de fora. Os seis arquétipos cobrem seis
+## dos dezesseis do elenco, e os outros dez continuam gerados; é a lacuna mais
+## visível deste sistema e está registrada em `docs/EQUIPE.md`.
+
+## Personagem -> arquétipo da folha.
+##
+## O valor é o PREFIXO do arquivo, e não um apelido: `heroi_06` lê
+## `art/importado/heroi_06_<coluna>.png`. Os monstros seguem o mesmo formato com
+## `mons_`, e é assim que folhas de layouts diferentes convivem sem o código
+## precisar saber de qual veio cada um.
+##
+## **Os dezesseis do elenco e os dezesseis heróis desenhados: um para um.**
+##
+## Não foi assim de primeira. O critério anterior era a ARMA — quem empunha
+## espada longa recebe o corpo que empunha espada longa —, e por causa dele
+## cinco personagens ficaram na folha antiga, onde havia besteiro, clériga, mago
+## e bruto. A intenção era não mentir sobre o que a pessoa carrega.
+##
+## O erro estava em olhar para a arma e não para o CAMPO. Em jogo o grupo saía
+## com dois estilos misturados: onze corpos acabados ao lado de cinco mais
+## toscos, e a diferença entre eles saltava muito mais aos olhos do que a arma
+## de qualquer um. O cliente viu na primeira captura e mandou trocar.
+const ARQUETIPO_DE_HEROI := {
+	## --- A arma desenhada bate com a de identidade ----------------------------
+	"Garrik": "heroi_00",   ## Herói da Luz — espada e escudo azul
+	"Fenn": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
+	"Brenna": "heroi_03",   ## Paladino Lunar — haste longa
+	"Tobias": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
+	"Kael": "heroi_06",     ## Mercenário Solar — espada larga, brasa
+	"Pyrrhus": "heroi_07",  ## Duelista da Academia — estoque fino e azul
+	"Kiri": "heroi_08",     ## Ladino Alegre — adagas
+	"Ondina": "heroi_09",   ## Guardião das Marés — sabre curvo e água
+	"Sela": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
+	"Orin": "heroi_14",     ## Escudeiro Cristalino — escudo redondo
+	"Vex": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
+
+	## --- O corpo bate; a arma de identidade continua sendo outra --------------
+	##
+	## Estes cinco empunham cajado, arco ou chicote, e a folha dos dezesseis não
+	## desenha nenhum dos três: ela é toda de gente de lâmina. Eles estavam na
+	## folha ANTIGA por causa disso — lá havia besteiro, clériga, mago e bruto —
+	## e o resultado em campo era um grupo de dois estilos misturados, com cinco
+	## bonecos mais toscos ao lado de onze acabados.
+	##
+	## O cliente viu e mandou trocar: **os dezesseis usam esta folha.** O par foi
+	## escolhido pelo que se lê de longe, que é o elemento e a silhueta, e não
+	## pelo objeto na mão:
+	"Wren": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
+	"Sable": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
+	"Rook": "heroi_10",     ## a caçadora de folhas — a única de mata, como o arco
+	"Nyla": "heroi_12",     ## armadura dourada e relâmpago claro — a luz é dela
+	"Ymira": "heroi_13",    ## lâmina de GELO — casa com o cajado torto e o frio
+	##
+	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha
+	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
+	## desenho da arma de identidade só chega a ser gerado quando NÃO há arte
+	## importada — e agora há, para os dezesseis. Ver `Identidades`.
+}
+
+## Família do bestiário -> arquétipo da folha.
+##
+## Seis casam de primeira. Dois são aproximações que eu escolhi e vale dizer
+## quais: a **vespa** virou Espírito Elemental (é a única outra coisa que voa e
+## lança projétil mágico) e o **morcego** virou Wyrm (asa e sopro). Nenhum dos
+## dois é o desenho ideal para aquela família; são o melhor par disponível.
+const ARQUETIPO_DE_FAMILIA := {
+	"Geleiformes": "mons_pedregulho",
+	"Espiritos Elementais": "mons_vespa",
+	"Feras da Mare": "mons_lobo",
+	"Wyrms": "mons_morcego",
+	"Ecos": "mons_encapuzado",
+	"Guardioes de Pedra": "mons_golem",
+	"Trapaceiros das Sombras": "mons_assassino",
+	"Chefes": "mons_monolito",
+}
+
+## --- As colunas da folha ------------------------------------------------------
+##
+## A coluna é a POSE, e não a posição na folha de origem. As três folhas
+## importadas têm layouts diferentes — uma traz oito poses em duas sub-linhas,
+## outra sete numa linha só, e três dos dezesseis heróis vêm com seis —, e quem
+## resolve isso é o recortador, que grava cada célula já no índice desta lista.
+## O jogo nunca precisa saber de qual folha o personagem veio.
+##
+##   0 frente · 1 costas · 2 perfil · 3 perfil alternado
+##   4 guarda · 5 golpe · 6 dano · 7 derrota · 8 magia
+const FRENTE := 0
+const COSTAS := 1
+const PERFIL := 2
+const PERFIL_B := 3
+const GUARDA := 4
+const GOLPE := 5
+const DANO := 6
+const DERROTA := 7
+## A célula em que o personagem está envolvido pela própria aura.
+##
+## Ela existia nas folhas desde o começo e eu a estava jogando fora: o
+## recortador antigo tratava aura como sujeira e apagava a célula inteira. Era um
+## desperdício duplo — a magia ficava sem imagem própria E o par de poses colado
+## nela morria junto.
+const MAGIA := 8
+
+## Pose do jogo -> coluna da folha, por vista.
+##
+## As dezesseis poses do jogo não cabem em sete células, e não deveriam caber: as
+## cinco do golpe foram medidas do vídeo de referência e existem para dar peso ao
+## ataque. O que este mapa faz é escolher, para cada pose, a célula desenhada
+## MENOS errada — e o `UnitSprite3D` continua aplicando por cima o deslocamento,
+## a inclinação e o tempo de cada quadro, que é de onde vem a animação.
+##
+## `-1` quer dizer "esta pose não tem célula desenhada"; aí o gerador responde.
+const POSE_PARA_COLUNA := {
+	## Parado e andando: a diferença de quadro vem do balanço que o sprite já
+	## aplica. Andar alterna as duas células de perfil, que é o único par de
+	## quadros de caminhada que a folha oferece.
+	"parado": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	## Os quadros SECUNDÁRIOS do gerador — os que ele intercala para o
+	## movimento não picotar. A folha não tem par para eles, então cada um usa
+	## a mesma célula do quadro principal; o balanço vertical e a inclinação que
+	## o `UnitSprite3D` aplica continuam fazendo a diferença entre os dois.
+	##
+	## Estes cinco não estavam aqui e o teste os encontrou. Sem eles, cinco
+	## poses caíam no boneco gerado no meio de uma animação desenhada, e o
+	## personagem trocava de estilo dentro do próprio passo.
+	"parado2": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	"andar_b2": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	"salto2": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+	"magia_b": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"dano_b": {"frente": DANO, "costas": DANO, "perfil": DANO},
+	"andar_a": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	"andar_a2": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+	"andar_b": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+	"salto": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+	## Os três tempos de carga do golpe usam a GUARDA. Ficarem todos na mesma
+	## célula não achata o golpe: o que carrega a antecipação é a arma parada
+	## no alto por 0,18 s, e esse tempo é do `UnitSprite3D`, não do desenho.
+	"preparo": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"preparo2": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"ataque_a": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	## O impacto e o arremate usam o GOLPE, que é a célula com o rastro.
+	"ataque": {"frente": GOLPE, "costas": GOLPE, "perfil": GOLPE},
+	"golpe_fim": {"frente": GOLPE, "costas": GOLPE, "perfil": GOLPE},
+	"golpe_volta": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	## Conjurar recolhe (guarda) e solta (MAGIA, a célula da aura). Antes as duas
+	## metades caíam em guarda e golpe, e a magia saía idêntica a um ataque físico
+	## — mesmo corpo, mesma arma, mesmo arco. Agora o que separa uma da outra não
+	## é só o tempo: é o desenho.
+	"conjura_a": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"conjura_b": {"frente": MAGIA, "costas": MAGIA, "perfil": MAGIA},
+	"magia": {"frente": MAGIA, "costas": MAGIA, "perfil": MAGIA},
+	"dano": {"frente": DANO, "costas": DANO, "perfil": DANO},
+	## Vitória não tem célula própria na folha. Cair na de frente é honesto:
+	## o personagem em pé, olhando para o jogador. Inventar uma pose de festa
+	## esticando o desenho de dano sairia como espasmo.
+	"vitoria": {"frente": FRENTE, "costas": FRENTE, "perfil": FRENTE},
+
+	## --- As poses de evento ---
+	##
+	## Seis eventos que o combate já resolvia e não desenhava: errar, segurar
+	## posição, usar item, morrer, correr e subir degrau. Ver `SpriteFactory`,
+	## onde estão as poses do lado do gerador, para o porquê de cada uma.
+	##
+	## A regra para escolher a célula é a mesma de sempre — a MENOS errada — e
+	## aqui ela decide quase tudo sozinha, porque a folha tem nove células e a
+	## maioria destes gestos não tem desenho próprio em nenhuma delas.
+
+	## A DERROTA tem célula própria, e é a novidade real desta leva.
+	##
+	## As oito famílias do bestiário vêm com um quadro de corpo caído, e ele
+	## estava no disco sem ninguém pedir: `cair()` usava a célula de DANO, então
+	## todo bicho do jogo morria com a pose de "levei uma pancada e continuo em
+	## pé" enquanto a placa afundava por baixo. O desenho existia desde a
+	## primeira folha.
+	##
+	## Os dezesseis heróis NÃO têm essa célula — as duas folhas deles não trazem
+	## quadro de queda —, e para eles o `RECUO` devolve DANO, que é o que se
+	## tinha antes. Ou seja: os bichos melhoram e ninguém piora.
+	"derrota": {"frente": DERROTA, "costas": DERROTA, "perfil": DERROTA},
+
+	## Esquiva: a MESMA vista, com o corpo agachando. Quem carrega o gesto é o
+	## recuo no mundo, e ele sai do `UnitSprite3D`.
+	##
+	## A primeira versão mandava as três vistas para o PERFIL, com um argumento
+	## que parecia bom: esquivar é tirar o tronco do caminho, e o desenho de
+	## tronco mais estreito é o de perfil. A folha de conferência mostrou o que o
+	## argumento não previa — **um personagem de frente virava de lado por quatro
+	## décimos de segundo e voltava.** Isso não lê como esquiva, lê como pirueta,
+	## e é o mesmo defeito que a `vitoria` evita ao ficar na célula de frente.
+	##
+	## Trocar de vista é a coisa mais visível que este sistema sabe fazer: as
+	## três vistas são desenhos diferentes, não ângulos do mesmo. Nenhuma pose
+	## de meio segundo pode pagar esse preço.
+	"esquiva": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	"esquiva_b": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+
+	## Segurar posição: a GUARDA, que é exatamente o corpo pronto e parado.
+	## O segundo quadro é o mesmo desenho respirando — quem segura a posição
+	## fica ali um turno inteiro, e um quadro só congela.
+	"defesa": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"defesa2": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+
+	## Usar item: recolhe na GUARDA e solta na célula de MAGIA.
+	##
+	## É o mesmo par que conjurar usa, e não por preguiça: a célula de magia é o
+	## personagem envolvido pela própria aura, e é o único desenho da folha em
+	## que alguma coisa emana do corpo. Uma poção fazendo efeito é isso. O que
+	## separa item de feitiço aqui é o TEMPO — a tabela do item é bem mais
+	## curta —, e é o mesmo critério que já separa o golpe da magia.
+	"usar_a": {"frente": GUARDA, "costas": GUARDA, "perfil": GUARDA},
+	"usar_b": {"frente": MAGIA, "costas": MAGIA, "perfil": MAGIA},
+
+	## Correr: as mesmas duas células de perfil da caminhada.
+	##
+	## E é aqui que a folha desenhada perde para o gerador, o que vale admitir:
+	## o gerador inclina o corpo para a frente e a corrida dele se distingue do
+	## andar; a arte desenhada não tem quadro inclinado, então o que separa
+	## correr de andar nela é só a CADÊNCIA — os quadros passam mais rápido e o
+	## corpo cobre mais chão por segundo. É pouco, e é o que existe.
+	"correr_a": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL},
+	"correr_b": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+	"correr_ar": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+
+	## Subir degrau: a mesma célula do salto, que é o perfil alternado.
+	"escalar": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
+}
+
+## Poses que NÃO têm célula própria e são DERIVADAS de outra.
+##
+## A folha dá uma imagem por direção, e o jogo pede duas: parado e `parado2`,
+## `andar_a` e `andar_a2`. Sem quadro derivado os dois caíam na mesma célula, e
+## o resultado era visível — **andando de frente ou de costas o personagem era
+## uma imagem parada deslizando pelo chão**, porque de lado a folha oferece dois
+## perfis e de frente não oferece nada.
+##
+## A derivada é o `respiro`: o tronco desce um pixel e as pernas ficam. É o
+## truque mais velho da arte em pixel e funciona pelo mesmo motivo de sempre —
+## o olho lê peso descendo, não lê um pixel.
+##
+## Um pixel, e só no tronco, de propósito. Deformar o corpo inteiro é o que o
+## cliente rejeitou duas vezes no ataque, e o ataque continua sem nada disto:
+## nenhuma pose do golpe está nesta tabela.
+const DERIVADA := {
+	"parado2": "respiro",
+	"andar_a2": "respiro",
+	"andar_b2": "passo",
+	"salto2": "respiro",
+	## As poses de evento que caem na MESMA célula da pose vizinha precisam do
+	## quadro derivado pelo mesmo motivo de sempre: sem ele, o par vira uma
+	## imagem parada e o gesto não acontece.
+	##
+	## `defesa2` respira porque segurar posição dura um turno inteiro.
+	## `esquiva_b` respira porque a volta ao eixo não pode ser um estalo.
+	## `correr_a` e `correr_ar` são as duas metades do ciclo que caem no mesmo
+	## perfil alternado — sem derivada, correr de frente seria uma imagem
+	## deslizando, que foi exatamente o defeito que o `respiro` já consertou na
+	## caminhada.
+	"defesa2": "respiro",
+	## As duas metades da esquiva ficam na mesma célula da pose parada — é o
+	## preço de não trocar de vista. Então elas PRECISAM da derivada, senão o
+	## desvio é o boneco parado deslizando para trás. `esquiva` agacha (tronco
+	## desce) e `esquiva_b` se reergue pelas pernas.
+	"esquiva": "respiro",
+	"esquiva_b": "passo",
+	"correr_a": "passo",
+	"correr_ar": "respiro",
+}
+
+## Quando a célula pedida NÃO existe, o quadro é reconstruído em vez de só recuar.
+##
+## A cadeia de `RECUO` resolve o caso geral bem: golpe recua para guarda, guarda
+## recua para perfil, e o personagem continua no estilo desenhado em vez de
+## voltar a ser boneco gerado no meio da animação.
+##
+## Ela não resolve DUAS poses, e a conta é feia:
+##
+##   **dano**    — só os heróis 00 a 07 têm essa célula. Os oito da parte 2 não
+##                 têm, e para eles `RECUO` devolvia a de FRENTE: **metade do
+##                 elenco apanhava em pé, parado, de braços ao lado do corpo,
+##                 encarando a câmera.** É a reação mais frequente do jogo
+##                 inteiro e ela simplesmente não acontecia para oito pessoas.
+##   **derrota** — NENHUM dos dezesseis tem. As duas folhas não trazem quadro
+##                 de queda; só os bichos trazem. Então os heróis morriam na
+##                 célula de dano (os oito primeiros) ou EM PÉ (os outros oito).
+##
+## Recuar mais fundo não conserta, porque não há para onde: o desenho não existe
+## em folha nenhuma. Então aqui ele é CONSTRUÍDO a partir do que existe, pela
+## mesma técnica que o `respiro` já usa e pelo mesmo motivo — é a diferença
+## entre uma aproximação e nada.
+##
+## Isto é aproximação, e vale dizer em voz alta: o conserto de verdade é um
+## quadro desenhado de dano e um de queda para os dezesseis. Enquanto ele não
+## vem, o corpo ao menos reage.
+const SOCORRO := {
+	DANO: "cambaleio",
+	DERROTA: "colapso",
+}
+
+## Quanto o corpo encolhe ao apanhar, e quanto ele alarga.
+##
+## Sete por cento. É pouco de propósito: `apanhar()` foi ajustado com o cliente
+## para NÃO empurrar, NÃO achatar e NÃO piscar branco — a informação fica toda no
+## desenho e o efeito todo no estouro alaranjado. Um esmagamento forte aqui
+## desfaria essa decisão pela porta dos fundos.
+##
+## A diferença é que aquilo era movimento da PLACA e isto é um quadro parado: um
+## corpo desenhado comprimido lê como corpo absorvendo pancada; uma placa
+## achatando e voltando lê como interruptor. E, principalmente, isto só existe
+## para quem não tem o desenho — quem tem continua com o desenho intacto.
+const QUEDA_ALTURA := 0.88
+const QUEDA_LARGURA := 1.10
+
+## A queda não tem fator: ela tem PROPORÇÃO ALVO.
+##
+## Foi assim que a primeira tentativa errou, e o erro é instrutivo. Comprimir a
+## 52% funcionava para quem partia de um quadro já agachado — o Garrik, cuja
+## célula de dano é um corpo curvado, virava um corpo caído perfeito. E não
+## funcionava para quem partia de um quadro EM PÉ: a Sela comprimida a 52%
+## continuava de pé, só menor. Um personagem que morre encolhendo.
+##
+## O que faz um corpo ler como caído não é ele ser menor, é ele ser mais LARGO
+## que alto. Então o alvo é a proporção, e o fator sai dela: a mesma conta
+## devolve 0,56 para quem já está curvado e 0,33 para quem está ereto, e os dois
+## chegam deitados.
+##
+## Os limites existem porque a conta sozinha exagera nos extremos — um corpo
+## muito fino pediria uma compressão que vira mancha, e um bicho já deitado
+## pediria compressão nenhuma quando ainda assim ele precisa CEDER um pouco.
+const MORTE_ASPECTO := 1.55
+const MORTE_LARGURA := 1.20
+const MORTE_MIN := 0.34
+const MORTE_MAX := 0.72
+
+## Onde fica a cintura, em fração da altura do CORPO (e não da célula, que tem
+## ar em cima). Acima disso é tronco e desce; abaixo é perna e fica.
+const CINTURA := 0.55
+
+## A altura de célula em que TODO número de pixel deste arquivo foi medido.
+##
+## As células passaram de 64×80 para 128×160 quando o recorte deixou de jogar
+## fora a resolução da folha (ver `tools/corta_folhas.py`). Um deslocamento de
+## "um pixel" continua escrito como um pixel, mas ele agora vale METADE do que
+## valia na tela — e o respiro, que já era o menor movimento possível, sumiria.
+##
+## Então a unidade não é mais o pixel: é `1/80 da altura da célula`. `_passos`
+## converte. Assim a mesma constante serve para as duas resoluções, e para a
+## próxima, sem ninguém precisar lembrar de multiplicar.
+const ALTURA_BASE := 80
+
+
+## Quantos pixels DESTA célula valem `n` pixels da célula de referência.
+static func _passos(img: Image, n: int) -> int:
+	return maxi(1, int(round(float(n * img.get_height()) / float(ALTURA_BASE))))
+
+## Cache de texturas já carregadas. As células são arquivos pequenos, mas
+## `load()` a cada quadro de animação é ida ao disco trinta vezes por segundo.
+static var _cache: Dictionary = {}
+
+
+## O arquétipo desta unidade, ou vazio se a folha não cobre.
+static func arquetipo_de(u: TacticalUnit) -> String:
+	if u == null:
+		return ""
+	if u.is_ally:
+		return String(ARQUETIPO_DE_HEROI.get(u.unit_name, ""))
+	## O inimigo guarda a família em `role_name`, mas agora com o papel colado
+	## ("Ecos · Suporte"). A ficha de origem é a fonte confiável.
+	var ed := u.source as EnemyData
+	if ed == null:
+		return ""
+	return String(ARQUETIPO_DE_FAMILIA.get(ed.family, ""))
+
+
+static func cobre(u: TacticalUnit) -> bool:
+	return arquetipo_de(u) != ""
+
+
+## A textura desenhada para esta unidade nesta pose e vista, ou `null`.
+##
+## Devolver `null` é o caminho normal, e não um erro: dez dos dezesseis
+## personagens não têm arte desenhada, e o gerador responde por eles.
+static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
+	var arq := arquetipo_de(u)
+	if arq == "":
+		return null
+
+	## A ARMA EQUIPADA vence a arte desenhada.
+	##
+	## Este é o preço do sistema, e é melhor pagá-lo à vista. A folha traz a arma
+	## PINTADA no corpo: o besteiro tem uma besta, o mago tem um cajado roxo. Se
+	## o jogador puser um martelo na mão do besteiro, a arte desenhada mostraria
+	## a besta — e o cliente pediu, com todas as letras, que trocar de arma
+	## apareça no personagem.
+	##
+	## Então quem equipa alguma coisa volta para o boneco gerado, que sabe
+	## desenhar as doze armas. Quem está com a arma de identidade fica com a arte
+	## desenhada, que é o caso padrão e o que se vê na maior parte do tempo.
+	##
+	## Feio? É um degrau visível. Mas a alternativa é a tela mentir sobre o que a
+	## pessoa está segurando, e isso não é negociável.
+	if u.arma_id != "":
+		return null
+	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
+	if mapa == null:
+		return null
+	var coluna := int((mapa as Dictionary).get(vista, -1))
+	if coluna < 0:
+		return null
+
+	var desejada := coluna
+	coluna = _coluna_existente(arq, coluna)
+	if coluna < 0:
+		return null
+	## A derivada entra na CHAVE do cache: parado e `parado2` saem da mesma
+	## célula e têm de virar duas texturas diferentes.
+	var derivada := String(DERIVADA.get(pose, ""))
+	## Célula pedida ausente e pose de reação: reconstrói em vez de só recuar.
+	## Ver `SOCORRO` — é o que impede metade do elenco de apanhar em pé.
+	if coluna != desejada and SOCORRO.has(desejada):
+		derivada = String(SOCORRO[desejada])
+	var celula := "%s_%d" % [arq, coluna]
+	var chave := celula if derivada == "" else "%s@%s" % [celula, derivada]
+	if _cache.has(chave):
+		return _cache[chave]
+	var caminho := PASTA + celula + ".png"
+
+	var origem := load(caminho) as Texture2D
+	if origem == null:
+		_cache[chave] = null
+		return null
+	## Mipmaps, e reconstruída como `ImageTexture` em vez de sair do importador.
+	##
+	## O mundo roda num SubViewport rebaixado e o personagem ocupa uns trinta
+	## pixels do alvo. Sem mipmap, amostrar oitenta linhas em trinta pela regra
+	## do vizinho mais próximo joga fora dois terços delas e o boneco desmancha.
+	## É o mesmo tratamento que o sprite gerado recebe — e fazê-lo aqui, e não
+	## nas opções de importação, garante que os dois caminhos saiam iguais sem
+	## depender de um arquivo `.import` que alguém pode regravar sem querer.
+	var img := origem.get_image()
+	if derivada == "respiro":
+		img = _respirar(img)
+	elif derivada == "passo":
+		img = _passo(img)
+	elif derivada == "cambaleio":
+		img = _comprimir(img, QUEDA_ALTURA, QUEDA_LARGURA)
+	elif derivada == "colapso":
+		img = _comprimir(img, _fator_de_queda(img), MORTE_LARGURA)
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_cache[chave] = tex
+	return tex
+
+
+## O quadro de PASSO: o tronco onde estava, as pernas um pixel abaixo.
+##
+## É o respiro ao contrário, e existe para a caminhada ter TRÊS imagens em vez
+## de duas. Com duas, andar de frente era o corpo alternando entre dois quadros
+## quase iguais; com três, o ciclo é neutro → tronco desce → pernas descem, que
+## é a leitura de peso passando de um pé para o outro.
+##
+## As pernas descendo alongam a passada em um pixel. Isso é deformação, e é por
+## isso que está SÓ na caminhada: o ataque não deforma nada, e nenhuma pose do
+## golpe entra na tabela de derivadas.
+static func _passo(origem: Image) -> Image:
+	var r := origem.get_used_rect()
+	if r.size.y < 8:
+		return origem
+	var l := origem.get_width()
+	var a := origem.get_height()
+	var cintura: int = r.position.y + int(r.size.y * CINTURA)
+
+	var d := _passos(origem, 1)
+	var saida := Image.create_empty(l, a, false, origem.get_format())
+	## Pernas primeiro, um pixel abaixo. A última linha cai fora do quadro, e
+	## cair fora é o certo: é o pixel do chão, e o pé continua encostado nele.
+	saida.blit_rect(origem, Rect2i(0, cintura, l, a - cintura - d),
+		Vector2i(0, cintura + d))
+	## Tronco por cima, no lugar, misturando pelo alfa.
+	saida.blend_rect(origem, Rect2i(0, r.position.y, l, cintura - r.position.y),
+		Vector2i(0, r.position.y))
+	return saida
+
+
+## Quanto este corpo precisa encolher para ficar DEITADO.
+##
+## Sai da proporção, e não de um número fixo — ver `MORTE_ASPECTO`. Quem já está
+## curvado encolhe pouco; quem está ereto encolhe muito. Os dois chegam com a
+## mesma silhueta larga e baixa, que é o que se lê como corpo no chão a trinta
+## pixels de distância.
+static func _fator_de_queda(img: Image) -> float:
+	var r := img.get_used_rect()
+	if r.size.y <= 0 or r.size.x <= 0:
+		return MORTE_MAX
+	var alvo := (float(r.size.x) * MORTE_LARGURA) / MORTE_ASPECTO
+	return clampf(alvo / float(r.size.y), MORTE_MIN, MORTE_MAX)
+
+
+## Comprime o corpo contra o chão, mantendo os PÉS onde estão.
+##
+## É o quadro que a folha não tem. Apanhar comprime pouco (0,93) e cair comprime
+## muito (0,52), e os dois alargam junto — massa não some, ela se espalha. É a
+## regra mais velha de animação, e é o que faz a compressão ler como peso em vez
+## de o personagem ter encolhido.
+##
+## Ancorar pelos PÉS é o que importa aqui, e é o mesmo motivo pelo qual o
+## recortador enquadra pelos pés: se a compressão fosse pelo centro, o corpo
+## subiria do chão ao encolher e o morto ficaria flutuando meio tile acima do
+## tabuleiro. O chão é a única linha que não pode se mexer.
+##
+## O alargamento é centrado no corpo e não na célula. São coisas diferentes
+## sempre que o desenho não está no meio do quadro — que é o caso de toda pose
+## de ação, onde a arma puxa a caixa para um lado.
+static func _comprimir(origem: Image, fator_a: float, fator_l: float) -> Image:
+	var r := origem.get_used_rect()
+	if r.size.y < 8 or r.size.x < 4:
+		return origem
+	var l := origem.get_width()
+	var a := origem.get_height()
+
+	var corpo := origem.get_region(r)
+	corpo.clear_mipmaps()
+	var nova_a := clampi(int(round(float(r.size.y) * fator_a)), 4, a)
+	var nova_l := clampi(int(round(float(r.size.x) * fator_l)), 4, l)
+	## LANCZOS, e não vizinho mais próximo: isto é redução, e reduzir sem média
+	## come linha sim, linha não. Num corpo de cem pixels reduzido à metade isso
+	## apaga um braço inteiro.
+	corpo.resize(nova_l, nova_a, Image.INTERPOLATE_LANCZOS)
+
+	## Centro horizontal preservado, base preservada.
+	var cx := r.position.x + r.size.x / 2
+	var x := clampi(cx - nova_l / 2, 0, maxi(0, l - nova_l))
+	var y := clampi(r.position.y + r.size.y - nova_a, 0, maxi(0, a - nova_a))
+	var saida := Image.create_empty(l, a, false, origem.get_format())
+	saida.blend_rect(corpo, Rect2i(0, 0, nova_l, nova_a), Vector2i(x, y))
+	return saida
+
+
+## O quadro de respiro: o tronco um pixel abaixo, as pernas onde estavam.
+##
+## Feito com `blend_rect` e não com `blit_rect`: blit copia também o vazio, e o
+## vazio do tronco apagaria a primeira linha das pernas: o personagem perderia
+## um pixel de coxa a cada quadro alternado, o que pisca.
+static func _respirar(origem: Image) -> Image:
+	var r := origem.get_used_rect()
+	if r.size.y < 8:
+		return origem
+	var l := origem.get_width()
+	var a := origem.get_height()
+	var cintura: int = r.position.y + int(r.size.y * CINTURA)
+
+	var d := _passos(origem, 1)
+	var saida := Image.create_empty(l, a, false, origem.get_format())
+	## Pernas primeiro, no lugar delas.
+	saida.blit_rect(origem, Rect2i(0, cintura, l, a - cintura), Vector2i(0, cintura))
+	## Tronco por cima, um pixel abaixo, misturando pelo alfa.
+	saida.blend_rect(origem, Rect2i(0, r.position.y, l, cintura - r.position.y),
+		Vector2i(0, r.position.y + d))
+	return saida
+
+
+## Quantas células a arte importada tem, por arquétipo. Serve à suíte: uma
+## célula que sumiu do disco é o tipo de estrago que só aparece em jogo.
+## A caixa da CABEÇA dentro da faixa de cima, ignorando o que só atravessa.
+##
+## Aparar pela caixa de tinta inteira parecia bastar e não bastava: uma lança
+## erguida, uma pena de chapéu ou a ponta de uma capa entram na faixa da cabeça
+## e a alargam para o dobro. O rosto então é reduzido para caber no quadro junto
+## com a lança, e sai pequeno demais para se reconhecer quem é — que é a única
+## coisa que um retrato precisa fazer.
+##
+## A diferença entre cabeça e travessia é quanta tinta cada COLUNA tem: a
+## cabeça preenche a faixa quase toda, a haste da lança preenche dois pixels.
+## Então a caixa é o trecho contínuo de colunas cheias em volta da mais cheia
+## de todas, que é sempre o meio do rosto.
+static func _caixa_da_cabeca(faixa: Image) -> Rect2i:
+	var l := faixa.get_width()
+	var a := faixa.get_height()
+	var tinta := PackedInt32Array()
+	tinta.resize(l)
+	var cheio := 0
+	var pico := 0
+	for x in range(l):
+		var n := 0
+		for y in range(a):
+			if faixa.get_pixel(x, y).a > 0.02:
+				n += 1
+		tinta[x] = n
+		if n > tinta[pico]:
+			pico = x
+		cheio += n
+	if cheio == 0:
+		return faixa.get_used_rect()
+
+	var minimo := maxi(1, tinta[pico] * 30 / 100)
+	var e := pico
+	while e > 0 and tinta[e - 1] >= minimo:
+		e -= 1
+	var d := pico
+	while d < l - 1 and tinta[d + 1] >= minimo:
+		d += 1
+
+	## Altura: dentro dessas colunas, da primeira à última linha com tinta.
+	var cima := a
+	var baixo := -1
+	for x in range(e, d + 1):
+		for y in range(a):
+			if faixa.get_pixel(x, y).a > 0.02:
+				cima = mini(cima, y)
+				baixo = maxi(baixo, y)
+	if baixo < 0:
+		return faixa.get_used_rect()
+	return Rect2i(e, cima, d - e + 1, baixo - cima + 1)
+
+
+static func celulas_de(arquetipo: String) -> int:
+	var n := 0
+	for i in range(MAGIA + 1):
+		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, i]):
+			n += 1
+	return n
+
+
+## Para onde cada coluna recua quando o desenho dela não existe.
+##
+## Os dezesseis heróis não vieram todos com o mesmo número de células — alguns
+## têm nove, outros só as quatro direções. Sem a cadeia, um herói de quatro
+## células voltaria a ser um boneco gerado no instante em que atacasse, trocando
+## de estilo no meio do golpe.
+##
+## A ordem de recuo é por PARENTESCO de pose, e não pelo número: golpe recua
+## para guarda (as duas são de ação), guarda recua para perfil (corpo de lado),
+## dano recua para frente. Recuar tudo para a frente faria o personagem
+## encarar a câmera no meio de um ataque lateral.
+const RECUO := {
+	COSTAS: [FRENTE],
+	PERFIL: [PERFIL_B, FRENTE],
+	PERFIL_B: [PERFIL, FRENTE],
+	## Três heróis vieram com uma pose de ação só, e ela é a estocada — o GOLPE.
+	## A guarda deles recua para o perfil parado, que é exatamente o que uma
+	## guarda é: o corpo de lado, antes de sair. Recuar guarda para golpe seria o
+	## contrário, e o ataque começaria pelo fim.
+	GUARDA: [PERFIL, PERFIL_B, FRENTE],
+	GOLPE: [GUARDA, PERFIL, PERFIL_B, FRENTE],
+	## O dano recua para a GUARDA antes da frente.
+	##
+	## Era só `[FRENTE]`, e a razão escrita na época era boa: "recuar tudo para a
+	## frente faria o personagem encarar a câmera no meio de um ataque lateral" —
+	## e para o dano encarar a câmera parecia certo, porque quem apanha se vira.
+	##
+	## O que essa razão não previu é que a folha da PARTE 2 não traz célula de
+	## dano nenhuma. Não era um caso de borda: são oito dos dezesseis, e o que se
+	## via era o personagem em pé, de braços ao lado do corpo, sorrindo para a
+	## câmera enquanto o número vermelho subia. A guarda é um corpo TENSO, e um
+	## corpo tenso comprimido (ver `SOCORRO`) lê como pancada; a pose neutra
+	## comprimida lê como o boneco encolhendo.
+	DANO: [GUARDA, FRENTE],
+	DERROTA: [DANO, GUARDA, FRENTE],
+	## A magia recua para o golpe antes de recuar para a guarda: as duas são pose
+	## de ação, e o que a magia não pode virar é o personagem parado de frente
+	## enquanto um feitiço sai dele.
+	MAGIA: [GOLPE, GUARDA, PERFIL, PERFIL_B, FRENTE],
+}
+
+
+static func _coluna_existente(arquetipo: String, desejada: int) -> int:
+	if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, desejada]):
+		return desejada
+	for alternativa: int in RECUO.get(desejada, [FRENTE]):
+		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, alternativa]):
+			return alternativa
+	## Nem a de frente existe: o arquétipo está no mapa e não no disco. Isso é
+	## erro de verdade, e a suíte cobra.
+	push_warning("ArteImportada: nenhuma célula para '%s'" % arquetipo)
+	return -1
+
+
+## O retrato do HUD, recortado da célula de FRENTE.
+##
+## Existe porque o corpo mudou e a cara não: o boneco na tela virava arte
+## desenhada enquanto o rodapé continuava mostrando o busto gerado, dois
+## desenhos do mesmo personagem lado a lado discordando um do outro. É o tipo de
+## detalhe pequeno que faz o jogo inteiro parecer remendado.
+##
+## O recorte é o terço de cima da célula, ampliado para o quadro do retrato. Não
+## é um busto desenhado de verdade — é a cabeça do sprite de perto, e a
+## ampliação por vizinho mais próximo assume isso em vez de tentar disfarçar com
+## interpolação, que só borraria.
+##
+## Aqui a arma equipada NÃO derruba o retrato: o busto é a cara da pessoa, e a
+## cara não muda quando ela troca de espada.
+static func retrato(u: TacticalUnit, lado: int) -> Texture2D:
+	var arq := arquetipo_de(u)
+	if arq == "":
+		return null
+	var chave := "ret_%s_%d" % [arq, lado]
+	if _cache.has(chave):
+		return _cache[chave]
+	var caminho := PASTA + "%s_%d.png" % [arq, FRENTE]
+	if not ResourceLoader.exists(caminho):
+		_cache[chave] = null
+		return null
+	var origem := load(caminho) as Texture2D
+	if origem == null:
+		_cache[chave] = null
+		return null
+
+	var img := origem.get_image()
+	## Acha o CORPO antes de recortar a cabeça.
+	##
+	## A célula é 64×80 com os PÉS fixos no chão, então o alto dela é vazio e a
+	## altura da pessoa varia — o anão de túnica começa vinte linhas abaixo do
+	## espadachim. Recortar o terço de cima da CÉLULA pegava ar e um fio de
+	## cabelo, que foi exatamente o borrão branco que apareceu no rodapé.
+	var corpo := img.get_used_rect()
+	if corpo.size.x <= 0 or corpo.size.y <= 0:
+		_cache[chave] = null
+		return null
+	## Metade do CORPO, a partir do topo dele.
+	##
+	## Começou em um terço, subiu para 42% quando a barba do mago saiu cortada
+	## no meio, e agora está em 52% por causa dos DEZESSEIS. A folha nova tem
+	## gente de rabo de cavalo alto, chapéu de tricorne e penacho: neles o topo
+	## do corpo é cabelo, e o ROSTO, que é a coisa que o retrato existe para
+	## mostrar, ficava encostado na borda de baixo ou cortado.
+	##
+	## Metade não pega tronco porque a proporção é compacta — a cabeça e o
+	## cabelo já são quase metade da pessoa.
+	var alto := maxi(8, corpo.size.y * 52 / 100)
+	var janela := Rect2i(corpo.position.x, corpo.position.y, corpo.size.x, alto)
+	var recorte := Image.create(janela.size.x, janela.size.y, false, img.get_format())
+	recorte.blit_rect(img, janela, Vector2i.ZERO)
+	## E apara de novo: dentro da faixa da cabeça as laterais costumam ser ar,
+	## e sem aparar o rosto sai pequeno no meio de um quadro vazio.
+	var usada := _caixa_da_cabeca(recorte)
+	if usada.size.x > 0 and usada.size.y > 0:
+		var apara := Image.create(usada.size.x, usada.size.y, false, img.get_format())
+		apara.blit_rect(recorte, usada, Vector2i.ZERO)
+		recorte = apara
+	## Cabe no quadro pelo lado MAIOR, para nada ser cortado nem esticado.
+	var k := float(lado) / float(maxi(recorte.get_width(), recorte.get_height()))
+	## Vizinho mais próximo só serve para AMPLIAR.
+	##
+	## Enquanto a célula era 64×80, a cabeça tinha uns vinte e oito pixels e o
+	## quadro do retrato tinha quarenta e oito: era sempre ampliação, e ali o
+	## vizinho mais próximo é o certo — mantém a aresta dura em vez de disfarçar
+	## com interpolação.
+	##
+	## Com a célula a 128×160 a cabeça passou a ser MAIOR que o quadro em boa
+	## parte do elenco, e reduzir por vizinho mais próximo é outra coisa: ele
+	## joga fora linha sim, linha não. Numa cara de cinquenta pixels isso come
+	## um olho e deixa o outro, e o rosto no rodapé fica torto sem motivo
+	## aparente. Reduzir é média — e é o único caso em que borrar de leve é o
+	## comportamento certo.
+	var filtro := Image.INTERPOLATE_NEAREST if k >= 1.0 else Image.INTERPOLATE_LANCZOS
+	recorte.resize(maxi(1, int(recorte.get_width() * k)),
+		maxi(1, int(recorte.get_height() * k)), filtro)
+
+	var quadro := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
+	quadro.fill(Color(0, 0, 0, 0))
+	quadro.blit_rect(recorte,
+		Rect2i(0, 0, recorte.get_width(), recorte.get_height()),
+		Vector2i((lado - recorte.get_width()) / 2, (lado - recorte.get_height()) / 2))
+	var tex := ImageTexture.create_from_image(quadro)
+	_cache[chave] = tex
+	return tex

@@ -53,7 +53,15 @@ static func varrer(grid: BattleGrid, unidade: TacticalUnit, orcamento: int = -1)
 				continue
 			if not grid.passagem_livre(unidade, atual, viz):
 				continue
-			var novo := custo_atual + grid.custo(viz)
+			## Passo Leve (Fenn): todo tile custa um, seja escombro, água ou mato.
+			##
+			## É o traço que mais muda o desenho do alcance na tela, e não o que
+			## mais estica a distância: com quatro de movimento ele continua indo
+			## quatro casas, só que por dentro do pântano que trava todo mundo. O
+			## limite de degrau continua valendo — ele anda por qualquer piso, não
+			## escala paredes.
+			var custo_tile := 1 if unidade.tem_traco(Identidades.PASSO_LEVE) else grid.custo(viz)
+			var novo := custo_atual + custo_tile
 			if novo > limite:
 				continue
 			if not r.custos.has(viz) or novo < int(r.custos[viz]):

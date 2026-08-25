@@ -5,9 +5,9 @@ extends Control
 ##
 ## Tudo é desenhado à mão em `_draw`, sem cena nem textura. O motivo é o mesmo do
 ## resto do projeto — arte gerada em código é auditável e não depende de asset de
-## procedência incerta — mas aqui tem um segundo motivo prático: são quarenta e
-## seis nós que mudam de estado a cada compra, e um nó por Control custaria
-## quarenta e seis nós de árvore recalculando layout a cada quadro.
+## procedência incerta — mas aqui tem um segundo motivo prático: são os sessenta e
+## um nós da rede mudando de estado a cada compra, e um nó por Control custaria
+## sessenta e um nós de árvore recalculando layout a cada quadro.
 ##
 ## Este Control só MOSTRA e responde a "onde eu cliquei". Quem decide se um nó
 ## pode ser comprado é `ProgressionGraph`; quem guarda o que foi comprado é

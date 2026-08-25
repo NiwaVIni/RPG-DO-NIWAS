@@ -12,11 +12,55 @@ extends RefCounted
 ##
 ## Como só se sobe um degrau por passo (BattleGrid.DEGRAU_MAXIMO), as rampas
 ## precisam ser desenhadas: um 3 encostado num 1 é um paredão, não um atalho.
+##
+## ## Dimensionamento
+##
+## A mobilidade do elenco está entre 3 e 5 casas por turno, de propósito. Um
+## mapa de 20x20 transformaria as três primeiras rodadas em caminhada, então
+## todo campo daqui fica na faixa de 11 a 13 de largura por 7 de altura, com os
+## dois lados separados por SEIS fileiras. Seis é o número: com mobilidade 4 o
+## contato acontece na segunda rodada, e a primeira rodada ainda é uma escolha
+## de rota em vez de um "andar para a frente" automático.
+##
+## ## O que faz um cenário ser diferente de outro
+##
+## Não é a cor. É a decisão que o jogador toma no primeiro turno. Cada campo
+## daqui responde a uma pergunta diferente:
+##
+##   vaelthar  — por qual flanco do rasgo eu entro?
+##   mareviva  — pago 3 para cortar o canal ou dou a volta pela passarela?
+##   passo     — subo três casas para ganhar altura ou chego antes lá embaixo?
+##   mata      — que corredor entre as árvores não é uma armadilha?
+##   covil     — que garganta eu tomo, sabendo que não dá para trocar depois?
+##   geleira   — atravesso o gelo liso a descoberto ou rasteio pela neve funda?
+##
+## ## Pontos de partida
+##
+## O elenco tem 16 pessoas e há substituição DURANTE a batalha: quem entra no
+## meio da luta precisa de casa onde nascer. Por isso cada campo declara NOVE
+## pontos por lado, e não cinco, distribuídos em mais de uma fileira. Nove e
+## não dezesseis de propósito: o campo em que dezesseis corpos cabem lado a
+## lado é um campo grande demais para mobilidade 3 a 5, e a substituição existe
+## para trocar quem está em campo, não para colocar todo mundo ao mesmo tempo.
+##
+## Os pontos são a PRIMEIRA escolha, não a única: `TacticsBattle._posicionar`
+## procura a casa livre mais perto quando o ponto está ocupado. O que os nove
+## garantem é que a busca nunca comece longe de onde aquele lado entra.
+##
+## ## Bioma
+##
+## `bioma` é lido pelo TerrainBuilder e decide paleta, adorno e clima. Fica no
+## mapa, e não no construtor, porque quem sabe que Maréviva é uma cisterna é o
+## desenho da cisterna — o construtor só sabe montar caixas.
+
+## --- Ruínas de Vaelthar -------------------------------------------------
+## O campo original. Continua sendo o mapa de estreia.
 
 const VAELTHAR := {
 	"id": "vaelthar",
 	"nome": "Ruínas de Vaelthar",
 	"descricao": "O santuário resistiu. O pátio, não.",
+	"bioma": "ruina",
 	## Norte (y baixo) = santuário elevado e intacto, onde os inimigos esperam.
 	## Sul (y alto) = pátio rachado ao nível do chão, por onde o grupo entra.
 	## O rasgo no meio obriga a escolher um dos dois flancos.
@@ -35,15 +79,15 @@ const VAELTHAR := {
 	],
 	## Onde cada lado entra em campo. A ordem casa com a ordem do elenco.
 	"aliados": [
-		Vector2i(4, 10), Vector2i(6, 10), Vector2i(8, 10),
-		Vector2i(3, 9), Vector2i(9, 9),
+		Vector2i(3, 10), Vector2i(5, 10), Vector2i(7, 10),
+		Vector2i(9, 10), Vector2i(2, 9), Vector2i(4, 9),
+		Vector2i(6, 9), Vector2i(8, 9), Vector2i(10, 9),
 	],
 	"inimigos": [
 		Vector2i(5, 1), Vector2i(7, 1), Vector2i(6, 0),
-		Vector2i(3, 3), Vector2i(9, 3),
+		Vector2i(4, 0), Vector2i(8, 1), Vector2i(4, 1),
+		Vector2i(3, 3), Vector2i(9, 3), Vector2i(6, 2),
 	],
-	## Tiles com comportamento escondido. Nada disso é obrigatório para vencer;
-	## são recompensas de quem repara no cenário.
 	"segredos": {
 		## A laje solta no canto do pátio. Quem pisa acha o que caiu na fenda.
 		Vector2i(2, 8): "laje_solta",
@@ -52,8 +96,319 @@ const VAELTHAR := {
 	},
 }
 
-const MAPAS := {"vaelthar": VAELTHAR}
+
+## --- Cisterna de Maréviva -----------------------------------------------
+## A pergunta aqui é o PREÇO DO ATALHO.
+##
+## O campo é uma cisterna inundada: uma grade de passarelas secas de um degrau
+## (custo 1) sobre um tabuleiro de água parada (custo 3). As passarelas ligam
+## tudo, mas só em ângulo reto — ir na diagonal pela passarela custa doze
+## pontos, cortar a lâmina d'água custa dez. Dez é menos, mas gasta uma rodada
+## inteira dentro da água, onde ninguém está apoiado em nada.
+##
+## É de propósito que a diferença seja de dois pontos e não de dez: atalho que
+## é obviamente melhor não é decisão, é caminho único com passos a mais.
+
+const MAREVIVA := {
+	"id": "mareviva",
+	"nome": "Cisterna de Maréviva",
+	"descricao": "A maré subiu por dentro da pedra e nunca mais desceu.",
+	"bioma": "alagado",
+	"mapa": [
+		"~~1111111~~",
+		"~x1~x~x~1x~",
+		"~~1~~1~~1~~",
+		"~~1111111~~",
+		"~~1~~1~~1~~",
+		"~x1~x~x~1x~",
+		"~~1111111~~",
+	],
+	"aliados": [
+		Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6),
+		Vector2i(3, 6), Vector2i(7, 6), Vector2i(2, 6),
+		Vector2i(8, 6), Vector2i(2, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(5, 0), Vector2i(7, 0),
+		Vector2i(2, 0), Vector2i(8, 0), Vector2i(4, 0),
+		Vector2i(6, 0), Vector2i(2, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		## O ralo da cisterna, no cruzamento central. Quem para em cima dele
+		## sente a corrente ainda viva lá embaixo.
+		Vector2i(5, 3): "veio_dagua",
+		## Pedra da passarela que range: cede e mostra o nicho por baixo.
+		Vector2i(2, 3): "laje_solta",
+	},
+}
+
+
+## --- Passo de Kernvalt --------------------------------------------------
+## A pergunta aqui é ALTURA CONTRA TEMPO.
+##
+## Um corredor de fundo de vale com duas sacadas de rocha a três degraus, uma
+## de cada lado. As sacadas não encostam no chão do desfiladeiro: quem sobe
+## nelas só alcança o inimigo com flecha ou magia, porque o vizinho lateral é
+## sempre outra casa de sacada. Isso separa o elenco em dois papéis sem que
+## nenhuma regra nova precise existir — quem bate de perto desce, quem bate de
+## longe sobe.
+##
+## A rampa é curta de propósito: TRÊS casas para ganhar TRÊS degraus, e as três
+## casas saem do orçamento de movimento de uma rodada inteira. O jogador paga a
+## primeira rodada em posição ou paga em iniciativa; não dá para as duas.
+##
+## A espinha de pedra no meio do vale (as casas de altura 1 na coluna 6) existe
+## para o chão não ser plano: quem chegar primeiro nela leva um degrau de
+## vantagem sem ter deixado o corredor.
+
+const PASSO := {
+	"id": "passo",
+	"nome": "Passo de Kernvalt",
+	"descricao": "Duas paredes, um fundo, e quem estiver em cima decide.",
+	"bioma": "desfiladeiro",
+	"mapa": [
+		"H321,,,,,123H",
+		"H33H.,,,.H33H",
+		"H33H,.1.,H33H",
+		"H33H..1..H33H",
+		"H33H,.1.,H33H",
+		"H33H.,,,.H33H",
+		"H321,,,,,123H",
+	],
+	"aliados": [
+		Vector2i(6, 6), Vector2i(5, 6), Vector2i(7, 6),
+		Vector2i(4, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(5, 5), Vector2i(7, 5),
+	],
+	"inimigos": [
+		Vector2i(6, 0), Vector2i(5, 0), Vector2i(7, 0),
+		Vector2i(4, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(5, 1), Vector2i(7, 1),
+	],
+	"segredos": {
+		## Fresta na parede oeste, no alto da sacada.
+		Vector2i(1, 3): "laje_solta",
+		## Onde a espinha de pedra racha e escorre água de degelo.
+		Vector2i(6, 3): "veio_dagua",
+	},
+}
+
+
+## --- Mata do Orvalho ----------------------------------------------------
+## A pergunta aqui é ONDE ESTÁ O CORREDOR.
+##
+## Nada de altura, nada de custo alto: o chão é musgo raso do começo ao fim. O
+## que decide é a floresta em si. Os troncos não formam corredores retos — o
+## caminho mais curto entre dois pontos quase nunca é a linha reta, e o alcance
+## de movimento sai da varredura como uma mancha torta, não como um losango.
+##
+## O efeito de jogo é o que a floresta sempre faz num tático: linha de tiro
+## curta. Quem depende de distância perde metade do valor aqui, e quem bate de
+## perto ganha as esquinas para chegar sem levar o primeiro golpe.
+##
+## As casas de escombro são troncos caídos: custam 2 e ficam justamente nas
+## brechas largas, para as brechas largas também terem um preço.
+
+const MATA := {
+	"id": "mata",
+	"nome": "Mata do Orvalho",
+	"descricao": "A luz chega mastigada. O que vem depois do tronco, ninguém vê.",
+	"bioma": "floresta",
+	"mapa": [
+		",,#,,,,#,,,",
+		",#,,#H,,#,,",
+		",,,#,,,#,,x",
+		"#,x,,#,,x,#",
+		",,,#,,,#,,,",
+		",#,,#H,,#,,",
+		",,#,,,,#,,,",
+	],
+	"aliados": [
+		Vector2i(5, 6), Vector2i(4, 6), Vector2i(6, 6),
+		Vector2i(3, 6), Vector2i(8, 6), Vector2i(1, 6),
+		Vector2i(0, 6), Vector2i(9, 5), Vector2i(2, 5),
+	],
+	"inimigos": [
+		Vector2i(5, 0), Vector2i(4, 0), Vector2i(6, 0),
+		Vector2i(3, 0), Vector2i(8, 0), Vector2i(1, 0),
+		Vector2i(0, 0), Vector2i(9, 1), Vector2i(2, 1),
+	],
+	"segredos": {
+		## O tronco oco no meio da mata.
+		Vector2i(6, 3): "laje_solta",
+		## O orvalho que dá nome ao lugar, no canto leste.
+		Vector2i(10, 2): "veio_dagua",
+	},
+}
+
+
+## --- Covil de Pedra -----------------------------------------------------
+## A pergunta aqui é QUAL GARGANTA, e ela só se responde uma vez.
+##
+## Duas câmaras ligadas por três gargantas de UMA casa de largura. A rocha
+## entre elas é abismo — não é obstáculo que se contorna, é ausência de piso.
+## Quem entra numa garganta não troca para outra sem voltar à câmara inteira, e
+## voltar custa mais do que a batalha dá de tempo.
+##
+## A garganta do meio é musgo limpo (custo 1) e é a que todo mundo quer; as
+## laterais têm escombro (custo 2) na boca. O resultado é a única coisa que eu
+## queria deste mapa: o jogador comprometendo cinco unidades numa escolha feita
+## na rodada um, sem informação suficiente, e vivendo com ela.
+##
+## Uma casa de largura também significa que a unidade da frente é a única que
+## troca golpes. Quem for posto na frente importa mais aqui do que em qualquer
+## outro campo.
+
+const COVIL := {
+	"id": "covil",
+	"nome": "Covil de Pedra",
+	"descricao": "Três gargantas. Escolha uma; não há como trocar depois.",
+	"bioma": "caverna",
+	"mapa": [
+		" .x.....x. ",
+		" ......... ",
+		"  .  ,  .  ",
+		"  x  ,  .  ",
+		"  .  ,  x  ",
+		" ......... ",
+		" .x.....x. ",
+	],
+	"aliados": [
+		Vector2i(5, 6), Vector2i(4, 6), Vector2i(6, 6),
+		Vector2i(3, 6), Vector2i(7, 6), Vector2i(1, 6),
+		Vector2i(9, 6), Vector2i(2, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(5, 0), Vector2i(4, 0), Vector2i(6, 0),
+		Vector2i(3, 0), Vector2i(7, 0), Vector2i(1, 0),
+		Vector2i(9, 0), Vector2i(2, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		## A poça funda no fim da garganta central.
+		Vector2i(5, 3): "veio_dagua",
+		## Laje de teto caída na boca da garganta oeste.
+		Vector2i(2, 3): "laje_solta",
+	},
+}
+
+
+## --- Geleira de Ashkval -------------------------------------------------
+## A pergunta aqui é A DESCOBERTO OU DEVAGAR.
+##
+## É o único campo sem UM obstáculo sequer. Nada bloqueia, nada corta linha de
+## tiro, e é justamente isso que o torna difícil: a proteção que não existe em
+## forma de pedra tem de sair do orçamento de movimento.
+##
+## O lago congelado do meio é laje lisa (custo 1): quem passa por ali cruza o
+## campo numa rodada e chega inteiro à frente de cinco inimigos que o viram
+## vindo o caminho todo. Os flancos são neve funda (custo 2) e poça de degelo
+## (custo 3): a mesma travessia leva duas rodadas, mas leva por fora, e o
+## inimigo tem de decidir se abre a formação para ir atrás.
+##
+## As duas plataformas de gelo (altura 1) nas bordas norte e sul são as bases
+## de partida. Descer delas é de graça; voltar para elas também. Elas existem
+## para a primeira e a última rodada terem um degrau de vantagem em jogo, senão
+## um campo totalmente plano não teria nenhum.
+
+const GELEIRA := {
+	"id": "geleira",
+	"nome": "Geleira de Ashkval",
+	"descricao": "Nada para se esconder atrás. Só o preço de cada passo.",
+	"bioma": "gelo",
+	"mapa": [
+		"xx~1111111~xx",
+		"xxx.......xxx",
+		"x~x.......x~x",
+		"xx.........xx",
+		"x~x.......x~x",
+		"xxx.......xxx",
+		"xx~1111111~xx",
+	],
+	"aliados": [
+		Vector2i(6, 6), Vector2i(5, 6), Vector2i(7, 6),
+		Vector2i(4, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(6, 0), Vector2i(5, 0), Vector2i(7, 0),
+		Vector2i(4, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		## O buraco de degelo do flanco oeste.
+		Vector2i(1, 2): "veio_dagua",
+		## O que a geleira empurrou até a superfície, no flanco leste.
+		Vector2i(11, 4): "laje_solta",
+	},
+}
+
+
+const MAPAS := {
+	"vaelthar": VAELTHAR,
+	"mareviva": MAREVIVA,
+	"passo": PASSO,
+	"mata": MATA,
+	"covil": COVIL,
+	"geleira": GELEIRA,
+}
+
+## Ordem estável de apresentação. `MAPAS.keys()` já é estável em GDScript, mas
+## depender disso amarra a ordem de exibição à ordem de escrita do dicionário,
+## e um dia alguém reordena o dicionário por gosto e a lista de seleção muda
+## junto sem ninguém pedir.
+const ORDEM := ["vaelthar", "mareviva", "passo", "mata", "covil", "geleira"]
+
+## O último mapa que `obter()` devolveu.
+##
+## Existe por uma razão específica: quem monta o cenário em 3D é o
+## TerrainBuilder, e ele recebe só a BattleGrid — que é feita de Vector2i e não
+## sabe em que lugar do mundo ela fica. Sem isto, o construtor não teria como
+## saber se está montando uma cisterna ou uma geleira, e a cena que amarra os
+## dois é arquivo compartilhado.
+##
+## A alternativa correta a longo prazo está no relatório: a cena injeta o mapa
+## no construtor. Enquanto isso não existe, este campo é a ponte, e ela é
+## segura porque `iniciar()` chama `obter()` imediatamente antes de `construir()`.
+static var _ativo: Dictionary = VAELTHAR
 
 
 static func obter(id: String) -> Dictionary:
-	return MAPAS.get(id, VAELTHAR)
+	var escolhido := id
+	## Atalho de desenvolvimento: `-- --mapa covil` troca o campo sem editar a
+	## cena. É o que permite capturar cada cenário pelo harness enquanto a
+	## escolha de mapa ainda estiver fixa no código da cena.
+	var forcado := _forcado()
+	if forcado != "" and MAPAS.has(forcado):
+		escolhido = forcado
+	_ativo = MAPAS.get(escolhido, VAELTHAR)
+	return _ativo
+
+
+## O mapa que está em campo agora.
+## Qual id o jogo deve carregar: o pedido, ou o forçado por linha de comando.
+##
+## Existe separado de `obter()` porque a CENA precisa saber o id ANTES de
+## montar a batalha — ela passa o id adiante, e quem carrega é a batalha.
+## Sem isto a cena passaria "vaelthar" e `obter` trocaria por baixo, o que
+## funciona mas deixa a cena mentindo sobre o que pediu.
+static func id_escolhido(padrao: String) -> String:
+	var forcado := _forcado()
+	if forcado != "" and MAPAS.has(forcado):
+		return forcado
+	return padrao if MAPAS.has(padrao) else "vaelthar"
+
+
+static func ativo() -> Dictionary:
+	return _ativo
+
+
+static func existe(id: String) -> bool:
+	return MAPAS.has(id)
+
+
+static func _forcado() -> String:
+	var args := OS.get_cmdline_user_args()
+	var i := args.find("--mapa")
+	if i >= 0 and i + 1 < args.size() and not String(args[i + 1]).begins_with("--"):
+		return String(args[i + 1])
+	return ""

@@ -37,7 +37,7 @@ func _ready() -> void:
 	var elenco: Array[TacticalUnit] = []
 	for id in BuildLibrary.ids():
 		elenco.append(UnitFactory.do_personagem(_nome_de(id), id, 8))
-	for familia in ["Ecos", "Colossos", "Guardioes de Pedra", "Trapaceiros", "Wyrms"]:
+	for familia in ["Ecos", "Chefes", "Guardioes de Pedra", "Trapaceiros das Sombras", "Wyrms"]:
 		elenco.append(_inimigo_de(familia))
 
 	var linhas := int(ceil(float(elenco.size()) / float(COLUNAS)))

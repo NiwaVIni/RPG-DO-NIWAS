@@ -179,3 +179,62 @@ static func assentar(img: Image, linhas := 3, forca := 0.30) -> void:
 			var c := img.get_pixel(x, y)
 			if c.a > 0.0 and not c.is_equal_approx(CONTORNO):
 				img.set_pixel(x, y, c.darkened(forca * t))
+
+
+## --- Primitivas minerais ---
+##
+## `esfera`, `tubo` e `tronco` só sabem fazer curva, e curva é o que faz tudo
+## parecer a mesma criatura de longe. Quina é a outra metade do vocabulário:
+## é o que separa pedra de fumaça sem depender de cor nenhuma.
+
+## Losango. Base das criaturas de cristal e do núcleo dos elementais.
+static func losango(img: Image, cx: float, cy: float, rx: float, ry: float,
+		base: Color, deslocamento := 0) -> void:
+	var r := rampa(base)
+	for j in range(int(cy - ry) - 1, int(cy + ry) + 2):
+		var t := 1.0 - absf(float(j) - cy) / maxf(ry, 0.01)
+		if t <= 0.0:
+			continue
+		var meia := rx * t
+		for i in range(int(round(cx - meia)), int(round(cx + meia)) + 1):
+			var u := (float(i) - cx) / maxf(meia, 0.5)
+			var w := (float(j) - cy) / maxf(ry, 0.01)
+			var n := clampf(u * LUZ.x + w * LUZ.y * 0.7, -1.0, 1.0)
+			px(img, i, j, tom(r, n, deslocamento))
+
+
+## Bloco de pedra: retângulo com dois cantos opostos lascados. O retângulo puro
+## lê como caixa de cenário; a lasca é o que o faz ler como rocha partida.
+static func bloco(img: Image, x: int, y: int, w: int, h: int, base: Color,
+		corte := 2, virada := 0.0) -> void:
+	var r := rampa(base)
+	for j in range(h):
+		for i in range(w):
+			if i + j < corte or (w - 1 - i) + (h - 1 - j) < corte:
+				continue
+			var u := (float(i) / maxf(float(w - 1), 1.0)) * 2.0 - 1.0
+			var vv := (float(j) / maxf(float(h - 1), 1.0)) * 2.0 - 1.0
+			var n := clampf(u * LUZ.x + vv * LUZ.y * 0.55 + virada, -1.0, 1.0)
+			px(img, x + i, y + j, tom(r, n))
+
+
+## Cunha triangular apontando numa direção. Chifre, presa, barbatana, espinho —
+## tudo que precisa sair da silhueta e terminar em ponta.
+static func cunha(img: Image, base_c: Vector2, ponta: Vector2, largura: float,
+		cor: Color) -> void:
+	var r := rampa(cor)
+	var passos := int(base_c.distance_to(ponta)) + 1
+	var eixo := (ponta - base_c).normalized()
+	var perp := Vector2(-eixo.y, eixo.x)
+	for i in range(passos + 1):
+		var t := float(i) / float(passos)
+		var c: Vector2 = base_c.lerp(ponta, t)
+		var meia := largura * 0.5 * (1.0 - t)
+		var k := int(meia) + 1
+		for s in range(-k, k + 1):
+			var q: Vector2 = c + perp * float(s)
+			var n := clampf(float(s) / maxf(meia, 0.5) * (perp.x * LUZ.x + perp.y * LUZ.y)
+				+ (1.0 - t) * -0.2, -1.0, 1.0)
+			if absf(float(s)) > meia + 0.5:
+				continue
+			px(img, int(round(q.x)), int(round(q.y)), tom(r, n))

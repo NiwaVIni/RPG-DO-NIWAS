@@ -25,6 +25,20 @@ const BASE := {
 
 ## Os multiplicadores são deliberadamente extremos. Build morna não é escolha —
 ## se todas dessem conta de tudo, atribuir papéis não teria peso nenhum.
+## MOBILIDADE: a faixa inteira do elenco vive entre 3 e 5, e isso é
+## proposital.
+##
+## Movimento é o recurso mais caro de um jogo tático, porque é ele que
+## decide quem alcança quem neste turno. Com o máximo em 6 e o mínimo em 3,
+## a Lâmina atravessava metade do tabuleiro numa vez e o tabuleiro deixava
+## de ter geografia: não havia posição ruim, porque no turno seguinte ela
+## estaria em qualquer outra. Encolher o teto para 5 devolve valor a
+## chegar primeiro — e mantém a Lâmina duas casas à frente do Baluarte,
+## que é a diferença que o jogador realmente sente.
+##
+## O terreno conta junto: escombro custa 2 e água custa 3, então 4 de
+## mobilidade são quatro casas no plano e menos de duas atravessando lama.
+## É por isso que o número parece baixo e não é.
 const BUILDS := {
 	"vanguarda": {
 		"id": "vanguarda", "nome": "Vanguarda", "papel": "Linha de frente",
@@ -59,7 +73,7 @@ const BUILDS := {
 		"descricao": "Anda longe e cobra caro pelas costas. Frágil se for pega.",
 		"mhp": 0.85, "mmp": 0.70, "atk": 1.15, "def": 0.80,
 		"mat": 0.65, "mdf": 0.85, "agi": 1.40, "luk": 1.35,
-		"mobilidade": 6, "alcance": 1, "paleta": "sombra",
+		"mobilidade": 5, "alcance": 1, "paleta": "sombra",
 		"habilidade": {
 			"id": "estocada_sombria", "elemento": Elements.SOMBRA, "recarga": 1, "nome": "Estocada Sombria",
 			"descricao": "Entrada rápida por baixo da guarda. Cruel pelas costas.",
@@ -73,7 +87,7 @@ const BUILDS := {
 		"descricao": "Chega onde os outros não chegam e bate forte quando chega.",
 		"mhp": 1.05, "mmp": 0.70, "atk": 1.20, "def": 0.95,
 		"mat": 0.70, "mdf": 0.90, "agi": 1.15, "luk": 1.05,
-		"mobilidade": 5, "alcance": 1, "paleta": "linho",
+		"mobilidade": 4, "alcance": 1, "paleta": "linho",
 		"habilidade": {
 			"id": "palma_ascendente", "elemento": Elements.FISICO, "recarga": 1, "nome": "Palma Ascendente",
 			"descricao": "Um golpe seco de baixo para cima, com o corpo inteiro.",
@@ -101,7 +115,7 @@ const BUILDS := {
 		"descricao": "Mantém a linha de pé. Sozinha, não resolve nada.",
 		"mhp": 0.85, "mmp": 1.60, "atk": 0.65, "def": 0.90,
 		"mat": 1.15, "mdf": 1.25, "agi": 1.00, "luk": 1.05,
-		"mobilidade": 4, "alcance": 1, "paleta": "luz",
+		"mobilidade": 3, "alcance": 1, "paleta": "luz",
 		"habilidade": {
 			"id": "balsamo_de_vaelthar", "elemento": Elements.LUZ, "recarga": 1, "nome": "Bálsamo de Vaelthar",
 			"descricao": "A luz velha do santuário ainda fecha ferida.",
@@ -129,7 +143,7 @@ const BUILDS := {
 		"descricao": "Levanta vários de uma vez, se estiverem juntos.",
 		"mhp": 0.90, "mmp": 1.40, "atk": 0.70, "def": 0.85,
 		"mat": 1.10, "mdf": 1.10, "agi": 1.15, "luk": 1.10,
-		"mobilidade": 5, "alcance": 1, "paleta": "seda",
+		"mobilidade": 4, "alcance": 1, "paleta": "seda",
 		"habilidade": {
 			"id": "refrao_de_vigilia", "elemento": Elements.ECO, "recarga": 2, "nome": "Refrão de Vigília",
 			"descricao": "Uma nota sustentada que reanima quem está por perto.",

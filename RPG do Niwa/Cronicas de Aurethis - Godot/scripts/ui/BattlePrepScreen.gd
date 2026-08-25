@@ -3,29 +3,32 @@ extends CanvasLayer
 
 ## A tela de preparação: o que o jogador vê antes de a batalha começar.
 ##
-## Responde a três perguntas, nesta ordem, e a nenhuma outra:
+## Responde a DUAS perguntas, e a nenhuma outra:
 ##
-##   1. **quem entra** e em que ordem — a ordem decide de que ponto do mapa cada
-##      um surge, então é decisão tática, não arrumação;
-##   2. **com qual slot de build** cada um entra;
-##   3. **precisa ajustar alguma rede antes?** — daqui se abre a tela de
-##      progressão sem perder o lugar.
+##   1. **quem entra e em que ordem** — a ordem decide de que ponto do mapa
+##      cada um surge, então é decisão tática, não arrumação;
+##   2. **com qual dos dois slots** cada um entra.
 ##
-## O que ela deliberadamente NÃO faz: comprar nós, trocar build, mexer em
-## trilha. Tudo isso é da tela da rede. Duas telas que fazem a mesma coisa é o
-## caminho mais curto para o jogador não saber em qual delas a mudança valeu.
+## Só isso. Comprar nó, trocar build, escolher trilha e redefinir um slot
+## acontecem no [CampScreen], entre uma batalha e outra. Esta tela chegou a
+## abrir a rede e a cobrar BP parado antes de começar, e era um erro de
+## desenho: transformava o início de toda batalha numa sessão de compras
+## apressada, quando o ciclo que o sistema quer é montar dois planos com
+## calma e depois só apontar qual usar.
 ##
 ## Não desenha nada com imagem própria: a paleta e as peças vêm de `TelaEstilo`,
 ## as mesmas da rede, para as duas telas parecerem o mesmo jogo.
 
 ## O jogador confirmou e a batalha pode montar.
 signal comecar()
-## Pediu para abrir a rede de progressão deste personagem.
-signal editar_rede(nome: String)
+## Quer voltar ao acampamento para mexer nas builds.
+signal voltar()
 
-## Abaixo desta largura o painel de detalhe vai para baixo da lista.
-const LIMITE_ESTREITO := 900.0
-const LARGURA_PAINEL := 340.0
+## Repartição do miolo entre a lista de quem entra e o painel de detalhe.
+## Deixou de ser uma largura em pixel: em pixel, a lista ficava espremida em
+## monitor pequeno e o detalhe virava uma tira em monitor grande.
+const RAZAO_LISTA := 2.2
+const RAZAO_DETALHE := 1.0
 
 var _loadout: PartyLoadout = null
 var _nomes: Array[String] = []
@@ -42,17 +45,37 @@ var _painel: PanelContainer = null
 var _conteudo: VBoxContainer = null
 var _dica: Label = null
 var _rodape: HBoxContainer = null
+var _coluna: VBoxContainer = null
+var _miolo: BoxContainer = null
+## Uma linha por pessoa, na mesma ordem, para a rolagem saber a quem seguir.
+var _linhas: Array[PanelContainer] = []
 
 
 func _ready() -> void:
 	layer = 55
 	_montar()
+	## Sem isto o layout só era refeito quando o conteúdo mudava: arrastar a
+	## borda da janela deixava a tela no arranjo do tamanho anterior.
+	get_viewport().size_changed.connect(_ajustar)
 	visible = false
 	set_process(false)
 
 
 ## --- Montagem ----------------------------------------------------------------
 
+## Toda a tela em container aninhado.
+##
+## O manual do Godot é literal: filho de `Container` "abre mão da própria
+## capacidade de posicionamento", e `position`/`size` escritos à mão são
+## ignorados ou desfeitos no próximo redimensionamento. A montagem anterior
+## calculava cinco retângulos em pixel numa função só, e o custo apareceu na
+## tela: a dica de controles era desenhada POR CIMA do painel de detalhe, porque
+## as duas contas de posição não sabiam uma da outra, e a lista ficava com um
+## palmo de vazio embaixo quando o grupo era pequeno, porque a altura dela era
+## uma fração fixa em vez do que sobrava.
+##
+## Agora quem reparte espaço é `size_flags` + `stretch_ratio`, e sobra UM número
+## de layout no arquivo inteiro: a razão entre lista e detalhe.
 func _montar() -> void:
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -66,28 +89,49 @@ func _montar() -> void:
 	cortina.mouse_filter = Control.MOUSE_FILTER_STOP
 	_raiz.add_child(cortina)
 
+	_coluna = TelaEstilo.moldura_de_tela(_raiz, _escala)
+
 	var cab := VBoxContainer.new()
 	cab.name = "Cabecalho"
 	cab.add_theme_constant_override("separation", 2)
-	_raiz.add_child(cab)
-	_titulo = TelaEstilo.rotulo("Preparação de batalha", 24, TelaEstilo.TEXTO, false)
+	_coluna.add_child(cab)
+	_titulo = TelaEstilo.rotulo_linha("Preparação de batalha", 24, TelaEstilo.TEXTO)
 	cab.add_child(_titulo)
-	_sub = TelaEstilo.rotulo("", 12, TelaEstilo.TEXTO_FRACO, false)
+	_sub = TelaEstilo.rotulo_linha("", 12, TelaEstilo.TEXTO_FRACO)
 	cab.add_child(_sub)
+
+	## O miolo é uma caixa que troca de eixo: colunas no monitor, empilhado no
+	## celular. Trocar `vertical` é a mudança de arranjo inteira — não há duas
+	## versões do layout para manter em sincronia.
+	_miolo = BoxContainer.new()
+	_miolo.name = "Miolo"
+	_miolo.add_theme_constant_override("separation", 10)
+	_miolo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_miolo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_coluna.add_child(_miolo)
 
 	_rolagem = ScrollContainer.new()
 	_rolagem.name = "Rolagem"
 	_rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_raiz.add_child(_rolagem)
+	_rolagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rolagem.size_flags_stretch_ratio = RAZAO_LISTA
+	_miolo.add_child(_rolagem)
 	_lista = VBoxContainer.new()
 	_lista.add_theme_constant_override("separation", 6)
 	_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rolagem.add_child(_lista)
+	## A altura da lista só é conhecida um quadro depois de as linhas nascerem;
+	## refazer o encaixe no sinal evita depender de alguém chamar de novo.
+	_lista.minimum_size_changed.connect(_encaixar_lista)
 
 	_painel = PanelContainer.new()
 	_painel.add_theme_stylebox_override("panel",
 		TelaEstilo.caixa(TelaEstilo.FUNDO, TelaEstilo.BORDA_FRACA))
-	_raiz.add_child(_painel)
+	_painel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_painel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_painel.size_flags_stretch_ratio = RAZAO_DETALHE
+	_miolo.add_child(_painel)
 	var rol2 := ScrollContainer.new()
 	rol2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_painel.add_child(rol2)
@@ -96,14 +140,18 @@ func _montar() -> void:
 	_conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rol2.add_child(_conteudo)
 
+	_dica = TelaEstilo.rotulo_linha("", 12, TelaEstilo.TEXTO_FRACO)
+	_dica.name = "Dica"
+	## Elidida em vez de cortada: a dica é uma linha longa, e um Label comum
+	## pediria a linha inteira como largura mínima — foi o que fez a coluna do
+	## detalhe encolher e o texto vazar por cima dela.
+	_coluna.add_child(_dica)
+
 	_rodape = HBoxContainer.new()
 	_rodape.name = "Rodape"
 	_rodape.add_theme_constant_override("separation", 8)
-	_raiz.add_child(_rodape)
-
-	_dica = TelaEstilo.rotulo("", 12, TelaEstilo.TEXTO_FRACO, false)
-	_dica.name = "Dica"
-	_raiz.add_child(_dica)
+	_rodape.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coluna.add_child(_rodape)
 
 
 ## --- Abrir e fechar ----------------------------------------------------------
@@ -147,53 +195,51 @@ func revalidar() -> void:
 
 ## --- Layout ------------------------------------------------------------------
 
+## Só três coisas mudam com o tamanho da janela: a escala das fontes, a margem
+## externa e o EIXO do miolo. O resto os containers refazem sozinhos.
 func _ajustar() -> void:
 	if _raiz == null:
 		return
 	var tela := _raiz.size
 	if tela.x <= 4.0:
 		tela = get_viewport().get_visible_rect().size
-	_escala = clampf(minf(tela.x / 1280.0, tela.y / 720.0), 0.62, 1.5)
-	_estreito = tela.x < LIMITE_ESTREITO
+	_escala = TelaEstilo.escala_de(tela)
+	_estreito = TelaEstilo.estreito(tela)
 
-	var margem := roundf(16.0 * _escala)
+	TelaEstilo.remedir_moldura(_coluna, _escala)
 	_titulo.add_theme_font_size_override("font_size", int(24.0 * _escala))
 	_sub.add_theme_font_size_override("font_size", int(12.0 * _escala))
-	## Altura somada das duas linhas, calculada e não perguntada ao container:
-	## `get_combined_minimum_size` só está certo no quadro SEGUINTE ao que os
-	## filhos foram criados, e no quadro em que a tela abre ele mente.
-	var altura_cab := roundf(24.0 * _escala + 12.0 * _escala + 10.0)
-	var cab := _raiz.get_node("Cabecalho") as Control
-	cab.position = Vector2(margem, margem)
-	cab.size = Vector2(tela.x - margem * 2.0, altura_cab)
-
-	var altura_rodape := roundf(34.0 * _escala)
-	var topo := margem + altura_cab + roundf(10.0 * _escala)
-	var fundo_util := tela.y - margem - altura_rodape - roundf(10.0 * _escala)
-	var alto := maxf(80.0, fundo_util - topo)
-
-	if _estreito:
-		## Retrato: lista em cima, detalhe embaixo. Painel lateral numa tela
-		## estreita deixaria as duas colunas ilegíveis em vez de uma legível.
-		var alto_lista := roundf(alto * 0.55)
-		_rolagem.position = Vector2(margem, topo)
-		_rolagem.size = Vector2(tela.x - margem * 2.0, alto_lista)
-		_painel.position = Vector2(margem, topo + alto_lista + 8.0)
-		_painel.size = Vector2(tela.x - margem * 2.0, alto - alto_lista - 8.0)
-	else:
-		var largura := roundf(LARGURA_PAINEL * _escala)
-		_rolagem.position = Vector2(margem, topo)
-		_rolagem.size = Vector2(tela.x - margem * 3.0 - largura, alto)
-		_painel.position = Vector2(tela.x - margem - largura, topo)
-		_painel.size = Vector2(largura, alto)
-
-	_rodape.position = Vector2(margem, tela.y - margem - altura_rodape)
-	_rodape.size = Vector2(tela.x - margem * 2.0, altura_rodape)
-
-	_dica.position = Vector2(margem, tela.y - margem - altura_rodape - roundf(16.0 * _escala))
-	_dica.size = Vector2(tela.x - margem * 2.0, roundf(14.0 * _escala))
 	_dica.add_theme_font_size_override("font_size", int(12.0 * _escala))
+	_dica.add_theme_color_override("font_color", TelaEstilo.TEXTO_FRACO)
+	## Em retrato a dica sai: ela é uma linha de teclado, e teclado não é o que
+	## se usa numa tela dessa largura.
 	_dica.visible = not _estreito
+
+	## Retrato: lista em cima, detalhe embaixo. Painel lateral numa tela estreita
+	## deixaria as duas colunas ilegíveis em vez de uma legível.
+	_miolo.vertical = _estreito
+	_miolo.add_theme_constant_override("separation", int(roundf(10.0 * _escala)))
+	_encaixar_lista()
+
+
+## Em retrato a lista para de crescer quando acaba o grupo.
+##
+## Empilhada, ela dividia a altura por razão fixa e, com cinco pessoas numa tela
+## de celular, sobrava meio palmo de nada entre a lista e o detalhe. Aqui a
+## altura dela é a do conteúdo, com teto de 45% da tela para um grupo grande não
+## empurrar o detalhe para fora; quem fica com a sobra é o detalhe, que é o
+## texto longo. Em paisagem a divisão volta a ser por razão, que é o certo: lá
+## as duas colunas dividem LARGURA e as duas têm o que mostrar.
+func _encaixar_lista() -> void:
+	if _rolagem == null or _raiz == null:
+		return
+	if not _estreito:
+		_rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_rolagem.custom_minimum_size.y = 0.0
+		return
+	_rolagem.size_flags_vertical = Control.SIZE_FILL
+	var alto := _lista.get_combined_minimum_size().y if _lista else 0.0
+	_rolagem.custom_minimum_size.y = minf(alto, maxf(_raiz.size.y, 1.0) * 0.45)
 
 
 ## --- Dados -------------------------------------------------------------------
@@ -202,13 +248,28 @@ func _nome() -> String:
 	return _nomes[_i] if _i >= 0 and _i < _nomes.size() else ""
 
 
+## BP sem gastar no slot que vai entrar em campo, somando o grupo inteiro.
+## Só o slot ATIVO conta: ponto guardado num slot que fica no banco não é
+## desperdício, é o outro plano do jogador.
+func _bp_livres() -> Dictionary:
+	var total := 0
+	var quem: Array[String] = []
+	for nome in _nomes:
+		var n := _slot_de(nome).pontos()
+		if n > 0:
+			total += n
+			quem.append("%s (%d)" % [nome, n])
+	return {"total": total, "quem": quem}
+
+
 func _slot_de(nome: String) -> CharacterProgress:
 	return _loadout.slot_de(nome, _loadout.slot_ativo(nome))
 
 
 func _unidade(nome: String) -> TacticalUnit:
 	var p := _slot_de(nome)
-	return UnitFactory.do_personagem(nome, p.build, _loadout.nivel, p)
+	return UnitFactory.do_personagem(nome, p.build, _loadout.nivel, p,
+		_loadout.arma_de(nome))
 
 
 ## --- Atualização -------------------------------------------------------------
@@ -218,7 +279,19 @@ func _atualizar() -> void:
 		return
 	_sub.text = "Nível %d · %d em campo · a ordem decide de que ponto do mapa cada um entra" % [
 		_loadout.nivel, _nomes.size()]
-	_dica.text = "↑↓ escolher · ←→ trocar de slot · Shift+↑↓ reordenar entrada · R editar a rede · Enter começar"
+	## O texto inteiro no tooltip: os dois rótulos são elididos, e elidir só é
+	## honesto se o que foi cortado puder ser recuperado.
+	_sub.tooltip_text = _sub.text
+	var livres: Dictionary = _bp_livres()
+	## BP parado vira NOTA, e não cobrança. É informação útil — pode ser que
+	## o jogador tenha esquecido — mas guardar pontos é jogada legítima, e o
+	## lugar de gastá-los não é aqui.
+	_dica.text = "↑↓ escolher · ←→ ou 1/2 trocar de slot · Shift+↑↓ reordenar entrada · Esc acampamento · Enter começar"
+	if int(livres["total"]) > 0:
+		_dica.text = "%d BP guardados (%s) · gastar é no acampamento, Esc · " % [
+			int(livres["total"]), ", ".join(livres["quem"])] + _dica.text
+	_dica.tooltip_text = _dica.text
+	_dica.add_theme_color_override("font_color", TelaEstilo.TEXTO_FRACO)
 	_montar_lista()
 	_montar_detalhe()
 	_montar_rodape()
@@ -227,9 +300,28 @@ func _atualizar() -> void:
 
 func _montar_lista() -> void:
 	for c in _lista.get_children():
+		_lista.remove_child(c)
 		c.queue_free()
-	for i in range(_nomes.size()):
-		_lista.add_child(_linha(i))
+	_linhas.clear()
+	for i: int in range(_nomes.size()):
+		var linha := _linha(i)
+		_lista.add_child(linha)
+		_linhas.append(linha)
+	_seguir_selecao()
+
+
+## Mantém a linha escolhida dentro da janela de rolagem.
+##
+## Com cinco pessoas a lista inteira cabia na tela; com dezesseis, reordenar
+## alguém para o fim da fila movia a seleção para fora da vista e o Shift+↓
+## passava a mexer em algo invisível.
+func _seguir_selecao() -> void:
+	if _rolagem == null or _i < 0 or _i >= _linhas.size():
+		return
+	## Um quadro de atraso: a linha só tem posição depois de o container medir.
+	await get_tree().process_frame
+	if _rolagem != null and _i >= 0 and _i < _linhas.size() 			and is_instance_valid(_linhas[_i]):
+		_rolagem.ensure_control_visible(_linhas[_i])
 
 
 func _linha(i: int) -> PanelContainer:
@@ -263,21 +355,36 @@ func _linha(i: int) -> PanelContainer:
 	v.add_theme_constant_override("separation", 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	v.add_child(TelaEstilo.rotulo(nome, int(15.0 * _escala),
-		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO, false))
-	v.add_child(TelaEstilo.rotulo(p.resumo(), int(11.0 * _escala),
-		TelaEstilo.TEXTO_FRACO, false))
+	## Elididos, e não só sem quebra: um Label comum informa o texto inteiro como
+	## largura MÍNIMA, e a rolagem desta lista tem o eixo horizontal desligado —
+	## então a mínima de uma linha só subia intacta até a tela. Com dezesseis
+	## pessoas e um nome comprido entre elas, a tela media 685 px de largura numa
+	## janela de 540 e vazava a borda direita com o rodapé junto.
+	v.add_child(TelaEstilo.rotulo_linha(nome, int(15.0 * _escala),
+		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO))
+	v.add_child(TelaEstilo.rotulo_linha(p.resumo(), int(11.0 * _escala),
+		TelaEstilo.TEXTO_FRACO))
 	var n := NodeCatalog.nome_de_atributo
-	v.add_child(TelaEstilo.rotulo("%s %d · %s %d · %s %d · %s %d" % [
+	v.add_child(TelaEstilo.rotulo_linha("%s %d · %s %d · %s %d · %s %d" % [
 		n.call("mhp"), int(u.max_hp), n.call("atk"), int(u.atk),
 		n.call("def"), int(u.def), n.call("mobilidade"), u.move_range],
-		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO, false))
+		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
 	## Os slots como botões de verdade, e não só como texto: quem está no mouse
 	## precisa conseguir trocar sem descobrir que a tecla é a seta.
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 4)
 	h.add_child(chips)
+	## Selo de BP parado, na linha e não só no painel: quem tem ponto para
+	## gastar tem de aparecer na varredura da lista, sem precisar selecionar
+	## um por um para descobrir.
+	if p.pontos() > 0:
+		var selo := PanelContainer.new()
+		selo.add_theme_stylebox_override("panel", TelaEstilo.caixa(
+			Color(0.30, 0.24, 0.06, 0.85), TelaEstilo.PONTO, 1, 6))
+		selo.add_child(TelaEstilo.rotulo("%d BP" % p.pontos(),
+			int(12.0 * _escala), TelaEstilo.PONTO, false))
+		chips.add_child(selo)
 	for k in range(PartyLoadout.SLOTS):
 		chips.add_child(_chip_de_slot(nome, k, i))
 
@@ -317,7 +424,7 @@ func _montar_detalhe() -> void:
 	cab.add_theme_constant_override("separation", 1)
 	cab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(cab)
-	cab.add_child(TelaEstilo.rotulo(nome, int(19.0 * _escala), TelaEstilo.TEXTO))
+	cab.add_child(TelaEstilo.rotulo_linha(nome, int(19.0 * _escala), TelaEstilo.TEXTO))
 	cab.add_child(TelaEstilo.rotulo("Slot %d · %s" % [
 		_loadout.slot_ativo(nome) + 1, build.nome],
 		int(12.0 * _escala), TelaEstilo.BOM))
@@ -358,8 +465,8 @@ func _montar_detalhe() -> void:
 	if p.pontos() > 0:
 		_conteudo.add_child(TelaEstilo.separador())
 		_conteudo.add_child(TelaEstilo.rotulo(
-			"%d BP sem gastar — R abre a rede" % p.pontos(),
-			int(13.0 * _escala), TelaEstilo.PONTO))
+			"%d BP guardados neste slot — gaste no acampamento (Esc)" % p.pontos(),
+			int(13.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
 	## O outro slot, resumido. Mostrar a alternativa ao lado da atual é o que
 	## torna a escolha uma escolha, em vez de um botão que muda algo invisível.
@@ -369,7 +476,7 @@ func _montar_detalhe() -> void:
 	for k in range(PartyLoadout.SLOTS):
 		var sp := _loadout.slot_de(nome, k)
 		var em_campo := k == _loadout.slot_ativo(nome)
-		_conteudo.add_child(TelaEstilo.rotulo("Slot %d — %s%s" % [
+		_conteudo.add_child(TelaEstilo.rotulo_linha("Slot %d — %s%s" % [
 			k + 1, sp.resumo(), "  ← em campo" if em_campo else ""],
 			int(12.0 * _escala),
 			TelaEstilo.BOM if em_campo else TelaEstilo.TEXTO_FRACO))
@@ -378,18 +485,13 @@ func _montar_detalhe() -> void:
 func _montar_rodape() -> void:
 	for c in _rodape.get_children():
 		c.queue_free()
-	_rodape.add_child(_botao("Editar rede de " + _nome(), _abrir_rede))
+	_rodape.add_child(_botao("Voltar ao acampamento", func(): voltar.emit()))
 	_rodape.add_child(_botao("Trocar slot", func(): _girar_slot(1)))
 	_rodape.add_child(_botao("Começar batalha", _comecar))
 
 
 func _botao(texto: String, acao: Callable) -> Button:
-	var b := Button.new()
-	b.text = texto
-	b.add_theme_font_size_override("font_size", int(13.0 * _escala))
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.pressed.connect(acao)
-	return b
+	return TelaEstilo.botao(texto, int(13.0 * _escala), acao)
 
 
 ## --- Ações -------------------------------------------------------------------
@@ -438,12 +540,6 @@ func _reordenar(passo: int) -> void:
 	_atualizar()
 
 
-func _abrir_rede() -> void:
-	if _nome() == "":
-		return
-	editar_rede.emit(_nome())
-
-
 func _comecar() -> void:
 	comecar.emit()
 
@@ -478,5 +574,6 @@ func _input(evento: InputEvent) -> void:
 		KEY_RIGHT, KEY_D: _girar_slot(1)
 		KEY_1: _definir_slot(_nome(), 0)
 		KEY_2: _definir_slot(_nome(), 1)
-		KEY_R: _abrir_rede()
+		## Esc e R levam ao mesmo lugar: o acampamento, onde a build se monta.
+		KEY_R, KEY_ESCAPE, KEY_BACKSPACE: voltar.emit()
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _comecar()

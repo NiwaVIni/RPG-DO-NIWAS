@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -8,12 +8,12 @@ enemy_name = "Eco Comum"
 family = "Ecos"
 level = 5
 mhp = 110.0
-mmp = 0.0
-atk = 28.0
+mmp = 24.0
+atk = 18.0
 def = 14.0
-mat = 18.0
+mat = 28.0
 mdf = 20.0
 agi = 9.0
 luk = 6.0
-exp_reward = 12
-is_boss = false
+exp_reward = 9
+papel = "magico"

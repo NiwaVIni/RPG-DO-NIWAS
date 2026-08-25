@@ -35,6 +35,12 @@ const ARMA_A := Vector2i(0, 2)
 const ARMA_B := Vector2i(1, 2)
 const DETALHE := Vector2i(2, 2)
 const LISO := Vector2i(3, 2)
+## Pele sem rosto. Existe porque a mao usava a celula ROSTO e saia com os
+## olhos pintados nas costas do punho — da para ver a olho nu na folha de
+## contato, e era o defeito mais visivel do modelo.
+const MAO := Vector2i(1, 3)
+## Couro escuro de cinto, correia e cano de bota.
+const CORREIA := Vector2i(2, 3)
 
 
 ## Desenha o atlas inteiro de uma paleta de build.
@@ -56,6 +62,8 @@ static func desenhar(p: Dictionary, semente: int) -> ImageTexture:
 	_liso(img, ARMA_B, p["couro"])
 	_detalhe(img, p)
 	_liso(img, LISO, p["roupa"])
+	_mao(img, p)
+	_correia(img, p["couro"])
 	return ImageTexture.create_from_image(img)
 
 
@@ -84,6 +92,8 @@ static func desenhar_inimigo(p: Dictionary, semente: int) -> ImageTexture:
 	_liso(img, ARMA_B, corpo.darkened(0.35))
 	_liso(img, DETALHE, olho)
 	_liso(img, LISO, corpo)
+	_liso(img, MAO, corpo.darkened(0.18))
+	_correia(img, borda.darkened(0.20))
 	return ImageTexture.create_from_image(img)
 
 
@@ -161,16 +171,18 @@ static func _peito(img: Image, p: Dictionary, rng: RandomNumberGenerator) -> voi
 		Pixel.px(img, o.x + x, o.y + 0, Pixel.tom(r, 0.75))
 		Pixel.px(img, o.x + x, o.y + 15, Pixel.tom(r, 0.30))
 
-	## Correia diagonal, em couro, com a fivela de acento no meio. Diagonal
-	## porque quebra a simetria e é o que faz o torso não parecer uma caixa.
-	for i in range(14):
-		var x := o.x + 1 + i
-		var y := o.y + 13 - i
-		Pixel.px(img, x, y, couro)
-		Pixel.px(img, x, y + 1, couro.darkened(0.25))
-	for dx in range(3):
-		for dy in range(3):
-			Pixel.px(img, o.x + 7 + dx, o.y + 6 + dy, acento)
+	## A bandoleira virou GEOMETRIA (ver `_vestir_aliado`). O que fica aqui é
+	## só a costura do peitoral: duas linhas verticais de sombra marcando o
+	## painel central. Manter a correia pintada TAMBÉM dava duas correias
+	## cruzadas em ângulos diferentes, uma delas escorregando com o
+	## mapeamento afim.
+	for y in range(2, 14):
+		Pixel.px(img, o.x + 4, o.y + y, Pixel.tom(r, 0.52))
+		Pixel.px(img, o.x + 11, o.y + y, Pixel.tom(r, 0.52))
+	## Presilha de acento no alto do painel: o ponto de cor da build.
+	for dx in range(4):
+		for dy in range(2):
+			Pixel.px(img, o.x + 6 + dx, o.y + 4 + dy, acento)
 
 	## Vinco de tecido.
 	for i in range(3):
@@ -240,6 +252,39 @@ static func _detalhe(img: Image, p: Dictionary) -> void:
 			var d := Vector2(float(x) - 7.5, float(y) - 7.5).length() / 10.0
 			var c := acento.lerp(Color(1, 1, 1), clampf(1.0 - d * 1.4, 0.0, 1.0) * 0.8)
 			Pixel.px(img, o.x + x, o.y + y, c.darkened(clampf(d - 0.5, 0.0, 0.5)))
+
+
+## Mao: pele com os nos dos dedos marcados e a luva insinuada no punho. Nada
+## de dedo separado — nessa escala o que le e a mancha, e dedo desenhado
+## vira sujeira.
+static func _mao(img: Image, p: Dictionary) -> void:
+	var pele: Color = p["pele"]
+	var couro: Color = p["couro"]
+	_liso(img, MAO, pele)
+	var o := MAO * C
+	var r := Pixel.rampa(pele)
+	## Punho da luva, na cor do couro, ocupando o terco de cima.
+	Pixel.ret(img, o.x, o.y, C, 5, couro)
+	Pixel.ret(img, o.x, o.y, C, 1, couro.lightened(0.22))
+	Pixel.ret(img, o.x, o.y + 4, C, 1, couro.darkened(0.34))
+	## Nos dos dedos: tres tracinhos escuros.
+	for i in range(3):
+		Pixel.ret(img, o.x + 3 + i * 4, o.y + 9, 2, 4, Pixel.tom(r, 0.34))
+
+
+## Correia: couro escuro com uma linha de luz em cima e costura pontilhada.
+## Serve para cinto, bandoleira, bracadeira e cano de bota — todas as pecas
+## novas que amarram o corpo.
+static func _correia(img: Image, couro: Color) -> void:
+	## Couro de correia, so um degrau abaixo do couro da calca. Escurecer
+	## demais fazia a bandoleira virar uma tira preta colada no peito.
+	var base := couro.darkened(0.08)
+	_liso(img, CORREIA, base)
+	var o := CORREIA * C
+	Pixel.ret(img, o.x, o.y, C, 2, couro.lightened(0.16))
+	Pixel.ret(img, o.x, o.y + 14, C, 2, base.darkened(0.30))
+	for i in range(4):
+		Pixel.ret(img, o.x + 2 + i * 4, o.y + 7, 2, 1, base.lightened(0.28))
 
 
 ## Rosto de inimigo: sem boca, com olhos maiores e mais brilhantes. A diferença

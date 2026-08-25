@@ -17,13 +17,11 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 [autoload]
 
 BattleManager="*res://scripts/core/BattleManager.gd"
-PsxVisualsGd4AutoLoad="res://addons/psx_visuals_gd4/scripts/AutoLoad.gd"
-PsxVisualsGd4AutoApply="res://addons/psx_visuals_gd4/scripts/AutoApply.gd"
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 ## canvas_items + expand: a HUD acompanha o tamanho da janela sem esticar o
 ## texto, que e o que faz a mesma tela servir monitor e celular.
 window/stretch/mode="canvas_items"
@@ -31,7 +29,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ps1_shader_mixer/plugin.cfg", "res://addons/psx_visuals_gd4/plugin.cfg")
+enabled=PackedStringArray("res://addons/ps1_shader_mixer/plugin.cfg")
 
 [shader_globals]
 

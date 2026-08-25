@@ -23,6 +23,28 @@ const ATLAS := 64.0
 ## Lado de uma célula do atlas. 16x16 por peça: quatro colunas, quatro linhas.
 const CELULA := 16.0
 
+## Direcao da luz de forma, em espaco do MODELO: de cima, da direita e um
+## pouco da frente. E a mesma regra que o desenho dos sprites usa, e o motivo
+## de estar presa ao corpo e nao ao mundo: o que se quer aqui nao e simular a
+## luz da cena — e garantir que toda peca leia como VOLUME, de qualquer
+## angulo de camera. A luz da cena entra por cima disso, pelo shader.
+##
+## Sem isto, uma caixa de cor chapada vista de qualquer lado e uma mancha de
+## cor unica, e o boneco inteiro le como papel recortado.
+const LUZ := Vector3(0.4197, 0.7995, -0.4297)
+## Quanto a face mais escondida escurece e quanto a mais exposta clareia.
+## A faixa e larga de proposito: com pouca diferenca a quina some.
+const TOM_MIN := 0.58
+const TOM_MAX := 1.15
+
+
+## Escurece ou clareia uma cor de vertice conforme a face olha para a luz.
+## O alfa nunca muda: e o que o recorte por alfa usa.
+static func tonalizar(cor: Color, n: Vector3) -> Color:
+	var t := (n.dot(LUZ) + 1.0) * 0.5
+	var f := lerpf(TOM_MIN, TOM_MAX, t * t * (3.0 - 2.0 * t))
+	return Color(cor.r * f, cor.g * f, cor.b * f, cor.a)
+
 
 ## Região de UV a partir de coordenadas de célula (coluna, linha).
 static func regiao(coluna: int, linha: int, largura := 1, altura := 1) -> Rect2:
@@ -120,11 +142,12 @@ static func ponta(st: SurfaceTool, base: Vector3, largura: Vector2, altura: floa
 		base + Vector3(h.x, 0.0, h.y),
 		base + Vector3(-h.x, 0.0, h.y),
 	]
-	st.set_color(cor)
 	for i in range(4):
 		var p: Vector3 = cantos[i]
 		var q: Vector3 = cantos[(i + 1) % 4]
-		st.set_normal((q - p).cross(topo - p).normalized())
+		var n := (q - p).cross(topo - p).normalized()
+		st.set_normal(n)
+		st.set_color(tonalizar(cor, n))
 		st.set_uv(Vector2(r.position.x, r.end.y))
 		st.add_vertex(p)
 		st.set_uv(Vector2(r.end.x, r.end.y))
@@ -136,7 +159,10 @@ static func ponta(st: SurfaceTool, base: Vector3, largura: Vector2, altura: floa
 ## Uma face de quatro cantos, em ordem anti-horária vista de fora.
 static func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 		n: Vector3, r: Rect2, cor: Color) -> void:
-	st.set_color(cor)
+	## Aqui, e so aqui, o volume entra. Toda peca do jogo passa por esta
+	## funcao, entao tonalizar neste ponto cobre corpo, arma, elmo e cenario
+	## de uma vez — e nenhum lugar precisa lembrar de fazer isso.
+	st.set_color(tonalizar(cor, n))
 	st.set_normal(n)
 
 	st.set_uv(Vector2(r.position.x, r.end.y))

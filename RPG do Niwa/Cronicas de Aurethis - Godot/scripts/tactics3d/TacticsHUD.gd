@@ -15,38 +15,56 @@ extends CanvasLayer
 signal comando_escolhido(id: String)
 ## Emitido ao navegar o menu, para a cena atualizar a caixa de descricao.
 signal selecao_mudou(id: String)
+## A troca em campo foi confirmada: `nome` entra no lugar de quem estava. A HUD
+## só repassa — quem sabe o que uma troca faz é a batalha.
+signal troca_confirmada(nome: String)
+## A troca foi cancelada, sem custo nenhum.
+signal troca_cancelada()
 
 ## Proporção da altura da tela ocupada pelo painel de status.
 const ALTURA_PAINEL := 0.21
 const ALTURA_PAINEL_MIN := 118.0
 const ALTURA_PAINEL_MAX := 210.0
 
-## Paleta da interface. Escura, fria e translúcida — o campo tem que continuar
-## visível por baixo do painel nas bordas.
-const FUNDO := Color(0.055, 0.065, 0.095, 0.90)
-const FUNDO_MENU := Color(0.05, 0.06, 0.09, 0.94)
-const BORDA := Color(0.72, 0.76, 0.86, 0.85)
-const BORDA_FRACA := Color(0.42, 0.46, 0.56, 0.7)
-const TEXTO := Color(0.94, 0.95, 0.98)
-const TEXTO_FRACO := Color(0.62, 0.66, 0.76)
-const SELECAO := Color(0.24, 0.38, 0.78, 0.95)
+## Paleta e peças: TODAS vêm de `TelaEstilo`. Estes apelidos existem só para o
+## corpo do arquivo continuar curto — nenhum valor de cor nasce aqui, senão a
+## HUD e as telas de fora do combate voltam a divergir com o tempo.
+const FUNDO := TelaEstilo.FUNDO_HUD
+const FUNDO_MENU := TelaEstilo.FUNDO_MENU
+const BORDA := TelaEstilo.BORDA
+const BORDA_FRACA := TelaEstilo.BORDA_FRACA
+const TEXTO := TelaEstilo.TEXTO
+const TEXTO_FRACO := TelaEstilo.TEXTO_FRACO
+const SELECAO := TelaEstilo.SELECAO
 
-## Barras. HP muda de cor conforme esvazia — é o aviso periférico que o jogador
-## capta sem ler número.
-const HP_CHEIO := Color(0.52, 0.86, 0.36)
-const HP_MEIO := Color(0.95, 0.80, 0.26)
-const HP_BAIXO := Color(0.90, 0.30, 0.26)
-const MP_COR := Color(0.34, 0.72, 0.92)
-const EXP_COR := Color(0.85, 0.42, 0.62)
+const HP_CHEIO := TelaEstilo.HP_CHEIO
+const HP_MEIO := TelaEstilo.HP_MEIO
+const HP_BAIXO := TelaEstilo.HP_BAIXO
+const MP_COR := TelaEstilo.MP_COR
+const EXP_COR := TelaEstilo.EXP_COR
+
+## Margem interna do painel, em unidades de tela BASE. Escala junto com a fonte:
+## margem fixa num painel que cresce era o que fazia a coluna de ATQ/DEF encostar
+## na borda direita em 1080p.
+const MARGEM_PAINEL := 10.0
+const MARGEM_MOLDURA := 6.0
+## Margem do item de menu: a caixa de seleção é fina de propósito, para a lista
+## não virar uma pilha de botões gordos.
+const MARGEM_ITEM := 6.0
 
 var _raiz: Control = null
 var _painel: PanelContainer = null
+var _moldura: PanelContainer = null
 var _retrato: TextureRect = null
 var _nome: Label = null
 var _papel: Label = null
 var _nivel: Label = null
 var _atk: Label = null
 var _def: Label = null
+## Movimento e alcance. Ficam na ficha porque são os dois números que
+## decidem o turno ANTES de qualquer conta de dano: quantas casas eu ando
+## e de que distância eu bato.
+var _mov: Label = null
 var _hp_txt: Label = null
 var _mp_txt: Label = null
 var _hp_barra: ProgressBar = null
@@ -70,8 +88,14 @@ var _descricao_custo: Label = null
 ## disputando atencao com a tela que o jogador acabou de abrir.
 var _cortina: ColorRect = null
 var _status: StatusPanel = null
+## Substituição de quem está em campo, aberta por cima da batalha. Mora aqui, e
+## não na cena, porque é interface: a cena só entrega a lista e recebe o nome.
+var _troca: TrocaEmCampo = null
 var _aviso: Label = null
 var _faixa: Label = null
+## Altura de repouso da faixa de turno, guardada pelo layout para a animação de
+## entrada ter de onde partir sem se acumular.
+var _faixa_repouso := 0.0
 var _dica: Label = null
 
 var _escala := 1.0
@@ -91,49 +115,18 @@ func _ready() -> void:
 
 ## --- Estilos ---
 
-## Painel retrô: canto reto, borda fina clara, fundo escuro translúcido. O canto
-## reto é metade da identidade — arredondar já joga a tela para 2015.
-func _caixa(fundo: Color, borda: Color, largura := 1) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fundo
-	s.border_color = borda
-	s.set_border_width_all(largura)
-	s.set_corner_radius_all(0)
-	s.set_content_margin_all(8)
-	return s
+## Painel retrô: canto reto, borda fina clara, fundo escuro translúcido. Passa
+## por `TelaEstilo` para o desenho da caixa existir num lugar só.
+func _caixa(fundo: Color, borda: Color, largura := 1, margem := MARGEM_PAINEL) -> StyleBoxFlat:
+	return TelaEstilo.caixa_escalada(fundo, borda, largura, margem, _escala)
 
 
 func _rotulo(texto: String, tamanho: int, cor: Color) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.add_theme_color_override("font_color", cor)
-	l.add_theme_font_size_override("font_size", tamanho)
-	## Contorno escuro: o texto passa por cima do campo em algumas telas e sem
-	## isso some em cima de pedra clara.
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 4)
-	return l
+	return TelaEstilo.rotulo_hud(texto, tamanho, cor)
 
 
 func _barra(cor: Color, altura: int) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.show_percentage = false
-	b.custom_minimum_size.y = altura
-	b.max_value = 1.0
-	b.value = 1.0
-
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.10, 0.11, 0.15, 0.95)
-	fundo.border_color = BORDA_FRACA
-	fundo.set_border_width_all(1)
-	fundo.set_corner_radius_all(0)
-	b.add_theme_stylebox_override("background", fundo)
-
-	var cheio := StyleBoxFlat.new()
-	cheio.bg_color = cor
-	cheio.set_corner_radius_all(0)
-	b.add_theme_stylebox_override("fill", cheio)
-	return b
+	return TelaEstilo.barra(cor, altura)
 
 
 ## --- Montagem ---
@@ -157,40 +150,72 @@ func _montar() -> void:
 
 	_status = StatusPanel.new()
 	_raiz.add_child(_status)
+
+	_troca = TrocaEmCampo.new()
+	_troca.name = "Troca"
+	_raiz.add_child(_troca)
+	## Confirmada ou cancelada, o que estava por baixo volta antes de o aviso
+	## subir: sem isto, uma troca recusada pela mecânica deixava o jogador com
+	## a batalha sem menu nenhum na tela.
+	_troca.confirmado.connect(func(nome: String) -> void:
+		_restaurar_apos_troca()
+		troca_confirmada.emit(nome))
+	_troca.cancelado.connect(_ao_cancelar_troca)
+
 	_montar_avisos()
 
 
+## O painel de rodapé, inteiro em container aninhado.
+##
+## Toda a repartição de espaço é `size_flags` + `stretch_ratio`; nada aqui
+## recebe `position` nem `size`. O único número em pixel que sobra é a ALTURA
+## do painel, e ela é escrita em `offset_*` do próprio painel, que é filho de um
+## `Control` cru e não de um `Container` — que é onde âncora ainda vale.
 func _montar_painel() -> void:
 	_painel = PanelContainer.new()
 	_painel.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA))
 	_painel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	## Cresce para CIMA. Com a direção padrão, um painel cujo conteúdo mínimo
+	## passasse da altura reservada crescia para baixo e saía pela borda de
+	## baixo da tela — foi o que cortou o retrato inteiro em 1280x720.
+	_painel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_painel)
 
 	var linha := HBoxContainer.new()
+	linha.name = "Linha"
 	linha.add_theme_constant_override("separation", 14)
 	_painel.add_child(linha)
 
-	## Retrato, com moldura própria.
-	var moldura := PanelContainer.new()
-	moldura.add_theme_stylebox_override("panel", _caixa(Color(0.09, 0.10, 0.14, 1.0), BORDA_FRACA))
-	linha.add_child(moldura)
+	## Retrato, com moldura própria. Encolhe centrado: a moldura tem lado fixo e
+	## não deve esticar para a altura toda do painel.
+	_moldura = PanelContainer.new()
+	_moldura.add_theme_stylebox_override("panel",
+		_caixa(TelaEstilo.FUNDO_MOLDURA, BORDA_FRACA, 1, MARGEM_MOLDURA))
+	_moldura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(_moldura)
 	_retrato = TextureRect.new()
 	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_retrato.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	## Nearest: o retrato é desenhado em 40px e precisa subir com pixel duro.
 	_retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	moldura.add_child(_retrato)
+	_moldura.add_child(_retrato)
 
 	## Coluna 1: identidade e EXP.
 	var col1 := VBoxContainer.new()
 	col1.add_theme_constant_override("separation", 2)
 	col1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	## Centrada na vertical: presa ao topo, ela deixava uma faixa morta de quase
+	## cem pixels no rodapé do painel, que é o que dava cara de protótipo.
+	col1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(col1)
 
-	_nome = _rotulo("—", 24, TEXTO)
+	## Elidido, e não cortado nem quebrado: um Label comum informa o texto
+	## inteiro como largura mínima, então "Ondina das Marés Quietas" empurrava a
+	## coluna de HP para fora do painel em vez de ser encurtado.
+	_nome = TelaEstilo.rotulo_elidido("—", 24, TEXTO)
 	col1.add_child(_nome)
-	_papel = _rotulo("", 14, TEXTO_FRACO)
+	_papel = TelaEstilo.rotulo_elidido("", 14, TEXTO_FRACO)
 	col1.add_child(_papel)
 
 	var linha_nivel := HBoxContainer.new()
@@ -198,17 +223,19 @@ func _montar_painel() -> void:
 	col1.add_child(linha_nivel)
 	_nivel = _rotulo("Nv 1", 16, TEXTO)
 	linha_nivel.add_child(_nivel)
-	_exp_txt = _rotulo("", 12, TEXTO_FRACO)
+	_exp_txt = TelaEstilo.rotulo_elidido("", 12, TEXTO_FRACO)
 	linha_nivel.add_child(_exp_txt)
 
 	_exp_barra = _barra(EXP_COR, 6)
 	col1.add_child(_exp_barra)
 
-	## Coluna 2: HP e MP, que é o que se olha o tempo todo.
+	## Coluna 2: HP e MP, que é o que se olha o tempo todo. Ganha mais espaço
+	## que a identidade pela razão de esticamento, e não por largura fixa.
 	var col2 := VBoxContainer.new()
 	col2.add_theme_constant_override("separation", 4)
 	col2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col2.size_flags_stretch_ratio = 1.4
+	col2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(col2)
 
 	var l_hp := HBoxContainer.new()
@@ -232,19 +259,23 @@ func _montar_painel() -> void:
 	_mp_barra = _barra(MP_COR, 10)
 	col2.add_child(_mp_barra)
 
-	## Coluna 3: ataque e defesa.
+	## Coluna 3: ataque, defesa e mobilidade. Não expande — ocupa o que os três
+	## números pedem e devolve o resto às duas colunas que crescem.
 	_col_stats = VBoxContainer.new()
 	_col_stats.add_theme_constant_override("separation", 6)
+	_col_stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(_col_stats)
 	_atk = _rotulo("ATQ —", 17, TEXTO)
 	_col_stats.add_child(_atk)
 	_def = _rotulo("DEF —", 17, TEXTO)
 	_col_stats.add_child(_def)
+	_mov = _rotulo("MOV —", 17, TelaEstilo.MOV_COR)
+	_col_stats.add_child(_mov)
 
 	## Versao de uma linha so, para tela de celular em pe. Em retrato nao ha
 	## largura para tres colunas, e cortar numero de atributo e pior que
 	## reorganizar: o jogador precisa DESSE numero para decidir o golpe.
-	_stats_compacto = _rotulo("", 14, TEXTO_FRACO)
+	_stats_compacto = TelaEstilo.rotulo_elidido("", 14, TEXTO_FRACO)
 	_stats_compacto.visible = false
 	col1.add_child(_stats_compacto)
 	_col_identidade = col1
@@ -272,6 +303,9 @@ func _montar_descricao() -> void:
 	_descricao = PanelContainer.new()
 	_descricao.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA_FRACA))
 	_descricao.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	## Cresce para CIMA, como o painel de rodapé: uma descrição de três linhas
+	## empurra a caixa para dentro da tela, e não para fora dela.
+	_descricao.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_descricao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_descricao.visible = false
 	_raiz.add_child(_descricao)
@@ -283,13 +317,29 @@ func _montar_descricao() -> void:
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 12)
 	v.add_child(topo)
-	_descricao_titulo = _rotulo("", 18, TEXTO)
+	## O título é quem cede espaço se a linha não couber; o custo em MP é curto e
+	## é a informação que não pode ser cortada — sem ele o jogador escolhe uma
+	## habilidade que não tem como pagar.
+	_descricao_titulo = TelaEstilo.rotulo_elidido("", 18, TEXTO)
 	topo.add_child(_descricao_titulo)
 	_descricao_custo = _rotulo("", 14, Color(0.55, 0.80, 0.95))
 	topo.add_child(_descricao_custo)
 
 	_descricao_texto = _rotulo("", 14, TEXTO_FRACO)
 	_descricao_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	## Duas travas, e as duas são necessárias.
+	##
+	## A mínima de 1 px de largura impede o Label de pedir a frase inteira numa
+	## linha só — sem ela a caixa estoura a tela pela direita antes de decidir
+	## quebrar. Mas largura mínima de 1 px faz o Label calcular a ALTURA mínima
+	## como se coubesse uma letra por linha, e a caixa passou a estourar a tela
+	## por cima, com mil e quatrocentos pixels de altura. `max_lines_visible`
+	## fecha o outro lado: a descrição tem teto de três linhas, o que sobra vira
+	## reticências, e a caixa volta a ter altura previsível.
+	_descricao_texto.custom_minimum_size.x = 1
+	_descricao_texto.max_lines_visible = 3
+	_descricao_texto.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_descricao_texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_descricao_texto)
 
 
@@ -328,13 +378,17 @@ func _ajustar() -> void:
 	## A escala sai da MENOR dimensao. Amarrar so na altura fazia a interface
 	## crescer numa tela estreita e alta, que e o oposto do necessario — foi o que
 	## quebrou o retrato de celular na primeira montagem.
-	_escala = clampf(minf(tela.x / 1280.0, tela.y / 720.0), 0.62, 1.5)
-	## Retrato ou janela muito estreita: muda o arranjo, nao so o tamanho.
-	_estreito = tela.x < 620.0 or (tela.x / maxf(tela.y, 1.0)) < 1.05
+	_escala = TelaEstilo.escala_de(tela)
+	## Retrato ou janela muito estreita: muda o arranjo, nao so o tamanho. O
+	## limiar é o MESMO de todas as telas (ver `TelaEstilo.estreito`), senão
+	## existem larguras em que metade da interface está num arranjo e metade no
+	## outro.
+	_estreito = TelaEstilo.estreito(tela)
 	_col_stats.visible = not _estreito
 	_stats_compacto.visible = _estreito
 	_dica.visible = not _estreito
 	var margem := roundf(14.0 * _escala)
+	_reestilizar()
 
 	var altura := clampf(tela.y * ALTURA_PAINEL, ALTURA_PAINEL_MIN * _escala, ALTURA_PAINEL_MAX * _escala)
 	_painel.offset_left = margem
@@ -342,8 +396,15 @@ func _ajustar() -> void:
 	_painel.offset_top = -altura - margem
 	_painel.offset_bottom = -margem
 
-	## Em retrato o retrato do personagem cede espaco para os numeros.
-	var lado_retrato := roundf((altura - 26.0 * _escala) * (0.66 if _estreito else 1.0))
+	## O lado do retrato sai da altura ÚTIL, e não da altura do painel.
+	##
+	## O que sobra para o conteúdo é a altura menos a margem interna do painel e
+	## a da moldura do retrato — quatro margens, duas de cada lado. Descontar só
+	## um valor fixo de 26 px, como estava, funcionava em 1080p por acaso e em
+	## 720p fazia o mínimo do painel passar da altura reservada: o painel crescia
+	## para fora da tela e o retrato saía cortado pela borda de baixo.
+	var descontos := (MARGEM_PAINEL + MARGEM_MOLDURA) * 2.0 * _escala
+	var lado_retrato := maxf(24.0, roundf((altura - descontos) * (0.66 if _estreito else 1.0)))
 	if _retrato:
 		_retrato.custom_minimum_size = Vector2(lado_retrato, lado_retrato)
 
@@ -364,6 +425,7 @@ func _ajustar() -> void:
 	_faixa.offset_top = margem * 1.6
 	_faixa.offset_left = -tela.x * 0.5
 	_faixa.offset_right = tela.x * 0.5
+	_faixa_repouso = _faixa.position.y
 
 	_aviso.offset_left = -tela.x * 0.5
 	_aviso.offset_right = tela.x * 0.5
@@ -375,7 +437,31 @@ func _ajustar() -> void:
 
 	if _status:
 		_status.ajustar(tela, _escala)
+	if _troca:
+		_troca.ajustar(tela, _escala)
 	_escalar_fontes()
+
+
+## Reaplica as caixas na escala corrente.
+##
+## A margem interna do painel é parte do estilo, e estilo em Godot é um recurso
+## imutável do ponto de vista do container: mudar a escala exige recriar o
+## `StyleBox`, senão o painel cresce e a margem continua a mesma — que é o que
+## fazia o texto de ATQ/DEF encostar na borda direita em 1080p.
+func _reestilizar() -> void:
+	if _painel:
+		_painel.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA))
+	if _moldura:
+		_moldura.add_theme_stylebox_override("panel",
+			_caixa(TelaEstilo.FUNDO_MOLDURA, BORDA_FRACA, 1, MARGEM_MOLDURA))
+	if _menu:
+		_menu.add_theme_stylebox_override("panel", _caixa(FUNDO_MENU, BORDA))
+	if _descricao:
+		_descricao.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA_FRACA))
+	var linha := _painel.get_node_or_null("Linha") as HBoxContainer
+	if linha:
+		linha.add_theme_constant_override("separation", int(roundf(14.0 * _escala)))
+	_pintar_selecao()
 
 
 ## Reaplica os tamanhos de fonte na escala corrente. Os valores base são os
@@ -384,7 +470,7 @@ func _ajustar() -> void:
 func _escalar_fontes() -> void:
 	var tabela := {
 		_nome: 24, _papel: 14, _nivel: 16, _exp_txt: 12,
-		_hp_txt: 15, _mp_txt: 15, _atk: 17, _def: 17,
+		_hp_txt: 15, _mp_txt: 15, _atk: 17, _def: 17, _mov: 17,
 		_descricao_titulo: 18, _descricao_texto: 14, _descricao_custo: 14,
 		_stats_compacto: 14,
 		_faixa: 20, _aviso: 40, _dica: 13,
@@ -409,7 +495,9 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 	_nivel.text = "Nv %d" % u.level
 	_atk.text = "ATQ %d" % int(u.atk)
 	_def.text = "DEF %d" % int(u.def)
-	_stats_compacto.text = "ATQ %d · DEF %d" % [int(u.atk), int(u.def)]
+	_mov.text = "MOV %d · ALC %d" % [u.move_range, u.attack_range]
+	_stats_compacto.text = "ATQ %d · DEF %d · MOV %d" % [
+		int(u.atk), int(u.def), u.move_range]
 
 	_hp_txt.text = "%d/%d" % [int(ceilf(u.hp)), int(u.max_hp)]
 	_hp_barra.value = u.hp_ratio()
@@ -435,17 +523,11 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 
 
 static func _cor_hp(r: float) -> Color:
-	if r > 0.5:
-		return HP_CHEIO
-	if r > 0.22:
-		return HP_MEIO
-	return HP_BAIXO
+	return TelaEstilo.cor_hp(r)
 
 
 func _cor_da_barra(b: ProgressBar, cor: Color) -> void:
-	var s := b.get_theme_stylebox("fill") as StyleBoxFlat
-	if s != null:
-		s.bg_color = cor
+	TelaEstilo.pintar_barra(b, cor)
 
 
 ## --- Menu ---
@@ -459,19 +541,22 @@ func abrir_menu(itens: Array) -> void:
 
 	for d in itens:
 		var linha := PanelContainer.new()
-		linha.add_theme_stylebox_override("panel", _caixa(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0))
+		linha.add_theme_stylebox_override("panel",
+			_caixa(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, MARGEM_ITEM))
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 10)
 		linha.add_child(h)
 
 		var ativo := bool(d.get("ativo", true))
-		var l := _rotulo(String(d["texto"]), 17, TEXTO if ativo else Color(0.42, 0.44, 0.50))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		## O nome do comando é quem elide; a nota (custo em MP, recarga) é curta e
+		## precisa sobreviver inteira, senão o menu deixa de dizer o preço.
+		var l := TelaEstilo.rotulo_elidido(String(d["texto"]), 17,
+			TEXTO if ativo else TelaEstilo.APAGADO)
 		h.add_child(l)
 
 		var nota := String(d.get("nota", ""))
 		if nota != "":
-			var n := _rotulo(nota, 13, TEXTO_FRACO if ativo else Color(0.36, 0.38, 0.44))
+			var n := _rotulo(nota, 13, TEXTO_FRACO if ativo else TelaEstilo.APAGADO_FRACO)
 			h.add_child(n)
 
 		_menu_lista.add_child(linha)
@@ -517,7 +602,8 @@ func _pintar_selecao() -> void:
 		var marcado := i == _selecao
 		linha.add_theme_stylebox_override("panel",
 			_caixa(SELECAO if marcado else Color(0, 0, 0, 0),
-				   BORDA if marcado else Color(0, 0, 0, 0), 1 if marcado else 0))
+				   BORDA if marcado else Color(0, 0, 0, 0),
+				   1 if marcado else 0, MARGEM_ITEM))
 
 
 func item_selecionado() -> String:
@@ -551,7 +637,12 @@ func anunciar_turno(texto: String, cor := TEXTO) -> void:
 	_faixa.text = texto
 	_faixa.add_theme_color_override("font_color", cor)
 	_faixa.modulate.a = 0.0
-	var base := _faixa.position.y
+	## A base é a posição de REPOUSO calculada pelo layout, e não a posição atual.
+	## Ler `position.y` funcionava só na primeira chamada: anunciado um segundo
+	## turno antes de a animação anterior assentar, a faixa tomava o ponto de
+	## partida deslocado como repouso e subia 14 px a cada troca de vez, até sair
+	## pela borda de cima.
+	var base := _faixa_repouso
 	_faixa.position.y = base - 14.0
 
 	var tw := create_tween()
@@ -618,3 +709,42 @@ func fechar_status() -> void:
 
 func status_aberto() -> bool:
 	return _status != null and _status.visible
+
+
+## --- Troca em campo ---
+
+## Abre a lista de quem está no banco. `candidatos` e `custo` vêm prontos da
+## mecânica; ver [TrocaEmCampo.abrir] para o formato exato de cada candidato.
+##
+## Esconde o menu e a descrição pelo mesmo motivo da ficha: são a versão curta
+## da mesma decisão, e brigariam por atenção com a versão longa.
+func abrir_troca(sai: TacticalUnit, candidatos: Array, custo: String) -> void:
+	if _troca == null:
+		return
+	_menu.visible = false
+	_descricao.visible = false
+	_troca.ajustar(get_viewport().get_visible_rect().size, _escala)
+	_troca.abrir(sai, candidatos, custo)
+
+
+func fechar_troca() -> void:
+	if _troca == null or not _troca.visible:
+		return
+	_troca.fechar()
+	_restaurar_apos_troca()
+
+
+func troca_aberta() -> bool:
+	return _troca != null and _troca.visible
+
+
+## O cancelamento vem do próprio painel, que já se fechou sozinho; aqui só o
+## que estava por baixo volta.
+func _ao_cancelar_troca() -> void:
+	_restaurar_apos_troca()
+	troca_cancelada.emit()
+
+
+func _restaurar_apos_troca() -> void:
+	_menu.visible = not _itens.is_empty()
+	_descricao.visible = _descricao_titulo.text != ""

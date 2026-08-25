@@ -65,13 +65,18 @@ static func laje(semente: int = 1, base := Color(0.52, 0.51, 0.48)) -> ImageText
 
 
 ## Musgo: pedra por baixo, tufos verdes por cima, com bordas irregulares.
-static func musgo(semente: int = 2) -> ImageTexture:
-	var chave := "musgo_%d" % semente
+##
+## As duas cores entram por parametro porque este mesmo desenho serve de chao
+## de mata (verde sobre terra), de neve suja (branco sobre pedra) e de limo de
+## cisterna (verde-azulado sobre laje molhada). E o mesmo ALGORITMO — manchas
+## de uma cor invadindo outra — e trocar o par de cores basta para mudar o
+## lugar. Gerar uma funcao nova por bioma seria copiar o mesmo laco cinco vezes.
+static func musgo(semente: int = 2, pedra := Color(0.44, 0.45, 0.41),
+		verde := Color(0.31, 0.42, 0.24)) -> ImageTexture:
+	var chave := "musgo_%d_%s_%s" % [semente, pedra.to_html(false), verde.to_html(false)]
 	if _cache.has(chave):
 		return _cache[chave]
 
-	var pedra := Color(0.44, 0.45, 0.41)
-	var verde := Color(0.31, 0.42, 0.24)
 	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for y in range(TAM):
 		for x in range(TAM):
@@ -86,12 +91,11 @@ static func musgo(semente: int = 2) -> ImageTexture:
 
 
 ## Escombro: cacos claros e sombras fundas entre eles. Lê como "custa mais".
-static func escombro(semente: int = 3) -> ImageTexture:
-	var chave := "escombro_%d" % semente
+static func escombro(semente: int = 3, base := Color(0.46, 0.43, 0.40)) -> ImageTexture:
+	var chave := "escombro_%d_%s" % [semente, base.to_html(false)]
 	if _cache.has(chave):
 		return _cache[chave]
 
-	var base := Color(0.46, 0.43, 0.40)
 	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for y in range(TAM):
 		for x in range(TAM):
@@ -107,13 +111,12 @@ static func escombro(semente: int = 3) -> ImageTexture:
 
 
 ## Água rasa: azul esverdeado com faixas claras horizontais.
-static func agua(semente: int = 4) -> ImageTexture:
-	var chave := "agua_%d" % semente
+static func agua(semente: int = 4, fundo := Color(0.16, 0.28, 0.33),
+		brilho := Color(0.45, 0.68, 0.72)) -> ImageTexture:
+	var chave := "agua_%d_%s_%s" % [semente, fundo.to_html(false), brilho.to_html(false)]
 	if _cache.has(chave):
 		return _cache[chave]
 
-	var fundo := Color(0.16, 0.28, 0.33)
-	var brilho := Color(0.45, 0.68, 0.72)
 	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for y in range(TAM):
 		for x in range(TAM):
@@ -127,12 +130,11 @@ static func agua(semente: int = 4) -> ImageTexture:
 
 ## Lateral dos degraus: mais escura e listrada, para a altura ficar legível de
 ## qualquer ângulo da câmera.
-static func parede(semente: int = 5) -> ImageTexture:
-	var chave := "parede_%d" % semente
+static func parede(semente: int = 5, base := Color(0.34, 0.33, 0.31)) -> ImageTexture:
+	var chave := "parede_%d_%s" % [semente, base.to_html(false)]
 	if _cache.has(chave):
 		return _cache[chave]
 
-	var base := Color(0.34, 0.33, 0.31)
 	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for y in range(TAM):
 		for x in range(TAM):
@@ -150,12 +152,11 @@ static func parede(semente: int = 5) -> ImageTexture:
 
 
 ## Coluna quebrada: pedra clara, canelada na vertical.
-static func coluna(semente: int = 6) -> ImageTexture:
-	var chave := "coluna_%d" % semente
+static func coluna(semente: int = 6, base := Color(0.60, 0.58, 0.53)) -> ImageTexture:
+	var chave := "coluna_%d_%s" % [semente, base.to_html(false)]
 	if _cache.has(chave):
 		return _cache[chave]
 
-	var base := Color(0.60, 0.58, 0.53)
 	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for y in range(TAM):
 		for x in range(TAM):
@@ -165,6 +166,83 @@ static func coluna(semente: int = 6) -> ImageTexture:
 			c = c.lightened((_grao(x, y, semente) - 0.5) * 0.10)
 			if _mancha(x, y, semente + 9, 6) > 0.90:
 				c = c.darkened(0.25)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Gelo de lago congelado: quase branco, com rachaduras finas e ramificadas.
+##
+## Não é a laje com outra cor: o que diz "gelo" ao olho não é o tom, é a TRINCA
+## — linhas longas, finas e retas cortando uma superfície quase sem grão. A
+## laje faz o oposto (manchas largas, grão em tudo), e por isso nenhum ajuste
+## de paleta em cima dela chegaria aqui.
+static func gelo(semente: int = 20, base := Color(0.74, 0.80, 0.85)) -> ImageTexture:
+	var chave := "gelo_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			## Fundo quase liso: só o suficiente para não virar cor chapada.
+			var c := base.lightened((_mancha(x, y, semente, 11) - 0.5) * 0.12)
+			c = c.lightened((_grao(x, y, semente + 4) - 0.5) * 0.05)
+			## Trincas: três famílias de retas em ângulos diferentes. Somadas,
+			## dão o padrão irregular do gelo sem precisar de um traçador.
+			for k: int in [0, 1, 2]:
+				var u := x * (2 + k) + y * (3 - k) + k * 7
+				if absi(u % (13 + k * 5)) < 1 and _mancha(x, y, semente + k, 6) > 0.30:
+					c = c.darkened(0.16 + float(k) * 0.05)
+			## Bolha de ar presa.
+			if _grao(x, y, semente + 17) > 0.985:
+				c = c.lightened(0.22)
+			var borda := mini(mini(x, y), mini(TAM - 1 - x, TAM - 1 - y))
+			if borda < 2:
+				c = c.darkened(0.14 - borda * 0.05)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Casca de árvore: fibra vertical grossa, sem junta horizontal.
+##
+## A parede de alvenaria tem fiada; casca não tem. É a ausência da linha
+## horizontal que separa uma da outra à distância em que o jogo é visto.
+static func casca(semente: int = 21, base := Color(0.30, 0.24, 0.19)) -> ImageTexture:
+	var chave := "casca_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			## A fibra ondula um pouco em y, senão vira código de barras.
+			var deriva := int(sin(float(y) * 0.22 + float(semente)) * 2.0)
+			var faixa := _grao((x + deriva) / 2, 0, semente)
+			var c := base.lightened((faixa - 0.5) * 0.34)
+			c = c.darkened(_mancha(x, y, semente + 6, 5) * 0.16)
+			c = c.lightened((_grao(x, y, semente + 2) - 0.5) * 0.10)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Folhagem: massa de verdes, sem forma de folha nenhuma.
+##
+## Desenhar folha individual em 32px é desperdício — a essa distância a copa é
+## uma mancha, e o que ela precisa é de VARIAÇÃO DE VALOR para não ler como
+## papel verde recortado.
+static func folhagem(semente: int = 22, base := Color(0.24, 0.38, 0.22)) -> ImageTexture:
+	var chave := "folhagem_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var massa := _mancha(x, y, semente, 5) * 0.7 + _mancha(x, y, semente + 3, 2) * 0.3
+			var c := base.lightened((massa - 0.5) * 0.52)
+			## Buraco escuro por onde se vê o galho.
+			if _mancha(x, y, semente + 8, 3) > 0.90:
+				c = c.darkened(0.42)
 			img.set_pixel(x, y, c)
 	return _finalizar(img, chave)
 

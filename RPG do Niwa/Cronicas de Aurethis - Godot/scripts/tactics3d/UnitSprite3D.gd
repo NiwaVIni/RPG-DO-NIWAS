@@ -9,13 +9,39 @@ extends Node3D
 ## sinal quando a animação acaba. Foi assim que deu para rodar a batalha inteira
 ## sem janela nos testes.
 ##
-## Antes daqui morava um billboard 2D. A troca para modelo articulado
-## (CharacterModel3D) manteve a interface inteira de propósito: a cena continua
+## O que aparece em campo é um SPRITE 2D PEQUENO em pé sobre o terreno 3D.
+##
+## Essa é a decisão de direção de arte do projeto, e ela já foi e voltou:
+## billboard, modelo articulado, sprite, modelo, e agora sprite de novo. O
+## que fechou a questão foi a referência — RPG tático de PS1: sprite 2D
+## desenhado sobre cenário 3D isométrico, não boneco 3D andando pelo mapa.
+##
+## Duas coisas seguram esse visual, e as duas são fáceis de perder:
+##
+##   1. ESCALA. O personagem tem que caber folgado no tile e ser MENOR que
+##      o cenário. Assim que ele passa de uma vez o tile de altura, a cena
+##      vira action RPG moderno e perde a leitura tática de longe.
+##   2. SOMBRA pequena e redonda. É ela que gruda o sprite no chão; sem
+##      ela, ou com ela grande demais, a placa flutua.
+##
+## A interface pública nunca mudou em nenhuma dessas viradas: a cena continua
 ## chamando `andar`, `golpear`, `conjurar`, `apanhar` e `cair` do mesmo jeito.
-## O que mudou por dentro é que a direção que a unidade encara agora é rotação
-## de corpo, não troca de desenho — e as poses são interpoladas.
+## É o que permitiu trocar a técnica de desenho inteira sem tocar na batalha.
+##
+## Direção: existe arte de frente, de costas e de perfil. Qual das três
+## aparece sai da comparação entre para onde a unidade olha e para onde a
+## câmera olha; o espelhamento horizontal cobre os dois perfis. Três desenhos
+## para quatro direções — a conta que os jogos da época faziam.
 
 signal animacao_terminou()
+## O quadro exato em que a arma toca o alvo.
+##
+## Existe porque a cena esperava um cronômetro fixo (0,17 s) depois de
+## mandar golpear, e cronômetro fixo não acompanha animação: bastava
+## mudar o tempo da investida para o número de dano aparecer antes ou
+## depois do golpe encostar. Quem sabe quando o golpe conecta é a
+## animação, então é ela que avisa.
+signal impacto()
 
 ## Balanço parado. Pequeno de propósito — é para a unidade não parecer congelada,
 ## não para chamar atenção.
@@ -23,21 +49,79 @@ const BOB_ALTURA := 0.026
 const BOB_PERIODO := 2.2
 ## Segundos por quadro do vaivem parado. Lento: respiracao, nao agitacao.
 const IDLE_QUADRO := 0.62
-## Segundos por quadro da caminhada.
-const PASSO_QUADRO := 0.17
+## Quadros da caminhada por CASA andada.
+##
+## Deixou de ser tempo e passou a ser contagem. Antes o quadro trocava a
+## cada 0,17 s de relógio; como atravessar um tile leva mais ou menos isso,
+## dava UM quadro por casa — e um passo de um quadro não é uma caminhada,
+## é uma peça de tabuleiro deslizando. Quatro por casa, tirados da fase do
+## próprio passo, mantêm a perna em sincronia com o chão mesmo em terreno
+## caro, que demora mais para atravessar.
+const QUADROS_POR_PASSO := 4
+
+## Os dois ciclos de caminhada, um para cada perna que lidera.
+const CICLO_PAR := ["andar_a", "salto", "andar_a2", "andar_b"]
+const CICLO_IMPAR := ["andar_b", "salto2", "andar_b2", "andar_a"]
+## Os dois ciclos de CORRIDA.
+##
+## A diferença de forma para os de cima não está na velocidade: está em quantas
+## vezes os dois pés saem do chão. Caminhada tem sempre um pé apoiado — por isso
+## `CICLO_PAR` tem um único quadro no ar entre dois contatos. Corrida tem
+## SUSPENSÃO depois de cada contato, e é essa alternância contato-ar-contato-ar
+## que o olho lê como corrida mesmo quando a cadência é a mesma.
+##
+## Rodar o ciclo de andar mais rápido não vira correr; vira caminhada adiantada,
+## que é o defeito clássico e o que se via aqui numa rota de dez casas.
+const CICLO_CORRIDA_PAR := ["correr_a", "correr_ar", "correr_b", "correr_ar"]
+const CICLO_CORRIDA_IMPAR := ["correr_b", "correr_ar", "correr_a", "correr_ar"]
+## A partir de quantas casas a rota vira corrida.
+##
+## Quatro porque abaixo disso não há corrida nenhuma: acelerar e desacelerar
+## comem duas casas, e o que sobraria seria um solavanco no meio do trajeto. E
+## porque uma rota curta é o passo de reposicionamento, que deve ler como
+## cuidadoso, não como fuga.
+const CASAS_PARA_CORRER := 4
+## Quanto a corrida acelera o passo.
+const CORRIDA_VEL := 1.55
 ## O ativo respira mais forte, e é assim que se acha quem é a vez sem HUD.
 const BOB_ATIVO := 2.6
 
-const VEL_PASSO := 5.2
+## Casas por segundo. Subiu de 5,2: a caminhada estava correta e lenta, e
+## num tático ela acontece dezenas de vezes por batalha — cada décimo a
+## mais vira espera acumulada. A fluídez veio dos quadros a mais, não de
+## esticar o tempo; por isso dá para correr sem perder o passo.
+const VEL_PASSO := 6.6
 ## Velocidade com que o corpo gira para a direção nova. Rápido, mas não
 ## instantâneo: ver o personagem VIRAR é o que denuncia que ele foi pego pelas
 ## costas.
 const VEL_GIRO := 11.0
 
+## Tamanho de um pixel do sprite em unidades de mundo.
+##
+## Este número é a coisa mais importante do arquivo, e agora ele é MEDIDO,
+## não estimado. No vídeo de referência, com o tabuleiro visto de cima, o
+## personagem tem por volta de 1,3 vez a largura de um tile de altura: ele
+## é mais alto que a célula em que pisa, e mesmo assim lê como pequeno,
+## porque a câmera está longe e o campo inteiro cabe na tela.
+##
+## O tile mede 1.0 e o desenho tem uns 70 pixels do topo do cabelo ao pé:
+## 0.0182 dá 1,27 tile. Já esteve em 0.0136 (0,95 tile), e aí o elenco
+## sumia dentro do relêvo; e em 0.021 (1,5 tile), que virava action RPG
+## moderno. O que segura a leitura é o par escala + distância de câmera:
+## mexer num sem olhar o outro sempre erra.
+const PIXEL := 0.0182
+
 var unidade: TacticalUnit = null
 var terreno: TerrainBuilder = null
 
-var _modelo: CharacterModel3D = null
+var _placa: Sprite3D = null
+## Seta apontando para baixo em cima de quem está na vez.
+var _seta: Sprite3D = null
+## Qual das três vistas está desenhada, e se ela sai espelhada. Guardados
+## para só redesenhar quando um dos dois muda — recalcular o sprite a cada
+## quadro custaria uma imagem inteira por unidade por quadro.
+var _vista := SpriteFactory.FRENTE
+var _espelhado := false
 var _sombra: MeshInstance3D = null
 var _base := Vector3.ZERO
 var _fase := 0.0
@@ -47,11 +131,39 @@ var _flash := 0.0
 var _fade := 1.0
 ## Deslocamento momentâneo do golpe (avanço e recuo).
 var _empurrao := Vector3.ZERO
+## Arco vertical do passo: o pé sai do chão entre um tile e o seguinte.
+var _arco := 0.0
+## Fase do passo atual, de 0 a 1 dentro da casa que está sendo cruzada.
+## É daqui que sai o quadro da caminhada.
+var _passo_t := 0.0
+## Alterna a cada casa, para a perna que lidera trocar de um passo para o
+## outro. Sem isto o personagem manca: sempre o mesmo pé à frente.
+var _passo_par := true
+## Achatamento e estiramento do corpo (x, y).
+##
+## É a ferramenta mais barata que animação tem para dar matéria a uma
+## figura: agacha antes de sair, estica no impulso, achata ao aterrissar
+## e ao levar pancada. Trabalha na escala da PLACA, então funciona com
+## qualquer desenho e não exige um quadro novo para cada momento.
+var _esmaga := Vector2.ONE
+## Ligado durante a queda, quando a escala da placa passa a ser da queda.
+var _caindo := false
 
 ## Pose atual e trava temporaria. `_pose_presa` segura uma pose de acao pelo
 ## tempo do golpe; sem isso o vaivem parado voltaria no meio da animacao.
 var _pose := "parado"
 var _pose_presa := 0.0
+## Segurando a posição: o repouso passa a ser a GUARDA em vez do parado.
+##
+## Fica ligado enquanto o turno termina sem a unidade ter andado, que é a
+## condição que o traço Muralha lê para valer 40% de defesa a mais. Era uma
+## regra que só existia na conta do dano — o jogador tinha de saber de cor que
+## não andar valia alguma coisa, porque a tela não dizia.
+var _guarda := false
+## Ligado durante a metade de subida de um passo que ganha altura.
+var _escalando := false
+## Ligado quando a rota é longa o bastante para virar corrida.
+var _correndo := false
 var _giro_alvo := 0.0
 
 
@@ -59,27 +171,122 @@ func montar(u: TacticalUnit, terra: TerrainBuilder) -> void:
 	unidade = u
 	terreno = terra
 
+	## A sombra de disco macio fica aqui, e não no modelo: ela precisa ficar
+	## colada no chão enquanto o corpo balança, e o modelo balança junto com
+	## o nó. O `CharacterModel3D` desenha um octógono próprio para a folha de
+	## contato; em campo quem manda é esta.
 	_sombra = MeshInstance3D.new()
 	var disco := QuadMesh.new()
-	disco.size = Vector2(0.80, 0.80)
+	## Oval e achatada, e não redonda: a câmera olha o chão em ângulo, e
+	## um círculo deitado nesse ângulo já chega à tela como elipse. Deixar
+	## o disco redondo no MUNDO fazia a sombra parecer larga demais para
+	## quem ela pertence. Na referência é uma mancha escura curta, colada
+	## no pé — é ela que prende o sprite ao chão em vez de deixá-lo
+	## flutuando sobre o tabuleiro.
+	disco.size = Vector2(0.56, 0.40)
 	_sombra.mesh = disco
 	_sombra.rotation_degrees.x = -90.0
 	_sombra.position.y = 0.012
 	_sombra.material_override = _material_sombra()
 	add_child(_sombra)
 
-	_modelo = CharacterModel3D.new()
-	add_child(_modelo)
-	_modelo.montar(u)
+	_placa = Sprite3D.new()
+	_placa.pixel_size = PIXEL
+	## Billboard CHEIO, e não preso no eixo Y.
+	##
+	## Este ponto já foi errado duas vezes e vale escrever por quê. Um quadro
+	## que fica em pé no mundo e só gira em Y — seja o `BILLBOARD_FIXED_Y` do
+	## motor, seja a mão girando `rotation.y` — continua sendo um plano
+	## VERTICAL. Sob projeção em perspectiva, plano vertical visto fora do
+	## eixo ótico projeta como paralelogramo: quem está no meio da tela fica
+	## de pé e quem está na beirada aparece DEITADO na diagonal. Com a câmera
+	## tática olhando de cima, isso é gritante.
+	##
+	## O billboard cheio deixa a placa paralela ao plano da câmera. Aí a
+	## projeção vira escala pura: o sprite sai sempre em pé e sempre inteiro,
+	## em qualquer canto do quadro. É o que o gênero inteiro faz.
+	_placa.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	## Recorte por alfa, e não mistura: assim o sprite ESCREVE profundidade e
+	## se ordena certo contra o terreno e contra os outros. Com transparência
+	## comum, quem estivesse atrás de um degrau apareceria por cima dele.
+	_placa.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	## Vizinho mais próximo COM mipmap. O vizinho mais próximo puro é o certo
+	## enquanto o sprite aparece do tamanho que foi desenhado ou maior; assim
+	## que a câmera afasta e ele é reduzido, sem mipmap ele desmancha.
+	_placa.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	## Sem iluminação: o volume já está PINTADO no sprite, com a luz vindo
+	## sempre de cima e da direita. Deixar a luz da cena somar por cima
+	## brigaria com esse sombreado e lavaria o desenho.
+	_placa.shaded = false
+	## Pivô no PÉ, e não no meio da imagem.
+	##
+	## Com billboard cheio a placa gira em torno da própria origem. Origem no
+	## centro faria o pé subir e descer conforme a câmera baixa e sobe, e o
+	## personagem ficaria patinando acima do tile. `offset` empurra o desenho
+	## para cima da origem: a origem passa a ser a linha CHAO, o pé fica
+	## cravado no chão e quem se inclina em direção à câmera é o corpo.
+	##
+	## O valor do `offset` e o do `pixel_size` são postos em `_assentar_placa`,
+	## porque os dois dependem da RESOLUÇÃO da textura que está na placa agora —
+	## ver lá.
+	_placa.position.y = 0.0
+	add_child(_placa)
+
+	_montar_seta()
 
 	_fase = float(u.visual_seed % 100) * 0.06  ## dessincroniza o balanço do elenco
 	_giro_alvo = _angulo_de(u.facing)
-	_modelo.rotation.y = _giro_alvo
+	_repintar()
 	ir_para(u.cell, true)
 
 
-## Sombra: um disco escuro e macio desenhado em código. Redonda porque a
-## silhueta muda com o ângulo e uma sombra fiel ficaria nervosa.
+## A seta de vez: um triângulo apontando para baixo, flutuando acima da
+## cabeça de quem está agindo.
+##
+## Num tabuleiro com dez figuras pequenas e parecidas, “de quem é a vez”
+## era respondido só pelo nome na faixa de baixo e por um balanço um pouco
+## mais rápido — nenhum dos dois se enxerga sem procurar. Um marcador em
+## cima do alvo é o que o gênero usa, e resolve em um olhar.
+##
+## A cor vem do time: quente para o inimigo, clara para o grupo. Assim o
+## marcador responde duas perguntas de uma vez — quem age e de que lado.
+func _montar_seta() -> void:
+	var lado := 16
+	var img := Image.create(lado, lado, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var quente := unidade != null and not unidade.is_ally
+	var cor := Color(1.0, 0.62, 0.26) if quente else Color(0.72, 0.92, 1.0)
+	for y in range(lado):
+		## Triângulo cheio: meia largura por linha, estreitando para baixo.
+		var meia := int(round(float(lado - y) * 0.42))
+		for x in range(lado):
+			if absi(x - lado / 2) > meia:
+				continue
+			## Borda escura de um pixel: sem ela o marcador some contra o
+			## céu claro do horizonte.
+			var beira := absi(x - lado / 2) >= meia - 1 or y >= lado - 2
+			img.set_pixel(x, y, Color(0.06, 0.05, 0.08) if beira
+				else cor.lightened(0.16 * (1.0 - float(y) / float(lado))))
+	img.generate_mipmaps()
+
+	_seta = Sprite3D.new()
+	_seta.texture = ImageTexture.create_from_image(img)
+	_seta.pixel_size = PIXEL * 1.5
+	_seta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_seta.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_seta.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	_seta.shaded = false
+	## Sempre na frente do cenário. Marcador tapado por uma coluna é pior
+	## do que marcador nenhum: o jogador procura e não acha.
+	_seta.no_depth_test = true
+	_seta.render_priority = 4
+	_seta.position.y = altura_efeito() * 1.12
+	_seta.visible = false
+	add_child(_seta)
+
+
+## Sombra: uma mancha oval escura desenhada em código. Oval e não redonda porque
+## a câmera olha o chão em ângulo; fiel à silhueta ela ficaria nervosa.
 func _material_sombra() -> StandardMaterial3D:
 	var tam := 32
 	var img := Image.create(tam, tam, false, Image.FORMAT_RGBA8)
@@ -87,7 +294,10 @@ func _material_sombra() -> StandardMaterial3D:
 		for x in range(tam):
 			var d := Vector2(float(x) - 15.5, float(y) - 15.5).length() / 15.5
 			var a := clampf(1.0 - d, 0.0, 1.0)
-			img.set_pixel(x, y, Color(0, 0, 0, pow(a, 1.6) * 0.55))
+			## Núcleo quase opaco com uma beirada curta de degradê. A sombra
+			## macia demais lia como borrão de sujeira no chão; a referência
+			## usa uma mancha de borda quase dura.
+			img.set_pixel(x, y, Color(0, 0, 0, pow(a, 0.85) * 0.72))
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -109,11 +319,16 @@ func ir_para(c: Vector2i, imediato := false) -> void:
 
 func marcar_ativo(v: bool) -> void:
 	_ativo = v
+	if _seta != null:
+		_seta.visible = v
 
 
 ## Altura de referência para a cena ancorar número de dano e efeito.
 func altura_efeito() -> float:
-	return CharacterModel3D.ALTURA * 1.05
+	## Um pouco acima da cabeça: é onde número de dano e clarão de magia
+	## nascem. Sai da altura do próprio sprite para acompanhar sozinho se a
+	## escala mudar.
+	return float(SpriteFactory.CHAO) * PIXEL * 1.12
 
 
 ## Troca a pose. `segurar` mantem ela por N segundos, ignorando o vaivem parado —
@@ -122,70 +337,346 @@ func definir_pose(nome: String, segurar := 0.0) -> void:
 	_pose = nome
 	if segurar > 0.0:
 		_pose_presa = segurar
-	if _modelo != null:
-		_modelo.definir_pose(nome)
+	_repintar()
 
 
 ## --- Animações ---
 
 ## Caminhada tile a tile. Não corta caminho em linha reta de propósito: ver o
 ## corpo dobrar a esquina é o que faz o custo de movimento parecer real.
+## Caminhada tile a tile. Não corta caminho em linha reta de propósito: ver
+## o corpo dobrar a esquina é o que faz o custo de movimento parecer real.
+##
+## Cada tile é um PASSO, e passo tem arco. Antes era um único deslocamento
+## linear por célula: o personagem chegava ao destino sem nunca ter tirado
+## o pé do chão, e o resultado lia como peça de tabuleiro sendo arrastada.
+## Agora cada célula é dividida em duas metades — sobe na primeira, desce
+## na segunda —, com agachada antes de sair e amortecimento ao chegar.
 func andar(rota: Array) -> void:
 	if rota.size() <= 1:
 		animacao_terminou.emit()
 		return
 	_andando = true
-	definir_pose("andar_a")
+	## Rota longa vira CORRIDA.
+	##
+	## A decisão é tomada aqui e não pela cena de propósito: quem chama
+	## `andar()` passa uma rota, e o tamanho dela é toda a informação de que
+	## esta escolha precisa. Deixar a cena decidir espalharia a regra por três
+	## lugares (turno do jogador, turno da IA, entrada em campo) que teriam de
+	## concordar entre si para sempre.
+	_correndo = rota.size() - 1 >= CASAS_PARA_CORRER
+	var vel := VEL_PASSO * (CORRIDA_VEL if _correndo else 1.0)
+	definir_pose("correr_a" if _correndo else "andar_a")
 	var tw := create_tween()
+
+	## Antecipação da partida: agacha um instante antes do primeiro passo.
+	## São sete centésimos e mudam a saída inteira — o personagem passa a
+	## ter um MOTIVO para começar a andar em vez de simplesmente começar.
+	tw.tween_property(self, "_esmaga", Vector2(1.10, 0.90), 0.05).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "_esmaga", Vector2.ONE, 0.04).set_trans(Tween.TRANS_SINE)
+
 	for i in range(1, rota.size()):
+		var origem: Vector3 = terreno.topo(rota[i - 1])
 		var destino: Vector3 = terreno.topo(rota[i])
-		var passo: Vector3 = destino - terreno.topo(rota[i - 1])
-		var tempo := passo.length() / VEL_PASSO
+		var passo: Vector3 = destino - origem
+		var tempo := passo.length() / vel
+		var degrau := absf(passo.y) > 0.01
 		## Subir degrau custa mais tempo que andar no plano — dá peso ao relevo.
-		if absf(passo.y) > 0.01:
+		if degrau:
 			tempo *= 1.45
-		tw.tween_callback(func(): _virar_para_passo(rota[i] - rota[i - 1]))
-		tw.tween_property(self, "_base", destino, tempo).set_trans(Tween.TRANS_LINEAR)
+		## Degrau também pede mais ar: quem sobe um nível salta, não pisa.
+		var alto := 0.075 + absf(passo.y) * 0.22
+		var meio := origem + passo * 0.5
+
+		## A perna que lidera troca a cada casa. Sem isto o personagem manca.
+		var par := i % 2 == 1
+		tw.tween_callback(func():
+			_virar_para_passo(rota[i] - rota[i - 1])
+			_passo_par = par
+			## A ESCALADA vale só na subida, e só na metade de cima do passo.
+			##
+			## O tempo a mais e o arco a mais já estavam aqui desde sempre — o
+			## degrau custava 45% mais tempo e saltava mais alto —, mas o corpo
+			## atravessava tudo isso na pose de caminhada. O personagem vencia
+			## dois metros de pedra andando no ar, e o relevo, que é metade do
+			## que este jogo tem de tático, não aparecia no boneco.
+			##
+			## Descer não entra: quem desce um degrau cai, e cair já é o arco.
+			_escalando = degrau and passo.y > 0.0)
+		## Primeira metade: sobe. O horizontal segue LINEAR de propósito —
+		## suavizar as pontas de cada célula faria a caminhada engasgar a
+		## cada tile em vez de correr por cima da rota inteira.
+		tw.tween_property(self, "_base", meio, tempo * 0.5).set_trans(Tween.TRANS_LINEAR)
+		tw.parallel().tween_property(self, "_arco", alto, tempo * 0.5) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		## Subindo, o corpo se ESTICA. É o que faz a escalada aparecer também na
+		## arte desenhada.
+		##
+		## O quadro de `escalar` resolve a subida para o boneco gerado, que
+		## desenha braços acima da cabeça. Para os dezesseis desenhados não
+		## resolve, e vale dizer por quê em vez de fingir que resolve: as duas
+		## folhas não trazem nenhum quadro de escalada, então lá `escalar` cai
+		## num perfil e o degrau ficaria igual a um passo no plano.
+		##
+		## O estiramento funciona nos dois porque não é desenho, é escala da
+		## placa — a mesma ferramenta que já dá a agachada da partida e o
+		## amortecimento da chegada. Seis por cento, e só na subida: acima disso
+		## o personagem afina e vira elástico, que é o vício que este recurso
+		## tem e o motivo de ele estar proibido no ataque.
+		if degrau and passo.y > 0.0:
+			tw.parallel().tween_property(self, "_esmaga", Vector2(0.95, 1.06),
+				tempo * 0.5).set_trans(Tween.TRANS_SINE)
+		## A fase do passo anda JUNTO com a travessia, metade a metade. É ela
+		## que sorteia o quadro da perna (ver `_atualizar_pose`); amarrada ao
+		## deslocamento e não ao relógio, atravessar escombro — que custa o
+		## dobro e demora o dobro — sai com o mesmo número de passadas.
+		tw.parallel().tween_property(self, "_passo_t", 0.5, tempo * 0.5) \
+			.from(0.0).set_trans(Tween.TRANS_LINEAR)
+		## Segunda metade: desce. A escalada acaba no topo do arco — daí para
+		## baixo o corpo já está por cima do degrau e volta a andar.
+		tw.tween_callback(func(): _escalando = false)
+		tw.tween_property(self, "_base", destino, tempo * 0.5).set_trans(Tween.TRANS_LINEAR)
+		tw.parallel().tween_property(self, "_arco", 0.0, tempo * 0.5) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		## E volta ao normal ao pousar em cima do degrau. Sem esta volta o
+		## estiramento se acumularia degrau após degrau e a unidade chegaria ao
+		## alto da encosta esticada.
+		if degrau and passo.y > 0.0:
+			tw.parallel().tween_property(self, "_esmaga", Vector2.ONE,
+				tempo * 0.5).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(self, "_passo_t", 1.0, tempo * 0.5) \
+			.set_trans(Tween.TRANS_LINEAR)
+
+	## Chegada: amortece. O corpo achata contra o chão e volta com uma
+	## sobra elástica, que é o que diz que ele PAROU em vez de o tween ter
+	## simplesmente acabado.
+	tw.tween_property(self, "_esmaga", Vector2(1.13, 0.87), 0.05).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "_esmaga", Vector2.ONE, 0.17).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
 		_andando = false
+		_correndo = false
+		_escalando = false
 		definir_pose("parado")
 		animacao_terminou.emit())
 
 
-## Avanço curto, golpe, recuo. É a coreografia inteira de um ataque físico: o
-## impacto quem marca é o flash e o número, não um deslocamento grande.
-func golpear(direcao: Vector3, forca := 1.0) -> void:
-	var dir := direcao.normalized() if direcao.length() > 0.01 else Vector3.FORWARD
-	definir_pose("ataque", 0.46)
+## O ataque físico, medido quadro a quadro no vídeo de referência.
+##
+## Esta função já foi reescrita três vezes, e as duas primeiras erraram
+## pelo mesmo motivo, que vale deixar registrado: eu tentei dar peso ao
+## golpe com FÍSICA — avanço do corpo, agachada, estica, parada de tempo
+## — e a referência não tem NADA disso. Medindo a 60 quadros por segundo:
+##
+##   quadros  0..11   arma erguida atrás da cabeça, corpo PARADO   (0,18 s)
+##   quadros 11..17   arma descendo à frente                       (0,10 s)
+##   quadros 17..35   arma varrida para baixo, corpo seguindo     (0,30 s)
+##   quadro     ~39   número de dano nasce no alvo
+##   quadros 35..48   guarda e volta ao parado                    (0,22 s)
+##
+## O atacante NÃO SAI DO LUGAR em nenhum quadro, não deforma e não pisca.
+## Cada pose fica PARADA por seis a dezoito quadros — é animação de quadro
+## segurado, não de interpolação. O peso vem de três coisas só: o tempo que
+## a arma passa erguida antes de descer, o tamanho do arco que ela varre, e
+## o fato de o golpe inteiro levar quase um segundo.
+##
+## O deslize do corpo era justamente o que fazia parecer duro: a pose dizia
+## “braço girando” e o corpo dizia “tronco escorregando no gelo”, e as duas
+## leituras brigavam. Tirar o deslize resolveu mais do que qualquer ajuste
+## de curva resolveria.
+##
+## `direcao` e `forca` continuam na assinatura porque a cena passa os dois,
+## e `forca` ainda serve para o crítico esticar a espera antes do impacto.
+## `impacto` é emitido no quadro em que a arma chega ao alvo.
+## A linha do tempo do golpe, medida no vídeo e escrita como DADO.
+##
+## Ela era código solto dentro de `golpear`, e isso passou a doer quando os
+## dezesseis heróis entraram desenhados: eu precisava conferir, fora do jogo, o
+## que está na tela em cada momento do golpe — e uma folha de contato que lesse
+## os tempos de um lugar e o jogo de outro mentiria no dia em que os dois
+## divergissem. Agora a folha e o jogo leem a MESMA tabela.
+##
+## `prender` é por quanto tempo a pose fica travada contra o balanço ocioso;
+## `impacto_antes` marca o passo cujo início é o quadro do acerto.
+const TEMPOS_DO_GOLPE: Array[Dictionary] = [
+	## Arma erguida. É o quadro mais longo do golpe, e é ele que faz a coisa
+	## toda ter peso — o olho tem tempo de ver a arma parada no alto antes de
+	## ela sumir na descida.
+	{"pose": "preparo2", "seg": 0.18, "prender": 1.4},
+	## Descendo à frente.
+	{"pose": "ataque_a", "seg": 0.10, "prender": 1.4},
+	## Varrida. O quadro em que a lâmina atravessa a frente do corpo, segurado
+	## meio segundo longo — na referência é aqui que o olho fica. É o único
+	## passo que a força do crítico estica.
+	{"pose": "ataque", "seg": 0.30, "prender": 1.4, "estica_com_forca": true},
+	## Arremate. O impacto nasce AQUI, no fim da varrida e não no começo dela.
+	{"pose": "golpe_fim", "seg": 0.12, "prender": 1.0, "impacto_antes": true},
+	## Guarda, e aí sim de volta ao parado.
+	{"pose": "golpe_volta", "seg": 0.10, "prender": 0.30},
+]
+
+
+func golpear(_direcao: Vector3, forca := 1.0) -> void:
+	## Nada de empurrão nem esmagamento: o corpo fica onde está.
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
 	var tw := create_tween()
-	tw.tween_property(self, "_empurrao", dir * 0.10, 0.10).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "_empurrao", dir * (0.42 * forca), 0.07).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.05)
-	tw.tween_property(self, "_empurrao", Vector3.ZERO, 0.22).set_trans(Tween.TRANS_BACK)
+	for passo: Dictionary in TEMPOS_DO_GOLPE:
+		if bool(passo.get("impacto_antes", false)):
+			tw.tween_callback(func() -> void: impacto.emit())
+		var nome := String(passo["pose"])
+		var prender := float(passo["prender"])
+		tw.tween_callback(func() -> void: definir_pose(nome, prender))
+		var seg := float(passo["seg"])
+		if bool(passo.get("estica_com_forca", false)):
+			seg /= maxf(0.7, forca)
+		tw.tween_interval(seg)
 	tw.tween_callback(func(): animacao_terminou.emit())
 
 
-## Conjurar: agacha e sobe. Sem deslocamento lateral, para ler diferente de
-## ataque físico mesmo sem o efeito ainda ter aparecido.
+## Conjurar, no mesmo formato do golpe: poses SEGURADAS, corpo parado.
+##
+## A magia se separa do ataque por dois sinais, e nenhum deles é movimento:
+## ela demora mais para sair (o recolhimento sozinho leva mais tempo que o
+## golpe inteiro até a varrida) e termina com o corpo ABERTO, braços e arma
+## no alto, em vez de fechado em guarda.
+const TEMPOS_DA_MAGIA: Array[Dictionary] = [
+	## Recolhe: agacha e se fecha sobre a arma baixa. Só este passo já leva mais
+	## tempo que o golpe inteiro até a varrida, e é assim que a magia se anuncia
+	## como magia antes de qualquer efeito aparecer.
+	{"pose": "conjura_a", "seg": 0.24, "prender": 1.6},
+	## Começa a subir, ainda fechado.
+	{"pose": "conjura_b", "seg": 0.10, "prender": 1.4},
+	## Abre: braços e arma no alto. Fica assim enquanto o efeito nasce.
+	{"pose": "magia", "seg": 0.34, "prender": 1.2},
+	## Desce os braços e volta.
+	{"pose": "magia_b", "seg": 0.16, "prender": 0.40},
+]
+
+
 func conjurar() -> void:
-	definir_pose("magia", 0.62)
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
 	var tw := create_tween()
-	tw.tween_property(self, "_empurrao", Vector3(0, -0.14, 0), 0.18).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "_empurrao", Vector3(0, 0.20, 0), 0.16).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "_empurrao", Vector3.ZERO, 0.24).set_trans(Tween.TRANS_SINE)
+	for passo: Dictionary in TEMPOS_DA_MAGIA:
+		var nome := String(passo["pose"])
+		var prender := float(passo["prender"])
+		tw.tween_callback(func() -> void: definir_pose(nome, prender))
+		tw.tween_interval(float(passo["seg"]))
 	tw.tween_callback(func(): animacao_terminou.emit())
 
 
-## Tomar dano: recua e pisca branco.
-func apanhar(de: Vector3) -> void:
-	_flash = 1.0
-	definir_pose("dano", 0.34)
-	var dir := (global_position - de)
-	dir.y = 0.0
-	dir = dir.normalized() if dir.length() > 0.01 else Vector3.BACK
+## Tomar dano: TROCA DE POSE e fica nela. Sem recuo, sem esmagamento, sem
+## clarão branco.
+##
+## Medido no vídeo, quadro a quadro: no instante do golpe o alvo passa da
+## postura agachada para uma postura ERGUIDA — uma pose completamente
+## diferente, não uma variação da anterior — e permanece nela por mais de
+## meio segundo. Ele não anda um pixel, não deforma e não muda de cor. O que
+## voa é um ESTÔURO alaranjado por cima do corpo, oito quadros, e o número,
+## que nasce já no tamanho cheio e sobe devagar.
+##
+## As versões anteriores empurravam, achatavam e pintavam o alvo de branco.
+## As três coisas juntas faziam a pancada parecer um interruptor sendo
+## acionado; a referência é mais quieta e acerta muito mais, porque a
+## informação fica toda no desenho e o efeito fica todo no ESTÔURO.
+##
+## Vale igual para os dois lados: aliado e inimigo usam esta mesma rotina.
+func apanhar(_de: Vector3) -> void:
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
+	## Meio segundo largo. O alvo tem de ficar visível na pose de dano
+	## enquanto o número ainda está subindo, senão o jogador lê o número
+	## e não vê em quem ele caiu.
+	definir_pose("dano", 0.44)
 	var tw := create_tween()
-	tw.tween_property(self, "_empurrao", dir * 0.22, 0.08).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "_empurrao", Vector3.ZERO, 0.26).set_trans(Tween.TRANS_ELASTIC)
+	tw.tween_interval(0.30)
+	## Um segundo quadro, mais brando, antes de voltar ao parado.
+	tw.tween_callback(func(): definir_pose("dano_b", 0.16))
+
+
+## Esquivar: o golpe passou e o corpo saiu da linha dele.
+##
+## Isto existia como TEXTO. Quando o ataque errava, a cena escrevia "Errou"
+## acima do alvo e mais nada acontecia — o defensor ficava parado no vaivém
+## enquanto uma lâmina atravessava o lugar onde ele estava. Errar é o segundo
+## resultado mais comum de um ataque neste jogo e era o único sem imagem.
+##
+## Segue a gramática dos outros: pose SEGURADA e corpo quase parado. O quase é
+## a diferença — aqui há deslocamento de verdade, e ele é a coisa toda. Mas é um
+## deslocamento CURTO e que volta: um oitavo de tile para trás em cinco
+## centésimos, e o resto do tempo voltando. Recuo grande faria o alvo parecer
+## empurrado, que é o que acontece quando o golpe ACERTA.
+##
+## O recuo é calculado no MUNDO, a partir de onde o atacante está, e por isso
+## funciona com o sprite espelhado ou não — o mesmo motivo pelo qual as poses
+## derivadas deste projeto só mexem no eixo vertical.
+func esquivar(de: Vector3) -> void:
+	_esmaga = Vector2.ONE
+	definir_pose("esquiva", 0.42)
+	var fuga := global_position - de
+	fuga.y = 0.0
+	## Atacante em cima do alvo (magia centrada, por exemplo): sem direção para
+	## fugir, fica só a pose. Inventar um lado seria escolher um ao acaso.
+	if fuga.length_squared() < 0.0001:
+		var tw_parado := create_tween()
+		tw_parado.tween_interval(0.26)
+		tw_parado.tween_callback(func(): definir_pose("esquiva_b", 0.14))
+		return
+	var alvo := fuga.normalized() * 0.13
+
+	var tw := create_tween()
+	tw.tween_property(self, "_empurrao", alvo, 0.05).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.16)
+	tw.tween_callback(func(): definir_pose("esquiva_b", 0.20))
+	tw.tween_property(self, "_empurrao", Vector3.ZERO, 0.18).set_trans(Tween.TRANS_SINE)
+
+
+## Segurar a posição: liga ou desliga a postura de guarda.
+##
+## O traço Muralha dá 40% de defesa a mais a quem termina o turno sem ter
+## andado, e essa era uma regra que só existia dentro da conta do dano. O
+## jogador tinha de saber de cor que ficar parado valia alguma coisa, porque
+## nada na tela diferenciava um personagem em guarda de um personagem à toa.
+##
+## Não é uma animação disparada: é um ESTADO de repouso. Por isso não usa tween
+## nem pose presa — troca qual par de quadros o vaivém ocioso alterna, e
+## `_atualizar_pose` cuida do resto.
+func defender(ligado: bool) -> void:
+	if _guarda == ligado:
+		return
+	_guarda = ligado
+	## Se uma pose de ação estiver presa, ela termina antes; a troca entra
+	## sozinha quando o `_pose_presa` zerar.
+	if _pose_presa <= 0.0 and not _andando:
+		definir_pose("defesa" if ligado else "parado")
+
+
+## Usar um item: recolhe e solta, na metade do tempo de um feitiço.
+##
+## O usuário ficava PARADO enquanto o efeito do item nascia em cima do alvo —
+## um frasco que se abre sozinho no ar. É o mesmo defeito que a conjuração já
+## tinha antes de ganhar o recolhimento: efeito sem causa visível.
+##
+## Metade do tempo da magia, e é o que separa os dois na tela. Um feitiço se
+## anuncia; um item é rápido de propósito, porque quem trabalha é o objeto.
+const TEMPOS_DO_ITEM: Array[Dictionary] = [
+	## Recolhe ao peito.
+	{"pose": "usar_a", "seg": 0.14, "prender": 0.90},
+	## Ergue e solta.
+	{"pose": "usar_b", "seg": 0.22, "prender": 0.70},
+]
+
+
+func usar_item() -> void:
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
+	var tw := create_tween()
+	for passo: Dictionary in TEMPOS_DO_ITEM:
+		var nome := String(passo["pose"])
+		var prender := float(passo["prender"])
+		tw.tween_callback(func() -> void: definir_pose(nome, prender))
+		tw.tween_interval(float(passo["seg"]))
+	tw.tween_callback(func(): animacao_terminou.emit())
 
 
 func curar_efeito() -> void:
@@ -197,16 +688,98 @@ func comemorar() -> void:
 	definir_pose("vitoria", 3.0)
 
 
+## Entrada em campo de quem chega com a batalha já em curso.
+##
+## O grupo passou de cinco para dezesseis com substituição no meio do combate:
+## alguém vai APARECER num tile vazio enquanto o jogador olha para outro canto.
+## Uma figura que simplesmente existe no quadro seguinte não lê como reforço
+## chegando, lê como falha de desenho.
+##
+## Segue a mesma gramática da tabela de golpe medida no vídeo, e de propósito
+## os mesmos quatro tempos na mesma ordem — é isso que faz a entrada soar como
+## parte deste jogo e não como efeito importado de outro:
+##
+##   0,18 s   só a SOMBRA no tile; o corpo ainda não existe
+##   0,10 s   o corpo entra DE CORTE, na pose de passo no ar
+##   0,30 s   pose de chegada, segurada
+##   0,22 s   assentamento no parado
+##
+## Pose segurada e cortada, corpo sem deslocamento, placa sem deformação e sem
+## clarão nenhum: as quatro condições que o cliente já recusou ver quebradas
+## duas vezes.
+##
+## Por que CORTE e não esmaecimento do corpo: a placa usa recorte por alfa
+## (`ALPHA_CUT_DISCARD`), e sob recorte não existe meio-termo — qualquer
+## opacidade abaixo do limiar descarta o pixel inteiro. Um esmaecimento ali não
+## esmaece, ele estala no meio do caminho. A sombra é que pode esmaecer, porque
+## ela usa mistura comum; e é ela quem reserva o tile e diz onde olhar antes de
+## haver o que ver.
+func entrar() -> void:
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
+	_caindo = false
+	_fade = 0.0
+	if _sombra != null:
+		_sombra.transparency = 1.0
+	## Segura a pose pelo tempo TOTAL da entrada, senão o vaivém do parado
+	## volta por baixo e desmancha a sequência no meio.
+	definir_pose("salto", 0.80)
+
+	var tw := create_tween()
+	if _sombra != null:
+		tw.tween_property(_sombra, "transparency", 0.0, 0.18)
+	else:
+		tw.tween_interval(0.18)
+	tw.tween_callback(func() -> void: _fade = 1.0)
+	tw.tween_interval(0.10)
+	tw.tween_callback(func() -> void: definir_pose("vitoria", 0.30))
+	tw.tween_interval(0.30)
+	tw.tween_callback(func() -> void: definir_pose("parado"))
+	tw.tween_interval(0.22)
+	tw.tween_callback(func() -> void: animacao_terminou.emit())
+
+
 ## Queda: o corpo tomba de lado, afunda e desbota. O nó só é liberado no fim,
 ## para a cena não precisar coordenar o tempo disso.
 func cair() -> void:
-	definir_pose("dano", 9.0)
+	## A pose de DERROTA, e não a de dano.
+	##
+	## As oito famílias do bestiário vêm com um quadro de corpo caído desenhado
+	## na folha — sempre vieram —, e ele estava no disco sem ninguém pedir:
+	## `cair()` usava a célula de DANO, então todo bicho do jogo morria com a
+	## cara de quem levou uma pancada e continua em pé, enquanto a placa afundava
+	## por baixo dele. Duas leituras contrárias no mesmo instante.
+	##
+	## Para os dezesseis heróis a folha não traz quadro de queda, e o recuo de
+	## `ArteImportada` devolve DANO — que é exatamente o que se tinha antes. Os
+	## bichos melhoram, ninguém piora.
+	##
+	## A guarda cai junto: quem morre não está mais segurando posição nenhuma.
+	_guarda = false
+	definir_pose("derrota", 9.0)
+	## Desliga o recorte por alfa enquanto o corpo some.
+	##
+	## O desbotar do fim desta rotina é um tween em `_fade`, e `_fade` entra em
+	## `modulate`. Sob `ALPHA_CUT_DISCARD` o motor compara o alfa FINAL com o
+	## limiar e descarta o pixel inteiro: a opacidade descendo de 1 para 0
+	## nunca foi vista como desbotar, ela estalava de uma vez ao cruzar a
+	## metade do caminho. Aqui o custo de desligar é nulo — a unidade está
+	## morrendo e o nó é liberado logo em seguida, então a ordenação de
+	## transparência que o recorte protegia não tem mais o que proteger.
+	_placa.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	## A queda passa a mandar na escala da placa; o esmagamento sai de cena.
+	_caindo = true
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(_modelo, "rotation_degrees:z", 82.0, 0.55).set_trans(Tween.TRANS_BACK)
-	## Descer junto: tombado, o corpo tem que encostar no chão, senão fica
-	## deitado no ar.
-	tw.tween_property(_modelo, "position:y", -CharacterModel3D.ALTURA * 0.32, 0.55).set_trans(Tween.TRANS_BACK)
+	## O corpo AFUNDA e se achata, em vez de tombar de lado.
+	##
+	## Tombar era um giro em Z na placa, e giro na placa não existe mais:
+	## sob billboard cheio o motor reescreve a orientação dela todo quadro e
+	## a rotação era simplesmente ignorada. Afundar escalando lê como queda
+	## do mesmo jeito, e tem a vantagem de funcionar de qualquer ângulo de
+	## câmera — tombar para a esquerda ficava errado quando a câmera dava
+	## meia volta.
+	tw.tween_property(_placa, "scale", Vector3(1.15, 0.18, 1.0), 0.55).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(_sombra, "scale", Vector3(1.25, 1.0, 1.25), 0.55)
 	tw.chain().tween_property(self, "_fade", 0.0, 0.35)
 	tw.chain().tween_callback(func():
@@ -221,30 +794,92 @@ func _process(delta: float) -> void:
 
 	_atualizar_pose(delta)
 
-	## Balanço parado. Some enquanto anda, senão o passo fica saltitante.
+	## Balanço parado. Some enquanto anda, senão o passo fica saltitante — e
+	## some também enquanto uma pose está PRESA, que é o caso do golpe inteiro,
+	## da conjuração e da reação ao dano.
+	##
+	## Isto é da mesma família do deslize que eu já tinha tirado do ataque. A
+	## referência não move o atacante em nenhum quadro, e o balanço ocioso é
+	## movimento: com ele ligado, o corpo subia e descia dois centésimos de tile
+	## durante os oito décimos do golpe, e a pose deixava de ler como SEGURADA
+	## para ler como o boneco esperando. Quadro segurado precisa ficar parado de
+	## verdade; é disso que vem o peso.
 	var bob := 0.0
-	if not _andando:
+	if not _andando and _pose_presa <= 0.0:
 		var ritmo := BOB_PERIODO / (BOB_ATIVO if _ativo else 1.0)
 		bob = sin(_fase * TAU / ritmo) * BOB_ALTURA * (1.6 if _ativo else 1.0)
 
-	position = _base + _empurrao + Vector3(0.0, bob, 0.0)
+	position = _base + _empurrao + Vector3(0.0, bob + _arco, 0.0)
+	## O esmagamento vai na PLACA, e não no nó: o nó carrega a posição na
+	## grade e a sombra, e nenhum dos dois deve achatar junto com o corpo.
+	if _placa != null and not _caindo:
+		_placa.scale = Vector3(_esmaga.x, _esmaga.y, 1.0)
 	## A sombra fica colada no chão: ela não acompanha o balanço nem o empurrão
 	## vertical, senão o personagem parece flutuar junto com ela.
 	if _sombra:
 		_sombra.global_position = Vector3(global_position.x, _base.y + 0.012, global_position.z)
+		## A sombra ENCOLHE quando o corpo sobe no arco do passo. É o sinal que
+		## diz ao olho que ele saiu do chão — sombra de tamanho fixo faz o
+		## salto parecer o boneco crescendo em vez de subindo.
+		var perto := clampf(1.0 - _arco * 1.9, 0.55, 1.0)
+		if not _caindo:
+			_sombra.scale = Vector3(perto, 1.0, perto)
+
+	## A seta pulsa em contratempo com o corpo: as duas subindo juntas
+	## viravam um bloco só e o marcador deixava de saltar aos olhos.
+	if _seta != null and _seta.visible:
+		_seta.position.y = altura_efeito() * 1.12 \
+			+ absf(sin(_fase * 3.1)) * 0.10 - bob
 
 	_atualizar_giro(delta)
 	_atualizar_tinta(delta)
 
 
-## Gira o corpo para a direção da grade. Interpolação por caminho curto
-## (`lerp_angle`), senão virar de 350° para 10° daria uma pirueta completa.
-func _atualizar_giro(delta: float) -> void:
-	if unidade == null or _modelo == null:
+## Qual das três vistas desenhadas mostrar — frente, costas ou perfil — e se
+## ela sai espelhada. Depende **só do `facing` da unidade**, e de mais nada.
+##
+## Isto já foi camera-relativo, e foi um defeito que o cliente reportou duas
+## vezes com palavras diferentes. A conta antiga comparava o `facing` com a
+## direção em que a câmera olhava, o que é geometricamente CERTO: quem está de
+## costas para você deve mostrar as costas, e se você andar em volta dele deve
+## passar a mostrar o perfil e depois o rosto.
+##
+## Só que num jogo de grade a câmera não "anda em volta": ela salta de noventa
+## em noventa graus, no meio do turno, a pedido do jogador. O que se vê então
+## não é o observador mudando de lugar — é o campo inteiro girando o corpo ao
+## mesmo tempo. Foi exatamente o relato: "quando eu giro a câmera todos giram
+## também". Numa projeção correta o personagem fica parado; nesta, ele não
+## tinha como ficar.
+##
+## Então a escolha passa a ser uma TABELA fixa de quatro entradas. Girar a
+## câmera não mexe num pixel de ninguém; virar alguém é uma decisão de jogo,
+## tomada em `Estado.ENCARAR` no fim do turno, e só ela muda o desenho.
+##
+## O preço, dito com todas as letras: com a câmera girada, o desenho deixa de
+## bater com o ângulo real de observação — quem olha para o norte mostra as
+## costas mesmo que você esteja olhando o campo pelo norte. É uma troca
+## deliberada: um desenho estável que o jogador lê como postura, no lugar de
+## um desenho exato que ele lê como o campo girando.
+const VISTA_DO_FACING := {
+	Vector2i(0, 1): [SpriteFactory.FRENTE, false],
+	Vector2i(0, -1): [SpriteFactory.COSTAS, false],
+	Vector2i(1, 0): [SpriteFactory.PERFIL, false],
+	Vector2i(-1, 0): [SpriteFactory.PERFIL, true],
+}
+
+
+func _atualizar_giro(_delta: float) -> void:
+	if unidade == null or _placa == null:
 		return
-	_giro_alvo = _angulo_de(unidade.facing)
-	var t := 1.0 - exp(-VEL_GIRO * delta)
-	_modelo.rotation.y = lerp_angle(_modelo.rotation.y, _giro_alvo, t)
+	var par: Variant = VISTA_DO_FACING.get(unidade.facing)
+	if par == null:
+		return
+	var vista: String = par[0]
+	var espelhado: bool = par[1]
+	if vista != _vista or espelhado != _espelhado:
+		_vista = vista
+		_espelhado = espelhado
+		_repintar()
 
 
 ## O modelo olha para -Z quando não está girado; esta é a rotação que leva -Z
@@ -256,14 +891,57 @@ static func _angulo_de(f: Vector2i) -> float:
 
 
 func _atualizar_tinta(delta: float) -> void:
-	if _modelo == null:
+	if _placa == null:
 		return
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 3.4)
 	var c := Color(1, 1, 1, _fade)
 	if _flash > 0.0:
 		c = Color(1.0 + 2.0 * _flash, 1.0 + 2.0 * _flash, 1.0 + 2.0 * _flash, _fade)
-	_modelo.tingir(c)
+	_placa.modulate = c
+
+
+## Redesenha a textura para a pose e a vista de agora. Único lugar que fala
+## com o `SpriteFactory`.
+func _repintar() -> void:
+	if _placa == null or unidade == null:
+		return
+	var tex := SpriteFactory.sprite(unidade, _pose, _vista)
+	_placa.texture = tex
+	_assentar_placa(tex)
+	_placa.flip_h = _espelhado
+
+
+## Ajusta `pixel_size` e `offset` à RESOLUÇÃO da textura que acabou de entrar.
+##
+## Os dois caminhos de sprite não têm mais o mesmo tamanho de imagem: a arte
+## desenhada é recortada a 128×160 e o boneco gerado continua sendo desenhado a
+## 64×80. Isso é de propósito — as folhas têm detalhe para 128 e o gerador
+## desenha em pixel grosso, à mão, com coordenadas que não escalam.
+##
+## Mas `pixel_size` é o tamanho de UM PIXEL DA TEXTURA em unidades de mundo. Se
+## ele ficasse fixo, o mesmo personagem apareceria com o DOBRO da altura quando
+## estivesse com a arte desenhada e voltasse ao normal ao equipar uma arma — que
+## é justamente a hora em que o gerador reassume. Um personagem que muda de
+## tamanho ao trocar de espada.
+##
+## Então o que é fixo não é o pixel: é a ALTURA EM MUNDO. `PIXEL` continua sendo
+## o número medido para a célula de 80 linhas, e aqui ele é dividido pela razão
+## entre a textura de agora e essa referência. Dobrou a resolução, o pixel vale
+## metade, o boneco tem o mesmo tamanho — e o dobro de detalhe.
+##
+## O `offset` acompanha pela mesma razão porque ele é contado em pixels de
+## textura: é ele que põe o pivô na linha do chão, e o chão está em 76/80 da
+## altura da célula seja ela qual for.
+func _assentar_placa(tex: Texture2D) -> void:
+	if _placa == null or tex == null:
+		return
+	var k := float(tex.get_height()) / float(SpriteFactory.A)
+	if k <= 0.0:
+		return
+	_placa.pixel_size = PIXEL / k
+	_placa.offset = Vector2(0.0,
+		(float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k)
 
 
 func _virar_para_passo(passo: Vector2i) -> void:
@@ -278,12 +956,40 @@ func _atualizar_pose(delta: float) -> void:
 		_pose_presa = maxf(0.0, _pose_presa - delta)
 		if _pose_presa > 0.0:
 			return
-		definir_pose("parado")
+		## Volta para o repouso que estiver valendo. Cair sempre em "parado"
+		## fazia quem estava segurando a posição largar a guarda por um quadro
+		## depois de cada reação, e um quadro de guarda largada é um pisca.
+		definir_pose("defesa" if _guarda else "parado")
 		return
 
 	var alvo := ""
 	if _andando:
-		alvo = "andar_a" if int(_fase / PASSO_QUADRO) % 2 == 0 else "andar_b"
+		## No alto do arco o quadro é o de SALTO, com as duas pernas
+		## recolhidas. É o que amarra o desenho ao deslocamento: sem ele o
+		## corpo sobe no ar ainda alternando perna esquerda e direita, e a
+		## caminhada parece patinação.
+		## Quatro quadros por casa, sorteados pela FASE do passo:
+		## contato → passagem no ar → contato oposto → recolhida.
+		##
+		## Antes era relógio (`_fase / PASSO_QUADRO`) e dava um quadro por
+		## casa. O ciclo também ESPELHA a cada casa — sem isso o mesmo pé
+		## lidera sempre e o personagem manca de longe.
+		if _escalando:
+			## Enquanto sobe, a escalada manda em cima do ciclo: subir degrau
+			## é UM gesto, e não um trecho de caminhada com o quadro sorteado.
+			alvo = "escalar"
+		else:
+			var q := clampi(int(_passo_t * float(QUADROS_POR_PASSO)), 0, QUADROS_POR_PASSO - 1)
+			var ciclo: Array = CICLO_PAR if _passo_par else CICLO_IMPAR
+			if _correndo:
+				ciclo = CICLO_CORRIDA_PAR if _passo_par else CICLO_CORRIDA_IMPAR
+			alvo = ciclo[q]
+	elif _guarda:
+		## Segurando a posição: mesma cadência do repouso, outra postura. O
+		## respiro continua porque uma guarda congelada lê como jogo travado, e
+		## não como alguém firme.
+		var ritmo_g := IDLE_QUADRO / (1.7 if _ativo else 1.0)
+		alvo = "defesa" if int(_fase / ritmo_g) % 2 == 0 else "defesa2"
 	else:
 		## Quem esta na vez respira mais rapido. E como se acha o personagem
 		## ativo sem precisar olhar para o HUD.

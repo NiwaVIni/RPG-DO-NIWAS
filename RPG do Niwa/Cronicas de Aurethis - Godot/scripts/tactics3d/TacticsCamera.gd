@@ -53,6 +53,24 @@ const LIVRE_APROXIMA := 0.62
 ## Segundos parado antes de o passeio começar.
 const OCIOSO_ATE_PASSEAR := 6.0
 
+## --- Volta rápida para conferência ---
+##
+## `-- --cam-volta 22` encurta a volta do passeio e o dispara na hora. Existe
+## por uma razão de trabalho e não de jogo: a única maneira honesta de afirmar
+## que uma peça de cenário não esconde ninguém É VER O CAMPO DE TODOS OS
+## ÂNGULOS, e com a volta real de setenta e oito segundos uma tira de captura
+## cobre vinte graus. Com vinte e dois, cobre os trezentos e sessenta.
+##
+## Fica no código de propósito, como o `--dbg-cam` ao lado: foi este atalho que
+## mostrou que as estalactites da caverna cruzavam a lente, e esse é o tipo de
+## defeito que uma captura parada nunca revela.
+static func _volta_forcada() -> float:
+	var args := OS.get_cmdline_user_args()
+	var i := args.find("--cam-volta")
+	if i >= 0 and i + 1 < args.size():
+		return maxf(4.0, float(args[i + 1]))
+	return 0.0
+
 ## Suavizações. Valor alto = alcança o alvo mais rápido.
 const VEL_ENQUADRE := 6.0
 const VEL_PASSEIO := 1.5
@@ -178,6 +196,38 @@ func focar_golpe(de: Vector3, para: Vector3) -> void:
 		_yaw_alvo = _yaw + wrapf(perp - _yaw, -180.0, 180.0)
 
 
+## O quanto ainda falta para a câmera chegar onde foi mandada, em unidades
+## comparaveis entre si: 0 é chegou, 1 é um enquadramento inteiro de distância.
+##
+## O enquadre é suavização exponencial, e suavização exponencial nunca termina
+## — ela só chega perto. Quem quiser esperar a câmera precisa de um número para
+## comparar, e não de um sinal de "acabou" que nunca vem.
+func resto_do_enquadre() -> float:
+	return maxf(_pivo.distance_to(_pivo_alvo) / 2.0,
+		maxf(absf(_yaw_alvo - _yaw) / 25.0, absf(_dist_alvo - _dist) / 3.0))
+
+
+## Espera a câmera assentar antes de deixar a ação começar.
+##
+## O golpe é animação de QUADRO SEGURADO: o peso vem de a pose ficar parada por
+## dezoito centésimos enquanto o olho a lê. Com a câmera ainda viajando, nada
+## fica parado — o chão desliza sob a pose e a imobilidade, que é o efeito
+## inteiro, vira apenas o boneco não acompanhando o cenário.
+##
+## Era o que a tira de conferência mostrava: com espera fixa de 0,28 s e
+## suavização a 6 por segundo, ainda faltavam dezenove por cento do movimento
+## quando a arma subia, e o resto escorria pelos oito décimos do ataque.
+##
+## A espera é por CHEGADA e não por relógio, porque um golpe no vizinho quase
+## não move a câmera e não deve pagar o preço de um golpe do outro lado do mapa.
+## O limite existe para um enquadramento impossível não travar o turno.
+func esperar_enquadre(limite := 0.85, tolerancia := 0.05) -> void:
+	var gasto := 0.0
+	while resto_do_enquadre() > tolerancia and gasto < limite:
+		await get_tree().process_frame
+		gasto += get_process_delta_time()
+
+
 ## Enquadra um GRUPO de pontos: acha o centro deles e afasta o bastante para
 ## caberem todos. Usado no fim da batalha — mirar o centro geometrico do mapa
 ## deixava os sobreviventes na beirada, atras do painel de rodape.
@@ -232,12 +282,46 @@ func tremer(forca: float) -> void:
 ## para cima NA TELA, não no eixo Z do mundo.
 func direcao_de_tela(entrada: Vector2i) -> Vector2i:
 	var ang := deg_to_rad(_yaw)
+	## `frente` aponta do campo PARA a câmera, que na tela é para baixo; por isso
+	## o menos na componente y da entrada.
 	var frente := Vector2(sin(ang), cos(ang))
 	var direita := Vector2(frente.y, -frente.x)
 	var v := direita * float(entrada.x) - frente * float(entrada.y)
-	if absf(v.x) >= absf(v.y):
-		return Vector2i(signi(int(signf(v.x))), 0)
-	return Vector2i(0, signi(int(signf(v.y))))
+	if v.length_squared() < 0.0001:
+		return Vector2i.ZERO
+
+	## Arredonda o ÂNGULO para o quarto mais próximo, com o meio sempre para
+	## CIMA. A regra de desempate é o coração desta função e vale explicar,
+	## porque o jeito óbvio está errado e o defeito era enorme.
+	##
+	## O jeito óbvio — "fica no eixo em que o vetor é maior" — quebra
+	## exatamente no ângulo em que o jogo vive. A câmera padrão está a 45°, e a
+	## 45° as duas componentes de TODA seta têm o mesmo tamanho. Com o desempate
+	## caindo sempre no mesmo eixo, as QUATRO setas passavam a andar no eixo X:
+	##
+	##   cima  -> (-1, 0)    baixo   -> (1, 0)
+	##   esquerda -> (-1, 0) direita -> (1, 0)
+	##
+	## O cursor não conseguia sair da linha. Era o "os quadrados aparecem em
+	## outra direção" que o cliente relatou: as casas de movimento estavam
+	## certas, e o cursor é que não alcançava metade delas.
+	##
+	## Arredondar pelo ângulo com meio-para-cima resolve porque é a MESMA
+	## regra para as quatro entradas, e entradas separadas por noventa graus
+	## continuam separadas por noventa graus depois de arredondadas. A 45° cada
+	## seta cai no eixo vizinho no sentido horário — o giro fica um passo fora
+	## do esperado, e continua sendo um giro certo, com os quatro lados
+	## alcançáveis, que é o que importa.
+	var quarto := int(floor(atan2(v.y, v.x) / (PI * 0.5) + 0.5)) % 4
+	match posmod(quarto, 4):
+		0:
+			return Vector2i(1, 0)
+		1:
+			return Vector2i(0, 1)
+		2:
+			return Vector2i(-1, 0)
+		_:
+			return Vector2i(0, -1)
 
 
 func esta_passeando() -> bool:
@@ -251,6 +335,8 @@ func esta_passeando() -> bool:
 ## e o tipo de defeito que nao aparece em captura de tela.
 var _dbg := 0.0
 var _dbg_ligado := OS.get_cmdline_user_args().has("--dbg-cam")
+## Zero quando o passeio é o normal do jogo.
+var _volta := _volta_forcada()
 
 func _process(delta: float) -> void:
 	if _dbg_ligado:
@@ -262,7 +348,7 @@ func _process(delta: float) -> void:
 
 	if not _travado:
 		_ocioso += delta
-		if not _passeando and _ocioso >= OCIOSO_ATE_PASSEAR:
+		if not _passeando and _ocioso >= (0.4 if _volta > 0.0 else OCIOSO_ATE_PASSEAR):
 			_entrar_no_passeio()
 
 	if _passeando:
@@ -339,7 +425,7 @@ func _passear(delta: float) -> void:
 	_pivo_alvo = meio.lerp(_interesse, LIVRE_APROXIMA)
 
 	## Volta completa contada desde a entrada no passeio.
-	var voltas := (_fase - _fase_base) / LIVRE_VOLTA
+	var voltas := (_fase - _fase_base) / (_volta if _volta > 0.0 else LIVRE_VOLTA)
 	_yaw_alvo = _yaw_base + voltas * 360.0
 
 	var ciclo := sin((_fase - _fase_base) * TAU / LIVRE_PERIODO)

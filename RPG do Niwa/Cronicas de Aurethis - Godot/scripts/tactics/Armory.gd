@@ -1,0 +1,283 @@
+class_name Armory
+extends RefCounted
+
+## O arsenal: catálogo de armas equipáveis e as regras que as separam.
+##
+## Antes deste arquivo a arma de cada personagem era FIXA, escrita em
+## `Identidades`. Brenna nascia com lança e morreria com lança. Isso batia com a
+## regra de que a identidade não muda, mas custava caro: equipar era a única
+## decisão de RPG que o jogo ainda não deixava tomar, e duas builds diferentes
+## do mesmo personagem saíam visualmente idênticas no tabuleiro.
+##
+## A divisão que resolve as duas coisas ao mesmo tempo:
+##
+##   * **identidade** (`Identidades`) — a arma com que a pessoa CHEGA, e para a
+##     qual volta quando o jogador desequipa. Continua sendo dela.
+##   * **arsenal** (aqui) — o que o jogador escolheu pôr na mão dela AGORA.
+##
+## Equipar não tem restrição de personagem, e é de propósito: as classes foram
+## abolidas a pedido do cliente, então quem decide o papel é a build, não uma
+## tabela dizendo que arqueiro não pega espada. Pôr um martelo na mão da
+## curandeira é uma decisão ruim que o jogo permite — e que aparece na cara,
+## porque o sprite muda junto.
+
+## --- Orçamento ---------------------------------------------------------------
+##
+## Toda arma vale um número de PONTOS, e o número sai do grau. Sem isto o
+## catálogo vira uma lista de números escolhidos por gosto, e a primeira arma
+## que alguém acrescentar depois desequilibra tudo em silêncio.
+##
+##   grau 1 =  6 pontos    grau 3 = 18 pontos
+##   grau 2 = 12 pontos    grau 4 = 20 pontos (rara: paga com defeito real)
+##
+## A conversão de cada ganho em pontos:
+##
+##   1 ponto  = +1 em atk, mat, def, mdf, agi ou luk
+##   5 pontos = +1 de alcance   (alcance é o atributo mais forte de um jogo
+##                               tático: bater sem ser batido não tem preço)
+##   4 pontos = +1 de mobilidade
+##
+## Valor NEGATIVO devolve pontos, e é assim que o martelo pode bater tão forte.
+## `_teste_orcamento_das_armas` percorre o catálogo conferindo a conta — se
+## alguém acrescentar uma arma torta, a suíte reprova pelo id dela.
+const PONTOS_POR_GRAU := {1: 6, 2: 12, 3: 18, 4: 20}
+const PESO_ALCANCE := 5
+const PESO_MOBILIDADE := 4
+
+## Atributos que uma arma pode mexer. Nenhum é novo: são os mesmos da ficha,
+## mais alcance e mobilidade. Regra do cliente — não inventar atributo.
+const CAMPOS := ["atk", "mat", "def", "mdf", "agi", "luk", "alcance", "mobilidade"]
+
+## Os nomes que o jogador lê. Combinam com os já usados na rede de progressão —
+## ninguém deveria ter de aprender que "atk" e "Golpe" são a mesma coisa
+## dependendo da tela em que está.
+const ROTULOS := {
+	"atk": "Golpe", "mat": "Dom", "def": "Guarda", "mdf": "Ânimo",
+	"agi": "Rapidez", "luk": "Sorte", "alcance": "Alcance", "mobilidade": "Passo",
+}
+
+
+## --- Catálogo ----------------------------------------------------------------
+##
+## `visual` é o nome do desenho em `SpriteFactory._arma`, e é o que faz a troca
+## aparecer. Duas armas NUNCA compartilham visual: espada de madeira e espada de
+## ferro têm desenhos separados, senão trocar de equipamento melhoraria os
+## números sem mudar nada na tela — que é exatamente o problema que este arsenal
+## existe para resolver.
+const CATALOGO := {
+	## --- Grau 1: o começo -----------------------------------------------------
+	"espada_madeira": {
+		"nome": "Espada de Madeira", "grau": 1, "tipo": "corte",
+		"visual": "espada_madeira", "elemento": Elements.FISICO,
+		"descricao": "Treino de pátio, gume lixado. Bate sem cortar, mas bate.",
+		"atk": 4, "agi": 2,
+	},
+	"adaga": {
+		"nome": "Adaga", "grau": 1, "tipo": "corte",
+		"visual": "adaga", "elemento": Elements.FISICO,
+		"descricao": "Curta e rápida. Vive do descuido do outro, não da força.",
+		"atk": 2, "agi": 2, "luk": 2,
+	},
+	"arco_simples": {
+		"nome": "Arco Simples", "grau": 1, "tipo": "distancia",
+		"visual": "arco_simples", "elemento": Elements.FISICO,
+		"descricao": "Vara curvada e corda de tripa. Alcança longe, fere pouco.",
+		"atk": -4, "alcance": 2,
+	},
+	"cajado_aprendiz": {
+		"nome": "Cajado de Aprendiz", "grau": 1, "tipo": "foco",
+		"visual": "cajado_aprendiz", "elemento": Elements.ECO,
+		"descricao": "Bastão sem pedra. Conduz o que já existe; não cria nada.",
+		"mat": 4, "mdf": 2,
+	},
+
+	## --- Grau 2: o meio do caminho --------------------------------------------
+	"espada_ferro": {
+		"nome": "Espada de Ferro", "grau": 2, "tipo": "corte",
+		"visual": "espada_ferro", "elemento": Elements.FISICO,
+		"descricao": "Ferro batido, guarda em cruz. A arma sem defeito e sem graça.",
+		"atk": 10, "def": 2,
+	},
+	"lanca_curta": {
+		"nome": "Lança Curta", "grau": 2, "tipo": "perfuracao",
+		"visual": "lanca_curta", "elemento": Elements.FISICO,
+		"descricao": "Haste de um braço e meio. Chega a duas casas sem sair do lugar.",
+		"atk": 7, "alcance": 1,
+	},
+	"machado_leve": {
+		"nome": "Machado Leve", "grau": 2, "tipo": "corte",
+		"visual": "machado_leve", "elemento": Elements.FISICO,
+		"descricao": "Cabeça pequena, cabo comprido. Erra ou abre ao meio.",
+		"atk": 9, "luk": 3,
+	},
+	"martelo_simples": {
+		"nome": "Martelo Simples", "grau": 2, "tipo": "impacto",
+		"visual": "martelo_simples", "elemento": Elements.TERRA,
+		"descricao": "Ferramenta virada arma. Bate mais forte que tudo, e chega tarde.",
+		"atk": 16, "agi": -4,
+	},
+	"arco_reforcado": {
+		"nome": "Arco Reforçado", "grau": 2, "tipo": "distancia",
+		"visual": "arco_reforcado", "elemento": Elements.FISICO,
+		"descricao": "Lâminas de chifre coladas na madeira. O mesmo alcance, com peso.",
+		"atk": 2, "alcance": 2,
+	},
+	"cajado_runico": {
+		"nome": "Cajado Rúnico", "grau": 2, "tipo": "foco",
+		"visual": "cajado_runico", "elemento": Elements.LUZ,
+		"descricao": "Anéis gravados em volta de uma pedra acesa. Alcança o que se vê.",
+		"mat": 7, "alcance": 1,
+	},
+
+	## --- Grau 3: a recompensa -------------------------------------------------
+	"espada_longa": {
+		"nome": "Espada Longa", "grau": 3, "tipo": "corte",
+		"visual": "espada_longa", "elemento": Elements.FISICO,
+		"descricao": "Duas mãos, um passo de alcance. Quem a carrega anda menos.",
+		"atk": 16, "luk": 1, "alcance": 1, "mobilidade": -1,
+	},
+
+	## --- Grau 4: a rara do começo ---------------------------------------------
+	##
+	## Existe cedo de propósito: o cliente pediu "arma rara inicial". O perigo de
+	## dar uma arma forte no começo é ela virar a única resposta certa, então esta
+	## paga com a MOBILIDADE — num jogo tático, andar uma casa a menos é o custo
+	## que mais se sente, e há builds inteiras para as quais ela é um mau negócio.
+	"fio_de_aurethis": {
+		"nome": "Fio de Aurethis", "grau": 4, "tipo": "corte",
+		"visual": "fio_de_aurethis", "elemento": Elements.LUZ,
+		"descricao": "Lâmina de vidro de rio, achada inteira. Corta carne e conjura junto — e pesa como se soubesse disso.",
+		"atk": 9, "mat": 9, "luk": 6, "mobilidade": -1,
+	},
+}
+
+
+## Ordem de exibição: por grau e, dentro do grau, pela ordem do catálogo.
+## Posição estável é o que deixa o jogador decorar onde fica a arma que usa.
+static func ids() -> Array[String]:
+	var saida: Array[String] = []
+	for g: int in [1, 2, 3, 4]:
+		for id in CATALOGO.keys():
+			if int((CATALOGO[id] as Dictionary).get("grau", 1)) == g:
+				saida.append(String(id))
+	return saida
+
+
+static func tem(id: String) -> bool:
+	return CATALOGO.has(id)
+
+
+static func info(id: String) -> Dictionary:
+	return CATALOGO.get(id, {})
+
+
+static func nome(id: String) -> String:
+	return String(info(id).get("nome", ""))
+
+
+static func descricao(id: String) -> String:
+	return String(info(id).get("descricao", ""))
+
+
+static func grau(id: String) -> int:
+	return int(info(id).get("grau", 0))
+
+
+## O desenho que esta arma usa. Vazio quando o id não existe — e aí quem
+## pergunta cai na arma de identidade, que é o comportamento certo para um save
+## antigo citando arma que já saiu do catálogo.
+static func visual(id: String) -> String:
+	return String(info(id).get("visual", ""))
+
+
+static func elemento(id: String) -> String:
+	return String(info(id).get("elemento", Elements.FISICO))
+
+
+static func modificador(id: String, campo: String) -> int:
+	return int(info(id).get(campo, 0))
+
+
+## Quanto esta arma custa no orçamento do grau dela. A conta vive aqui, e não
+## dentro do teste, para haver um lugar só onde ela existe.
+static func pontos(id: String) -> int:
+	var d := info(id)
+	if d.is_empty():
+		return 0
+	var total := 0
+	for campo: String in CAMPOS:
+		var v := int(d.get(campo, 0))
+		match campo:
+			"alcance":
+				total += v * PESO_ALCANCE
+			"mobilidade":
+				total += v * PESO_MOBILIDADE
+			_:
+				total += v
+	return total
+
+
+static func orcamento(id: String) -> int:
+	return int(PONTOS_POR_GRAU.get(grau(id), 6))
+
+
+## A linha de ficha da arma, pronta para a tela: "+10 Golpe · +2 Guarda".
+##
+## Sai daqui e não da tela porque três telas mostram a mesma arma (preparação,
+## acampamento e troca em campo) e três traduções da mesma tabela discordam.
+static func resumo(id: String) -> String:
+	var d := info(id)
+	if d.is_empty():
+		return ""
+	var partes: Array[String] = []
+	for campo: String in CAMPOS:
+		var v := int(d.get(campo, 0))
+		if v == 0:
+			continue
+		partes.append("%s%d %s" % ["+" if v > 0 else "", v, ROTULOS.get(campo, campo)])
+	return " · ".join(partes) if not partes.is_empty() else "sem efeito"
+
+
+## Como se chama, em palavras, cada desenho de arma PESSOAL.
+##
+## Existe porque a tela dizia "Arma de Brenna · a que ela sempre carregou" —
+## duas frases, nenhuma informação. O jogador precisa saber o que ela empunha
+## para decidir se troca, e "lança" é exatamente o dado que faltava.
+##
+## Só as pessoais moram aqui; as equipáveis já têm nome no catálogo.
+const NOMES_PESSOAIS := {
+	"lanca": "Lança", "espada_curva": "Espada Curva", "martelo": "Martelo Pesado",
+	"espada_longa": "Espada Longa", "adagas": "Par de Adagas",
+	"cajado_luz": "Cajado de Luz", "tridente": "Tridente", "escudo": "Escudo",
+	"machado": "Machado de Guerra", "arco": "Arco", "cajado_brasa": "Cajado de Brasa",
+	"harpa": "Harpa", "livro": "Grimório", "foice": "Foice",
+	"chicote": "Chicote", "cajado_torto": "Cajado Torto", "punhos": "Punhos",
+	"sabre": "Sabre", "rapieira": "Rapieira", "florete": "Florete",
+	"lamina_negra": "Lâmina Negra", "espada_ferro": "Espada de Ferro",
+}
+
+
+## O nome em palavras de um DESENHO de arma, equipável ou pessoal.
+static func nome_do_desenho(desenho: String) -> String:
+	if NOMES_PESSOAIS.has(desenho):
+		return String(NOMES_PESSOAIS[desenho])
+	for id in CATALOGO.keys():
+		if visual(String(id)) == desenho:
+			return nome(String(id))
+	return desenho
+
+
+## O arsenal com que o jogador começa.
+##
+## Uma de cada grau 1 em quantidade para todo mundo poder equipar alguém, as de
+## grau 2 contadas, e UMA rara. É o suficiente para a decisão existir — dar o
+## catálogo inteiro faria cada personagem receber a melhor arma da função dele
+## e a escolha desapareceria antes de acontecer.
+static func inicial() -> Dictionary:
+	return {
+		"espada_madeira": 3, "adaga": 2, "arco_simples": 2, "cajado_aprendiz": 2,
+		"espada_ferro": 2, "lanca_curta": 1, "machado_leve": 1,
+		"martelo_simples": 1, "arco_reforcado": 1, "cajado_runico": 1,
+		"espada_longa": 1,
+		"fio_de_aurethis": 1,
+	}

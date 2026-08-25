@@ -28,3 +28,7 @@ Desktop.ini
 # Recreated package dependencies
 **/node_modules/
 
+
+# Cache do Python das ferramentas de recorte (tools/*.py)
+**/__pycache__/
+*.pyc

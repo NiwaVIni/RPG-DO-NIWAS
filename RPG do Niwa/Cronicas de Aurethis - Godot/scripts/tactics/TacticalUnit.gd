@@ -23,11 +23,42 @@ var build_id: String = ""
 ## Rotulo mostrado no HUD: o nome da build nos aliados, a familia nos inimigos.
 var role_name: String = ""
 var is_ally: bool = false
+## Nos INIMIGOS, a função em campo (ver `Bestiario.PAPEIS`). Vazio nos
+## aliados, cujo papel é a build que o jogador escolheu.
+var papel: String = ""
 
 ## Semente de aparência. Tudo que é desenhado (sprite, retrato, paleta) sai
 ## daqui, então a mesma unidade fica idêntica entre execuções.
 var visual_seed: int = 0
 var palette_key: String = "guerreiro"
+
+## --- Identidade pessoal ---
+##
+## Estes três campos vêm de `Identidades` e NÃO da build. É o que faz o
+## personagem continuar sendo ele mesmo quando o jogador troca o papel dele
+## na formacão: a build decide os números, a identidade decide a arma que ele
+## empunha, o adereço pelo qual ele é reconhecido de longe e o traço que muda
+## o jeito de jogá-lo. Vazio nos inimigos, que caem no visual da família.
+var arma: String = ""
+## Id da arma EQUIPADA (ver `Armory`), ou vazio quando a pessoa está com a
+## arma de identidade. `arma` acima é o DESENHO; este é o item.
+##
+## São dois campos e não um porque o desenho também existe para quem nunca
+## equipou nada — e porque a batalha pergunta pelo item (elemento do golpe)
+## enquanto o sprite pergunta pelo desenho.
+var arma_id: String = ""
+var adereco: String = ""
+## Id do traço (ver as constantes de `Identidades`). Lido em `UnitFactory`,
+## em `TacticalCombat` e em `TacticsBattle`, conforme o momento em que o
+## efeito precisa acontecer.
+var traco: String = ""
+
+
+## Se este traço é o desta unidade. Função em vez de comparação solta para o
+## resto do código não precisar saber que é uma string.
+func tem_traco(qual: String) -> bool:
+	return traco != "" and traco == qual
+
 
 ## --- Progressão ---
 var level: int = 1
@@ -99,6 +130,14 @@ func iniciar_turno() -> void:
 	moved = false
 	acted = false
 	girar_recargas()
+	## Maré (Ondina): 8% do MP de volta a cada turno DELA.
+	##
+	## Fica no começo do turno, e não no fim da rodada, porque é assim que
+	## o jogador conta o tempo — em turnos dela, como as recargas. E é
+	## percentual do MÁXIMO, então investir em MP na rede também aumenta a
+	## reposição: o traço cresce junto com a build em vez de virar migalha.
+	if tem_traco(Identidades.MARE) and max_mp > 0.0:
+		recuperar_mp(maxf(1.0, roundf(max_mp * 0.08)))
 
 
 func encerrar_turno() -> void:

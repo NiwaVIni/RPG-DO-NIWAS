@@ -7,9 +7,33 @@ extends Node3D
 ## Vector3). Toda conversão célula↔mundo passa por aqui — nenhum outro arquivo
 ## deve saber quanto vale um tile em metros.
 ##
-## A construção é por tile, não uma malha só. Fica mais caro que unir tudo, mas
-## permite acender, apagar e destacar um tile individual — que é metade da
-## linguagem visual de um jogo tático.
+## A construção do PISO é por tile, não uma malha só. Fica mais caro que unir
+## tudo, mas permite acender, apagar e destacar um tile individual — que é
+## metade da linguagem visual de um jogo tático.
+##
+## ## O que é malha e o que é instância
+##
+## O manual do Godot 4.7 separa as ferramentas por para que serve cada uma, e
+## este arquivo segue a separação à risca:
+##
+##   - **SurfaceTool** para toda peça de cenário nova (árvore, estalagmite,
+##     junco, lasca de gelo). É "um pouco mais lento que ArrayMesh, porém com
+##     interface amigável, e gera normal e índice sozinho" — e como cada peça é
+##     montada UMA vez por batalha, o custo não aparece em lugar nenhum.
+##   - **ImmediateMesh não aparece aqui.** Ele reconstrói a geometria a cada
+##     mudança e só se paga quando a malha muda todo quadro. Cenário não muda.
+##   - **MultiMesh** para tudo que se repete: o mato do chão, os terraços do
+##     vale, as serras do horizonte, o bosque em volta da mata. Milhares de
+##     cópias numa chamada de desenho só.
+##
+## E a limitação do MultiMesh é o que decide COMO ele é usado: **não existe
+## culling por instância** — o conjunto inteiro é desenhado ou não é. Por isso
+## nada aqui joga o mapa inteiro num MultiMesh só. O tapete de chão é dividido
+## em QUADRANTES (`_REGIOES`), de forma que a câmera olhando um canto do campo
+## descarta os outros três; e o que é deliberadamente indivisível — as serras
+## do horizonte — é indivisível porque essas silhuetas estão sempre todas em
+## quadro ao mesmo tempo, e ali dividir só multiplicaria chamada de desenho sem
+## descartar nada.
 
 ## Lado do tile em unidades de mundo.
 const TILE := 1.0
@@ -26,12 +50,168 @@ const ESPESSURA := 0.55
 ## estreito, senão a fresta compete com o piso em vez de só separá-lo.
 const JUNTA := 0.022
 
+## Em quantas faixas o campo é dividido por eixo para os MultiMesh de chão.
+## Dois por eixo dá quatro regiões: o bastante para a câmera descartar três
+## quartos do tapete quando fecha num canto, e pouco o bastante para não virar
+## uma pilha de MultiMesh de dez instâncias cada.
+const _REGIOES := 2
+
+## Teto de VOLUME de qualquer peça em cima do tabuleiro: altura vezes largura.
+##
+## Este número é a regra de estilo do projeto virada em restrição de geometria.
+## A leitura do jogo é SPRITE 2D SOBRE CENÁRIO 3D: quem tem de ser lido é a
+## pessoa, e o cenário é o palco. Uma unidade tem cerca de 1,58 de altura, e a
+## câmera gira 360° — então toda peça dentro do campo passa por trás de alguém
+## em algum ângulo.
+##
+## É teto de VOLUME e não de altura porque as duas primeiras versões erraram
+## justamente aí. Coluna de trinta centímetros de raio com dois metros de altura
+## não esconde ninguém: o corpo aparece dos dois lados dela. Copa de árvore com
+## um metro e vinte de largura e a MESMA altura esconde uma unidade inteira. O
+## que decide não é subir — é ocupar largura enquanto sobe.
+##
+## Vale para o que fica DENTRO do campo. Fora dele — o bosque em volta, as
+## serras, os terraços — não há ninguém para esconder e o teto não se aplica.
+const TETO_DENTRO := 2.2
+
+## --- Biomas -------------------------------------------------------------
+##
+## O que muda de um campo para outro, e por que está aqui e não no mapa: o
+## desenho ASCII diz a GEOGRAFIA (o que custa quanto, o que bloqueia, quem está
+## em cima de quê) e isso é regra de jogo. O bioma diz a MATÉRIA de que aquela
+## geografia é feita, e isso é desenho. Separar os dois é o que deixa redesenhar
+## uma cisterna sem escolher a cor da água, e repintar a cisterna sem mexer numa
+## casa sequer.
+##
+## Chaves de cada bioma:
+##   piso        "pedra" ou "gelo" — que textura a laje usa
+##   laje / escombro / parede / coluna     cor base
+##   musgo_a / musgo_b                     pedra e vegetação do musgo
+##   agua_a / agua_b                       fundo e brilho da água
+##   bloqueio    forma das casas de coluna: coluna, arvore, estalagmite, rocha
+##   tapete      adorno de chão: cacos, junco, samambaia, seixo, lasca
+##   entorno     o que existe fora da grade: vale, planicie, mata, gruta
+##   macico      se verdadeiro, o abismo é ROCHA MACIÇA em vez de buraco
+##   ceu         [alto, horizonte, chão no horizonte, chão no fundo]
+##   nevoa / nevoa_forca / ambiente        clima
+##   anel        cor da rocha do entorno
+const BIOMAS := {
+	## Vaelthar. A referência: fim de tarde quente sobre pedra fria.
+	"ruina": {
+		"piso": "pedra",
+		"laje": Color(0.52, 0.51, 0.48),
+		"musgo_a": Color(0.44, 0.45, 0.41), "musgo_b": Color(0.31, 0.42, 0.24),
+		"escombro": Color(0.46, 0.43, 0.40),
+		"agua_a": Color(0.16, 0.28, 0.33), "agua_b": Color(0.45, 0.68, 0.72),
+		"parede": Color(0.34, 0.33, 0.31), "coluna": Color(0.60, 0.58, 0.53),
+		"bloqueio": "coluna", "tapete": "cacos", "entorno": "vale", "macico": false,
+		"alto_bloqueio": 1.35,
+		"ceu": [Color(0.13, 0.20, 0.44), Color(0.94, 0.68, 0.44),
+			Color(0.27, 0.24, 0.27), Color(0.08, 0.08, 0.11)],
+		"nevoa": Color(0.62, 0.55, 0.52), "nevoa_forca": 0.011, "ambiente": 0.98,
+		"anel": Color(0.36, 0.33, 0.34),
+	},
+	## Maréviva. Tudo molhado: a luz vem do céu encoberto e volta da água.
+	"alagado": {
+		"piso": "pedra",
+		"laje": Color(0.45, 0.48, 0.47),
+		"musgo_a": Color(0.36, 0.42, 0.40), "musgo_b": Color(0.22, 0.40, 0.31),
+		"escombro": Color(0.40, 0.43, 0.41),
+		"agua_a": Color(0.07, 0.19, 0.23), "agua_b": Color(0.34, 0.62, 0.62),
+		"parede": Color(0.26, 0.30, 0.30), "coluna": Color(0.48, 0.52, 0.49),
+		"bloqueio": "coluna", "tapete": "junco", "entorno": "vale", "macico": false,
+		"alto_bloqueio": 1.35,
+		"ceu": [Color(0.10, 0.16, 0.26), Color(0.46, 0.54, 0.53),
+			Color(0.15, 0.19, 0.20), Color(0.04, 0.06, 0.07)],
+		"nevoa": Color(0.40, 0.49, 0.49), "nevoa_forca": 0.021, "ambiente": 0.86,
+		"anel": Color(0.27, 0.31, 0.31),
+	},
+	## Kernvalt. Rocha seca de meio-dia alto: sombra curta e dura.
+	"desfiladeiro": {
+		"piso": "pedra",
+		"laje": Color(0.58, 0.49, 0.38),
+		"musgo_a": Color(0.50, 0.43, 0.33), "musgo_b": Color(0.42, 0.41, 0.25),
+		"escombro": Color(0.53, 0.45, 0.36),
+		"agua_a": Color(0.19, 0.31, 0.33), "agua_b": Color(0.52, 0.68, 0.68),
+		"parede": Color(0.37, 0.29, 0.23), "coluna": Color(0.61, 0.51, 0.40),
+		"bloqueio": "rocha", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.25,
+		"ceu": [Color(0.20, 0.30, 0.55), Color(0.88, 0.74, 0.53),
+			Color(0.33, 0.25, 0.19), Color(0.10, 0.08, 0.08)],
+		"nevoa": Color(0.72, 0.61, 0.48), "nevoa_forca": 0.008, "ambiente": 1.06,
+		"anel": Color(0.45, 0.36, 0.28),
+	},
+	## Orvalho. Sub-bosque: verde escuro, névoa espessa, pouca distância.
+	"floresta": {
+		"piso": "pedra",
+		"laje": Color(0.37, 0.34, 0.27),
+		"musgo_a": Color(0.30, 0.30, 0.23), "musgo_b": Color(0.19, 0.35, 0.18),
+		"escombro": Color(0.35, 0.30, 0.23),
+		"agua_a": Color(0.09, 0.18, 0.16), "agua_b": Color(0.30, 0.50, 0.40),
+		"parede": Color(0.25, 0.22, 0.17), "coluna": Color(0.31, 0.25, 0.19),
+		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "mata", "macico": false,
+		"alto_bloqueio": 1.05,
+		"ceu": [Color(0.07, 0.13, 0.15), Color(0.33, 0.41, 0.26),
+			Color(0.11, 0.14, 0.10), Color(0.03, 0.05, 0.04)],
+		"nevoa": Color(0.30, 0.38, 0.30), "nevoa_forca": 0.024, "ambiente": 0.95,
+		"anel": Color(0.20, 0.26, 0.18),
+	},
+	## Covil. Sem céu: a única luz é a que entra pelas fendas do teto.
+	"caverna": {
+		"piso": "pedra",
+		"laje": Color(0.34, 0.33, 0.35),
+		"musgo_a": Color(0.30, 0.31, 0.33), "musgo_b": Color(0.21, 0.33, 0.31),
+		"escombro": Color(0.37, 0.35, 0.35),
+		"agua_a": Color(0.05, 0.12, 0.16), "agua_b": Color(0.26, 0.46, 0.54),
+		"parede": Color(0.22, 0.21, 0.23), "coluna": Color(0.41, 0.40, 0.43),
+		"bloqueio": "estalagmite", "tapete": "seixo", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.30,
+		## O céu da caverna não é preto, e a primeira versão dele era — o
+		## resultado foi uma tela em que só as unidades apareciam. A luz de
+		## ambiente deste projeto vem DO CÉU (`AMBIENT_SOURCE_SKY`): céu preto
+		## é ambiente zero, e ambiente zero num campo sem sol direto é breu. O
+		## tom aqui é ardósia fria — lê como pedra sem luz e ainda devolve o
+		## bastante para o relevo do chão existir.
+		"ceu": [Color(0.06, 0.07, 0.11), Color(0.13, 0.14, 0.18),
+			Color(0.09, 0.09, 0.11), Color(0.04, 0.04, 0.05)],
+		"nevoa": Color(0.13, 0.15, 0.19), "nevoa_forca": 0.030, "ambiente": 0.92,
+		"anel": Color(0.18, 0.17, 0.19),
+	},
+	## Ashkval. O oposto do covil: luz demais, vinda de todo lado.
+	"gelo": {
+		"piso": "gelo",
+		"laje": Color(0.74, 0.80, 0.85),
+		"musgo_a": Color(0.63, 0.67, 0.71), "musgo_b": Color(0.49, 0.58, 0.62),
+		"escombro": Color(0.82, 0.85, 0.89),
+		"agua_a": Color(0.09, 0.26, 0.39), "agua_b": Color(0.42, 0.68, 0.82),
+		"parede": Color(0.47, 0.54, 0.61), "coluna": Color(0.70, 0.78, 0.84),
+		"bloqueio": "rocha", "tapete": "lasca", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.15,
+		"ceu": [Color(0.30, 0.45, 0.68), Color(0.84, 0.88, 0.93),
+			Color(0.56, 0.61, 0.67), Color(0.21, 0.26, 0.33)],
+		"nevoa": Color(0.79, 0.84, 0.89), "nevoa_forca": 0.016, "ambiente": 1.26,
+		"anel": Color(0.60, 0.66, 0.72),
+	},
+}
+
+const BIOMA_PADRAO := "ruina"
+
 var grid: BattleGrid = null
 
 ## cell -> Node3D do tile, para destaque e consulta.
 var _tiles: Dictionary = {}
 var _raiz_tiles: Node3D = null
 var _raiz_cenario: Node3D = null
+
+var _bioma := BIOMA_PADRAO
+var _b: Dictionary = BIOMAS[BIOMA_PADRAO]
+## Milissegundos gastos na última montagem. Geração de geometria é CPU no
+## Godot, então este número é o único jeito honesto de dizer se um mapa novo
+## cabe no orçamento — e ele é impresso com `-- --tempo-mapa`.
+var _ms_montagem := 0.0
+## Quantas instâncias de MultiMesh foram emitidas, e em quantos conjuntos.
+var _mm_instancias := 0
+var _mm_conjuntos := 0
 
 
 ## --- Conversão de coordenadas ---
@@ -65,13 +245,34 @@ func tile_no(c: Vector2i) -> Node3D:
 	return _tiles.get(c, null)
 
 
+## --- O que a montagem custou -------------------------------------------
+
+func bioma() -> String:
+	return _bioma
+
+
+func ms_montagem() -> float:
+	return _ms_montagem
+
+
+## Contagem para relatório: quantas cópias saíram por MultiMesh e em quantos
+## conjuntos elas foram divididas.
+func multimesh_resumo() -> Dictionary:
+	return {"instancias": _mm_instancias, "conjuntos": _mm_conjuntos}
+
+
 ## --- Construção ---
 
 func construir(g: BattleGrid) -> void:
+	var comeco := Time.get_ticks_usec()
 	grid = g
 	for filho in get_children():
 		filho.queue_free()
 	_tiles.clear()
+	_mm_instancias = 0
+	_mm_conjuntos = 0
+
+	_escolher_bioma()
 
 	_raiz_tiles = Node3D.new()
 	_raiz_tiles.name = "Tiles"
@@ -82,26 +283,88 @@ func construir(g: BattleGrid) -> void:
 	add_child(_raiz_cenario)
 
 	var mat_piso := {
-		"laje": RetroTexture.material(RetroTexture.laje(1)),
-		"musgo": RetroTexture.material(RetroTexture.musgo(2)),
-		"escombro": RetroTexture.material(RetroTexture.escombro(3)),
-		"agua": RetroTexture.material(RetroTexture.agua(4), false),
+		"laje": _mat_laje(),
+		"musgo": RetroTexture.material(
+			RetroTexture.musgo(2, _b["musgo_a"], _b["musgo_b"])),
+		"escombro": RetroTexture.material(RetroTexture.escombro(3, _b["escombro"])),
+		"agua": RetroTexture.material(
+			RetroTexture.agua(4, _b["agua_a"], _b["agua_b"]), false),
 	}
-	var mat_parede := RetroTexture.material(RetroTexture.parede(5))
-	var mat_coluna := RetroTexture.material(RetroTexture.coluna(6))
+	var mat_parede := RetroTexture.material(RetroTexture.parede(5, _b["parede"]))
+	var mat_coluna := _mat_bloqueio()
+
+	## Transformações de bloqueio, por região. Só viram MultiMesh no fim: o
+	## laço aqui não pode parar para criar nó nenhum, senão o custo de montagem
+	## vira custo de árvore de cena.
+	var bloqueios := _novas_regioes()
+	var macicos := _novas_regioes()
 
 	for y in range(grid.height):
 		for x in range(grid.width):
 			var c := Vector2i(x, y)
 			var terreno := grid.terreno(c)
 			if terreno == "abismo":
+				if bool(_b["macico"]):
+					macicos[_regiao(c)].append(_pose_macico(c))
 				continue
 			if terreno == "coluna":
-				_montar_coluna(c, mat_parede, mat_coluna)
+				## O pedestal continua sendo tile de verdade: é ele que segura a
+				## silhueta do bloqueio na altura certa da grade.
+				_montar_tile_bruto(c, float(grid.altura(c)) * DEGRAU, mat_parede)
+				bloqueios[_regiao(c)].append(_pose_bloqueio(c))
 				continue
 			_montar_tile(c, mat_piso.get(terreno, mat_piso["laje"]), mat_parede)
 
+	_emitir(_raiz_cenario, "Bloqueio", _malha_bloqueio(), mat_coluna, bloqueios)
+	## Segunda camada do bloqueio, quando ele é feito de dois materiais — hoje
+	## só a árvore, que é casca embaixo e folha em cima. Duas malhas com as
+	## MESMAS poses, e não uma malha só, porque um MultiMeshInstance3D aceita
+	## um material — e copa marrom não é copa.
+	var copa := _camada_extra()
+	if not copa.is_empty():
+		_emitir(_raiz_cenario, "Copa", copa["malha"], copa["mat"], bloqueios)
+	if bool(_b["macico"]):
+		_emitir(_raiz_cenario, "Macico", _malha_macico(), _mat_macico(), macicos)
+
+	_montar_tapete()
 	_montar_entorno(mat_parede, mat_coluna)
+	_aplicar_ambiente()
+
+	_ms_montagem = float(Time.get_ticks_usec() - comeco) / 1000.0
+	if OS.get_cmdline_user_args().has("--tempo-mapa"):
+		print("MAPA %s bioma=%s %dx%d montado em %.1f ms | MultiMesh: %d cópias em %d conjuntos"
+			% [String(TerrainMaps.ativo().get("id", "?")), _bioma,
+				grid.width, grid.height, _ms_montagem, _mm_instancias, _mm_conjuntos])
+
+
+## Qual bioma montar.
+##
+## O construtor recebe só a BattleGrid, e a BattleGrid é feita de Vector2i — ela
+## não sabe em que lugar do mundo ela fica, nem deveria. Quem sabe é o mapa, e o
+## mapa passou por `TerrainMaps.obter()` um instante antes de a batalha começar.
+## Enquanto a cena que amarra os dois não injetar isto explicitamente (está no
+## relatório), esta é a leitura menos acoplada possível: uma pergunta ao
+## catálogo, sem procurar nó nenhum na árvore.
+func _escolher_bioma() -> void:
+	var id := String(TerrainMaps.ativo().get("bioma", BIOMA_PADRAO))
+	_bioma = id if BIOMAS.has(id) else BIOMA_PADRAO
+	_b = BIOMAS[_bioma]
+
+
+func _mat_laje() -> Material:
+	if String(_b["piso"]) == "gelo":
+		return RetroTexture.material(RetroTexture.gelo(20, _b["laje"]), false)
+	return RetroTexture.material(RetroTexture.laje(1, _b["laje"]))
+
+
+func _mat_bloqueio() -> Material:
+	match String(_b["bloqueio"]):
+		"arvore":
+			return RetroTexture.material(RetroTexture.casca(21, _b["coluna"]))
+		"estalagmite", "rocha":
+			return RetroTexture.material(RetroTexture.laje(6, _b["coluna"]))
+		_:
+			return RetroTexture.material(RetroTexture.coluna(6, _b["coluna"]))
 
 
 ## Um tile é um bloco com textura de alvenaria e uma tampa com a textura do
@@ -149,32 +412,7 @@ func _montar_colisao(bloco: MeshInstance3D, lado: float, c: Vector2i) -> void:
 	bloco.add_child(corpo)
 
 
-## Coluna quebrada: bloqueia passagem e quebra a linha do horizonte. As alturas
-## variam com a célula para a fileira não parecer estampada.
-func _montar_coluna(c: Vector2i, mat_base: Material, mat_fuste: Material) -> void:
-	var base_h := float(grid.altura(c)) * DEGRAU
-	_montar_tile_bruto(c, base_h, mat_base)
-
-	## Coluna em degrau alto e mais alta: acompanha a arquitetura em vez de
-	## repetir o mesmo poste no mapa inteiro.
-	var altura_fuste := 2.6 if grid.altura(c) >= 2 else 1.7
-	## Variação determinística: a mesma coluna tem sempre a mesma quebra.
-	altura_fuste *= 0.8 + float((c.x * 7 + c.y * 13) % 5) * 0.1
-
-	var fuste := MeshInstance3D.new()
-	var cil := CylinderMesh.new()
-	cil.top_radius = 0.30
-	cil.bottom_radius = 0.36
-	cil.height = altura_fuste
-	cil.radial_segments = 8  ## poucos lados de propósito: silhueta de PS1
-	fuste.mesh = cil
-	fuste.material_override = mat_fuste
-	fuste.position = Vector3(float(c.x) * TILE, base_h + altura_fuste * 0.5, float(c.y) * TILE)
-	fuste.name = "Coluna_%d_%d" % [c.x, c.y]
-	_raiz_cenario.add_child(fuste)
-
-
-## Bloco sem tampa, usado como pedestal de coluna.
+## Bloco sem tampa, usado como pedestal de bloqueio.
 func _montar_tile_bruto(c: Vector2i, h: float, mat: Material) -> void:
 	var lado := TILE - JUNTA
 	var bloco := MeshInstance3D.new()
@@ -187,51 +425,700 @@ func _montar_tile_bruto(c: Vector2i, h: float, mat: Material) -> void:
 	_tiles[c] = bloco
 
 
+## --- Bloqueios ---------------------------------------------------------
+##
+## Toda casa que bloqueia passagem vira a MESMA malha, girada e escalada. Não é
+## economia de trabalho: é o que faz o bloqueio ser reconhecível. Se cada árvore
+## tivesse forma própria, o jogador teria de olhar duas vezes para saber se
+## aquilo ali é obstáculo ou enfeite, e num tático essa dúvida custa um turno.
+
+## Semente determinística por célula. O mesmo mapa tem sempre o mesmo cenário:
+## surpresa aqui só atrapalharia comparar captura com captura.
+func _chave(c: Vector2i) -> int:
+	return absi((c.x * 73856093) ^ (c.y * 19349663))
+
+
+func _pose_bloqueio(c: Vector2i) -> Transform3D:
+	var base := float(grid.altura(c)) * DEGRAU
+	var k := _chave(c)
+	var base_alta := float(_b["alto_bloqueio"])
+	## Bloqueio em degrau alto é mais alto: acompanha a arquitetura em vez de
+	## repetir o mesmo poste no mapa inteiro.
+	var alta := base_alta * (1.4 if grid.altura(c) >= 2 else 1.0)
+	alta *= 0.86 + float(k % 5) * 0.07
+	var largo := 0.86 + float((k / 5) % 4) * 0.09
+	## O teto é sobre o VOLUME, não sobre a altura: coluna fina e alta não
+	## esconde ninguém, copa larga e alta esconde. A largura entra na conta
+	## para as duas coisas caberem na mesma regra.
+	alta = minf(alta, TETO_DENTRO / maxf(largo, 0.6))
+	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(largo, alta, largo)),
+		Vector3(float(c.x) * TILE, base, float(c.y) * TILE))
+	return t.rotated_local(Vector3.UP, float(k % 24) * (TAU / 24.0))
+
+
+## Rocha maciça no lugar do abismo. Só a caverna usa: lá o vazio não é um poço,
+## é a montanha que ninguém escavou.
+func _pose_macico(c: Vector2i) -> Transform3D:
+	var k := _chave(c)
+	var alta := 1.15 + float(k % 4) * 0.14
+	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, alta, 1.0)),
+		Vector3(float(c.x) * TILE, -ESPESSURA, float(c.y) * TILE))
+	return t.rotated_local(Vector3.UP, float(k % 8) * (TAU / 8.0))
+
+
+## A malha de um bloqueio, com altura 1 — a escala da instância dá a altura
+## final. Montada com SurfaceTool: é o padrão do projeto para malha estática,
+## e ela é montada uma vez por batalha.
+func _malha_bloqueio() -> Mesh:
+	match String(_b["bloqueio"]):
+		"arvore":
+			return _malha_arvore()
+		"estalagmite":
+			return _malha_estalagmite()
+		"rocha":
+			return _malha_rocha()
+		_:
+			return _malha_coluna()
+
+
+## Coluna quebrada de alvenaria: fuste em oito lados, quebrado no topo.
+func _malha_coluna() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	var branco := Color.WHITE
+	## Oito lados de propósito: é a silhueta de PS1, e é o que separa "coluna"
+	## de "cilindro liso" à distância em que o jogo é visto.
+	_prisma(st, 8, 0.36, 0.30, 1.0, r, branco)
+	## Coroa quebrada: um bloco torto no alto, para a fileira não parecer
+	## estampada.
+	LowPoly.caixa(st, Vector3(0.05, 1.02, 0.0), Vector3(0.5, 0.10, 0.44), r, branco)
+	return LowPoly.fechar(st)
+
+
+## Segunda camada de um bloqueio: malha e material próprios, desenhados sobre
+## as mesmas poses da primeira. Vazio quando o bloqueio é de um material só.
+func _camada_extra() -> Dictionary:
+	if String(_b["bloqueio"]) != "arvore":
+		return {}
+	return {
+		"malha": _malha_copa(),
+		"mat": RetroTexture.material(RetroTexture.folhagem(22, _b["musgo_b"])),
+	}
+
+
+## A rocha maciça é mais clara que a parede dos degraus de propósito: é o fundo
+## contra o qual a silhueta das unidades tem de se recortar, e fundo do mesmo
+## valor que o chão apaga a diferença entre onde se passa e onde não se passa.
+func _mat_macico() -> Material:
+	return RetroTexture.material(RetroTexture.laje(7, _b["coluna"].darkened(0.28)))
+
+
+## Árvore, camada de baixo: só o tronco.
+func _malha_arvore() -> Mesh:
+	var st := LowPoly.abrir()
+	_prisma(st, 6, 0.17, 0.12, 0.70, Rect2(0.02, 0.02, 0.96, 0.96), Color.WHITE)
+	return LowPoly.fechar(st)
+
+
+## Árvore, camada de cima: três massas de copa, cada uma menor e mais alta.
+##
+## A copa é deliberadamente BAIXA e LARGA. Copa alta ficaria acima da linha da
+## câmera e não apareceria em quadro nenhum — e o que a floresta precisa dar ao
+## jogador não é sombra, é a informação "daqui não dá para ver nem passar".
+##
+## Três massas e não uma: uma só, por melhor escalada que fosse, chegava como
+## um cone liso — abajur, não árvore. A silhueta escalonada é o que a época
+## fazia, e é o que separa as duas coisas à distância em que o jogo é visto.
+func _malha_copa() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	var verde := Color.WHITE
+	LowPoly.tronco(st, Vector3(0.0, 0.72, 0.0), Vector3(0.84, 0.26, 0.84),
+		Vector2(0.78, 0.78), r, verde)
+	LowPoly.tronco(st, Vector3(0.04, 0.93, -0.02), Vector3(0.66, 0.22, 0.66),
+		Vector2(0.62, 0.62), r, verde.darkened(0.06))
+	LowPoly.tronco(st, Vector3(-0.02, 1.09, 0.03), Vector3(0.44, 0.18, 0.44),
+		Vector2(0.28, 0.28), r, verde.darkened(0.12))
+	return LowPoly.fechar(st)
+
+
+## Estalagmite: prisma que afina até quase nada, com uma irmã menor ao lado.
+func _malha_estalagmite() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	_prisma(st, 6, 0.40, 0.06, 1.0, r, Color.WHITE)
+	_prisma(st, 5, 0.20, 0.04, 0.55, r, Color.WHITE, Vector3(0.30, 0.0, 0.18))
+	## Terceira ponta baixa, encostada do outro lado: o grupo de três é o que
+	## separa "estalagmite" de "cone".
+	_prisma(st, 5, 0.16, 0.03, 0.38, r, Color.WHITE, Vector3(-0.26, 0.0, -0.16))
+	return LowPoly.fechar(st)
+
+
+## Rocha: um bloco largo afinando, com uma lasca encostada. Serve de pedregulho
+## no desfiladeiro e de bloco de gelo na geleira — a mesma forma, outra cor.
+func _malha_rocha() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	LowPoly.tronco(st, Vector3(0.0, 0.42, 0.0), Vector3(0.88, 0.84, 0.80),
+		Vector2(0.55, 0.62), r, Color.WHITE)
+	LowPoly.tronco(st, Vector3(0.26, 0.86, 0.10), Vector3(0.46, 0.42, 0.42),
+		Vector2(0.30, 0.35), r, Color(0.92, 0.94, 0.98))
+	return LowPoly.fechar(st)
+
+
+## Bloco de rocha maciça para o abismo da caverna, altura 1.
+func _malha_macico() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	LowPoly.tronco(st, Vector3(0.0, 0.5, 0.0), Vector3(TILE, 1.0, TILE),
+		Vector2(0.86, 0.86), r, Color.WHITE)
+	return LowPoly.fechar(st)
+
+
+## Prisma de N lados, de raio variável, apoiado em y=0 e de altura `alta`.
+##
+## Existe porque `CylinderMesh` não aceita cor de vértice nem entra num
+## SurfaceTool: para a peça ganhar volume pelo tom da face (que é o que o
+## LowPoly faz no jogo inteiro), a lateral tem de ser escrita à mão.
+func _prisma(st: SurfaceTool, lados: int, raio_baixo: float, raio_alto: float,
+		alta: float, r: Rect2, cor: Color, desvio := Vector3.ZERO) -> void:
+	for i in range(lados):
+		var a0 := TAU * float(i) / float(lados)
+		var a1 := TAU * float(i + 1) / float(lados)
+		var pb0 := desvio + Vector3(cos(a0) * raio_baixo, 0.0, sin(a0) * raio_baixo)
+		var pb1 := desvio + Vector3(cos(a1) * raio_baixo, 0.0, sin(a1) * raio_baixo)
+		var pa1 := desvio + Vector3(cos(a1) * raio_alto, alta, sin(a1) * raio_alto)
+		var pa0 := desvio + Vector3(cos(a0) * raio_alto, alta, sin(a0) * raio_alto)
+		var n := Vector3(cos((a0 + a1) * 0.5), 0.0, sin((a0 + a1) * 0.5))
+		_quad(st, pb0, pb1, pa1, pa0, n, r, cor)
+	## Tampa. Um leque de triângulos; sem ela o prisma fica oco visto de cima,
+	## e a câmera tática olha de cima.
+	var meio := desvio + Vector3(0.0, alta, 0.0)
+	for i in range(lados):
+		var a0 := TAU * float(i) / float(lados)
+		var a1 := TAU * float(i + 1) / float(lados)
+		var p0 := desvio + Vector3(cos(a0) * raio_alto, alta, sin(a0) * raio_alto)
+		var p1 := desvio + Vector3(cos(a1) * raio_alto, alta, sin(a1) * raio_alto)
+		st.set_normal(Vector3.UP)
+		st.set_color(LowPoly.tonalizar(cor, Vector3.UP))
+		st.set_uv(r.get_center())
+		st.add_vertex(meio)
+		st.set_uv(r.position)
+		st.add_vertex(p0)
+		st.set_uv(r.end)
+		st.add_vertex(p1)
+
+
+## Uma face de quatro cantos, de um lado só.
+##
+## `LowPoly.chapa` faria o mesmo, mas desenha os DOIS lados — o que é certo para
+## uma capa e errado para a lateral de um prisma sólido, onde a face de dentro
+## nunca é vista e dobraria a contagem de triângulos à toa.
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
+		n: Vector3, r: Rect2, cor: Color) -> void:
+	var tom := LowPoly.tonalizar(cor, n)
+	for tri: Array in [[a, b, c], [a, c, d]]:
+		for i in range(3):
+			st.set_normal(n)
+			st.set_color(tom)
+			st.set_uv(Vector2(r.position.x if i == 0 else r.end.x,
+				r.end.y if i < 2 else r.position.y))
+			st.add_vertex(tri[i])
+
+
+## --- Tapete de chão (MultiMesh) ----------------------------------------
+##
+## Miudezas em cima do campo. São enfeite, e enfeite num jogo tático obedece a
+## duas regras para não atrapalhar: fica BAIXO (nada que esconda uma unidade ou
+## o destaque do tile) e fica FORA do centro da célula (o cursor e o realce
+## continuam limpos). O que elas resolvem é a monotonia — noventa tampas de
+## textura repetida leem como planilha, não como lugar.
+##
+## Antes cada tufo era um MeshInstance3D. Passaram a ser MultiMesh por região:
+## o mesmo desenho, um nó por quadrante em vez de um nó por tufo, e o descarte
+## por quadrante continua existindo — que é justamente o que um MultiMesh único
+## do mapa inteiro jogaria fora.
+func _montar_tapete() -> void:
+	var tipo := String(_b["tapete"])
+	if tipo == "":
+		return
+
+	var poses := _novas_regioes()
+	var extras := _novas_regioes()
+	for y in range(grid.height):
+		for x in range(grid.width):
+			var c := Vector2i(x, y)
+			var terreno := grid.terreno(c)
+			var k := _chave(c)
+			if k % 3 != 0:
+				continue
+			var alvo := _alvo_do_tapete(tipo)
+			if terreno == alvo:
+				poses[_regiao(c)].append(_pose_tapete(c, k, 1.0))
+			elif terreno == "escombro" and tipo == "cacos":
+				extras[_regiao(c)].append(_pose_tapete(c, k, 0.85))
+
+	_emitir(_raiz_cenario, "Tapete", _malha_tapete(tipo), _mat_tapete(tipo), poses)
+	if tipo == "cacos":
+		_emitir(_raiz_cenario, "Cacos",
+			_malha_tapete("seixo"),
+			RetroTexture.material(RetroTexture.escombro(12, _b["escombro"])), extras)
+
+
+## Em que tipo de piso cada adorno nasce. É o que faz o adorno EXPLICAR o
+## terreno em vez de só enfeitá-lo: junco só existe onde a água custa 3, lasca
+## de gelo só onde a neve custa 2.
+func _alvo_do_tapete(tipo: String) -> String:
+	match tipo:
+		"junco": return "agua"
+		"lasca": return "escombro"
+		"seixo": return "laje"
+		_: return "musgo"
+
+
+func _mat_tapete(tipo: String) -> Material:
+	match tipo:
+		"junco":
+			return RetroTexture.material(RetroTexture.musgo(11,
+				_b["musgo_b"].darkened(0.2), _b["musgo_b"].lightened(0.15)))
+		"samambaia":
+			return RetroTexture.material(RetroTexture.folhagem(22, _b["musgo_b"]))
+		"lasca":
+			return RetroTexture.material(RetroTexture.gelo(23, _b["laje"].lightened(0.12)), false)
+		"seixo":
+			return RetroTexture.material(RetroTexture.laje(11, _b["escombro"].darkened(0.12)))
+		_:
+			return RetroTexture.material(RetroTexture.laje(11, _b["musgo_b"]))
+
+
+func _malha_tapete(tipo: String) -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	var branco := Color.WHITE
+	match tipo:
+		"junco":
+			## Três hastes de alturas diferentes. Alto o bastante para se ver
+			## quebrando a lâmina d'água, baixo o bastante para não passar do
+			## joelho de ninguém.
+			for i: int in [0, 1, 2]:
+				var dx := (float(i) - 1.0) * 0.09
+				var h := 0.34 + float(i) * 0.08
+				LowPoly.caixa(st, Vector3(dx, h * 0.5, float(i) * 0.05),
+					Vector3(0.035, h, 0.035), r, branco)
+		"samambaia":
+			## Leque de chapas. Aqui a chapa se paga: a samambaia é achatada de
+			## verdade, e o LowPoly.chapa já desenha o verso mais escuro, então
+			## ela não some ao virar contra a luz.
+			for i: int in [0, 1, 2, 3]:
+				var ang := TAU * float(i) / 4.0 + 0.4
+				var d := Vector3(cos(ang), 0.0, sin(ang)) * 0.20
+				LowPoly.chapa(st, Vector3.ZERO, d + Vector3(0.0, 0.05, 0.0),
+					d + Vector3(0.0, 0.22, 0.0), Vector3(0.0, 0.14, 0.0), r, branco)
+		"lasca":
+			LowPoly.ponta(st, Vector3(0.0, 0.0, 0.0), Vector2(0.16, 0.13), 0.26, r, branco)
+			LowPoly.ponta(st, Vector3(0.12, 0.0, 0.08), Vector2(0.10, 0.09), 0.15, r, branco)
+		"seixo":
+			LowPoly.tronco(st, Vector3(0.0, 0.05, 0.0), Vector3(0.20, 0.10, 0.16),
+				Vector2(0.6, 0.6), r, branco)
+			LowPoly.tronco(st, Vector3(0.13, 0.03, 0.09), Vector3(0.12, 0.06, 0.10),
+				Vector2(0.6, 0.6), r, branco)
+		_:
+			## Tufo de mato: dois blocos baixos, um em cima do outro.
+			##
+			## Primeiro foram três chapas cruzadas, que é o truque clássico de
+			## mato. Não funcionou: os shaders PSX descartam a face de trás e
+			## não têm realce, então a chapa vista de lado chegava quase preta.
+			## Bloco tem as seis faces iluminadas e sempre lê verde.
+			LowPoly.caixa(st, Vector3(0.0, 0.06, 0.0), Vector3(0.24, 0.12, 0.21), r, branco)
+			LowPoly.caixa(st, Vector3(0.03, 0.16, 0.02), Vector3(0.15, 0.10, 0.13), r, branco)
+	return LowPoly.fechar(st)
+
+
+func _pose_tapete(c: Vector2i, k: int, escala: float) -> Transform3D:
+	var base := topo(c)
+	## Fora do centro da célula: o realce do cursor precisa ficar limpo.
+	var dx := (float(k % 7) / 7.0 - 0.5) * 0.60
+	var dz := (float((k / 7) % 7) / 7.0 - 0.5) * 0.60
+	var s := escala * (0.80 + float((k / 49) % 5) * 0.11)
+	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(s, s, s)),
+		base + Vector3(dx, 0.0, dz))
+	return t.rotated_local(Vector3.UP, float(k % 32) * (TAU / 32.0))
+
+
+## --- Regiões do MultiMesh ----------------------------------------------
+
+func _novas_regioes() -> Array:
+	var fora: Array = []
+	for i in range(_REGIOES * _REGIOES):
+		fora.append([] as Array[Transform3D])
+	return fora
+
+
+func _regiao(c: Vector2i) -> int:
+	var fx := mini(int(float(c.x) * float(_REGIOES) / float(maxi(1, grid.width))), _REGIOES - 1)
+	var fy := mini(int(float(c.y) * float(_REGIOES) / float(maxi(1, grid.height))), _REGIOES - 1)
+	return fy * _REGIOES + fx
+
+
+## Emite um MultiMeshInstance3D por região não vazia.
+##
+## Um conjunto por região, e não um só para tudo, é a consequência direta da
+## limitação do manual: sem culling por instância, o que estiver junto num
+## MultiMesh é desenhado junto. Separado por quadrante, a câmera fechada num
+## canto do campo descarta os outros três de uma vez.
+func _emitir(pai: Node3D, nome: String, malha: Mesh, mat: Material, regioes: Array) -> void:
+	if malha == null:
+		return
+	for i in range(regioes.size()):
+		var poses: Array = regioes[i]
+		if poses.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = malha
+		mm.instance_count = poses.size()
+		for j in range(poses.size()):
+			mm.set_instance_transform(j, poses[j])
+
+		var no := MultiMeshInstance3D.new()
+		no.multimesh = mm
+		no.material_override = mat
+		no.name = "%s_%d" % [nome, i]
+		pai.add_child(no)
+
+		_mm_instancias += poses.size()
+		_mm_conjuntos += 1
+
+
+## Emite um conjunto único, sem divisão por região. Usado só para o que está
+## SEMPRE inteiro em quadro — o horizonte e o bosque em volta. Dividir esses
+## em quadrantes multiplicaria chamada de desenho sem descartar nada.
+func _emitir_unico(pai: Node3D, nome: String, malha: Mesh, mat: Material,
+		poses: Array) -> void:
+	if malha == null or poses.is_empty():
+		return
+	_emitir(pai, nome, malha, mat, [poses])
+
+
+## --- Entorno ------------------------------------------------------------
+
 ## O que fica FORA da grade. Existe só para a câmera ter para onde olhar quando
 ## passeia: sem isso, o campo flutua num vazio e o passeio denuncia que o mundo
 ## acaba na borda do tabuleiro.
 func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	var meio := centro()
+	var entorno := String(_b["entorno"])
+	var mat_anel := RetroTexture.material(RetroTexture.laje(10, _b["anel"]))
 
-	## Planalto distante, bem abaixo do campo: dá fundo sem competir.
+	## Fundo do poço: uma cor escura no fim da névoa, para nunca haver um
+	## buraco por onde se veja o céu por baixo do mundo.
 	var chao := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
-	plano.size = Vector2(120.0, 120.0)
+	plano.size = Vector2(260.0, 260.0)
 	chao.mesh = plano
-	var mat_chao := RetroTexture.material(RetroTexture.laje(9, Color(0.30, 0.29, 0.31)))
+	var mat_chao := RetroTexture.material(RetroTexture.laje(9, _b["anel"].darkened(0.45)))
 	chao.mesh.surface_set_material(0, mat_chao)
 	chao.material_override = mat_chao
-	chao.position = Vector3(meio.x, -6.0, meio.z)
+	chao.position = Vector3(meio.x, -26.0, meio.z)
 	_raiz_cenario.add_child(chao)
 
-	## Ruínas soltas em volta, em anel. Posições determinísticas para o cenário
-	## ser sempre o mesmo — surpresa aqui só atrapalharia a comparação visual.
+	match entorno:
+		"gruta":
+			_montar_gruta(mat_anel)
+		"mata":
+			_montar_bosque(mat_coluna)
+			_montar_vale(mat_anel, 0.55)
+		"planicie":
+			_montar_vale(mat_anel, 0.7)
+			_montar_horizonte(mat_anel, 1.15)
+		_:
+			_montar_vale(mat_anel, 1.0)
+			_montar_horizonte(mat_anel, 1.0)
+			_montar_ruinas_soltas(mat_coluna)
+
+	## Plataforma de sustentação: o "penhasco" em que o campo se apoia.
+	var base := MeshInstance3D.new()
+	var caixa := BoxMesh.new()
+	caixa.size = Vector3(float(grid.width) * TILE + 2.2, 9.0, float(grid.height) * TILE + 2.2)
+	base.mesh = caixa
+	base.material_override = mat_pedra
+	## O topo fica 2,6 abaixo do nível zero, e não rente ao tile mais baixo:
+	## rente, a célula de ABISMO — que é desenhada como ausência de tile —
+	## mostrava esta tampa quase no mesmo plano do piso, e o buraco lia como um
+	## pedaço de chão liso que alguém esqueceu de texturizar.
+	base.position = Vector3(meio.x, -2.6 - 4.5, meio.z)
+	_raiz_cenario.add_child(base)
+
+	## Fundo do abismo: uma tampa escura logo acima da base. A pedra da base é
+	## clara, e clara no fundo de um poço lê como chão, não como profundidade.
+	## O que diz "fundo" ao olho é valor baixo.
+	var fundo := MeshInstance3D.new()
+	var tampa_fundo := PlaneMesh.new()
+	tampa_fundo.size = Vector2(float(grid.width) * TILE + 2.0, float(grid.height) * TILE + 2.0)
+	fundo.mesh = tampa_fundo
+	fundo.material_override = RetroTexture.material(
+		RetroTexture.laje(14, _b["anel"].darkened(0.55)))
+	fundo.position = Vector3(meio.x, -2.58, meio.z)
+	_raiz_cenario.add_child(fundo)
+
+
+## Ruínas soltas em volta, em anel. Só o bioma de ruína as usa — num campo de
+## gelo elas seriam cenografia sem história.
+func _montar_ruinas_soltas(mat: Material) -> void:
+	var meio := centro()
 	var r := raio()
+	var poses: Array[Transform3D] = []
 	for i in range(14):
 		var ang := TAU * float(i) / 14.0 + 0.4
 		var dist := r + 3.5 + float((i * 37) % 7) * 0.9
-		var pos := Vector3(meio.x + cos(ang) * dist, 0.0, meio.z + sin(ang) * dist)
+		var alta := 1.2 + float((i * 53) % 9) * 0.55
+		var pos := Vector3(meio.x + cos(ang) * dist,
+			## Metade das ruínas afunda um pouco: fileira alinhada parece
+			## cenografia, e o que se quer é escombro.
+			-1.4 - float(i % 3) * 0.5,
+			meio.z + sin(ang) * dist)
+		var t := Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, alta, 1.0)), pos)
+		poses.append(t.rotated_local(Vector3.FORWARD, deg_to_rad(float((i * 29) % 11) - 5.0)))
+	_emitir_unico(_raiz_cenario, "Ruinas", _malha_coluna(), mat, poses)
 
-		var m := MeshInstance3D.new()
-		var cil := CylinderMesh.new()
-		cil.top_radius = 0.34
-		cil.bottom_radius = 0.42
-		cil.height = 1.2 + float((i * 53) % 9) * 0.55
-		cil.radial_segments = 7
-		m.mesh = cil
-		m.material_override = mat_coluna
-		## Metade das ruínas afunda um pouco: fileira alinhada parece cenografia.
-		m.position = pos + Vector3(0.0, cil.height * 0.5 - 1.4 - float(i % 3) * 0.5, 0.0)
-		m.rotation.z = deg_to_rad(float((i * 29) % 11) - 5.0)
-		_raiz_cenario.add_child(m)
 
-	## Plataforma de sustentação: o "penhasco" em que as ruínas se apoiam.
-	var base := MeshInstance3D.new()
-	var caixa := BoxMesh.new()
-	caixa.size = Vector3(float(grid.width) * TILE + 2.2, 6.0, float(grid.height) * TILE + 2.2)
-	base.mesh = caixa
-	base.material_override = mat_pedra
-	## O topo encosta logo abaixo do tile mais baixo: é ele que tapa o vazio entre
-	## as frestas e dá o penhasco na borda do mapa.
-	base.position = Vector3(meio.x, -ESPESSURA - 3.0 + 0.06, meio.z)
-	_raiz_cenario.add_child(base)
+## Silhuetas grandes e longe, no limite da névoa: mesas de rocha e agulhas.
+##
+## Servem para uma coisa só, e é a coisa que mais faltava — dar ESCALA. Com o
+## campo cercado apenas de peças do tamanho de uma pessoa, não havia nada na
+## tela dizendo se aquilo era um pátio ou um continente.
+##
+## Vão num MultiMesh ÚNICO de propósito, e é o caso em que a limitação do
+## manual não custa nada: as dezessete estão sempre todas em quadro juntas, e
+## dividi-las em quadrantes só somaria chamada de desenho.
+func _montar_horizonte(mat: Material, forca: float) -> void:
+	var meio := centro()
+	var r := raio()
+	var poses: Array[Transform3D] = []
+	for i in range(17):
+		## Ângulos irregulares. Distribuição perfeitamente igual lê como cerca.
+		var ang := TAU * float(i) / 17.0 + float((i * 41) % 13) * 0.06
+		## QUARENTA unidades para fora da borda: o que faz massa grande ler como
+		## HORIZONTE, e não como obstáculo, é distância — não tamanho.
+		var dist := r + 40.0 + float((i * 67) % 11) * 4.6
+		var alta := (17.0 + float((i * 31) % 9) * 4.5) * forca
+		var larga := 4.0 + float((i * 23) % 7) * 1.6
+		## Metade da altura enterrada: a base some no vale e só o topo aparece,
+		## que é como serra distante realmente se vê.
+		var pos := Vector3(meio.x + cos(ang) * dist, -17.0, meio.z + sin(ang) * dist)
+		var t := Transform3D(Basis.IDENTITY.scaled(Vector3(larga, alta, larga)), pos)
+		poses.append(t.rotated_local(Vector3.UP, float((i * 17) % 60) * 0.1))
+	_emitir_unico(_raiz_cenario, "Horizonte", _malha_mesa(), mat, poses)
+
+
+## Mesa de rocha: prisma de seis lados, topo bem mais estreito que a base, de
+## altura 1 — a instância dá o tamanho.
+func _malha_mesa() -> Mesh:
+	var st := LowPoly.abrir()
+	_prisma(st, 6, 1.0, 0.34, 1.0, Rect2(0.02, 0.02, 0.96, 0.96), Color.WHITE)
+	return LowPoly.fechar(st)
+
+
+## O vale em terraços: anéis de lajes largas descendo em volta do campo.
+##
+## Resolve o pior defeito que o cenário tinha. Debaixo do tabuleiro havia um
+## PLANO LISO, e no ângulo da câmera ele ocupava um terço da tela como uma
+## mancha cinza sem forma, sem sombra e sem escala. Um plano infinito não tem
+## profundidade porque não tem nada que a mostre.
+##
+## Três anéis de blocos dão três coisas de uma vez: quinas que pegam a luz e
+## viram valor, degraus que o olho conta como distância, e uma borda recortada
+## onde a névoa tem em que se apoiar.
+##
+## Um MultiMesh POR ANEL: cada anel é uma região concêntrica, e a câmera baixa
+## que enquadra o anel de perto não paga o de longe.
+func _montar_vale(mat: Material, forca: float) -> void:
+	var meio := centro()
+	var r := raio()
+	var malha := _malha_laje_de_vale()
+
+	## [distância do centro, queda, altura do bloco, quantos]
+	## O primeiro anel começa a NOVE unidades da borda. Colado, ele subia até a
+	## altura do tabuleiro e virava uma parede — o campo parecia estar no fundo
+	## de um poço, que é pior do que o plano liso que ele veio substituir.
+	var aneis: Array = [[r + 9.0, -7.5, 4.0, 16], [r + 17.0, -13.0, 7.0, 20],
+		[r + 27.0, -19.0, 10.0, 24]]
+	for indice in range(aneis.size()):
+		var anel: Array = aneis[indice]
+		var dist: float = anel[0]
+		var queda: float = anel[1]
+		var alta: float = anel[2] * forca
+		var quantos: int = anel[3]
+		var poses: Array[Transform3D] = []
+		for i in range(quantos):
+			var ang := TAU * float(i) / float(quantos)
+			var chave := (i * 2654435761) % 1000
+			var sorte := float(chave) / 1000.0
+			var recuo := dist + sorte * 3.2
+			## Largo e baixo: laje de rocha, não pilar. Pilar aqui competiria
+			## com os bloqueios do campo e a leitura ficaria confusa.
+			var escala := Vector3(4.5 + sorte * 4.0, alta, 4.5 + sorte * 3.0)
+			var pos := Vector3(
+				meio.x + cos(ang) * recuo,
+				queda - alta * 0.5 + sorte * 1.6,
+				meio.z + sin(ang) * recuo)
+			var t := Transform3D(Basis.IDENTITY.scaled(escala), pos)
+			## Giro pequeno em Y. Blocos alinhados com a grade leem como
+			## construção; tortos leem como rocha partida.
+			poses.append(t.rotated_local(Vector3.UP, sorte * 0.9))
+		_emitir_unico(_raiz_cenario, "Vale%d" % indice, malha, mat, poses)
+
+
+## Caixa unitária centrada na origem. É a laje do vale; a instância dá medida.
+func _malha_laje_de_vale() -> Mesh:
+	var st := LowPoly.abrir()
+	LowPoly.caixa(st, Vector3.ZERO, Vector3.ONE, Rect2(0.02, 0.02, 0.96, 0.96), Color.WHITE)
+	return LowPoly.fechar(st)
+
+
+## O bosque que cerca a Mata do Orvalho.
+##
+## É o melhor caso de MultiMesh do projeto inteiro: cento e trinta árvores,
+## todas fora da área jogável, todas sempre visíveis ao mesmo tempo, e todas a
+## mesma malha. Uma chamada de desenho por faixa de distância.
+##
+## As faixas existem por outra razão que não o culling: as de fora são MAIORES
+## e mais altas. Bosque de árvore toda igual lê como papel de parede; com a
+## escala crescendo para fora, o olho lê profundidade.
+func _montar_bosque(mat: Material) -> void:
+	var meio := centro()
+	var r := raio()
+	var tronco := _malha_arvore()
+	var copa := _malha_copa()
+	var mat_copa := RetroTexture.material(RetroTexture.folhagem(22, _b["musgo_b"]))
+	## [distância, quantas, escala]
+	for faixa: Array in [[r + 2.6, 26, 2.4], [r + 6.0, 34, 3.2], [r + 11.5, 42, 4.4],
+			[r + 19.0, 30, 6.0]]:
+		var dist: float = faixa[0]
+		var quantas: int = faixa[1]
+		var escala: float = faixa[2]
+		var poses: Array[Transform3D] = []
+		for i in range(quantas):
+			var ang := TAU * float(i) / float(quantas) + float((i * 37) % 11) * 0.05
+			var chave := absi(i * 2654435761) % 1000
+			var sorte := float(chave) / 1000.0
+			var recuo := dist + sorte * 2.8
+			var s := escala * (0.78 + sorte * 0.5)
+			var pos := Vector3(meio.x + cos(ang) * recuo,
+				## Um pouco abaixo do campo: o tronco nasce no vale, não no
+				## mesmo plano do tabuleiro, e a mata passa a CERCAR o campo em
+				## vez de continuar nele.
+				-0.9 - sorte * 1.4,
+				meio.z + sin(ang) * recuo)
+			var t := Transform3D(Basis.IDENTITY.scaled(Vector3(s * 0.8, s, s * 0.8)), pos)
+			poses.append(t.rotated_local(Vector3.UP, sorte * TAU))
+		_emitir_unico(_raiz_cenario, "Bosque%d" % int(dist), tronco, mat, poses)
+		_emitir_unico(_raiz_cenario, "BosqueCopa%d" % int(dist), copa, mat_copa, poses)
+
+
+## A gruta em volta do Covil: paredes de rocha próximas e altas, sem horizonte.
+##
+## A caverna é o único campo em que o entorno não pode ser distância — se
+## houvesse serra ao longe, não seria caverna. O que fecha o espaço é um anel de
+## rocha começando logo depois da borda do tabuleiro.
+##
+## Distância: os anéis começam a DEZESSEIS unidades da borda, e a primeira
+## versão os punha a duas. Foi o pior erro visual deste trabalho e vale ficar
+## escrito: a câmera tática orbita a até `raio * 1.35 * 2.2` do centro, então
+## qualquer parede mais perto que isso passa a ficar ENTRE a lente e o campo, e
+## metade do quadro vira um paredão preto. O que fecha um espaço não é a parede
+## estar perto — é ela ser alta e não ter céu por cima dela.
+##
+## Altura: as paredes sobem MUITO (treze a dezoito unidades), e podem, porque
+## estão fora do campo. O que não pode subir é o que está dentro dele — daí o
+## abismo maciço ficar em 1,3 e não em 10.
+func _montar_gruta(mat: Material) -> void:
+	var meio := centro()
+	var r := raio()
+	var malha := _malha_mesa()
+	for faixa: Array in [[r + 18.0, 22, 11.0], [r + 29.0, 28, 16.0]]:
+		var dist: float = faixa[0]
+		var quantas: int = faixa[1]
+		var alta: float = faixa[2]
+		var poses: Array[Transform3D] = []
+		for i in range(quantas):
+			var ang := TAU * float(i) / float(quantas) + float((i * 29) % 9) * 0.04
+			var sorte := float(absi(i * 2654435761) % 1000) / 1000.0
+			var recuo := dist + sorte * 2.2
+			var larga := 4.2 + sorte * 3.4
+			var pos := Vector3(meio.x + cos(ang) * recuo,
+				-8.0 - sorte * 2.5, meio.z + sin(ang) * recuo)
+			var t := Transform3D(
+				Basis.IDENTITY.scaled(Vector3(larga, alta * (0.7 + sorte * 0.6), larga)), pos)
+			poses.append(t.rotated_local(Vector3.UP, sorte * TAU))
+		_emitir_unico(_raiz_cenario, "Gruta%d" % int(dist), malha, mat, poses)
+
+	## Estalactites penduradas NO ANEL DE FORA, e não sobre o tabuleiro.
+	##
+	## A primeira versão as pendurava a onze unidades de altura em cima do
+	## campo, "bem acima da linha de jogo". Não estavam: a câmera tática fica a
+	## `dist * sen(pitch)` ACIMA do pivô, o que dá sete a quinze unidades — ou
+	## seja, exatamente na faixa das estalactites. O resultado era uma delas
+	## colada na lente enchendo um terço do quadro de preto, e demorei duas
+	## capturas para entender que aquele paredão não era parede nenhuma.
+	##
+	## A lição vale para qualquer peça de cenário deste projeto: "alto demais
+	## para atrapalhar" não existe numa câmera que orbita. O que existe é
+	## FORA DO RAIO DA ÓRBITA. Penduradas no anel distante, elas fecham o teto
+	## na silhueta e nunca cruzam a lente.
+	var pingentes: Array[Transform3D] = []
+	for i in range(20):
+		var ang := TAU * float(i) / 20.0 + 0.2
+		var sorte := float(absi(i * 40503) % 997) / 997.0
+		var recuo := r + 17.0 + sorte * 9.0
+		var alta := 5.0 + sorte * 5.0
+		var pos := Vector3(meio.x + cos(ang) * recuo, 9.0 + sorte * 3.0,
+			meio.z + sin(ang) * recuo)
+		## Meia volta em X aponta a estalactite para baixo sem uma malha nova.
+		## Giro, e não escala Y negativa: escala negativa inverteria a ordem
+		## dos vértices e a peça seria descartada pelo cull das faces de trás.
+		pingentes.append(Transform3D(
+			Basis.from_euler(Vector3(PI, 0.0, 0.0)).scaled(
+				Vector3(1.6 + sorte * 1.4, alta, 1.6 + sorte * 1.4)), pos))
+	_emitir_unico(_raiz_cenario, "Estalactites", _malha_mesa(), mat, pingentes)
+
+
+## --- Clima --------------------------------------------------------------
+
+## Aplica céu, névoa e ambiente do bioma.
+##
+## O alvo é o Environment do World3D — que é exatamente o que um nó
+## WorldEnvironment escreve. Mexer aqui é mexer no estado de renderização do
+## mundo, não em nó de outra frente, e é o que permite a geleira ser branca e a
+## caverna ser preta sem tocar na cena que amarra tudo.
+##
+## Se um dia a cena passar a injetar o clima (está no relatório), esta função
+## vira o corpo de `aplicar_ambiente(env)` e some daqui a busca pelo mundo.
+func _aplicar_ambiente() -> void:
+	if not is_inside_tree():
+		return
+	var mundo := get_world_3d()
+	if mundo == null or mundo.environment == null:
+		return
+	aplicar_ambiente(mundo.environment)
+
+
+## Versão injetada: recebe o Environment de fora e não procura nada.
+func aplicar_ambiente(env: Environment) -> void:
+	if env == null:
+		return
+	var ceu: Array = _b["ceu"]
+	var mat: ProceduralSkyMaterial = null
+	if env.sky != null:
+		mat = env.sky.sky_material as ProceduralSkyMaterial
+	if mat != null:
+		mat.sky_top_color = ceu[0]
+		mat.sky_horizon_color = ceu[1]
+		## A metade de BAIXO do céu também é pintada, e a câmera tática olha
+		## para baixo: é ela, e não a névoa, que enche o quadro quando erra.
+		mat.ground_horizon_color = ceu[2]
+		mat.ground_bottom_color = ceu[3]
+	env.ambient_light_energy = float(_b["ambiente"])
+	env.fog_enabled = true
+	env.fog_light_color = _b["nevoa"]
+	env.fog_density = float(_b["nevoa_forca"])

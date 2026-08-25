@@ -2,8 +2,11 @@ class_name ChanfroStyleBox
 extends StyleBox
 
 ## Caixa da HUD com cantos chanfrados: em vez de arredondar, dois cantos
-## opostos são cortados em diagonal. É o recorte característico dos painéis
-## de batalha da referência, e o que mais afasta a HUD da cara de "card".
+## opostos são cortados em diagonal.
+##
+## É o recorte que afasta a HUD da cara de "card" moderno sem cair no quadrado
+## puro. Forma geométrica própria, montada aqui do zero — nenhum contorno,
+## proporção de moldura ou marca vem de arte de terceiro.
 ##
 ## Godot não tem isso pronto — StyleBoxFlat só arredonda — então o desenho
 ## é feito à mão via RenderingServer.

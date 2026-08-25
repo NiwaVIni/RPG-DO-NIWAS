@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -8,12 +8,12 @@ enemy_name = "Eco Ancestral"
 family = "Ecos"
 level = 20
 mhp = 352.0
-mmp = 0.0
-atk = 90.0
+mmp = 24.0
+atk = 58.0
 def = 45.0
-mat = 58.0
+mat = 90.0
 mdf = 64.0
 agi = 18.0
 luk = 12.0
-exp_reward = 38
-is_boss = false
+exp_reward = 31
+papel = "mini_chefe"

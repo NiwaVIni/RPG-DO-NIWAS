@@ -19,6 +19,8 @@ signal unidade_caiu(u: TacticalUnit)
 signal exp_ganho(u: TacticalUnit, quanto: int, subiu: int)
 signal aviso(texto: String)
 signal batalha_terminou(vitoria: bool)
+## Quem saiu e quem entrou, nesta ordem. A tela usa para animar a troca.
+signal substituicao_feita(saiu: TacticalUnit, entrou: TacticalUnit)
 
 enum Fase {
 	PREPARO,
@@ -44,6 +46,22 @@ var atual: TacticalUnit = null
 var aliados: Array[TacticalUnit] = []
 var inimigos: Array[TacticalUnit] = []
 
+## O banco: gente do elenco que não entrou no tabuleiro e pode ser chamada
+## no meio da luta. São unidades completas, já montadas com o slot de build
+## que estava ativo — a troca escolhe QUEM entra, nunca COMO ele entra.
+##
+## Ficam fora do `grid` e fora de `ordem`: não têm turno, não são alvo, não
+## contam para o alcance de ninguém. Só existem para serem chamadas.
+var banco: Array[TacticalUnit] = []
+
+## Todo o EXP derrubado nesta batalha, some quem der o golpe final.
+##
+## Existe porque a recompensa ia SÓ para quem matou, e o nível do jogo é do
+## grupo: premiar o carrasco fazia o jogador dar o último golpe sempre com o
+## mesmo personagem por um bônus que nem existe. Aqui a batalha guarda o
+## total, e quem grava é a cena, no fim.
+var exp_da_batalha: int = 0
+
 ## Bolsa compartilhada do grupo. Ver Inventory para o porque de ser uma so.
 var inventario: Inventory = null
 
@@ -64,13 +82,16 @@ func _init(semente: int = 0) -> void:
 
 ## --- Montagem ---
 
-func iniciar(mapa_id: String, lista_aliados: Array, lista_inimigos: Array) -> void:
+func iniciar(mapa_id: String, lista_aliados: Array, lista_inimigos: Array,
+	lista_banco: Array = []) -> void:
 	mapa = TerrainMaps.obter(mapa_id)
 	grid = BattleGrid.new()
 	grid.carregar(mapa["mapa"])
 
 	aliados.clear()
 	inimigos.clear()
+	banco.clear()
+	exp_da_batalha = 0
 	_segredos_achados.clear()
 	if inventario == null:
 		inventario = Inventory.inicial()
@@ -78,12 +99,27 @@ func iniciar(mapa_id: String, lista_aliados: Array, lista_inimigos: Array) -> vo
 	_posicionar(lista_aliados, mapa["aliados"], aliados)
 	_posicionar(lista_inimigos, mapa["inimigos"], inimigos)
 
-	## Cada lado encara o outro na largada, para a primeira leitura da tela já
-	## dizer quem é quem sem depender de cor de time.
+	## Cada um encara o oponente mais perto na largada, para a primeira leitura
+	## da tela já dizer quem é quem e para onde a briga aponta.
+	##
+	## Era ponto cardeal fixo — aliados `(0,-1)`, inimigos `(0,1)` — e num mapa
+	## em que os dois lados entram por cantos, e não por bordas opostas, metade
+	## do elenco começava de costas para a briga.
 	for u in aliados:
-		u.facing = Vector2i(0, -1)
+		if not encarar_oposicao(u):
+			u.facing = Vector2i(0, -1)
 	for u in inimigos:
-		u.facing = Vector2i(0, 1)
+		if not encarar_oposicao(u):
+			u.facing = Vector2i(0, 1)
+
+	## O banco entra depois de posicionar, e de propósito NUNCA passa por
+	## `_posicionar`: quem está no banco não ocupa casa nenhuma. Colocar e
+	## tirar do grid seria mais curto de escrever e deixaria um rastro de
+	## ocupação fantasma nas casas de entrada.
+	for u in lista_banco:
+		var b: TacticalUnit = u
+		b.facing = Vector2i(0, -1)
+		banco.append(b)
 
 	rodada = 0
 	fase = Fase.PREPARO
@@ -146,6 +182,13 @@ func _proxima_unidade() -> void:
 
 	atual = ordem[0]
 	atual.iniciar_turno()
+	## Ninguém é virado ao acordar. Já foi, e estava errado: a unidade termina o
+	## turno com a direção que o JOGADOR escolheu em `Estado.ENCARAR`, e girar
+	## ela de volta para o inimigo mais perto no começo do turno seguinte apagava
+	## essa escolha sem avisar — inclusive a escolha de deixar as costas para um
+	## inimigo e a frente para outro, que é uma jogada legítima.
+	##
+	## A IA se vira sozinha ao atacar; quem não age fica olhando para onde parou.
 	turno_iniciou.emit(atual)
 
 	if atual.is_ally:
@@ -207,11 +250,17 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 	if rota.is_empty():
 		return [] as Array[Vector2i]
 
-	## Encara a direção em que estava andando ao chegar — é a leitura que o
-	## jogador espera quando não há inimigo óbvio para virar.
 	var anterior: Vector2i = rota[rota.size() - 2] if rota.size() >= 2 else atual.cell
 	grid.colocar(atual, destino)
-	atual.olhar_para(destino + (destino - anterior))
+	## Ao chegar, encara o oponente mais perto. É o que o comentário antigo aqui
+	## já dizia que devia acontecer — "quando não há inimigo óbvio para virar" —
+	## e que nunca acontecia, porque a linha só sabia olhar para a frente do
+	## passo. Quem andava contornando terminava de costas para a briga.
+	##
+	## Sem oponente vivo em campo, cai na direção do último passo, que é a
+	## leitura certa para quem está só se deslocando.
+	if not encarar_oposicao(atual):
+		atual.olhar_para(destino + (destino - anterior))
 	atual.moved = true
 
 	unidade_moveu.emit(atual, rota)
@@ -319,6 +368,7 @@ func atacar(destino: Vector2i) -> TacticalCombat.Golpe:
 	atual.olhar_para(destino)
 	var g := TacticalCombat.resolver(grid, atual, alvo, 1.0, false, rng, Elements.FISICO)
 	_aplicar(atual, g)
+	_contragolpear(alvo, atual)
 	atual.acted = true
 	atual.moved = true
 	_mudar_fase(Fase.RESOLVENDO)
@@ -434,6 +484,32 @@ func aguardar() -> void:
 	_mudar_fase(Fase.RESOLVENDO)
 
 
+## Contragolpe (Kael): quem tem o traço revida METADE do dano em quem o
+## acertou de perto.
+##
+## Três condições, e as três são o que impede o traço de virar um moedor:
+## ele tem de ter sobrevivido ao golpe, o atacante tem de estar COLADO (uma
+## casa), e a resposta vale só contra o ataque básico. Quem quiser bater nele
+## de graça tem o caminho aberto: atacar de longe, ou gastar uma habilidade.
+##
+## O contragolpe NÃO contra-golpeia de volta — chamar `_aplicar` direto, e
+## não `atacar`, é o que corta a recursão. Dois Kaels lado a lado se
+## revidariam para sempre.
+func _contragolpear(quem: TacticalUnit, contra: TacticalUnit) -> void:
+	if quem == null or contra == null:
+		return
+	if not quem.is_alive() or not contra.is_alive():
+		return
+	if not quem.tem_traco(Identidades.CONTRAGOLPE):
+		return
+	var d := absi(quem.cell.x - contra.cell.x) + absi(quem.cell.y - contra.cell.y)
+	if d > 1:
+		return
+	quem.olhar_para(contra.cell)
+	var g := TacticalCombat.resolver(grid, quem, contra, 0.5, false, rng, Elements.FISICO)
+	_aplicar(quem, g)
+
+
 func _aplicar(autor: TacticalUnit, g: TacticalCombat.Golpe) -> void:
 	if g == null or g.alvo == null:
 		return
@@ -445,12 +521,23 @@ func _aplicar(autor: TacticalUnit, g: TacticalCombat.Golpe) -> void:
 		g.alvo.receber_dano(g.dano)
 		if not g.alvo.is_alive():
 			g.matou = true
+		## Sede (Vex) e Rapina (Sable). O golpe só CALCULA a devolução;
+		## quem entrega é aqui, junto com o dano, para os dois números
+		## saírem da mesma rodada de contas e nunca ficarem fora de passo.
+		if g.devolve_hp > 0.0 and autor.is_alive():
+			autor.curar(g.devolve_hp)
+		if g.devolve_mp > 0.0 and autor.is_alive():
+			autor.recuperar_mp(g.devolve_mp)
 	golpe_resolvido.emit(autor, g)
 
 	if g.matou:
 		grid.remover(g.alvo)
 		unidade_caiu.emit(g.alvo)
 		if autor.is_ally and g.alvo.exp_reward > 0:
+			exp_da_batalha += g.alvo.exp_reward
+			## A unidade em campo ainda recebe, para a barra dela andar na
+			## hora e o número subir na tela. Isso é encenação: o que fica
+			## guardado é `exp_da_batalha`, que a cena soma à bolsa do grupo.
 			var subiu := autor.ganhar_exp(g.alvo.exp_reward)
 			exp_ganho.emit(autor, g.alvo.exp_reward, subiu)
 
@@ -464,20 +551,147 @@ func _checar_segredo(c: Vector2i) -> void:
 	if not segredos.has(c) or _segredos_achados.has(c):
 		return
 	_segredos_achados[c] = true
-	match String(segredos[c]):
+	## O EFEITO é do id; o TEXTO é do campo. Os dois segredos são reusados
+	## nos seis mapas, e a frase escrita para uma ruína ("sob as ruínas")
+	## ficava mentindo dentro de uma geleira. O mapa pode substituir a frase
+	## sem que ninguém precise inventar um efeito novo só para ter o texto
+	## certo.
+	var textos: Dictionary = mapa.get("textos_de_segredo", {})
+	var id := String(segredos[c])
+	match id:
 		"laje_solta":
 			atual.recuperar_mp(atual.max_mp)
-			aviso.emit("A laje cede. Algo antigo devolve o fôlego.")
+			aviso.emit(String(textos.get(id,
+				"A laje cede. Algo antigo devolve o fôlego.")))
 		"veio_dagua":
 			atual.curar(atual.max_hp * 0.25)
-			aviso.emit("A água ainda corre viva sob as ruínas.")
+			aviso.emit(String(textos.get(id,
+				"A água ainda corre viva por baixo.")))
 
 
 func segredos_achados() -> int:
 	return _segredos_achados.size()
 
 
+## --- Substituição em campo ---------------------------------------------------
+
+## Pedido do cliente: trocar quem está em campo no meio da luta, "sempre
+## respeitando a forma de selecionar o slot de build".
+##
+## Só no COMEÇO do turno, antes de andar e antes de agir. A razão é que a
+## troca custa o turno inteiro: quem entra chega esgotado. Se fosse possível
+## andar, atacar e só então trocar, a substituição viraria um turno de graça
+## — age com um, some, e no próximo turno o outro age inteiro.
+func pode_substituir() -> bool:
+	if fase != Fase.MOVER or atual == null:
+		return false
+	if not atual.is_ally or not atual.is_alive():
+		return false
+	if atual.moved or atual.acted:
+		return false
+	return not vivos(banco).is_empty()
+
+
+## Quem está disponível para entrar. Morto no banco continua morto: o banco
+## não ressuscita ninguém, só guarda.
+func candidatos_de_troca() -> Array[TacticalUnit]:
+	var saida: Array[TacticalUnit] = []
+	for u in banco:
+		if u.is_alive():
+			saida.append(u)
+	return saida
+
+
+## Troca a unidade da vez por uma do banco, na MESMA casa.
+##
+## Quem entra chega com `moved` e `acted` marcados, ou seja, sem turno. Isso
+## é o preço da troca e é o que a impede de ser sempre a melhor jogada.
+##
+## O que a troca NÃO faz: não cura, não limpa recarga, não mexe em slot de
+## build e não dá nem tira BP. A rede se monta fora da batalha, e continua
+## assim — senão a troca viraria a porta dos fundos para reconfigurar tudo no
+## meio da luta.
+func substituir(entra: TacticalUnit) -> bool:
+	if not pode_substituir() or entra == null:
+		return false
+	if not entra.is_alive() or not banco.has(entra):
+		return false
+
+	var sai := atual
+	var casa := sai.cell
+	var olhar := sai.facing
+
+	grid.remover(sai)
+	banco.erase(entra)
+	grid.colocar(entra, casa)
+	entra.facing = olhar
+	entra.iniciar_turno()
+	entra.moved = true
+	entra.acted = true
+
+	## A posição na lista de aliados é preservada, e não só por capricho: a
+	## tela desenha os cartões nessa ordem, e um cartão que pula de lugar a
+	## cada troca faz o jogador perder de vista quem é quem.
+	var i := aliados.find(sai)
+	if i >= 0:
+		aliados[i] = entra
+	else:
+		aliados.append(entra)
+	banco.append(sai)
+
+	## Na fila da rodada, quem entrou OCUPA o lugar de quem saiu — não é
+	## apagado dela. `avancar_turno` remove a fila pela frente
+	## (`ordem.pop_front()`), então tirar `sai` daqui faria o turno
+	## seguinte engolir a unidade errada: some quem trocou e some também
+	## quem vinha depois dela.
+	var j := ordem.find(sai)
+	if j >= 0:
+		ordem[j] = entra
+
+	substituicao_feita.emit(sai, entra)
+	atual = entra
+	_mudar_fase(Fase.RESOLVENDO)
+	return true
+
+
 ## --- Fim ---
+
+## A oposção VIVA de quem pergunta: inimigos, se é aliado; aliados, se não é.
+func oposicao_de(u: TacticalUnit) -> Array:
+	return vivos(inimigos if u.is_ally else aliados)
+
+
+## Vira `u` para o oponente vivo mais perto. Devolve falso se não houver nenhum.
+##
+## Isto existe porque o cliente apontou que os bonecos pareciam **seguir a
+## câmera**. O sprite é uma placa que encara a câmera de propósito — é o que faz
+## um desenho de quatro direções funcionar num mundo 3D —, mas QUAL dos quatro
+## desenhos aparece depende do `facing`, e o `facing` estava preso em ponto
+## cardeal: aliados sempre `(0,-1)`, inimigos sempre `(0,1)`. Girando a câmera,
+## a única coisa que mudava era o desenho, e sem ninguém nunca olhar para lado
+## nenhum a leitura que sobrava era a de bonecos girando junto com o observador.
+##
+## Agora todo mundo encara quem tem de encarar, e a placa continua de frente
+## para a câmera. As duas coisas são independentes e as duas estão certas.
+##
+## A distância é de GRADE (Manhattan) e não em linha reta: a briga acontece em
+## casas, e o vizinho de casa é quem ameaça, mesmo que outro esteja mais perto
+## na diagonal.
+func encarar_oposicao(u: TacticalUnit) -> bool:
+	if u == null or not u.is_alive():
+		return false
+	var alvo: TacticalUnit = null
+	var perto := 1 << 30
+	for o: TacticalUnit in oposicao_de(u):
+		var d: int = absi(o.cell.x - u.cell.x) + absi(o.cell.y - u.cell.y)
+		if d < perto:
+			perto = d
+			alvo = o
+	if alvo == null:
+		return false
+	u.olhar_para(alvo.cell)
+	return true
+
 
 func vivos(lista: Array) -> Array:
 	return lista.filter(func(u): return u.is_alive())
@@ -489,10 +703,36 @@ func _checar_fim() -> bool:
 		batalha_terminou.emit(true)
 		return true
 	if vivos(aliados).is_empty():
+		## O banco conta para a derrota. Perder com gente sentada esperando
+		## seria o jogo desistindo por você — então, se o tabuleiro esvaziou
+		## mas ainda há quem lutar, alguém entra sozinho.
+		if not vivos(banco).is_empty():
+			_chamar_do_banco()
+			return false
 		_mudar_fase(Fase.FIM)
 		batalha_terminou.emit(false)
 		return true
 	return false
+
+
+## Entrada de emergência: o tabuleiro ficou vazio e o banco não. Chama o
+## primeiro vivo para o ponto de entrada do mapa, ou para o tile livre mais
+## perto dele se estiver ocupado.
+func _chamar_do_banco() -> void:
+	var prontos := vivos(banco)
+	if prontos.is_empty():
+		return
+	var u: TacticalUnit = prontos[0]
+	banco.erase(u)
+	var pontos: Array = mapa.get("aliados", [])
+	var casa: Vector2i = pontos[0] if not pontos.is_empty() else Vector2i.ZERO
+	if not grid.livre(casa):
+		casa = _tile_livre_perto(casa)
+	grid.colocar(u, casa)
+	u.facing = Vector2i(0, -1)
+	aliados.append(u)
+	substituicao_feita.emit(null, u)
+	aviso.emit("%s entra no lugar de quem caiu." % u.unit_name)
 
 
 func terminou() -> bool:

@@ -18,19 +18,28 @@ cenário, nomes, interface e efeitos — é gerado por código escrito no projet
 ## O que está ligado e o que não está
 
 Os shaders de `psx_style` são os que o jogo usa de verdade: `PSXMaterial` monta
-todo material de personagem e de cenário a partir deles.
+todo material de personagem e de cenário a partir deles. Nenhum plugin de editor
+é necessário para isso — os shaders são carregados por caminho, direto.
 
-Os dois plugins de editor estão instalados e habilitados, mas os **autoloads do
-`psx_visuals_gd4` ficam registrados desligados** de propósito:
+O **`psx_visuals_gd4` está desligado por completo**: fora da lista de
+`[editor_plugins]` e sem os dois autoloads no `project.godot`. O motivo é um bug
+real, não preferência de estilo:
 
-- `PsxVisualsGd4AutoApply` troca o material de todo `GeometryInstance3D` que
-  entra na árvore. Isso atropelaria os materiais próprios do jogo, que já
-  carregam a paleta de cada build.
+- `PsxVisualsGd4AutoApply` percorre a árvore e assume que todo
+  `GeometryInstance3D` tem a propriedade `.mesh`. No primeiro `Sprite3D` que
+  entra em cena — e o jogo usa `Sprite3D` em efeito e em retrato — ele quebra
+  com `Invalid access to property 'mesh'`, uma vez por quadro. Além disso ele
+  trocaria o material de tudo, atropelando a paleta de cada build.
 - `PsxVisualsGd4AutoLoad` desenha o dithering num `CanvasLayer` de camada -128,
   que fica atrás do SubViewport onde o mundo é renderizado — não teria efeito
   nenhum ali.
 
-Os dois podem ser ligados pelo painel do plugin sem reinstalar nada.
+Os arquivos e o `LICENSE` continuam na pasta porque o painel do plugin ainda é
+útil para experimentar valores à mão no editor. Se um dia for ligado, o
+`AutoApply` precisa de uma checagem de tipo antes.
+
+O `ps1_shader_mixer` continua habilitado: é só painel de editor, não registra
+autoload e não toca em nada em tempo de jogo.
 
 ## De onde NÃO vem nada
 

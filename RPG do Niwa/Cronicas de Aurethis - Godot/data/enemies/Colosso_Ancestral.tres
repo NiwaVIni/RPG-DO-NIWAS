@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -7,13 +7,14 @@ script = ExtResource("1")
 enemy_name = "Colosso Ancestral"
 family = "Chefes"
 level = 20
-mhp = 1344.0
-mmp = 0.0
+mhp = 1000.0
+mmp = 30.0
 atk = 160.0
 def = 96.0
 mat = 96.0
 mdf = 83.0
 agi = 26.0
 luk = 24.0
-exp_reward = 115
+exp_reward = 274
 is_boss = true
+papel = "chefe"

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -8,12 +8,11 @@ enemy_name = "Geleiforme Elite"
 family = "Geleiformes"
 level = 12
 mhp = 176.0
-mmp = 0.0
+mmp = 27.0
 atk = 58.0
 def = 20.0
 mat = 16.0
 mdf = 16.0
 agi = 11.0
 luk = 7.0
-exp_reward = 23
-is_boss = false
+exp_reward = 13

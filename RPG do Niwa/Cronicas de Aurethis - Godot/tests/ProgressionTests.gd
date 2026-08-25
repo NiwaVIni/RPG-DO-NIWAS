@@ -41,6 +41,11 @@ func _ready() -> void:
 	_teste_slots_sobrevivem_ao_arquivo()
 	_teste_save_antigo_vira_slot_1()
 	_teste_ordem_de_entrada_e_editavel()
+	_teste_toda_habilidade_e_jogavel()
+	_teste_custo_de_bp_e_coerente()
+	_teste_todo_no_rende_numero_medido()
+	_teste_os_dezesseis_tem_arvore_funcional()
+	_teste_fluxo_dos_dois_slots_ponta_a_ponta()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -412,12 +417,15 @@ func _teste_habilidade_chega_no_combate() -> void:
 		"a batalha lista as %d" % com.skills.size())
 
 
+## Percorre `NodeCatalog.PASSIVAS` INTEIRA, e nao uma lista escrita a mao: e
+## assim que uma passiva nova sem efeito e reprovada no mesmo dia em que
+## alguem a acrescenta. Uma lista fixa aqui envelheceria em silencio.
 func _teste_passivas_mudam_numero() -> void:
 	print("\n[passiva não é enfeite: muda um número conferível]")
 	var g := _grafo()
 	var limpo := UnitFactory.do_personagem("Cobaia", "cinza", 8, null)
 
-	for pid in ["economia", "projecao"]:
+	for pid in NodeCatalog.PASSIVAS.keys():
 		## Monta um progresso com o nó da passiva plantado direto — o caminho
 		## até ele já é coberto pelos outros testes.
 		var p := _novo()
@@ -427,20 +435,40 @@ func _teste_passivas_mudam_numero() -> void:
 			if e.has("passiva") and String(e["passiva"]) == pid:
 				no_id = id
 				break
-		_ok(no_id != "", "achou o nó de %s" % pid)
+		_ok(no_id != "", "%s tem nó na rede" % pid)
+		if no_id == "":
+			continue
 		p.adquiridos.append(no_id)
-		_ok(p.tem_passiva(pid), "a passiva está ativa")
 
 		var com := UnitFactory.do_personagem("Cobaia", "cinza", 8, p)
+		## O que a passiva promete tem de aparecer em ALGUM número. Comparar
+		## a ficha inteira contra a cobaia limpa pega qualquer passiva que
+		## tenha entrado na tabela sem um ramo em `UnitFactory`.
+		var mudou := (
+			com.max_hp != limpo.max_hp
+			or com.max_mp != limpo.max_mp
+			or com.def != limpo.def
+			or com.mat != limpo.mat
+			or com.luk != limpo.luk
+			or com.skills[0].custo_mp != limpo.skills[0].custo_mp
+			or com.skills[0].alcance_max != limpo.skills[0].alcance_max
+			or com.skills[0].recarga != limpo.skills[0].recarga)
+		_ok(mudou, "%s muda um número da ficha" % String(NodeCatalog.PASSIVAS[pid]["nome"]))
+
+		## E as duas mais antigas continuam com o efeito exato de sempre.
 		if pid == "economia":
 			_ok(com.skills[0].custo_mp < limpo.skills[0].custo_mp,
 				"MP caiu de %d para %d" % [
 					int(limpo.skills[0].custo_mp), int(com.skills[0].custo_mp)])
 			_ok(com.skills[0].custo_mp >= 1.0, "e nunca fica abaixo de 1")
-		else:
+		elif pid == "projecao":
 			_ok(com.skills[0].alcance_max == limpo.skills[0].alcance_max + 1,
 				"alcance subiu de %d para %d" % [
 					limpo.skills[0].alcance_max, com.skills[0].alcance_max])
+		elif pid == "cadencia":
+			_ok(com.skills[0].recarga == maxi(0, limpo.skills[0].recarga - 1),
+				"recarga caiu de %d para %d" % [
+					limpo.skills[0].recarga, com.skills[0].recarga])
 
 
 func _teste_trocar_build_muda_o_combate() -> void:
@@ -458,7 +486,14 @@ func _teste_trocar_build_muda_o_combate() -> void:
 	_ok(b.move_range < a.move_range, "e anda menos (%d < %d)" % [
 		b.move_range, a.move_range])
 	_ok(a.palette_key != b.palette_key, "a aparência muda junto")
-	_ok(a.skills[0].id != b.skills[0].id, "e a habilidade principal também")
+	## A assinatura da pessoa NÃO muda com a build — esse é o contrato de
+	## `Identidades`. O que muda é a habilidade da BUILD, que vem logo
+	## depois. O teste antigo comparava `skills[0]` e por isso passou a
+	## cobrar exatamente o oposto do desenho novo.
+	_ok(a.skills[0].id == b.skills[0].id,
+		"a assinatura dela sobrevive à troca de build (%s)" % a.skills[0].id)
+	_ok(a.skills[1].id != b.skills[1].id,
+		"e a habilidade da build muda (%s -> %s)" % [a.skills[1].id, b.skills[1].id])
 
 	## A rede sobrevive à troca de build: são camadas independentes.
 	var p := l.progresso_de("Brenna")
@@ -583,3 +618,362 @@ func _teste_ordem_de_entrada_e_editavel() -> void:
 	_ok(party[0].unit_name == segundo, "a party monta na ordem nova")
 	_ok(l.salvar() == OK, "salvou")
 	_ok(PartyLoadout.carregar().ordem[0] == segundo, "e a ordem voltou do arquivo")
+
+## Percorre `NodeCatalog.HABILIDADES` inteira e confere que cada campo cai no
+## vocabulário que a batalha realmente entende.
+##
+## Existe porque a rede cresceu de dez para dezoito habilidades escritas à mão, e
+## um `"forma": "cone"` — que ninguém implementou — não daria erro nenhum: a
+## habilidade simplesmente cairia no ramo padrão e acertaria um tile só, em
+## silêncio, para sempre. Este teste transforma esse erro de digitação em falha.
+func _teste_toda_habilidade_e_jogavel() -> void:
+	print("
+[toda habilidade da rede usa mecânica que existe]")
+	var formas := ["unico", "cruz", "losango", "linha"]
+	var alvos := ["inimigo", "aliado", "tile"]
+	var tipos := ["fisico", "magico", "cura"]
+	## Os sabores que `BattleFX.habilidade` trata por nome. Fora desta lista o
+	## efeito ainda aparece, mas no ramo genérico — o que é um bug de acabamento,
+	## não de regra, e por isso vale conferir junto.
+	var efeitos := ["cura", "chama", "gelo", "eco", "terra", "arco"]
+
+	var quantas := 0
+	for sid in NodeCatalog.HABILIDADES.keys():
+		var d: Dictionary = NodeCatalog.HABILIDADES[sid]
+		var nome := String(d["nome"])
+		var erro := ""
+		if String(d["id"]) != String(sid):
+			erro = "o id interno não bate com a chave"
+		elif not formas.has(String(d["forma"])):
+			erro = "forma '%s' não existe" % String(d["forma"])
+		elif not alvos.has(String(d["alvo"])):
+			erro = "alvo '%s' não existe" % String(d["alvo"])
+		elif not tipos.has(String(d["tipo"])):
+			erro = "tipo '%s' não existe" % String(d["tipo"])
+		elif not Elements.TODOS.has(String(d["elemento"])):
+			erro = "elemento '%s' não existe" % String(d["elemento"])
+		elif not efeitos.has(String(d["fx"])):
+			erro = "fx '%s' cai no ramo genérico" % String(d["fx"])
+		elif int(d["alcance_min"]) > int(d["alcance_max"]):
+			erro = "alcance mínimo maior que o máximo"
+		elif float(d["poder"]) <= 0.0:
+			erro = "poder zerado"
+		_ok(erro == "", "%s: %s" % [nome, "ok" if erro == "" else erro])
+
+		## E o objeto de batalha nasce com os campos preenchidos, que é o que
+		## prova que a tabela e a classe continuam falando a mesma língua.
+		var hab := TacticalSkill.criar(d)
+		_ok(hab.nome == nome and hab.poder > 0.0,
+			"  vira TacticalSkill (%s)" % hab.resumo())
+		quantas += 1
+
+	_ok(quantas >= 15, "a rede tem %d habilidades" % quantas)
+
+
+## --- A rede vista de cada um dos dezesseis ------------------------------------
+
+## Grade plana e previsível para as contas de golpe. `TacticalCombat.resolver`
+## pede uma grade só para ler altura; o mapa de verdade não muda o que estes
+## testes medem, e usar um mapa real amarraria a suíte ao desenho dele.
+func _grade_plana() -> BattleGrid:
+	var g := BattleGrid.new()
+	var linhas: Array = []
+	for _y in range(8):
+		linhas.append("........")
+	g.carregar(linhas)
+	return g
+
+
+## Boneco de pancada: números redondos e nenhum traço, para o dano medido vir
+## da habilidade e não da identidade de quem apanha.
+func _boneco() -> TacticalUnit:
+	var u := TacticalUnit.new()
+	u.unit_name = "Boneco"
+	u.is_ally = false
+	u.cell = Vector2i(1, 0)
+	u.facing = Vector2i(0, -1)
+	u.max_hp = 500.0
+	u.hp = 500.0
+	u.def = 8.0
+	u.mdf = 8.0
+	u.agi = 10.0
+	return u
+
+
+## Compra a rede INTEIRA, na marra, até não sobrar nó comprável. Devolve quantos
+## nós entraram. Repete até uma passada inteira não comprar nada, porque o
+## capstone só libera depois de o setor ter investimento — uma passada só o
+## deixaria para trás e o teste acusaria ramo travado onde não há.
+func _comprar_tudo(p: CharacterProgress) -> int:
+	var g := _grafo()
+	var comprados := 0
+	var andou := true
+	while andou:
+		andou = false
+		for id in g.ordem:
+			if p.tem(id):
+				continue
+			if p.adquirir(id) == "":
+				comprados += 1
+				andou = true
+	return comprados
+
+
+## O ponto duro da missão, medido: os dezesseis chegam ao fim da rede sem ramo
+## travado, e a ficha de cada um sobe de verdade por causa disso.
+##
+## Percorre `Identidades.HEROIS` e não uma lista escrita aqui: personagem novo
+## no elenco entra no teste sozinho, que é o único jeito de este teste não
+## envelhecer em silêncio.
+func _teste_os_dezesseis_tem_arvore_funcional() -> void:
+	print("\n[os dezesseis percorrem a rede inteira e a ficha sobe]")
+	var g := _grafo()
+	var trilhas := NodeCatalog.trilhas()
+	var nomes: Array = Identidades.HEROIS.keys()
+	_ok(nomes.size() == 16, "o elenco tem %d nomes" % nomes.size())
+
+	var custo_total := 0
+	for id in g.ordem:
+		custo_total += g.custo(id)
+
+	var falharam: Array[String] = []
+	var sem_ganho: Array[String] = []
+	for i in range(nomes.size()):
+		var nome := String(nomes[i])
+		## Cada um entra por uma trilha diferente, em rodízio: assim as três
+		## entradas são exercitadas sem multiplicar o teste por três.
+		var trilha := String(trilhas[i % trilhas.size()])
+		var p := CharacterProgress.inicial(nome, trilha, 200)
+		_comprar_tudo(p)
+		if p.adquiridos.size() != g.ordem.size():
+			falharam.append("%s (%d de %d)" % [
+				nome, p.adquiridos.size(), g.ordem.size()])
+			continue
+
+		## Conta de BP: o gasto tem de ser a rede inteira menos a entrada
+		## gratuita da trilha. Fecha a porta para nó de graça por engano.
+		var esperado := custo_total - g.custo(g.entrada_da_trilha(trilha))
+		if p.pontos_gastos() != esperado:
+			falharam.append("%s gastou %d, esperado %d" % [
+				nome, p.pontos_gastos(), esperado])
+			continue
+
+		var cru := UnitFactory.do_personagem(nome, "vanguarda", 200, null)
+		var cheio := UnitFactory.do_personagem(nome, "vanguarda", 200, p)
+		var subiu := (cheio.atk > cru.atk and cheio.def > cru.def
+			and cheio.mat > cru.mat and cheio.mdf > cru.mdf
+			and cheio.max_hp > cru.max_hp and cheio.max_mp > cru.max_mp
+			and cheio.agi > cru.agi and cheio.luk > cru.luk
+			and cheio.move_range > cru.move_range
+			and cheio.attack_range > cru.attack_range
+			and cheio.skills.size() == cru.skills.size() + NodeCatalog.HABILIDADES.size())
+		if not subiu:
+			sem_ganho.append(nome)
+
+	_ok(falharam.is_empty(), "todos os %d fecham a rede de %d nós%s" % [
+		nomes.size(), g.ordem.size(),
+		"" if falharam.is_empty() else " — falharam: " + ", ".join(falharam)])
+	_ok(sem_ganho.is_empty(),
+		"e em todos os oito atributos, passo, alcance e as %d habilidades chegam na ficha%s" % [
+			NodeCatalog.HABILIDADES.size(),
+			"" if sem_ganho.is_empty() else " — sem ganho: " + ", ".join(sem_ganho)])
+
+
+## Todo nó comprado tem de mover um número. Não confere que o nó existe — mede
+## o antes e o depois na unidade montada pelo mesmo caminho que a batalha usa.
+func _teste_todo_no_rende_numero_medido() -> void:
+	print("\n[cada nó da rede move um número da unidade em campo]")
+	var g := _grafo()
+	## Cobaia sem traço nenhum: um nome fora de `Identidades` não recebe
+	## assinatura nem traço, então o que muda na ficha só pode ser o nó.
+	var base := _novo(NodeCatalog.TRILHA_PADRAO, 40)
+	var limpo := UnitFactory.do_personagem("Cobaia", "cinza", 40, base)
+
+	var mudos: Array[String] = []
+	var conferidos := 0
+	for id in g.ordem:
+		if id == NodeCatalog.NUCLEO or base.tem(id):
+			continue
+		var d := g.no(id)
+		var e: Dictionary = d.get("efeito", {})
+		var p := _novo(NodeCatalog.TRILHA_PADRAO, 40)
+		p.adquiridos.append(id)
+		var com := UnitFactory.do_personagem("Cobaia", "cinza", 40, p)
+		conferidos += 1
+
+		if e.has("stat"):
+			## Nó de atributo: a diferença tem de ser EXATA, não só diferente.
+			var delta := _delta_de_stat(limpo, com, String(e["stat"]))
+			if delta != int(e["valor"]):
+				mudos.append("%s: %s mudou %d, devia mudar %d" % [
+					id, String(e["stat"]), delta, int(e["valor"])])
+		elif e.has("skill"):
+			var hab: Dictionary = NodeCatalog.HABILIDADES[String(e["skill"])]
+			if com.skills.size() != limpo.skills.size() + 1:
+				mudos.append("%s: a habilidade não entrou na lista" % id)
+			elif String(hab["tipo"]) != "cura" \
+					and _dano_maximo(com.skills.back(), com) <= 0.0:
+				mudos.append("%s: a habilidade não tira vida de ninguém" % id)
+			elif String(hab["tipo"]) == "cura" and float(hab["poder"]) <= 0.0:
+				mudos.append("%s: a cura não repõe nada" % id)
+		elif e.has("passiva"):
+			if not _ficha_mudou(limpo, com):
+				mudos.append("%s: a passiva não mexe em número nenhum" % id)
+		else:
+			mudos.append("%s: nó sem efeito declarado" % id)
+
+	_ok(conferidos == g.ordem.size() - 1 - (base.adquiridos.size() - 1),
+		"mediu os %d nós compráveis da rede" % conferidos)
+	_ok(mudos.is_empty(), "todos rendem número%s" % (
+		"" if mudos.is_empty() else " — mudos: " + "; ".join(mudos)))
+
+
+func _delta_de_stat(antes: TacticalUnit, depois: TacticalUnit, stat: String) -> int:
+	match stat:
+		"mhp": return int(depois.max_hp) - int(antes.max_hp)
+		"mmp": return int(depois.max_mp) - int(antes.max_mp)
+		"atk": return int(depois.atk) - int(antes.atk)
+		"def": return int(depois.def) - int(antes.def)
+		"mat": return int(depois.mat) - int(antes.mat)
+		"mdf": return int(depois.mdf) - int(antes.mdf)
+		"agi": return int(depois.agi) - int(antes.agi)
+		"luk": return int(depois.luk) - int(antes.luk)
+		"mobilidade": return depois.move_range - antes.move_range
+		"alcance": return depois.attack_range - antes.attack_range
+	return 0
+
+
+func _ficha_mudou(antes: TacticalUnit, depois: TacticalUnit) -> bool:
+	if antes.skills.is_empty() or depois.skills.is_empty():
+		return true
+	return (depois.max_hp != antes.max_hp or depois.max_mp != antes.max_mp
+		or depois.atk != antes.atk or depois.def != antes.def
+		or depois.mat != antes.mat or depois.mdf != antes.mdf
+		or depois.agi != antes.agi or depois.luk != antes.luk
+		or depois.move_range != antes.move_range
+		or depois.attack_range != antes.attack_range
+		or depois.skills[0].custo_mp != antes.skills[0].custo_mp
+		or depois.skills[0].alcance_max != antes.skills[0].alcance_max
+		or depois.skills[0].recarga != antes.skills[0].recarga)
+
+
+## Maior dano que a habilidade consegue tirar de um boneco em doze rolagens.
+## Doze e não uma porque o golpe físico pode errar, e teste que reprova por azar
+## de dado é pior que teste nenhum.
+func _dano_maximo(s: TacticalSkill, quem: TacticalUnit) -> float:
+	var grade := _grade_plana()
+	var alvo := _boneco()
+	quem.cell = Vector2i(0, 0)
+	quem.facing = Vector2i(1, 0)
+	var rng := RandomNumberGenerator.new()
+	var maior := 0.0
+	for i in range(12):
+		rng.seed = 4321 + i
+		var golpe := TacticalCombat.resolver(grade, quem, alvo, s.poder,
+			s.tipo == "magico", rng, s.elemento)
+		maior = maxf(maior, golpe.dano)
+	return maior
+
+
+## O custo de BP tem de ser legível: sai do anel e de mais nada, cresce para
+## fora, e a rede inteira é maior do que os pontos que o jogo dá. Rede que se
+## completa no nível de campanha deixa de ser escolha e vira lista de compras.
+func _teste_custo_de_bp_e_coerente() -> void:
+	print("\n[o custo de BP é coerente com o anel]")
+	var g := _grafo()
+	var fora_da_tabela: Array[String] = []
+	for id in g.ordem:
+		var anel := int(g.no(id).get("anel", 0))
+		if g.custo(id) != int(NodeCatalog.CUSTO_POR_ANEL[anel]):
+			fora_da_tabela.append(id)
+	_ok(fora_da_tabela.is_empty(), "todo nó custa o do seu anel%s" % (
+		"" if fora_da_tabela.is_empty() else " — fora: " + ", ".join(fora_da_tabela)))
+
+	var anterior := -1
+	var cresce := true
+	for anel in range(NodeCatalog.CUSTO_POR_ANEL.size()):
+		var c := int(NodeCatalog.CUSTO_POR_ANEL[anel])
+		if c < anterior:
+			cresce = false
+		anterior = c
+	_ok(cresce, "e o custo nunca cai indo para fora")
+
+	## Um setor inteiro, para comparar com o que o jogo dá de BP.
+	var por_setor := {}
+	for id in g.ordem:
+		var s := String(g.no(id).get("setor", ""))
+		if s != "":
+			por_setor[s] = int(por_setor.get(s, 0)) + g.custo(id)
+	var valores: Array = por_setor.values()
+	var iguais := true
+	for v in valores:
+		if int(v) != int(valores[0]):
+			iguais = false
+	_ok(iguais, "os %d setores custam a mesma coisa (%d BP cada)" % [
+		valores.size(), int(valores[0])])
+	_ok(NodeCatalog.pontos_totais(8) < int(valores[0]),
+		"no nível 8 há %d BP e um setor custa %d: escolher dói" % [
+			NodeCatalog.pontos_totais(8), int(valores[0])])
+
+
+## O fluxo dos dois slots, ponta a ponta e sem tela: monta o slot 1, redefine,
+## monta OUTRA coisa no slot 2, e a preparação só ESCOLHE qual entra — sem
+## gastar um ponto na hora da batalha.
+func _teste_fluxo_dos_dois_slots_ponta_a_ponta() -> void:
+	print("\n[monta slot 1, redefine, monta slot 2, e a preparação só escolhe]")
+	var l := PartyLoadout.sugestao()
+	var nome := "Ondina"
+
+	## Slot 1: artilharia, com investimento próprio.
+	var s1 := l.slot_de(nome, 0)
+	s1.definir_build("cinza")
+	s1.definir_trilha("guerreiro_arcano")
+	for i in range(3):
+		_comprar_qualquer(s1)
+	_ok(s1.pontos_gastos() > 0, "o slot 1 tem %d BP investidos" % s1.pontos_gastos())
+
+	## Redefinir devolve tudo — é a válvula que o jogador usa antes de tentar
+	## outra coisa, e sem ela o slot vira uma escolha irreversível.
+	s1.redefinir()
+	_ok(s1.pontos() == s1.pontos_totais(),
+		"redefinir devolveu os %d BP" % s1.pontos_totais())
+	for i in range(3):
+		_comprar_qualquer(s1)
+	_ok(s1.pontos_gastos() > 0, "e dá para montar de novo por cima")
+
+	## Slot 2: outra build, outra trilha, outro investimento.
+	var s2 := l.slot_de(nome, 1)
+	s2.definir_build("vigilia")
+	s2.definir_trilha("guardiao")
+	for i in range(4):
+		_comprar_qualquer(s2)
+	_ok(s2.build != s1.build and s2.trilha != s1.trilha,
+		"o slot 2 é outra coisa (%s/%s contra %s/%s)" % [
+			s2.build, s2.trilha, s1.build, s1.trilha])
+
+	## A preparação: escolher o slot NÃO cobra BP de ninguém.
+	var antes_1 := s1.pontos()
+	var antes_2 := s2.pontos()
+	var u_antes := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+		l.progresso_de(nome))
+	_ok(u_antes.build_id == "cinza", "em campo entra o slot 1 (%s)" % u_antes.build_id)
+
+	_ok(l.definir_slot_ativo(nome, 1), "a preparação troca para o slot 2")
+	var u_depois := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+		l.progresso_de(nome))
+	_ok(u_depois.build_id == "vigilia", "e agora entra o slot 2 (%s)" % u_depois.build_id)
+	_ok(u_depois.mat != u_antes.mat or u_depois.max_hp != u_antes.max_hp,
+		"a unidade que entra é medidamente outra (Arcano %d -> %d)" % [
+			int(u_antes.mat), int(u_depois.mat)])
+	_ok(s1.pontos() == antes_1 and s2.pontos() == antes_2,
+		"e nenhum BP foi cobrado pela troca (%d e %d intactos)" % [
+			antes_1, antes_2])
+
+	## Voltar para o slot 1 devolve exatamente a unidade de antes: o slot
+	## guardado não se degrada por ter ficado fora de campo.
+	_ok(l.definir_slot_ativo(nome, 0), "e dá para voltar")
+	var u_volta := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+		l.progresso_de(nome))
+	_ok(is_equal_approx(u_volta.mat, u_antes.mat)
+		and is_equal_approx(u_volta.max_hp, u_antes.max_hp),
+		"com a mesma ficha de antes (Arcano %d)" % int(u_volta.mat))

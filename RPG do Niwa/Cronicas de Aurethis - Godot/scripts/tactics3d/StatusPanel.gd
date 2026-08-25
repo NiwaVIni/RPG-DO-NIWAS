@@ -12,13 +12,17 @@ extends PanelContainer
 ## mudar na regra, muda aqui junto.
 
 ## Opaco de verdade. Com 97% de opacidade o HUD de baixo ainda atravessava e a
-## ficha ficava ilegivel sobre o proprio painel de rodape.
-const FUNDO := Color(0.045, 0.055, 0.085, 1.0)
-const BORDA := Color(0.72, 0.76, 0.86, 0.9)
-const BORDA_FRACA := Color(0.40, 0.44, 0.54, 0.8)
-const TEXTO := Color(0.94, 0.95, 0.98)
-const FRACO := Color(0.62, 0.66, 0.76)
-const TITULO := Color(0.96, 0.88, 0.58)
+## ficha ficava ilegivel sobre o proprio painel de rodape. Como no resto da
+## interface, nenhuma cor nasce aqui: todas saem de `TelaEstilo`.
+const FUNDO := TelaEstilo.FUNDO_FICHA
+const BORDA := TelaEstilo.BORDA
+const BORDA_FRACA := TelaEstilo.BORDA_FRACA
+const TEXTO := TelaEstilo.TEXTO
+const FRACO := TelaEstilo.TEXTO_FRACO
+const TITULO := TelaEstilo.TITULO
+
+## Margem interna da ficha, em unidades da tela BASE. Escala junto com a fonte.
+const MARGEM := 12.0
 
 var _retrato: TextureRect = null
 var _nome: Label = null
@@ -38,32 +42,41 @@ var _rolagem: ScrollContainer = null
 ## O conteudo de verdade. E dele que sai a altura — o ScrollContainer nunca
 ## informa o tamanho do que carrega, e medir por ele colapsava a ficha.
 var _conteudo: VBoxContainer = null
+## Ultima medida de tela recebida, para a altura poder ser refeita sozinha
+## quando o conteudo terminar de se medir.
+var _ultima_tela := Vector2.ZERO
 
 
 func _init() -> void:
 	add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## Se algum dia o conteudo minimo ainda passar da largura reservada, que
+	## sobre igual dos dois lados em vez de vazar so pela direita: assim o
+	## defeito aparece na captura em vez de sumir fora da tela.
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
 	visible = false
 	_montar()
 
 
-func _caixa(fundo: Color, borda: Color, largura := 1) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fundo
-	s.border_color = borda
-	s.set_border_width_all(largura)
-	s.set_corner_radius_all(0)
-	s.set_content_margin_all(14)
-	return s
+func _caixa(fundo: Color, borda: Color, largura := 1, margem := MARGEM) -> StyleBoxFlat:
+	return TelaEstilo.caixa_escalada(fundo, borda, largura, margem, _escala)
 
 
+## Rótulo da ficha. O tamanho pedido é o da tela BASE; a escala corrente entra
+## aqui, e o tamanho pedido fica guardado no próprio nó para `_reescalar` poder
+## reaplicar sem que o arquivo tenha uma segunda tabela de tamanhos dizendo
+## outra coisa — que é como as duas telas do projeto já divergiram uma vez.
 func _rotulo(txt: String, tam: int, cor: Color) -> Label:
-	var l := Label.new()
-	l.text = txt
-	l.add_theme_color_override("font_color", cor)
-	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 4)
+	var l := TelaEstilo.rotulo_hud(txt, int(roundf(float(tam) * _escala)), cor)
+	l.set_meta("tam", tam)
+	return l
+
+
+## Rótulo que cede em vez de empurrar. Ver `TelaEstilo.rotulo_elidido`.
+func _elidido(txt: String, tam: int, cor: Color) -> Label:
+	var l := TelaEstilo.rotulo_elidido(txt, int(roundf(float(tam) * _escala)), cor)
+	l.set_meta("tam", tam)
 	return l
 
 
@@ -91,6 +104,7 @@ func _montar() -> void:
 	raiz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_conteudo = raiz
 	_rolagem.add_child(raiz)
+	raiz.minimum_size_changed.connect(_encaixar_altura)
 
 	## Cabecalho: retrato, identidade e vitais. Em grade, e nao em linha, para as
 	## colunas poderem QUEBRAR em tela estreita em vez de serem cortadas.
@@ -103,7 +117,13 @@ func _montar() -> void:
 	raiz.add_child(topo)
 
 	var moldura := PanelContainer.new()
-	moldura.add_theme_stylebox_override("panel", _caixa(Color(0.09, 0.10, 0.14, 1.0), BORDA_FRACA))
+	moldura.add_theme_stylebox_override("panel",
+		_caixa(TelaEstilo.FUNDO_MOLDURA, BORDA_FRACA))
+	## Encolhe em vez de preencher a celula. Preenchendo, em uma coluna so o
+	## retrato esticava para metade da largura da tela e virava um cartaz de
+	## trezentos pixels com a mesma arte de trinta e dois.
+	moldura.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	moldura.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	topo.add_child(moldura)
 	_retrato = TextureRect.new()
 	_retrato.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -116,13 +136,16 @@ func _montar() -> void:
 	ident.add_theme_constant_override("separation", 3)
 	ident.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(ident)
-	_nome = _rotulo("—", 28, TEXTO)
+	## Os três rótulos de identidade são elididos: um Label comum informa o texto
+	## inteiro como largura mínima, e um nome comprido não era cortado — ele
+	## esticava a coluna, empurrava os vitais e vazava a ficha pela direita.
+	_nome = _elidido("—", 28, TEXTO)
 	ident.add_child(_nome)
-	_papel = _rotulo("", 15, FRACO)
+	_papel = _elidido("", 15, FRACO)
 	ident.add_child(_papel)
 	_nivel = _rotulo("", 16, TEXTO)
 	ident.add_child(_nivel)
-	_exp = _rotulo("", 13, FRACO)
+	_exp = _elidido("", 13, FRACO)
 	ident.add_child(_exp)
 
 	_vitais = VBoxContainer.new()
@@ -206,6 +229,15 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 		_atributos.add_child(_rotulo(str(int(par[1])), 14, TEXTO))
 
 	_limpar(_campo)
+	## O TRAÇO vem primeiro, antes de qualquer número.
+	##
+	## É a única coisa da ficha que o jogador não pode mudar nem deduzir:
+	## build ele escolheu, atributos ele vê subir, alcance está no menu. O
+	## traço é a regra própria daquela pessoa, e uma regra que o jogo não
+	## conta é indistinguível de bug.
+	if u.is_ally and Identidades.traco_nome(u.unit_name) != "":
+		_traco(_campo, Identidades.traco_nome(u.unit_name),
+			Identidades.traco_texto(u.unit_name))
 	_linha(_campo, "Movimento", "%d passos" % u.move_range)
 	_linha(_campo, "Alcance da arma", "%d" % u.attack_range)
 	## Ordem de turno é por agilidade — dizer isso aqui evita que o jogador
@@ -225,7 +257,7 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		var nome := _rotulo(Elements.nome(e), 14, Elements.cor(e))
-		nome.custom_minimum_size.x = 74
+		nome.custom_minimum_size.x = roundf(74.0 * _escala)
 		h.add_child(nome)
 		h.add_child(_rotulo(rot, 14, Elements.cor_do_rotulo(f)))
 		_resistencias.add_child(h)
@@ -237,10 +269,15 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 	if s == null:
 		_habilidade.add_child(_rotulo("Sem habilidade. Só o ataque básico.", 13, FRACO))
 	else:
-		_habilidade.add_child(_rotulo(s.nome, 18, TEXTO))
+		_habilidade.add_child(_elidido(s.nome, 18, TEXTO))
 		var desc := _rotulo(s.descricao, 13, FRACO)
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.custom_minimum_size.x = 200
+		## Mínima de 1 px, e não de 200: 200 px numa tela de celular era largura
+		## suficiente para a coluna de habilidade sozinha estourar a ficha. Quem
+		## dá largura à coluna é o `SIZE_EXPAND_FILL` do pai; a mínima só precisa
+		## ser pequena o bastante para a quebra de linha poder acontecer.
+		desc.custom_minimum_size.x = 1
+		desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_habilidade.add_child(desc)
 		_linha(_habilidade, "Custo", "%d MP" % int(s.custo_mp))
 		_linha(_habilidade, "Alcance", "%d a %d" % [s.alcance_min, s.alcance_max])
@@ -254,10 +291,41 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 	visible = true
 
 
+## Reaplica o tamanho de fonte de toda a subárvore na escala corrente.
+##
+## Percorre a árvore em vez de guardar uma lista de rótulos porque a ficha é
+## remontada a cada `mostrar` — uma lista guardada apontaria para nós já
+## liberados na segunda abertura.
+func _reescalar(no: Node) -> void:
+	var l := no as Label
+	if l != null and l.has_meta("tam"):
+		l.add_theme_font_size_override("font_size",
+			int(roundf(float(l.get_meta("tam")) * _escala)))
+	for f in no.get_children():
+		_reescalar(f)
+
+
 func _limpar(c: Control) -> void:
 	for f in c.get_children():
 		c.remove_child(f)
 		f.queue_free()
+
+
+## O traço tem bloco próprio, e não uma linha de rótulo e valor.
+##
+## O texto dele é uma FRASE, não um número: posto numa linha horizontal ele
+## somava trinta caracteres à largura mínima da coluna e era o que mais empurrava
+## a ficha para fora da tela. Aqui ele ganha o nome em destaque e a frase
+## quebrada por baixo, que também é como se lê melhor.
+func _traco(pai: Control, nome: String, texto: String) -> void:
+	pai.add_child(_rotulo(nome, 14, TITULO))
+	var t := _rotulo(texto, 13, TEXTO)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	## Sem mínima de largura o Label pede a frase inteira numa linha só e a
+	## quebra nunca acontece.
+	t.custom_minimum_size.x = 1
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pai.add_child(t)
 
 
 func _linha(pai: Control, rotulo: String, valor: String) -> void:
@@ -274,7 +342,7 @@ func _barra(pai: Control, rotulo: String, atual: float, maximo: float, cor: Colo
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	var r := _rotulo(rotulo, 14, FRACO)
-	r.custom_minimum_size.x = 34
+	r.custom_minimum_size.x = roundf(34.0 * _escala)
 	h.add_child(r)
 	var v := _rotulo("%d/%d" % [int(ceilf(atual)), int(maximo)], 14, TEXTO)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -282,22 +350,10 @@ func _barra(pai: Control, rotulo: String, atual: float, maximo: float, cor: Colo
 	h.add_child(v)
 	pai.add_child(h)
 
-	var b := ProgressBar.new()
-	b.show_percentage = false
-	b.custom_minimum_size = Vector2(140, 10)
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var b := TelaEstilo.barra(cor, roundf(10.0 * _escala))
+	b.custom_minimum_size.x = roundf(60.0 * _escala)
 	b.max_value = maxf(maximo, 1.0)
 	b.value = atual
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.10, 0.11, 0.15, 0.95)
-	fundo.border_color = BORDA_FRACA
-	fundo.set_border_width_all(1)
-	fundo.set_corner_radius_all(0)
-	b.add_theme_stylebox_override("background", fundo)
-	var cheio := StyleBoxFlat.new()
-	cheio.bg_color = cor
-	cheio.set_corner_radius_all(0)
-	b.add_theme_stylebox_override("fill", cheio)
 	pai.add_child(b)
 
 
@@ -308,7 +364,17 @@ func ajustar(tela: Vector2, escala: float) -> void:
 	var margem_x := maxf(tela.x * 0.06, 16.0)
 	var margem_y := maxf(tela.y * 0.07, 16.0)
 	## Arranjo antes da medida: o numero de colunas muda a altura do conteudo.
-	var estreito := tela.x < 720.0
+	##
+	## O limiar vem de `TelaEstilo` e é o mesmo do resto da interface. Escrito à
+	## mão como `tela.x < 720.0`, ele deixava de fora justamente a janela de 720
+	## px de largura: a ficha continuava em tres colunas, a largura minima do
+	## conteudo passava da largura da tela e metade da ficha ficava fora do
+	## monitor, do lado direito, sem rolagem horizontal para alcançar.
+	var estreito := TelaEstilo.estreito(tela)
+	## A escala tambem tem de chegar nas fontes. Antes ela so era guardada, entao
+	## numa janela pequena a HUD encolhia e a ficha continuava em tamanho de
+	## monitor — que era a outra metade do vazamento.
+	_reescalar(self)
 	if _corpo:
 		_corpo.columns = 1 if estreito else 3
 	if _topo:
@@ -317,26 +383,53 @@ func ajustar(tela: Vector2, escala: float) -> void:
 	if _retrato:
 		var lado := clampf(minf(tela.x, tela.y) * 0.16, 56.0, 128.0)
 		_retrato.custom_minimum_size = Vector2(lado, lado)
+	add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA))
+	if _topo:
+		_topo.add_theme_constant_override("h_separation", int(roundf(14.0 * _escala)))
+		_topo.add_theme_constant_override("v_separation", int(roundf(10.0 * _escala)))
+	if _corpo:
+		_corpo.add_theme_constant_override("h_separation", int(roundf(18.0 * _escala)))
+		_corpo.add_theme_constant_override("v_separation", int(roundf(12.0 * _escala)))
 
 	## Largura por margem, ALTURA pelo conteudo (com teto). Esticar ate embaixo
 	## deixava metade da ficha em branco no monitor.
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	offset_left = margem_x
 	offset_right = -margem_x
-	var teto := tela.y - margem_y * 2.0
-	if estreito:
-		## Em retrato a ficha ocupa a altura toda disponivel e rola por dentro.
-		## Tentar caber tudo sem rolagem so espremia o texto ate ficar ilegivel.
-		offset_top = margem_y
-		offset_bottom = -margem_y
-	else:
-		var alt_conteudo := _conteudo.get_combined_minimum_size().y + 40.0 if _conteudo else 320.0
-		var altura := clampf(alt_conteudo, 220.0, teto)
-		var sobra := (tela.y - altura) * 0.5
-		offset_top = sobra
-		offset_bottom = -sobra
+	_ultima_tela = tela
+	_encaixar_altura()
 
 	## Rotulo de EXP encurtado em tela estreita: a frase inteira empurrava a
 	## coluna de identidade para fora do painel.
 	if _exp and _exp.has_meta("longo"):
 		_exp.text = String(_exp.get_meta("curto")) if estreito else String(_exp.get_meta("longo"))
+
+
+## Altura da ficha: a do conteudo, com piso e teto, centrada na tela.
+##
+## Vive separado de `ajustar` porque o conteudo so sabe a propria altura DEPOIS
+## de o container ter medido os filhos, e isso acontece um quadro adiante. Na
+## abertura, a conta rodava com a medida do quadro anterior e a ficha vinha ou
+## esticada ate o teto ou curta demais, com uma faixa morta embaixo. Ligada em
+## `minimum_size_changed`, ela se corrige sozinha assim que a medida certa
+## existe, sem depender de ninguem de fora chamar de novo.
+func _encaixar_altura() -> void:
+	if not visible or _ultima_tela.y <= 0.0:
+		return
+	var margem_y := maxf(_ultima_tela.y * 0.07, 16.0)
+	var teto := _ultima_tela.y - margem_y * 2.0
+	## A altura do CONTEUDO, e nao a do ScrollContainer: no eixo em que rola, o
+	## ScrollContainer informa altura minima zero, e medir por ele colapsava a
+	## ficha para uma tira de nada. Se o conteudo passar do teto, o teto vence e a
+	## rolagem por dentro resolve o resto — em tela de celular deitado nao ha
+	## altura para tudo, e exigir um deslize e melhor que espremer o texto.
+	var alt := _conteudo.get_combined_minimum_size().y if _conteudo else 320.0
+	alt += _caixa(FUNDO, BORDA).get_minimum_size().y
+	## Uma folga de um pelo. Sem ela, conteudo e caixa dao exatamente a mesma
+	## altura, o arredondamento de um pixel sobra para o lado errado e o
+	## ScrollContainer acende a barra de rolagem numa ficha que cabe inteira.
+	alt += roundf(4.0 * _escala)
+	var altura := clampf(alt, 220.0, teto)
+	var sobra := roundf((_ultima_tela.y - altura) * 0.5)
+	offset_top = sobra
+	offset_bottom = -sobra

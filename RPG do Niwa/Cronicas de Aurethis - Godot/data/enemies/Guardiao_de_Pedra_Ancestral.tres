@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -8,12 +8,12 @@ enemy_name = "Guardiao de Pedra Ancestral"
 family = "Guardioes de Pedra"
 level = 20
 mhp = 576.0
-mmp = 0.0
+mmp = 18.0
 atk = 102.0
 def = 147.0
 mat = 19.0
-mdf = 45.0
+mdf = 75.0
 agi = 10.0
 luk = 8.0
-exp_reward = 38
-is_boss = false
+exp_reward = 73
+papel = "mini_chefe"

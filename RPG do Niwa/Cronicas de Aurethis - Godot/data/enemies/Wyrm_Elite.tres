@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -6,14 +6,14 @@
 script = ExtResource("1")
 enemy_name = "Wyrm Elite"
 family = "Wyrms"
-level = 12
+level = 14
 mhp = 390.0
-mmp = 0.0
+mmp = 42.0
 atk = 86.0
 def = 51.0
 mat = 51.0
 mdf = 43.0
 agi = 21.0
 luk = 14.0
-exp_reward = 23
-is_boss = false
+exp_reward = 43
+papel = "mini_chefe"

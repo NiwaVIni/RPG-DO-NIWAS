@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
 
@@ -7,13 +7,13 @@ script = ExtResource("1")
 enemy_name = "Colosso Comum"
 family = "Chefes"
 level = 5
-mhp = 420.0
-mmp = 0.0
+mhp = 300.0
+mmp = 30.0
 atk = 50.0
-def = 30.0
+def = 24.0
 mat = 30.0
-mdf = 26.0
+mdf = 20.0
 agi = 13.0
 luk = 12.0
-exp_reward = 36
-is_boss = true
+exp_reward = 29
+papel = "mini_chefe"

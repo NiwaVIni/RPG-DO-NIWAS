@@ -48,10 +48,16 @@ var _opcao := 0
 var _escala := 1.0
 var _estreito := false
 var _mudou := false
+## Modo consulta. A rede aberta DE DENTRO da batalha mostra tudo e não deixa
+## mudar nada: BP, build, trilha e slot são decisões da preparação. Deixar
+## comprar nó no meio do turno transformava a rede num menu de combate e
+## obrigava a reequipar personagem por personagem toda vez que a vez virava.
+var _so_leitura := false
 
 var _raiz: Control = null
 var _canvas: NodeCanvas = null
 var _fita: HBoxContainer = null
+var _fita_rolagem: ScrollContainer = null
 var _pontos_rot: Label = null
 var _painel: PanelContainer = null
 var _conteudo: VBoxContainer = null
@@ -138,23 +144,39 @@ func _montar_fita() -> void:
 	linha.add_theme_constant_override("separation", 10)
 	barra.add_child(linha)
 
+	## Os dezesseis chips somados passam da largura da tela, e o manual é claro:
+	## filho de container não tem posição própria, então não adianta empurrar o
+	## contador para fora do HBox e posicioná-lo à mão — era o que estava aqui, e
+	## quebrava a cada redimensionamento.
+	##
+	## A saída de container é o ScrollContainer: a largura MÍNIMA dele é
+	## pequena, então o HBox lhe dá só a sobra e o contador nunca é espremido
+	## para fora da tela. De quebra o chip que não coube deixa de sumir — ele
+	## rola, e `ensure_control_visible` traz o selecionado de volta sozinho.
+	_fita_rolagem = ScrollContainer.new()
+	_fita_rolagem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fita_rolagem.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	## A barra de rolagem visível numa fita de quarenta pixels de altura come
+	## a segunda linha do chip. Escondê-la não desliga a rolagem: roda do mouse
+	## e arraste continuam funcionando.
+	_fita_rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	linha.add_child(_fita_rolagem)
+
 	_fita = HBoxContainer.new()
 	_fita.add_theme_constant_override("separation", 6)
-	_fita.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	## Os chips somados podem passar da largura da tela quando o grupo é
-	## grande. Aqui eles CORTAM em vez de empurrar o contador de BP para fora
-	## da tela — perder o último chip é ruim, perder o contador é pior.
-	_fita.clip_contents = true
-	linha.add_child(_fita)
+	_fita_rolagem.add_child(_fita)
 
-	## O contador fica fora do HBox e é posicionado à mão em `_ajustar`. Dentro
-	## do container ele dependia da largura mínima somada dos chips e saía
-	## cortado pela borda direita ("Slot 1 · BP 5 /").
 	_pontos_rot = _rotulo("", 17, PONTO, false)
 	_pontos_rot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pontos_rot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_pontos_rot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pontos_rot.name = "Contador"
-	_raiz.add_child(_pontos_rot)
+	## SHRINK_END mantém o contador colado na direita com a largura do texto
+	## dele, sem depender da soma dos chips. É o que o `position` à mão tentava
+	## imitar.
+	_pontos_rot.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_pontos_rot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha.add_child(_pontos_rot)
 
 
 func _montar_painel() -> void:
@@ -211,10 +233,13 @@ func _montar_modal() -> void:
 
 ## --- Abrir e fechar ----------------------------------------------------------
 
-func abrir(l: PartyLoadout, nome_inicial := "") -> void:
+func abrir(l: PartyLoadout, nome_inicial := "", so_leitura := false) -> void:
 	_loadout = l
+	_so_leitura = so_leitura
 	_nomes.clear()
-	for n in l.ordem:
+	## O elenco inteiro, pelo mesmo motivo do acampamento: rede aberta só
+	## para cinco pessoas deixa onze árvores montadas e inalcançáveis.
+	for n in l.elenco:
 		_nomes.append(String(n))
 	if _nomes.is_empty():
 		push_warning("Loadout sem ninguém; a tela de progressão não tem o que mostrar.")
@@ -297,15 +322,11 @@ func _ajustar() -> void:
 
 	_modal.custom_minimum_size.x = minf(540.0 * _escala, tela.x - 32.0)
 
+	## Só o tamanho da FONTE é decidido aqui. Posição e largura do contador e da
+	## fita são do HBox que os contém — filho de container "give up their own
+	## positioning ability", e escrever `position`/`size` neles é escrever num
+	## valor que o próximo redimensionamento desfaz.
 	_pontos_rot.add_theme_font_size_override("font_size", int(17.0 * _escala))
-	var largura_contador := roundf(220.0 * _escala)
-	_pontos_rot.size = Vector2(largura_contador, altura_fita)
-	_pontos_rot.position = Vector2(tela.x - largura_contador - 12.0, 0.0)
-	_pontos_rot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	## Os chips param antes de onde o contador começa.
-	barra.size.x = tela.x
-	_fita.custom_minimum_size.x = 0.0
-	_fita.size.x = maxf(40.0, tela.x - largura_contador - 32.0)
 
 
 ## --- Dados -------------------------------------------------------------------
@@ -330,12 +351,14 @@ func _unidade(extra := "") -> TacticalUnit:
 	## A build sai do SLOT em edição, não do personagem: editando o slot 2
 	## a ficha tem de mostrar o que o slot 2 faria, não o que está em campo.
 	if extra == "":
-		return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, p)
+		return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, p,
+			_loadout.arma_de(_nome()))
 	var copia := CharacterProgress.inicial(p.nome, p.trilha, p.nivel, p.build)
 	copia.adquiridos = p.adquiridos.duplicate()
 	if not copia.adquiridos.has(extra):
 		copia.adquiridos.append(extra)
-	return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, copia)
+	return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, copia,
+		_loadout.arma_de(_nome()))
 
 
 ## --- Atualização da tela -----------------------------------------------------
@@ -351,9 +374,13 @@ func _atualizar() -> void:
 	_canvas.cor_da_trilha = Color(NodeCatalog.TRILHAS[p.trilha]["cor"])
 	_canvas.queue_redraw()
 
-	_pontos_rot.text = "Slot %d · BP %d / %d" % [
-		_slot + 1, p.pontos(), p.pontos_totais()]
-	_dica.text = "Setas navegar · Enter adquirir · 1/2 slot · U usar em campo · Tab personagem · B build · T trilha · R redefinir · Esc voltar"
+	_pontos_rot.text = "Slot %d · BP %d / %d%s" % [
+		_slot + 1, p.pontos(), p.pontos_totais(),
+		"  · consulta" if _so_leitura else ""]
+	if _so_leitura:
+		_dica.text = "Setas navegar · Tab personagem · Esc voltar · gastar BP só na preparação"
+	else:
+		_dica.text = "Setas navegar · Enter adquirir · 1/2 slot · U usar em campo · Tab personagem · B build · T trilha · R redefinir · Esc voltar"
 	_montar_fita_de_personagens()
 	_montar_detalhe()
 	_ajustar()
@@ -383,6 +410,29 @@ func _montar_fita_de_personagens() -> void:
 			BuildLibrary.obter(pg.build).nome, pg.pontos()],
 			int(10.0 * _escala), TEXTO_FRACO, false))
 		_fita.add_child(chip)
+
+	## Com dezesseis no grupo o chip ativo cai fora da faixa visível. Trazê-lo
+	## de volta é o que faz Tab continuar navegando o elenco inteiro em vez dos
+	## cinco primeiros.
+	##
+	## Adiado porque a posição do chip só existe depois do próximo passo de
+	## layout: chamado agora, o retângulo dele ainda é zero.
+	call_deferred("_rolar_ate_o_ativo")
+
+
+## Precisa reencontrar o chip na hora, e não guardar a referência: `_atualizar`
+## pode rodar duas vezes no mesmo quadro (navegar já chama `_ajustar` no fim), e
+## aí a fita foi remontada e o chip de antes está em `queue_free` — passá-lo ao
+## ScrollContainer rende "Must be an ancestor of the control" a cada quadro.
+func _rolar_ate_o_ativo() -> void:
+	if _fita_rolagem == null or _fita == null:
+		return
+	if _i < 0 or _i >= _fita.get_child_count():
+		return
+	var chip := _fita.get_child(_i) as Control
+	if chip == null or not is_instance_valid(chip) or chip.is_queued_for_deletion():
+		return
+	_fita_rolagem.ensure_control_visible(chip)
 
 
 func _montar_detalhe() -> void:
@@ -418,12 +468,19 @@ func _montar_detalhe() -> void:
 		int(12.0 * _escala), Color(NodeCatalog.TRILHAS[p.trilha]["cor"])))
 	## Editar um slot que não entra em campo é fácil de fazer sem perceber.
 	## Esta linha é o aviso, e é verde ou âmbar de propósito.
+	## Uma linha só, e nunca duas: o `else` daqui estava pendurado no
+	## `_so_leitura` e não no slot, então editando o slot ATIVO a tela escrevia
+	## "Slot 1 · em campo" e "Slot 1 · guardado" uma embaixo da outra. Duas
+	## afirmações opostas sobre a mesma coisa é pior que nenhuma.
 	if _editando_o_ativo():
 		cab.add_child(_rotulo("Slot %d · em campo" % (_slot + 1),
 			int(12.0 * _escala), BOM))
 	else:
 		cab.add_child(_rotulo("Slot %d · guardado · U para usar" % (_slot + 1),
 			int(12.0 * _escala), PONTO))
+	if _so_leitura:
+		cab.add_child(_rotulo("Consulta · a build se monta na preparação",
+			int(11.0 * _escala), PONTO))
 
 	_conteudo.add_child(_separador())
 
@@ -444,8 +501,15 @@ func _montar_detalhe() -> void:
 	if p.tem(_sel):
 		_conteudo.add_child(_rotulo("✓ Adquirido", int(13.0 * _escala), BOM))
 	elif motivo == "":
-		_conteudo.add_child(_rotulo("Custa %d BP · Enter para adquirir" % g.custo(_sel),
-			int(13.0 * _escala), PONTO))
+		## Em consulta a linha não pode dizer "Enter para adquirir": seria
+		## prometer uma tecla que vai recusar.
+		if _so_leitura:
+			_conteudo.add_child(_rotulo(
+				"Custa %d BP · dá para comprar na próxima preparação" % g.custo(_sel),
+				int(13.0 * _escala), PONTO))
+		else:
+			_conteudo.add_child(_rotulo("Custa %d BP · Enter para adquirir" % g.custo(_sel),
+				int(13.0 * _escala), PONTO))
 	else:
 		_conteudo.add_child(_rotulo(motivo, int(12.0 * _escala), RUIM))
 
@@ -488,10 +552,13 @@ func _montar_detalhe() -> void:
 		var botoes := HBoxContainer.new()
 		botoes.add_theme_constant_override("separation", 6)
 		_conteudo.add_child(botoes)
-		botoes.add_child(_botao("Adquirir", _tentar_adquirir))
-		botoes.add_child(_botao("Slot", _abrir_slots))
-		botoes.add_child(_botao("Build", _abrir_builds))
-		botoes.add_child(_botao("Trilha", _abrir_trilhas))
+		## Em consulta os botões que mudam coisa nem aparecem. Botão que existe
+		## só para recusar é pior do que botão nenhum.
+		if not _so_leitura:
+			botoes.add_child(_botao("Adquirir", _tentar_adquirir))
+			botoes.add_child(_botao("Slot", _abrir_slots))
+			botoes.add_child(_botao("Build", _abrir_builds))
+			botoes.add_child(_botao("Trilha", _abrir_trilhas))
 		botoes.add_child(_botao("Voltar", fechar))
 
 
@@ -609,7 +676,21 @@ func _ao_clicar_no(id: String) -> void:
 
 ## --- Ações -------------------------------------------------------------------
 
+## Recusa em bloco toda ação que MUDA o loadout quando a rede foi aberta em
+## consulta. Uma porta só, e não um `if` espalhado por sete funções, porque
+## esquecer um desses `if` seria abrir de novo exatamente o buraco que o modo
+## existe para fechar.
+func _bloqueado() -> bool:
+	if not _so_leitura:
+		return false
+	_canvas.recusar()
+	_avisar("Em batalha a rede é só consulta. BP, build e slot mudam na preparação.")
+	return true
+
+
 func _tentar_adquirir() -> void:
+	if _bloqueado():
+		return
 	var p := _progresso()
 	var g := ProgressionGraph.obter()
 	var motivo := g.motivo_bloqueio(_sel, p.adquiridos, p.pontos())
@@ -652,6 +733,8 @@ func _adquirir_agora() -> void:
 ## Escolher que slot editar. Não troca o que entra em campo: para isso existe
 ## o `U`, que é uma decisão diferente e por isso tem confirmação própria.
 func _abrir_slots() -> void:
+	if _bloqueado():
+		return
 	_modo = "slots"
 	_opcao = _slot
 	_desenhar_modal("Editar qual slot",
@@ -672,6 +755,8 @@ func _opcoes_de_slot() -> Array:
 ## Põe o slot em edição em campo. Pede confirmação porque muda os atributos e
 ## a lista de habilidades de quem já está no tabuleiro.
 func _usar_slot() -> void:
+	if _bloqueado():
+		return
 	if _editando_o_ativo():
 		_avisar("O slot %d já é o que entra em campo." % (_slot + 1))
 		return
@@ -698,6 +783,8 @@ func _editar_slot(i: int) -> void:
 
 
 func _abrir_builds() -> void:
+	if _bloqueado():
+		return
 	_modo = "builds"
 	_opcao = maxi(0, BuildLibrary.ids().find(_progresso().build))
 	_desenhar_modal("Trocar build",
@@ -706,6 +793,8 @@ func _abrir_builds() -> void:
 
 
 func _abrir_trilhas() -> void:
+	if _bloqueado():
+		return
 	_modo = "trilhas"
 	_opcao = maxi(0, NodeCatalog.trilhas().find(_progresso().trilha))
 	_desenhar_modal("Trocar trilha",
@@ -714,6 +803,8 @@ func _abrir_trilhas() -> void:
 
 
 func _abrir_redefinir() -> void:
+	if _bloqueado():
+		return
 	_pedir_confirmacao("Redefinir rede",
 		"Devolve todos os BP do slot %d de %s e apaga os nós adquiridos. A trilha continua a mesma." % [_slot + 1, _nome()],
 		func():

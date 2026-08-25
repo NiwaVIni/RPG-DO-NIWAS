@@ -19,3 +19,12 @@ extends Resource
 @export var luk: float = 0.0
 @export var exp_reward: int = 0
 @export var is_boss: bool = false
+
+## A FUNÇÃO do bicho em campo: comum, rapido, tanque, magico, suporte, raro,
+## mini_chefe ou chefe (ver `Bestiario.PAPEIS`).
+##
+## Não é decoração nem sinônimo de família. É uma promessa que a suíte de balanço
+## COBRA: quem se diz tanque tem de aguentar o dobro de golpes do comum da mesma
+## leva, quem se diz rápido tem de chegar antes. Sem o campo, "está balanceado"
+## é opinião; com ele, é um teste que passa ou falha.
+@export var papel: String = "comum"

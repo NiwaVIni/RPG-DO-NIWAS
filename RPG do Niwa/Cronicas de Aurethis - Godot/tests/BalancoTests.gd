@@ -1,0 +1,396 @@
+extends Node
+
+## Suíte de BALANÇO: cobra do bestiário o que ele promete.
+##
+## As outras suítes perguntam "funciona?". Esta pergunta **"é justo?"**, que é
+## uma pergunta diferente e que nenhum teste de mecânica alcança: um inimigo com
+## dez mil de vida funciona perfeitamente.
+##
+## Tudo aqui é medido em GOLPES DE REFERÊNCIA — quantos ataques de um personagem
+## da curva base, no nível do próprio bicho, ele aguenta. É a unidade que o
+## jogador sente, e a única em que faz sentido comparar um Trapaceiro de nível 5
+## com um Colosso de nível 20.
+##
+##   godot --headless --path . res://tests/BalancoTests.tscn
+
+const PASTA := "res://data/enemies/"
+
+## As faixas de cada papel, em golpes de referência.
+##
+## São largas de propósito: a suíte existe para pegar o inimigo que está FORA da
+## própria categoria, não para engessar o desenho. Faixa apertada vira uma suíte
+## que reprova toda ideia nova, e aí alguém a desliga.
+const FAIXAS := {
+	"comum": [3, 10],
+	"rapido": [2, 10],
+	"magico": [3, 12],
+	"suporte": [5, 14],
+	"raro": [1, 3],
+	"tanque": [10, 30],
+	"mini_chefe": [5, 30],
+	"chefe": [25, 60],
+}
+
+var _ok_n := 0
+var _falhou := 0
+var _fichas: Array[EnemyData] = []
+
+
+func _ready() -> void:
+	_carregar()
+	_teste_toda_ficha_tem_papel()
+	_teste_recompensa_bate_com_a_formula()
+	_teste_ninguem_e_invulneravel()
+	_teste_faixa_de_cada_papel()
+	_teste_promessa_do_tanque()
+	_teste_promessa_do_rapido()
+	_teste_promessa_do_magico()
+	_teste_promessa_do_suporte()
+	_teste_promessa_do_raro()
+	_teste_todo_inimigo_pode_usar_a_habilidade()
+	_teste_o_grupo_de_abertura_paga_o_ritmo()
+	_teste_exp_vira_nivel_e_nivel_vira_bp()
+	_teste_o_suporte_realmente_cura()
+
+	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
+	get_tree().quit(1 if _falhou > 0 else 0)
+
+
+func _ok(cond: bool, texto: String) -> void:
+	if cond:
+		_ok_n += 1
+		print("  ok   ", texto)
+	else:
+		_falhou += 1
+		print("  FALHA ", texto)
+
+
+func _carregar() -> void:
+	var dir := DirAccess.open(PASTA)
+	if dir == null:
+		push_error("Sem pasta de inimigos.")
+		return
+	var arquivos := dir.get_files()
+	arquivos.sort()
+	for arquivo in arquivos:
+		if not arquivo.ends_with(".tres"):
+			continue
+		var ed := load(PASTA + arquivo) as EnemyData
+		if ed != null:
+			_fichas.append(ed)
+
+
+## Quem tem este papel, entre todas as fichas.
+func _do_papel(papel: String) -> Array[EnemyData]:
+	var saida: Array[EnemyData] = []
+	for ed: EnemyData in _fichas:
+		if Bestiario.papel_de(ed) == papel:
+			saida.append(ed)
+	return saida
+
+
+## A leva de um bicho: os outros do mesmo nível, mais ou menos. Comparar um
+## elite com um comum de outra faixa não diz nada — o que importa é se, DENTRO
+## da mesma altura de jogo, o tanque é mais duro que o comum.
+func _comum_da_leva(ed: EnemyData) -> EnemyData:
+	var melhor: EnemyData = null
+	var menor := 999
+	for outro: EnemyData in _do_papel(Bestiario.COMUM):
+		var d: int = absi(outro.level - ed.level)
+		if d < menor:
+			menor = d
+			melhor = outro
+	return melhor
+
+
+## A vida média de uma família. Serve para medir cura e ameaça contra o corpo
+## que elas de fato encontram em campo.
+func _vida_media_da_familia(familia: String) -> float:
+	var soma := 0.0
+	var n := 0
+	for ed: EnemyData in _fichas:
+		if ed.family == familia:
+			soma += ed.mhp
+			n += 1
+	return soma / maxf(1.0, float(n))
+
+
+## --- Os testes ----------------------------------------------------------------
+
+func _teste_toda_ficha_tem_papel() -> void:
+	print("\n[todo bicho declara a função dele]")
+	_ok(_fichas.size() >= 27, "o bestiário tem %d fichas" % _fichas.size())
+
+	## Os OITO papéis que o cliente listou têm de existir de verdade. Antes desta
+	## passada faltavam dois: nenhum inimigo curava, e nenhum pagava caro por ser
+	## incomum. "Suporte" e "raro" existiam na lista de desejos e em lugar nenhum
+	## no jogo.
+	var vazios: Array[String] = []
+	for papel: String in Bestiario.PAPEIS:
+		if _do_papel(papel).is_empty():
+			vazios.append(papel)
+	_ok(vazios.is_empty(), "os oito papéis têm ao menos um representante%s" % (
+		"" if vazios.is_empty() else " — faltam: " + ", ".join(vazios)))
+
+
+func _teste_recompensa_bate_com_a_formula() -> void:
+	print("\n[a recompensa sai da conta, e não do gosto]")
+	## Este é o teste que impede a tabela de voltar a ser digitada à mão. Todo
+	## comum dava 12, todo elite 23 — o Guardião de Pedra custava cinco vezes e
+	## meia o trabalho do Trapaceiro pelo mesmo pagamento.
+	var fora: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var esperado := Bestiario.exp_de(ed)
+		if ed.exp_reward != esperado:
+			fora.append("%s (%d, devia ser %d)" % [
+				ed.enemy_name, ed.exp_reward, esperado])
+	_ok(fora.is_empty(), "todo .tres bate com `Bestiario.exp_de`%s" % (
+		"" if fora.is_empty() else " — " + ", ".join(fora)))
+
+	## E ninguém paga zero: bicho que não vale nada é bicho que o jogador
+	## aprende a contornar, e contornar inimigo é o oposto de um jogo tático.
+	var sem_paga: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if ed.exp_reward <= 0:
+			sem_paga.append(ed.enemy_name)
+	_ok(sem_paga.is_empty(), "ninguém vale zero%s" % (
+		"" if sem_paga.is_empty() else " — " + ", ".join(sem_paga)))
+
+
+func _teste_ninguem_e_invulneravel() -> void:
+	print("\n[ninguém é parede pelos dois lados]")
+	## Um inimigo pode ser imune ao braço (é o que faz um tanque interessante),
+	## mas não pode ser imune às duas vias ao mesmo tempo: aí não há grupo que o
+	## derrube, e a batalha vira uma parede sem porta.
+	var presos: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var golpes := Bestiario.golpes_para_cair(ed)
+		if golpes > 60:
+			presos.append("%s (%d golpes)" % [ed.enemy_name, golpes])
+	_ok(presos.is_empty(), "ninguém precisa de mais de 60 golpes%s" % (
+		"" if presos.is_empty() else " — " + ", ".join(presos)))
+
+	## E ninguém é inofensivo: um bicho que não consegue tirar vida nenhuma de
+	## um alvo da curva base é decoração que come turno.
+	var inofensivos: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if Bestiario.ameaca(ed) <= 1.5:
+			inofensivos.append(ed.enemy_name)
+	_ok(inofensivos.is_empty(), "ninguém é inofensivo%s" % (
+		"" if inofensivos.is_empty() else " — " + ", ".join(inofensivos)))
+
+
+func _teste_faixa_de_cada_papel() -> void:
+	print("\n[cada papel cai na faixa de dureza dele]")
+	var fora: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var papel := Bestiario.papel_de(ed)
+		var faixa: Array = FAIXAS.get(papel, [])
+		if faixa.is_empty():
+			continue
+		var golpes := Bestiario.golpes_para_cair(ed)
+		if golpes < int(faixa[0]) or golpes > int(faixa[1]):
+			fora.append("%s: %d golpes, faixa de %s é %d..%d" % [
+				ed.enemy_name, golpes, papel, int(faixa[0]), int(faixa[1])])
+	_ok(fora.is_empty(), "nenhum bicho está fora da faixa do papel dele%s" % (
+		"" if fora.is_empty() else "\n         " + "\n         ".join(fora)))
+
+
+func _teste_promessa_do_tanque() -> void:
+	print("\n[tanque: %s]" % Bestiario.PROMESSAS[Bestiario.TANQUE])
+	var fracos: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.TANQUE):
+		var comum := _comum_da_leva(ed)
+		if comum == null:
+			continue
+		var meu := Bestiario.golpes_para_cair(ed)
+		var dele := Bestiario.golpes_para_cair(comum)
+		if meu < dele * 2:
+			fracos.append("%s aguenta %d contra os %d de %s" % [
+				ed.enemy_name, meu, dele, comum.enemy_name])
+	_ok(fracos.is_empty(), "todo tanque aguenta o dobro do comum da leva%s" % (
+		"" if fracos.is_empty() else " — " + ", ".join(fracos)))
+
+
+func _teste_promessa_do_rapido() -> void:
+	print("\n[rápido: %s]" % Bestiario.PROMESSAS[Bestiario.RAPIDO])
+	var lentos: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.RAPIDO):
+		var comum := _comum_da_leva(ed)
+		if comum == null:
+			continue
+		if ed.agi <= comum.agi:
+			lentos.append("%s (%d) não passa de %s (%d)" % [
+				ed.enemy_name, int(ed.agi), comum.enemy_name, int(comum.agi)])
+	_ok(lentos.is_empty(), "todo rápido é mais ágil que o comum da leva%s" % (
+		"" if lentos.is_empty() else " — " + ", ".join(lentos)))
+
+
+func _teste_promessa_do_magico() -> void:
+	print("\n[mágico: %s]" % Bestiario.PROMESSAS[Bestiario.MAGICO])
+	## Esta pegou uma incoerência real: metade da família dos Ecos estava
+	## marcada como mágica e feria muito mais pelo Golpe que pelo Dom. Fantasma
+	## que dá porrada é um desenho possível, mas então não é o mágico do
+	## bestiário, e a etiqueta estava mentindo para o jogador.
+	var socadores: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.MAGICO):
+		if ed.mat <= ed.atk:
+			socadores.append("%s: Dom %d, Golpe %d" % [
+				ed.enemy_name, int(ed.mat), int(ed.atk)])
+	_ok(socadores.is_empty(), "todo mágico fere mais pelo Dom%s" % (
+		"" if socadores.is_empty() else " — " + ", ".join(socadores)))
+
+
+func _teste_promessa_do_suporte() -> void:
+	print("\n[suporte: %s]" % Bestiario.PROMESSAS[Bestiario.SUPORTE])
+	var lista := _do_papel(Bestiario.SUPORTE)
+	_ok(not lista.is_empty(), "existe suporte no bestiário (%d)" % lista.size())
+	for ed: EnemyData in lista:
+		var s := Bestiario.habilidade_de(ed)
+		_ok(s != null and s.tipo == "cura",
+			"%s leva uma habilidade de CURA (%s)" % [
+				ed.enemy_name, s.nome if s != null else "nenhuma"])
+		var comum := _comum_da_leva(ed)
+		if comum != null:
+			_ok(ed.atk < comum.atk,
+				"%s bate menos que %s (%d contra %d) — ele não ganha sozinho" % [
+					ed.enemy_name, comum.enemy_name, int(ed.atk), int(comum.atk)])
+		## E a cura tem de valer alguma coisa: um curandeiro que devolve 5 de
+		## vida por turno é um inimigo que só faz a luta durar.
+		if s != null:
+			## A régua é a vida de quem ele CURA — os companheiros de família —
+			## e não a do comum da leva. O suporte dos Ecos remenda Ecos; medir
+			## contra um Wyrm de outra família reprovava por comparar com a
+			## barra errada, que é pior que não medir.
+			var cura := ed.mat * s.poder
+			var alvo_tipico := _vida_media_da_familia(ed.family)
+			_ok(cura >= alvo_tipico * 0.20,
+				"o Remendo devolve %d, contra os %d de vida típicos da família" % [
+					int(cura), int(alvo_tipico)])
+
+
+func _teste_promessa_do_raro() -> void:
+	print("\n[raro: %s]" % Bestiario.PROMESSAS[Bestiario.RARO])
+	var lista := _do_papel(Bestiario.RARO)
+	_ok(not lista.is_empty(), "existe raro no bestiário (%d)" % lista.size())
+	## O maior pagamento de um comum, para o raro ter de superá-lo.
+	var teto := 0
+	for ed: EnemyData in _do_papel(Bestiario.COMUM):
+		teto = maxi(teto, ed.exp_reward)
+	for ed: EnemyData in lista:
+		_ok(Bestiario.golpes_para_cair(ed) <= 3,
+			"%s cai em %d golpes" % [ed.enemy_name, Bestiario.golpes_para_cair(ed)])
+		_ok(ed.exp_reward > teto,
+			"e paga %d, acima dos %d do melhor comum" % [ed.exp_reward, teto])
+
+
+func _teste_todo_inimigo_pode_usar_a_habilidade() -> void:
+	print("\n[o defeito que deixou oito habilidades mortas]")
+	## Toda família tem um truque desenhado, todo truque custa MP, e todo
+	## inimigo tinha zero de MP. `pode_usar` recusava sempre. Nenhum inimigo do
+	## jogo usou a habilidade dele uma única vez, em nenhuma batalha — e nada
+	## acusava, porque a IA caía calada no ataque básico.
+	var mudos: Array[String] = []
+	var poucos: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var s := Bestiario.habilidade_de(ed)
+		if s == null:
+			mudos.append(ed.enemy_name)
+			continue
+		var u := UnitFactory.do_inimigo(ed)
+		if u.mp < s.custo_mp:
+			mudos.append("%s (MP %d, custo %d)" % [
+				ed.enemy_name, int(u.mp), int(s.custo_mp)])
+		elif u.mp < s.custo_mp * 2.0:
+			poucos.append(ed.enemy_name)
+	_ok(mudos.is_empty(), "todo inimigo consegue usar a habilidade dele%s" % (
+		"" if mudos.is_empty() else " — " + ", ".join(mudos)))
+	_ok(poucos.is_empty(), "e nenhum consegue usá-la uma vez só%s" % (
+		"" if poucos.is_empty() else " — " + ", ".join(poucos)))
+
+
+func _teste_o_grupo_de_abertura_paga_o_ritmo() -> void:
+	print("\n[o ritmo: quantas batalhas por nível]")
+	## O encontro que abre o jogo, o mesmo que a cena monta.
+	var grupo := ["Eco_Comum", "Eco_Elite", "Guardiao_de_Pedra_Comum",
+		"Trapaceiro_Comum", "Eco_Comum"]
+	var total := 0
+	for id: String in grupo:
+		var ed := load(PASTA + id + ".tres") as EnemyData
+		if ed != null:
+			total += ed.exp_reward
+	var custo := TacticalUnit.exp_para_nivel(9) - TacticalUnit.exp_para_nivel(8)
+	var batalhas := float(custo) / maxf(1.0, float(total))
+	print("       o encontro de abertura paga %d; o nível 8→9 custa %d" % [total, custo])
+	_ok(batalhas >= 1.5 and batalhas <= 4.0,
+		"são %.1f batalhas por nível — entre 1,5 e 4" % batalhas)
+
+
+func _teste_exp_vira_nivel_e_nivel_vira_bp() -> void:
+	print("\n[o ciclo que não existia: lutar, subir, gastar]")
+	## O EXP era um número flutuante e mais nada. `PartyLoadout.nivel` estava
+	## fixo em 8, nunca subia, e como os BP saem do nível, a rede nunca abria.
+	var l := PartyLoadout.sugestao()
+	var nivel_antes := l.nivel
+	var bp_antes := l.progresso_de("Brenna").pontos_totais()
+
+	var subiu := l.ganhar_exp(500)
+	_ok(subiu > 0, "500 de EXP subiram %d nível(is), de %d para %d" % [
+		subiu, nivel_antes, l.nivel])
+	var bp_depois := l.progresso_de("Brenna").pontos_totais()
+	_ok(bp_depois > bp_antes, "e os BP acompanharam: %d → %d" % [bp_antes, bp_depois])
+
+	_ok(l.ganhar_exp(0) == 0, "ganhar zero não muda nada")
+	_ok(l.exp_no_nivel() >= 0 and l.exp_no_nivel() < l.exp_do_nivel(),
+		"a barra do nível fica dentro do próprio nível (%d de %d)" % [
+			l.exp_no_nivel(), l.exp_do_nivel()])
+
+	## E atravessa o save: progresso que se perde ao fechar não é progresso.
+	var caminho_velho := PartyLoadout.caminho_ativo
+	PartyLoadout.caminho_ativo = "user://teste_balanco.json"
+	l.salvar()
+	var lido := PartyLoadout.carregar()
+	PartyLoadout.caminho_ativo = caminho_velho
+	_ok(lido.nivel == l.nivel and lido.exp_total == l.exp_total,
+		"nível %d e %d de EXP atravessaram o save" % [lido.nivel, lido.exp_total])
+
+
+## A IA do suporte escolhe CURAR, e cura o mais machucado.
+##
+## O teste anterior confere que ele carrega uma habilidade de cura na ficha.
+## Este confere que ele a USA — que são coisas diferentes, e a diferença é toda
+## a `TacticsAI`: a pontuação de turno inteira é sobre atacar, e cura não soma
+## nada nela. Sem um desvio próprio, o curandeiro sai com Remendo na ficha e
+## passa a batalha dando socos.
+func _teste_o_suporte_realmente_cura() -> void:
+	print("
+[o curandeiro cura, e cura o certo]")
+	var b := TacticsBattle.new(4242)
+	var curandeiro := UnitFactory.do_inimigo(
+		load(PASTA + "Eco_Coral.tres") as EnemyData)
+	var ferido := UnitFactory.do_inimigo(load(PASTA + "Eco_Comum.tres") as EnemyData)
+	var inteiro := UnitFactory.do_inimigo(load(PASTA + "Eco_Elite.tres") as EnemyData)
+	var heroi := UnitFactory.do_personagem("Brenna", "vanguarda", 8)
+	b.iniciar("vaelthar", [heroi], [curandeiro, ferido, inteiro])
+
+	## Ninguém machucado: ele tem de ir para cima do jogador, e não ficar
+	## parado esperando alguém apanhar.
+	var plano_seco := TacticsAI.decidir(b, curandeiro)
+	_ok(plano_seco.habilidade == null or plano_seco.habilidade.tipo != "cura",
+		"com o time inteiro, ele não desperdiça o Remendo")
+
+	## Agora um companheiro cai a 30% e o outro fica intacto.
+	ferido.hp = ferido.max_hp * 0.30
+	var plano := TacticsAI.decidir(b, curandeiro)
+	_ok(plano.acao == "habilidade" and plano.habilidade != null
+			and plano.habilidade.tipo == "cura",
+		"com um ferido em campo, ele escolhe curar (escolheu: %s)" % plano.acao)
+	_ok(plano.alvo == ferido.cell,
+		"e mira no FERIDO, não no que está inteiro")
+
+	## E o remendo devolve vida de verdade quando é executado.
+	b.atual = curandeiro
+	var antes := ferido.hp
+	b.usar_habilidade(plano.habilidade, plano.alvo)
+	_ok(ferido.hp > antes, "o Remendo devolveu %d de vida" % int(ferido.hp - antes))
+	_ok(curandeiro.mp < curandeiro.max_mp, "e custou MP, como qualquer conjuração")

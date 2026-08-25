@@ -1,0 +1,686 @@
+# Equipe de trabalho — divisão de frentes
+
+Documento de referência para TODA frente que trabalha neste projeto. Leia
+inteiro antes de tocar em qualquer arquivo.
+
+## Cabeça do projeto
+
+A sessão principal do Claude Code é a cabeça: ela distribui, é dona dos
+arquivos compartilhados, resolve conflito entre frentes e faz a junção final.
+Nenhuma frente fala com outra frente diretamente — tudo passa pela cabeça.
+
+Existe além disso a frente **Auditoria**, que não escreve código nenhum: ela
+confere se o que foi entregue bate com o que foi pedido, e reporta faltas.
+
+## As frentes e o que cada uma possui
+
+Cada frente é **dona exclusiva** dos arquivos da sua coluna. Editar arquivo de
+outra frente é o único erro que não se corrige depois — as frentes rodam em
+paralelo no mesmo diretório, e duas escritas no mesmo arquivo se atropelam em
+silêncio.
+
+| Frente | Assunto | Arquivos que POSSUI |
+|---|---|---|
+| **A — Rede** | grade de habilidades, progressão, BP | `scripts/progression/*`, `scripts/tactics/BuildLibrary.gd`, `scripts/tactics/TacticalBuild.gd`, `tests/ProgressionTests.gd` |
+| **B — Layout** | HUD, menus, painéis, telas | `scripts/tactics3d/TacticsHUD.gd`, `StatusPanel.gd`, `TileOverlay.gd`, `scripts/ui/*` |
+| **C — Cenários** | terreno, mapas, câmera, luz | `scripts/tactics3d/TerrainBuilder.gd`, `LowPoly.gd`, `TacticsCamera.gd`, `PSXMaterial.gd`, `RetroTexture.gd`, `scripts/tactics/TerrainMaps.gd` |
+| **D — Personagens** | desenho e animação das unidades | `scripts/tactics3d/SpriteFactory.gd`, `CharacterModel3D.gd`, `Pixel.gd`, `UnitSprite3D.gd`, `CharacterAtlas.gd`, `BattleFX.gd`, `tools/Folha*.gd` |
+| **E — Auditoria** | conferência | não escreve nada; só lê e reporta |
+
+### Arquivos compartilhados — SÓ a cabeça edita
+
+Ninguém mais toca nestes. Se a sua frente precisa de mudança neles, descreva a
+mudança no relatório final e a cabeça aplica:
+
+- `scenes/tactics/TacticsScene.gd` e `.tscn` — a cena que amarra tudo
+- `project.godot`
+- `scripts/tactics/TacticalUnit.gd`, `TacticsBattle.gd`, `TacticalCombat.gd`,
+  `UnitFactory.gd`, `Identidades.gd`, `GridPathfinder.gd`, `BattleGrid.gd`
+- `tests/TacticsTests.gd`
+- `data/**` (os `.tres`)
+
+## Regras duras, herdadas do cliente e não negociáveis
+
+1. **Nada da pasta antiga de RPG Maker além dos `.md`.** `img/`, `audio/` e
+   `js/plugins/` vieram de instalação de procedência não confirmada.
+2. **Nenhum asset de Chrono Cross, de Arc the Lad III ou de Final Fantasy X.**
+   Nem personagem, nome, sprite, ícone, cenário, retrato, texto ou logo.
+   Proporção, escala e ritmo podem ser estudados; forma e nome, não.
+3. **O jogo pode ser publicado.** Tudo original, limpo, estável, apresentável.
+4. **Nunca deixar falha real com a desculpa de ser "segredo" ou "detalhe".**
+5. **Não criar atributos novos sem perguntar.** O mapeamento é fixo:
+   Força→ATK, Defesa→DEF, Magia→MAG, Resistência→RES.
+6. **Classes foram abolidas.** Quem define a função é a build escolhida pelo
+   jogador. Por cima disso existe a identidade fixa de cada um dos 16
+   (`scripts/tactics/Identidades.gd`) — arma, adereço, assinatura e traço, que
+   a build nunca troca.
+7. **Nenhuma repetição entre os 16.** Arma, adereço, assinatura e traço são
+   únicos por pessoa, e há teste que cobra isso.
+
+## O que o manual do Godot 4.7 manda, e vale para todos
+
+Fonte: <https://docs.godotengine.org/en/stable/> — ramo 4.7, que é a versão
+deste projeto (4.7.2.stable).
+
+### Cena e acoplamento
+> "If at all possible, you should design scenes to have no dependencies."
+
+- **Sinal sobe, chamada desce.** O filho emite sinal; o pai chama método do
+  filho. Filho não busca o pai por `get_node("../..")`.
+- Dependência entra por injeção: o pai atribui a referência, o filho não a
+  procura. Isso é o que permite testar a peça fora da cena.
+- Hierarquia por dependência lógica, não por posição no espaço. A pergunta é:
+  "remover o pai implica remover os filhos?"
+- `_get_configuration_warnings()` para peça que exige montagem externa.
+
+### Interface (Frente B em especial)
+> Filhos de `Container` "give up their own positioning ability."
+
+- **Nunca** definir `position` ou `size` à mão em filho de container: é
+  ignorado ou desfeito no próximo redimensionamento.
+- Layout responsivo se faz **aninhando containers**, com `size_flags` e
+  `stretch_ratio` — não com âncora dentro de container.
+- Containers disponíveis: `HBox`/`VBox`, `Grid`, `Margin`, `Panel`, `Scroll`,
+  `Center`, `AspectRatio`, `Flow`, `Split`, `Tab`, `Foldable`.
+
+### Geometria por código (Frentes C e D)
+- `ArrayMesh` — o mais rápido para malha estática, e o mais verboso.
+- `SurfaceTool` — interface amigável, gera normal e índice sozinho, um pouco
+  mais lento. **É o padrão certo aqui**, porque a malha é montada uma vez.
+- `ImmediateMesh` — só se a geometria mudar todo quadro; reconstrói sempre.
+- `MeshDataTool` — só quando o algoritmo precisa de aresta ou face.
+- Nada disso roda na GPU: geração de geometria é CPU no Godot.
+
+### Repetição em massa (Frente C)
+- `MultiMesh` desenha milhares de cópias numa chamada só. Serve para vegetação
+  e detalhe de cenário.
+- Limitação que decide o uso: **não há culling por instância**. O conjunto
+  inteiro é desenhado ou não é. Divida por região se o mapa crescer.
+
+### Animação 2D (Frente D)
+- `AnimatedSprite2D` + `SpriteFrames` para quadro puro; `AnimationPlayer`
+  quando o quadro muda junto com posição, escala ou cor.
+- `play()` não vale no mesmo instante — só no próximo processamento. Se outra
+  propriedade mudar junto, chame `advance(0)` logo depois, senão pisca.
+
+### Transparência em 3D (Frentes B e D)
+- `Sprite3D` e `Label3D` usam quad transparente: **não projetam sombra**,
+  mesmo com Cast Shadow ligado.
+- Ordenação de transparência quebra quando eles se sobrepõem. Saídas: modo
+  **Alpha Cut** (perde suavidade, ordena certo) ou **Opaque Pre-Pass**
+  (mantém a suavidade e ainda sombreia, mas não resolve tudo).
+- Texto pequeno ao longe pede mipmap ou fonte MSDF.
+
+## Estilo de código deste projeto
+
+- **Tabulação**, nunca espaço.
+- Tipagem estática sempre que der: `var x := 0.0`, `func f(a: int) -> void:`.
+  Atenção: `for k in [-1.0, 0.0, 1.0]` produz `k` SEM tipo, e a inferência
+  falha adiante derrubando o arquivo inteiro em silêncio. Escreva
+  `for k: float in [...]`.
+- `Dictionary.get(chave, padrao)` devolve o padrão sem reclamar quando a chave
+  está errada. Já causou dez inimigos sem habilidade neste projeto. Ao ler
+  tabela por chave, confira que a chave existe.
+- Comentário `##` explica **por que**, não o que. O que já está no código.
+- Português nos nomes de coisa nova do domínio; inglês onde já existe.
+
+## Definição de pronto
+
+Uma frente só entrega quando as três coisas valem:
+
+1. `godot --headless --path . --import` não imprime erro de script novo.
+2. As três suítes passam:
+   ```
+   godot --headless --path . tests/ProgressionTests.tscn
+   godot --headless --path . tests/TacticsTests.tscn
+   godot --headless --path . tests/Tests.tscn
+   ```
+3. Existe **prova visual ou numérica** do que mudou — uma captura pelo
+   harness (`--snap <caminho>`) ou uma saída de ferramenta. Afirmar sem
+   mostrar não conta como entrega.
+
+---
+
+# Decisões do cliente — 25/08/2026
+
+Duas respostas diretas do cliente, que passam a valer sobre qualquer coisa
+escrita acima e sobre qualquer decisão anterior de frente.
+
+## 1. As dezesseis árvores do documento são o contrato
+
+Perguntado se a rede única compartilhada podia ficar, o cliente escolheu
+**"16 árvores completas do documento"** — as de `docs/Arvores_BP_Completas.md`,
+com T1 a T4 mais a assinatura T5, 256 nós e 404 BP por personagem.
+
+Isto é o maior item do projeto inteiro, e o motivo está na auditoria da
+Frente A: os traços de T3 pedem mecânicas que o combate hoje não tem —
+acúmulo por golpe recebido, esquiva, veneno e queimadura com escala,
+invocação, reflexo de dano, controle da ordem de turno. **Sem a mecânica, o
+nó entra na rede e não faz nada** — e o teste `_teste_todo_no_rende_numero_medido`
+reprova cada nó que não move um número, que é o comportamento correto.
+
+A ordem de trabalho é portanto: primeiro as mecânicas no combate, depois os
+nós que dependem delas. Nunca o contrário.
+
+## 2. Substituição de personagem durante a batalha
+
+Palavras do cliente: *"Eu quero poder substituir os personagens durante a
+batalha quando eu quiser, sempre respeitando a forma de selecionar o slot de
+build"*.
+
+Consequências que valem para todas as frentes:
+
+- O elenco é de **16**, não de 5. `PartyLoadout.ordem` hoje faz dois
+  trabalhos ao mesmo tempo — quem evolui e quem nasce no tabuleiro — e essa
+  é a razão de onze personagens não aparecerem em lugar nenhum. As duas
+  listas têm de ser separadas.
+- Quem entra em campo entra com **o slot de build que estiver ativo** para
+  aquela pessoa. A troca **não pode** virar um jeito de gastar BP no meio da
+  luta: a rede é montada fora da batalha, e continua assim.
+- Toda tela que lista o grupo tem de aguentar **16 nomes**, não 5.
+- Todo mapa precisa de pontos de partida suficientes, e de casa livre onde a
+  unidade que entra no meio da luta possa nascer.
+
+---
+
+# Reorganização — 25/08/2026
+
+O cliente redesenhou a equipe. São **oito frentes**, não cinco, e a divisão
+mudou de eixo: antes era por ARQUIVO, agora é por ASSUNTO. As três novas
+(Balanceamento de Inimigos, Balanceamento da Árvore, Armas) tratam de coisas
+que antes ninguém era dono, e por isso ficaram sem dono de verdade.
+
+A cabeça continua sendo a sessão principal. O cliente autorizou explicitamente
+que ela faça o trabalho das frentes sozinha — *"mesmo que você esteja
+trabalhando sozinho, quero que aja como líder técnico/artístico coordenando
+frentes separadas"*. Então o que muda não é quem digita: é que **cada passada é
+por uma frente só, com teste próprio e conferência visual própria**, e nenhuma
+passada começa antes de a anterior estar verde.
+
+## As oito frentes
+
+| # | Frente | Assunto | Estado |
+|---|---|---|---|
+| 1 | **Coordenação** | visão geral, junção, qualidade | em curso |
+| 2 | **Cenários** | tamanho, rotas, gargalos, elevação | 6 mapas entregues |
+| 3 | **Layout de Batalha** | HUD, menus, cursor, alcance, alvo | entregue; falta alinhamento de arma |
+| 4 | **Inimigos e Protagonistas** | HP/ATK/DEF/XP/BP, papéis, chefes | **não começou** |
+| 5 | **Modelos/Sprites** | billboard 2D em cena 3D, silhueta | entregue |
+| 6 | **Árvore de Habilidades** | BP, nós, liberdade de build | 59 nós; faltam as 16 árvores |
+| 7 | **Animações** | golpe, magia, dano, vitória | golpe medido do vídeo; resto simples |
+| 8 | **Armas** | variedade, aparência, troca visível | **entregue nesta passada** |
+
+## As perguntas do líder
+
+Toda entrega passa por estas seis antes de ser considerada pronta. Não é
+formalidade: cada uma já reprovou coisa neste projeto.
+
+1. isso parece RPG tático retrô bem trabalhado?
+2. combina em escala e linguagem sem copiar nada?
+3. está bonito? — *julgado em folha de contato ampliada, nunca na captura do jogo*
+4. está funcional? — *suíte verde, e a suíte tem de medir a coisa certa*
+5. está divertido? — *há decisão, ou só um caminho certo?*
+6. melhora a experiência do jogador?
+
+## Regras que saíram desta passada
+
+- **Arma equipável tem de ter desenho PRÓPRIO.** Duas armas que compartilham
+  visual fazem trocar equipamento mudar o número sem mudar a tela. Cobrado por
+  teste que compara os bytes do sprite, e não a etiqueta.
+- **Julgue arma na folha de contato, não na captura do jogo.** Os arcos passavam
+  na captura e eram uma fieira de pontos soltos na folha — corrente de
+  bicicleta, não arco. Curva em pixel art é feita de poucos SEGMENTOS ligados,
+  nunca de muitos pontos amostrados.
+- **Erro de sintaxe em arquivo de teste TRAVA a suíte**, não a reprova: o script
+  não carrega, a cena não chama `quit()`, e o processo fica pendurado sem
+  imprimir nada. Suíte que "demora demais" é para ser investigada como erro de
+  parse antes de qualquer outra hipótese.
+- **Tela nova só existe se alguma tela LEVAR até ela.** O `PartyLoadout` separou
+  elenco de campo há uma passada, e as três telas de fora da batalha continuaram
+  lendo `ordem`: onze personagens tinham identidade, arma, traço e duas redes
+  montadas, e não apareciam em lugar nenhum. O bug sobreviveu à correção dele.
+
+## Frente 4 — Inimigos e Protagonistas (passada de 25/08/2026)
+
+### O que a auditoria achou
+
+| Defeito | Tamanho |
+|---|---|
+| **Nenhum inimigo jamais usou a habilidade dele** | 8 famílias, 8 truques desenhados, `mmp = 0` em todos e toda habilidade custa MP |
+| **O EXP não ia a lugar nenhum** | `PartyLoadout.nivel` fixo em 8; BP = `4 + nivel`, então a rede nunca abria |
+| **Recompensa desligada do esforço** | todo comum dava 12: Guardião de Pedra custa 5,5× o Trapaceiro pelo mesmo pagamento |
+| **Guardião de Pedra Elite** | 78 golpes físicos para cair; só a magia o mata, e nada dizia isso |
+| **Dois papéis inexistentes** | não havia nenhum suporte e nenhum raro no jogo |
+| **Ecos "mágicos" davam porrada** | `atk` maior que `mat` nas três fichas da família |
+
+### Regras que ficam
+
+- **Recompensa se CALCULA, não se digita.** `Bestiario.exp_de` mede esforço
+  (vida ÷ o que passa da guarda) e ameaça (dano × frequência). `BalancoTests`
+  reprova qualquer `.tres` que não bata com a conta, pelo nome do bicho.
+- **A régua mede pela MELHOR das duas vias, física e mágica.** O grupo escolhe
+  com o que bater, então a dificuldade real é a da melhor resposta.
+- **Papel é promessa, e promessa se cobra.** Tanque aguenta ≥ 2× o comum da
+  leva; rápido é mais ágil; mágico fere mais pelo Dom; suporte bate menos e
+  cura um pedaço que se sente; raro cai em ≤ 3 golpes e paga mais que qualquer
+  comum. Está tudo em `Bestiario.PROMESSAS` e tudo é medido.
+- **Etiqueta não é comportamento.** O suporte só existe porque `TacticsAI`
+  ganhou um desvio próprio: a pontuação de turno é toda sobre atacar, e cura
+  não soma nada nela.
+- **Ritmo: 2 batalhas por nível** no começo (encontro de abertura paga 61, o
+  nível 8→9 custa 120). Cobrado por teste, faixa de 1,5 a 4.
+
+## Frente 5 — Modelos/Sprites: a arte desenhada entra (25/08/2026)
+
+O cliente entregou duas folhas. **Elas não são folhas de sprite** — são
+ilustrações DE folhas de sprite, e isso muda o trabalho:
+
+- **sem canal alfa**: o quadriculado de transparência é pixel pintado;
+- **sem grade regular**: 1536÷7 e 1024÷6 não são inteiros, e as células variam
+  de 70 a 183 px de largura;
+- **com ruído de compressão**: centenas de tons de quase-branco no fundo;
+- efeitos soltos (faísca, onda sonora, flecha) saem como coluna própria e
+  empurram todo o resto de lugar.
+
+Então o passo 2 das instruções ("recorte em células regulares") não pode ser
+feito como está escrito. O recorte que funcionou:
+
+1. **inundação a partir da borda** para achar o fundo — e não limiar global,
+   porque o monge de túnica branca e a barba do mago são brancos também;
+2. bandas por projeção de linha, e dentro de cada banda por projeção de coluna;
+3. **descartar as menores por área** quando a linha dá mais células que o
+   esperado: um corpo sempre tem mais tinta que uma faísca;
+4. encaixar em 64×80 com os **pés no chão**, corpo a 56 px (bicho a 50, chefe a
+   62), reduzindo com Lanczos.
+
+### As regras que ficam
+
+- **Arte desenhada ganha; onde não existir, o gerador responde.** Nada foi
+  apagado — o gerador é o único caminho para os dez personagens que a folha não
+  cobre, para as doze armas equipáveis, e para qualquer bicho novo.
+- **A arma equipada derruba a arte desenhada.** A folha traz a arma pintada no
+  corpo. Se o jogador põe um martelo no besteiro, a folha mostraria a besta —
+  então quem equipa volta para o boneco gerado, que sabe desenhar as doze. É um
+  degrau visível, e é preferível à tela mentir sobre o que a pessoa segura.
+- **O retrato NÃO cede**: cara não muda quando se troca de espada.
+- **Arte importada não passa pelo pós-processamento** (contorno, realce,
+  assentar). Aplicados sobre arte que já tem contorno e volume, só engrossam a
+  borda e lavam a cor.
+- **Mipmaps são gerados no código, não nas opções de importação**, para os dois
+  caminhos saírem iguais sem depender de um `.import` que alguém pode regravar.
+
+### Cobertura
+
+| | coberto | gerado |
+|---|---|---|
+| Famílias do bestiário | **8 de 8** | — |
+| Elenco | 6 de 16 | 10 |
+
+Os dois pares frouxos do bestiário, ditos por escrito: **vespa → Espíritos
+Elementais** e **morcego → Wyrms**. Nenhum é o desenho ideal para aquela
+família; são o melhor par disponível na folha.
+
+### Os dezesseis, cobertos (25/08/2026, segunda folha)
+
+O cliente entregou mais duas folhas, com 16 heróis. A primeira tem alfa de
+verdade; a segunda repete o problema da anterior (quadriculado pintado) **e mais
+um**: a sombra do personagem é uma **elipse cinza-clara pintada**, que sobrevivia
+ao limiar de 228 e punha cada herói de pé numa plataforma branca. Limiar de 200
+naquela folha resolve, e a inundação a partir da borda continua protegendo o
+branco de dentro do desenho (a camisa do corsário, a armadura clara).
+
+Três filtros foram precisos para separar corpo de efeito:
+
+1. largura acima de 2,2× a mediana do próprio herói;
+2. preenchimento acima de 82% da caixa (uma aura é mancha; um corpo tem ar
+   entre os braços e as pernas);
+3. **altura abaixo de 40 linhas** — foi o único que pegou os dois borrões que
+   sobraram, porque uma aura perde alfa no reamostramento.
+
+**Cobertura agora: 16 de 16 no elenco, 8 de 8 no bestiário.**
+
+### O conflito que a folha criou, e como foi resolvido
+
+Cinco personagens tinham arma que a folha não desenha em ninguém — Garrik
+(martelo), Ondina (tridente), Pyrrhus (machado), Vex (foice) e Sela (harpa). A
+folha dos heróis é toda de espadachins.
+
+Trocar os cinco por "espada longa" e "espada curva" reprovou na hora, num teste
+que já existia: **as dezesseis armas pessoais têm de ser todas diferentes**, e é
+regra do cliente. A saída foi desenhar quatro lâminas novas em vez de repetir —
+`sabre`, `rapieira`, `florete` e `lamina_negra` —, cada uma se separando das
+outras por uma coisa que se conta de longe: fio único, espessura, copo fechado,
+fita, gume vermelho.
+
+O que se perdeu: martelo, machado, tridente, foice e harpa como armas
+**pessoais**. As doze equipáveis do `Armory` continuam inteiras, e é lá que a
+variedade de arma mora agora. Reverter é uma linha por personagem.
+
+## Frente 7 — o golpe, contado em imagens
+
+A pergunta que abriu a passada era minha, de uma sessão antes, e eu a tinha
+respondido sem medir. Escrevi em `ArteImportada` que os três tempos de carga do
+golpe caírem na mesma célula "não achata o golpe", porque o peso vem do tempo e
+não do desenho. Era verdade para onze dos dezesseis. Para os outros cinco o
+golpe inteiro tinha **uma imagem só**.
+
+`tools/FolhaGolpe.tscn` existe para essa conta não voltar a ser opinião: ele lê
+as tabelas de tempo do próprio `UnitSprite3D`, monta a folha de contato do golpe
+e da magia, e **conta as imagens distintas por bytes**. Quem mostra uma imagem
+só sai marcado e o processo termina com erro.
+
+A causa não estava na animação, estava no RECORTE. Nas folhas os personagens
+encostam: os dois perfis formam um "H" e o rastro de uma lâmina entra na pose
+seguinte. O corte por coluna vazia devolvia o par colado como um recorte largo,
+e o filtro que existia para matar auras apagava o par inteiro — as duas poses de
+ação junto. Cinco heróis entraram no jogo sem nenhuma célula de ataque.
+
+`tools/corta_folhas.py` (na época `corta_herois.py`) refaz o corte com a contagem de poses de cada bloco, e
+grava cada célula já no índice canônico da pose, e não na posição em que ela
+aparecia na folha. Três folhas com três layouts diferentes passaram a conviver
+sem o jogo precisar saber de qual veio cada personagem.
+
+Três coisas vieram de brinde nesse conserto:
+
+- **A coluna da magia.** A célula da aura estava sendo jogada fora como sujeira.
+  Agora ela é a pose `MAGIA`, e conjurar deixou de sair idêntico a bater.
+- **O enquadre pelos PÉS.** Centrar a célula pela caixa inteira punha o meio no
+  meio do rastro, e o corpo saía empurrado para o lado no quadro do impacto.
+- **Poses de sobra.** Cada herói ganhou de seis a oito poses no lugar de quatro.
+
+E dois ajustes na animação, os dois da mesma família do deslize que já tinha
+sido tirado do ataque:
+
+- **O balanço ocioso para durante uma pose presa.** Com ele ligado o corpo subia
+  e descia durante os oito décimos do golpe, e a pose deixava de ler como
+  segurada.
+- **A câmera CHEGA antes de a arma subir** (`TacticsCamera.esperar_enquadre`).
+  Com a espera fixa de 0,30 s ainda faltavam dezenove por cento do movimento
+  quando o golpe começava, e o resto escorria por baixo das poses paradas.
+
+Fica dito o que não foi resolvido: os cinco heróis da primeira folha e os oito
+bichos não têm célula de aura, então para eles a magia continua usando o desenho
+do golpe. E a arte desenhada oferece duas imagens de ação, não cinco — colapsar
+cinco tempos em duas imagens seguradas é legítimo, colapsar em uma não era.
+
+## Frente 7 — os dezesseis na folha dos dezesseis
+
+O cliente olhou a captura e disse o que eu tinha deixado passar: **só alguns
+personagens mudaram**. Estava certo. Cinco continuavam na folha antiga porque eu
+tinha escolhido casar pela ARMA — quem empunha cajado recebe o corpo que empunha
+cajado — e a folha nova é toda de gente de lâmina.
+
+O critério estava errado, e o erro é de escala. Em campo o que se lê de um
+personagem de quarenta pixels é a silhueta e o acabamento, não o objeto na mão.
+O grupo saía com dois estilos misturados, e a diferença entre eles gritava mais
+alto do que a arma de qualquer um. Agora é **um para um**: dezesseis
+personagens, dezesseis heróis desenhados, nenhum repetido — e há teste cobrando
+as duas coisas.
+
+O que isso custa está dito: a etiqueta da arma na ficha de cinco deles (Wren,
+Sable, Rook, Nyla e Ymira) não bate mais com o desenho. Não custa nada em tela,
+porque o desenho da arma de identidade só chega a ser gerado quando não há arte
+importada — e agora há, para os dezesseis.
+
+### O recorte, terceira volta
+
+Duas falhas novas apareceram ao trocar todo mundo de folha:
+
+- **Um herói com os dois perfis na mesma célula.** A conta de poses FECHAVA e
+  ainda assim estava errada: uma ponta de cachecol solta ocupava a vaga de uma
+  pose e os dois perfis continuavam grudados do outro lado. O caco agora se
+  reconhece pela TINTA e não pela largura — um cachecol solto tem quase a
+  largura de um corpo e um décimo da tinta dele.
+- **Sujeira DENTRO da célula certa.** Ponta de lança do vizinho, risco de aura.
+  `limpar_cacos` apaga toda ilha de tinta menor que um doze avos do corpo. Como
+  o enquadre é pelos pés, um caco baixo também deslocava o corpo no tile.
+
+### Movimento fluido
+
+A folha dá uma imagem por direção e o jogo pede duas. De lado ainda havia dois
+perfis para alternar; **de frente e de costas não havia nada**, e o personagem
+andava para a câmera como uma imagem parada deslizando no chão. Foi o defeito
+que menos apareceu nas capturas, porque eu sempre olhava o perfil.
+
+`ArteImportada.DERIVADA` resolve com o quadro de RESPIRO: o tronco desce um
+pixel, as pernas ficam. Vale para `parado2`, `andar_a2`, `andar_b2` e `salto2`.
+Nenhuma pose do golpe está nessa tabela — deformar o corpo no ataque é o que o
+cliente rejeitou duas vezes.
+
+O teste conta por bytes, nas TRÊS vistas, para os dezesseis.
+
+### Trocar de personagem durante a batalha
+
+Já existia e continua funcionando: menu da unidade → **Trocar**, no início do
+turno, com os onze do banco, o preço dito em voz alta ("custa o turno de quem
+sai") e a ficha completa de quem entra. O que mudou é que agora todo mundo na
+lista aparece desenhado, e o retrato passou a pegar metade do corpo em vez de
+42% — com rabo de cavalo alto e tricorne, o rosto ficava encostado na borda.
+
+## Frente 7 — para onde cada um olha, e para onde as setas andam
+
+Dois defeitos apontados na mesma mensagem, e o segundo é dos piores que passaram
+por aqui.
+
+### As setas só andavam num eixo
+
+`TacticsCamera.direcao_de_tela` girava a seta pelo ângulo da câmera e depois
+escolhia "o eixo em que o vetor girado é maior". Isso quebra exatamente no
+ângulo em que o jogo vive: **a 45° as duas componentes de toda seta têm o mesmo
+tamanho**, o desempate caía sempre no mesmo lado, e as quatro setas passavam a
+andar em X:
+
+```
+cima -> (-1,0)   baixo   -> (1,0)
+esq  -> (-1,0)   direita -> (1,0)
+```
+
+O cursor não conseguia sair da linha. De fora isso parece "as casas de
+movimento estão na direção errada" — as casas estavam certas; o cursor é que não
+alcançava metade delas. Agora o ângulo é arredondado ao quarto mais próximo com
+o meio sempre para cima: mesma regra para as quatro entradas, quatro saídas
+distintas em toda a volta. O teste varre 360° de cinco em cinco graus.
+
+### Todo mundo encarando a câmera
+
+O `facing` estava preso em ponto cardeal — aliados `(0,-1)`, inimigos `(0,1)` —
+e nunca mudava fora do ataque. Como é o `facing` que escolhe QUAL das quatro
+vistas o sprite mostra, a única coisa que mexia no desenho era girar a câmera, e
+a leitura que sobrava era a de bonecos girando junto com o observador.
+
+`TacticsBattle.encarar_oposicao` vira a unidade para o oponente vivo mais perto,
+por distância de grade. É chamada na largada, no início de cada turno e ao
+terminar de andar — este último substitui a linha que só sabia olhar para a
+frente do passo e que deixava de costas quem contornava um obstáculo.
+
+A placa continua encarando a câmera, que é o que faz um desenho de quatro
+direções funcionar num mundo 3D. As duas coisas são independentes e as duas
+estão certas.
+
+### Caminhada com três quadros
+
+O `passo` entrou ao lado do `respiro`: um desce o tronco, o outro desce as
+pernas. Com os dois, andar tem três imagens em qualquer vista, contra as duas de
+antes — e o teste cobra três, não duas.
+
+### Para testar
+
+`JOGAR.bat` e `TESTAR.bat` na raiz do projeto. Não é executável independente:
+gerar um `.exe` que roda sem o Godot precisa dos *export templates* da 4.7.2,
+que são um download separado de quase um giga.
+
+## Frente 5 — resolução da arte e as poses de evento (25/08/2026)
+
+Duas frentes numa passada, e a segunda só coube porque a primeira liberou
+espaço. O pedido do cliente foi "textura melhor e mais animações".
+
+### A resolução era jogada fora no RECORTE, não na folha
+
+As quatro folhas trazem de 130 a 200 pixels de altura por pose. O recortador
+antigo reduzia tudo para um corpo de 56 pixels dentro de uma célula de 64×80 —
+quase três para um em área. O borrão em jogo nunca foi limite da arte
+entregue; era limite do corte.
+
+`tools/corta_folhas.py` substitui `corta_herois.py` e grava a **2×**: célula de
+128×160, corpo de 112. Para a parte 1 dos heróis isso é praticamente o tamanho
+nativo do desenho; para as outras três folhas ainda é redução. **Nada é
+inventado por interpolação** — é detalhe que já estava na folha.
+
+Passar de 2 não adianta: acima disso o LANCZOS passa a AUMENTAR o desenho, e
+aumentar só multiplica pixel. A única linha que já é ampliação (o pedregulho,
+que vem pequeno na folha) usa NEAREST até o múltiplo inteiro e só então LANCZOS
+para baixo, senão a aresta chega lavada.
+
+O que **não** mudou: o método de corte é o mesmo, linha por linha, porque ele
+estava certo e foi caro de acertar. E o tamanho relativo de cada arquétipo foi
+**medido das células antigas**, não re-derivado — os bichos comuns continuam
+com 50/56 do corpo do elenco e o monolito continua maior.
+
+### Dois defeitos que o corte novo denunciou
+
+- **A vespa tinha NOVE poses, e o recortador forçava oito.** Sobrando uma, as
+  duas primeiras (frente e costas) saíam coladas numa célula só, porque as asas
+  se tocam e ali não há coluna vazia onde o corte se apoie. A nona célula era a
+  de MAGIA, e ela sumia junto. O defeito se denunciou sozinho: a silhueta
+  daquela linha não correlacionava com nada do gabarito — duas vespas lado a
+  lado não têm a forma de uma.
+- **O gerador e a arte desenhada não têm mais o mesmo tamanho de imagem.** Sem
+  tratar isso, o personagem apareceria com o dobro da altura enquanto estivesse
+  com a arte desenhada e voltaria ao normal ao equipar uma arma — porque aí quem
+  responde é o gerador. Um personagem que muda de tamanho ao trocar de espada.
+  `UnitSprite3D._assentar_placa` fixa a altura em MUNDO e deriva o `pixel_size`
+  da textura; a suíte refaz a conta por fora.
+
+### Onze poses para eventos que o jogo já resolvia e não desenhava
+
+Nenhuma é enfeite: cada uma tem um evento com nome no código atrás dela.
+
+| Evento | O que se via antes | O que se vê agora |
+|---|---|---|
+| Ataque erra | a palavra "Errou" e o alvo parado | o alvo SAI da linha do golpe |
+| Crítico | um número maior e alaranjado | a varrida fica 0,43 s na tela |
+| Muralha segura posição | nada — 40% de defesa invisível | postura de guarda até o turno dele |
+| Usar item | o frasco se abria sozinho no ar | recolhe ao peito e ergue |
+| Morrer | a célula de DANO enquanto afunda | a célula de DERROTA, desenhada |
+| Rota longa | o mesmo passo de uma casa | corrida, com suspensão no ciclo |
+| Subir degrau | caminhada no ar | escalada, com o corpo esticando |
+
+A **derrota** é a única que ganhou desenho de verdade em vez de aproximação: as
+oito famílias sempre vieram com um quadro de corpo caído na folha, e ele estava
+no disco sem ninguém pedir.
+
+### O que a folha de conferência achou: metade do elenco não reagia
+
+Montar a `FolhaEventos` expôs um defeito bem maior que as poses novas, e mais
+antigo que elas. Contagem das células por herói:
+
+    herois 00-07 (parte 1):  frente costas perfil perfil_b guarda golpe DANO magia
+    herois 08-15 (parte 2):  frente costas perfil perfil_b guarda golpe      magia
+    herois 11, 13, 15:       frente costas perfil perfil_b       golpe      magia
+
+**Nenhum dos oito heróis da parte 2 tem célula de dano, e nenhum dos dezesseis
+tem célula de queda.** A cadeia de recuo mandava os dois casos para a célula de
+FRENTE. Em jogo: Sela, Ondina, Kiri, Rook, Nyla, Ymira, Orin e Vex apanhavam **em
+pé, de braços ao lado do corpo, encarando a câmera** enquanto o número vermelho
+subia — a reação mais frequente do jogo inteiro, ausente para metade do elenco.
+E dez dos dezesseis morriam na mesma imagem, de pé.
+
+Ninguém tinha visto porque a suíte cobrava que a textura EXISTISSE, e ela
+existia: era a de parado. Não se cobrava que ela fosse **diferente** da de
+parado, que é a única coisa que faz uma reação existir. O teste novo reprova com
+os nomes na tela.
+
+O conserto: quando a célula pedida não existe e a pose é de reação, o quadro é
+**reconstruído** em vez de só recuar (`ArteImportada.SOCORRO`). Apanhar comprime
+o corpo 12% e alarga 10%; cair comprime até o corpo ficar mais **largo que
+alto**.
+
+A queda não usa fator fixo, e a primeira tentativa errou justamente aí:
+comprimir a 52% derrubava quem já partia de um quadro curvado (o Garrik vira um
+corpo caído perfeito) e deixava quem partia de um quadro ereto **de pé, só
+menor** — a Sela morria encolhendo. O que faz um corpo ler como caído não é ser
+menor, é ser mais largo que alto. Então o alvo é a PROPORÇÃO (1,55) e o fator sai
+dela: 0,72 para quem já está curvado, 0,34 para quem está ereto, e os dois chegam
+deitados.
+
+Isto é aproximação, e o conserto de verdade é **um quadro desenhado de dano e um
+de queda para os dezesseis**. Enquanto ele não vem, o corpo ao menos reage. Para
+Sela, Ymira e Vex — que também não têm guarda — a compressão parte da pose
+neutra e é a mais fraca das dezesseis; é o teto do que dá para fazer sem
+desenho novo.
+
+A **esquiva** também foi refeita depois da conferência. A primeira versão mandava
+as três vistas para o perfil, com um argumento que parecia bom — esquivar é tirar
+o tronco do caminho, e o tronco mais estreito é o de perfil. A folha mostrou o
+que o argumento não previa: um personagem de frente **virava de lado por quatro
+décimos de segundo e voltava**, o que lê como pirueta. Trocar de vista é a coisa
+mais visível que este sistema faz (as três vistas são desenhos diferentes, não
+ângulos do mesmo), e nenhuma pose de meio segundo paga esse preço. Hoje a esquiva
+mantém a vista e agacha; quem carrega o gesto é o recuo no mundo.
+
+O limite honesto: **correr e escalar quase não mudam o desenho desenhado.** As
+folhas dos heróis não trazem quadro de corrida nem de escalada, então lá as duas
+caem em perfis e o que as separa é a cadência. Para a escalada isso foi
+compensado com estiramento da placa — seis por cento, só na subida —, que é a
+mesma ferramenta da agachada de partida e funciona nas duas fontes. Para a
+corrida não há compensação, e a `FolhaEventos` mostra o tamanho da aproximação.
+
+### Para conferir
+
+    godot --headless --path . res://tools/FolhaEventos.tscn
+
+Responde a uma pergunta só: **este gesto se distingue do parado a olho nu?** É a
+pergunta que importa porque o modo de uma pose nova falhar não é errar bonito —
+é não acontecer, caindo calada no "parado". Cada personagem aparece em duas
+linhas, desenhado e gerado, porque é nas poses novas que os dois mais divergem.
+
+## Frente 7 — a câmera gira sozinha, e virar vira decisão do jogador
+
+Relato do cliente: *"quando eu giro a câmera todos giram também"*. Estava certo, e
+a causa era um acerto virando defeito.
+
+`UnitSprite3D._atualizar_giro` comparava o `facing` da unidade com a direção em
+que a câmera olhava. Geometricamente isso é o correto — quem está de costas para
+você mostra as costas, e andando em volta dele você passa pelo perfil e chega ao
+rosto. Só que num jogo de grade a câmera não *anda em volta*: ela salta noventa
+graus de uma vez, no meio do turno, a pedido de quem joga. O que se via então não
+era o observador mudando de lugar. Era o campo inteiro girando o corpo junto.
+
+A escolha da vista virou uma tabela fixa de quatro entradas — `VISTA_DO_FACING` —
+indexada só pelo `facing`. Girar a câmera não mexe num pixel de ninguém.
+
+**O preço, dito com todas as letras:** com a câmera girada, o desenho deixa de
+bater com o ângulo real de observação. Quem olha para o norte mostra as costas
+mesmo que você esteja vendo o campo pelo norte. É a troca que o cliente pediu:
+um desenho estável, que se lê como postura, no lugar de um desenho exato, que se
+lia como o campo girando.
+
+### O passo `Estado.ENCARAR`
+
+Virar deixou de ser coisa do motor. Terminada a ação, o turno do jogador tem mais
+um passo: a casa encarada fica pintada de vermelho, o rodapé pergunta *"Para onde
+olhar?"*, as setas viram, Enter confirma, Esc mantém como estava. O ponteiro
+também responde — apontar vira, clicar confirma.
+
+Isso existe porque a direção **vale** nas regras: golpe pelas costas é mais forte.
+Um valor que decide dano estava sendo escolhido pelo motor, virando quem acabou de
+agir para o inimigo mais perto. Escolher sozinho um número que decide dano é tirar
+do jogador uma decisão que é dele.
+
+E `TacticsBattle._proxima_unidade` deixou de virar a unidade ao acordar. Parecia
+serviço e era apagamento: a escolha de deixar as costas para o inimigo fraco e o
+rosto para o forte é uma jogada legítima, e ela era desfeita antes de poder ser
+usada. A IA continua se virando sozinha ao atacar; quem não age fica olhando para
+onde parou.
+
+### Conferência
+
+`--demo-tela encarar` cai direto na pergunta; `--girar N` dá N passos de câmera
+antes da foto. As duas capturas em `capturas/_frente7/` são a mesma cena em dois
+ângulos, com os mesmos bonecos no mesmo desenho — é a prova em imagem.
+
+Dois testes travam isso: a tabela precisa cobrir os quatro lados com quatro
+desenhos distintos, e `_atualizar_giro` não pode voltar a consultar a câmera (lido
+do fonte de propósito — não se prova por chamada que uma função *não* olha para
+algo, e a regressão aqui seria justamente alguém reintroduzindo a consulta achando
+que corrige o ângulo).

@@ -29,6 +29,24 @@ extends Node3D
 ## meia o tile: lê como gente sem esconder quem está atrás.
 const ALTURA := 1.58
 
+## Quantas cabeças cabem na altura total. É a medida que decide se o boneco
+## lê como herói realista (7 ou 8) ou como personagem de RPG tático clássico
+## (5). A referência de arte do projeto fica em torno de 5, com a cabeça quase
+## tão larga quanto os ombros — é o que mantém o rosto legível quando a
+## unidade ocupa quarenta pixels na tela.
+##
+## Não é usada em conta nenhuma: as medidas abaixo foram ajustadas à mão até
+## baterem nela, e a folha de contato é onde se confere. Está escrita aqui
+## para quem for mexer saber qual era o alvo.
+const CABECAS_ALVO := 5.0
+
+## A cabeça cresceu; os capacetes e chapéus foram desenhados para a cabeça
+## antiga. Em vez de reescrever oito peças de geometria à mão — e errar em
+## alguma —, todas são penduradas com esta escala. O número é a razão entre a
+## largura nova da cabeça (0.255) e a antiga (0.205): escalando em volta da
+## origem do osso, o topo do chapéu cai exatamente no topo do crânio novo.
+const ESCALA_CHAPEU := 1.24
+
 ## Velocidade de interpolação das juntas. Alto o bastante para o golpe ser seco,
 ## baixo o bastante para o parado respirar.
 const VEL_JUNTA := 13.0
@@ -42,7 +60,10 @@ var _alvo := {}
 var _pose := "parado"
 
 
-func montar(u: TacticalUnit) -> void:
+## `com_sombra` desliga o octogono do chao. Em campo quem desenha a sombra e o
+## `UnitSprite3D`, que a mantem colada no terreno enquanto o corpo balanca; duas
+## sombras empilhadas ficavam com o dobro da opacidade e denunciavam o truque.
+func montar(u: TacticalUnit, com_sombra := true) -> void:
 	unidade = u
 	var inimigo := not u.is_ally
 	var p: Dictionary = (SpriteFactory.PALETAS_INIMIGO.get(u.palette_key,
@@ -53,18 +74,82 @@ func montar(u: TacticalUnit) -> void:
 		else CharacterAtlas.desenhar(p, u.visual_seed))
 	_material = PSXMaterial.opaco(tex)
 
-	var forma: String = String(p.get("forma", "humano"))
+	## `esqueleto` é a chave do inimigo desde que o bestiário passou a ter oito
+	## silhuetas: `forma` agora nomeia a FAMÍLIA (oito valores) e este modelo só
+	## sabe montar três arquétipos de osso. Ler `forma` aqui daria "humano"
+	## calado para toda criatura — o padrão silencioso de sempre.
+	var forma: String = String(p.get("esqueleto", "humano"))
 	_construir_esqueleto(forma)
 	if inimigo:
 		_vestir_inimigo(forma, p)
 	else:
 		_vestir_aliado(p)
 
+	if com_sombra:
+		_sombra(forma)
 	definir_pose("parado")
 	## Primeira pose aplicada de uma vez: interpolar a partir do zero faria o
 	## elenco inteiro "se montar" no primeiro quadro da batalha.
 	for nome in _alvo:
 		_ossos[nome].rotation = _alvo[nome]
+
+
+## Sombra projetada: um disco escuro chato colado no chão, embaixo do
+## boneco. Não é sombra de luz — é a marca que ANCORA a unidade no tile.
+## Sem ela o modelo parece flutuar sobre o terreno, que é o defeito mais
+## visível de personagem em campo isométrico.
+##
+## Octógono e não círculo suave, e opacidade chapada e não degradê: a
+## referência resolve assim, e borda dura combina com o resto do estilo.
+## Fica fora do esqueleto, presa na raiz, para não girar nem balançar
+## junto com o quadril.
+func _sombra(forma: String) -> void:
+	var raio := 0.30
+	if forma == "bruto":
+		raio = 0.40
+	elif forma == "bicho":
+		raio = 0.36
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lados := 8
+	for i in range(lados):
+		var a := TAU * float(i) / float(lados)
+		var b := TAU * float(i + 1) / float(lados)
+		## Ordem anti-horária vista de cima, senão a face aponta para o
+		## chão e o disco fica invisível.
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(Vector3.ZERO)
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(Vector3(sin(b) * raio, 0.0, cos(b) * raio))
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(Vector3(sin(a) * raio, 0.0, cos(a) * raio))
+	st.generate_normals()
+
+	var m := MeshInstance3D.new()
+	m.name = "Sombra"
+	m.mesh = st.commit()
+	## Levemente acima do chão para não brigar com o topo do tile pelo
+	## mesmo plano de profundidade e piscar.
+	m.position = Vector3(0.0, 0.012, 0.0)
+	m.material_override = _material_de_sombra()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(m)
+
+
+static var _mat_sombra: StandardMaterial3D = null
+
+
+## Um material só para todas as sombras do elenco: são dezenas de unidades e
+## nenhuma delas precisa de sombra diferente.
+func _material_de_sombra() -> StandardMaterial3D:
+	if _mat_sombra == null:
+		_mat_sombra = StandardMaterial3D.new()
+		_mat_sombra.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_sombra.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_sombra.albedo_color = Color(0.03, 0.04, 0.07, 0.42)
+		_mat_sombra.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _mat_sombra
 
 
 ## --- esqueleto ---
@@ -85,29 +170,32 @@ func _construir_esqueleto(forma: String) -> void:
 			alto = 1.06
 			largo = 0.92
 
-	var quadril := _osso("quadril", self, Vector3(0.0, 0.70 * alto, 0.0))
-	var torso := _osso("torso", quadril, Vector3(0.0, 0.09 * alto, 0.0))
-	var pescoco := _osso("pescoco", torso, Vector3(0.0, 0.37 * alto, 0.0))
-	_osso("cabeca", pescoco, Vector3(0.0, 0.035 * alto, 0.0))
+	## Quadril mais baixo e pescoço mais curto: a cabeça cresceu, e sem
+	## encurtar o resto o boneco só ficaria mais alto em vez de mudar de
+	## proporção.
+	var quadril := _osso("quadril", self, Vector3(0.0, 0.645 * alto, 0.0))
+	var torso := _osso("torso", quadril, Vector3(0.0, 0.085 * alto, 0.0))
+	var pescoco := _osso("pescoco", torso, Vector3(0.0, 0.345 * alto, 0.0))
+	_osso("cabeca", pescoco, Vector3(0.0, 0.03 * alto, 0.0))
 
 	## O ombro precisa cair FORA do torso, e não em cima da borda dele. Na
 	## primeira montagem o braço nascia dentro do peito: de frente sumia, e as
 	## mãos apareciam soltas embaixo, como se estivessem penduradas no ar.
 	## Meia largura do torso no topo mais meia largura do braço.
 	var lx := 0.185 * largo
-	var ombro_e := _osso("ombro_e", torso, Vector3(-lx, 0.325 * alto, 0.0))
-	_osso("cotovelo_e", ombro_e, Vector3(0.0, -0.235 * alto, 0.0))
-	var ombro_d := _osso("ombro_d", torso, Vector3(lx, 0.325 * alto, 0.0))
-	_osso("cotovelo_d", ombro_d, Vector3(0.0, -0.235 * alto, 0.0))
+	var ombro_e := _osso("ombro_e", torso, Vector3(-lx, 0.305 * alto, 0.0))
+	_osso("cotovelo_e", ombro_e, Vector3(0.0, -0.205 * alto, 0.0))
+	var ombro_d := _osso("ombro_d", torso, Vector3(lx, 0.305 * alto, 0.0))
+	_osso("cotovelo_d", ombro_d, Vector3(0.0, -0.205 * alto, 0.0))
 
-	_osso("mao_e", _ossos["cotovelo_e"], Vector3(0.0, -0.215 * alto, 0.0))
-	_osso("mao_d", _ossos["cotovelo_d"], Vector3(0.0, -0.215 * alto, 0.0))
+	_osso("mao_e", _ossos["cotovelo_e"], Vector3(0.0, -0.185 * alto, 0.0))
+	_osso("mao_d", _ossos["cotovelo_d"], Vector3(0.0, -0.185 * alto, 0.0))
 
 	var px := 0.082 * largo
 	var coxa_e := _osso("coxa_e", quadril, Vector3(-px, -0.055 * alto, 0.0))
-	_osso("joelho_e", coxa_e, Vector3(0.0, -0.30 * alto, 0.0))
+	_osso("joelho_e", coxa_e, Vector3(0.0, -0.265 * alto, 0.0))
 	var coxa_d := _osso("coxa_d", quadril, Vector3(px, -0.055 * alto, 0.0))
-	_osso("joelho_d", coxa_d, Vector3(0.0, -0.30 * alto, 0.0))
+	_osso("joelho_d", coxa_d, Vector3(0.0, -0.265 * alto, 0.0))
 
 	set_meta("alto", alto)
 	set_meta("largo", largo)
@@ -129,12 +217,23 @@ func _vestir_aliado(p: Dictionary) -> void:
 	var alto: float = get_meta("alto")
 	var largo: float = get_meta("largo")
 	var branco := Color.WHITE
+	## Quem anda de elmo ganha peça de metal onde os outros levam couro:
+	## joelheira, braçadeira e aba de ombreira. É assim que a build aparece
+	## no corpo inteiro e não só na cabeça.
+	var blindado: bool = String(p.get("chapeu", "faixa")) in ["elmo_crista", "elmo_fechado"]
+	var correia := LowPoly.regiao(2, 3)
+	var metal := LowPoly.regiao(3, 1)
+	var acento := LowPoly.regiao(2, 2)
+	var arreio: Rect2 = metal if blindado else correia
 
 	## Cabeça. A face vai na frente, o cabelo em todo o resto — é o mesmo truque
 	## de mapeamento que a época usava para gastar uma célula de atlas só.
 	var st := LowPoly.abrir()
-	LowPoly.caixa(st, Vector3(0.0, 0.105 * alto, 0.0),
-		Vector3(0.205, 0.215, 0.20) * alto, LowPoly.regiao(1, 0), branco,
+	## Cabeça quase tão larga quanto os ombros. É o que separa a proporção de
+	## RPG tático da de boneco realista, e é o que mantém o rosto visível
+	## quando a unidade ocupa poucos pixels.
+	LowPoly.caixa(st, Vector3(0.0, 0.128 * alto, 0.0),
+		Vector3(0.255, 0.268, 0.245) * alto, LowPoly.regiao(1, 0), branco,
 		{"frente": LowPoly.regiao(0, 0)})
 	_pendurar("cabeca", st)
 
@@ -147,14 +246,55 @@ func _vestir_aliado(p: Dictionary) -> void:
 		{"tras": LowPoly.regiao(3, 0), "esq": LowPoly.regiao(3, 1), "dir": LowPoly.regiao(3, 1)})
 	## Pescoço. Some quase por completo sob o queixo, mas sem ele a cabeça fica
 	## apoiada direto no peito e o boneco perde a articulação toda.
-	LowPoly.caixa(st, Vector3(0.0, 0.375 * alto, 0.0),
-		Vector3(0.095, 0.06, 0.095) * alto, LowPoly.regiao(0, 0), branco)
+	LowPoly.caixa(st, Vector3(0.0, 0.352 * alto, 0.0),
+		Vector3(0.105, 0.05, 0.105) * alto, LowPoly.regiao(0, 0), branco)
+	## Gola alta fechando o pescoço. Peça pequena, mas é ela que impede a
+	## cabeça de parecer pousada no peito. Quem tem capa já ganha a gola
+	## dela em `_capa`, e duas empilhadas viravam um colarinho gordo.
+	if not bool(p.get("capa", false)):
+		LowPoly.tronco(st, Vector3(0.0, 0.342 * alto, 0.0),
+			Vector3(0.20 * largo, 0.075, 0.175) * alto, Vector2(1.14, 1.14),
+			arreio, branco)
+
+	## Bandoleira: a correia que atravessa o peito na diagonal. É o detalhe
+	## que mais tira o torso do estado de caixa de cor única — a mesma
+	## razão de existir no sprite.
+	##
+	## Feita de blocos em escada, e não de uma chapa inclinada. Chapa saiu
+	## primeiro e ficava quase preta: a face visível dela acabava com a
+	## normal apontando para dentro do peito, e a luz por vértice só lhe
+	## dava o ambiente. Bloco tem as seis faces com normal certa, ganha o
+	## sombreado de forma como qualquer outra peça — e diagonal em degrau
+	## é exatamente como pixel art desenha diagonal.
+	## `zf` tem de cair FORA da face do peito (que está em -0.0925 * alto),
+	## senão os blocos afundam no torso e só as quinas aparecem.
+	var zf := -0.101 * alto
+	var lb := 0.30 * largo * alto
+	## Os blocos têm de se sobrepor: com passo maior que o próprio bloco a
+	## correia sai picada, lendo como bolsos soltos no peito.
+	var passos := 7
+	for i in range(passos):
+		var t := float(i) / float(passos - 1)
+		LowPoly.caixa(st,
+			Vector3(lerpf(-lb * 0.40, lb * 0.40, t), lerpf(0.310, 0.062, t) * alto, zf),
+			Vector3(0.118 * largo, 0.072, 0.024) * alto, correia, branco)
+	## Fecho de metal no meio da correia.
+	LowPoly.caixa(st, Vector3(-lb * 0.06, 0.194 * alto, zf - 0.012 * alto),
+		Vector3(0.062, 0.062, 0.020) * alto, acento, branco)
 	_pendurar("torso", st)
 
 	## Quadril: peça curta em couro, ligando torso e pernas.
 	st = LowPoly.abrir()
 	LowPoly.caixa(st, Vector3(0.0, 0.015 * alto, 0.0),
 		Vector3(0.28 * largo, 0.14, 0.185) * alto, LowPoly.regiao(1, 1), branco)
+	## Cinto, com fivela na frente e bolsa no quadril esquerdo. O cinto é a
+	## peça que separa tronco de pernas; sem ele os dois viram um bloco só.
+	LowPoly.caixa(st, Vector3(0.0, 0.062 * alto, 0.0),
+		Vector3(0.30 * largo, 0.058, 0.20) * alto, correia, branco)
+	LowPoly.caixa(st, Vector3(0.0, 0.062 * alto, -0.104 * alto),
+		Vector3(0.078, 0.052, 0.022) * alto, metal, branco)
+	LowPoly.caixa(st, Vector3(-0.16 * largo * alto, 0.0, -0.03 * alto),
+		Vector3(0.075, 0.10, 0.062) * alto, LowPoly.regiao(1, 1), branco)
 	_pendurar("quadril", st)
 
 	for lado in ["e", "d"]:
@@ -166,39 +306,63 @@ func _vestir_aliado(p: Dictionary) -> void:
 		LowPoly.tronco(st, Vector3(0.0, -0.035 * alto, 0.0),
 			Vector3(0.13 * largo, 0.10, 0.15) * alto, Vector2(1.06, 1.06),
 			LowPoly.regiao(3, 1), branco)
-		LowPoly.tronco(st, Vector3(0.0, -0.135 * alto, 0.0),
-			Vector3(0.105, 0.23, 0.105) * alto, Vector2(0.88, 0.88),
+		## Aba da ombreira: chapa fina por cima do bloco. É a quina dela que
+		## desenha o ombro contra o céu — sem aba, a ombreira lê como uma
+		## almofada e a silhueta perde o porte.
+		LowPoly.caixa(st, Vector3(0.0, 0.018 * alto, 0.0),
+			Vector3(0.152 * largo, 0.032, 0.168) * alto, arreio, branco)
+		LowPoly.tronco(st, Vector3(0.0, -0.125 * alto, 0.0),
+			Vector3(0.118, 0.20, 0.118) * alto, Vector2(0.88, 0.88),
 			LowPoly.regiao(0, 1), branco)
 		_pendurar("ombro_" + lado, st)
 
 		st = LowPoly.abrir()
-		LowPoly.tronco(st, Vector3(0.0, -0.105 * alto, 0.0),
-			Vector3(0.09, 0.21, 0.09) * alto, Vector2(0.92, 0.92),
+		LowPoly.tronco(st, Vector3(0.0, -0.092 * alto, 0.0),
+			Vector3(0.102, 0.185, 0.102) * alto, Vector2(0.92, 0.92),
 			LowPoly.regiao(0, 1), branco)
+		## Braçadeira no punho. Fecha o antebraço e diz onde a manga termina;
+		## sem ela a mão nascia direto do tecido.
+		LowPoly.caixa(st, Vector3(0.0, -0.156 * alto, 0.0),
+			Vector3(0.118, 0.055, 0.118) * alto, arreio, branco)
 		_pendurar("cotovelo_" + lado, st)
 
 		## Mão: um cubinho na cor da pele, encaixado no fim do antebraço. O
 		## centro em zero é o que fecha a emenda — deslocado, sobrava um vão e a
 		## mão parecia solta.
 		st = LowPoly.abrir()
-		LowPoly.caixa(st, Vector3(0.0, -0.045 * alto, 0.0),
-			Vector3(0.10, 0.10, 0.10) * alto, LowPoly.regiao(0, 0), branco)
+		LowPoly.caixa(st, Vector3(0.0, -0.05 * alto, 0.0),
+			Vector3(0.118, 0.115, 0.118) * alto, LowPoly.regiao(1, 3), branco)
 		_pendurar("mao_" + lado, st)
 
 		st = LowPoly.abrir()
-		LowPoly.tronco(st, Vector3(0.0, -0.15 * alto, 0.0),
-			Vector3(0.125, 0.30, 0.135) * alto, Vector2(0.86, 0.86),
+		LowPoly.tronco(st, Vector3(0.0, -0.132 * alto, 0.0),
+			Vector3(0.142, 0.265, 0.15) * alto, Vector2(0.86, 0.86),
 			LowPoly.regiao(1, 1), branco)
 		_pendurar("coxa_" + lado, st)
 
 		## Canela mais a bota. A bota alarga na base: apoio visual, e some o
 		## efeito de perna terminando no ar.
 		st = LowPoly.abrir()
-		LowPoly.tronco(st, Vector3(0.0, -0.135 * alto, 0.0),
-			Vector3(0.105, 0.25, 0.11) * alto, Vector2(0.94, 0.94),
+		LowPoly.tronco(st, Vector3(0.0, -0.112 * alto, 0.0),
+			Vector3(0.118, 0.20, 0.122) * alto, Vector2(0.94, 0.94),
 			LowPoly.regiao(1, 1), branco)
-		LowPoly.caixa(st, Vector3(0.0, -0.285 * alto, -0.025 * alto),
-			Vector3(0.13, 0.075, 0.195) * alto, LowPoly.regiao(3, 2), branco)
+		## Bota encorpada. Na referência o pé é a peça mais pesada do boneco:
+		## é ela que dá a sensação de peso plantado no chão em vez de perna
+		## terminando no ar.
+		## A bota usava a célula LISO, que é pintada com a cor da ROUPA: o pé
+		## saía vermelho debaixo de uma calça marrom e lia como um pedestal
+		## sob o boneco. Célula de perna, escurecida por cor de vértice.
+		LowPoly.caixa(st, Vector3(0.0, -0.248 * alto, -0.028 * alto),
+			Vector3(0.158, 0.098, 0.215) * alto, LowPoly.regiao(1, 1),
+			Color(0.62, 0.60, 0.62))
+		## Cano da bota: a aba larga onde o couro dobra. É o que faz a perna
+		## terminar numa BOTA em vez de terminar num tubo.
+		LowPoly.caixa(st, Vector3(0.0, -0.196 * alto, 0.0),
+			Vector3(0.142, 0.058, 0.146) * alto, correia, branco)
+		if blindado:
+			## Joelheira: só em quem é blindado.
+			LowPoly.caixa(st, Vector3(0.0, -0.018 * alto, -0.042 * alto),
+				Vector3(0.132, 0.088, 0.062) * alto, metal, branco)
 		_pendurar("joelho_" + lado, st)
 
 	if bool(p.get("capa", false)):
@@ -215,8 +379,12 @@ func _capa(alto: float, largo: float) -> void:
 	var r := LowPoly.regiao(2, 1)
 	var z := 0.115 * alto
 	var topo := 0.38 * alto
-	var base := -0.30 * alto
-	var meio := 0.20 * largo * alto
+	## A capa parava em -0.30 e, vista de frente, a barra passava por trás
+	## dos pés e lia como um pedestal debaixo do boneco. Encurtada, ela para
+	## na altura da panturrilha, que é onde capa de personagem em campo
+	## isométrico tem de parar para não comer a sombra.
+	var base := -0.16 * alto
+	var meio := 0.17 * largo * alto
 	var abre := 0.30 * largo * alto
 	LowPoly.chapa(st,
 		Vector3(-meio, base, z + 0.06 * alto),
@@ -252,7 +420,7 @@ func _cabeca_equipada(tipo: String, alto: float, largo: float) -> void:
 				Vector3(0.245, 0.10, 0.235) * alto, metal, branco)
 			LowPoly.caixa(st, Vector3(0.0, y + 0.045 * alto, -0.11 * alto),
 				Vector3(0.245, 0.045, 0.03) * alto, metal, branco)
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				LowPoly.caixa(st, Vector3(0.112 * alto * s, y - 0.01 * alto, 0.0),
 					Vector3(0.03, 0.14, 0.235) * alto, metal, branco)
 			## Crista: chapa alta no eixo do crânio.
@@ -266,7 +434,12 @@ func _cabeca_equipada(tipo: String, alto: float, largo: float) -> void:
 				Vector3(0.25, 0.21, 0.24) * alto, metal, branco)
 			## Visor: fenda escura escavada na frente, com brilho de olho dentro.
 			LowPoly.caixa(st, Vector3(0.0, y + 0.035 * alto, -0.125 * alto),
-				Vector3(0.19, 0.035, 0.015) * alto, LowPoly.regiao(0, 0), branco)
+				Vector3(0.19, 0.048, 0.015) * alto, LowPoly.regiao(3, 1),
+				Color(0.16, 0.16, 0.21))
+			## Fio de luz dentro da fenda: sem ele o elmo fechado é uma caixa
+			## com um risco preto e o personagem perde o olhar por completo.
+			LowPoly.caixa(st, Vector3(0.0, y + 0.035 * alto, -0.129 * alto),
+				Vector3(0.15, 0.016, 0.008) * alto, acento, branco)
 			LowPoly.ponta(st, Vector3(0.0, y + 0.16 * alto, 0.0),
 				Vector2(0.18, 0.18) * alto, 0.09 * alto, acento, branco)
 		"capuz":
@@ -275,7 +448,7 @@ func _cabeca_equipada(tipo: String, alto: float, largo: float) -> void:
 				Vector3(0.27, 0.20, 0.26) * alto, Vector2(0.44, 0.44), pano, branco)
 			LowPoly.caixa(st, Vector3(0.0, y + 0.085 * alto, -0.10 * alto),
 				Vector3(0.26, 0.05, 0.07) * alto, pano, branco)
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				LowPoly.caixa(st, Vector3(0.125 * alto * s, y + 0.02 * alto, 0.02 * alto),
 					Vector3(0.035, 0.17, 0.24) * alto, pano, branco)
 		"faixa":
@@ -302,7 +475,7 @@ func _cabeca_equipada(tipo: String, alto: float, largo: float) -> void:
 		"galhada":
 			LowPoly.caixa(st, Vector3(0.0, y + 0.08 * alto, 0.01 * alto),
 				Vector3(0.24, 0.05, 0.24) * alto, couro, branco)
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				## Galho em duas chapas cruzadas: de qualquer ângulo sobra
 				## silhueta, que é o problema de chapa única.
 				var base := Vector3(0.09 * alto * s, y + 0.09 * alto, 0.0)
@@ -329,7 +502,7 @@ func _cabeca_equipada(tipo: String, alto: float, largo: float) -> void:
 			LowPoly.caixa(st, Vector3(0.0, y + 0.075 * alto, 0.0),
 				Vector3(0.245, 0.045, 0.23) * alto, couro, branco)
 
-	_pendurar("cabeca", st)
+	_pendurar("cabeca", st, Vector3.ZERO, ESCALA_CHAPEU)
 
 
 func _arma(tipo: String, alto: float) -> void:
@@ -501,7 +674,7 @@ func _vestir_inimigo(forma: String, p: Dictionary) -> void:
 		"bruto":
 			## Chifres largos: a leitura de "isto bate forte" tem que vir da
 			## silhueta, antes de qualquer número no HUD.
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				LowPoly.caixa(st, Vector3(0.16 * alto * largo * s, 0.19 * alto, 0.0),
 					Vector3(0.14, 0.05, 0.06) * alto, LowPoly.regiao(3, 1), branco)
 		"bicho":
@@ -673,9 +846,11 @@ func _marca_inimiga(marca: String, alto: float, largo: float) -> void:
 ## `giro` inclina a peça dentro do osso. Serve para arma comprida: pendurada
 ## reta, a haste fica exatamente atrás do braço e some da silhueta de frente —
 ## o cajado virava um risco de dois pixels. Inclinada para fora, ela aparece.
-func _pendurar(osso: String, st: SurfaceTool, giro := Vector3.ZERO) -> void:
+func _pendurar(osso: String, st: SurfaceTool, giro := Vector3.ZERO,
+		escala := 1.0) -> void:
 	var mi := MeshInstance3D.new()
 	mi.rotation_degrees = giro
+	mi.scale = Vector3.ONE * escala
 	mi.mesh = LowPoly.fechar(st)
 	mi.material_override = _material
 	## Sem sombra projetada: a época não tinha, e o disco no chão já resolve o
