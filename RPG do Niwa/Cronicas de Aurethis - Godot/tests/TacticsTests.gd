@@ -49,6 +49,9 @@ func _ready() -> void:
 	_teste_todo_mundo_encara_a_oposicao()
 	_teste_a_camera_nao_vira_ninguem()
 	_teste_o_turno_nao_apaga_a_direcao_escolhida()
+	_teste_a_ia_e_o_jogo_contam_o_mesmo_dano()
+	_teste_a_ia_nao_bate_em_quem_e_imune()
+	_teste_a_ia_enxerga_o_perigo_do_tile()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1595,6 +1598,41 @@ func _teste_poses_de_evento() -> void:
 	_ok(morte_em_pe.is_empty(), "e o corpo caído fica mais largo que alto%s" % (
 		"" if morte_em_pe.is_empty() else " — " + ", ".join(morte_em_pe)))
 
+	## --- E ninguém GIRA ao apanhar ---
+	##
+	## As três vistas são desenhos DIFERENTES, não ângulos do mesmo. Trocar de
+	## vista no meio de uma reação de meio segundo é a coisa mais visível que
+	## este sistema faz — o personagem leva a pancada, gira para encarar a
+	## câmera e volta.
+	##
+	## Ficou urgente quando a escolha de vista deixou de ser relativa à câmera e
+	## passou a sair só do `facing`: o perfil, que antes quase não aparecia,
+	## virou metade das direções. O que era um defeito adormecido passou a
+	## acontecer o tempo todo — onze dos dezesseis giravam.
+	##
+	## A célula de DANO desenhada é exceção e vale em qualquer vista: ela é o
+	## quadro de reação que o autor desenhou, e o ângulo dela é escolha dele.
+	var permitido := {
+		"frente": [ArteImportada.DANO, ArteImportada.GUARDA, ArteImportada.FRENTE],
+		"costas": [ArteImportada.DANO, ArteImportada.COSTAS],
+		"perfil": [ArteImportada.DANO, ArteImportada.PERFIL, ArteImportada.PERFIL_B],
+	}
+	var girando: Array[String] = []
+	for quem: String in Identidades.nomes():
+		var arq := String(ArteImportada.ARQUETIPO_DE_HEROI.get(quem, ""))
+		for vista: String in permitido.keys():
+			## Pela MESMA função que `textura()` usa. A primeira versão deste
+			## teste refazia a conta chamando `_coluna_existente` na mão, e
+			## passava até com o conserto revertido — porque quem tinha
+			## deixado de passar a vista era `textura()`, e o teste nunca
+			## chegava lá.
+			var usada := int(ArteImportada.resolver(arq, "dano", vista)
+				.get("coluna", -1))
+			if not (permitido[vista] as Array).has(usada):
+				girando.append("%s/%s" % [quem, vista])
+	_ok(girando.is_empty(), "e ninguém troca de vista ao apanhar%s" % (
+		"" if girando.is_empty() else " — gira: " + ", ".join(girando)))
+
 
 func _teste_o_golpe_tem_mais_de_uma_imagem() -> void:
 	print("
@@ -1907,6 +1945,108 @@ func _teste_o_turno_nao_apaga_a_direcao_escolhida() -> void:
 	_ok(proximo.facing == escolhido,
 		"e ele acordou olhando para onde parou (%s, escolhido %s)" % [
 			str(proximo.facing), str(escolhido)])
+
+
+func _teste_a_ia_e_o_jogo_contam_o_mesmo_dano() -> void:
+	print("
+[uma conta de dano só]")
+
+	## `TacticalCombat.dano_esperado` tem de dar no MESMO lugar que `resolver`,
+	## tirada a sorte. É a razão de a função existir: a IA refazia a conta por
+	## fora e pela metade, e duas contas de dano num jogo de dano é uma a mais —
+	## regra nova nasce certa numa e errada na outra, e a que fica errada é sempre
+	## a que ninguém olha.
+	var b := _batalha_simples()
+	var atacante: TacticalUnit = b.inimigos[0]
+	var alvo: TacticalUnit = b.aliados[0]
+	var esperado := TacticalCombat.dano_esperado(b.grid, atacante, alvo, 1.0, true,
+		Elements.BRASA)
+	var r := RandomNumberGenerator.new()
+	r.seed = 12345
+	var soma := 0.0
+	var n := 400
+	for _i in range(n):
+		var g := TacticalCombat.resolver(b.grid, atacante, alvo, 1.0, true, r,
+			Elements.BRASA)
+		soma += g.dano
+	var medio := soma / float(n)
+	## A folga de 20% cobre o crítico, que puxa a média para cima de propósito e
+	## de propósito fica FORA da conta esperada — planejar contando com crítico é
+	## apostar, não decidir.
+	_ok(absf(medio - esperado) <= maxf(2.0, esperado * 0.20),
+		"o esperado bate com o rolado (esperado %.1f, média de %d golpes %.1f)" % [
+			esperado, n, medio])
+
+	## E imune é zero nos dois, sem exceção.
+	alvo.resistencias[Elements.BRASA] = Elements.IMUNE
+	_ok(TacticalCombat.dano_esperado(b.grid, atacante, alvo, 1.0, true,
+			Elements.BRASA) == 0.0,
+		"e imune vale zero na conta esperada")
+	var gi := TacticalCombat.resolver(b.grid, atacante, alvo, 1.0, true, r,
+		Elements.BRASA)
+	_ok(gi.dano == 0.0, "e zero no golpe de verdade também")
+
+
+func _teste_a_ia_nao_bate_em_quem_e_imune() -> void:
+	print("
+[a IA olha o elemento antes de gastar o MP]")
+
+	## Um inimigo de brasa pontuava ALTO contra quem é imune a brasa: gastava o
+	## MP, gastava a recarga, e tirava zero. Do lado de quem joga isso não se lê
+	## como IA fraca — lê-se como jogo quebrado, porque a tela escreve "Imune" e
+	## o bicho insiste na mesma coisa no turno seguinte.
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.inimigos[0]
+	var duro: TacticalUnit = b.aliados[0]
+	var mole: TacticalUnit = b.aliados[1]
+	duro.resistencias[Elements.BRASA] = Elements.IMUNE
+	mole.resistencias[Elements.BRASA] = Elements.NEUTRO
+	_ok(TacticsAI._nota_golpe(b, u, duro, 1.0, true, Elements.BRASA) == 0.0,
+		"queimar quem é imune a brasa não vale nota nenhuma")
+	_ok(TacticsAI._nota_golpe(b, u, mole, 1.0, true, Elements.BRASA) > 0.0,
+		"e queimar quem não é continua valendo")
+
+	## E o físico continua passando por cima disso: imunidade a brasa não protege
+	## de espada, e uma IA que confundisse as duas pararia de atacar.
+	_ok(TacticsAI._nota_golpe(b, u, duro, 1.0, false, Elements.FISICO) > 0.0,
+		"e o golpe físico nele continua valendo a pena")
+
+
+func _teste_a_ia_enxerga_o_perigo_do_tile() -> void:
+	print("
+[a IA enxerga onde dói parar]")
+
+	## O mapa de ameaça: quanto o outro lado consegue despejar em cada tile no
+	## próximo turno. Antes disso a IA pontuava só o que CONSEGUIA fazer e nunca
+	## o que iam fazer com ela, então um bicho com dez de vida caminhava para o
+	## meio de quatro heróis por dois pontos de aproximação. Não lia como IA
+	## agressiva; lia como IA que não está jogando.
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.inimigos[0]
+	var mapa := TacticsAI._mapa_de_ameaca(b, u, b.vivos(b.aliados))
+	_ok(not mapa.is_empty(), "o mapa de ameaça não sai vazio (%d tiles)" % mapa.size())
+
+	## Colado num herói tem de doer mais que a casa dele próprio lá longe.
+	var colado: Vector2i = b.aliados[0].cell + Vector2i(1, 0)
+	_ok(float(mapa.get(colado, 0.0)) > 0.0,
+		"a casa ao lado de um herói está sob ameaça (%.0f)" % float(mapa.get(colado, 0.0)))
+
+	## E o perigo tem de MEXER na nota. A comparação é o mesmo tile avaliado com
+	## e sem o mapa, para isolar exatamente esta parcela.
+	var sem := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), null, {})
+	var com := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), null,
+		{u.cell: u.hp * 2.0})
+	_ok(float(com["nota"]) < float(sem["nota"]),
+		"um tile mortal pontua menos que o mesmo tile seguro (%.1f contra %.1f)" % [
+			float(com["nota"]), float(sem["nota"])])
+
+	## Mas não pode virar covardia: com a vida CHEIA, atacar tem de continuar
+	## ganhando de recuar. É a proporção entre PESO_AMEACA e PESO_PODER_ATACAR,
+	## e um inimigo que foge sempre que apanha é pior de enfrentar que um burro,
+	## porque transforma toda luta em perseguição.
+	_ok(absf(TacticsAI.PESO_AMEACA) < TacticsAI.PESO_PODER_ATACAR,
+		"e o medo nunca pesa mais que a vontade de atacar (%.0f contra %.0f)" % [
+			absf(TacticsAI.PESO_AMEACA), TacticsAI.PESO_PODER_ATACAR])
 
 
 ## Quantos pixels de fato desenhados uma imagem tem.

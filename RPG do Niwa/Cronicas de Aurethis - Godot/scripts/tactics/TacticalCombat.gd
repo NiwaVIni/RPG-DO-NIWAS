@@ -247,6 +247,57 @@ static func _multiplicador_de_traco(grid: BattleGrid, atacante: TacticalUnit,
 	return m
 
 
+## O dano que um golpe DEVE render, sem rolar dado nenhum.
+##
+## Existe porque a IA precisava saber quanto vale bater em alguém, e até aqui
+## ela refazia a conta por fora, com a metade das regras. O que ela ignorava não
+## era detalhe: **elemento**. Um inimigo com habilidade de brasa pontuava alto
+## contra quem era IMUNE a brasa, gastava o MP e a recarga, e tirava zero. Do
+## lado de quem joga isso não se lê como IA fraca — lê-se como jogo quebrado,
+## porque o número que aparece na tela é "Imune" e o bicho insiste.
+##
+## Também ignorava a MURALHA do alvo, o bônus de flanco e os cinco traços de
+## `_multiplicador_de_traco`. Duas contas de dano num jogo de dano é uma a mais:
+## qualquer regra nova nasce certa numa e errada na outra, e a que fica errada é
+## sempre a que ninguém olha.
+##
+## O que fica de fora é só o que é SORTE: a variação de ±8%, o crítico e o
+## teste de acerto. Planejar em cima do valor esperado é o certo — uma IA que
+## conta com crítico está apostando, não decidindo.
+static func dano_esperado(grid: BattleGrid, atacante: TacticalUnit,
+		alvo: TacticalUnit, poder: float = 1.0, magico: bool = false,
+		elemento: String = Elements.FISICO) -> float:
+	var elem := elemento
+	if elem == Elements.FISICO and atacante.tem_traco(Identidades.BRASA_VIVA):
+		elem = Elements.BRASA
+	var fator := alvo.resistencia_a(elem)
+	if atacante.tem_traco(Identidades.GELO_ETERNO) and magico 		and fator > 0.01 and fator < 1.0:
+		fator = 1.0 - (1.0 - fator) * 0.5
+	if fator <= 0.01:
+		return 0.0
+
+	var ofensa := atacante.mat if magico else atacante.atk
+	var defesa := alvo.mdf if magico else alvo.def
+	if alvo.tem_traco(Identidades.MURALHA) and not alvo.moved:
+		defesa *= 1.40
+	var bruto := ofensa * poder - defesa * PESO_DEFESA
+
+	var alt := vantagem_altura(grid, atacante, alvo)
+	if atacante.tem_traco(Identidades.VENTO):
+		alt = maxi(0, alt)
+	bruto *= 1.0 + float(alt) * BONUS_ALTURA_DANO
+
+	var orient := orientacao(atacante, alvo)
+	if orient == "costas":
+		bruto *= 1.0 + BONUS_COSTAS_DANO
+	elif orient == "flanco":
+		bruto *= 1.0 + BONUS_COSTAS_DANO * 0.5
+
+	bruto *= _multiplicador_de_traco(grid, atacante, alvo, magico)
+	bruto *= fator
+	return maxf(DANO_MINIMO, round(bruto))
+
+
 ## Cura escala com MAT para o Clérigo continuar ganhando com nível.
 static func resolver_cura(lancador: TacticalUnit, alvo: TacticalUnit, poder: float,
 		rng: RandomNumberGenerator = null) -> Golpe:

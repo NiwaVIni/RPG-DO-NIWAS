@@ -684,3 +684,101 @@ desenhos distintos, e `_atualizar_giro` não pode voltar a consultar a câmera (
 do fonte de propósito — não se prova por chamada que uma função *não* olha para
 algo, e a regressão aqui seria justamente alguém reintroduzindo a consulta achando
 que corrige o ângulo).
+
+### Adendo — o facing por tabela reabriu o problema da vista (25/08/2026)
+
+A frente 6 trocou `_atualizar_giro` por uma tabela const (`VISTA_DO_FACING`),
+indexada só pelo `facing` da unidade. Pedido do dono: girar a câmera não pode
+girar o elenco. Efeito colateral que ninguém tinha como prever de fora da
+frente de arte:
+
+**A vista PERFIL passou de rara a metade das direções.** Na conta velha, com a
+câmera no ângulo padrão, nenhum dos quatro cardeais caía perto do perpendicular
+e o perfil quase não aparecia em jogo. Agora leste e oeste o usam sempre.
+
+Isso transformou um defeito adormecido em defeito constante. O `RECUO` era uma
+lista só, sem vista, e para o dano ela terminava em GUARDA ou FRENTE — duas
+células desenhadas DE FRENTE. Medindo os dezesseis: **onze deles, ao apanhar de
+perfil ou de costas, trocavam para uma célula frontal.** O personagem levava a
+pancada, girava para encarar a câmera e voltava meio segundo depois. É o mesmo
+erro que a esquiva cometia, agora com o gatilho puxado o tempo todo.
+
+Conserto: `RECUO_POR_VISTA`. O dano recua primeiro para o desenho que MANTÉM A
+DIREÇÃO (perfil para perfil, costas para costas) e só depois para o resto. Todos
+os dezesseis têm perfil e costas, então na prática ninguém gira mais.
+
+A derrota está escrita ao contrário de propósito — procura a célula de DANO
+antes da célula da vista. Um corpo comprimido a menos da metade da altura já não
+tem direção legível; o que ainda se lê é a POSTURA de origem, e uma célula de
+dano, já curvada, vira um corpo caído muito melhor que uma de perfil em pé.
+
+### E um teste que não testava nada
+
+A primeira versão do teste dessa regra chamava `_coluna_existente` na mão,
+passando a vista. Ele passava — **inclusive com o conserto revertido**, porque
+quem tinha deixado de passar a vista era `textura()`, e o teste nunca chegava
+lá. Um teste que REPRODUZ o caminho em vez de PERCORRÊ-LO não prova nada; só
+documenta a opinião de quem o escreveu.
+
+Por isso a decisão de qual célula usar saiu de dentro de `textura()` e virou
+`ArteImportada.resolver()`, que os dois chamam. Hoje o teste reprova com os
+dezesseis nomes na tela quando o conserto sai — conferido revertendo.
+
+A regra geral que fica: **todo teste de visual tem de ser verificado revertendo
+o conserto.** Foi assim que o defeito do dano apareceu (a suíte cobrava que a
+textura existisse, e ela existia: era a de parado) e foi assim que este teste
+foi pego mentindo.
+
+## Frente 6 — a IA para de bater em quem é imune, e passa a enxergar perigo
+
+### Duas contas de dano, e a errada era a que ninguém olhava
+
+`TacticsAI._nota_golpe` refazia a conta de dano por fora, com metade das regras.
+O que ficava de fora não era detalhe:
+
+- **elemento.** Um inimigo com habilidade de brasa pontuava alto contra quem é
+  IMUNE a brasa. Gastava o MP, gastava a recarga, e tirava zero. Do lado de quem
+  joga isso não se lê como IA fraca — lê-se como jogo quebrado, porque a tela
+  escreve "Imune" e o bicho insiste na mesma coisa no turno seguinte.
+- a **Muralha** do alvo (quarenta por cento de defesa a mais);
+- o bônus de **flanco**;
+- os cinco traços de `_multiplicador_de_traco`.
+
+Agora existe `TacticalCombat.dano_esperado`, que é a conta do jogo menos o que é
+sorte — a variação de ±8%, o crítico e o teste de acerto. A IA usa essa. Um teste
+roda quatrocentos golpes de verdade e confere que a média cai onde o esperado
+diz, com folga de 20% para o crítico.
+
+Um efeito lateral que vale nomear: **o abate agora é pesado pela chance de acerto.**
+Com 40% de acerto, "esse golpe mata" é uma aposta, não um abate, e a IA que corria
+atrás dela deixava de fazer a jogada certa por causa de uma que dá errado seis
+vezes em dez.
+
+### O mapa de ameaça
+
+A IA pontuava só o que ela CONSEGUIA fazer, nunca o que iam fazer com ela. Um
+bicho com dez de vida caminhava para o meio de quatro heróis por dois pontos de
+aproximação. Não lê como IA agressiva; lê como IA que não está jogando.
+
+`_mapa_de_ameaca` soma, por tile, o dano que cada oponente vivo consegue despejar
+ali no próximo turno — onde ele chega, e de onde ele bate. O risco entra na nota
+como FRAÇÃO da vida que resta, não em pontos: trinta de dano é um arranhão num
+colosso e é a morte num trapaceiro, e a mesma linha tem de servir aos dois.
+
+Duas aproximações assumidas: o dano é medido com a unidade onde ela está agora, e
+não em cada tile candidato; e supõe-se todo oponente capaz de atacar de qualquer
+tile que alcance. As duas erram para MAIS perigo, e uma IA que superestima o risco
+erra para o lado cauteloso — que é o lado em que o erro não parece burrice.
+
+`PESO_AMEACA` é 45 contra os 100 de `PESO_PODER_ATACAR`, e a proporção é a regra
+de design, travada por teste: atacar continua ganhando de recuar em quase toda
+situação. Um inimigo que foge sempre que apanha é pior de enfrentar que um
+inimigo burro, porque transforma cada luta em perseguição. O que este peso compra
+é só o caso extremo — quem está a um golpe de cair para de se enfiar no meio de
+quatro.
+
+### O que NÃO foi medido
+
+Que a IA ficou mais difícil de vencer. Os testes provam que ela deixou de fazer
+duas coisas erradas e passou a considerar uma coisa nova; nenhum deles mede taxa
+de vitória em partida cheia, e eu não vou afirmar o que não medi.

@@ -404,6 +404,43 @@ static func cobre(u: TacticalUnit) -> bool:
 	return arquetipo_de(u) != ""
 
 
+## Qual CÉLULA e qual quadro derivado esta pose e vista usam neste arquétipo.
+##
+## Devolve `{"coluna": int, "derivada": String}`, com coluna `-1` quando não há
+## desenho. Não toca em disco de imagem nem em cache: é só a decisão.
+##
+## Está separada de `textura()` de propósito, e a razão é um teste que eu
+## escrevi errado antes de acertar. A regra "ninguém troca de vista ao apanhar"
+## precisa ser cobrada, e a primeira versão do teste chamava `_coluna_existente`
+## direto, passando a vista na mão. Ele passava — inclusive com o conserto
+## REVERTIDO, porque quem tinha deixado de passar a vista era `textura()`, e o
+## teste nunca chegava lá. Um teste que reproduz o caminho em vez de percorrê-lo
+## não prova nada; só documenta a opinião de quem o escreveu.
+##
+## Com a decisão num lugar só, cobrar esta função é cobrar o que o jogo faz.
+static func resolver(arquetipo: String, pose: String, vista: String) -> Dictionary:
+	var vazio := {"coluna": -1, "derivada": ""}
+	if arquetipo == "":
+		return vazio
+	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
+	if mapa == null:
+		return vazio
+	var desejada := int((mapa as Dictionary).get(vista, -1))
+	if desejada < 0:
+		return vazio
+	var coluna := _coluna_existente(arquetipo, desejada, vista)
+	if coluna < 0:
+		return vazio
+	## A derivada entra na CHAVE do cache: parado e `parado2` saem da mesma
+	## célula e têm de virar duas texturas diferentes.
+	var derivada := String(DERIVADA.get(pose, ""))
+	## Célula pedida ausente e pose de reação: reconstrói em vez de só recuar.
+	## Ver `SOCORRO` — é o que impede metade do elenco de apanhar em pé.
+	if coluna != desejada and SOCORRO.has(desejada):
+		derivada = String(SOCORRO[desejada])
+	return {"coluna": coluna, "derivada": derivada}
+
+
 ## A textura desenhada para esta unidade nesta pose e vista, ou `null`.
 ##
 ## Devolver `null` é o caminho normal, e não um erro: dez dos dezesseis
@@ -429,24 +466,11 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	## pessoa está segurando, e isso não é negociável.
 	if u.arma_id != "":
 		return null
-	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
-	if mapa == null:
-		return null
-	var coluna := int((mapa as Dictionary).get(vista, -1))
+	var escolha := resolver(arq, pose, vista)
+	var coluna := int(escolha.get("coluna", -1))
 	if coluna < 0:
 		return null
-
-	var desejada := coluna
-	coluna = _coluna_existente(arq, coluna)
-	if coluna < 0:
-		return null
-	## A derivada entra na CHAVE do cache: parado e `parado2` saem da mesma
-	## célula e têm de virar duas texturas diferentes.
-	var derivada := String(DERIVADA.get(pose, ""))
-	## Célula pedida ausente e pose de reação: reconstrói em vez de só recuar.
-	## Ver `SOCORRO` — é o que impede metade do elenco de apanhar em pé.
-	if coluna != desejada and SOCORRO.has(desejada):
-		derivada = String(SOCORRO[desejada])
+	var derivada := String(escolha.get("derivada", ""))
 	var celula := "%s_%d" % [arq, coluna]
 	var chave := celula if derivada == "" else "%s@%s" % [celula, derivada]
 	if _cache.has(chave):
@@ -691,10 +715,60 @@ const RECUO := {
 }
 
 
-static func _coluna_existente(arquetipo: String, desejada: int) -> int:
+## O recuo do DANO e da DERROTA depende da VISTA. As outras poses não.
+##
+## Isto entrou depois que a escolha de vista deixou de ser relativa à câmera e
+## passou a sair só do `facing` (`UnitSprite3D.VISTA_DO_FACING`). A conta velha
+## quase nunca chegava ao perfil — com a câmera no ângulo padrão, nenhum dos
+## quatro cardeais caía perto do perpendicular. Agora **metade das direções usa
+## o perfil**, e uma vista que era rara virou o caso comum.
+##
+## Isso transformou um defeito adormecido em defeito frequente. `RECUO` é uma
+## lista só, sem vista, e para o dano ela terminava em GUARDA ou FRENTE — duas
+## células desenhadas DE FRENTE. Medindo os dezesseis: **onze deles, ao apanhar
+## de perfil ou de costas, trocavam para uma célula frontal.** Ou seja, o
+## personagem levava a pancada e girava para encarar a câmera, e voltava meio
+## segundo depois.
+##
+## É o mesmo erro que a `esquiva` cometia e que já foi consertado lá: trocar de
+## vista é a coisa mais visível que este sistema faz, porque as três vistas são
+## desenhos DIFERENTES e não ângulos do mesmo. Uma reação de meio segundo não
+## paga esse preço.
+##
+## Então o dano recua primeiro para o desenho que MANTÉM A DIREÇÃO, e só depois
+## para o resto. Todos os dezesseis têm perfil e costas, então na prática
+## nenhum gira mais.
+##
+## A derrota é o caso oposto e por isso está escrita ao contrário: ela procura a
+## célula de DANO antes da célula da vista. Um corpo caído é comprimido a menos
+## da metade da altura (ver `_comprimir`), e depois disso a direção do desenho
+## já não se lê — o que ainda se lê é a POSTURA de origem, e uma célula de dano,
+## que já está curvada, vira um corpo caído muito melhor do que uma de perfil em
+## pé. Aqui vale trocar a vista por uma silhueta melhor; no dano, não.
+const RECUO_POR_VISTA := {
+	"frente": {
+		DANO: [GUARDA, FRENTE],
+		DERROTA: [DANO, GUARDA, FRENTE],
+	},
+	"costas": {
+		DANO: [COSTAS, GUARDA, FRENTE],
+		DERROTA: [DANO, COSTAS, GUARDA, FRENTE],
+	},
+	"perfil": {
+		DANO: [PERFIL, PERFIL_B, GUARDA, FRENTE],
+		DERROTA: [DANO, PERFIL, PERFIL_B, GUARDA, FRENTE],
+	},
+}
+
+
+static func _coluna_existente(arquetipo: String, desejada: int, vista := "") -> int:
 	if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, desejada]):
 		return desejada
-	for alternativa: int in RECUO.get(desejada, [FRENTE]):
+	var cadeia: Array = RECUO.get(desejada, [FRENTE])
+	var por_vista: Variant = RECUO_POR_VISTA.get(vista, null)
+	if por_vista != null and (por_vista as Dictionary).has(desejada):
+		cadeia = (por_vista as Dictionary)[desejada]
+	for alternativa: int in cadeia:
 		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, alternativa]):
 			return alternativa
 	## Nem a de frente existe: o arquétipo está no mapa e não no disco. Isso é

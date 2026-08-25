@@ -29,6 +29,17 @@ const PESO_ALTURA := 8.0
 ## Cada passo de distância até o alvo mais próximo, quando não dá para atacar.
 const PESO_APROXIMAR := -2.0
 
+## Quanto pesa parar num tile que o outro lado alcança. O número é cobrado
+## inteiro quando o perigo daquele tile empata com a vida que resta — ou seja,
+## quando parar ali é morrer no turno seguinte.
+##
+## 45 contra os 100 de PESO_PODER_ATACAR, e a proporção é a regra de design:
+## atacar continua ganhando de recuar em quase toda situação. Um inimigo que
+## foge sempre que apanha é pior de enfrentar que um inimigo burro, porque
+## transforma cada luta em perseguição. O que este peso compra é só o caso
+## extremo: quem está a um golpe de cair para de se enfiar no meio de quatro.
+const PESO_AMEACA := -45.0
+
 
 static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	var plano := Plano.new()
@@ -58,9 +69,12 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 		if socorro != null:
 			return socorro
 
+	var ameaca := _mapa_de_ameaca(b, u, alvos)
+
 	var melhor_nota := -INF
 	for destino in destinos:
-		var avaliacao := _avaliar(b, u, destino, alvos, skill if pode_skill else null)
+		var avaliacao := _avaliar(b, u, destino, alvos, skill if pode_skill else null,
+			ameaca)
 		var nota: float = avaliacao["nota"]
 		if nota > melhor_nota:
 			melhor_nota = nota
@@ -128,11 +142,60 @@ static func _plano_de_cura(b: TacticsBattle, u: TacticalUnit,
 	return melhor
 
 
+## De quanto dano cada tile do campo está sob risco, do ponto de vista de `u`.
+##
+## Para cada oponente vivo: onde ele consegue chegar, e de onde consegue bater.
+## A soma disso, por tile, é o que o outro lado consegue despejar em quem parar
+## ali no próximo turno.
+##
+## Isto existe porque a IA não tinha noção nenhuma de perigo. Ela pontuava só o
+## que CONSEGUIA fazer, nunca o que iam fazer com ela, então um bicho com dez de
+## vida caminhava para o meio de quatro heróis por dois pontos de aproximação.
+## Não lia como IA agressiva; lia como IA que não está jogando.
+##
+## Duas aproximações assumidas, e o porquê de serem aceitáveis:
+##
+## 1. O dano é medido com `u` onde ele está AGORA, e não em cada tile candidato.
+##    Medir por tile multiplicaria a conta pelo número de paradas por nada: o
+##    que muda de um tile para outro é altura e orientação, e o que decide se
+##    vale recuar é a ordem de grandeza, não o último ponto.
+## 2. O oponente é suposto capaz de atacar de qualquer tile que alcance. Ele
+##    pode estar sem MP para a habilidade ou preso atrás de alguém; o erro é
+##    para MAIS perigo, e uma IA que superestima o risco erra para o lado
+##    cauteloso, que é o lado em que o erro não parece burrice.
+static func _mapa_de_ameaca(b: TacticsBattle, u: TacticalUnit,
+		alvos: Array) -> Dictionary:
+	var mapa := {}
+	for quem: TacticalUnit in alvos:
+		var dano := TacticalCombat.dano_esperado(b.grid, quem, u, 1.0, false,
+			Elements.FISICO)
+		if dano <= 0.0:
+			continue
+		var alcance := GridPathfinder.varrer(b.grid, quem)
+		var paradas: Array[Vector2i] = alcance.paradas.duplicate()
+		if not paradas.has(quem.cell):
+			paradas.append(quem.cell)
+		## Os tiles batidos a partir de cada parada. Um dicionário como conjunto
+		## porque as paradas se sobrepõem muito, e somar o mesmo inimigo três
+		## vezes no mesmo tile o faria valer por três.
+		var batidos := {}
+		for parada: Vector2i in paradas:
+			for dx in range(-quem.attack_range, quem.attack_range + 1):
+				var sobra: int = quem.attack_range - absi(dx)
+				for dy in range(-sobra, sobra + 1):
+					if dx == 0 and dy == 0:
+						continue
+					batidos[parada + Vector2i(dx, dy)] = true
+		for c: Vector2i in batidos.keys():
+			mapa[c] = float(mapa.get(c, 0.0)) + dano
+	return mapa
+
+
 ## Quanto vale terminar o turno neste tile. Simula o ataque a partir dali sem
 ## rolar dados: usa o dano ESPERADO (chance de acerto vezes dano médio), senão a
 ## IA ficaria refém da sorte na hora de escolher onde pisar.
 static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
-		alvos: Array, skill: TacticalSkill) -> Dictionary:
+		alvos: Array, skill: TacticalSkill, ameaca: Dictionary = {}) -> Dictionary:
 	var saida := {
 		"nota": 0.0, "acao": "aguardar",
 		"alvo": destino, "habilidade": null,
@@ -154,7 +217,11 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 
 		## Ataque básico
 		if d >= 1 and d <= u.attack_range:
-			var nota := _nota_golpe(b, u, alvo, 1.0, false) + PESO_PODER_ATACAR
+			## O ataque básico entra como físico, que é o que `TacticsBattle` passa
+			## ao resolver. Quem tem BRASA VIVA vira brasa dentro de
+			## `dano_esperado`, no mesmo lugar em que vira no golpe de verdade.
+			var nota := _nota_golpe(b, u, alvo, 1.0, false,
+				Elements.FISICO) + PESO_PODER_ATACAR
 			if nota > melhor:
 				melhor = nota
 				saida["acao"] = "atacar"
@@ -173,7 +240,8 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 					continue
 				if atingido.is_ally == u.is_ally:
 					continue
-				nota_s += _nota_golpe(b, u, atingido, skill.poder, skill.tipo == "magico")
+				nota_s += _nota_golpe(b, u, atingido, skill.poder,
+					skill.tipo == "magico", skill.elemento)
 			if nota_s > 0.0:
 				nota_s += PESO_PODER_ATACAR
 				if nota_s > melhor:
@@ -185,33 +253,44 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 	u.cell = origem
 	u.facing = facing_antigo
 
-	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR
+	## O risco é lido como FRAÇÃO da vida que resta, e não em pontos de dano.
+	## Trinta de dano é um arranhão num colosso e é a morte num trapaceiro, e a
+	## mesma linha tem de servir aos dois. Fica preso em 1 para o tile que mata
+	## não valer menos que o tile que mata duas vezes.
+	var risco := minf(1.0, float(ameaca.get(destino, 0.0)) / maxf(1.0, u.hp))
+
+	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA
 	return saida
 
 
 static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
-		poder: float, magico: bool) -> float:
+		poder: float, magico: bool, elemento := Elements.FISICO) -> float:
 	## Encara o alvo antes de medir: o bônus de costas depende da direção do
 	## golpe, e a IA só fica coerente se medir o que ela realmente vai fazer.
 	u.olhar_para(alvo.cell)
 
+	## A conta vem de `TacticalCombat.dano_esperado`, que é a MESMA usada para
+	## resolver o golpe de verdade. Era refeita aqui, por fora e pela metade, e
+	## a metade que faltava incluia o ELEMENTO: um inimigo de brasa pontuava
+	## alto contra quem é imune a brasa, gastava MP e recarga, e tirava zero.
+	var bruto := TacticalCombat.dano_esperado(b.grid, u, alvo, poder, magico, elemento)
+	## Imune não vale nota nenhuma — nem a de aproximar, nem a de costas. Sem
+	## este zero, bater no imune continuaria ganhando de não bater.
+	if bruto <= 0.0:
+		return 0.0
+
 	var chance := 1.0 if magico else TacticalCombat.chance_acerto(b.grid, u, alvo)
-	var ofensa := u.mat if magico else u.atk
-	var defesa := alvo.mdf if magico else alvo.def
-	var bruto := maxf(TacticalCombat.DANO_MINIMO, ofensa * poder - defesa * TacticalCombat.PESO_DEFESA)
-
-	var alt := TacticalCombat.vantagem_altura(b.grid, u, alvo)
-	bruto *= 1.0 + float(alt) * TacticalCombat.BONUS_ALTURA_DANO
-
 	var orient := TacticalCombat.orientacao(u, alvo)
-	if orient == "costas":
-		bruto *= 1.0 + TacticalCombat.BONUS_COSTAS_DANO
 
 	var nota := bruto * chance * PESO_DANO
 	if orient == "costas":
 		nota += PESO_COSTAS
 	## Terminar o alvo vale muito mais que arranhar dois: uma unidade a menos é
 	## um turno a menos do outro lado, para sempre.
+	##
+	## E o abate só conta se o golpe REALMENTE fecha: com acerto de 40% isso é
+	## uma aposta, não um abate, e a IA que corre atrás dela deixa de fazer a
+	## jogada certa por causa de uma que dá errado seis vezes em dez.
 	if bruto >= alvo.hp:
-		nota += PESO_MATAR
+		nota += PESO_MATAR * chance
 	return nota
