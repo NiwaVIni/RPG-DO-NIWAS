@@ -58,6 +58,11 @@ var _moldura: PanelContainer = null
 var _retrato: TextureRect = null
 var _nome: Label = null
 var _papel: Label = null
+## Linha das condições ativas. Fica logo abaixo do papel, dentro da ficha, e
+## não num canto próprio: o jogador já olha para cá quando quer saber de quem
+## está na vez, e uma segunda área para "estados" seria um segundo lugar para
+## esquecer de olhar.
+var _condicoes: RichTextLabel = null
 var _nivel: Label = null
 var _atk: Label = null
 var _def: Label = null
@@ -217,6 +222,16 @@ func _montar_painel() -> void:
 	col1.add_child(_nome)
 	_papel = TelaEstilo.rotulo_elidido("", 14, TEXTO_FRACO)
 	col1.add_child(_papel)
+
+	_condicoes = RichTextLabel.new()
+	_condicoes.bbcode_enabled = true
+	_condicoes.fit_content = true
+	_condicoes.scroll_active = false
+	_condicoes.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_condicoes.custom_minimum_size = Vector2(0, 16)
+	_condicoes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_condicoes.visible = false
+	col1.add_child(_condicoes)
 
 	var linha_nivel := HBoxContainer.new()
 	linha_nivel.add_theme_constant_override("separation", 10)
@@ -492,6 +507,7 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 	_retrato.texture = SpriteFactory.retrato(u)
 	_nome.text = u.unit_name
 	_papel.text = u.role_name
+	_escrever_condicoes(u)
 	_nivel.text = "Nv %d" % u.level
 	_atk.text = "ATQ %d" % int(u.atk)
 	_def.text = "DEF %d" % int(u.def)
@@ -520,6 +536,27 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 	else:
 		_exp_barra.visible = false
 		_exp_txt.text = "inimigo"
+
+
+## Nome e turnos de cada condição, na cor dela.
+##
+## Texto e não ícone, e é escolha: seis condições em quadradinhos de doze pixels
+## viram seis borrões coloridos que o jogador decora ou ignora. O nome escrito
+## custa uma linha e não precisa ser aprendido. O contador vai junto porque
+## "Veneno" sem prazo não ajuda a decidir se vale curar agora ou aguentar.
+func _escrever_condicoes(u: TacticalUnit) -> void:
+	if _condicoes == null:
+		return
+	if u.condicoes.is_empty():
+		_condicoes.visible = false
+		_condicoes.text = ""
+		return
+	var partes: Array[String] = []
+	for a: Condicoes.Ativa in u.condicoes:
+		partes.append("[color=#%s]%s %d[/color]" % [
+			Condicoes.cor_de(a.id).to_html(false), Condicoes.nome_de(a.id), a.turnos])
+	_condicoes.text = "  ".join(partes)
+	_condicoes.visible = true
 
 
 static func _cor_hp(r: float) -> Color:

@@ -52,6 +52,10 @@ func _ready() -> void:
 	_teste_a_ia_e_o_jogo_contam_o_mesmo_dano()
 	_teste_a_ia_nao_bate_em_quem_e_imune()
 	_teste_a_ia_enxerga_o_perigo_do_tile()
+	_teste_condicao_cobra_e_expira()
+	_teste_modificador_vai_e_volta()
+	_teste_toda_condicao_tem_de_onde_vir()
+	_teste_a_ia_conta_a_condicao()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1486,14 +1490,68 @@ func _teste_resolucao_da_arte() -> void:
 	_ok(absf(mundo_desenhado - mundo_gerado) < 0.0001,
 		"os dois ocupam a mesma altura de mundo (%.4f x %.4f)" % [
 			mundo_desenhado, mundo_gerado])
+	## E os dois pousam o PÉ na mesma linha. Acertar o tamanho e ancorar pelo
+	## meio deixaria o personagem do tamanho certo flutuando acima do tile.
+	var base_desenhado := _base_em_mundo(desenhado)
+	var base_gerado := _base_em_mundo(gerado)
+	_ok(absf(base_desenhado - base_gerado) < 0.0001,
+		"e a borda de baixo dos dois cai na mesma linha (%.4f x %.4f)" % [
+			base_desenhado, base_gerado])
+	## E a conta não é constante: a textura maior TEM de pedir pixel menor.
+	##
+	## Sem esta asserção, um `pixel_size` fixo passaria pelas duas de cima — foi
+	## exatamente assim que a versão anterior deste teste conseguiu ser verde
+	## sendo vazia. Aqui a comparação é entre as DUAS resoluções, que é a única
+	## coisa que um valor fixo não consegue satisfazer.
+	var pix_desenhado := float(UnitSprite3D.escala_da_placa(desenhado)["pixel_size"])
+	var pix_gerado := float(UnitSprite3D.escala_da_placa(gerado)["pixel_size"])
+	_ok(pix_desenhado < pix_gerado,
+		"e a célula de %d linhas pede pixel menor que a de %d (%.5f < %.5f)" % [
+			desenhado.get_height(), gerado.get_height(),
+			pix_desenhado, pix_gerado])
 
 
-## A altura que uma textura ocupa em mundo, pela mesma regra do `UnitSprite3D`.
+## A altura que uma textura ocupa em MUNDO, perguntando ao `UnitSprite3D`.
+##
+## Repare que quem calcula é `UnitSprite3D.escala_da_placa`, e não esta função.
+## A versão anterior refazia a conta aqui, e por isso não testava nada: aberta,
+## a fórmula é `altura × (PIXEL / (altura / A))`, a altura se CANCELA, e o
+## resultado é a constante `PIXEL × A`. A asserção comparava duas constantes
+## iguais — passava para qualquer par de texturas, e passaria com
+## `_assentar_placa` apagada, porque não a chamava.
 func _altura_em_mundo(t: Texture2D) -> float:
-	if t == null:
+	var ajuste := UnitSprite3D.escala_da_placa(t)
+	if ajuste.is_empty():
 		return 0.0
-	var k := float(t.get_height()) / float(SpriteFactory.A)
-	return float(t.get_height()) * (UnitSprite3D.PIXEL / k)
+	return float(t.get_height()) * float(ajuste["pixel_size"])
+
+
+## Onde cai a BORDA DE BAIXO da placa, em mundo, medida da origem do nó.
+##
+## Vale medir junto com a altura porque os dois erram separado: dá para acertar
+## o tamanho e ancorar o desenho pelo meio, e aí o personagem fica do tamanho
+## certo flutuando meio corpo acima do tile.
+##
+## E é a BORDA, não `offset × pixel_size`. Eu escrevi `offset × pixel_size`
+## primeiro e ela é outra tautologia — abrindo, `(CHAO − A/2) × k × PIXEL / k`,
+## o `k` se cancela de novo e o resultado é 0,6552 tanto na versão certa quanto
+## na quebrada. Passou verde contra o `pixel_size` fixo e eu só percebi porque
+## fui conferir a reversão asserção por asserção.
+##
+## A borda subtrai meia ALTURA DA TEXTURA antes de converter, e é aí que a
+## resolução entra na conta e deixa de se cancelar: −0,0728 na versão certa
+## contra −0,8008 na quebrada.
+##
+## Duas tautologias no mesmo teste, escritas com uma hora de diferença. A regra
+## do vizinho — "o valor neutro da operação não exercita o caminho" — é fácil de
+## concordar e difícil de aplicar; o que pega de verdade é reverter e ler
+## asserção por asserção, não a linha do total.
+func _base_em_mundo(t: Texture2D) -> float:
+	var ajuste := UnitSprite3D.escala_da_placa(t)
+	if ajuste.is_empty():
+		return 0.0
+	return (float(ajuste["offset_y"]) - float(t.get_height()) * 0.5) \
+		* float(ajuste["pixel_size"])
 
 
 ## O primeiro do elenco que usa este arquétipo desenhado.
@@ -1959,8 +2017,24 @@ func _teste_a_ia_e_o_jogo_contam_o_mesmo_dano() -> void:
 	var b := _batalha_simples()
 	var atacante: TacticalUnit = b.inimigos[0]
 	var alvo: TacticalUnit = b.aliados[0]
+	## RESISTE, e não neutro. Isto não é capricho de cenário — é o teste inteiro.
+	##
+	## A primeira versão usava um alvo de resistência neutra, e eu a dei por
+	## pronta. Depois conferi revertendo o conserto, do jeito certo: apaguei a
+	## linha `bruto *= fator` de `dano_esperado` e **a suíte continuou verde**.
+	## Com fator 1,0 multiplicar por ele ou não dá no mesmo, e a imunidade era
+	## pega por um `return` mais acima, então toda a faixa do meio — FORTE e
+	## FRACO, que é o caso COMUM — estava sem cobertura nenhuma.
+	##
+	## Um teste que percorre o caminho por um valor neutro não percorre o
+	## caminho. Verificar por reversão é o que separa as duas coisas.
+	alvo.resistencias[Elements.BRASA] = Elements.FORTE
 	var esperado := TacticalCombat.dano_esperado(b.grid, atacante, alvo, 1.0, true,
 		Elements.BRASA)
+	var neutro := TacticalCombat.dano_esperado(b.grid, atacante, alvo, 1.0, true,
+		Elements.LUZ)
+	_ok(esperado < neutro,
+		"resistir rende menos que não resistir (%.0f contra %.0f)" % [esperado, neutro])
 	var r := RandomNumberGenerator.new()
 	r.seed = 12345
 	var soma := 0.0
@@ -2006,6 +2080,19 @@ func _teste_a_ia_nao_bate_em_quem_e_imune() -> void:
 	_ok(TacticsAI._nota_golpe(b, u, mole, 1.0, true, Elements.BRASA) > 0.0,
 		"e queimar quem não é continua valendo")
 
+	## E a faixa do MEIO, que é o caso comum: resistir tem de valer menos que
+	## neutro, e neutro menos que fraqueza. Só imunidade seria fácil demais de
+	## acertar por acidente — basta um `return` cedo, e o resto da escala fica
+	## sem cobertura enquanto a suíte diz que está tudo bem.
+	var resiste := TacticsAI._nota_golpe(b, u, mole, 1.0, true, Elements.GELO)
+	mole.resistencias[Elements.GELO] = Elements.FORTE
+	var resiste_forte := TacticsAI._nota_golpe(b, u, mole, 1.0, true, Elements.GELO)
+	mole.resistencias[Elements.GELO] = Elements.FRACO
+	var fraco := TacticsAI._nota_golpe(b, u, mole, 1.0, true, Elements.GELO)
+	_ok(resiste_forte < resiste and resiste < fraco,
+		"e a escala inteira ordena: resiste %.0f < neutro %.0f < fraqueja %.0f" % [
+			resiste_forte, resiste, fraco])
+
 	## E o físico continua passando por cima disso: imunidade a brasa não protege
 	## de espada, e uma IA que confundisse as duas pararia de atacar.
 	_ok(TacticsAI._nota_golpe(b, u, duro, 1.0, false, Elements.FISICO) > 0.0,
@@ -2047,6 +2134,122 @@ func _teste_a_ia_enxerga_o_perigo_do_tile() -> void:
 	_ok(absf(TacticsAI.PESO_AMEACA) < TacticsAI.PESO_PODER_ATACAR,
 		"e o medo nunca pesa mais que a vontade de atacar (%.0f contra %.0f)" % [
 			absf(TacticsAI.PESO_AMEACA), TacticsAI.PESO_PODER_ATACAR])
+
+
+func _teste_condicao_cobra_e_expira() -> void:
+	print("
+[o veneno cobra, conta e acaba]")
+
+	var b := _batalha_simples()
+	var vitima: TacticalUnit = b.aliados[0]
+	var antes := vitima.hp
+	vitima.aplicar_condicao("veneno", 40.0)
+	_ok(vitima.tem_condicao("veneno"), "o veneno pegou")
+
+	## Cada tique tem de DOER. Um contador que anda sem cobrar nada é um ícone
+	## bonito no HUD e nada acontecendo no jogo.
+	var tirou := vitima.girar_condicoes()
+	_ok(tirou > 0.0, "e o primeiro tique cobra (%.0f de vida)" % tirou)
+	vitima.receber_dano(tirou)
+	_ok(vitima.hp < antes, "a vida caiu de fato (%.0f para %.0f)" % [antes, vitima.hp])
+
+	## E tem de ACABAR. Veneno eterno não é condição, é imposto.
+	vitima.girar_condicoes()
+	vitima.girar_condicoes()
+	_ok(not vitima.tem_condicao("veneno"), "e depois de três turnos o veneno sai")
+
+	## Imune ao elemento da condição não sente. Sombra é o elemento do veneno,
+	## e imunidade tem de valer para o dano por turno também — senão o veneno
+	## vira a porta dos fundos que fura o sistema de elementos inteiro.
+	var duro: TacticalUnit = b.aliados[1]
+	duro.resistencias[Elements.SOMBRA] = Elements.IMUNE
+	duro.aplicar_condicao("veneno", 40.0)
+	_ok(duro.girar_condicoes() == 0.0, "e quem é imune a sombra não sente veneno")
+
+
+func _teste_modificador_vai_e_volta() -> void:
+	print("
+[o empurrão de atributo desfaz certinho]")
+
+	var b := _batalha_simples()
+	var quem: TacticalUnit = b.aliados[0]
+	var def_base := quem.def
+
+	quem.aplicar_condicao("fragilidade", 0.0)
+	_ok(quem.def < def_base, "fragilidade baixa a defesa (%.1f para %.1f)" % [
+		def_base, quem.def])
+
+	## Reaplicar NÃO empilha. Se empilhasse, dois lançamentos deixariam a defesa
+	## em 64% e quatro em 41%, e a conta deixaria de caber na cabeça de quem joga.
+	var uma_vez := quem.def
+	quem.aplicar_condicao("fragilidade", 0.0)
+	_ok(is_equal_approx(quem.def, uma_vez), "e reaplicar renova sem empilhar")
+
+	## E VOLTA ao que era, exatamente. Somar e subtrair empurrão a cada evento
+	## acumularia erro; recalcular sobre a base guardada não acumula nada.
+	quem.girar_condicoes()
+	quem.girar_condicoes()
+	quem.girar_condicoes()
+	_ok(is_equal_approx(quem.def, def_base),
+		"e ao expirar a defesa volta ao valor exato (%.4f contra %.4f)" % [
+			quem.def, def_base])
+
+
+func _teste_toda_condicao_tem_de_onde_vir() -> void:
+	print("
+[nenhuma condição órfã]")
+
+	## Toda condição do catálogo precisa de pelo menos uma habilidade que a
+	## aplique. Condição sem fonte é conteúdo morto: ocupa a tabela, aparece na
+	## documentação, e o jogador nunca a vê. É pior que não existir, porque dá a
+	## impressão de um sistema maior do que o que está jogado.
+	var com_fonte := {}
+	for id in NodeCatalog.HABILIDADES.keys():
+		var c := String(NodeCatalog.HABILIDADES[id].get("condicao", ""))
+		if c != "":
+			com_fonte[c] = true
+	var orfas: Array[String] = []
+	for id in Condicoes.TABELA.keys():
+		if not com_fonte.has(id):
+			orfas.append(String(id))
+	_ok(orfas.is_empty(), "toda condição tem habilidade que a aplica%s" % (
+		"" if orfas.is_empty() else " — órfãs: " + ", ".join(orfas)))
+
+	## E o contrário: nenhuma habilidade aponta para condição que não existe. Um
+	## erro de digitação aqui é silencioso — a habilidade funciona, só não faz
+	## a metade que o texto dela promete.
+	var erradas: Array[String] = []
+	for id in NodeCatalog.HABILIDADES.keys():
+		var c := String(NodeCatalog.HABILIDADES[id].get("condicao", ""))
+		if c != "" and not Condicoes.existe(c):
+			erradas.append("%s pede %s" % [id, c])
+	_ok(erradas.is_empty(), "e nenhuma habilidade pede condição inexistente%s" % (
+		"" if erradas.is_empty() else " — " + ", ".join(erradas)))
+
+
+func _teste_a_ia_conta_a_condicao() -> void:
+	print("
+[a IA conta o que a condição vai tirar]")
+
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.inimigos[0]
+	var alvo: TacticalUnit = b.aliados[0]
+	var com := TacticalSkill.criar(NodeCatalog.HABILIDADES["sopro_frio"])
+	var sem := TacticalSkill.criar(NodeCatalog.HABILIDADES["pulso_arcano"])
+	_ok(TacticsAI._nota_condicao(u, alvo, com) > 0.0,
+		"a habilidade que deixa lento vale mais que o dano dela sozinho")
+	_ok(TacticsAI._nota_condicao(u, alvo, sem) == 0.0,
+		"e a que não pendura nada não ganha bônus nenhum")
+
+	## Reenvenenar quem já está envenenado vale MUITO menos — mas não zero, ou a
+	## IA travaria quando o único alvo ao alcance já estivesse marcado.
+	var veneno := TacticalSkill.criar(NodeCatalog.HABILIDADES["corte_astral"])
+	var limpo := TacticsAI._nota_condicao(u, alvo, veneno)
+	alvo.aplicar_condicao("veneno", u.mat)
+	var repetido := TacticsAI._nota_condicao(u, alvo, veneno)
+	_ok(repetido < limpo and repetido > 0.0,
+		"e repetir a condição vale pouco, sem valer zero (%.1f contra %.1f)" % [
+			repetido, limpo])
 
 
 ## Quantos pixels de fato desenhados uma imagem tem.

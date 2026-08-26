@@ -88,6 +88,7 @@ const HABILIDADES := {
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.45, "recarga": 2, "elemento": Elements.BRASA,
 		"fx": "chama", "cor": Color(0.98, 0.62, 0.30),
+		"condicao": "queimadura",
 	},
 	"selo_partido": {
 		"id": "selo_partido", "nome": "Selo Partido", "tipo_no": MAGIA,
@@ -104,6 +105,7 @@ const HABILIDADES := {
 		"forma": "linha", "tamanho": 2, "alvo": "tile", "tipo": "fisico",
 		"poder": 1.05, "recarga": 2, "elemento": Elements.SOMBRA,
 		"fx": "arco", "cor": Color(0.72, 0.62, 0.96),
+		"condicao": "veneno",
 	},
 	"juizo_rubro": {
 		"id": "juizo_rubro", "nome": "Juízo Rubro", "tipo_no": ESPECIAL,
@@ -121,6 +123,7 @@ const HABILIDADES := {
 		"custo_mp": 8.0, "alcance_min": 0, "alcance_max": 0,
 		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
 		"poder": 0.60, "recarga": 2, "elemento": Elements.TERRA,
+		"condicao": "guarda",
 		"fx": "terra", "cor": Color(0.46, 0.70, 0.94),
 	},
 	"martelo_de_pedra": {
@@ -137,6 +140,7 @@ const HABILIDADES := {
 		"custo_mp": 11.0, "alcance_min": 0, "alcance_max": 2,
 		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
 		"poder": 0.95, "recarga": 1, "elemento": Elements.LUZ,
+		"condicao": "foco",
 		"fx": "cura", "cor": Color(0.56, 0.94, 0.70),
 	},
 	"guarda_interna": {
@@ -153,6 +157,7 @@ const HABILIDADES := {
 		"custo_mp": 18.0, "alcance_min": 0, "alcance_max": 3,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "cura",
 		"poder": 0.70, "recarga": 3, "elemento": Elements.ECO,
+		"condicao": "bencao",
 		"fx": "cura", "cor": Color(0.62, 0.92, 0.86),
 	},
 	"abrigo_de_luz": {
@@ -195,6 +200,7 @@ const HABILIDADES := {
 		"custo_mp": 17.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "linha", "tamanho": 3, "alvo": "tile", "tipo": "magico",
 		"poder": 1.10, "recarga": 3, "elemento": Elements.GELO,
+		"condicao": "lentidao",
 		"fx": "gelo", "cor": Color(0.72, 0.92, 1.0),
 	},
 	"impacto_etereo": {
@@ -203,6 +209,7 @@ const HABILIDADES := {
 		"custo_mp": 20.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.35, "recarga": 3, "elemento": Elements.SOMBRA,
+		"condicao": "fragilidade",
 		"fx": "eco", "cor": Color(0.90, 0.60, 0.94),
 	},
 	"sombra_dupla": {

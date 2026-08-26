@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsf2kyqsc4ge3"
-path="res://.godot/imported/pers_bruto_3.png-a7552b9b7092a33683b9406de66a0af1.ctex"
+uid="uid://ckwdtkpcrc8k1"
+path="res://.godot/imported/folha_golpe.png-7c0e7117ea374252c78288870ee3f9e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/importado/pers_bruto_3.png"
-dest_files=["res://.godot/imported/pers_bruto_3.png-a7552b9b7092a33683b9406de66a0af1.ctex"]
+source_file="res://capturas/folha_golpe.png"
+dest_files=["res://.godot/imported/folha_golpe.png-7c0e7117ea374252c78288870ee3f9e9.ctex"]
 
 [params]
 

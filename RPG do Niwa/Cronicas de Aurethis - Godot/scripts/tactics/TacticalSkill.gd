@@ -35,6 +35,14 @@ var fx: String = "impacto"
 ## metade estrategica de conjurar, ja que magia nao erra.
 var elemento: String = Elements.FISICO
 
+## Condição que a habilidade pendura em quem ela atinge, ou "" para nenhuma.
+## Ver `Condicoes.TABELA`. Habilidade de apoio pendura no próprio time; de dano,
+## em quem apanhou — o lado é decidido pelo `tipo`, e não por um campo à parte,
+## para não existir a combinação "cura que envenena o aliado" por descuido.
+var condicao: String = ""
+## Duração em turnos, ou -1 para usar a da tabela.
+var condicao_turnos: int = -1
+
 ## Turnos de espera depois de usar. A outra metade: uma habilidade forte que
 ## pudesse ser repetida todo turno tornaria o ataque basico decorativo.
 var recarga: int = 0

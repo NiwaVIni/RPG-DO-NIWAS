@@ -22,6 +22,11 @@ signal batalha_terminou(vitoria: bool)
 ## Quem saiu e quem entrou, nesta ordem. A tela usa para animar a troca.
 signal substituicao_feita(saiu: TacticalUnit, entrou: TacticalUnit)
 
+## Uma condição começou ou cobrou o seu preço. A cena usa para escrever o nome
+## na tela e piscar a cor. `dano` vem zero quando é só o anúncio de que a
+## condição pegou.
+signal condicao_tocou(u: TacticalUnit, id: String, dano: float)
+
 enum Fase {
 	PREPARO,
 	MOVER,      ## jogador escolhendo tile de destino
@@ -182,6 +187,13 @@ func _proxima_unidade() -> void:
 
 	atual = ordem[0]
 	atual.iniciar_turno()
+	_cobrar_condicoes(atual)
+	## Veneno pode matar. Se matou, este turno não acontece — e a batalha pode
+	## até ter acabado, então a conferência é refeita antes de entregar a vez.
+	if not atual.is_alive():
+		ordem.pop_front()
+		_proxima_unidade()
+		return
 	## Ninguém é virado ao acordar. Já foi, e estava errado: a unidade termina o
 	## turno com a direção que o JOGADOR escolheu em `Estado.ENCARAR`, e girar
 	## ela de volta para o inimigo mais perto no começo do turno seguinte apagava
@@ -431,6 +443,11 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 			else:
 				gc = TacticalCombat.resolver_cura(atual, alvo, s.poder, rng)
 			_aplicar(atual, gc)
+			## A bênção só pega em quem continua de pé: pendurar +20% de ataque
+			## num corpo caído ficaria escrito no HUD e não valeria nada.
+			if s.condicao != "" and alvo.is_alive():
+				aplicar_condicao(alvo, s.condicao, _poder_de_condicao(atual, s),
+					s.condicao_turnos)
 			saida.append(gc)
 			continue
 		## Fogo amigo fica de fora no protótipo: a leitura da área ainda não é
@@ -444,12 +461,32 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		else:
 			g = TacticalCombat.resolver(grid, atual, alvo, s.poder, s.tipo == "magico", rng, s.elemento)
 		_aplicar(atual, g)
+		## Condição só pega se o golpe ACERTOU e não matou. Envenenar quem errou
+		## seria o pior dos dois mundos — a habilidade falha e cobra assim mesmo —
+		## e envenenar um cadáver escreve um ícone que ninguém vai ver expirar.
+		if s.condicao != "" and g.acertou and alvo.is_alive():
+			aplicar_condicao(alvo, s.condicao, _poder_de_condicao(atual, s),
+				s.condicao_turnos)
 		saida.append(g)
 
 	atual.acted = true
 	atual.moved = true
 	_mudar_fase(Fase.RESOLVENDO)
 	return saida
+
+
+## De quanto é o poder da condição que esta unidade pendura.
+##
+## MAT, e não o poder da habilidade: veneno e queimadura são dano por turno, e
+## se escalassem pelo `poder` da habilidade, uma habilidade forte envenenaria
+## forte e cobraria duas vezes pela mesma escolha. Escalar por MAT liga o veneno
+## à build de quem envenena — investir em magia melhora o veneno — e mantém o
+## `poder` significando uma coisa só: o golpe direto.
+##
+## Para MODIFICADOR o número é ignorado (o fator está na tabela), e está certo
+## que seja: bênção que escala viraria bênção que só o mago vale a pena lançar.
+func _poder_de_condicao(autor: TacticalUnit, _s: TacticalSkill) -> float:
+	return autor.mat
 
 
 ## Usa um item da bolsa. Reaproveita `usar_habilidade`, entao alcance, area e
@@ -508,6 +545,43 @@ func _contragolpear(quem: TacticalUnit, contra: TacticalUnit) -> void:
 	quem.olhar_para(contra.cell)
 	var g := TacticalCombat.resolver(grid, quem, contra, 0.5, false, rng, Elements.FISICO)
 	_aplicar(quem, g)
+
+
+## Roda o relógio das condições de `u` e entrega o dano delas.
+##
+## O dano de condição não passa por `TacticalCombat.resolver`: não há atacante,
+## não há acerto, não há costas. Passa pelo mesmo `receber_dano` e pela mesma
+## queda, porque morrer de veneno tem de ser morrer igual.
+func _cobrar_condicoes(u: TacticalUnit) -> void:
+	if u == null or not u.is_alive():
+		return
+	## A lista é lida ANTES de girar: depois de girar, a condição que acabou já
+	## saiu, e o anúncio do último tique nunca apareceria.
+	var antes: Array[String] = []
+	for a: Condicoes.Ativa in u.condicoes:
+		antes.append(a.id)
+	var dano := u.girar_condicoes()
+	for id: String in antes:
+		condicao_tocou.emit(u, id, dano if Condicoes.receita(id).get(
+			"familia", "") == Condicoes.DANO else 0.0)
+	if dano <= 0.0:
+		return
+	u.receber_dano(dano)
+	if not u.is_alive():
+		grid.remover(u)
+		unidade_caiu.emit(u)
+		_checar_fim()
+
+
+## Pendura uma condição em quem está numa casa, e anuncia. É por aqui que as
+## habilidades da rede vão envenenar, queimar e abençoar.
+func aplicar_condicao(alvo: TacticalUnit, id: String, poder: float,
+		turnos := -1) -> bool:
+	if alvo == null or not alvo.aplicar_condicao(id, poder, turnos):
+		return false
+	condicao_tocou.emit(alvo, id, 0.0)
+	aviso.emit("%s: %s" % [alvo.unit_name, Condicoes.nome_de(id)])
+	return true
 
 
 func _aplicar(autor: TacticalUnit, g: TacticalCombat.Golpe) -> void:

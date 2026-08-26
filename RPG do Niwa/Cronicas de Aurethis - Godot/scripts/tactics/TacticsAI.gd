@@ -242,6 +242,7 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 					continue
 				nota_s += _nota_golpe(b, u, atingido, skill.poder,
 					skill.tipo == "magico", skill.elemento)
+				nota_s += _nota_condicao(u, atingido, skill)
 			if nota_s > 0.0:
 				nota_s += PESO_PODER_ATACAR
 				if nota_s > melhor:
@@ -261,6 +262,42 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 
 	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA
 	return saida
+
+
+## Quanto vale a condicao que esta habilidade pendura, neste alvo.
+##
+## Sem isto, a IA trata `Sopro Frio` como uma magia de gelo fraca e ignora que
+## ela deixa o alvo lento por dois turnos — ou seja, escolhe pelo número que
+## aparece agora e joga fora a metade da habilidade que aparece depois.
+##
+## Reaplicar em quem JÁ está com a condição vale QUASE nada, e não zero: o
+## contador é renovado, o que tem algum valor. Mas envenenar um envenenado não
+## pode competir com envenenar quem está limpo, e o jeito de garantir isso é
+## descontar aqui em vez de proibir — proibir faria a IA travar quando o único
+## alvo ao alcance já estivesse envenenado.
+static func _nota_condicao(u: TacticalUnit, alvo: TacticalUnit,
+		skill: TacticalSkill) -> float:
+	if skill == null or skill.condicao == "":
+		return 0.0
+	var r := Condicoes.receita(skill.condicao)
+	if r.is_empty():
+		return 0.0
+	var valor := 0.0
+	if String(r.get("familia", "")) == Condicoes.DANO:
+		## O dano de todos os turnos somado, já com a resistência do alvo: a
+		## condição vale o que ela vai TIRAR, e contra quem resiste ela vale
+		## menos, exatamente como o golpe direto.
+		var por_turno: float = u.mat * float(r.get("fatia", 0.0)) 			* alvo.resistencia_a(String(r.get("elemento", Elements.FISICO)))
+		valor = por_turno * float(r.get("turnos", 1))
+	else:
+		## Empurrão de atributo: vale a distância entre o fator e 1, vezes um
+		## valor de referência. Não dá para medir em pontos de dano sem simular
+		## os turnos seguintes, e simular turnos futuros é justamente o tipo de
+		## profundidade que torna a IA imprevisível para quem joga.
+		valor = absf(float(r.get("fator", 1.0)) - 1.0) * 100.0
+	if alvo.tem_condicao(skill.condicao):
+		valor *= 0.15
+	return valor
 
 
 static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,

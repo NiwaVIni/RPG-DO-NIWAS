@@ -782,3 +782,101 @@ quatro.
 Que a IA ficou mais difícil de vencer. Os testes provam que ela deixou de fazer
 duas coisas erradas e passou a considerar uma coisa nova; nenhum deles mede taxa
 de vitória em partida cheia, e eu não vou afirmar o que não medi.
+
+### Adendo 2 — duas tautologias no teste da resolução (25/08/2026)
+
+A frente 6 afiou a regra da reversão numa forma melhor, depois de pegar um
+teste próprio que passava verde com o conserto revertido:
+
+> **Um teste que exercita o caminho com o valor NEUTRO da operação não exercita
+> o caminho.** Multiplicar por 1, somar 0, filtrar com lista vazia — a linha
+> roda e não decide nada.
+
+Virei a regra contra os meus. O teste da invariante mais importante desta frente
+— "arte desenhada e boneco gerado ocupam o mesmo tamanho em campo" — era vazio:
+
+    altura × (PIXEL / (altura / A))  =  PIXEL × A
+
+A altura se CANCELA. `_altura_em_mundo` devolvia uma constante, a asserção
+comparava duas constantes iguais, e passava para qualquer par de texturas.
+Passaria também com `_assentar_placa` apagada inteira, porque o teste
+recalculava a fórmula do lado dele em vez de chamar o `UnitSprite3D`.
+
+Conserto, o mesmo do `resolver()`: a conta saiu de `_assentar_placa` e virou
+`UnitSprite3D.escala_da_placa()`, que os dois chamam. E entrou uma terceira
+asserção comparando as DUAS resoluções entre si — a única coisa que um
+`pixel_size` fixo não consegue satisfazer.
+
+**E aí eu escrevi a segunda tautologia, uma hora depois da primeira.** A
+asserção nova do pé usava `offset × pixel_size`, que abre em
+`(CHAO − A/2) × k × PIXEL / k` — o `k` se cancela outra vez. Ela deu 0,6552 na
+versão certa e 0,6552 na quebrada, e passou verde contra o `pixel_size` fixo. Só
+apareceu porque fui conferir a reversão asserção por asserção em vez de olhar a
+linha do total.
+
+A medida honesta é a BORDA DE BAIXO da placa, `(offset − altura/2) × pixel_size`:
+ela subtrai meia altura de TEXTURA antes de converter, e é aí que a resolução
+entra na conta e deixa de se cancelar. −0,0728 na versão certa contra −0,8008 na
+quebrada.
+
+Hoje as três asserções reprovam quando o `pixel_size` volta a ser fixo,
+conferido revertendo.
+
+**O que fica:** a regra do valor neutro é fácil de concordar e difícil de
+aplicar — eu a violei duas vezes no mesmo teste depois de escrevê-la. O que pega
+de verdade não é a regra, é o procedimento: reverter o conserto e ler ASSERÇÃO
+POR ASSERÇÃO, nunca a linha do total. Um teste com três asserções em que duas
+são tautologias reporta "3 ok" igualzinho a um teste bom.
+
+## Frente 6 — condições temporárias, a mecânica que faltava antes dos nós
+
+A ordem de trabalho registrada era **primeiro as mecânicas que faltam no combate,
+depois os nós que dependem delas**. A mecânica que faltava era esta: o combate
+sabia tirar vida, curar vida e gastar MP, e acabava aí. Metade das habilidades
+desenhadas em `docs/Arvores_BP_Completas.md` — veneno, queimadura, buff de
+ataque, debuff de defesa — não tinha onde encostar.
+
+`Condicoes` tem **duas famílias, e só duas**: `DANO` tira uma fatia no começo do
+turno de quem carrega; `MODIFICADOR` multiplica um atributo enquanto dura. Tudo
+que as árvores pedem cabe nessas duas, e resistir a uma terceira é o que mantém a
+coisa legível — uma condição que faz algo especial é uma regra que só existe num
+lugar, e regra que só existe num lugar é a que ninguém lembra de conferir.
+
+Sete condições, e cada uma com fonte: Veneno, Queimadura, Bênção, Guarda,
+Fragilidade, Foco, Lentidão. **Um teste cobra que nenhuma seja órfã** — condição
+sem habilidade que a aplique é conteúdo morto, e pior que não existir, porque dá
+a impressão de um sistema maior do que o que está jogado.
+
+### Decisões que valem estar escritas
+
+- **Perder o turno ficou de fora de propósito.** Paralisia e congelamento são as
+  únicas que mudam a ordem de jogo em vez do resultado de uma conta, e um turno
+  roubado é a coisa mais frustrante que um tático faz com quem joga. Se entrar,
+  entra com desenho próprio e com uma forma de o jogador ver que vem.
+- **Reaplicar renova, não empilha.** Dois venenos virariam quatro e a conta
+  deixaria de caber na cabeça de quem joga.
+- **Atributo efetivo no campo, base guardada à parte.** Há 143 lugares no projeto
+  lendo `atk`/`def`/`mat`/`mdf`/`agi` direto; trocar todos por chamada de método
+  seria uma reescrita grande com ganho nenhum e a certeza de esquecer algum. O
+  empurrão é aplicado no campo e recalculado sobre a base — nunca somando e
+  subtraindo, que acumularia erro e deixaria o atributo sem voltar ao que era.
+- **Veneno escala por MAT, não pelo poder da habilidade.** Se escalasse pelo
+  poder, uma habilidade forte envenenaria forte e cobraria duas vezes pela mesma
+  escolha.
+- **Imunidade vale para a condição também.** Sem isso o veneno seria a porta dos
+  fundos que fura o sistema de elementos inteiro.
+- **As condições aparecem na ficha**, com nome e turnos restantes. Texto e não
+  ícone: seis condições em quadradinhos de doze pixels viram seis borrões que o
+  jogador decora ou ignora.
+
+A IA conta a condição no plano (`_nota_condicao`) — sem isso ela trataria Sopro
+Frio como uma magia de gelo fraca e jogaria fora a metade da habilidade que só
+aparece depois. Repetir condição já ativa vale 15%: pouco, mas não zero, ou a IA
+travaria quando o único alvo ao alcance já estivesse marcado.
+
+### O que NÃO foi feito
+
+Os números não foram **balanceados por medição**. As sete condições e as sete
+habilidades que as carregam usam valores escolhidos por proporção, não por
+partida simulada. As habilidades que ganharam condição ficaram mais fortes e não
+tiveram o `poder` reduzido em troca.

@@ -115,6 +115,24 @@ var resistencias: Dictionary = {}
 ## id de habilidade -> turnos que faltam para poder usar de novo.
 var _recargas: Dictionary = {}
 
+## Condições temporais penduradas nesta unidade. Ver `Condicoes`.
+var condicoes: Array[Condicoes.Ativa] = []
+
+## Os atributos como eram ANTES de qualquer condição.
+##
+## `atk`, `def`, `mat`, `mdf` e `agi` continuam sendo os valores EFETIVOS, e
+## é de propósito: há cento e quarenta e três lugares no projeto lendo esses
+## campos direto — combate, HUD, IA, ferramentas de conferência — e trocar
+## todos por uma chamada de método seria uma reescrita grande com um ganho
+## nenhum, com a certeza de esquecer algum e criar um lugar onde o bônus
+## simplesmente não vale.
+##
+## Então o empurrão é aplicado NO CAMPO, e a base fica guardada aqui para
+## poder desfazer. O retrato é tirado tarde, na primeira condição que chega,
+## porque até lá a build e a rede ainda estão mexendo nos números — tirar cedo
+## congelaria a ficha antes de ela ficar pronta.
+var _base_atributos: Dictionary = {}
+
 
 func is_alive() -> bool:
 	return hp > 0.0
@@ -143,6 +161,88 @@ func iniciar_turno() -> void:
 func encerrar_turno() -> void:
 	moved = true
 	acted = true
+
+
+## --- Condições temporárias ---
+
+## Pendura uma condição. Reaplicar a mesma RENOVA a duração e fica com o poder
+## maior dos dois; não empilha.
+##
+## Empilhar seria o caminho óbvio e é o errado: dois venenos viram quatro,
+## quatro viram oito, e a conta de dano deixa de caber na cabeça de quem joga.
+## Renovar mantém a decisão interessante — reenvenenar tem valor, e não tem
+## valor infinito.
+func aplicar_condicao(id: String, poder: float, turnos := -1) -> bool:
+	if not is_alive() or not Condicoes.existe(id):
+		return false
+	var r := Condicoes.receita(id)
+	var dura: int = turnos if turnos > 0 else int(r.get("turnos", 1))
+	for a: Condicoes.Ativa in condicoes:
+		if a.id == id:
+			a.turnos = maxi(a.turnos, dura)
+			a.poder = maxf(a.poder, poder)
+			_recalcular_atributos()
+			return true
+	condicoes.append(Condicoes.Ativa.new(id, dura, poder))
+	_recalcular_atributos()
+	return true
+
+
+func tem_condicao(id: String) -> bool:
+	for a: Condicoes.Ativa in condicoes:
+		if a.id == id:
+			return true
+	return false
+
+
+func limpar_condicoes(so_ruins := true) -> int:
+	var antes := condicoes.size()
+	var sobra: Array[Condicoes.Ativa] = []
+	for a: Condicoes.Ativa in condicoes:
+		if so_ruins and Condicoes.eh_boa(a.id):
+			sobra.append(a)
+	condicoes = sobra
+	_recalcular_atributos()
+	return antes - condicoes.size()
+
+
+## Roda o relógio de todas as condições e devolve o dano total sofrido.
+##
+## Quem chama é `TacticsBattle`, no começo do turno da vítima, e não aqui
+## dentro de `iniciar_turno`: o dano precisa passar por `_aplicar`, que é quem
+## sabe anunciar número na tela e derrubar quem chegou a zero. Veneno que mata
+## em silêncio é a mesma regra invisível de sempre.
+func girar_condicoes() -> float:
+	var total := 0.0
+	var sobra: Array[Condicoes.Ativa] = []
+	for a: Condicoes.Ativa in condicoes:
+		total += Condicoes.fatia_de_dano(a, self)
+		a.turnos -= 1
+		if a.turnos > 0:
+			sobra.append(a)
+	condicoes = sobra
+	_recalcular_atributos()
+	return total
+
+
+## Reaplica todos os modificadores sobre a base. Chamado sempre que a lista
+## muda — nunca incrementalmente, porque somar e subtrair empurrão a cada
+## evento acumula erro de arredondamento e, depois de uma batalha longa, o
+## atributo não volta ao que era.
+func _recalcular_atributos() -> void:
+	if _base_atributos.is_empty():
+		for nome: String in Condicoes.STATS:
+			_base_atributos[nome] = get(nome)
+	for nome: String in Condicoes.STATS:
+		var v: float = float(_base_atributos[nome])
+		for a: Condicoes.Ativa in condicoes:
+			var r := Condicoes.receita(a.id)
+			if String(r.get("familia", "")) != Condicoes.MODIFICADOR:
+				continue
+			if String(r.get("stat", "")) != nome:
+				continue
+			v *= float(r.get("fator", 1.0))
+		set(nome, v)
 
 
 ## --- Dano e cura ---

@@ -936,12 +936,44 @@ func _repintar() -> void:
 func _assentar_placa(tex: Texture2D) -> void:
 	if _placa == null or tex == null:
 		return
+	var ajuste := escala_da_placa(tex)
+	if ajuste.is_empty():
+		return
+	_placa.pixel_size = float(ajuste["pixel_size"])
+	_placa.offset = Vector2(0.0, float(ajuste["offset_y"]))
+
+
+## O `pixel_size` e o `offset` que esta textura pede, em função da RESOLUÇÃO
+## dela. Vazio quando não há o que assentar.
+##
+## Está separada de `_assentar_placa` pelo mesmo motivo que `ArteImportada.
+## resolver()` está separada de `textura()`: para o teste PERCORRER esta conta
+## em vez de REPRODUZI-LA.
+##
+## E aqui a lição foi mais cara, porque o teste que eu tinha escrito não era só
+## frágil — era vazio. Ele recalculava a fórmula do lado dele e comparava as
+## duas alturas em mundo. Só que a fórmula, aberta, é
+##
+##     altura × (PIXEL / (altura / A))  =  PIXEL × A
+##
+## e a altura se CANCELA. A função devolvia uma constante, a asserção era
+## `0 < 0.0001`, e ela passava para qualquer par de texturas — inclusive se
+## `_assentar_placa` fosse apagada inteira, porque o teste nunca a chamava.
+##
+## É o mesmo defeito que o vizinho da frente 6 descreveu melhor do que eu:
+## **um teste que exercita o caminho com o valor NEUTRO da operação não
+## exercita o caminho.** Multiplicar por 1, somar 0, ou — como aqui — montar
+## uma conta cujos termos se anulam.
+static func escala_da_placa(tex: Texture2D) -> Dictionary:
+	if tex == null:
+		return {}
 	var k := float(tex.get_height()) / float(SpriteFactory.A)
 	if k <= 0.0:
-		return
-	_placa.pixel_size = PIXEL / k
-	_placa.offset = Vector2(0.0,
-		(float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k)
+		return {}
+	return {
+		"pixel_size": PIXEL / k,
+		"offset_y": (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k,
+	}
 
 
 func _virar_para_passo(passo: Vector2i) -> void:

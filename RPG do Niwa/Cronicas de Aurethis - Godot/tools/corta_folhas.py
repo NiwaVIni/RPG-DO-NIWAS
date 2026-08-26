@@ -102,6 +102,29 @@ LINHAS_PERS = ["pers_espadachim", "pers_bruto", "pers_besteiro", "pers_monge",
 # Quem foge da contagem padrao da folha.
 POSES_MONS = {"mons_vespa": ORDEM_VESPA}
 
+# As folhas que vem em LINHA UNICA por arquetipo (bicho e pessoa). As duas de
+# heroi tem tratamento proprio, porque elas vem em blocos de dois por linha.
+#
+# A folha de PERSONAGENS saiu daqui, e vale dizer por que em vez de so apagar a
+# linha. Ela e a folha ANTIGA — besteiro, cleriga, mago, bruto, espadachim,
+# monge —, e o cliente ja a tinha aposentado quando mandou os dezesseis usarem
+# a folha nova (ver `ArteImportada.ARQUETIPO_DE_HEROI`). Desde entao NENHUMA
+# linha de codigo do jogo le uma celula `pers_*`: elas eram geradas, importadas
+# pelo Godot e nunca pedidas.
+#
+# As celulas e o gabarito delas foram removidos do disco por fora desta
+# ferramenta. Como nada as usa, o corte deixou de produzi-las em vez de as
+# ressuscitar so para o `conferir_entradas` ficar feliz — codigo morto que o
+# validador obriga a manter vivo e a pior das duas coisas.
+#
+# Se um dia a folha antiga voltar a ser necessaria, o caminho e restaurar o
+# gabarito (`art/importado_1x/pers_*`) do commit `cd1e78ea` e devolver a linha
+# abaixo.
+FOLHAS_EM_LINHA = [
+    ("sprite-sheet-monstros-rpg-tatico.png",
+     LINHAS_MONS, ORDEM_MONS, POSES_MONS, ALVO_MONS),
+]
+
 
 # --------------------------------------------------------------- separacao
 def fundo_claro(a, limiar):
@@ -408,7 +431,38 @@ def gravar(recs, ordem, prefixo, alvo, resumo, nota=""):
     resumo.append("  %-18s %d poses  x%.2f %s" % (prefixo, len(recs), k, nota))
 
 
+def conferir_entradas(folhas):
+    """Confere que TUDO que o corte precisa existe, antes de apagar nada.
+
+    Isto nao e zelo: e o conserto de uma mina que este arquivo tinha armado.
+    `main` comecava apagando `art/importado/*.png` e so depois ia ler folha e
+    gabarito. No dia em que um dos dois faltou — e faltou —, o cortador apagou a
+    arte inteira do jogo e MORREU em seguida, deixando o projeto sem nenhum
+    sprite desenhado e sem nada para regerar.
+
+    Destruir antes de validar e sempre errado, e aqui era gratuito: as duas
+    checagens custam microssegundos e nenhuma delas depende do apagamento.
+    """
+    faltando = []
+    for arquivo, nomes, _ordem, _exc, _alvo in folhas:
+        caminho = os.path.join(FONTE, arquivo)
+        if not os.path.exists(caminho):
+            faltando.append("folha ausente: %s" % caminho)
+        for nome in nomes:
+            g = os.path.join(GABARITO, "%s_0.png" % nome)
+            if not os.path.exists(g):
+                faltando.append("gabarito ausente: %s" % g)
+    if faltando:
+        raise SystemExit(
+            "corte ABORTADO, nada foi apagado:\n  " + "\n  ".join(faltando))
+
+
 def main():
+    ## Confere TUDO antes de apagar QUALQUER coisa. Ver `conferir_entradas`.
+    conferir_entradas(FOLHAS_EM_LINHA + [
+        (a, [], None, None, None) for a in
+        ["sprite-sheet-16-herois-parte-1.png", "sprite-sheet-16-herois-parte-2.png"]
+    ])
     for p in glob.glob(DEST + "/*.png") + glob.glob(DEST + "/*.png.import"):
         os.remove(p)
     resumo = []
@@ -440,12 +494,7 @@ def main():
             gravar(recs, ordem, "heroi_%02d" % heroi, ALVO_HEROI, resumo)
 
     # --------------------------------------------------- bichos e personagens
-    for arquivo, nomes, ordem_padrao, excecoes, alvo_padrao in [
-        ("sprite-sheet-monstros-rpg-tatico.png",
-         LINHAS_MONS, ORDEM_MONS, POSES_MONS, ALVO_MONS),
-        ("sprite-sheet-personagens-rpg-tatico.png",
-         LINHAS_PERS, ORDEM_PERS, {}, ALVO_PERS),
-    ]:
+    for arquivo, nomes, ordem_padrao, excecoes, alvo_padrao in FOLHAS_EM_LINHA:
         im = Image.open(FONTE + "/" + arquivo).convert("RGBA")
         a = np.array(im); m = fundo_claro(a, 200)
         resumo.append("%s %s" % (arquivo, im.size))

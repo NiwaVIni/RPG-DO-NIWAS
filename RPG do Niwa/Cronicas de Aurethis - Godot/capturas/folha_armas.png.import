@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0av6wu8mp126"
-path="res://.godot/imported/pers_mago_2.png-46d0349642297d3d0650df9e31d987af.ctex"
+uid="uid://cghbi00gq4eot"
+path="res://.godot/imported/folha_armas.png-492a6572142843460f9131fedec78044.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/importado/pers_mago_2.png"
-dest_files=["res://.godot/imported/pers_mago_2.png-46d0349642297d3d0650df9e31d987af.ctex"]
+source_file="res://capturas/folha_armas.png"
+dest_files=["res://.godot/imported/folha_armas.png-492a6572142843460f9131fedec78044.ctex"]
 
 [params]
 
