@@ -49,8 +49,20 @@ import glob, os
 FONTE = r"C:/Users/Jennifer/Pictures/rpg"
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEST = os.path.join(RAIZ, "art", "importado")
-# As celulas de 64x80 de antes. Servem de GABARITO: e delas que sai o tamanho
-# alvo de cada arquetipo e o casamento entre linha da folha e nome de arquivo.
+# O GABARITO: as celulas de 64x80 de antes, guardadas para conferir que a linha
+# `i` da folha e mesmo o arquetipo `i` (ver `conferir_ordem`).
+#
+# So sobraram OITO arquivos aqui, e de proposito: `mons_*_0.png`, um por familia
+# do bestiario. Sao os unicos que alguma coisa le.
+#
+# O resto — as celulas 1x dos dezesseis herois e as da folha de personagens
+# aposentada — foi apagado. Elas nao serviam a nada: os herois nao passam pela
+# conferencia de ordem (as folhas deles vem em blocos de dois por linha, com a
+# posicao fixa no codigo) e os `ALVO` desta ferramenta ja estao MEDIDOS e
+# escritos como constantes la em cima. Guardar 174 imagens para nao ler nenhuma
+# e o tipo de pasta que vira "nao mexe que eu nao sei se precisa".
+#
+# Se algum dia forem necessarias de novo, estao no commit `cd1e78ea`.
 GABARITO = os.path.join(RAIZ, "art", "importado_1x")
 
 ESCALA = 2
@@ -112,8 +124,8 @@ POSES_MONS = {"mons_vespa": ORDEM_VESPA}
 # linha de codigo do jogo le uma celula `pers_*`: elas eram geradas, importadas
 # pelo Godot e nunca pedidas.
 #
-# As celulas e o gabarito delas foram removidos do disco por fora desta
-# ferramenta. Como nada as usa, o corte deixou de produzi-las em vez de as
+# As celulas e o gabarito delas foram apagados pelo DONO do projeto, de
+# proposito. Como nada as usa, o corte deixou de produzi-las em vez de as
 # ressuscitar so para o `conferir_entradas` ficar feliz — codigo morto que o
 # validador obriga a manter vivo e a pior das duas coisas.
 #

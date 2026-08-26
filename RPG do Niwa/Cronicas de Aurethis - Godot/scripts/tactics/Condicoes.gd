@@ -95,18 +95,39 @@ const TABELA := {
 		"cor": Color(0.62, 0.58, 0.98),
 		"texto": "Magia vinte por cento maior.",
 	},
+	## Lentidão mexe no MOVIMENTO, e não na agilidade. Nasceu mexendo em AGI —
+	## que é a leitura de RPG de turno — e a simulação mostrou que era conteúdo
+	## morto: 733 aplicações em cem batalhas e **17,6 turnos contra 17,6**, sem
+	## diferença nenhuma. Nem a 50% de corte mudava.
+	##
+	## O motivo é estrutural, e vale saber antes de pendurar qualquer condição
+	## em AGI: aqui a agilidade só ordena a rodada e entra na chance de acerto a
+	## 0,008 por ponto. Ordem é grossa — num campo de quatro, tirar um quinto de
+	## AGI quase nunca troca ninguém de lugar — e o resto é pequeno demais para
+	## se sentir.
+	##
+	## Num jogo de GRADE, o que "lento" quer dizer é alcançar menos casas. Isso
+	## o jogador vê na tela, no mesmo instante, sem precisar comparar duas
+	## rodadas. Piso de uma casa: lentidão que prende no lugar seria perder o
+	## turno pela porta dos fundos, que é justamente o que este arquivo se
+	## recusa a fazer.
 	"lentidao": {
 		"nome": "Lentidão", "familia": MODIFICADOR, "turnos": 2,
-		"stat": "agi", "fator": 0.80, "bom": false,
+		"stat": "move_range", "fator": 0.60, "bom": false,
 		"cor": Color(0.55, 0.72, 0.90),
-		"texto": "Age depois de quase todo mundo.",
+		"texto": "Alcança menos casas ao andar.",
 	},
 }
 
 ## Os atributos que uma condição pode empurrar. Fechado de propósito: a regra do
 ## projeto é que não se inventa atributo, e uma condição que mexesse em algo fora
 ## desta lista inventaria um pela porta dos fundos.
-const STATS := ["atk", "def", "mat", "mdf", "agi"]
+const STATS := ["atk", "def", "mat", "mdf", "agi", "move_range"]
+
+## Atributos que são CONTAGEM e não número contínuo: arredondam para baixo e
+## nunca chegam a zero. Meia casa de movimento não existe, e zero casas seria
+## perder o turno com outro nome.
+const INTEIROS := {"move_range": 1}
 
 
 static func existe(id: String) -> bool:

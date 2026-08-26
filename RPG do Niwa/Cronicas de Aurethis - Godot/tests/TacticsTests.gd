@@ -56,6 +56,7 @@ func _ready() -> void:
 	_teste_modificador_vai_e_volta()
 	_teste_toda_condicao_tem_de_onde_vir()
 	_teste_a_ia_conta_a_condicao()
+	_teste_lentidao_tira_casas_de_verdade()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -2250,6 +2251,36 @@ func _teste_a_ia_conta_a_condicao() -> void:
 	_ok(repetido < limpo and repetido > 0.0,
 		"e repetir a condição vale pouco, sem valer zero (%.1f contra %.1f)" % [
 			repetido, limpo])
+
+
+func _teste_lentidao_tira_casas_de_verdade() -> void:
+	print("
+[a lentidão custa casas]")
+
+	## Lentidão nasceu cortando AGI, que é a leitura de RPG de turno, e a
+	## simulação mostrou conteúdo morto: 733 aplicações em cem batalhas e
+	## **17,6 turnos contra 17,6**. Nem a 50% de corte mudava — num campo de
+	## quatro, tirar um quinto de agilidade quase nunca troca ninguém de lugar
+	## na ordem, e o resto do efeito é pequeno demais para se sentir.
+	##
+	## Passou a cortar MOVIMENTO, que é o que "lento" quer dizer numa grade, e a
+	## mesma medição foi para 16,1 contra 17,6.
+	var b := _batalha_simples()
+	var quem: TacticalUnit = b.aliados[0]
+	var base := quem.move_range
+	quem.aplicar_condicao("lentidao", 0.0)
+	_ok(quem.move_range < base, "lentidão tira casas de movimento (%d para %d)" % [
+		base, quem.move_range])
+
+	## Nunca zero. Lentidão que prende no lugar seria perder o turno pela porta
+	## dos fundos — e perder o turno é exatamente o que este sistema se recusa a
+	## fazer, por ser a coisa mais frustrante que um tático faz com quem joga.
+	_ok(quem.move_range >= 1, "e nunca prende no lugar (%d)" % quem.move_range)
+
+	## Volta inteiro: movimento é CONTAGEM, e uma casa e meia não existe.
+	quem.girar_condicoes()
+	quem.girar_condicoes()
+	_ok(quem.move_range == base, "e volta ao número exato de casas (%d)" % quem.move_range)
 
 
 ## Quantos pixels de fato desenhados uma imagem tem.

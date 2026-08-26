@@ -242,7 +242,10 @@ func _recalcular_atributos() -> void:
 			if String(r.get("stat", "")) != nome:
 				continue
 			v *= float(r.get("fator", 1.0))
-		set(nome, v)
+		if Condicoes.INTEIROS.has(nome):
+			set(nome, maxi(int(Condicoes.INTEIROS[nome]), int(floor(v))))
+		else:
+			set(nome, v)
 
 
 ## --- Dano e cura ---

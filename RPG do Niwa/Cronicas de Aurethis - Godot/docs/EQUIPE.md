@@ -880,3 +880,97 @@ Os números não foram **balanceados por medição**. As sete condições e as s
 habilidades que as carregam usam valores escolhidos por proporção, não por
 partida simulada. As habilidades que ganharam condição ficaram mais fortes e não
 tiveram o `poder` reduzido em troca.
+
+## Frente 6 — medindo o balanço em vez de afirmar
+
+Eu tinha escrito aqui que os números das condições **não foram balanceados por
+medição**. Uma pendência declarada só vale se alguém constrói o instrumento que a
+fecha, então: `tools/Simulacao.gd`.
+
+Ele joga N batalhas com a IA nos dois lados e compara dois braços — a mesma
+rodada, as mesmas sementes, os mesmos personagens, e a única diferença sendo a
+condição. Não mede se a IA é boa; mede se uma mudança de conteúdo desloca o
+resultado.
+
+```
+godot --headless --path . res://tools/Simulacao.tscn -- --n 100 --skill sopro_frio
+```
+
+### O que ele achou, em cem batalhas de cada
+
+| habilidade | condição | com | sem | efeito |
+|---|---|---|---|---|
+| Corte Astral | Veneno | 12,8 turnos | 13,8 | **−7%** |
+| Chama Rúnica | Queimadura | 14,6 | 15,0 | −2,7% |
+| Impacto Etéreo | Fragilidade | 17,4 | 17,5 | −0,6% |
+| Sopro Frio | Lentidão (AGI) | 17,6 | 17,6 | **zero** |
+
+**Lentidão era conteúdo morto.** Setecentas e trinta e três aplicações em cem
+batalhas, e nem um décimo de turno de diferença. Nem cortando 50% de AGI em vez
+de 20%. O motivo é estrutural e vale saber antes de pendurar qualquer condição
+em agilidade: aqui AGI só ordena a rodada e entra na chance de acerto a 0,008 por
+ponto. Ordem é grossa — num campo de quatro, tirar um quinto de AGI quase nunca
+troca alguém de lugar — e o resto é pequeno demais para se sentir.
+
+Passou a cortar **movimento**, que é o que "lento" quer dizer numa grade e o que
+o jogador vê na tela no mesmo instante, sem comparar duas rodadas. Piso de uma
+casa: lentidão que prende no lugar seria perder o turno pela porta dos fundos.
+Mesma medição, depois: **16,1 contra 17,6 — o maior efeito dos quatro.**
+
+### Dois erros de método que o instrumento me ensinou
+
+1. **A primeira rodada media a coisa errada.** Grupo com a build padrão, e
+   nenhuma das sete condições apareceu em sessenta batalhas — porque as
+   habilidades que as carregam moram na REDE, e um grupo que não comprou aqueles
+   nós nunca as tem. O relatório dizia "condição não aparece" e o que estava
+   sendo medido era "ninguém comprou a habilidade".
+2. **Os dois braços eram o mesmo braço.** O controle arrancava a condição
+   escrevendo em `NodeCatalog.HABILIDADES`, que é `const`: a escrita não pegava, e
+   as duas rodadas saíam décimo por décimo idênticas. Eu quase li isso como "a
+   condição não muda nada". **Igualdade perfeita demais entre dois braços não é
+   resultado; é sintoma de que os dois braços são o mesmo braço.**
+
+### O que continua sem medida
+
+**Fragilidade rende 0,6%** e ficou como está. O motivo aparente é a fórmula: a
+defesa entra multiplicada por `PESO_DEFESA` (0,6), então −20% de DEF vira −12% do
+termo subtraído, que é uma fatia pequena do dano total. Está registrado como
+número, não como opinião — e mexer nisso é mexer na fórmula de dano, que é
+decisão maior do que uma condição.
+
+E o instrumento **não diz se o jogo está balanceado para uma pessoa**. Uma pessoa
+vê a tela inteira, lembra do turno passado e joga pelo terreno; a IA pontua um
+turno por vez. A taxa daqui é sinal de deslocamento, não veredito de dificuldade.
+
+## Limpeza — o que fica no repositorio e o que nao fica (25/08/2026)
+
+O dono autorizou apagar arquivo inutil, e foram 60 MB. Vale a regra que sobrou,
+mais do que a lista.
+
+**`capturas/` guarda so o que uma ferramenta REGENERA.** Sobraram as folhas de
+contato (`folha_*.png`) e duas capturas citadas por nome em `EQUIPE.md`. Saíram
+134 capturas avulsas — comparacoes antes/depois de layouts ja resolvidos, tiras
+de orbita de camera, provas de tela de frentes fechadas. Todas eram prova de uma
+discussao que ja acabou, e nenhuma era regeneravel: quem as tirou tirou a mao.
+
+O criterio nao e nostalgia, e uso: uma captura que ninguem cita e que nenhuma
+ferramenta refaz e um arquivo que ninguem vai abrir de novo e que todo mundo tem
+medo de apagar.
+
+**`art/importado_1x/` guarda so os OITO gabaritos de bicho.** Eram 182 arquivos;
+174 nao eram lidos por nada. Os `ALVO` do cortador ja estao medidos e escritos
+como constantes, e os herois nao passam pela conferencia de ordem — entao as
+celulas 1x deles nao serviam a nada alem de parecer importantes.
+
+**Tambem saiu:** `scripts/core/TurnQueue.gd`, cuja unica mencao no projeto
+inteiro era a propria declaracao `class_name` (o `BattleManager` diz, em
+comentario, que nao ha ordem de turno fixa — a fila morreu com o sistema de
+Stamina); 11 arquivos `.import` orfaos na raiz, apontando para PNGs que ja nao
+existiam; e ~30 `*.log` de depuracao.
+
+**O que NAO saiu, e por que:** `BattleTest.gd`, `_prova_layout.gd` e
+`ConfereElenco.gd` pareciam orfaos numa varredura por referencia, e nao sao —
+os tres sao `extends SceneTree`, rodados por `godot --headless --script`. Nao
+ter quem os referencie e o normal deles. Foi por isso que a varredura automatica
+nao decidiu nada sozinha: **"ninguem referencia" e uma pergunta, nao uma
+resposta.**
