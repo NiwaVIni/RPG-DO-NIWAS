@@ -117,6 +117,14 @@ static func _nivel_do_exp(quanto: int) -> int:
 ##
 ## Quem não aparece em `armas` está com a arma de IDENTIDADE, que não é item:
 ## é dela, não ocupa lugar no baú e não pode ser perdida.
+## Onde o grupo esta no mundo, o que venceu e quanta provisao tem.
+##
+## Mora AQUI, e nao num save proprio, de proposito: dois arquivos de save e
+## como dois sistemas de progressao nascem, mesmo quando os dados nao se
+## sobrepoem — um dia um salva e o outro nao, e o jogador perde metade. Ver
+## `ProgressoMundo`, que guarda a regra; este campo so o carrega junto.
+var mundo: ProgressoMundo = ProgressoMundo.inicial()
+
 var arsenal: Dictionary = {}
 var armas: Dictionary = {}
 
@@ -404,10 +412,11 @@ func salvar() -> Error:
 			lista.append(p.para_dicionario())
 		redes[String(nome)] = lista
 	f.store_string(JSON.stringify({
-		"versao": 5, "ordem": ordem, "elenco": elenco, "nivel": nivel,
+		"versao": 6, "ordem": ordem, "elenco": elenco, "nivel": nivel,
 		"exp_total": exp_total,
 		"slots": redes, "ativos": ativos,
 		"arsenal": arsenal, "armas": armas,
+		"mundo": mundo.para_dicionario(),
 	}, "  "))
 	f.close()
 	return OK
@@ -456,6 +465,11 @@ static func carregar() -> PartyLoadout:
 	## teve arma nenhuma para perder, então recebe o baú inicial inteiro e
 	## todo mundo continua com a arma de identidade.
 	l._ler_arsenal(dados)
+
+	## O mapa-mundi. Save de antes dele — ou com a chave estragada — comeca a
+	## campanha do zero em vez de derrubar o carregamento: `de_dicionario` trata
+	## chave faltando, tipo errado e regiao que nao existe mais, um caso por vez.
+	l.mundo = ProgressoMundo.de_dicionario(dados.get("mundo", null))
 
 	if dados.has("slots"):
 		l._ler_slots(dados)

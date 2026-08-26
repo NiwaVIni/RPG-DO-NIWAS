@@ -55,6 +55,13 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	if not destinos.has(u.cell):
 		destinos.append(u.cell)
 
+	## TODAS as habilidades utilizáveis, e não só a primeira.
+	##
+	## Cada família do bestiario ganhou um segundo golpe, montado para haver
+	## ESCOLHA — um de perto e um de longe, ou um em alvo único e um em área.
+	## Escolha só existe se quem decide enxerga as duas; com uma só, metade do
+	## bestiario carregaria um truque que nunca sai da ficha.
+	var repertorio := b.habilidades_usaveis(u)
 	var skill := b.habilidade_de(u)
 	var pode_skill := b.pode_usar(u, skill)
 
@@ -77,7 +84,7 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 
 	var melhor_nota := -INF
 	for destino in destinos:
-		var avaliacao := _avaliar(b, u, destino, alvos, skill if pode_skill else null,
+		var avaliacao := _avaliar(b, u, destino, alvos, repertorio,
 			ameaca, desconto if destino == u.cell else 1.0)
 		var nota: float = avaliacao["nota"]
 		## EMPATE FICA PARADO.
@@ -242,7 +249,7 @@ static func _desconto_de_ficar(b: TacticsBattle, u: TacticalUnit,
 ## rolar dados: usa o dano ESPERADO (chance de acerto vezes dano médio), senão a
 ## IA ficaria refém da sorte na hora de escolher onde pisar.
 static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
-		alvos: Array, skill: TacticalSkill, ameaca: Dictionary = {},
+		alvos: Array, repertorio: Array, ameaca: Dictionary = {},
 		desconto := 1.0) -> Dictionary:
 	var saida := {
 		"nota": 0.0, "acao": "aguardar",
@@ -276,8 +283,11 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 				saida["alvo"] = alvo.cell
 				saida["habilidade"] = null
 
-		## Habilidade
-		if skill != null and d >= skill.alcance_min and d <= skill.alcance_max:
+		## Habilidades — todas as utilizáveis, pontuadas separadamente. A que
+		## render mais NESTE tile contra ESTE alvo é a que fica.
+		for skill: TacticalSkill in repertorio:
+			if skill == null or d < skill.alcance_min or d > skill.alcance_max:
+				continue
 			## Habilidade de area tambem e centrada no alvo: mirar no tile vazio ao
 			## lado so faria sentido com fogo amigo, que o prototipo nao tem.
 			var centro: Vector2i = alvo.cell

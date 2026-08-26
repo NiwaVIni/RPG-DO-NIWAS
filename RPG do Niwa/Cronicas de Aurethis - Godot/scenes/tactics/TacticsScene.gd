@@ -1036,8 +1036,8 @@ func custo_da_troca(sai: TacticalUnit) -> String:
 func _motivo_sem_troca(u: TacticalUnit) -> String:
 	if batalha == null or u == null:
 		return ""
-	if u.moved or u.acted:
-		return "no início do turno"
+	if u.andou or u.acted:
+		return "só antes de andar"
 	if batalha.candidatos_de_troca().is_empty():
 		return "banco vazio"
 	return ""

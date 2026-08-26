@@ -1130,3 +1130,154 @@ posicao. A diferenca entre "conteudo morto" e "pose comum" estava so na roster.
 Por isso o instrumento passou a rodar os DOIS cenarios e mostrar a faixa, em vez
 de escolher um: uma pose que aparece num roster e some noutro e informacao sobre
 o jogo, nao ruido a ser resolvido tirando a media.
+
+## Frente 6 — ninguém gira, a troca ficou alcançável, e o bestiário tem duas jogadas
+
+### Girar: o que ainda girava era o movimento
+
+A câmera já não virava ninguém — provado por captura nos quatro ângulos
+(`capturas/_giro/g0..g3.png`: mesmo campo, 90° de diferença por foto, desenhos
+idênticos). O que sobrava girando era o passo:
+
+- `UnitSprite3D._virar_para_passo` **foi removida.** Virava a cada passo, e num
+  caminho que contorna obstáculo isso era o personagem rodopiando entre quatro
+  desenhos enquanto anda.
+- `mover_para` **não vira mais ao chegar.** Já virou duas vezes por conta própria
+  ali — primeiro para a frente do último passo, depois para o oponente mais
+  perto. As duas eram o motor decidindo uma coisa que decide dano.
+
+A direção agora muda em um lugar só: `Estado.ENCARAR`, no fim do turno, por quem
+joga. A única exceção é o próprio ataque, que vira para o alvo — é a ação, e o
+passo de escolher a direção vem logo depois dela.
+
+O teste que dizia "depois de andar continua encarando" foi reescrito para cobrar
+o contrário, que é a regra de agora. Deixá-lo passando por acaso — andar na
+direção de quem se encara mantém o produto escalar positivo — seria um teste
+mentindo sobre o que garante.
+
+### A troca em campo era inalcançável
+
+`pode_substituir` exigia `fase == Fase.MOVER` e `not moved`. O único lugar do
+jogo que oferece "Trocar" é o menu de ações, e para o menu abrir a unidade passa
+por `mover_para` — que muda a fase para `MENU` e marca `moved`. **As duas
+condições falhavam exatamente no único instante em que alguém podia perguntar por
+elas.** O item ficava cinza para sempre, com a nota "no início do turno"
+descrevendo um estado inalcançável.
+
+Agora a pergunta é sobre o que a unidade FEZ, e não sobre em que tela o jogador
+está: aberta enquanto não tiver `andou` nem `acted`. Fecha depois de caminhar,
+porque aí o substituto apareceria no fim de uma caminhada que não foi dele.
+
+Havia teste, e ele passava — chamava `pode_substituir` logo no início do turno,
+com a fase certa por acidente, sem nunca percorrer o menu. **Quinta aparição no
+mesmo dia da mesma família: uma checagem que devolve o resultado esperado por um
+motivo que não é o que se está medindo.** O novo percorre o caminho do jogador.
+
+### Bestiário: duas jogadas por família
+
+Cada família tinha um truque só, e todo bicho dela usava aquele truque a batalha
+inteira. `TacticalSkillbook.SEGUNDO` dá a cada uma a segunda, montada para que a
+escolha exista: **um de perto e um de longe**, ou **um em alvo único e um em
+área**. Duas habilidades que servem à mesma situação são uma só com dois nomes —
+e há teste cobrando que nenhum par cubra a mesma faixa de alcance com a mesma
+forma.
+
+O MP passou a ser dimensionado pela habilidade **mais cara**, não pela primeira:
+dimensionar pela barata deixaria a cara inalcançável, e o bicho carregaria um
+truque que nunca poderia usar.
+
+A IA precisou aprender a escolher — usava `habilidade_de`, que devolve uma só.
+Agora pontua todas as utilizáveis por tile e por alvo.
+
+Quatro famílias ganharam condição no golpe (Wyrm queima, Trapaceiro envenena,
+Espírito atrasa, Geleiforme fragiliza) e três das novas também. Medido em 40
+batalhas contra Eco + Trapaceiro + Wyrm: Lentidão 350, Fragilidade 156,
+Queimadura 50, Veneno 40. Antes o bestiário não aplicava condição nenhuma.
+
+## Frente C — o mundo: vinte campos, doze regioes, quatro meios (25/08/2026)
+
+Pedido do dono: mapa-mundi, um castelo, ~20 cenarios variados, ligacoes entre
+eles e mecanicas de travessia. Referencias: Arc the Lad III, Grandia 3, FF7.
+
+### O que ja existia, e o que nao existia
+
+Existiam SEIS campos em `TerrainMaps` e SEIS biomas no `TerrainBuilder`. **Nao
+existia mapa-mundi nem ligacao entre cenarios**: os campos eram avulsos,
+escolhidos por id. Ligacao e travessia sao sistema novo, nao dado novo — e foi
+por isso que a frente de combate foi consultada ANTES de comecar, e nao depois.
+
+### Os catorze campos novos
+
+Cada um continua respondendo a mesma pergunta de sempre: **que escolha o
+jogador faz no primeiro turno?** Um campo que nao faz pergunta e decoracao.
+
+Foram desenhados com `tools/confere_campos.py`, que espelha as regras de
+`CenariosTests` fora do Godot. Nao substitui a suite — o campo so entra depois
+de passar LA —, mas cada volta pelo motor custa quarenta segundos e um campo de
+vinte linhas erra cinco vezes antes de fechar. O laco rapido achou, entre
+outros, uma escarpa em que o topo era ILHA: usei `2` e `3` como parede
+decorativa esquecendo que altura e PISO CAMINHAVEL, entao o cume existia e
+ninguem chegava nele.
+
+### A regra do bioma mudou, e uma falha calada foi fechada
+
+Era `biomas.size() == ORDEM.size()`: um bioma proprio por campo. Fazia sentido
+com seis; com vinte, obrigaria vinte paletas e — pior — proibiria a coisa certa,
+que e dois campos da mesma regiao parecerem a mesma regiao. Hoje a regra e que a
+paleta EXISTA, e a distincao entre campos continua sendo cobrada onde ela
+importa: o perfil de terreno.
+
+E entrou a checagem que faltava: `TerrainBuilder._escolher_bioma` cai no bioma
+padrao quando o id nao existe, **em silencio**. Um bioma escrito errado montava
+a geleira com as cores de ruina e nada avisava. Conferido revertendo.
+
+### O mundo
+
+Doze regioes, treze rotas, quatro meios de travessia. Das referencias veio uma
+metade de cada:
+
+- **Arc the Lad III** — nao se anda livre: escolhe-se um destino e paga-se a
+  viagem. Casa com um tatico, onde cada passo dentro do combate e contado.
+- **FF7** — o mundo abre por CAPACIDADE, nao por permissao. Dai vem o `meio`.
+
+A diferenca deliberada para o FF7: la o meio e um veiculo da historia; aqui ele
+e ganho VENCENDO UM CAMPO. Assim a progressao do mundo e a mesma coisa que a
+progressao do jogo, e nao existe estado "tenho o barco e nao lutei nada".
+
+    barca  <- vencer porto (Selane, o inicio)
+    corda  <- vencer escarpa (Kernvalt, alcancavel a pe)
+    tunel  <- vencer cripta (Castelo, alcancavel por corda)
+
+### O teste que justifica o sistema sozinho
+
+Um grafo com portoes esconde um defeito melhor que qualquer outra estrutura
+deste projeto: **se o meio que abre uma regiao so puder ser ganho DENTRO dela, o
+mundo tranca — em silencio.** O jogo roda, a regiao existe, a tela desenha o
+ponto, e ninguem nunca chega la. Nao da para ver isso lendo a tabela de rotas.
+
+`MundoMapa.regioes_trancadas` simula a campanha inteira: alcanca o que da, vence
+tudo que alcancou, ve se abriu mais, repete ate parar. Conferido revertendo —
+pondo o `tunel` para ser ganho na Mina, que so se alcanca por tunel, o teste
+reprova com "inalcancaveis: corvan".
+
+### Onde o progresso mora
+
+No mesmo `user://loadout.json` do `PartyLoadout`, sob a chave `mundo`, a pedido
+da frente de combate: dois arquivos de save e como dois sistemas de progressao
+nascem. E com a mesma tolerancia — chave faltando, tipo errado e **regiao que
+sumiu do mundo** caem no comeco da campanha, um caso por vez.
+
+A provisao NAO foi para o `Inventory`, e a sugestao de por la era boa. O motivo
+de nao ir: o `Inventory` e a bolsa de BATALHA, e tudo que entra nele vira opcao
+do menu de item via `como_habilidade`. Uma provisao de estrada apareceria no
+meio do combate como algo para usar num inimigo.
+
+### Para conferir
+
+    godot --headless --path . res://tools/FolhaMundo.tscn
+
+Sai em `capturas/folha_mundo.png` mais o mundo escrito no terminal. A cor da
+rota e o meio; o numero dentro do ponto e quantas batalhas a regiao tem. O teste
+prova que o mundo ABRE; a imagem e o unico jeito de julgar se ele e bem
+desenhado — se tudo depende de um gargalo, se metade das regioes e folha de
+arvore, se a ordem faz sentido geografico.

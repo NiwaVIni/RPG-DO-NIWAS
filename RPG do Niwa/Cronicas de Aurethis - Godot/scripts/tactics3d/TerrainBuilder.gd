@@ -192,6 +192,193 @@ const BIOMAS := {
 		"nevoa": Color(0.79, 0.84, 0.89), "nevoa_forca": 0.016, "ambiente": 1.26,
 		"anel": Color(0.60, 0.66, 0.72),
 	},
+
+	## --- As paletas do mundo maior ------------------------------------------
+	##
+	## As seis de cima nasceram uma por campo, quando havia seis campos. Estas
+	## nasceram por REGIÃO, que é outra lógica: dois campos da mesma mata devem
+	## parecer a mesma mata, e é por isso que a regra de "um bioma por campo"
+	## saiu do teste (ver `CenariosTests`).
+	##
+	## Nenhuma delas precisou de código de malha novo. O construtor já sabe
+	## desenhar quatro formas de bloqueio (coluna, árvore, estalagmite, rocha),
+	## cinco adornos de chão e quatro entornos; o que muda daqui para baixo é
+	## COR, CÉU e a combinação dos três. Foi decisão consciente: uma paleta nova
+	## custa dez linhas e não pode quebrar nada, enquanto uma forma nova mexe em
+	## geometria compartilhada por todos os campos.
+
+	## Castelo de Aurethis. Pedra clara lavada, salão alto, luz que entra pelas
+	## frestas altas e não aquece nada. O oposto de Vaelthar: lá a pedra está
+	## caída e quente, aqui está de pé e fria.
+	"castelo": {
+		"piso": "pedra",
+		"laje": Color(0.62, 0.60, 0.58),
+		"musgo_a": Color(0.53, 0.52, 0.50), "musgo_b": Color(0.36, 0.40, 0.30),
+		"escombro": Color(0.55, 0.53, 0.50),
+		"agua_a": Color(0.12, 0.19, 0.28), "agua_b": Color(0.38, 0.52, 0.66),
+		"parede": Color(0.41, 0.40, 0.39), "coluna": Color(0.71, 0.69, 0.65),
+		"bloqueio": "coluna", "tapete": "cacos", "entorno": "vale", "macico": true,
+		"alto_bloqueio": 1.70,
+		## Colunas ALTAS e abismo MACIÇO: dentro de um salão não há buraco no
+		## chão nem horizonte — o que não é piso é parede.
+		"ceu": [Color(0.10, 0.12, 0.20), Color(0.44, 0.42, 0.46),
+			Color(0.22, 0.21, 0.24), Color(0.07, 0.07, 0.10)],
+		"nevoa": Color(0.44, 0.43, 0.46), "nevoa_forca": 0.013, "ambiente": 0.86,
+		"anel": Color(0.38, 0.37, 0.36),
+	},
+
+	## Vila de Ravena. Terra batida, telhado baixo, fim de tarde de lugar onde
+	## mora gente. É o único bioma quente do jogo em que a pedra não está caída.
+	"vila": {
+		"piso": "pedra",
+		"laje": Color(0.60, 0.51, 0.40),
+		"musgo_a": Color(0.48, 0.44, 0.33), "musgo_b": Color(0.40, 0.50, 0.26),
+		"escombro": Color(0.52, 0.44, 0.35),
+		"agua_a": Color(0.18, 0.27, 0.30), "agua_b": Color(0.48, 0.66, 0.68),
+		"parede": Color(0.44, 0.36, 0.29), "coluna": Color(0.57, 0.44, 0.33),
+		"bloqueio": "coluna", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.30,
+		"ceu": [Color(0.22, 0.32, 0.55), Color(0.96, 0.76, 0.52),
+			Color(0.42, 0.36, 0.31), Color(0.14, 0.12, 0.13)],
+		"nevoa": Color(0.72, 0.63, 0.52), "nevoa_forca": 0.010, "ambiente": 1.04,
+		"anel": Color(0.46, 0.40, 0.33),
+	},
+
+	## Deserto de Sal. Branco por baixo e branco por cima; o que sobra de cor
+	## está no céu. A água aqui é salmoura parada, não maré.
+	"salina": {
+		"piso": "pedra",
+		"laje": Color(0.84, 0.81, 0.74),
+		"musgo_a": Color(0.76, 0.72, 0.63), "musgo_b": Color(0.60, 0.62, 0.44),
+		"escombro": Color(0.80, 0.76, 0.68),
+		"agua_a": Color(0.34, 0.42, 0.44), "agua_b": Color(0.72, 0.80, 0.78),
+		"parede": Color(0.62, 0.58, 0.50), "coluna": Color(0.80, 0.76, 0.66),
+		"bloqueio": "rocha", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.10,
+		"ceu": [Color(0.36, 0.52, 0.76), Color(0.93, 0.88, 0.76),
+			Color(0.74, 0.70, 0.60), Color(0.40, 0.37, 0.32)],
+		"nevoa": Color(0.88, 0.85, 0.77), "nevoa_forca": 0.014, "ambiente": 1.34,
+		"anel": Color(0.70, 0.66, 0.58),
+	},
+
+	## Cripta. Abaixo do castelo, e feita da mesma pedra — mas sem fresta
+	## nenhuma. Aqui a única luz é a que o grupo trouxe.
+	"cripta": {
+		"piso": "pedra",
+		"laje": Color(0.38, 0.36, 0.38),
+		"musgo_a": Color(0.31, 0.31, 0.32), "musgo_b": Color(0.26, 0.34, 0.28),
+		"escombro": Color(0.34, 0.32, 0.33),
+		"agua_a": Color(0.08, 0.12, 0.15), "agua_b": Color(0.24, 0.36, 0.40),
+		"parede": Color(0.24, 0.23, 0.25), "coluna": Color(0.45, 0.43, 0.45),
+		"bloqueio": "coluna", "tapete": "cacos", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.50,
+		"ceu": [Color(0.06, 0.06, 0.09), Color(0.16, 0.15, 0.19),
+			Color(0.11, 0.10, 0.12), Color(0.04, 0.04, 0.06)],
+		"nevoa": Color(0.20, 0.19, 0.23), "nevoa_forca": 0.024, "ambiente": 0.58,
+		"anel": Color(0.22, 0.21, 0.23),
+	},
+
+	## Caldeira. Rocha queimada e brasa por baixo; a "água" é lava, e é por isso
+	## que ela custa caro e brilha em vez de refletir.
+	"caldeira": {
+		"piso": "pedra",
+		"laje": Color(0.30, 0.25, 0.24),
+		"musgo_a": Color(0.26, 0.22, 0.21), "musgo_b": Color(0.34, 0.24, 0.18),
+		"escombro": Color(0.36, 0.29, 0.26),
+		"agua_a": Color(0.52, 0.14, 0.05), "agua_b": Color(1.00, 0.62, 0.20),
+		"parede": Color(0.22, 0.18, 0.18), "coluna": Color(0.40, 0.31, 0.28),
+		"bloqueio": "rocha", "tapete": "lasca", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.25,
+		"ceu": [Color(0.16, 0.07, 0.07), Color(0.68, 0.26, 0.10),
+			Color(0.30, 0.14, 0.10), Color(0.09, 0.05, 0.05)],
+		"nevoa": Color(0.48, 0.24, 0.16), "nevoa_forca": 0.022, "ambiente": 0.92,
+		"anel": Color(0.28, 0.21, 0.19),
+	},
+
+	## Litoral. Areia molhada, maré baixa, céu aberto de manhã. A água aqui é
+	## rasa e clara — é o bioma em que atravessar parece fácil e custa igual.
+	"litoral": {
+		"piso": "pedra",
+		"laje": Color(0.76, 0.70, 0.58),
+		"musgo_a": Color(0.66, 0.62, 0.52), "musgo_b": Color(0.44, 0.56, 0.38),
+		"escombro": Color(0.70, 0.65, 0.55),
+		"agua_a": Color(0.10, 0.34, 0.42), "agua_b": Color(0.50, 0.82, 0.84),
+		"parede": Color(0.54, 0.50, 0.43), "coluna": Color(0.68, 0.63, 0.54),
+		"bloqueio": "rocha", "tapete": "junco", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.20,
+		"ceu": [Color(0.28, 0.50, 0.78), Color(0.86, 0.90, 0.88),
+			Color(0.58, 0.62, 0.60), Color(0.24, 0.32, 0.34)],
+		"nevoa": Color(0.78, 0.84, 0.84), "nevoa_forca": 0.012, "ambiente": 1.22,
+		"anel": Color(0.62, 0.58, 0.50),
+	},
+
+	## Turfeira. O pântano de água parada e escura, verde por cima de marrom.
+	## Distingue-se do alagado de Maréviva, que é pedra molhada: aqui é LAMA.
+	"turfeira": {
+		"piso": "pedra",
+		"laje": Color(0.38, 0.38, 0.30),
+		"musgo_a": Color(0.33, 0.36, 0.26), "musgo_b": Color(0.28, 0.42, 0.24),
+		"escombro": Color(0.36, 0.34, 0.27),
+		"agua_a": Color(0.10, 0.15, 0.11), "agua_b": Color(0.32, 0.44, 0.28),
+		"parede": Color(0.28, 0.28, 0.23), "coluna": Color(0.34, 0.33, 0.26),
+		"bloqueio": "arvore", "tapete": "junco", "entorno": "mata", "macico": false,
+		"alto_bloqueio": 1.45,
+		"ceu": [Color(0.24, 0.28, 0.26), Color(0.52, 0.54, 0.44),
+			Color(0.30, 0.32, 0.26), Color(0.12, 0.14, 0.11)],
+		"nevoa": Color(0.44, 0.48, 0.40), "nevoa_forca": 0.021, "ambiente": 0.82,
+		"anel": Color(0.32, 0.33, 0.27),
+	},
+
+	## Estepe. Capim alto e vento, o campo aberto entre uma região e outra. É o
+	## bioma mais VAZIO de propósito: quando ele aparece, o relevo é a história.
+	"estepe": {
+		"piso": "pedra",
+		"laje": Color(0.58, 0.56, 0.38),
+		"musgo_a": Color(0.52, 0.52, 0.34), "musgo_b": Color(0.46, 0.54, 0.28),
+		"escombro": Color(0.54, 0.50, 0.36),
+		"agua_a": Color(0.16, 0.26, 0.28), "agua_b": Color(0.46, 0.66, 0.66),
+		"parede": Color(0.44, 0.42, 0.30), "coluna": Color(0.52, 0.49, 0.34),
+		"bloqueio": "rocha", "tapete": "samambaia", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.15,
+		"ceu": [Color(0.26, 0.44, 0.72), Color(0.90, 0.86, 0.66),
+			Color(0.56, 0.54, 0.38), Color(0.22, 0.22, 0.16)],
+		"nevoa": Color(0.76, 0.74, 0.58), "nevoa_forca": 0.009, "ambiente": 1.16,
+		"anel": Color(0.50, 0.48, 0.34),
+	},
+
+	## Mina. Rocha cortada por mão humana: madeira, ferrugem e poeira suspensa.
+	## Separa-se do covil por isso — a caverna é natural, a mina foi feita.
+	"mina": {
+		"piso": "pedra",
+		"laje": Color(0.42, 0.36, 0.31),
+		"musgo_a": Color(0.36, 0.32, 0.28), "musgo_b": Color(0.30, 0.34, 0.24),
+		"escombro": Color(0.46, 0.38, 0.30),
+		"agua_a": Color(0.12, 0.14, 0.13), "agua_b": Color(0.34, 0.40, 0.36),
+		"parede": Color(0.28, 0.24, 0.21), "coluna": Color(0.48, 0.39, 0.30),
+		"bloqueio": "estalagmite", "tapete": "lasca", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.40,
+		"ceu": [Color(0.09, 0.08, 0.08), Color(0.30, 0.24, 0.18),
+			Color(0.18, 0.15, 0.12), Color(0.06, 0.05, 0.05)],
+		"nevoa": Color(0.34, 0.29, 0.24), "nevoa_forca": 0.023, "ambiente": 0.66,
+		"anel": Color(0.30, 0.26, 0.22),
+	},
+
+	## Jardim suspenso. Verde cultivado sobre pedra lavrada — a única paleta em
+	## que planta e cantaria convivem sem uma estar comendo a outra.
+	"jardim": {
+		"piso": "pedra",
+		"laje": Color(0.68, 0.66, 0.60),
+		"musgo_a": Color(0.52, 0.58, 0.44), "musgo_b": Color(0.34, 0.56, 0.30),
+		"escombro": Color(0.62, 0.60, 0.54),
+		"agua_a": Color(0.14, 0.30, 0.34), "agua_b": Color(0.46, 0.74, 0.76),
+		"parede": Color(0.50, 0.49, 0.45), "coluna": Color(0.72, 0.70, 0.63),
+		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "vale", "macico": false,
+		"alto_bloqueio": 1.55,
+		"ceu": [Color(0.24, 0.42, 0.70), Color(0.88, 0.84, 0.72),
+			Color(0.48, 0.52, 0.42), Color(0.18, 0.20, 0.18)],
+		"nevoa": Color(0.74, 0.78, 0.70), "nevoa_forca": 0.010, "ambiente": 1.18,
+		"anel": Color(0.54, 0.54, 0.46),
+	},
 }
 
 const BIOMA_PADRAO := "ruina"

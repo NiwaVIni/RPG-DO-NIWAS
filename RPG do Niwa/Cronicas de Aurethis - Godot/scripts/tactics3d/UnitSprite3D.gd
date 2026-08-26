@@ -391,7 +391,14 @@ func andar(rota: Array) -> void:
 		## A perna que lidera troca a cada casa. Sem isto o personagem manca.
 		var par := i % 2 == 1
 		tw.tween_callback(func():
-			_virar_para_passo(rota[i] - rota[i - 1])
+			## NINGUÉM vira durante a caminhada.
+			##
+			## Virava a cada passo, e num caminho que contorna obstáculo isso
+			## era o personagem rodopiando entre quatro desenhos enquanto anda.
+			## O cliente pediu duas vezes que os bonecos parem de girar, e a
+			## segunda vez foi explícita: **só mudam de direção ao encerrar o
+			## turno**. Andar de lado mostrando a mesma vista é estável de ler; o
+			## rodopio não era.
 			_passo_par = par
 			## A ESCALADA vale só na subida, e só na metade de cima do passo.
 			##
@@ -974,11 +981,6 @@ static func escala_da_placa(tex: Texture2D) -> Dictionary:
 		"pixel_size": PIXEL / k,
 		"offset_y": (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k,
 	}
-
-
-func _virar_para_passo(passo: Vector2i) -> void:
-	if unidade != null and passo != Vector2i.ZERO:
-		unidade.facing = Vector2i(signi(passo.x), signi(passo.y)) if absi(passo.x) >= absi(passo.y) else Vector2i(0, signi(passo.y))
 
 
 ## Cicla os quadros de vaivem e de caminhada, e solta a pose presa quando o

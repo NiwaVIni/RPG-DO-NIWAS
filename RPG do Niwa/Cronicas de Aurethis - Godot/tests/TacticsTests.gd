@@ -57,6 +57,8 @@ func _ready() -> void:
 	_teste_toda_condicao_tem_de_onde_vir()
 	_teste_a_ia_conta_a_condicao()
 	_teste_lentidao_tira_casas_de_verdade()
+	_teste_a_troca_e_alcancavel_no_menu()
+	_teste_o_bestiario_tem_dois_golpes()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1954,28 +1956,27 @@ func _teste_todo_mundo_encara_a_oposicao() -> void:
 	_ok(de_costas.is_empty(), "na largada, todo mundo encara a oposção%s" % (
 		"" if de_costas.is_empty() else " — " + ", ".join(de_costas)))
 
-	## E ao ANDAR também: quem contorna um obstáculo não pode terminar o passeio
-	## de costas só porque o último passo foi para trás.
+	## E ao ANDAR o facing tem de ficar EXATAMENTE onde estava.
+	##
+	## Esta asserção já cobrou o contrário: que a unidade virasse para a oposição
+	## ao chegar. O cliente pediu o oposto, com todas as letras — ninguém gira
+	## sozinho, a direção só muda ao encerrar o turno, em `Estado.ENCARAR`. Deixar
+	## o nome antigo e a asserção antiga passando por acaso (andar na direção de
+	## quem se encara mantém o produto escalar positivo) seria um teste mentindo
+	## sobre o que garante.
 	var quem := b.atual
 	if quem != null and quem.is_ally:
 		var destinos := b.tiles_de_movimento()
 		var longe: Vector2i = quem.cell
 		for c: Vector2i in destinos:
-			if absi(c.x - quem.cell.x) + absi(c.y - quem.cell.y) \
-					> absi(longe.x - quem.cell.x) + absi(longe.y - quem.cell.y):
+			if absi(c.x - quem.cell.x) + absi(c.y - quem.cell.y) 					> absi(longe.x - quem.cell.x) + absi(longe.y - quem.cell.y):
 				longe = c
 		if longe != quem.cell:
+			var antes := quem.facing
 			b.mover_para(longe)
-			var op2 := b.oposicao_de(quem)
-			var alvo: TacticalUnit = op2[0]
-			for o: TacticalUnit in op2:
-				if absi(o.cell.x - quem.cell.x) + absi(o.cell.y - quem.cell.y) \
-						< absi(alvo.cell.x - quem.cell.x) + absi(alvo.cell.y - quem.cell.y):
-					alvo = o
-			var dd: Vector2i = alvo.cell - quem.cell
-			_ok(quem.facing.x * dd.x + quem.facing.y * dd.y > 0,
-				"e depois de andar continua encarando (%s olha %s, alvo em %s)" % [
-					quem.unit_name, str(quem.facing), str(dd)])
+			_ok(quem.facing == antes,
+				"e andar NÃO vira ninguém (%s antes, %s depois)" % [
+					str(antes), str(quem.facing)])
 
 
 func _teste_a_camera_nao_vira_ninguem() -> void:
@@ -2154,8 +2155,9 @@ func _teste_a_ia_enxerga_o_perigo_do_tile() -> void:
 
 	## E o perigo tem de MEXER na nota. A comparação é o mesmo tile avaliado com
 	## e sem o mapa, para isolar exatamente esta parcela.
-	var sem := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), null, {})
-	var com := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), null,
+	var nada: Array[TacticalSkill] = []
+	var sem := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), nada, {})
+	var com := TacticsAI._avaliar(b, u, u.cell, b.vivos(b.aliados), nada,
 		{u.cell: u.hp * 2.0})
 	_ok(float(com["nota"]) < float(sem["nota"]),
 		"um tile mortal pontua menos que o mesmo tile seguro (%.1f contra %.1f)" % [
@@ -2314,6 +2316,124 @@ func _teste_lentidao_tira_casas_de_verdade() -> void:
 	quem.girar_condicoes()
 	quem.girar_condicoes()
 	_ok(quem.move_range == base, "e volta ao número exato de casas (%d)" % quem.move_range)
+
+
+func _teste_a_troca_e_alcancavel_no_menu() -> void:
+	print("
+[trocar de personagem é alcançável]")
+
+	## Este teste percorre o CAMINHO do jogador, e é o único jeito de pegar o
+	## defeito que ele existe para pegar.
+	##
+	## `pode_substituir` exigia `fase == Fase.MOVER` e `not moved`. O único lugar
+	## que oferece "Trocar" é o menu de ações, e para o menu abrir a unidade
+	## passa por `mover_para`, que muda a fase para MENU e marca `moved`. As duas
+	## condições falhavam exatamente no instante em que alguém podia perguntar.
+	##
+	## Um teste que chamasse `pode_substituir` com a fase montada à mão passaria
+	## e não provaria nada — a mesma armadilha do teste da Muralha. Aqui a fase
+	## chega onde chega jogando.
+	var b := TacticsBattle.new(SEMENTE)
+	var grupo: Array[TacticalUnit] = []
+	for quem in ["Brenna", "Tobias"]:
+		grupo.append(UnitFactory.do_personagem(quem, "vanguarda", 8))
+	var banco: Array[TacticalUnit] = [UnitFactory.do_personagem("Kael", "baluarte", 8)]
+	b.iniciar("vaelthar", grupo, UnitFactory.carregar_inimigos(["Eco_Comum"]), banco)
+
+	var voltas := 0
+	while (b.atual == null or not b.atual.is_ally) and voltas < 12:
+		voltas += 1
+		b.avancar_turno()
+	_ok(b.atual != null and b.atual.is_ally, "chegou a vez de um aliado")
+	_ok(b.pode_substituir(), "dá para trocar no começo do turno")
+
+	## Ficar na própria casa abre o MENU — é o caminho que o jogador percorre
+	## para ver a lista de ações — e a troca tem de continuar aberta ali.
+	var quem := b.atual
+	b.mover_para(quem.cell)
+	_ok(b.fase == TacticsBattle.Fase.MENU, "ficar parado abre o menu de ações")
+	_ok(b.pode_substituir(), "e a troca continua aberta DENTRO do menu")
+
+	## E fecha depois de andar de verdade: o substituto apareceria no fim de uma
+	## caminhada que não foi dele.
+	var b2 := TacticsBattle.new(SEMENTE)
+	var g2: Array[TacticalUnit] = []
+	for quem2 in ["Brenna", "Tobias"]:
+		g2.append(UnitFactory.do_personagem(quem2, "vanguarda", 8))
+	var banco2: Array[TacticalUnit] = [UnitFactory.do_personagem("Kael", "baluarte", 8)]
+	b2.iniciar("vaelthar", g2, UnitFactory.carregar_inimigos(["Eco_Comum"]), banco2)
+	voltas = 0
+	while (b2.atual == null or not b2.atual.is_ally) and voltas < 12:
+		voltas += 1
+		b2.avancar_turno()
+	var longe: Vector2i = b2.atual.cell
+	for c: Vector2i in b2.tiles_de_movimento():
+		if absi(c.x - b2.atual.cell.x) + absi(c.y - b2.atual.cell.y) 				> absi(longe.x - b2.atual.cell.x) + absi(longe.y - b2.atual.cell.y):
+			longe = c
+	if longe != b2.atual.cell:
+		b2.mover_para(longe)
+		_ok(not b2.pode_substituir(), "e fecha depois de andar de verdade")
+
+	## E a troca funciona: quem entra assume a casa de quem sai.
+	var sai := b.atual
+	var casa := sai.cell
+	var entra: TacticalUnit = b.candidatos_de_troca()[0]
+	_ok(b.substituir(entra), "a troca acontece")
+	_ok(entra.cell == casa, "e quem entra assume a casa de quem saiu")
+
+
+func _teste_o_bestiario_tem_dois_golpes() -> void:
+	print("
+[cada família tem duas jogadas, e elas são diferentes]")
+
+	## Um golpe por família significava que o jogador aprendia o bestiario num
+	## encontro e nunca mais era surpreendido: o Eco lamenta, o Guardião lasca, o
+	## Trapaceiro dá o bote, sempre, até o MP acabar.
+	var sem_par: Array[String] = []
+	var iguais: Array[String] = []
+	for fam in TacticalSkillbook.POR_FAMILIA.keys():
+		var nome := String(fam)
+		var lista := TacticalSkillbook.todas_da_familia(nome)
+		if lista.size() < 2:
+			sem_par.append(nome)
+			continue
+		## E as duas têm de servir a situações DIFERENTES. Duas habilidades que
+		## cobrem a mesma distância e a mesma forma são uma só com dois nomes, e
+		## a IA escolheria sempre a de número maior — ou seja, a outra nunca sai
+		## da ficha e o "conteúdo novo" é só texto.
+		var a: TacticalSkill = lista[0]
+		var b2: TacticalSkill = lista[1]
+		var mesma_faixa := a.alcance_min == b2.alcance_min 			and a.alcance_max == b2.alcance_max
+		var mesma_forma := a.forma == b2.forma and a.tamanho == b2.tamanho
+		if mesma_faixa and mesma_forma:
+			iguais.append("%s: %s e %s" % [nome, a.nome, b2.nome])
+	_ok(sem_par.is_empty(), "toda família tem duas jogadas%s" % (
+		"" if sem_par.is_empty() else " — faltam: " + ", ".join(sem_par)))
+	_ok(iguais.is_empty(), "e as duas nunca cobrem a mesma situação%s" % (
+		"" if iguais.is_empty() else " — " + ", ".join(iguais)))
+
+	## O MP tem de caber na MAIS CARA. Dimensionar pela barata deixaria a cara
+	## inalcançável, e o bicho carregaria um truque que nunca poderia usar.
+	var curtos: Array[String] = []
+	var pasta := DirAccess.open("res://data/enemies/")
+	var ids: Array[String] = []
+	if pasta != null:
+		for arquivo in pasta.get_files():
+			if arquivo.ends_with(".tres"):
+				ids.append(String(arquivo).trim_suffix(".tres"))
+	for u: TacticalUnit in UnitFactory.carregar_inimigos(ids):
+		for sk: TacticalSkill in u.skills:
+			if sk.custo_mp > u.max_mp:
+				curtos.append("%s não paga %s" % [u.unit_name, sk.nome])
+	_ok(curtos.is_empty(), "e todo bicho paga as duas%s" % (
+		"" if curtos.is_empty() else " — " + ", ".join(curtos.slice(0, 5))))
+
+	## E a IA tem de ENXERGAR as duas. Sem isto o segundo golpe existe na ficha
+	## e nunca em campo, que é o mesmo que não existir.
+	var b3 := _batalha_simples()
+	var bicho: TacticalUnit = b3.inimigos[0]
+	_ok(b3.habilidades_usaveis(bicho).size() >= 2,
+		"e a IA enxerga mais de uma (%d)" % b3.habilidades_usaveis(bicho).size())
 
 
 ## Quantos pixels de fato desenhados uma imagem tem.

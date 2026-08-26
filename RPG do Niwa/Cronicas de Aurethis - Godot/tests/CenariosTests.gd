@@ -49,6 +49,7 @@ func _ready() -> void:
 	for id: String in TerrainMaps.ORDEM:
 		_teste_mapa(id)
 	_teste_mapas_sao_distintos()
+	_teste_mundo()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -84,8 +85,40 @@ func _teste_catalogo() -> void:
 		biomas[String(m.get("bioma", ""))] = true
 	_ok(ids.size() == TerrainMaps.ORDEM.size(), "nenhum id repetido")
 	_ok(nomes.size() == TerrainMaps.ORDEM.size(), "nenhum nome repetido")
-	_ok(biomas.size() == TerrainMaps.ORDEM.size(), "cada campo tem um bioma próprio")
 	_ok(not biomas.has(""), "nenhum campo ficou sem bioma")
+
+	## O bioma tem de EXISTIR no construtor.
+	##
+	## Esta é a checagem que faltava, e ela cobre uma falha calada: o
+	## `TerrainBuilder._escolher_bioma` faz `_bioma = id if BIOMAS.has(id) else
+	## BIOMA_PADRAO`. Um bioma escrito errado — ou um bioma novo que o mapa
+	## declara antes de a paleta existir — não quebra nada: o campo é montado
+	## com as cores de RUÍNA e ninguém é avisado. A geleira sairia cor de pedra
+	## quente e o teste continuaria verde.
+	var sem_paleta: Array[String] = []
+	for id: String in TerrainMaps.ORDEM:
+		var bioma := String(TerrainMaps.obter(id).get("bioma", ""))
+		if not TerrainBuilder.BIOMAS.has(bioma):
+			sem_paleta.append("%s→%s" % [id, bioma])
+	_ok(sem_paleta.is_empty(), "todo bioma declarado existe no construtor%s" % (
+		"" if sem_paleta.is_empty() else " — sem paleta: " + ", ".join(sem_paleta)))
+
+	## Bioma REPETIDO é permitido, e deixou de ser erro de propósito.
+	##
+	## A regra antiga era `biomas.size() == ORDEM.size()`: um bioma próprio por
+	## campo. Ela fazia sentido com seis campos, porque ali obrigava cada mapa a
+	## ser visualmente distinto do vizinho. Com vinte, ela obrigaria a escrever
+	## vinte paletas — e, pior, proibiria a coisa certa: dois campos da MESMA
+	## região devem parecer a mesma região. Duas clareiras da mesma mata pintadas
+	## de cores diferentes seriam mentira de cenário, não variedade.
+	##
+	## O que garante que os campos não são intercambiáveis não é a cor, e nunca
+	## foi: é o PERFIL DE TERRENO, cobrado em `_teste_mapas_sao_distintos`. Aquele
+	## teste continua exigindo que nenhum par de campos tenha o mesmo perfil.
+	## Este aqui passou a cobrar o que a cor de fato precisa garantir — que a
+	## paleta exista — em vez de contá-las.
+	_ok(biomas.size() >= 6, "o jogo usa pelo menos seis paletas distintas (%d)"
+		% biomas.size())
 
 	## Um id que não existe não pode derrubar a batalha: cai no campo padrão.
 	var perdido := TerrainMaps.obter("nao_existe")
@@ -252,6 +285,110 @@ func _teste_mapas_sao_distintos() -> void:
 	_ok(tem_agua, "algum campo é dominado por terreno caro")
 	_ok(tem_bloqueio, "algum campo é dominado por obstáculo")
 	_ok(tem_relevo, "algum campo usa quatro níveis de altura")
+
+
+## --- O mapa-mundi ---
+
+## O mundo tem de ABRIR INTEIRO, e esta e a unica maneira de saber.
+##
+## Um grafo com portoes esconde o defeito melhor que qualquer outra estrutura
+## deste projeto: se o meio que abre uma regiao so puder ser ganho DENTRO dela,
+## o mundo tranca — e tranca em silencio. O jogo roda, a regiao existe na
+## tabela, a tela desenha o ponto, e ninguem nunca chega la. Nao da para ver
+## isso lendo a lista de rotas; so percorrendo o grafo com os meios que o
+## jogador teria em cada momento.
+##
+## `MundoMapa.regioes_trancadas` simula a campanha: alcanca o que da, vence tudo
+## que alcancou, ve se isso abriu mais, repete ate parar de abrir.
+func _teste_mundo() -> void:
+	print("
+[o mapa-mundi]")
+
+	## Toda rota liga regioes que existem. Um id errado aqui viraria uma rota
+	## que nao leva a lugar nenhum, e `rotas_de` a devolveria assim mesmo.
+	var pontas_ruins: Array[String] = []
+	for r: Dictionary in MundoMapa.ROTAS:
+		for ponta: String in ["de", "para"]:
+			if not MundoMapa.existe(String(r[ponta])):
+				pontas_ruins.append("%s→%s" % [r["de"], r["para"]])
+	_ok(pontas_ruins.is_empty(), "toda rota liga duas regioes que existem%s" % (
+		"" if pontas_ruins.is_empty() else " — " + ", ".join(pontas_ruins)))
+
+	## Todo campo do jogo pertence a exatamente uma regiao, e toda regiao so
+	## aponta para campos que existem. Um campo orfao e um campo que o jogador
+	## nunca alcanca; um campo em duas regioes aparece duas vezes no mundo.
+	var sem_regiao: Array[String] = []
+	for id: String in TerrainMaps.ORDEM:
+		if MundoMapa.regiao_do_campo(id) == "":
+			sem_regiao.append(id)
+	_ok(sem_regiao.is_empty(), "todo campo pertence a uma regiao%s" % (
+		"" if sem_regiao.is_empty() else " — orfaos: " + ", ".join(sem_regiao)))
+
+	var fantasmas: Array[String] = []
+	var contagem := {}
+	for regiao: String in MundoMapa.REGIOES:
+		for campo: String in MundoMapa.REGIOES[regiao]["campos"]:
+			contagem[campo] = int(contagem.get(campo, 0)) + 1
+			if not TerrainMaps.existe(campo):
+				fantasmas.append("%s→%s" % [regiao, campo])
+	_ok(fantasmas.is_empty(), "nenhuma regiao aponta para campo inexistente%s" % (
+		"" if fantasmas.is_empty() else " — " + ", ".join(fantasmas)))
+	var repetidos: Array[String] = []
+	for campo: String in contagem:
+		if int(contagem[campo]) > 1:
+			repetidos.append(campo)
+	_ok(repetidos.is_empty(), "nenhum campo esta em duas regioes%s" % (
+		"" if repetidos.is_empty() else " — " + ", ".join(repetidos)))
+
+	## O meio de travessia tem de ser ganhavel FORA da regiao que ele abre.
+	var trancadas := MundoMapa.regioes_trancadas()
+	_ok(trancadas.is_empty(), "o mundo abre inteiro, sem trava%s" % (
+		"" if trancadas.is_empty() else " — inalcancaveis: " + ", ".join(trancadas)))
+
+	## A pe, o grupo tem de alcancar o campo que da o PRIMEIRO meio. Sem isto a
+	## campanha comeca trancada, que e a trava de todas a mais facil de nao ver.
+	var a_pe := MundoMapa.alcancaveis([])
+	_ok(a_pe.size() >= 2, "a pe da para sair do inicio (%d regioes)" % a_pe.size())
+
+	## --- O progresso salvo aguenta arquivo ruim ---
+	##
+	## Mesma regra do `PartyLoadout`: nunca deve ser possivel perder o jogo por
+	## causa de um JSON estranho. E o caso que mais importa e o da REGIAO QUE
+	## SUMIU — um save apontando para um lugar que o mundo nao tem mais deixaria
+	## o grupo parado num ponto sem rotas, sem erro nenhum na tela.
+	var vazio := ProgressoMundo.de_dicionario(null)
+	_ok(vazio.regiao == MundoMapa.INICIO, "save nulo cai no inicio da campanha")
+	var perdido := ProgressoMundo.de_dicionario({"regiao": "atlantida"})
+	_ok(perdido.regiao == MundoMapa.INICIO, "regiao que nao existe cai no inicio")
+	var sujo := ProgressoMundo.de_dicionario({
+		"regiao": MundoMapa.INICIO, "vencidos": ["porto", "campo_fantasma"],
+		"provisoes": "muitas"})
+	_ok(sujo.vencidos == ["porto"], "campo que nao existe some da lista de vencidos")
+	_ok(sujo.provisoes == ProgressoMundo.PROVISAO_INICIAL,
+		"provisao ilegivel volta ao padrao")
+
+	## --- Viajar cobra, e so cobra quando anda ---
+	var p := ProgressoMundo.inicial()
+	var antes := p.provisoes
+	_ok(not p.viajar("vurn"), "nao da para viajar para uma regiao nao vizinha")
+	_ok(p.provisoes == antes, "e a tentativa falha NAO cobra provisao")
+	_ok(p.viajar("ravena"), "a primeira rota, a pe, funciona")
+	_ok(p.provisoes == antes - 1, "e ela cobrou o custo dela")
+
+	## Sem barca nao se atravessa; com barca, sim. E a prova de que o portao
+	## e o meio, e nao a distancia.
+	var q := ProgressoMundo.inicial()
+	var so_barca := false
+	for d: Dictionary in q.destinos():
+		if String(d["meio"]) == "barca":
+			so_barca = not bool(d["pode"])
+	_ok(so_barca, "a rota de barca comeca fechada")
+	q.vencer("porto")
+	var abriu := false
+	for d: Dictionary in q.destinos():
+		if String(d["meio"]) == "barca" and bool(d["pode"]):
+			abriu = true
+	_ok(abriu, "e vencer o Porto de Selane abre ela")
 
 
 ## --- Ferramentas ---

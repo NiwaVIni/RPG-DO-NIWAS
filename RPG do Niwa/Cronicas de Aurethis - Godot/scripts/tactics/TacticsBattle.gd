@@ -262,17 +262,17 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 	if rota.is_empty():
 		return [] as Array[Vector2i]
 
-	var anterior: Vector2i = rota[rota.size() - 2] if rota.size() >= 2 else atual.cell
 	grid.colocar(atual, destino)
-	## Ao chegar, encara o oponente mais perto. É o que o comentário antigo aqui
-	## já dizia que devia acontecer — "quando não há inimigo óbvio para virar" —
-	## e que nunca acontecia, porque a linha só sabia olhar para a frente do
-	## passo. Quem andava contornando terminava de costas para a briga.
+	## Chegar NÃO vira ninguém.
 	##
-	## Sem oponente vivo em campo, cai na direção do último passo, que é a
-	## leitura certa para quem está só se deslocando.
-	if not encarar_oposicao(atual):
-		atual.olhar_para(destino + (destino - anterior))
+	## Já virou duas vezes por conta própria aqui: primeiro para a frente do
+	## último passo, depois para o oponente mais perto. As duas eram o motor
+	## decidindo uma coisa que decide dano — golpe pelas costas — e as duas
+	## foram lidas pelo cliente como bonecos girando sozinhos.
+	##
+	## A direção passou a ser escolhida em `Estado.ENCARAR`, no fim do turno, por
+	## quem joga. Andar leva a unidade para outra casa e a deixa olhando para
+	## onde ela já estava olhando.
 	atual.moved = true
 	## Este é o Único lugar do jogo em que uma unidade ANDA por vontade própria.
 	atual.andou = true
@@ -314,6 +314,21 @@ func habilidades_de(u: TacticalUnit) -> Array[TacticalSkill]:
 
 func habilidade_de(u: TacticalUnit) -> TacticalSkill:
 	return u.skill if u != null else null
+
+
+## Todas as habilidades que a unidade PODE usar agora — MP e recarga conferidos.
+##
+## A IA usava `habilidade_de`, que devolve uma só. Com o bestiario ganhando um
+## segundo golpe por família, uma só significaria que metade do conteúdo novo
+## nunca sairia da ficha.
+func habilidades_usaveis(u: TacticalUnit) -> Array[TacticalSkill]:
+	var saida: Array[TacticalSkill] = []
+	if u == null:
+		return saida
+	for s: TacticalSkill in u.skills:
+		if pode_usar(u, s):
+			saida.append(s)
+	return saida
 
 
 ## Tres condicoes: existir, ter MP e nao estar em recarga. A recarga e o que
@@ -659,12 +674,30 @@ func segredos_achados() -> int:
 ## troca custa o turno inteiro: quem entra chega esgotado. Se fosse possível
 ## andar, atacar e só então trocar, a substituição viraria um turno de graça
 ## — age com um, some, e no próximo turno o outro age inteiro.
+## A troca está aberta enquanto a unidade da vez ainda não ANDOU nem AGIU.
+##
+## Isto era inalcançável, e vale escrever por quê, porque o defeito é do tipo
+## que nenhum teste de unidade pega: a condição era `fase == Fase.MOVER` e
+## `not atual.moved`. Só que o único lugar do jogo que oferece "Trocar" é o
+## MENU DE AÇÕES, e para o menu abrir a unidade precisa passar por
+## `mover_para` — que muda a fase para `MENU` e marca `moved`. **As duas
+## condições falhavam exatamente no único instante em que alguém podia
+## perguntar por elas.** O item ficava cinza para sempre, com a nota "no início
+## do turno" descrevendo um estado que o jogador não tinha como alcançar.
+##
+## Agora a pergunta é sobre o que a unidade FEZ, e não sobre em que tela o
+## jogador está. `andou` é falso para quem escolheu ficar na própria casa —
+## que é justamente quem ainda pode ceder o lugar — e verdadeiro para quem
+## caminhou, porque aí o substituto apareceria no fim de uma caminhada que não
+## foi dele.
 func pode_substituir() -> bool:
-	if fase != Fase.MOVER or atual == null:
+	if atual == null:
+		return false
+	if fase != Fase.MOVER and fase != Fase.MENU:
 		return false
 	if not atual.is_ally or not atual.is_alive():
 		return false
-	if atual.moved or atual.acted:
+	if atual.andou or atual.acted:
 		return false
 	return not vivos(banco).is_empty()
 

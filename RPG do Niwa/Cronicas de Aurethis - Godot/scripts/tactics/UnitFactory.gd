@@ -281,7 +281,8 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	u.move_range = int(PASSO_DA_FAMILIA.get(ed.family, 4))
 	u.attack_range = 2 if ed.family in ["Ecos", "Espiritos Elementais"] else 1
 	u.palette_key = "inimigo_" + ed.family.to_lower().replace(" ", "_")
-	u.skill = Bestiario.habilidade_de(ed)
+	u.skills = Bestiario.habilidades_de(ed)
+	u.skill = u.skills[0] if not u.skills.is_empty() else null
 	u.resistencias = Elements.tabela_de_familia(ed.family)
 	u.visual_seed = _semente(ed.enemy_name)
 	u.facing = Vector2i(0, 1)

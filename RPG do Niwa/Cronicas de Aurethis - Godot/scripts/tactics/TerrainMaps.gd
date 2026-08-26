@@ -343,6 +343,511 @@ const GELEIRA := {
 }
 
 
+## --- O mundo maior ------------------------------------------------------
+##
+## Os seis de cima nasceram um por bioma, quando o jogo tinha seis campos.
+## Estes catorze nasceram por REGIÃO: o mapa-múndi tem lugares, e um lugar
+## costuma render mais de um campo. Por isso três destes são o mesmo castelo e
+## dois são a mesma mata — e por isso a regra de "um bioma por campo" saiu do
+## teste (ver `CenariosTests`).
+##
+## O critério de cada um continua o mesmo e não mudou: **que pergunta o jogador
+## responde no primeiro turno?** Um campo que não faz pergunta nenhuma é
+## decoração, por mais bonito que seja o bioma.
+##
+## Todos passaram por `tools/confere_campos.py` antes de entrar aqui — é o
+## mesmo conjunto de regras da suíte, rodando fora do Godot, e existe porque um
+## campo de vinte linhas erra cinco vezes antes de fechar e cada volta pelo
+## motor custa quarenta segundos.
+
+
+## --- Muralha de Aurethis ------------------------------------------------
+## SUBO OU ESPERO? O adarve é uma faixa alta atravessando o campo, e a rampa
+## para ele é uma só, de três casas, bem no meio. Quem sobe ganha o degrau e
+## perde o flanco; quem fica embaixo obriga o inimigo a descer para brigar.
+const MURALHA := {
+	"id": "muralha",
+	"nome": "Muralha de Aurethis",
+	"descricao": "O adarve ainda é de quem chegar primeiro.",
+	"bioma": "castelo",
+	"mapa": [
+		"2222222222222",
+		"2...........2",
+		"2222211122222",
+		"#...111111..#",
+		"#...........#",
+		"#....,,,....#",
+		",,,,,,,,,,,,,",
+		",,,,,,,,,,,,,",
+	],
+	"aliados": [
+		Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7),
+		Vector2i(7, 7), Vector2i(8, 7), Vector2i(3, 7),
+		Vector2i(9, 7), Vector2i(5, 6), Vector2i(7, 6),
+	],
+	"inimigos": [
+		Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1),
+		Vector2i(7, 1), Vector2i(8, 1), Vector2i(3, 1),
+		Vector2i(9, 1), Vector2i(5, 2), Vector2i(7, 2),
+	],
+	"segredos": {
+		## Pedra de guarda solta no pé da rampa.
+		Vector2i(6, 3): "laje_solta",
+	},
+}
+
+
+## --- Pátio de Armas -----------------------------------------------------
+## POR QUAL CORREDOR? As colunas formam uma grade, e cada vão só desemboca num
+## lado do pátio. Escolher o corredor é escolher com quem se encontra primeiro.
+const PATIO := {
+	"id": "patio",
+	"nome": "Pátio de Armas",
+	"descricao": "Treinaram aqui por trezentos anos. Hoje é só pedra.",
+	"bioma": "castelo",
+	"mapa": [
+		".....x.....",
+		".#..###..#.",
+		".....#.....",
+		"..#.....#..",
+		".....#.....",
+		".#..###..#.",
+		".....x.....",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(2, 6),
+		Vector2i(8, 6), Vector2i(3, 5), Vector2i(7, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(2, 0),
+		Vector2i(8, 0), Vector2i(3, 1), Vector2i(7, 1),
+	],
+	"segredos": {
+		Vector2i(5, 3): "nicho_do_treino",
+	},
+}
+
+
+## --- Salão do Trono -----------------------------------------------------
+## CORREDOR OU NAVE? O meio do salão é largo e batido, e leva direto ao
+## estrado. As naves laterais são fatiadas por colunas: mais seguras, mais
+## lentas, e quem as toma chega pelo flanco em vez de pela frente.
+const SALAO := {
+	"id": "salao",
+	"nome": "Salão do Trono",
+	"descricao": "O estrado está vazio, e é o que assusta.",
+	"bioma": "castelo",
+	"mapa": [
+		"..222222222..",
+		"..211111112..",
+		".............",
+		"H.H.H...H.H.H",
+		".............",
+		"H.H.H...H.H.H",
+		".............",
+		".............",
+	],
+	"aliados": [
+		Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7),
+		Vector2i(7, 7), Vector2i(8, 7), Vector2i(3, 7),
+		Vector2i(9, 7), Vector2i(5, 6), Vector2i(7, 6),
+	],
+	"inimigos": [
+		Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1),
+		Vector2i(7, 1), Vector2i(8, 1), Vector2i(3, 1),
+		Vector2i(9, 1), Vector2i(4, 0), Vector2i(8, 0),
+	],
+	"segredos": {
+		Vector2i(6, 1): "degrau_do_trono",
+	},
+}
+
+
+## --- Vila de Ravena -----------------------------------------------------
+## MOLHO OS PÉS OU DOU A VOLTA? Uma vala de água corta a vila inteira e só tem
+## uma travessia seca, no centro. A água custa 3, e é a diferença entre chegar
+## junto e chegar com o grupo partido.
+const VILA := {
+	"id": "vila",
+	"nome": "Vila de Ravena",
+	"descricao": "Ninguém saiu com pressa. Só não voltaram.",
+	"bioma": "vila",
+	"mapa": [
+		",,.##..##.,,",
+		",,....,....,",
+		",,,,,,,,,,,,",
+		",,,,,,,,,,,,",
+		"~~~~~.~~~~~~",
+		",,,,,,,,,,,,",
+		",,,,,,,,,,,,",
+		",,....,....,",
+		",,.##..##.,,",
+	],
+	"aliados": [
+		Vector2i(3, 7), Vector2i(4, 7), Vector2i(5, 7),
+		Vector2i(6, 7), Vector2i(7, 7), Vector2i(2, 7),
+		Vector2i(8, 7), Vector2i(3, 6), Vector2i(7, 6),
+	],
+	"inimigos": [
+		Vector2i(3, 1), Vector2i(4, 1), Vector2i(5, 1),
+		Vector2i(6, 1), Vector2i(7, 1), Vector2i(2, 1),
+		Vector2i(8, 1), Vector2i(3, 2), Vector2i(7, 2),
+	],
+	"segredos": {
+		Vector2i(5, 4): "tabua_da_ponte",
+	},
+}
+
+
+## --- Porto de Selane ----------------------------------------------------
+## QUAL DOCA? Quatro passarelas paralelas sobre a água, e elas NÃO se
+## comunicam no meio. Entrar numa é se comprometer com ela até o outro lado —
+## trocar custa atravessar água a 3 por casa.
+const PORTO := {
+	"id": "porto",
+	"nome": "Porto de Selane",
+	"descricao": "As amarras continuam atadas a barcos que não existem mais.",
+	"bioma": "litoral",
+	"mapa": [
+		"..1.1.1.1..",
+		"..1.1.1.1..",
+		"~~1~1~1~1~~",
+		"~~1~1~1~1~~",
+		"~~1~1~1~1~~",
+		"..1.1.1.1..",
+		"..1.1.1.1..",
+	],
+	"aliados": [
+		Vector2i(2, 6), Vector2i(4, 6), Vector2i(6, 6),
+		Vector2i(8, 6), Vector2i(0, 6), Vector2i(1, 6),
+		Vector2i(9, 6), Vector2i(2, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(2, 0), Vector2i(4, 0), Vector2i(6, 0),
+		Vector2i(8, 0), Vector2i(0, 0), Vector2i(1, 0),
+		Vector2i(9, 0), Vector2i(2, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(4, 3): "argola_de_amarra",
+	},
+}
+
+
+## --- Salina de Ossos ----------------------------------------------------
+## A LINHA RETA MOLHA. Duas poças de salmoura ocupam justamente o caminho
+## direto entre os dois lados. Contorná-las custa casas; atravessá-las custa 3.
+const SALINA := {
+	"id": "salina",
+	"nome": "Salina de Ossos",
+	"descricao": "O sal guardou tudo o que caiu aqui.",
+	"bioma": "salina",
+	"mapa": [
+		".............",
+		"..~~.....~~..",
+		".~~~~...~~~~.",
+		"..~~..x..~~..",
+		".~~~~...~~~~.",
+		"..~~.....~~..",
+		".............",
+	],
+	"aliados": [
+		Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6),
+		Vector2i(7, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(5, 5), Vector2i(7, 5),
+	],
+	"inimigos": [
+		Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0),
+		Vector2i(7, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(5, 1), Vector2i(7, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "crosta_fina",
+	},
+}
+
+
+## --- Turfeira de Mirelh ------------------------------------------------
+## ONDE PISAR? Não há corredor: há lama por toda parte e um fiapo de terra
+## seca que serpenteia. Este é o campo mais LENTO do jogo de propósito — a
+## pergunta não é por onde atacar, é quantas rodadas custa chegar.
+const TURFEIRA := {
+	"id": "turfeira",
+	"nome": "Turfeira de Mirelh",
+	"descricao": "O chão respira quando alguém pisa.",
+	"bioma": "turfeira",
+	"mapa": [
+		",,,,,,,,,,,",
+		",#~~,~~,#~,",
+		",~~,,,~~,~,",
+		",,,#,,,#,,,",
+		",~,~~,,~~~,",
+		",#~,~~,#~~,",
+		",,,,,,,,,,,",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(2, 6),
+		Vector2i(8, 6), Vector2i(3, 5), Vector2i(9, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(2, 0),
+		Vector2i(8, 0), Vector2i(4, 1), Vector2i(7, 1),
+	],
+	"segredos": {
+		Vector2i(5, 3): "turfa_seca",
+	},
+}
+
+
+## --- Mina de Corvan -----------------------------------------------------
+## DOIS POÇOS NO MEIO. As galerias se dividem em duas, e entre elas o piso
+## cedeu. Não dá para trocar de galeria depois de escolher, e o escombro dentro
+## delas cobra 2 por casa a cada tentativa de correr.
+const MINA := {
+	"id": "mina",
+	"nome": "Mina de Corvan",
+	"descricao": "Cavaram atrás de metal e acharam outra coisa.",
+	"bioma": "mina",
+	"mapa": [
+		"...........",
+		".xx.###.xx.",
+		"....# #....",
+		"#.x.# #.x.#",
+		"....# #....",
+		".xx.###.xx.",
+		"...........",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(2, 6),
+		Vector2i(8, 6), Vector2i(3, 5), Vector2i(7, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(2, 0),
+		Vector2i(8, 0), Vector2i(3, 1), Vector2i(7, 1),
+	],
+	"segredos": {
+		Vector2i(2, 3): "veio_abandonado",
+	},
+}
+
+
+## --- Cripta dos Reis ----------------------------------------------------
+## NAVE ÚNICA. Duas fileiras de nichos altos estreitam o campo, e o piso do
+## centro cedeu. Aqui não há flanco: a pergunta é quem entra na frente.
+const CRIPTA := {
+	"id": "cripta",
+	"nome": "Cripta dos Reis",
+	"descricao": "Dezesseis nichos. Quinze ocupados.",
+	"bioma": "cripta",
+	"mapa": [
+		".............",
+		".H.H.H.H.H.H.",
+		".............",
+		"....x   x....",
+		".............",
+		".H.H.H.H.H.H.",
+		".............",
+	],
+	"aliados": [
+		Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6),
+		Vector2i(7, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0),
+		Vector2i(7, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(4, 3): "nicho_vazio",
+	},
+}
+
+
+## --- Caldeira de Vurn ---------------------------------------------------
+## AS ILHAS NÃO SE TOCAM. Duas colunas de rocha atravessam o lago, e entre
+## elas há lava — que é água de custo 3 com outra cor. Atravessar de uma
+## coluna para a outra é o preço de mudar de ideia.
+const CALDEIRA := {
+	"id": "caldeira",
+	"nome": "Caldeira de Vurn",
+	"descricao": "A montanha ainda não terminou de queimar.",
+	"bioma": "caldeira",
+	"mapa": [
+		"..1.....1..",
+		".111...111.",
+		"~~1~~~~~1~~",
+		"~~1~~1~~1~~",
+		"~~1~~~~~1~~",
+		".111...111.",
+		"..1.....1..",
+	],
+	"aliados": [
+		Vector2i(2, 6), Vector2i(8, 6), Vector2i(1, 6),
+		Vector2i(9, 6), Vector2i(0, 6), Vector2i(10, 6),
+		Vector2i(2, 5), Vector2i(8, 5), Vector2i(5, 6),
+	],
+	"inimigos": [
+		Vector2i(2, 0), Vector2i(8, 0), Vector2i(1, 0),
+		Vector2i(9, 0), Vector2i(0, 0), Vector2i(10, 0),
+		Vector2i(2, 1), Vector2i(8, 1), Vector2i(5, 0),
+	],
+	"segredos": {
+		Vector2i(5, 3): "respiro_de_brasa",
+	},
+}
+
+
+## --- Jardim Suspenso ----------------------------------------------------
+## TERRAÇO OU CORREDOR? Três faixas cultivadas a um degrau, com sebes que
+## fecham as passagens no meio de cada uma. O anel externo é rápido e exposto;
+## as faixas são cobertas e cheias de curva.
+const JARDIM := {
+	"id": "jardim",
+	"nome": "Jardim Suspenso",
+	"descricao": "Alguém ainda rega isto. Não se sabe quem.",
+	"bioma": "jardim",
+	"mapa": [
+		"HHHHHHHHHHHHH",
+		"H...........H",
+		"H.111111111.H",
+		"H.1#.....#1.H",
+		"H.111111111.H",
+		"H.1#.....#1.H",
+		"H.111111111.H",
+		"H...........H",
+		"HHHHHHHHHHHHH",
+	],
+	"aliados": [
+		Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7),
+		Vector2i(7, 7), Vector2i(8, 7), Vector2i(3, 7),
+		Vector2i(9, 7), Vector2i(4, 6), Vector2i(8, 6),
+	],
+	"inimigos": [
+		Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1),
+		Vector2i(7, 1), Vector2i(8, 1), Vector2i(3, 1),
+		Vector2i(9, 1), Vector2i(4, 2), Vector2i(8, 2),
+	],
+	"segredos": {
+		Vector2i(6, 4): "canteiro_revirado",
+	},
+}
+
+
+## --- Estrada dos Marcos -------------------------------------------------
+## O CAMPO MAIS VAZIO, e é a escolha. Não há água, não há obstáculo, não há
+## corredor: só uma crista de pedra a um degrau no meio do caminho. Quando o
+## cenário não oferece nada, o relevo é a história inteira — e essa é a lição
+## que este campo existe para dar, cedo, antes dos campos difíceis.
+const ESTRADA := {
+	"id": "estrada",
+	"nome": "Estrada dos Marcos",
+	"descricao": "Os marcos contam as léguas. Nenhum diz para onde.",
+	"bioma": "estepe",
+	"mapa": [
+		",,,,,,,,,,,,,",
+		",,,,,,,,,,,,,",
+		",,,1111111,,,",
+		",,11111111,,,",
+		",,,1111111,,,",
+		",,,,,,,,,,,,,",
+		",,,,,,,,,,,,,",
+	],
+	"aliados": [
+		Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6),
+		Vector2i(7, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0),
+		Vector2i(7, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "marco_tombado",
+	},
+}
+
+
+## --- Escarpa de Kernvalt ------------------------------------------------
+## QUATRO NÍVEIS, UMA SUBIDA. A parede sobe em degraus até o topo, onde o
+## inimigo espera, e a única rampa que vence o último lance é a língua de
+## pedra do centro. É o irmão duro do Passo: lá a altura era opção, aqui é
+## caminho obrigatório.
+const ESCARPA := {
+	"id": "escarpa",
+	"nome": "Escarpa de Kernvalt",
+	"descricao": "O passo é embaixo. Isto aqui é o que olha para ele.",
+	"bioma": "desfiladeiro",
+	"mapa": [
+		"22233333333",
+		"22233333333",
+		"11122222222",
+		"11111111111",
+		"...111.....",
+		"...........",
+		"...........",
+	],
+	"aliados": [
+		Vector2i(4, 6), Vector2i(5, 6), Vector2i(6, 6),
+		Vector2i(7, 6), Vector2i(8, 6), Vector2i(3, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0),
+		Vector2i(7, 0), Vector2i(8, 0), Vector2i(3, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(4, 4): "fenda_na_lingua",
+	},
+}
+
+
+## --- Clareira de Elden --------------------------------------------------
+## DUAS BOCAS, E UM CENTRO QUE VALE. O anel de árvores tem exatamente duas
+## aberturas; dentro dele, um tronco caído forma uma plataforma a um degrau, e
+## o regato que a contorna cobra 3 para quem quiser subir por fora.
+##
+## O centro elevado é o que distingue esta clareira do Pátio de Armas, e a
+## distinção não é enfeite: os dois tinham a MESMA assinatura de terreno — a
+## mesma proporção de custo e de bloqueio, um nível de altura só — e a suíte
+## reprovou o par. Dois campos que se jogam igual não são dois campos.
+const CLAREIRA := {
+	"id": "clareira",
+	"nome": "Clareira de Elden",
+	"descricao": "As árvores fizeram uma roda e não deixam ninguém ver dentro.",
+	"bioma": "floresta",
+	"mapa": [
+		",,,,,,,,,,,",
+		",,##,,,##,,",
+		",#,,mmm,,#,",
+		",#,~mmm~,#,",
+		",#,,mmm,,#,",
+		",,##,,,##,,",
+		",,,,,,,,,,,",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(2, 6),
+		Vector2i(8, 6), Vector2i(5, 5), Vector2i(1, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(2, 0),
+		Vector2i(8, 0), Vector2i(5, 1), Vector2i(1, 1),
+	],
+	"segredos": {
+		Vector2i(5, 3): "cerne_do_anel",
+	},
+}
+
+
 const MAPAS := {
 	"vaelthar": VAELTHAR,
 	"mareviva": MAREVIVA,
@@ -350,13 +855,35 @@ const MAPAS := {
 	"mata": MATA,
 	"covil": COVIL,
 	"geleira": GELEIRA,
+	"muralha": MURALHA,
+	"patio": PATIO,
+	"salao": SALAO,
+	"vila": VILA,
+	"porto": PORTO,
+	"salina": SALINA,
+	"turfeira": TURFEIRA,
+	"mina": MINA,
+	"cripta": CRIPTA,
+	"caldeira": CALDEIRA,
+	"jardim": JARDIM,
+	"estrada": ESTRADA,
+	"escarpa": ESCARPA,
+	"clareira": CLAREIRA,
 }
 
 ## Ordem estável de apresentação. `MAPAS.keys()` já é estável em GDScript, mas
 ## depender disso amarra a ordem de exibição à ordem de escrita do dicionário,
 ## e um dia alguém reordena o dicionário por gosto e a lista de seleção muda
 ## junto sem ninguém pedir.
-const ORDEM := ["vaelthar", "mareviva", "passo", "mata", "covil", "geleira"]
+## A ordem é a do MUNDO, e não a de escrita: ela segue as regiões do
+## `MundoMapa`, de Selane até a Caldeira. Quem abrir a lista de campos vê o
+## roteiro na ordem em que ele se atravessa.
+const ORDEM := [
+	"porto", "vila", "estrada", "vaelthar", "mata", "clareira",
+	"turfeira", "mareviva", "salina", "passo", "escarpa", "covil",
+	"mina", "muralha", "patio", "jardim", "salao", "cripta",
+	"geleira", "caldeira",
+]
 
 ## O último mapa que `obter()` devolveu.
 ##

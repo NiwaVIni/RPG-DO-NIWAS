@@ -150,11 +150,32 @@ static func habilidade_de(ed: EnemyData) -> TacticalSkill:
 	return s if s != null else TacticalSkillbook.da_familia(ed.family)
 
 
+## Todas as habilidades do bicho: a do PAPEL, se houver, mais as da família.
+##
+## O suporte mantém a do papel na frente — um Eco que cura tem de curar antes
+## de tudo, senão o papel volta a ser etiqueta na ficha.
+static func habilidades_de(ed: EnemyData) -> Array[TacticalSkill]:
+	var saida: Array[TacticalSkill] = []
+	var p := TacticalSkillbook.do_papel(papel_de(ed))
+	if p != null:
+		saida.append(p)
+	for s: TacticalSkill in TacticalSkillbook.todas_da_familia(ed.family):
+		saida.append(s)
+	return saida
+
+
+## MP dimensionado pela habilidade MAIS CARA, e não pela primeira.
+##
+## Com duas habilidades por família isso passou a importar: dimensionar pela
+## barata deixaria a cara inalcançável, e o bicho carregaria um truque que
+## nunca poderia usar — que é pior do que não ter.
 static func mp_de(ed: EnemyData) -> float:
-	var s := habilidade_de(ed)
-	if s == null:
+	var caro := 0.0
+	for s: TacticalSkill in habilidades_de(ed):
+		caro = maxf(caro, s.custo_mp)
+	if caro <= 0.0:
 		return 0.0
-	return ceilf(s.custo_mp * float(USOS_DE_HABILIDADE))
+	return ceilf(caro * float(USOS_DE_HABILIDADE))
 
 
 ## --- Papéis -------------------------------------------------------------------
