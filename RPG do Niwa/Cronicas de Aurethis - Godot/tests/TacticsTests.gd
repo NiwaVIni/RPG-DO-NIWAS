@@ -593,13 +593,46 @@ func _mede_traco_rocha() -> bool:
 	return sa < sb * 0.95
 
 
+## Os dois estados são alcançados JOGANDO, e não escrevendo no campo.
+##
+## A versão anterior fazia `parado.moved = false` e `andou.moved = true` na mão.
+## Ela passava, e o traço estava morto: `moved` vira verdadeiro por atacar, por
+## conjurar e até por **Aguardar** — o comando cujo propósito é segurar posição
+## —, então na hora em que o inimigo atacava o bônus nunca estava ligado. O
+## teste perguntava o que a fórmula faz com `moved` e nunca perguntava se
+## `moved` significa o que o traço precisa que ele signifique.
+##
+## Escrever o estado à mão pula exatamente a parte que estava quebrada. Aqui um
+## Garrik AGUARDA e o outro ANDA de verdade, pelos métodos que o jogo usa.
 func _mede_traco_muralha() -> bool:
-	var b := _batalha_simples()
-	var bate := UnitFactory.do_personagem("Sela", "vanguarda", 8)
+	var b := TacticsBattle.new(SEMENTE)
 	var parado := UnitFactory.do_personagem("Garrik", "baluarte", 8)
 	var andou := UnitFactory.do_personagem("Garrik", "baluarte", 8)
-	parado.moved = false
-	andou.moved = true
+	var bate := UnitFactory.do_personagem("Sela", "vanguarda", 8)
+	b.iniciar("vaelthar", [parado, andou], UnitFactory.carregar_inimigos(["Eco_Comum"]))
+
+	## Cada um chega à vez dele pelo relógio normal da batalha.
+	var voltas := 0
+	while b.atual != parado and voltas < 12:
+		voltas += 1
+		b.avancar_turno()
+	if b.atual != parado:
+		return false
+	b.aguardar()
+
+	voltas = 0
+	while b.atual != andou and voltas < 12:
+		voltas += 1
+		b.avancar_turno()
+	if b.atual != andou:
+		return false
+	var longe := andou.cell
+	for c: Vector2i in b.tiles_de_movimento():
+		if absi(c.x - andou.cell.x) + absi(c.y - andou.cell.y) 				> absi(longe.x - andou.cell.x) + absi(longe.y - andou.cell.y):
+			longe = c
+	if longe == andou.cell or b.mover_para(longe).is_empty():
+		return false
+
 	var sa := 0.0
 	var sb := 0.0
 	for i in range(240):

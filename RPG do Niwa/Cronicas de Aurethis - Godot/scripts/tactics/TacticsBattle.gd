@@ -274,6 +274,8 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 	if not encarar_oposicao(atual):
 		atual.olhar_para(destino + (destino - anterior))
 	atual.moved = true
+	## Este é o Único lugar do jogo em que uma unidade ANDA por vontade própria.
+	atual.andou = true
 
 	unidade_moveu.emit(atual, rota)
 	_checar_segredo(destino)
@@ -289,6 +291,7 @@ func cancelar_movimento(origem: Vector2i, facing_antigo: Vector2i) -> bool:
 	grid.colocar(atual, origem)
 	atual.facing = facing_antigo
 	atual.moved = false
+	atual.andou = false
 	_recalcular_alcance()
 	_mudar_fase(Fase.MOVER)
 	return true
@@ -701,6 +704,8 @@ func substituir(entra: TacticalUnit) -> bool:
 	entra.facing = olhar
 	entra.iniciar_turno()
 	entra.moved = true
+	## Quem acaba de entrar em campo não "segurou posição": chegou agora.
+	entra.andou = true
 	entra.acted = true
 
 	## A posição na lista de aliados é preservada, e não só por capricho: a

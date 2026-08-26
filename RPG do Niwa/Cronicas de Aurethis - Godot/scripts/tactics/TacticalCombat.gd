@@ -173,7 +173,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	## NÃO tiver andado neste turno. É uma escolha real todo turno — chegar
 	## onde precisa ou valer o dobro onde já está —, e é disso que sai o
 	## jeito de jogá-lo.
-	if alvo.tem_traco(Identidades.MURALHA) and not alvo.moved:
+	if alvo.tem_traco(Identidades.MURALHA) and not alvo.andou:
 		defesa *= 1.40
 	var bruto := ofensa * poder - defesa * PESO_DEFESA
 
@@ -278,7 +278,7 @@ static func dano_esperado(grid: BattleGrid, atacante: TacticalUnit,
 
 	var ofensa := atacante.mat if magico else atacante.atk
 	var defesa := alvo.mdf if magico else alvo.def
-	if alvo.tem_traco(Identidades.MURALHA) and not alvo.moved:
+	if alvo.tem_traco(Identidades.MURALHA) and not alvo.andou:
 		defesa *= 1.40
 	var bruto := ofensa * poder - defesa * PESO_DEFESA
 

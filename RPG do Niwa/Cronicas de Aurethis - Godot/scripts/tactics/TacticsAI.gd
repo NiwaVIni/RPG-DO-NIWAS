@@ -70,13 +70,26 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 			return socorro
 
 	var ameaca := _mapa_de_ameaca(b, u, alvos)
+	## Quanto o perigo ENCOLHE se a unidade não sair do lugar. Um para quase
+	## todo mundo; menor para quem tem MURALHA, que ganha quarenta por cento de
+	## defesa por segurar posição.
+	var desconto := _desconto_de_ficar(b, u, alvos)
 
 	var melhor_nota := -INF
 	for destino in destinos:
 		var avaliacao := _avaliar(b, u, destino, alvos, skill if pode_skill else null,
-			ameaca)
+			ameaca, desconto if destino == u.cell else 1.0)
 		var nota: float = avaliacao["nota"]
-		if nota > melhor_nota:
+		## EMPATE FICA PARADO.
+		##
+		## Sem esta linha, um tile que pontua exatamente igual ao de origem
+		## ganha só por vir antes na lista, e a unidade anda para o lado sem
+		## ganhar nada. Parece detalhe e não é: andar tem CUSTO invisível —
+		## quem anda perde a Muralha, e a leitura de tela vira um bando se
+		## remexendo sem motivo, que é como uma IA parece burra mesmo quando
+		## está escolhendo bem.
+		var fica := is_equal_approx(nota, melhor_nota) and destino == u.cell
+		if nota > melhor_nota or fica:
 			melhor_nota = nota
 			plano.destino = destino
 			plano.acao = String(avaliacao["acao"])
@@ -191,11 +204,46 @@ static func _mapa_de_ameaca(b: TacticsBattle, u: TacticalUnit,
 	return mapa
 
 
+## A razão entre o dano que `u` levaria PARADO e o que levaria depois de andar.
+##
+## Isto existe por causa da MURALHA, e o caminho até aqui vale registrar. Uma
+## simulação de 200 batalhas contou 1198 turnos do Garrik e ZERO em postura de
+## guarda: a IA sempre reposicionava. Havia duas leituras possíveis — ou a IA
+## não entendia o traço, ou o traço só existia para quem joga — e as duas
+## estavam certas ao mesmo tempo, porque o traço também estava quebrado.
+##
+## Consertado o traço, falta a IA saber que ele existe. E o jeito de saber não
+## é um bônus escrito à mão para quem tem MURALHA: é PERGUNTAR à conta de dano
+## quanto se leva nos dois estados. Assim qualquer regra futura que dependa de
+## ter andado entra sozinha, sem ninguém vir somar um peso novo aqui.
+##
+## Devolve 1.0 quando ficar parado não muda nada, que é o caso de quase todo o
+## elenco e de todo o bestiário.
+static func _desconto_de_ficar(b: TacticsBattle, u: TacticalUnit,
+		alvos: Array) -> float:
+	if alvos.is_empty():
+		return 1.0
+	var lembrado := u.andou
+	u.andou = false
+	var parado := 0.0
+	for o: TacticalUnit in alvos:
+		parado += TacticalCombat.dano_esperado(b.grid, o, u, 1.0, false, Elements.FISICO)
+	u.andou = true
+	var andando := 0.0
+	for o: TacticalUnit in alvos:
+		andando += TacticalCombat.dano_esperado(b.grid, o, u, 1.0, false, Elements.FISICO)
+	u.andou = lembrado
+	if andando <= 0.0:
+		return 1.0
+	return clampf(parado / andando, 0.0, 1.0)
+
+
 ## Quanto vale terminar o turno neste tile. Simula o ataque a partir dali sem
 ## rolar dados: usa o dano ESPERADO (chance de acerto vezes dano médio), senão a
 ## IA ficaria refém da sorte na hora de escolher onde pisar.
 static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
-		alvos: Array, skill: TacticalSkill, ameaca: Dictionary = {}) -> Dictionary:
+		alvos: Array, skill: TacticalSkill, ameaca: Dictionary = {},
+		desconto := 1.0) -> Dictionary:
 	var saida := {
 		"nota": 0.0, "acao": "aguardar",
 		"alvo": destino, "habilidade": null,
@@ -258,7 +306,8 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 	## Trinta de dano é um arranhão num colosso e é a morte num trapaceiro, e a
 	## mesma linha tem de servir aos dois. Fica preso em 1 para o tile que mata
 	## não valer menos que o tile que mata duas vezes.
-	var risco := minf(1.0, float(ameaca.get(destino, 0.0)) / maxf(1.0, u.hp))
+	var risco := minf(1.0,
+		float(ameaca.get(destino, 0.0)) * desconto / maxf(1.0, u.hp))
 
 	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA
 	return saida

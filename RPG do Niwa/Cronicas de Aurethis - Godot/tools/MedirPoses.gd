@@ -45,26 +45,54 @@ extends Node
 const TETO_DE_TURNOS := 400
 
 
+## Os cenários medidos, e por que são mais de um.
+##
+## Rodar UM roster e publicar o número dá uma resposta errada com cara de
+## resposta certa. A frente 6 mostrou isso no meu próprio instrumento: com
+## quatro inimigos contra três aliados a guarda dá ZERO, e com três contra três
+## dá mais de uma por batalha. Em desvantagem numérica o tanque passa a batalha
+## perseguindo e nunca segura posição — o mesmo jogo, a mesma IA, a mesma pose,
+## e a diferença entre "conteúdo morto" e "pose comum" está só em quantos
+## inimigos entraram.
+##
+## Então o instrumento não escolhe um cenário: ele mostra a FAIXA. Uma pose que
+## aparece num roster e some noutro é informação sobre o jogo, não ruído a ser
+## resolvido tirando a média.
+const CENARIOS := [
+	{
+		"nome": "em desvantagem (3 x 4)",
+		"inimigos": "Geleiforme_Comum,Fera_da_Mare_Comum,Eco_Comum,Trapaceiro_Comum",
+	},
+	{
+		"nome": "parelho (3 x 3)",
+		"inimigos": "Eco_Comum,Eco_Elite,Trapaceiro_Comum",
+	},
+]
+
+
 func _ready() -> void:
 	var quantas := int(_arg("--n", "120"))
-	var nomes := PackedStringArray(_arg(
-		"--inimigos", "Geleiforme_Comum,Fera_da_Mare_Comum,Eco_Comum,Trapaceiro_Comum"
-	).split(","))
+	var manual := _arg("--inimigos", "")
+	var cenarios: Array = CENARIOS
+	if manual != "":
+		cenarios = [{"nome": "roster da linha de comando", "inimigos": manual}]
 
-	## Contadores, um por pose que a frente de arte adicionou.
-	var c := {
-		"golpes": 0, "erros": 0, "criticos": 0, "quedas": 0,
-		"movimentos": 0, "corridas": 0, "passos_de_degrau": 0,
-		"turnos_em_guarda": 0, "turnos_de_muralha": 0, "itens": 0,
-		"turnos_parado_de_fato": 0,
-		"turnos": 0, "batalhas": 0,
-	}
+	for cen: Dictionary in cenarios:
+		## Contadores, um por pose que a frente de arte adicionou.
+		var c := {
+			"golpes": 0, "erros": 0, "criticos": 0, "quedas": 0,
+			"movimentos": 0, "corridas": 0, "passos_de_degrau": 0,
+			"turnos_em_guarda": 0, "turnos_de_muralha": 0, "itens": 0,
+			"turnos_parado_de_fato": 0,
+			"turnos": 0, "batalhas": 0,
+		}
+		var nomes := PackedStringArray(String(cen["inimigos"]).split(","))
+		for i in range(quantas):
+			_uma_batalha(1000 + i, nomes, c)
+			c["batalhas"] += 1
+		_relatorio(String(cen["nome"]), c)
 
-	for i in range(quantas):
-		_uma_batalha(1000 + i, nomes, c)
-		c["batalhas"] += 1
-
-	_relatorio(c)
+	_notas()
 	get_tree().quit(0)
 
 
@@ -131,12 +159,34 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, c: Dictionary) -> void
 		## A guarda é avaliada no FIM do turno, que é onde a cena a avalia
 		## (`TacticsScene._marcar_guarda`): quem tem Muralha e não andou.
 		##
-		## `parado_de_fato` mede outra coisa: a unidade continua na MESMA casa
-		## em que começou o turno. Os dois números deveriam andar juntos e não
-		## andam, e a diferença entre eles é o achado — ver o relatório.
+		## `parado_de_fato` faz a MESMA pergunta pela grade, comparando a casa
+		## do fim com a do começo. Os dois têm de bater — e o dia em que não
+		## bateram foi o dia em que se descobriu o defeito.
+		##
+		## Com o campo antigo (`moved`) eles davam 29 contra 85: os 56 turnos de
+		## diferença eram o Garrik parado ATACANDO, contado como se tivesse
+		## andado, e portanto sem o bônus de defesa que o traço promete. Hoje os
+		## dois dão o mesmo número, e essa igualdade é a verificação contínua de
+		## que o campo lido continua significando "mudou de casa".
+		##
+		## Por isso as duas linhas ficam no relatório em vez de uma só: elas não
+		## medem a pose, medem UMA À OUTRA.
 		if u.tem_traco(Identidades.MURALHA):
 			c["turnos_de_muralha"] += 1
-			if not u.moved:
+			## `andou`, e não `moved`.
+			##
+			## `moved` quer dizer "o movimento desta rodada foi gasto", e ele é
+			## gasto por atacar, por conjurar e por AGUARDAR — o comando cujo
+			## propósito inteiro é segurar posição. Ler `moved` aqui media
+			## "não fez nada no turno", que não é a pergunta da guarda e é uma
+			## condição que quase nunca acontece.
+			##
+			## `andou` só vira verdadeiro em `mover_para`, o único lugar do jogo
+			## em que alguém anda por vontade própria. É o campo que a regra do
+			## traço passou a ler (`TacticalCombat`) e que a cena lê
+			## (`TacticsScene._marcar_guarda`) — então é o que este medidor tem
+			## de ler para estar medindo a mesma coisa que o jogo.
+			if not u.andou:
 				c["turnos_em_guarda"] += 1
 			if u.cell == onde_comecou:
 				c["turnos_parado_de_fato"] += 1
@@ -145,9 +195,9 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, c: Dictionary) -> void
 	c["turnos"] += passos
 
 
-func _relatorio(c: Dictionary) -> void:
+func _relatorio(cenario: String, c: Dictionary) -> void:
 	var n := maxf(1.0, float(c["batalhas"]))
-	print("\n=== poses de evento: quantas vezes o jogo pede cada uma ===")
+	print("\n=== %s ===" % cenario)
 	print("  %d batalhas, %d turnos (%.1f por batalha)\n" % [
 		c["batalhas"], c["turnos"], float(c["turnos"]) / n])
 
@@ -166,37 +216,40 @@ func _relatorio(c: Dictionary) -> void:
 			100.0 * float(c["corridas"]) / maxf(1.0, float(c["movimentos"]))])
 	_linha("escalada     (passo sobe degrau)", c["passos_de_degrau"], n,
 		"de %d movimentos" % c["movimentos"])
-	_linha("guarda       (Muralha sem `moved`)", c["turnos_em_guarda"], n,
+	_linha("guarda       (Muralha sem `andou`)", c["turnos_em_guarda"], n,
 		"de %d turnos de quem tem o traço" % c["turnos_de_muralha"])
 	_linha("  ...e a mesma, medida pela POSIÇÃO", c["turnos_parado_de_fato"], n,
 		"turnos em que ele não saiu da casa")
 	_linha("usar item", c["itens"], n, "a IA não tem ação de item")
 
+
+func _notas() -> void:
 	print("")
-	print("  AS DUAS LINHAS ZERADAS SÃO ZERO POR MOTIVOS DIFERENTES, e só uma")
-	print("  delas é achado:")
+	print("  COMO LER ISTO")
 	print("")
-	print("  · usar item — a IA nunca usa item, então este instrumento NÃO")
-	print("    consegue medir essa pose. Zero aqui não é conteúdo morto, é")
-	print("    ponto cego do medidor: item é ação de menu, e quem abre menu é")
-	print("    gente. Essa linha só se decide jogando de verdade.")
+	print("  · Compare os cenários ANTES de concluir qualquer coisa. A guarda")
+	print("    é o exemplo: em desvantagem numérica ela some, porque o tanque")
+	print("    passa a batalha perseguindo e nunca segura posição. Mesmo jogo,")
+	print("    mesma IA, mesma pose — a diferença entre 'conteúdo morto' e")
+	print("    'pose comum' está em quantos inimigos entraram. Um número só,")
+	print("    de um roster só, é uma resposta errada com cara de certa.")
 	print("")
-	print("  · guarda — as DUAS linhas dão zero, e é isso que o instrumento")
-	print("    mostra: sob esta IA, quem tem Muralha nunca termina o turno na")
-	print("    casa em que começou. Ela sempre reposiciona. Então a pose de")
-	print("    guarda não aparece em partida jogada pela máquina.")
+	print("  · As duas linhas da guarda medem coisas diferentes de propósito.")
+	print("    'sem `andou`' é a regra do jogo (o que o traço Muralha lê e o")
+	print("    que a cena usa para trocar a pose); 'pela POSIÇÃO' é a mesma")
+	print("    pergunta feita pela grade. Elas devem andar JUNTAS. Quando não")
+	print("    andam, é sinal de que o campo lido não significa o que se pensa")
+	print("    — foi exatamente assim que se descobriu que `moved` queria")
+	print("    dizer 'gastou o movimento' (inclusive atacando e AGUARDANDO) e")
+	print("    não 'mudou de casa'.")
 	print("")
-	print("    O que este número NÃO prova, e eu quase escrevi que provava:")
-	print("    que a regra do traço esteja quebrada. Lendo o código há um")
-	print("    segundo motivo — `atacar()` e `usar_habilidade()` fazem")
-	print("    `atual.moved = true` mesmo sem ninguém sair do lugar, e o traço")
-	print("    vale `not alvo.moved` (`TacticalCombat`), então atacar parado")
-	print("    também cancelaria o bônus. Mas como a IA nunca fica parada,")
-	print("    ESTA medição não distingue as duas causas. É leitura de código,")
-	print("    não medição, e fica registrado como suspeita para a frente de")
-	print("    combate confirmar.")
+	print("  · `usar item` em zero NÃO é conteúdo morto: a IA não tem ação de")
+	print("    item, então este instrumento não consegue medir essa pose. É")
+	print("    ponto cego do medidor. Item é ação de menu e quem abre menu é")
+	print("    gente; essa linha só se decide jogando de verdade.")
 	print("")
-	print("  Zero numa linha mensurável = pose que o jogador não vê.")
+	print("  Zero numa linha mensurável, em TODOS os cenários = pose que o")
+	print("  jogador não vê.")
 
 
 func _linha(nome: String, quantas: int, batalhas: float, nota: String) -> void:

@@ -1025,3 +1025,108 @@ guarda*, apontando para `atacar()` e `usar_habilidade()`, que fazem
 isso**: como a IA nunca fica parada, as duas causas ficam indistinguiveis. E
 leitura de codigo, e esta registrada como SUSPEITA para a frente de combate
 confirmar, nao como resultado.
+
+## Frente 6 — a Muralha estava morta, e nenhum teste podia saber
+
+A frente de arte mediu a frequência das poses em 200 batalhas e uma delas deu
+zero: a postura de guarda, que depende do traço MURALHA do Garrik. 1198 turnos
+dele, nenhum em guarda. A leitura de código dela levantou a suspeita; a medição
+não conseguia distinguir as causas, e ela registrou isso como suspeita em vez de
+achado. Estava certa nos dois pontos.
+
+### O que estava quebrado
+
+`moved` significava duas coisas ao mesmo tempo:
+
+- **"o movimento desta rodada foi gasto"** — que é o que fecha o turno, e é
+  gasto por atacar, por conjurar e por Aguardar;
+- **"a unidade mudou de casa"** — que é o que o traço precisa saber.
+
+A Muralha lia `not moved`. Como o inimigo ataca DEPOIS do turno do Garrik, e
+`moved` já é verdadeiro nessa altura, **o bônus nunca estava ligado na hora em
+que precisava estar.** Pior: *Aguardar* — o comando cujo propósito inteiro é
+segurar posição — também o cancelava. O traço que define o jeito de jogar o
+personagem valia zero em cem por cento das batalhas.
+
+Agora são dois campos. `andou` só vira verdadeiro em `mover_para`, o único lugar
+do jogo em que uma unidade anda por vontade própria, e só zera em
+`iniciar_turno` — precisa continuar valendo durante os turnos dos outros, que é
+quando a Muralha é lida.
+
+### Por que a suíte não pegava
+
+Havia um teste chamado "Muralha (Garrik) defende mais parado que andando", e ele
+passava. Ele fazia `parado.moved = false` e `andou.moved = true` **na mão**.
+
+Escrever o estado à mão pula exatamente a parte que estava quebrada. O teste
+perguntava o que a fórmula faz com `moved`, e nunca perguntava se `moved`
+significa o que o traço precisa que ele signifique. Reescrito: um Garrik
+**Aguarda** e o outro **anda**, pelos métodos que o jogo usa. Conferido por
+reversão — com `not alvo.moved` de volta, ele reprova.
+
+É a terceira vez no mesmo dia que a mesma família de defeito aparece: uma
+checagem que devolve o resultado esperado por um motivo que não é o que se está
+medindo.
+
+### E a IA precisava saber que o traço existe
+
+Consertado o traço, faltava a IA usá-lo. `_desconto_de_ficar` não é um bônus
+escrito à mão para quem tem MURALHA — ele **pergunta à conta de dano** quanto a
+unidade levaria parada e quanto levaria depois de andar, e usa a razão. Qualquer
+regra futura que dependa de ter andado entra sozinha. Para o Garrik dá 0,25–0,29;
+para o resto do elenco e todo o bestiário dá 1,0.
+
+Junto veio uma linha pequena que faltava: **empate fica parado.** Sem ela, um
+tile que pontua exatamente igual ao de origem ganhava só por vir antes na lista,
+e a unidade andava para o lado sem ganhar nada — andar tem custo invisível, e um
+bando se remexendo sem motivo é como uma IA parece burra mesmo escolhendo bem.
+
+### Medido depois
+
+Em 25 batalhas, 231 turnos do Garrik: **31 terminados sem sair da casa, todos os
+31 com inimigo ao alcance.** Antes eram zero em 719.
+
+E a mesma medição mostra o tamanho do defeito antigo: rodando o medidor de poses
+da frente de arte, "parado de fato" dá 85 e "sem `moved`" dá 29. A diferença de
+56 turnos é exatamente o Garrik parado atacando — parado, e sem o bônus.
+
+### Adendo — o zero da guarda era defeito de regra, e a roster muda tudo
+
+Duas correcoes no `MedirPoses` depois que a frente 6 leu o relatorio.
+
+**1. O medidor lia o campo errado, e o jogo tambem.** A suspeita que eu tinha
+registrado como leitura de codigo — `moved` conflacionando "andou" com "gastou o
+movimento" — procedia, e era pior: **AGUARDAR tambem marcava `moved`**, ou seja,
+o comando cujo proposito inteiro e segurar posicao cancelava o bonus da Muralha.
+Como o inimigo ataca depois do turno do Garrik, quando `moved` ja era verdadeiro
+por qualquer motivo, **o traco valia zero em 100% das batalhas** — para a IA e
+para o jogador humano igual.
+
+A frente 6 separou um campo `andou`, que so vira verdadeiro em `mover_para`.
+`TacticalCombat` e `TacticsScene._marcar_guarda` passaram a le-lo, e o medidor
+tambem.
+
+O sinal que denuncia esse tipo de defeito esta agora fixo no relatorio: a guarda
+e medida DUAS vezes, pela regra (`not andou`) e pela grade (mesma casa no fim e
+no comeco). **Os dois numeros tem de bater.** Com o campo antigo davam 29 contra
+85 — os 56 de diferenca eram o Garrik parado ATACANDO, contado como se tivesse
+andado. Hoje dao o mesmo numero. As duas linhas nao medem a pose: medem uma a
+outra.
+
+**2. Um roster so e uma resposta errada com cara de certa.** O mesmo jogo, a
+mesma IA e a mesma pose dao resultados opostos conforme quantos inimigos entram:
+
+| pose | 3 x 4 (em desvantagem) | 3 x 3 (parelho) |
+|---|---|---|
+| escalada | 7,17 | 9,98 |
+| corrida | 1,86 | 4,08 |
+| golpe critico | 2,98 | 5,61 |
+| derrota | 4,00 | 3,04 |
+| esquiva | 0,74 | 1,04 |
+| **guarda** | **0** | **1,22** |
+
+Em desvantagem numerica o tanque passa a batalha perseguindo e nunca segura
+posicao. A diferenca entre "conteudo morto" e "pose comum" estava so na roster.
+Por isso o instrumento passou a rodar os DOIS cenarios e mostrar a faixa, em vez
+de escolher um: uma pose que aparece num roster e some noutro e informacao sobre
+o jogo, nao ruido a ser resolvido tirando a media.

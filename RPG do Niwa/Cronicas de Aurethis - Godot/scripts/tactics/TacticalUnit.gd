@@ -97,8 +97,28 @@ var move_range: int = 4
 var attack_range: int = 1
 
 ## Consumidos dentro do turno da unidade e devolvidos em `iniciar_turno`.
+## `moved` quer dizer "o movimento desta rodada foi GASTO", e ele é gasto por
+## atacar, por conjurar e por Aguardar, mesmo sem a unidade sair do lugar. É o
+## que fecha o turno, e está certo assim.
 var moved: bool = false
 var acted: bool = false
+
+## `andou` quer dizer outra coisa: a unidade MUDOU DE CASA nesta rodada.
+##
+## Os dois eram o mesmo campo, e isso matou a MURALHA do Garrik inteira.
+##
+## O traço vale quarenta por cento de defesa "enquanto ele não tiver andado", e
+## a conta lia `not moved`. Só que `moved` vira verdadeiro assim que ele faz
+## QUALQUER coisa — inclusive **Aguardar**, que é o comando cujo propósito
+## inteiro é segurar posição. Como o inimigo ataca depois do turno dele, o
+## bônus nunca estava ligado na hora em que precisava estar: o traço que define
+## o jeito de jogar o personagem valia zero em cem por cento das batalhas.
+##
+## Achado medindo, e não lendo: uma simulação de 200 batalhas contou 1198
+## turnos do Garrik e ZERO em postura de guarda. Nenhum teste pegava, porque
+## todos perguntavam o que a fórmula faz com `moved` e nenhum perguntava se
+## `moved` significa o que o traço precisa que ele signifique.
+var andou: bool = false
 
 ## Ficha de origem. Nos aliados serve so para retrato e texto; os numeros vem
 ## todos da build. Nos inimigos e a fonte de verdade.
@@ -147,6 +167,9 @@ func turno_terminado() -> bool:
 func iniciar_turno() -> void:
 	moved = false
 	acted = false
+	## `andou` só zera aqui, e não no fim do turno: ele precisa continuar valendo
+	## durante os turnos dos OUTROS, que é exatamente quando a Muralha é lida.
+	andou = false
 	girar_recargas()
 	## Maré (Ondina): 8% do MP de volta a cada turno DELA.
 	##

@@ -1853,7 +1853,7 @@ func _marcar_guarda(u: TacticalUnit) -> void:
 	if u == null or not _sprites.has(u):
 		return
 	var s: UnitSprite3D = _sprites[u]
-	s.defender(u.tem_traco(Identidades.MURALHA) and not u.moved)
+	s.defender(u.tem_traco(Identidades.MURALHA) and not u.andou)
 
 
 ## --- Turno inimigo ---
