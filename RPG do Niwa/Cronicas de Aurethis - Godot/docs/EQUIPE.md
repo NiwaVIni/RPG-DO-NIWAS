@@ -974,3 +974,54 @@ os tres sao `extends SceneTree`, rodados por `godot --headless --script`. Nao
 ter quem os referencie e o normal deles. Foi por isso que a varredura automatica
 nao decidiu nada sozinha: **"ninguem referencia" e uma pergunta, nao uma
 resposta.**
+
+## As poses foram MEDIDAS em jogo (25/08/2026)
+
+A frente 6 construiu um simulador para fechar uma pendencia declarada dela, e
+achou conteudo morto no proprio trabalho do dia: a lentidao cortava AGI,
+disparava 733 vezes em cem batalhas e deslocava o resultado em ZERO. Copiei o
+instrumento para a pergunta equivalente aqui — `tools/MedirPoses.tscn`.
+
+A justificativa das onze poses novas era a frase *"nenhuma e enfeite: cada uma
+tem um evento com nome no codigo atras dela"*. **Isso era afirmacao, nao
+medicao.** Um evento pode ter nome, ter teste verde e nunca acontecer numa
+partida; a suite prova que o desenho existe e difere do parado, e nao pode
+provar que o jogo chega a pedi-lo.
+
+200 batalhas, IA dos dois lados, 6767 turnos:
+
+| pose | por batalha | contexto |
+|---|---|---|
+| escalada (sobe degrau) | **7,16** | 40% dos movimentos |
+| derrota (unidade caiu) | **4,00** | toda batalha |
+| golpe esticado (critico) | **2,84** | 13,4% dos acertos |
+| corrida (rota >= 4 casas) | **1,88** | 10,4% dos movimentos |
+| esquiva (golpe errou) | **0,72** | 3,4% dos golpes |
+| guarda (Muralha) | **0** | — |
+| usar item | **0** | — |
+
+Cinco das sete aparecem, e a escalada — que eu tinha tratado como caso de borda
+e quase nao compensei no desenho — e a MAIS frequente das sete. O estiramento da
+placa na subida, que entrou como remendo para a arte desenhada, acabou sendo o
+detalhe mais visto.
+
+### As duas linhas zeradas nao sao a mesma coisa
+
+**`usar item` e ponto cego do medidor, nao conteudo morto.** A IA nao tem acao
+de item; item e acao de menu, e quem abre menu e gente. Essa linha so se decide
+jogando de verdade. Registrar zero aqui como "pose morta" seria o mesmo erro que
+o dia inteiro combateu: a checagem devolve o resultado por um motivo que nao e o
+que se esta medindo.
+
+**`guarda` e achado.** Sob esta IA, quem tem Muralha nunca termina o turno na
+casa em que comecou — 1198 turnos, zero. A pose nao aparece em partida jogada
+pela maquina.
+
+E aqui eu quase escrevi mais do que o instrumento mostra. A primeira versao do
+relatorio afirmava que a unidade *fica parada e mesmo assim nao conta como
+guarda*, apontando para `atacar()` e `usar_habilidade()`, que fazem
+`atual.moved = true` sem ninguem sair do lugar — o que, com o traco valendo
+`not alvo.moved`, faria atacar parado cancelar o bonus. **A medicao nao mostra
+isso**: como a IA nunca fica parada, as duas causas ficam indistinguiveis. E
+leitura de codigo, e esta registrada como SUSPEITA para a frente de combate
+confirmar, nao como resultado.
