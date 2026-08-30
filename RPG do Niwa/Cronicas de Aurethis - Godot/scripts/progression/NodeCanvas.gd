@@ -147,6 +147,7 @@ func _draw() -> void:
 	_desenhar_nos()
 	_desenhar_fx()
 	_desenhar_cursor()
+	_desenhar_legenda()
 
 
 ## Céu: um gradiente radial falso feito de anéis concêntricos, mais poeira e
@@ -320,7 +321,11 @@ func _desenhar_cursor() -> void:
 	var fonte := get_theme_default_font()
 	if fonte == null:
 		return
-	var tamanho := int(maxf(11.0, 13.0 * _escala))
+	## 17 e não 13: o rótulo saía do tamanho de uma nota de rodapé embaixo de um
+	## nó que pulsa e brilha, e era ilegível justamente porque o olho estava
+	## ocupado com o nó. É o nome da coisa que se vai comprar — tem de ser lido
+	## sem chegar mais perto da tela.
+	var tamanho := int(maxf(15.0, 17.0 * _escala))
 	var texto := String(grafo.no(selecionado).get("rotulo", ""))
 	var largura := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT,
 		-1, tamanho).x
@@ -328,6 +333,48 @@ func _desenhar_cursor() -> void:
 	draw_string_outline(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1,
 		tamanho, 4, FUNDO)
 	draw_string(fonte, onde, texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, TEXTO)
+
+
+## Legenda das seis famílias de nó, no canto de baixo à esquerda.
+##
+## O comentário do `NodeCatalog` diz que a cor é "o que deixa o jogador ler a
+## rede sem legenda depois dos primeiros minutos". Estava certo na segunda
+## metade e errado na primeira: **nos primeiros minutos não havia nada.** Seis
+## formas e seis cores, e nenhum lugar na tela dizendo que o hexágono verde é
+## suporte. O jogador aprendia clicando em tudo.
+##
+## Fica no canto de baixo à esquerda porque a rede é um disco centrado: os
+## quatro cantos são o único espaço que nunca tem nó em cima, e o de baixo à
+## esquerda é o mais longe do painel lateral.
+func _desenhar_legenda() -> void:
+	var fonte := get_theme_default_font()
+	if fonte == null or size.y < 260.0:
+		return
+	var tamanho := int(maxf(10.0, 12.0 * _escala))
+	var passo := float(tamanho) + 8.0
+	var tipos := NodeCatalog.TIPOS.keys()
+	## A margem de baixo reserva a linha de dica, que o `ProgressionScreen`
+	## desenha POR CIMA deste canvas. Sem ela a legenda nascia debaixo de
+	## "Setas navegar" e as duas viravam um borrão — a primeira versão fez
+	## exatamente isso, e só a captura mostrou.
+	var rodape := 34.0 * maxf(1.0, _escala)
+	var base := Vector2(16.0, size.y - passo * float(tipos.size()) - rodape)
+	## Entra junto com a rede, e não antes: legenda pronta sobre um campo vazio
+	## é a primeira coisa que o olho lê, e a primeira coisa não é ela.
+	var alfa := clampf((_entrada - 0.45) / 0.4, 0.0, 1.0)
+	if alfa <= 0.01:
+		return
+	for i in range(tipos.size()):
+		var tipo := String(tipos[i])
+		var cor := NodeCatalog.cor_do_tipo(tipo)
+		cor.a = alfa
+		var centro := base + Vector2(7.0, passo * float(i))
+		_forma(centro, 6.0, int(LADOS.get(tipo, 6)),
+			PI if tipo == "mobilidade" else 0.0, cor)
+		var txt := Color(TEXTO_FRACO.r, TEXTO_FRACO.g, TEXTO_FRACO.b, alfa)
+		draw_string(fonte, centro + Vector2(14.0, float(tamanho) * 0.38),
+			NodeCatalog.nome_do_tipo(tipo), HORIZONTAL_ALIGNMENT_LEFT, -1,
+			tamanho, txt)
 
 
 ## --- Mouse -------------------------------------------------------------------

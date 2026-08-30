@@ -113,6 +113,18 @@ func _medir(tam: Vector2i) -> void:
 	await _fotografar("acampamento", tam)
 	camp.queue_free()
 
+	## O mapa-mundi. Entra na prova pelo mesmo motivo das outras: e a tela com
+	## mais texto variavel do jogo — nome de regiao, nome de rota e o MOTIVO de
+	## cada destino fechado, tudo em uma coluna que encolhe.
+	var mundo := MundoScreen.new()
+	root.add_child(mundo)
+	await process_frame
+	mundo.abrir(ProgressoMundo.inicial())
+	await _assentar(8)
+	_conferir("Mundo", mundo, tela)
+	await _fotografar("mundo", tam)
+	mundo.queue_free()
+
 	var prep := BattlePrepScreen.new()
 	root.add_child(prep)
 	await process_frame

@@ -1281,3 +1281,32 @@ rota e o meio; o numero dentro do ponto e quantas batalhas a regiao tem. O teste
 prova que o mundo ABRE; a imagem e o unico jeito de julgar se ele e bem
 desenhado — se tudo depende de um gargalo, se metade das regioes e folha de
 arvore, se a ordem faz sentido geografico.
+
+### A tela do mapa-mundi (25/08/2026)
+
+`scripts/ui/MundoScreen.gd`. Desenha o grafo, lista as batalhas da regiao e os
+destinos, e devolve por sinal o que o jogador escolheu. **Nao decide nada**: a
+regra de quem pode viajar para onde mora em `ProgressoMundo.destinos()`, porque
+se a tela decidisse a mesma pergunta teria duas respostas no projeto.
+
+A decisao de interface que importa: **destino que o grupo ainda nao alcanca
+aparece assim mesmo, apagado e com o MOTIVO escrito.** Nao e enfeite. Um mapa
+que esconde o que ainda nao da para alcancar nao e um mapa, e um corredor — o
+jogador nao tem como saber que existe um lugar do outro lado do canal, e muito
+menos que precisa de uma barca. Esconder tambem apagaria a unica coisa que da
+sentido a vencer o Porto de Selane. E a mesma regra que o menu de batalha ja
+segue ("item desabilitado sempre diz POR QUE"), e vale mais aqui, onde a
+distancia entre ver e poder e a progressao inteira.
+
+Rota cujo meio o grupo ainda nao tem sai fina e translucida no grafo: da para
+ver que o caminho existe sem ele parecer disponivel.
+
+Entrou na `scripts/ui/_prova_layout.gd` junto com as outras telas — passa em
+1280x720, 1920x1080 e 720x1280. E a tela com mais texto variavel do jogo (nome
+de regiao, nome de rota e o motivo de cada destino fechado, tudo numa coluna
+que encolhe), entao era a que mais precisava da prova.
+
+**Ainda nao esta ligada ao fluxo do jogo.** Ela abre, desenha, viaja e emite
+`entrar_no_campo`, mas ninguem a chama ainda: quem amarra acampamento →
+preparacao → batalha e cena compartilhada, e a ligacao vai junto com a proxima
+passada.
