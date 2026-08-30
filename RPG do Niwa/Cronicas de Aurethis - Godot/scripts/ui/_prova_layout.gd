@@ -13,6 +13,23 @@ extends SceneTree
 ## Com `--foto capturas/frente_b` (e SEM `--headless`) salva um PNG por tela e
 ## por resolução, que é a prova visual da mesma medição.
 ##
+## ## O QUE ESTE INSTRUMENTO NÃO RESPONDE
+##
+## Ele mede GEOMETRIA: se alguma peça passa da borda. Não mede legibilidade, e
+## a diferença já custou caro uma vez — esta prova aprovou a tela do mapa-múndi
+## nas três resoluções enquanto o grafo dela desenhava **doze círculos idênticos
+## sem nome nenhum**. Nada estourava; nada se lia. A prova não falhou: ela
+## respondeu à pergunta dela, e o erro foi ler a resposta como se fosse a
+## resposta a outra pergunta.
+##
+## Também não responde: se a hierarquia visual está certa, se a cor distingue o
+## que precisa distinguir, se o texto diz a coisa certa, nem se a tela é
+## bonita. Para tudo isso é preciso ABRIR e OLHAR — com `--foto`, ou com
+## `--demo-tela <nome> --snap <arquivo>` (e, de novo, sem `--headless`: em modo
+## headless a textura da viewport vem nula e a captura estoura).
+##
+## **Verde aqui não é licença para não olhar.**
+##
 ## **Por que a varredura é da árvore inteira, e não de uma lista de peças.**
 ## A lista só via o que alguém lembrou de escrever nela, e o defeito que a
 ## quebrou de verdade foi uma LINHA de lista — a décima terceira de dezesseis —

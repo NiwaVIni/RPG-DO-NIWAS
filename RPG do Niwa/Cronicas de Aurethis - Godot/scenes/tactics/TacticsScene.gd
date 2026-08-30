@@ -45,7 +45,13 @@ var fx: BattleFX = null
 var rede: ProgressionScreen = null
 var prep: BattlePrepScreen = null
 var acampamento: CampScreen = null
-var mundo: MundoScreen = null
+## A tela do mapa-mundi.
+##
+## O nome e `mapa_mundi` e nao `mundo` porque este arquivo ja tem um `_mundo`, e
+## ele e o SubViewport 3D da batalha — duas coisas sem relacao nenhuma, a um
+## sublinhado de distancia. A colisao veio com esta tela; nomear direito custa
+## nada agora e economiza uma leitura errada depois.
+var mapa_mundi: MundoScreen = null
 var bau: ArmoryScreen = null
 
 ## O loadout fica guardado porque a tela de progressao mexe nele e a batalha
@@ -360,9 +366,9 @@ func _montar_hud() -> void:
 	## ser aberto e conferido (`--demo-tela mundo`). Ligar acampamento -> mundo
 	## -> preparacao muda o ciclo inteiro do jogo, e essa e uma decisao que nao
 	## se toma de dentro de um gancho de captura.
-	mundo = MundoScreen.new()
-	mundo.name = "Mundo"
-	add_child(mundo)
+	mapa_mundi = MundoScreen.new()
+	mapa_mundi.name = "MapaMundi"
+	add_child(mapa_mundi)
 
 	## O baú de armas. Abre por cima do acampamento e só dele: equipar é
 	## decisão de preparo, e deixar equipar no meio da batalha faria da troca
@@ -410,7 +416,7 @@ func _iniciar_batalha() -> void:
 		_abrir_bau_de(quem)
 		return
 	if _demo_tela == "mundo":
-		mundo.abrir(_loadout.mundo)
+		mapa_mundi.abrir(_loadout.mundo)
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return
