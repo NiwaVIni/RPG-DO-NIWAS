@@ -235,6 +235,10 @@ func _desenhar_mapa() -> void:
 		var c := _ponto(id, tam)
 		var aqui := id == _progresso.regiao
 		var conhecida := alcance.has(id)
+		## O nome do mapa é o curto — "Kernvalt", não "Passo de Kernvalt". Doze
+		## nomes inteiros num grafo se atropelam, e o nome longo já está no
+		## título e na lista de destinos.
+		var nome_curto := _nome_curto(String(MundoMapa.REGIOES[id]["nome"]))
 		var cor := TelaEstilo.PONTO if aqui else (
 			TelaEstilo.TEXTO if conhecida else TelaEstilo.APAGADO)
 		_mapa.draw_circle(c, RAIO_PONTO * _escala, Color(cor, 0.22))
@@ -245,6 +249,29 @@ func _desenhar_mapa() -> void:
 		if aqui:
 			_mapa.draw_arc(c, (RAIO_PONTO + 4.0) * _escala, 0.0, TAU, 24,
 				TelaEstilo.PONTO, 1.0 * _escala, true)
+
+		## O NOME, embaixo do ponto.
+		##
+		## A primeira versão não desenhava nome nenhum, e a captura mostrou o
+		## que isso é: doze círculos idênticos. O grafo ficava bonito e não
+		## dizia nada — o jogador não tem como saber qual ponto é o castelo, e
+		## a lista ao lado só nomeia os VIZINHOS, então o resto do mundo era
+		## anônimo. Um mapa sem topônimo não é mapa.
+		var fonte := _mapa.get_theme_default_font()
+		var corpo := int(11.0 * _escala)
+		var largura := fonte.get_string_size(nome_curto,
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo).x
+		_mapa.draw_string(fonte,
+			c + Vector2(-largura * 0.5, (RAIO_PONTO + 14.0) * _escala),
+			nome_curto, HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo, cor)
+
+
+## "Passo de Kernvalt" -> "Kernvalt". Corta a preposição e o que vem antes
+## dela, que é a parte genérica: quase toda região do mundo se chama
+## "<acidente geográfico> de <nome>", e o que identifica é o nome.
+func _nome_curto(nome: String) -> String:
+	var i := nome.rfind(" de ")
+	return nome.substr(i + 4) if i >= 0 else nome
 
 
 func _ponto(id: String, tam: Vector2) -> Vector2:

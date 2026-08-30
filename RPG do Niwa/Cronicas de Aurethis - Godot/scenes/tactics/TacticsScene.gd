@@ -45,6 +45,7 @@ var fx: BattleFX = null
 var rede: ProgressionScreen = null
 var prep: BattlePrepScreen = null
 var acampamento: CampScreen = null
+var mundo: MundoScreen = null
 var bau: ArmoryScreen = null
 
 ## O loadout fica guardado porque a tela de progressao mexe nele e a batalha
@@ -355,6 +356,14 @@ func _montar_hud() -> void:
 	acampamento.abrir_armas.connect(_abrir_bau_de)
 	acampamento.iniciar_batalha.connect(_ao_sair_do_acampamento)
 
+	## O mapa-mundi. Ainda NAO esta no fluxo do jogo — entra aqui so para poder
+	## ser aberto e conferido (`--demo-tela mundo`). Ligar acampamento -> mundo
+	## -> preparacao muda o ciclo inteiro do jogo, e essa e uma decisao que nao
+	## se toma de dentro de um gancho de captura.
+	mundo = MundoScreen.new()
+	mundo.name = "Mundo"
+	add_child(mundo)
+
 	## O baú de armas. Abre por cima do acampamento e só dele: equipar é
 	## decisão de preparo, e deixar equipar no meio da batalha faria da troca
 	## de arma a jogada gratuita que a troca de personagem custou caro para
@@ -399,6 +408,11 @@ func _iniciar_batalha() -> void:
 			push_warning("--quem %s não está no elenco; usando o primeiro." % quem)
 			quem = String(_loadout.elenco[0])
 		_abrir_bau_de(quem)
+		return
+	if _demo_tela == "mundo":
+		mundo.abrir(_loadout.mundo)
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
 		return
 	if _demo_tela == "preparacao":
 		prep.abrir(_loadout)
