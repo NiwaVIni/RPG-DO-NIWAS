@@ -52,6 +52,10 @@ var acampamento: CampScreen = null
 ## sublinhado de distancia. A colisao veio com esta tela; nomear direito custa
 ## nada agora e economiza uma leitura errada depois.
 var mapa_mundi: MundoScreen = null
+
+## O campo que o jogador escolheu no mapa-mundi. Vazio = ninguem escolheu, e
+## entao vale o padrao da cena.
+var _mapa_id := ""
 var bau: ArmoryScreen = null
 
 ## O loadout fica guardado porque a tela de progressao mexe nele e a batalha
@@ -362,13 +366,23 @@ func _montar_hud() -> void:
 	acampamento.abrir_armas.connect(_abrir_bau_de)
 	acampamento.iniciar_batalha.connect(_ao_sair_do_acampamento)
 
-	## O mapa-mundi. Ainda NAO esta no fluxo do jogo — entra aqui so para poder
-	## ser aberto e conferido (`--demo-tela mundo`). Ligar acampamento -> mundo
-	## -> preparacao muda o ciclo inteiro do jogo, e essa e uma decisao que nao
-	## se toma de dentro de um gancho de captura.
+	## O mapa-mundi, agora DENTRO do ciclo: acampamento -> mundo -> preparacao.
+	##
+	## Ele existia, desenhava as doze regioes e deixava viajar, e nada o
+	## chamava — so o gancho de captura (`--demo-tela mundo`). Ficou assim de
+	## proposito por um tempo, porque ligar isto muda o ciclo do jogo e essa
+	## decisao nao se toma de dentro de um gancho. O cliente a tomou em
+	## 30/08/2026.
+	##
+	## As tres conexoes sao aditivas: `iniciar_batalha` continua indo direto
+	## para a preparacao, e o botao do mapa entrou AO LADO dele e nao no lugar.
+	## Quem nao quiser passar pelo mapa continua nao passando.
 	mapa_mundi = MundoScreen.new()
 	mapa_mundi.name = "MapaMundi"
 	add_child(mapa_mundi)
+	acampamento.abrir_mundo.connect(_ao_abrir_mundo)
+	mapa_mundi.entrar_no_campo.connect(_ao_escolher_campo)
+	mapa_mundi.fechar.connect(_ao_fechar_mundo)
 
 	## O baú de armas. Abre por cima do acampamento e só dele: equipar é
 	## decisão de preparo, e deixar equipar no meio da batalha faria da troca
@@ -661,7 +675,11 @@ func _montar_batalha() -> void:
 	## O campo da batalha. Enquanto não houver roteiro escolhendo, o padrão
 	## é Vaelthar e `-- --mapa <id>` troca pela linha de comando — é assim
 	## que cada cenário é capturado sem editar a cena.
-	var campo := TerrainMaps.id_escolhido("vaelthar")
+	## O campo escolhido no mapa-mundi manda; sem escolha, vale o padrao e a
+	## linha de comando. A ordem importa: se `id_escolhido` viesse primeiro,
+	## `-- --mapa` calaria o clique do jogador, e o argumento de captura passaria
+	## a mandar no jogo de quem esta jogando.
+	var campo := _mapa_id if _mapa_id != "" else TerrainMaps.id_escolhido("vaelthar")
 	batalha.iniciar(campo, party, inimigos, reservas)
 
 	terreno.construir(batalha.grid)
@@ -2062,6 +2080,31 @@ func _ao_sair_do_acampamento() -> void:
 	if acampamento != null:
 		acampamento.fechar()
 	prep.abrir(_loadout)
+
+
+## Acampamento -> mapa-mundi.
+func _ao_abrir_mundo() -> void:
+	if acampamento != null:
+		acampamento.fechar()
+	mapa_mundi.abrir(_loadout.mundo)
+
+
+## Mapa-mundi -> preparacao, com o campo que o jogador escolheu.
+##
+## O id fica guardado em `_mapa_id` e so e lido la na montagem da batalha,
+## porque entre escolher o campo e entrar nele ainda ha a tela de preparacao —
+## e o jogador pode voltar dela.
+func _ao_escolher_campo(id: String) -> void:
+	mapa_mundi.visible = false
+	_mapa_id = id
+	prep.abrir(_loadout)
+
+
+## Esc no mapa devolve ao acampamento, e nao a lugar nenhum. Tela que se fecha
+## para o vazio e a mesma familia de defeito que tela sem rota de entrada.
+func _ao_fechar_mundo() -> void:
+	if acampamento != null:
+		acampamento.abrir(_loadout)
 
 
 ## Volta da preparação para o acampamento. Existe porque a preparação não

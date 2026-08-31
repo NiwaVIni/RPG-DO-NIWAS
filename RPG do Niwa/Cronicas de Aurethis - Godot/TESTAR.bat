@@ -21,7 +21,7 @@ echo    CRONICAS DE AURETHIS - o que esta pronto para conferir
 echo   ================================================================
 echo.
 echo    [1]  Rodar as cinco suites de teste          (~2 min)
-echo         Deve dar 982 e zero falhas.
+echo         Deve dar 988 e zero falhas.
 echo.
 echo    [2]  Folha de POLIMENTO dos 16               (~1 min)
 echo         Os pes batem na linha? A altura fecha? O contorno esta limpo?
@@ -71,7 +71,7 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests) do (
   echo.
 )
 echo.
-echo   Somando as cinco: o esperado e 982 e ZERO falhas.
+echo   Somando as cinco: o esperado e 988 e ZERO falhas.
 pause
 goto MENU
 
@@ -144,11 +144,15 @@ echo    3. Deixe um GUARDIAO DE PEDRA inimigo sem ninguem ao alcance.
 echo       Ele agora se blinda. Antes a habilidade estava no menu dele e
 echo       era escolhida zero vezes em 40 batalhas.
 echo.
-echo    4. Abra a tela de ARVORE DE HABILIDADES.
-echo       ATENCAO - aqui voce ainda ve a roda GENERICA de tres trilhas.
-echo       As 16 arvores pessoais existem e passam nos testes, mas nenhuma
-echo       tela do jogo as chama ainda. Esta pronto e nao esta ligado.
-echo       E o proximo trabalho.
+echo    4. No ACAMPAMENTO, abra a arvore de habilidades de alguem.
+echo       Agora e a arvore DAQUELA PESSOA, nao mais a roda generica de
+echo       tres trilhas. Troque de personagem e confira que a arvore muda.
+echo       Compre nos e olhe a ficha: os numeros e as habilidades mudam.
+echo.
+echo    5. No ACAMPAMENTO, clique em "Mapa do mundo".
+echo       Botao novo, AO LADO de "Comecar a batalha" e nao no lugar dele.
+echo       Escolha uma regiao: a batalha acontece no campo que voce clicou.
+echo       Esc no mapa devolve ao acampamento.
 echo.
 pause
 "%GODOT%" --path .
