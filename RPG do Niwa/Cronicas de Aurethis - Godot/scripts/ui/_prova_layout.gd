@@ -142,6 +142,19 @@ func _medir(tam: Vector2i) -> void:
 	await _fotografar("mundo", tam)
 	mundo.queue_free()
 
+	## A tela da ARVORE. Entrou aqui quando as arvores pessoais foram ligadas:
+	## a suite prova que a arvore da pessoa chega na FICHA, e nenhum teste prova
+	## que ela chega na TELA. Sao perguntas diferentes, e a segunda so se
+	## responde abrindo e olhando.
+	var rede := ProgressionScreen.new()
+	root.add_child(rede)
+	await process_frame
+	rede.abrir(loadout, "Garrik")
+	await _assentar(8)
+	_conferir("Rede", rede, tela)
+	await _fotografar("rede", tam)
+	rede.queue_free()
+
 	var prep := BattlePrepScreen.new()
 	root.add_child(prep)
 	await process_frame
@@ -181,6 +194,20 @@ func _loadout_de_dezesseis() -> PartyLoadout:
 	l.ordem.assign(nomes)
 	if l.ordem.size() >= 13:
 		l.ordem[12] = NOME_LONGO
+	## `elenco` TAMBÉM, e esta linha faltava.
+	##
+	## O acampamento e a tela da rede montam a lista a partir de `elenco`, não de
+	## `ordem` — `ordem` é quem entra em campo, `elenco` é quem existe. Sem esta
+	## linha as duas abriam com ZERO pessoas e desenhavam uma tela vazia, e a
+	## medição dizia `ok` porque tela vazia não tem peça que vaze.
+	##
+	## Ficou assim por muito tempo e ninguém viu, porque o instrumento respondia
+	## à pergunta dele com honestidade: nada estourava. Só apareceu quando eu
+	## pedi a FOTO e olhei — o acampamento saiu cinza inteiro. É o mesmo defeito
+	## que esta prova já cometeu com o mapa-múndi (doze círculos sem nome, todos
+	## dentro da borda), agora um degrau mais fundo: lá a tela estava feia, aqui
+	## ela não estava.
+	l.elenco.assign(l.ordem)
 	return l
 
 

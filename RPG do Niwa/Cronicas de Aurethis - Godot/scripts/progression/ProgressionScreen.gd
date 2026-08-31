@@ -344,6 +344,45 @@ func _nome() -> String:
 func _grafo() -> ProgressionGraph:
 	return ProgressionGraph.obter(_nome())
 
+
+## Esta pessoa tem arvore propria?
+##
+## Quem tem nao tem TRILHA: a roda dela e o caminho dela, e nao ha tres
+## arquetipos entre os quais escolher. A tela precisa saber disso em tres
+## lugares — o rotulo do cabecalho, a cor do desenho e o botao que troca de
+## trilha —, e os tres mentiam depois que as arvores pessoais foram ligadas: a
+## captura mostrava "Trilha: Fio Runico" em cima da roda do Garrik, que nao tem
+## nada de runico.
+func _tem_arvore() -> bool:
+	return NodeCatalog.ARVORES.has(_nome())
+
+
+## A cor que representa esta roda.
+##
+## Na generica e a da trilha escolhida. Na pessoal e a do TIPO de no mais comum
+## da arvore — a do Garrik puxa para o azul de defesa, a da Ymira para o roxo de
+## magia. Sai do conteudo em vez de ser escrita a mao para nao existir um
+## segundo lugar onde a identidade da pessoa esta declarada e pode divergir.
+func _cor_da_roda(p: CharacterProgress) -> Color:
+	if not _tem_arvore():
+		return Color(NodeCatalog.TRILHAS[p.trilha]["cor"])
+	var contagem := {}
+	for aneis: Array in NodeCatalog.ARVORES[_nome()]:
+		for spec: Array in aneis:
+			if spec.is_empty():
+				continue
+			var t := String(spec[0])
+			if t == "skill" or t == "passiva":
+				continue
+			contagem[t] = int(contagem.get(t, 0)) + 1
+	var melhor := NodeCatalog.FISICO
+	var quantas := -1
+	for t: String in contagem:
+		if int(contagem[t]) > quantas:
+			quantas = int(contagem[t])
+			melhor = t
+	return NodeCatalog.cor_do_tipo(melhor)
+
 func _progresso() -> CharacterProgress:
 	return _loadout.slot_de(_nome(), _slot)
 
@@ -380,7 +419,9 @@ func _atualizar() -> void:
 	_canvas.adquiridos = p.adquiridos
 	_canvas.pontos = p.pontos()
 	_canvas.selecionado = _sel
-	_canvas.cor_da_trilha = Color(NodeCatalog.TRILHAS[p.trilha]["cor"])
+	## A cor do desenho. Na roda generica e a da trilha; na pessoal, a do tipo
+	## de no que mais aparece na arvore — que e o que aquela pessoa E.
+	_canvas.cor_da_trilha = _cor_da_roda(p)
 	_canvas.queue_redraw()
 
 	_pontos_rot.text = "Slot %d · BP %d / %d%s" % [
@@ -389,7 +430,9 @@ func _atualizar() -> void:
 	if _so_leitura:
 		_dica.text = "Setas navegar · Tab personagem · Esc voltar · gastar BP só na preparação"
 	else:
-		_dica.text = "Setas navegar · Enter adquirir · 1/2 slot · U usar em campo · Tab personagem · B build · T trilha · R redefinir · Esc voltar"
+		_dica.text = "Setas navegar · Enter adquirir · 1/2 slot · U usar em campo · Tab personagem · B build · R redefinir · Esc voltar"
+		if not _tem_arvore():
+			_dica.text = _dica.text.replace("· R redefinir", "· T trilha · R redefinir")
 	_montar_fita_de_personagens()
 	_montar_detalhe()
 	_ajustar()
@@ -473,8 +516,12 @@ func _montar_detalhe() -> void:
 	cab.add_child(_rotulo(_nome(), int(19.0 * _escala), TEXTO))
 	cab.add_child(_rotulo("%s · nível %d" % [build.nome, _loadout.nivel],
 		int(12.0 * _escala), TEXTO_FRACO))
-	cab.add_child(_rotulo("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha),
-		int(12.0 * _escala), Color(NodeCatalog.TRILHAS[p.trilha]["cor"])))
+	## Quem tem arvore propria le o proprio nome, e nao uma trilha que ele nao
+	## segue. "Árvore de Garrik" é verdade; "Trilha: Fio Rúnico" era herança.
+	cab.add_child(_rotulo(
+		("Árvore de " + _nome()) if _tem_arvore()
+		else ("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha)),
+		int(12.0 * _escala), _cor_da_roda(p)))
 	## Editar um slot que não entra em campo é fácil de fazer sem perceber.
 	## Esta linha é o aviso, e é verde ou âmbar de propósito.
 	## Uma linha só, e nunca duas: o `else` daqui estava pendurado no
@@ -567,7 +614,11 @@ func _montar_detalhe() -> void:
 			botoes.add_child(_botao("Adquirir", _tentar_adquirir))
 			botoes.add_child(_botao("Slot", _abrir_slots))
 			botoes.add_child(_botao("Build", _abrir_builds))
-			botoes.add_child(_botao("Trilha", _abrir_trilhas))
+			## Trocar de trilha nao existe para quem tem arvore propria: nao
+			## ha para onde trocar. Botao que abre uma escolha vazia e pior que
+			## botao ausente.
+			if not _tem_arvore():
+				botoes.add_child(_botao("Trilha", _abrir_trilhas))
 		botoes.add_child(_botao("Voltar", fechar))
 
 
