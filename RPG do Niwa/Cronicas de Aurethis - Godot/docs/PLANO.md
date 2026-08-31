@@ -130,3 +130,52 @@ O cliente delegou as quatro perguntas abertas e mandou prosseguir. Testa
 Passada em curso: `OS 16` -> Divisao 1 (5.2 tela da arvore + 5.3 mapa-mundi
 alcancavel). `Cronicas de Aurethis` -> Divisao 5 (2.4 gramatica de remate + FX
 por elemento nos seis remates que colidem).
+
+---
+
+# Consolidacao — 31/08/2026: uma sessao so
+
+Por ordem do cliente, o trabalho das tres sessoes (`DIRECAO`, `OS 16`,
+`Cronicas de Aurethis`) passa a correr **inteiro em `Cronicas de Aurethis`**.
+As outras duas param. Este bloco existe para que quem continuar nao precise ler
+conversa nenhuma: o estado esta aqui.
+
+## A passada de 30-31/08, commit a commit
+
+| Commit | O que e |
+|---|---|
+| `830c14b5` | as 16 arvores pessoais, 48 habilidades, a IA que enxerga habilidade em si mesma, o teste das 4 tabelas de animacao |
+| `9a41aa6a` | 5.2 — a arvore pessoal chega na ficha (`CharacterProgress` pedia a roda generica em seis lugares) |
+| `3ae5bbe0` | tira a sonda `_arv.gd` que entrou por engano |
+| `ae7d4abd` | 5.3 — o botao do mapa, e o teste que varre o codigo atras de tela orfa |
+| `d1931f60` | 5.3 aplicado — as tres conexoes em `TacticsScene.gd`, que e compartilhado |
+| `9b19af74` | a regra de commit: `git add` so com caminho nomeado |
+| `69545db1` | seis remates que acendiam a mesma figura na mesma cor |
+| `5ec10a3d` | a prova de layout aprovava telas VAZIAS |
+| `15ba9881` | a tecla M para o mapa, que o botao tinha esquecido |
+| `ab46006e` | a gramatica de remate, e o ladino que ceifava com pose de mago |
+
+**988 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+
+## O que ficou pendente, e e o que a proxima passada pega
+
+1. **O commit `ab46006e` carrega a correcao da sonda de ciclo**, que e da
+   Direcao e nao da Divisao 5 — segundo `git add -A` da passada, depois da
+   regra escrita. **Nao reescrever historico**; corrige-se com commit seguinte
+   quando houver o que separar.
+2. **Blocos 3 e 4 nao comecaram**: Mundo (vilas nas 12 regioes) e NPCs
+   (sistema de dialogo, cena de vila, elenco). Sao a maior parte do que falta.
+3. **A folha de arte nova** continua sendo pergunta aberta ao cliente, e a
+   decisao foi ver primeiro o que o FX resolve — ver `69545db1`.
+
+## As quatro licoes desta passada, que valem para as proximas
+
+- **Existir e ser escolhido sao perguntas diferentes.** A habilidade estava no
+  menu e era escolhida zero vezes em 40 batalhas; as 16 arvores passavam nos
+  testes e nao apareciam no jogo; a tela do mapa existia e ninguem a chamava.
+- **O instrumento so acha defeito onde ele olha.** A folha cobria golpe e
+  magia, entao dano e vitoria viveram anos sob conferencia verde.
+- **Lista escrita a mao so olha para o que ja se sabia.** Por isso o teste de
+  telas orfas **varre o codigo** em vez de ter uma lista.
+- **Quando dois instrumentos discordam, o primeiro suspeito e a definicao, nao
+  o mundo.**
