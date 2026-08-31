@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://tools/FolhaRemate.gd" id="1"]
 
-[node name="FolhaRemate" type="Node"]
+[node name="FolhaRemate" type="Node3D"]
 script = ExtResource("1")

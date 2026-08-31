@@ -124,6 +124,23 @@ static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
 
 ## --- Os seis remates que colidiam ---------------------------------------------
 ##
+## ## Por que a identidade do remate vive AQUI, e não na pose do boneco
+##
+## Contei os dezesseis remates: **quinze são área centrada num tile, e um só
+## toca corpo** (o `kael_golpe_de_misericordia`). Naqueles quinze, o que o olho
+## lê é o CHÃO: a figura que acende e o sentido em que ela se move. O corpo faz
+## o mesmo gesto de sempre e ninguém repara nele, porque ninguém está olhando
+## para ele.
+##
+## Isso explica uma economia que, sem a contagem escrita, pareceria preguiça
+## daqui a três meses: a passada de POSE dos remates é de duas famílias de gesto
+## (área física e área mágica) mais um gesto próprio para o remate do Kael — e
+## não dezesseis desenhos. **15/1.**
+##
+## Medido com `tools/FolhaRemate.tscn`, que fotografa os dois de um par nos
+## mesmos instantes e conta quanto do que foi PINTADO os dois não compartilham.
+## Depois deste conserto: 81%, 91% e 74% no pior instante de cada par.
+##
 ## Cada par divide elemento, cor e forma de área. O que os separa aqui é o
 ## SENTIDO DO MOVIMENTO, que é o que o olho lê primeiro num tabuleiro visto de
 ## cima — antes da cor e muito antes do texto.

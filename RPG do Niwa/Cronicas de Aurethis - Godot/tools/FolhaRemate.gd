@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 
 ## Dois remates que colidem, lado a lado, e um NÚMERO dizendo se dá para
 ## separá-los.
@@ -49,9 +49,11 @@ const INSTANTES := [0.10, 0.26, 0.48]
 const LIMIAR := 0.12
 
 ## Abaixo disto os dois são "a mesma coisa em cores diferentes".
-const MINIMO_ACEITAVEL := 0.10
+##
+## 0,55 do que está PINTADO, e não da tela. Metade já seria muito: quer dizer
+## que, do que aparece, mais da metade está num lugar onde o outro não está.
+const MINIMO_ACEITAVEL := 0.55
 
-var _viewport: SubViewport = null
 var _fx: Node3D = null
 
 
@@ -68,15 +70,26 @@ func _ready() -> void:
 ## de pixels diferentes seria diluída pelo que os dois efeitos têm em comum e
 ## que não é efeito nenhum — o número mediria o palco.
 func _montar() -> void:
-	_viewport = SubViewport.new()
-	_viewport.size = Vector2i(320, 240)
-	_viewport.transparent_bg = false
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	## Mundo próprio: sem isto o SubViewport compartilha o mundo da cena, que
-	## aqui está vazio, e as fotos saem pretas.
-	_viewport.own_world_3d = true
-	add_child(_viewport)
-
+	## Palco no viewport PRINCIPAL, e a raiz desta cena é `Node3D`.
+	##
+	## As DUAS coisas importam, e a segunda custou três execuções. Com raiz
+	## `Node` comum, os `MeshInstance3D` filhos não entram no mundo 3D: a cena
+	## roda, nada dá erro, e a foto sai vazia. Descobri fazendo UM quadro numa
+	## cena de três linhas — quando um instrumento complicado não vê nada, o
+	## caminho é o instrumento mais simples possível, não mais uma hipótese.
+	##
+	## A primeira versão montava tudo num SubViewport com mundo próprio. Ela
+	## rodou, imprimiu 7%, 13% e 15%, e os números pareciam plausíveis. **A
+	## folha saiu inteiramente transparente** — o viewport nunca desenhou, e o
+	## que eu estava medindo era ruído entre dois quadros vazios.
+	##
+	## Ou seja: o instrumento reprovou um par e aprovou dois sem ter visto
+	## nenhum. Se eu tivesse lido só o relatório, teria ido consertar o efeito do
+	## Pyrrhus, que não tinha defeito nenhum.
+	##
+	## É a regra que está escrita no cabeçalho desta mesma folha, e ela me pegou
+	## na primeira execução: **verde aqui não é licença para não olhar a
+	## imagem** — e vermelho também não.
 	var chao := MeshInstance3D.new()
 	var plano := PlaneMesh.new()
 	plano.size = Vector2(14.0, 14.0)
@@ -85,16 +98,16 @@ func _montar() -> void:
 	mat.albedo_color = Color(0.10, 0.10, 0.13)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	chao.material_override = mat
-	_viewport.add_child(chao)
+	add_child(chao)
 
 	var cam := Camera3D.new()
-	cam.position = Vector3(0.0, 5.2, 5.2)
-	cam.look_at_from_position(Vector3(0.0, 5.2, 5.2), Vector3.ZERO, Vector3.UP)
 	cam.fov = 42.0
-	_viewport.add_child(cam)
+	add_child(cam)
+	cam.look_at_from_position(Vector3(0.0, 5.2, 5.2), Vector3.ZERO, Vector3.UP)
+	cam.current = true
 
 	_fx = Node3D.new()
-	_viewport.add_child(_fx)
+	add_child(_fx)
 
 
 func _medir_tudo() -> void:
@@ -107,6 +120,8 @@ func _medir_tudo() -> void:
 		var familia := String(par[2])
 		var cor := _cor_da_familia(familia)
 
+		var quadros_b_vazio := await _fotografar("", "nenhum", cor)
+		var vazio: Image = quadros_b_vazio[0]
 		var quadros_a := await _fotografar(a, familia, cor)
 		var quadros_b := await _fotografar(b, familia, cor)
 		linhas.append(quadros_a)
@@ -115,7 +130,7 @@ func _medir_tudo() -> void:
 		var pior := 1.0
 		var partes: Array[String] = []
 		for i in range(INSTANTES.size()):
-			var d := _diferenca(quadros_a[i], quadros_b[i])
+			var d := _diferenca(quadros_a[i], quadros_b[i], vazio)
 			partes.append("%.0f%%" % (d * 100.0))
 			pior = minf(pior, d)
 		var marca := "" if pior >= MINIMO_ACEITAVEL else "   <<< NAO SEPARAM"
@@ -154,37 +169,87 @@ func _fotografar(assinatura: String, familia: String, cor: Color) -> Array[Image
 	for t: float in INSTANTES:
 		await get_tree().create_timer(t - passado).timeout
 		passado = t
-		await RenderingServer.frame_post_draw
-		saida.append(_viewport.get_texture().get_image())
+		## Dois quadros de espera, e não `frame_post_draw`.
+		##
+		## Com `frame_post_draw` a textura vinha vazia e a folha saía transparente
+		## — duas execuções inteiras medindo nada. Este é o mesmo caminho que o
+		## `Snapshot` do projeto usa e que funciona há meses. **Quando existe um
+		## caminho provado na casa, usar outro precisa de motivo.**
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var cheio := get_viewport().get_texture().get_image()
+		## Reduzido antes de comparar: a janela tem dois milhões de pixels e a
+		## comparação é laço de GDScript. A forma do efeito sobrevive à redução;
+		## a espera de dois minutos por par, não.
+		cheio.resize(320, 180, Image.INTERPOLATE_BILINEAR)
+		saida.append(cheio)
 	return saida
 
 
-## Fração de pixels que diferem além do limiar.
-func _diferenca(a: Image, b: Image) -> float:
+## Dos pixels que algum dos dois DESENHA, quantos diferem entre si.
+##
+## O denominador é a correção que fez este instrumento passar a servir. A
+## primeira versão dividia pela tela inteira, e a tela é quase toda palco vazio:
+## dois efeitos radicalmente diferentes — um anel rasteiro contra uma coluna que
+## sobe — davam 5%, porque 90% do quadro é fundo idêntico nos dois. **O número
+## media o palco, não o efeito.**
+##
+## A folha em imagem é que denunciou: os seis estavam óbvios lado a lado, e o
+## relatório dizia que três pares não separavam. Quando a imagem e o número
+## discordam desse jeito, o número é que está respondendo outra pergunta.
+##
+## Agora o conjunto é "o que foi pintado por cima do palco vazio", nos dois
+## somados, e a conta é quanto desse conjunto os dois não compartilham.
+func _diferenca(a: Image, b: Image, vazio: Image) -> float:
 	if a == null or b == null or a.get_size() != b.get_size():
 		return 0.0
-	var n := 0
-	var total := a.get_width() * a.get_height()
+	var pintados := 0
+	var divergentes := 0
 	for y in range(a.get_height()):
 		for x in range(a.get_width()):
 			var ca := a.get_pixel(x, y)
 			var cb := b.get_pixel(x, y)
-			var d := absf(ca.r - cb.r) + absf(ca.g - cb.g) + absf(ca.b - cb.b)
-			if d > LIMIAR:
-				n += 1
-	return float(n) / maxf(1.0, float(total))
+			var cv := vazio.get_pixel(x, y)
+			var a_pinta := _dist(ca, cv) > LIMIAR
+			var b_pinta := _dist(cb, cv) > LIMIAR
+			if not a_pinta and not b_pinta:
+				continue
+			pintados += 1
+			if _dist(ca, cb) > LIMIAR:
+				divergentes += 1
+	if pintados < 40:
+		## Quase nada na tela nos dois: não dá para dizer que separam, e não dá
+		## para dizer que não. Devolver 1.0 aqui esconderia um efeito que
+		## simplesmente não aconteceu.
+		return 0.0
+	return float(divergentes) / float(pintados)
+
+
+static func _dist(x: Color, y: Color) -> float:
+	return absf(x.r - y.r) + absf(x.g - y.g) + absf(x.b - y.b)
 
 
 func _gravar(linhas: Array[Array]) -> void:
 	if linhas.is_empty():
 		return
-	var l := linhas[0][0].get_width()
-	var a := linhas[0][0].get_height()
+	var primeira: Image = linhas[0][0]
+	var l: int = primeira.get_width()
+	var a: int = primeira.get_height()
 	var folha := Image.create_empty(l * INSTANTES.size(), a * linhas.size(),
 		false, Image.FORMAT_RGBA8)
+	## Fundo opaco de aviso: se um `blit_rect` falhar, o buraco aparece nesta cor
+	## em vez de sair transparente. Folha transparente parece folha em branco, e
+	## foi assim que eu passei duas execuções sem saber se o problema era a
+	## captura ou a montagem.
+	folha.fill(Color(0.35, 0.05, 0.25, 1.0))
 	for i in range(linhas.size()):
 		for j in range(linhas[i].size()):
-			folha.blit_rect(linhas[i][j], Rect2i(0, 0, l, a), Vector2i(l * j, a * i))
+			var q: Image = linhas[i][j]
+			## `blit_rect` exige o MESMO formato nos dois lados e falha calado
+			## quando não é — a captura do viewport não volta em RGBA8.
+			if q.get_format() != Image.FORMAT_RGBA8:
+				q.convert(Image.FORMAT_RGBA8)
+			folha.blit_rect(q, Rect2i(0, 0, l, a), Vector2i(l * j, a * i))
 	DirAccess.make_dir_recursive_absolute("res://capturas")
 	var caminho := ProjectSettings.globalize_path("res://capturas/folha_remate.png")
 	if folha.save_png(caminho) == OK:
