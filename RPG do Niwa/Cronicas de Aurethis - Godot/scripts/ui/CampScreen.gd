@@ -187,7 +187,7 @@ func _atualizar() -> void:
 		return
 	_sub.text = "Nível %d · %d no elenco, %d em campo · aqui os pontos são gastos" % [
 		_loadout.nivel, _loadout.elenco.size(), _loadout.ordem.size()]
-	_dica.text = "↑↓ escolher · R montar a build · A trocar arma · C campo/banco · B começar"
+	_dica.text = "↑↓ escolher · R montar a build · A trocar arma · C campo/banco · M mapa · B começar"
 	## Os dois rótulos do cabeçalho e a dica são elididos; o texto inteiro fica
 	## no tooltip, senão cortar vira esconder.
 	_sub.tooltip_text = _sub.text
@@ -384,4 +384,9 @@ func _input(evento: InputEvent) -> void:
 		KEY_R, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _abrir()
 		KEY_A: _abrir_armas()
 		KEY_C: _alternar_campo()
+		## O mapa tem tecla como os outros quatro. O botao entrou sem ela, e uma
+		## tela em que quatro acoes tem atalho e a quinta nao ensina errado: o
+		## jogador aprende que a barra de baixo lista tudo, e ela deixaria de
+		## listar.
+		KEY_M: abrir_mundo.emit()
 		KEY_B: iniciar_batalha.emit()
