@@ -50,6 +50,7 @@ func _ready() -> void:
 	_teste_arvore_cabe_no_bp()
 	_teste_arma_e_no_nao_repetem_o_bonus()
 	_teste_toda_habilidade_pessoal_tem_mp()
+	_teste_toda_tela_e_alcancavel()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1275,4 +1276,138 @@ func _skills_da_roda(g: ProgressionGraph) -> int:
 		if e.has("skill"):
 			vistas[String(e["skill"])] = true
 	return vistas.size()
+
+
+## --- Toda tela e alcancavel ---------------------------------------------------
+
+## Nenhuma tela do jogo pode existir sem caminho ate ela.
+##
+## Este projeto ja teve o defeito duas vezes: onze personagens completos que nao
+## apareciam em lugar nenhum, e um mapa-mundi inteiro — doze regioes, viagem
+## funcionando — que nada chamava. Nos dois casos o trabalho estava certo,
+## testado, e invisivel para quem joga.
+##
+## ## Por que ele DESCOBRE as telas em vez de list-las
+##
+## A parte que importa nao e a tabela `Navegacao.ROTAS`: e a VARREDURA. O teste
+## le o codigo, acha todo `class_name` que estende `CanvasLayer`, e exige que
+## cada um achado tenha entrada na tabela. A tabela e a resposta; a varredura e
+## a pergunta.
+##
+## Consequencia, e e o ponto todo: **a proxima tela que alguem escrever quebra
+## este teste sozinha.** Ninguem precisa lembrar de acrescenta-la a lista — se
+## precisasse lembrar, a lista so olharia para o que ja se sabia, que e
+## exatamente como as duas telas orfas passaram.
+##
+## Uma lista escrita a mao teria passado nas duas vezes.
+func _teste_toda_tela_e_alcancavel() -> void:
+	print("\n[toda tela do jogo tem caminho ate ela]")
+
+	var achadas := _telas_no_codigo()
+	_ok(achadas.size() >= 5, "a varredura achou %d telas no codigo: %s"
+		% [achadas.size(), ", ".join(achadas)])
+
+	## 1. Toda tela que existe no codigo esta declarada.
+	var sem_rota: Array[String] = []
+	for tela: String in achadas:
+		if not Navegacao.tem(tela):
+			sem_rota.append(tela)
+	_ok(sem_rota.is_empty(),
+		"toda tela do codigo declara por onde se chega nela%s" % (
+			"" if sem_rota.is_empty() else
+			" — sem rota: " + ", ".join(sem_rota)))
+
+	## 2. E o contrario: nada declarado que nao exista mais.
+	var fantasmas: Array[String] = []
+	for tela: String in Navegacao.telas():
+		if not achadas.has(tela):
+			fantasmas.append(tela)
+	_ok(fantasmas.is_empty(),
+		"e nenhuma rota aponta para tela que nao existe%s" % (
+			"" if fantasmas.is_empty() else " — " + ", ".join(fantasmas)))
+
+	## 3. Exatamente UMA raiz. Duas raizes quer dizer que alguem declarou uma
+	## tela como ponto de entrada porque nao sabia de onde ela vinha — que e
+	## orfandade com outro nome.
+	var raizes: Array[String] = []
+	for tela: String in Navegacao.telas():
+		if Navegacao.de(tela) == Navegacao.RAIZ:
+			raizes.append(tela)
+	_ok(raizes.size() == 1, "existe exatamente uma tela raiz (%s)"
+		% ("nenhuma" if raizes.is_empty() else ", ".join(raizes)))
+
+	## 4. E o grafo fecha: da raiz se chega a TODAS.
+	##
+	## Cada rota estar certa nao basta. Declarar que X vem de Y nao prova nada
+	## se ninguem chega a Y — e a mesma armadilha que `MundoMapa.regioes_
+	## trancadas` pega no mundo, aqui na navegacao.
+	var alcancadas := Navegacao.alcancaveis()
+	var soltas: Array[String] = []
+	for tela: String in Navegacao.telas():
+		if not alcancadas.has(tela):
+			soltas.append(tela)
+	_ok(soltas.is_empty(), "da raiz se chega a todas as %d telas%s" % [
+		Navegacao.telas().size(),
+		"" if soltas.is_empty() else " — soltas: " + ", ".join(soltas)])
+
+	## 5. A porta declarada tem de EXISTIR no codigo. Sem isto a tabela vira
+	## documentacao, e documentacao envelhece sem avisar.
+	var portas_falsas: Array[String] = []
+	for tela: String in Navegacao.telas():
+		var porta := Navegacao.porta(tela)
+		if porta == "":
+			portas_falsas.append("%s (sem porta)" % tela)
+			continue
+		var membro := porta.get_slice(".", porta.get_slice_count(".") - 1)
+		if not _codigo_contem(membro):
+			portas_falsas.append("%s -> %s" % [tela, porta])
+	_ok(portas_falsas.is_empty(),
+		"toda porta declarada existe no codigo%s" % (
+			"" if portas_falsas.is_empty() else " — " + ", ".join(portas_falsas)))
+
+
+## Varre o codigo atras de telas: `class_name` de quem estende `CanvasLayer`.
+func _telas_no_codigo() -> Array[String]:
+	var achadas: Array[String] = []
+	for pasta: String in ["res://scripts/ui", "res://scripts/progression",
+			"res://scripts/tactics3d"]:
+		var d := DirAccess.open(pasta)
+		if d == null:
+			continue
+		for arq: String in d.get_files():
+			if not arq.ends_with(".gd"):
+				continue
+			var f := FileAccess.open("%s/%s" % [pasta, arq], FileAccess.READ)
+			if f == null:
+				continue
+			var texto := f.get_as_text()
+			f.close()
+			if not texto.contains("extends CanvasLayer"):
+				continue
+			for linha: String in texto.split("\n"):
+				if linha.begins_with("class_name "):
+					achadas.append(linha.substr(11).strip_edges())
+					break
+	achadas.sort()
+	return achadas
+
+
+## O codigo do jogo menciona este nome em algum lugar?
+func _codigo_contem(nome: String) -> bool:
+	for pasta: String in ["res://scripts/ui", "res://scripts/progression",
+			"res://scripts/tactics3d", "res://scenes/tactics"]:
+		var d := DirAccess.open(pasta)
+		if d == null:
+			continue
+		for arq: String in d.get_files():
+			if not arq.ends_with(".gd"):
+				continue
+			var f := FileAccess.open("%s/%s" % [pasta, arq], FileAccess.READ)
+			if f == null:
+				continue
+			var texto := f.get_as_text()
+			f.close()
+			if texto.contains(nome):
+				return true
+	return false
 

@@ -27,6 +27,14 @@ signal abrir_rede(nome: String)
 signal abrir_armas(nome: String)
 ## Acabou o preparo; vai para a tela de preparação de batalha.
 signal iniciar_batalha()
+## O jogador quer ver o mapa-múndi e escolher para onde ir.
+##
+## Entra ao lado de `iniciar_batalha`, e não no lugar dela, de propósito: o
+## ciclo novo é acampamento → mapa → preparação, mas quem liga os dois é o
+## `TacticsScene`, que é arquivo compartilhado. Enquanto a ligação não for
+## aplicada, trocar um sinal pelo outro deixaria o acampamento com um botão que
+## não leva a lugar nenhum — e botão morto é pior que caminho antigo.
+signal abrir_mundo()
 
 var _loadout: PartyLoadout = null
 var _nomes: Array[String] = []
@@ -292,6 +300,7 @@ func _montar_rodape() -> void:
 	_rodape.add_child(_botao(
 		"Tirar de campo" if _loadout != null and _loadout.em_campo(_nome())
 		else "Pôr em campo", _alternar_campo))
+	_rodape.add_child(_botao("Mapa do mundo", func(): abrir_mundo.emit()))
 	_rodape.add_child(_botao("Começar a batalha", func(): iniciar_batalha.emit()))
 
 
