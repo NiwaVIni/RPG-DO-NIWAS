@@ -1985,13 +1985,33 @@ func _teste_todo_mundo_encara_a_oposicao() -> void:
 
 func _teste_a_camera_nao_vira_ninguem() -> void:
 	print("
-[girar a câmera não vira o campo]")
+[girar a camera nao vira o campo]")
 
-	## A vista desenhada sai de uma TABELA de quatro entradas indexada pelo
-	## `facing`, e de mais nada. Enquanto a conta era camera-relativa, girar a
-	## câmera noventa graus trocava o desenho de todo mundo ao mesmo tempo, e o
-	## que se lia não era o observador mudando de lugar — era o campo inteiro
-	## girando o corpo. Foi o relato do cliente, palavra por palavra.
+	## A vista desenhada acompanha a QUINA da camera, e e isso que mantem o
+	## boneco preso ao chao.
+	##
+	## Esta prova ja cobrou o CONTRARIO, e a troca e o assunto. Ate 31/08 o teste
+	## lia o FONTE de `_atualizar_giro` e reprovava se ele contivesse "camera".
+	## Fazia sentido enquanto a camera saltava de QUARENTA E CINCO em quarenta e
+	## cinco graus: com passo de 45 quatro desenhos cardeais nao quantizam, a
+	## conta camera-relativa trocava a vista em angulos onde nao havia vista
+	## certa, e o cliente leu aquilo como "quando eu giro a camera todos giram
+	## tambem".
+	##
+	## A camera passou a saltar de NOVENTA em noventa (`TacticsCamera.PASSO_GIRO`).
+	## Com 90 a conta quantiza EXATO — um passo de camera vira uma permutacao da
+	## tabela de quatro entradas, nao uma interpolacao entre desenhos que nao
+	## existem — e a regra velha virou o defeito: com a vista presa so ao facing,
+	## girar o cenario deixava o desenho de todos IDENTICO, e em relacao ao chao
+	## cada boneco parecia ter girado junto. Mesma queixa, sinal trocado.
+	##
+	## A referencia nao resolve isto porque nao tem o problema: em Arc the Lad III
+	## a camera de batalha e fixa, uma quina so. Quem tem giro tem de pagar a
+	## ancoragem na mao, e e isso que este teste cobra.
+	##
+	## A garantia nova e mais forte que a velha: girar a camera um quarto TEM de
+	## trocar o desenho de todo mundo, no sentido certo, uma vez so, e sem nunca
+	## consultar o angulo instantaneo.
 	var t: Dictionary = UnitSprite3D.VISTA_DO_FACING
 	var cardeais := [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]
 	var faltam: Array[String] = []
@@ -2001,21 +2021,101 @@ func _teste_a_camera_nao_vira_ninguem() -> void:
 			faltam.append(str(c))
 			continue
 		saidas["%s/%s" % [t[c][0], str(t[c][1])]] = true
-	_ok(faltam.is_empty(), "os quatro lados da grade têm desenho%s" % (
+	_ok(faltam.is_empty(), "os quatro lados da grade tem desenho%s" % (
 		"" if faltam.is_empty() else " — faltam " + ", ".join(faltam)))
 	_ok(saidas.size() == 4,
-		"e os quatro dão desenhos diferentes entre si (%d de 4)" % saidas.size())
+		"e os quatro dao desenhos diferentes entre si (%d de 4)" % saidas.size())
 
-	## E o código não pode voltar a consultar a câmera. Isto é lido do FONTE de
-	## propósito: não dá para provar por chamada que uma função *não* olha para
-	## algo, e a regressaão aqui seria justamente alguém reintroduzindo a
-	## consulta achando que corrige o ângulo. O teste é o bilhete que explica.
+	## O SENTIDO do giro da chave. E o unico numero aqui que erra em silencio: com
+	## o sinal trocado tudo continua sendo uma permutacao, tudo continua parecendo
+	## certo em teste fraco, e na tela o campo gira para um lado e os bonecos para
+	## o outro — duas vezes mais errado do que nao girar nada.
+	##
+	## A camera avancada um quarto ve o campo girado um quarto no sentido
+	## contrario, entao quem olha para +X passa a ser desenhado como quem olhava
+	## para +Z estava antes.
+	_ok(UnitSprite3D.vista_para(Vector2i(1, 0), 1)
+			== UnitSprite3D.vista_para(Vector2i(0, 1), 0),
+		"um quarto de camera leva quem olha para +X ao desenho de quem olhava para +Z")
+	_ok(UnitSprite3D.vista_para(Vector2i(0, 1), 1)
+			!= UnitSprite3D.vista_para(Vector2i(0, 1), 0),
+		"e nao ao contrario: quem olha para +Z nao guarda o desenho dele")
+
+	## O coracao: NINGUEM fica com o mesmo desenho depois de a camera girar.
+	##
+	## Esta e a assercao que a tabela fixa reprovava, e reprovava nas doze de uma
+	## vez — era exatamente o que ela garantia. Desenho igual com o cenario girado
+	## e o boneco tendo girado junto com o chao.
+	var presos: Array[String] = []
+	for c: Vector2i in cardeais:
+		for q: int in [1, 2, 3]:
+			if UnitSprite3D.vista_para(c, q) == UnitSprite3D.vista_para(c, 0):
+				presos.append("%s a %d quartos" % [str(c), q])
+	_ok(presos.is_empty(),
+		"girar a camera troca o desenho de todos os quatro lados%s" % (
+			"" if presos.is_empty() else " — repetem: " + ", ".join(presos)))
+
+	## E em cada quina os quatro lados continuam legiveis como quatro coisas
+	## diferentes. Uma permutacao que colapsasse dois facings no mesmo desenho
+	## trocaria um defeito por outro.
+	var colapsos: Array[String] = []
+	for q: int in [0, 1, 2, 3]:
+		var vistos := {}
+		for c: Vector2i in cardeais:
+			vistos[str(UnitSprite3D.vista_para(c, q))] = true
+		if vistos.size() != 4:
+			colapsos.append("quarto %d da %d de 4" % [q, vistos.size()])
+	_ok(colapsos.is_empty(), "e cada quina mostra quatro desenhos distintos%s" % (
+		"" if colapsos.is_empty() else " — " + ", ".join(colapsos)))
+
+	## Volta completa devolve o desenho de partida. Vale porque o acumulador de
+	## angulo da camera NAO e normalizado: quatro toques somam 360 e nada pode
+	## depender disso.
+	var volta_fecha := true
+	for c: Vector2i in cardeais:
+		if UnitSprite3D.vista_para(c, 4) != UnitSprite3D.vista_para(c, 0):
+			volta_fecha = false
+	_ok(volta_fecha, "e uma volta completa devolve o desenho de partida")
+
+	## De onde sai o quarto: do angulo que o JOGADOR escolheu, nunca do angulo em
+	## que a camera esta agora.
+	var cam := TacticsCamera.new()
+	add_child(cam)
+	_ok(cam.quartos_do_jogador() == 0, "na largada a camera esta na quina zero")
+	_ok(cam.girar(1), "a camera aceita o giro")
+	## A camera ainda NAO andou — a suavizacao roda por quadro e nenhum quadro
+	## passou. E o ponto: o desenho ja e o do destino, e vai continuar sendo o
+	## mesmo durante os 90 graus inteiros da varredura. Uma vista tirada de
+	## `angulo()` mudaria no meio do caminho, e trocar desenho durante o
+	## movimento e o piscar que este sistema existe para nao ter.
+	_ok(is_equal_approx(cam.angulo(), 45.0),
+		"e a varredura ainda nem comecou (angulo %.1f)" % cam.angulo())
+	_ok(cam.quartos_do_jogador() == 1,
+		"mas o quarto ja e o de destino (%d)" % cam.quartos_do_jogador())
+
+	## E o emprestimo do golpe nao mexe em ninguem. `focar_golpe` joga o alvo da
+	## camera para um angulo perpendicular ao ataque, fora das quatro quinas; um
+	## desenho tirado de `angulo_alvo()` trocaria de vista no meio de CADA golpe.
+	cam.focar_golpe(Vector3(0, 0, 0), Vector3(3, 0, 1))
+	_ok(not is_equal_approx(fposmod(cam.angulo_alvo() - 45.0, 90.0), 0.0),
+		"o golpe realmente tira a camera da quina (alvo %.1f)" % cam.angulo_alvo())
+	_ok(cam.quartos_do_jogador() == 1,
+		"e o desenho de todo mundo fica onde estava (quarto %d)"
+			% cam.quartos_do_jogador())
+	cam.queue_free()
+
+	## O bilhete, agora escrito ao contrario do que era. Continua lido do FONTE
+	## porque a regressao provavel e a de sempre: alguem "consertando" o angulo
+	## troca a fonte do quarto por um dos dois angulos vivos, e nenhuma chamada
+	## consegue provar que uma funcao NAO olha para uma coisa.
 	var fonte := FileAccess.get_file_as_string(
 		"res://scripts/tactics3d/UnitSprite3D.gd")
 	var i := fonte.find("func _atualizar_giro")
-	var corpo := fonte.substr(i, 600) if i >= 0 else ""
-	_ok(i >= 0 and not corpo.contains("camera") and not corpo.contains("get_viewport"),
-		"e a escolha da vista não consulta a câmera")
+	var corpo := fonte.substr(i, 900) if i >= 0 else ""
+	_ok(i >= 0 and corpo.contains("quartos_do_jogador"),
+		"a escolha da vista sai do quarto de volta assentado do jogador")
+	_ok(i >= 0 and not corpo.contains("angulo()") and not corpo.contains("angulo_alvo("),
+		"e nunca do angulo instantaneo nem do alvo emprestado pelo golpe")
 
 
 func _teste_o_turno_nao_apaga_a_direcao_escolhida() -> void:

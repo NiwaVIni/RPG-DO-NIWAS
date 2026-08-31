@@ -74,21 +74,42 @@ const MEIOS := {
 ## `campos` são os ids de `TerrainMaps` que acontecem ali. Uma região com mais
 ## de um campo é uma região com mais de uma batalha — é assim que o castelo tem
 ## cinco e a estrada tem um.
+##
+## `vila` é opcional, e **a maior parte das regiões não tem uma**. Isso é
+## desenho e não pendência: um povoado dentro da caldeira de Vurn, ou no
+## castelo que é o alvo da campanha, contaria uma história que a descrição da
+## própria região desmente. Pôr vila nas doze deixaria o mapa uniforme, e mapa
+## uniforme é mapa sem geografia — o que faz Ravena valer a parada é justamente
+## não haver outra depois dela.
+##
+## Onde existe, ela é `{"id", "nome", "porte", "descricao"}`. `porte` é
+## "posto" | "vila" | "cidade", e é geografia e não interface: quantas pessoas
+## moram ali é o que decide quantos NPCs cabem, e essa conta é da Divisão 4.
+##
+## A regra dura: **a região de INICIO tem de ter vila.** Sem isso o recurso
+## existe e o jogador só descobre horas depois, que é o mesmo que não existir —
+## a lição que este projeto já pagou duas vezes.
 const REGIOES := {
 	"selane": {
 		"nome": "Porto de Selane",
 		"descricao": "Onde o grupo desembarca, e a única saída é para dentro.",
 		"pos": Vector2i(1, 6), "campos": ["porto"],
+		"vila": {"id": "selane_docas", "nome": "Docas de Selane", "porte": "cidade",
+			"descricao": "O primeiro chão firme. Cheira a maresia e a corda molhada."},
 	},
 	"ravena": {
 		"nome": "Vila de Ravena",
 		"descricao": "A última vila com gente antes do interior.",
 		"pos": Vector2i(3, 5), "campos": ["vila"],
+		"vila": {"id": "ravena_praca", "nome": "Praça de Ravena", "porte": "vila",
+			"descricao": "Um poço, uma forja e a última porta que se abre à noite."},
 	},
 	"marcos": {
 		"nome": "Estrada dos Marcos",
 		"descricao": "O cruzamento de tudo. Daqui se vai para os dois lados.",
 		"pos": Vector2i(5, 5), "campos": ["estrada"],
+		"vila": {"id": "marcos_posto", "nome": "Posto dos Marcos", "porte": "posto",
+			"descricao": "Três casas e um mapa pregado na parede. Quem passa, passa aqui."},
 	},
 	"vaelthar": {
 		"nome": "Ruínas de Vaelthar",
@@ -119,11 +140,15 @@ const REGIOES := {
 		"nome": "Passo de Kernvalt",
 		"descricao": "A porta do norte, e a parede que olha para ela.",
 		"pos": Vector2i(5, 1), "campos": ["passo", "escarpa"],
+		"vila": {"id": "kernvalt_guarda", "nome": "Guarda de Kernvalt", "porte": "posto",
+			"descricao": "Quatro soldados e um fogo que não pode apagar."},
 	},
 	"corvan": {
 		"nome": "Minas de Corvan",
 		"descricao": "Cavaram atrás de metal e acharam outra coisa.",
 		"pos": Vector2i(8, 2), "campos": ["covil", "mina"],
+		"vila": {"id": "corvan_bocamina", "nome": "Boca da Mina", "porte": "vila",
+			"descricao": "A vila cresceu na entrada e nunca decidiu se fica ou vai."},
 	},
 	"aurethis": {
 		"nome": "Castelo de Aurethis",
@@ -191,6 +216,41 @@ static func regiao_do_campo(campo: String) -> String:
 		if (REGIOES[id]["campos"] as Array).has(campo):
 			return id
 	return ""
+
+
+## --- Vilas ----------------------------------------------------------------
+
+## Esta região tem povoado?
+static func tem_vila(regiao: String) -> bool:
+	return REGIOES.get(regiao, {}).has("vila")
+
+
+## A vila desta região, ou dicionário vazio. Nunca devolve `null`: quem
+## pergunta é a tela, e uma tela que precisa checar `null` antes de ler um nome
+## é uma tela que um dia esquece de checar.
+static func vila_de(regiao: String) -> Dictionary:
+	return REGIOES.get(regiao, {}).get("vila", {})
+
+
+## A região a que uma vila pertence, pelo id dela. "" se não existir.
+##
+## Existe porque o caminho de volta é o que a cena precisa: a vila sabe o
+## próprio id, e sair dela é voltar para a região — sem isto cada tela guardaria
+## de onde veio, e duas cópias da mesma informação acabam discordando.
+static func regiao_da_vila(id_vila: String) -> String:
+	for id: String in REGIOES:
+		if String(vila_de(id).get("id", "")) == id_vila:
+			return id
+	return ""
+
+
+## Todos os ids de vila, na ordem da tabela.
+static func vilas() -> Array[String]:
+	var saida: Array[String] = []
+	for id: String in REGIOES:
+		if tem_vila(id):
+			saida.append(String(REGIOES[id]["vila"]["id"]))
+	return saida
 
 
 ## As rotas que saem desta região, nos dois sentidos.

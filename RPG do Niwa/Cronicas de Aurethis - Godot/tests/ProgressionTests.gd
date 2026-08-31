@@ -1370,27 +1370,46 @@ func _teste_toda_tela_e_alcancavel() -> void:
 ## Varre o codigo atras de telas: `class_name` de quem estende `CanvasLayer`.
 func _telas_no_codigo() -> Array[String]:
 	var achadas: Array[String] = []
-	for pasta: String in ["res://scripts/ui", "res://scripts/progression",
-			"res://scripts/tactics3d"]:
-		var d := DirAccess.open(pasta)
-		if d == null:
-			continue
-		for arq: String in d.get_files():
-			if not arq.ends_with(".gd"):
-				continue
-			var f := FileAccess.open("%s/%s" % [pasta, arq], FileAccess.READ)
-			if f == null:
-				continue
-			var texto := f.get_as_text()
-			f.close()
-			if not texto.contains("extends CanvasLayer"):
-				continue
-			for linha: String in texto.split("\n"):
-				if linha.begins_with("class_name "):
-					achadas.append(linha.substr(11).strip_edges())
-					break
+	_varrer_telas("res://scripts", achadas)
 	achadas.sort()
 	return achadas
+
+
+## Desce a arvore de pastas inteira em vez de conferir uma lista.
+##
+## A lista escrita a mao era ["res://scripts/ui", ".../progression",
+## ".../tactics3d"], e ela falhou exatamente do jeito previsto: a primeira tela
+## a nascer fora dessas tres pastas — a `VilaHUD`, em `res://scripts/vila` —
+## ficou invisivel para a varredura. O teste seguiria verde dizendo que toda
+## tela tem rota, e o que ele mediria era so que as pastas que ele ja conhecia
+## continuavam arrumadas.
+##
+## E o defeito contra o qual o comentario do proprio `Navegacao` avisa uma
+## pasta acima: "o instrumento so acha defeito onde ele olha, e uma lista
+## escrita a mao so olha para o que ja se sabia". A lista era a pergunta e
+## metade da resposta ao mesmo tempo. Descer a arvore devolve a pergunta ao
+## codigo.
+func _varrer_telas(pasta: String, achadas: Array[String]) -> void:
+	var d := DirAccess.open(pasta)
+	if d == null:
+		return
+	for sub: String in d.get_directories():
+		_varrer_telas("%s/%s" % [pasta, sub], achadas)
+	for arq: String in d.get_files():
+		if not arq.ends_with(".gd"):
+			continue
+		var f := FileAccess.open("%s/%s" % [pasta, arq], FileAccess.READ)
+		if f == null:
+			continue
+		var texto := f.get_as_text()
+		f.close()
+		if not texto.contains("extends CanvasLayer"):
+			continue
+		for linha: String in texto.split("
+"):
+			if linha.begins_with("class_name "):
+				achadas.append(linha.substr(11).strip_edges())
+				break
 
 
 ## O codigo do jogo menciona este nome em algum lugar?

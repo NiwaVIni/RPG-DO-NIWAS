@@ -107,6 +107,13 @@ const PASSO_GIRO := 90.0
 ## bastante para não parecer travado, lento o bastante para não empilhar.
 const GIRO_EM_CURSO := 12.0
 
+## A quina de onde se olha o tabuleiro quando ninguém girou nada ainda.
+##
+## Não é zero de propósito: a 0° as fileiras ficam paralelas à tela e o campo
+## some na perspectiva. A 45° vê-se a grade de canto, que é a leitura
+## isométrica. Os quatro ângulos do jogo são este mais 90°, 180° e 270°.
+const YAW_INICIAL := 45.0
+
 ## Ângulo horizontal atual, acumulado e sem normalizar.
 var _yaw := 45.0
 
@@ -407,6 +414,33 @@ func angulo_alvo() -> float:
 
 func angulo() -> float:
 	return _yaw
+
+
+## Quantos QUARTOS DE VOLTA o jogador girou o tabuleiro, de 0 a 3, contados a
+## partir de `YAW_INICIAL`.
+##
+## É o número que o desenho das unidades consulta para continuar ancorado ao
+## chão quando a câmera muda de quina (ver `UnitSprite3D.vista_para`). Três
+## cuidados, e nenhum deles é detalhe:
+##
+##   1. Sai de `_yaw_jogador`, e NÃO de `_yaw` nem de `_yaw_alvo`. Os dois
+##      últimos são emprestados o tempo todo — `focar_golpe` vira a câmera para
+##      um ângulo perpendicular ao golpe, `_passear` roda voltas inteiras — e um
+##      desenho que os seguisse trocaria de vista no meio de cada ataque, que é
+##      exatamente o piscar que este sistema existe para não ter.
+##   2. `_yaw_jogador` só muda quando o jogador toca em girar. O desenho troca
+##      UMA vez por toque, e não quadro a quadro durante a varredura.
+##   3. É um quarto ASSENTADO: mesmo com o campo ainda em movimento, o valor já
+##      é o de destino. Girar é uma reposição, e uma reposição tem um começo e
+##      um fim, não um meio.
+func quartos_do_jogador() -> int:
+	return quartos_de(_yaw_jogador)
+
+
+## O quarto de volta de um ângulo qualquer. Pura para o teste poder conferir os
+## quatro casos sem montar câmera nenhuma.
+static func quartos_de(yaw: float) -> int:
+	return posmod(int(round((yaw - YAW_INICIAL) / PASSO_GIRO)), 4)
 
 
 ## Giro sem trava, e só para os atalhos de conferência.

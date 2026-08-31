@@ -155,13 +155,13 @@ conversa nenhuma: o estado esta aqui.
 | `15ba9881` | a tecla M para o mapa, que o botao tinha esquecido |
 | `ab46006e` | a gramatica de remate, e o ladino que ceifava com pose de mago |
 
-**1010 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+**1042 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
 
 ## A porta de entrada de quem chega de fora — 31/08/2026
 
 `DEMONSTRACAO.bat` na raiz, irmao de `JOGAR.bat` e `TESTAR.bat` e diferente dos
 dois de proposito. `TESTAR.bat` continua sendo a conferencia tecnica do cliente
-— ele fala em "1010 testes", "folha de polimento", "a Ondina sai 5,6% mais baixa
+— ele fala em "1042 testes", "folha de polimento", "a Ondina sai 5,6% mais baixa
 de perfil", e nada disso e julgavel por quem nunca viu o projeto. Mostrar por
 ele transforma uma demonstracao numa auditoria.
 
@@ -248,3 +248,85 @@ precisa de instrumento que ande junto.**
   telas orfas **varre o codigo** em vez de ter uma lista.
 - **Quando dois instrumentos discordam, o primeiro suspeito e a definicao, nao
   o mundo.**
+
+## O boneco preso ao chao, e nao a tela — 31/08/2026
+
+Relato do cliente, depois de jogar: *"ainda esta girando os personagens... use o
+mesmo movimento de Arc The Lad 3"*. E a segunda vez que a mesma queixa chega, e
+da primeira o conserto foi o oposto do de agora. Vale escrever por que os dois
+estao certos.
+
+Em 25/08 a escolha da vista era camera-relativa e a camera saltava de **45 em 45
+graus**. Com passo de 45 quatro desenhos cardeais nao quantizam: nao existe
+desenho para a metade dos angulos, e o que se via era o campo trocando de vista
+em lugares onde nao havia vista para trocar. A `VISTA_DO_FACING` fixa consertou
+aquilo.
+
+Em 31/08 a camera passou a saltar de **90 em 90** (o conserto do video anterior).
+A tabela fixa deixou de ser necessaria no mesmo instante — e virou a causa: o
+cenario girava um quarto de volta, o desenho de todos ficava identico, e em
+relacao ao chao cada boneco parecia ter girado junto. Provado por captura antes
+de mexer: `capturas/giro/antes_0.png` e `antes_1.png` sao a mesma cena com a
+camera 90 graus adiante, e os seis bonecos saem pixel a pixel iguais.
+
+**O que a referencia estabeleceu, e a surpresa dela.** Em Arc the Lad III a
+camera de batalha **nao gira** — e uma quina so, fixa, e as resenhas da epoca
+tratam isso como defeito (RPGamer: o angulo nunca pode ser rotacionado, e
+personagens somem atras de predios). O L1+R1 que aparece nos guias e codigo de
+depuracao, nao controle de jogo. O giro e recurso NOSSO, que a referencia nao
+tem. O que se herda dela e uma frase: **o sprite e ancorado ao mundo.** La isso
+sai de graca porque o observador nunca se move; aqui, com giro, a unica forma de
+manter a mesma ancoragem e a vista acompanhar a quina.
+
+A conta agora gira a CHAVE, e nao a tabela: `UnitSprite3D.facing_na_tela` aplica
+`(x,z) -> (-z,x)` tantas vezes quanto quartos de volta a camera levou, e a
+`VISTA_DO_FACING` continua a mesma tabela de quatro entradas ancorada em
+`YAW_INICIAL`. Um passo de camera virou uma **permutacao** da tabela, e nao uma
+interpolacao entre desenhos que nao existem — e por isso 90 graus funciona onde
+45 nao funcionava.
+
+Uma correcao importante ao caminho: o quarto de volta sai de `_yaw_jogador`, e
+**nao** de `angulo_alvo()`. `focar_golpe` empresta o `_yaw_alvo` para um angulo
+perpendicular ao ataque e `_passear` roda voltas inteiras; um desenho tirado dali
+trocaria de vista no meio de cada golpe. Assentado de verdade e so o angulo que
+o jogador escolheu.
+
+**Mudanca visual, para o outro chat:** com a camera girada, o desenho de TODA
+unidade em campo muda. Na quina padrao nada mudou. Consequencia de producao: o
+perfil deixou de ser o caso de uma direcao especifica — uma pose julgada de
+frente pode aparecer de perfil em campo. `capturas/giro/antes_1.png` contra
+`depois_1.png` mostra a diferenca inteira.
+
+## A vila, e o que so a captura pegou — 31/08/2026
+
+Bloco 4 em pe: `scripts/npc/` (dados e caixa de fala), `scripts/vila/` (cena e
+HUD), cinco povoados, catorze moradores, catorze conversas. A vila reusa
+`BattleGrid`, `TerrainBuilder`, `TacticsCamera` e `UnitSprite3D` — a mesma arte
+ASCII, o mesmo degrau, o mesmo boneco, o mesmo pixel. `MundoScreen.entrar_na_vila`
+ja leva la, e `VilaHUD` esta em `Navegacao.ROTAS`.
+
+Tres defeitos apareceram, e **nenhum dos tres era de estado**:
+
+1. **A varredura de telas orfas tinha uma lista de pastas escrita a mao.** Ela
+   olhava `scripts/ui`, `scripts/progression` e `scripts/tactics3d`, e a primeira
+   tela a nascer fora dessas tres ficou invisivel para ela. E o defeito contra o
+   qual o comentario do proprio `Navegacao` avisa uma pasta acima. Agora desce a
+   arvore inteira a partir de `res://scripts`.
+2. **A HUD do combate ficava por cima da praca.** Ela vive o jogo inteiro por
+   baixo das telas, o que sempre funcionou porque toda tela ate hoje era um
+   `CanvasLayer` opaco. A vila e um mundo 3D, e o painel de HP vazio aparecia em
+   cima dela.
+3. **A caixa de fala funcionava dentro de um retangulo de 0x0.** Datilografava,
+   mostrava nome e indicador, e nao tinha um pixel na tela: `set_anchors_preset`
+   sozinho escreveu ancoras por cima de deslocamentos zerados. O rodape tinha o
+   irmao desse defeito, crescendo para fora da borda de baixo.
+
+Os tres foram achados por CAPTURA, e os tres passariam por qualquer teste de
+estado — em todos, o estado esta certo e o que esta errado e o retangulo. E a
+mesma licao dos tres defeitos do video, dita de outro jeito: o que nao aparece
+num quadro parado precisa de video, e o que nao aparece no estado precisa de
+imagem.
+
+Fora do escopo por decisao do cliente: loja e missao. Nao ha esboco delas no
+codigo — codigo de loja desligado e codigo que ninguem testa e que alguem acha
+ligado depois.

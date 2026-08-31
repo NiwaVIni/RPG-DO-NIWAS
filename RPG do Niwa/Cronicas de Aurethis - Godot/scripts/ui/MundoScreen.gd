@@ -25,6 +25,14 @@ extends CanvasLayer
 
 ## O jogador escolheu uma batalha desta região.
 signal entrar_no_campo(id: String)
+## O jogador entrou na vila desta região.
+##
+## Sinal SEPARADO, e não um `entrar(tipo, id)` que servisse aos dois. Campo e
+## vila levam a cenas diferentes, com regras diferentes: um gasta o grupo numa
+## batalha, o outro não gasta nada. Um sinal só obrigaria quem escuta a
+## desempacotar o tipo antes de saber o que fazer, e é exatamente aí que um dia
+## alguém esquece um caso.
+signal entrar_na_vila(id: String)
 ## O jogador fechou o mapa.
 signal fechar()
 
@@ -49,6 +57,7 @@ var _coluna: VBoxContainer = null
 var _titulo: Label = null
 var _sub: Label = null
 var _mapa: Control = null
+var _vila: VBoxContainer = null
 var _campos: VBoxContainer = null
 var _destinos: VBoxContainer = null
 var _dica: Label = null
@@ -114,6 +123,15 @@ func _montar() -> void:
 	lado.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	miolo.add_child(lado)
 
+	## A vila vem ANTES das batalhas, e a ordem é a mensagem.
+	##
+	## Chegar num lugar e a primeira coisa oferecida ser uma luta faz do mundo
+	## um menu de combate com mapa desenhado atrás. Quem mora ali vem primeiro;
+	## a batalha continua a um clique de distância, logo abaixo.
+	_vila = VBoxContainer.new()
+	_vila.add_theme_constant_override("separation", int(4.0 * _escala))
+	lado.add_child(_vila)
+
 	lado.add_child(TelaEstilo.rotulo_hud("Batalhas daqui",
 		int(15.0 * _escala), TelaEstilo.TEXTO))
 	_campos = VBoxContainer.new()
@@ -140,6 +158,23 @@ func _remontar() -> void:
 	_sub.text = "%s    ·    Provisões %d/%d    ·    %s" % [
 		String(r.get("descricao", "")), _progresso.provisoes,
 		ProgressoMundo.PROVISAO_MAXIMA, _meios_escritos()]
+
+	for filho in _vila.get_children():
+		filho.queue_free()
+	## Região sem vila não mostra seção nenhuma — nem um título vazio, nem um
+	## botão apagado dizendo "não há". A maioria das doze não tem povoado, e um
+	## aviso repetido em sete telas ensina o jogador a ignorar aquele canto.
+	var v := MundoMapa.vila_de(_progresso.regiao)
+	if not v.is_empty():
+		_vila.add_child(TelaEstilo.rotulo_hud("Vila",
+			int(15.0 * _escala), TelaEstilo.TEXTO))
+		var id_vila := String(v["id"])
+		var b := TelaEstilo.botao("⌂  %s" % String(v["nome"]),
+			int(13.0 * _escala),
+			func() -> void: entrar_na_vila.emit(id_vila))
+		b.tooltip_text = String(v.get("descricao", ""))
+		_vila.add_child(b)
+		_vila.add_child(TelaEstilo.separador())
 
 	for filho in _campos.get_children():
 		filho.queue_free()

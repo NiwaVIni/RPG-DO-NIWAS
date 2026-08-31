@@ -50,6 +50,10 @@ func _ready() -> void:
 		_teste_mapa(id)
 	_teste_mapas_sao_distintos()
 	_teste_mundo()
+	_teste_vilas_por_dentro()
+	_teste_toda_fala_tem_dono()
+	_teste_a_caixa_nao_prende_ninguem()
+	_teste_a_vila_e_o_mesmo_mundo()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -350,6 +354,58 @@ func _teste_mundo() -> void:
 	var a_pe := MundoMapa.alcancaveis([])
 	_ok(a_pe.size() >= 2, "a pe da para sair do inicio (%d regioes)" % a_pe.size())
 
+	## --- As vilas ---
+	##
+	## Tres perguntas, e as tres quebram CALADAS: o jogo roda, a tabela parece
+	## certa, e o defeito so aparece jogando horas.
+	##
+	## A primeira e a que este projeto ja pagou duas vezes — onze personagens
+	## prontos que ninguem alcancava, e o mapa-mundi inteiro sem botao. Vila
+	## atras de um meio de travessia que o grupo ainda nao tem e o mesmo defeito
+	## com outra roupa: o recurso existe e a primeira hora de jogo nao o mostra.
+	_ok(MundoMapa.tem_vila(MundoMapa.INICIO),
+		"a regiao onde a campanha comeca tem vila")
+
+	## A segunda: vila numa regiao que o mundo nunca abre. `regioes_trancadas`
+	## ja cobre regiao inalcancavel, mas cobre TODAS — aqui a pergunta e mais
+	## estreita e vale sozinha, porque uma vila trancada custa mais do que um
+	## campo trancado: e cena, elenco e dialogo escritos para ninguem.
+	var vilas_orfas: Array[String] = []
+	for regiao: String in MundoMapa.REGIOES:
+		if not MundoMapa.tem_vila(regiao):
+			continue
+		if MundoMapa.regioes_trancadas().has(regiao):
+			vilas_orfas.append(regiao)
+	_ok(vilas_orfas.is_empty(), "nenhuma vila fica numa regiao inalcancavel%s" % (
+		"" if vilas_orfas.is_empty() else " — " + ", ".join(vilas_orfas)))
+
+	## A terceira: id repetido. Duas vilas com o mesmo id fazem `regiao_da_vila`
+	## devolver a primeira sempre, e sair da segunda largaria o grupo na regiao
+	## errada — sem erro, so no lugar errado.
+	var ids := MundoMapa.vilas()
+	var unicos: Array[String] = []
+	var repetidas: Array[String] = []
+	for id: String in ids:
+		if unicos.has(id):
+			repetidas.append(id)
+		else:
+			unicos.append(id)
+	_ok(repetidas.is_empty(), "nenhum id de vila se repete%s" % (
+		"" if repetidas.is_empty() else " — " + ", ".join(repetidas)))
+
+	## E o caminho de volta fecha nos dois sentidos, para cada vila.
+	var volta_certa := true
+	var errada := ""
+	for regiao: String in MundoMapa.REGIOES:
+		if not MundoMapa.tem_vila(regiao):
+			continue
+		var id_vila := String(MundoMapa.vila_de(regiao)["id"])
+		if MundoMapa.regiao_da_vila(id_vila) != regiao:
+			volta_certa = false
+			errada = id_vila
+	_ok(volta_certa, "sair da vila devolve a regiao dela%s" % (
+		"" if volta_certa else " — " + errada))
+
 	## --- O progresso salvo aguenta arquivo ruim ---
 	##
 	## Mesma regra do `PartyLoadout`: nunca deve ser possivel perder o jogo por
@@ -491,3 +547,284 @@ func _muito_parecidos(a: Dictionary, b: Dictionary) -> bool:
 		if absi(int(a[chave]) - int(b[chave])) > 3:
 			return false
 	return int(a["alturas"]) == int(b["alturas"])
+
+
+## As vilas por dentro: da para andar nelas, e da para SAIR.
+##
+## Territorio novo — nao existia NPC, dialogo nem cena fora de batalha no
+## projeto. Territorio novo e onde mora o erro barato, e as perguntas abaixo sao
+## as formas de uma vila nascer quebrada sem dar erro nenhum.
+##
+## A segunda e a que mais importa. Uma vila sem saida alcancavel e a armadilha
+## mais barata que um jogo pode ter: nada trava, nada avisa, o jogador
+## simplesmente nao sai mais e perde a sessao. E ela nao aparece jogando a vila
+## certa — aparece na sexta, na que alguem desenhou com pressa.
+func _teste_vilas_por_dentro() -> void:
+	print("\n[as vilas por dentro]")
+	var sem_chao: Array[String] = []
+	var presos: Array[String] = []
+	var npc_ilhado: Array[String] = []
+	var empilhados: Array[String] = []
+
+	for id: String in Vilas.ordem():
+		var v := Vilas.obter(id)
+		var g := Vilas.grade(id)
+		var entrada := Vector2i(v["entrada"])
+		var saida := Vector2i(v["saida"])
+
+		## (1) Entrada e saida tem de ser chao. Casa que nao e pisavel poe o
+		## grupo dentro de uma parede, e o jogo nao reclama.
+		if not g.pisavel(entrada) or not g.pisavel(saida):
+			sem_chao.append(id)
+			continue
+
+		## (2) Da entrada tem de dar para CHEGAR na saida a pe. Existir a saida
+		## nao basta: ela pode estar do outro lado de um muro.
+		var alcance := _andar_de(g, entrada)
+		if not alcance.has(saida):
+			presos.append(id)
+
+		## (3) E todo morador tem de ser alcancavel. NPC atras de um muro tem
+		## fala escrita, arte feita, e ninguem nunca ouve.
+		for n: Dictionary in v.get("npcs", []):
+			var c := Vector2i(n["cell"])
+			if not g.pisavel(c):
+				npc_ilhado.append("%s/%s" % [id, String(n["id"])])
+				continue
+			## Ao LADO de uma casa alcancavel, e nao na propria: quem fala esta
+			## em pe na casa dele, e o jogador chega ate ele, nao em cima.
+			var vizinho := false
+			for d in BattleGrid.CARDEAIS:
+				if alcance.has(c + d):
+					vizinho = true
+			if not vizinho:
+				npc_ilhado.append("%s/%s" % [id, String(n["id"])])
+
+		## (4) Dois moradores na mesma casa, ou um morador em cima da porta.
+		var vistas: Array[Vector2i] = []
+		for n2: Dictionary in v.get("npcs", []):
+			var c2 := Vector2i(n2["cell"])
+			if vistas.has(c2) or c2 == entrada or c2 == saida:
+				empilhados.append("%s/%s" % [id, String(n2["id"])])
+			vistas.append(c2)
+
+	_ok(sem_chao.is_empty(), "entrada e saida de toda vila sao chao%s" % (
+		"" if sem_chao.is_empty() else " — " + ", ".join(sem_chao)))
+	_ok(presos.is_empty(), "de dentro de toda vila da para chegar na saida%s" % (
+		"" if presos.is_empty() else " — " + ", ".join(presos)))
+	_ok(npc_ilhado.is_empty(), "todo morador esta ao alcance de quem anda%s" % (
+		"" if npc_ilhado.is_empty() else " — " + ", ".join(npc_ilhado)))
+	_ok(empilhados.is_empty(), "ninguem divide casa com outro nem com a porta%s" % (
+		"" if empilhados.is_empty() else " — " + ", ".join(empilhados)))
+
+	## E o porte declarado no mapa-mundi bate com quanta gente mora ali. Um
+	## posto de fronteira com oito moradores desmente a propria descricao.
+	var porte_errado: Array[String] = []
+	for id2: String in Vilas.ordem():
+		var v2 := Vilas.obter(id2)
+		var regiao := MundoMapa.regiao_da_vila(id2)
+		var porte := String(MundoMapa.vila_de(regiao).get("porte", ""))
+		var esperado := int(Vilas.ELENCO_POR_PORTE.get(porte, -1))
+		var quantos: int = (v2.get("npcs", []) as Array).size()
+		if esperado != quantos:
+			porte_errado.append("%s: %s pede %d, tem %d" % [
+				id2, porte, esperado, quantos])
+	_ok(porte_errado.is_empty(), "o elenco de cada vila bate com o porte dela%s" % (
+		"" if porte_errado.is_empty() else " — " + ", ".join(porte_errado)))
+
+
+## Toda fala tem dono, e nenhuma caixa prende quem le.
+##
+## "Toda fala tem dono" e a promessa escrita em EQUIPE.md, e ela corta dos dois
+## lados: NPC apontando para conversa que nao existe abre caixa vazia, e conversa
+## escrita que ninguem aponta e trabalho que nao esta no jogo. A segunda nao da
+## erro nunca — e a mesma licao do "existir e ser escolhido sao perguntas
+## diferentes", agora em texto.
+func _teste_toda_fala_tem_dono() -> void:
+	print("\n[toda fala tem dono, e nenhuma prende]")
+	var apontadas: Array[String] = []
+	var sem_conversa: Array[String] = []
+	for id: String in Vilas.ordem():
+		for n: Dictionary in Vilas.obter(id).get("npcs", []):
+			var qual := String(n["dialogo"])
+			apontadas.append(qual)
+			if not Falas.existe(qual) or Falas.conversa(qual).is_empty():
+				sem_conversa.append("%s/%s" % [id, String(n["id"])])
+	_ok(sem_conversa.is_empty(), "todo morador tem o que dizer%s" % (
+		"" if sem_conversa.is_empty() else " — " + ", ".join(sem_conversa)))
+
+	var orfas: Array[String] = []
+	for qual2: String in Falas.ids():
+		if not apontadas.has(qual2):
+			orfas.append(qual2)
+	_ok(orfas.is_empty(), "nenhuma conversa escrita fica sem quem a diga%s" % (
+		"" if orfas.is_empty() else " — " + ", ".join(orfas)))
+
+	## Caixa sem texto nao mostra nada e nao da o que ler: fica aberta ate o
+	## jogador apertar no escuro. Vazia depois de tirar os codigos de controle,
+	## e nao antes — um "{p}" sozinho parece texto e nao e.
+	var vazias: Array[String] = []
+	var sem_nome: Array[String] = []
+	for qual3: String in Falas.ids():
+		for caixa: Dictionary in Falas.conversa(qual3):
+			if Dialogo.limpo(String(caixa.get("texto", ""))).strip_edges() == "":
+				vazias.append(qual3)
+			if String(caixa.get("quem", "")).strip_edges() == "":
+				sem_nome.append(qual3)
+	_ok(vazias.is_empty(), "nenhuma caixa fica sem texto para mostrar%s" % (
+		"" if vazias.is_empty() else " — " + ", ".join(vazias)))
+	## Nome de quem fala em TODA caixa: e convencao do genero desde 1988, e sem
+	## ele o jogador perde o fio numa roda de tres NPCs.
+	_ok(sem_nome.is_empty(), "toda caixa diz quem esta falando%s" % (
+		"" if sem_nome.is_empty() else " — " + ", ".join(sem_nome)))
+
+	## E nenhuma caixa e longa a ponto de o jogador desistir de esperar. Quem
+	## desiste de esperar aprende a pular tudo, inclusive o que importa.
+	var arrastadas: Array[String] = []
+	for qual4: String in Falas.ids():
+		for caixa2: Dictionary in Falas.conversa(qual4):
+			var t := Dialogo.duracao(String(caixa2["texto"]), 0.022)
+			if t > 4.0:
+				arrastadas.append("%s (%.1fs)" % [qual4, t])
+	_ok(arrastadas.is_empty(),
+		"nenhuma caixa passa de quatro segundos datilografando%s" % (
+			"" if arrastadas.is_empty() else " — " + ", ".join(arrastadas)))
+
+
+## Casas alcancaveis a pe a partir de uma casa, sem unidade nenhuma no caminho.
+##
+## Nao usa `GridPathfinder.varrer`: aquilo pede uma `TacticalUnit` com orcamento
+## de movimento, e aqui nao ha turno nem custo — a pergunta e so se o chao liga.
+## Inventar uma unidade de mentira so para responder isso poria a regra de
+## orcamento da BATALHA dentro de uma pergunta que nao e de batalha.
+func _andar_de(g: BattleGrid, origem: Vector2i) -> Array[Vector2i]:
+	var vistas: Array[Vector2i] = [origem]
+	var fila: Array[Vector2i] = [origem]
+	while not fila.is_empty():
+		var atual: Vector2i = fila.pop_front()
+		for d in BattleGrid.CARDEAIS:
+			var viz: Vector2i = atual + d
+			if vistas.has(viz) or not g.pisavel(viz):
+				continue
+			## Degrau: sobe-se um de cada vez, como na batalha. A vila usa a
+			## mesma grade, entao usa a mesma regra — uma vila em que se escala
+			## parede seria uma vila que so existe fora do combate.
+			if absi(g.altura(viz) - g.altura(atual)) > BattleGrid.DEGRAU_MAXIMO:
+				continue
+			vistas.append(viz)
+			fila.append(viz)
+	return vistas
+
+
+## A caixa de fala nunca prende quem lê rápido, e nunca perde letra.
+##
+## As duas metades do sistema são testadas aqui juntas de propósito: `Dialogo`
+## conta as letras e `CaixaDeDialogo` as mostra, e o defeito que importa mora
+## na COSTURA — a caixa mostrando um índice que a contagem não reconhece. Um
+## teste de cada lado passaria com a costura torta.
+func _teste_a_caixa_nao_prende_ninguem() -> void:
+	print("\n[a caixa de fala]")
+
+	## Os pedaços somados são o texto limpo, letra por letra. Se discordarem, o
+	## índice que a caixa usa aponta para outro texto e a última palavra some
+	## ou repete — e a olho isso passa por "efeito".
+	var bruto := "Você voltou.{p} Não achei que voltasse."
+	var somado := ""
+	for pedaco: Dictionary in Dialogo.pedacos(bruto):
+		somado += String(pedaco["texto"])
+	_ok(somado == Dialogo.limpo(bruto),
+		"os pedaços somados dão exatamente o texto limpo")
+
+	## E a pausa é contada uma vez só, no lugar certo: o ÚLTIMO pedaço não tem
+	## pausa, porque pausa no fim seria atraso puro — depois dela só existe
+	## esperar o botão que o jogador já pode apertar.
+	var ps := Dialogo.pedacos(bruto)
+	_ok(ps.size() == 2 and float(ps[0]["pausa"]) == Dialogo.PAUSA
+			and float(ps[1]["pausa"]) == 0.0,
+		"a pausa fica entre os pedaços e nunca no fim")
+
+	var caixa := CaixaDeDialogo.new()
+	add_child(caixa)
+	var acabou := [false]
+	caixa.terminou.connect(func() -> void: acabou[0] = true)
+
+	var conversa: Array[Dictionary] = [
+		{"quem": "A", "texto": "primeira{p} caixa"},
+		{"quem": "B", "texto": "segunda caixa"},
+	]
+	caixa.abrir(conversa)
+	_ok(caixa.aberta(), "abrir uma conversa abre a caixa")
+
+	## Um toque enche a caixa inteira — INCLUSIVE por cima da pausa. Uma pausa
+	## que sobrevivesse ao pulo seria o pedágio que a convenção existe para
+	## evitar, e é o erro mais fácil de escrever aqui.
+	caixa.avancar()
+	_ok(caixa._texto.visible_characters == -1,
+		"um toque mostra o texto inteiro, pausa e tudo")
+
+	## O segundo toque avança de caixa, e não fecha: fechar no segundo toque é
+	## como um jogador perde a metade da conversa sem saber que havia metade.
+	caixa.avancar()
+	_ok(caixa.aberta() and caixa._nome.text == "B",
+		"o toque seguinte passa para a caixa de quem fala depois")
+
+	## E a última fechou de verdade, avisando quem esperava.
+	caixa.avancar()
+	caixa.avancar()
+	_ok(not caixa.aberta() and acabou[0],
+		"a última caixa fecha e avisa quem esperava o fim")
+
+	## Conversa vazia não pode abrir caixa nenhuma. Caixa em branco esperando
+	## botão é indistinguível de travamento — o pior fim possível.
+	acabou[0] = false
+	caixa.abrir([] as Array[Dictionary])
+	_ok(not caixa.aberta() and acabou[0],
+		"conversa vazia não abre caixa, e devolve o controle na hora")
+
+	caixa.queue_free()
+
+
+## A vila é feita do MESMO mundo que a batalha, e não de um mundo parecido.
+##
+## O barato desta rodada inteira foi reusar `BattleGrid`, `TerrainBuilder`,
+## `TacticsCamera` e `UnitSprite3D`. Reuso combinado em conversa não vale nada:
+## basta um símbolo fora da legenda ou uma paleta inventada para a vila voltar
+## a ser um segundo sistema, com a segunda safra dos mesmos defeitos. Estas
+## asserções são o que impede isso de acontecer em silêncio.
+func _teste_a_vila_e_o_mesmo_mundo() -> void:
+	print("\n[a vila é feita do mesmo mundo que a batalha]")
+
+	var fora: Array[String] = []
+	for id: String in Vilas.ordem():
+		for linha: String in Vilas.obter(id).get("mapa", []):
+			for i in range(linha.length()):
+				var simbolo := linha[i]
+				if not BattleGrid.SIMBOLOS.has(simbolo):
+					fora.append("%s: '%s'" % [id, simbolo])
+	_ok(fora.is_empty(), "todo símbolo de mapa de vila está na legenda%s" % (
+		"" if fora.is_empty() else " — " + ", ".join(fora)))
+
+	## Paleta inventada não dá erro: `SpriteFactory` cai no padrão e o morador
+	## sai vestido de outra pessoa. Um teste é a única forma de ver isso, porque
+	## a tela mostra um boneco perfeitamente desenhado.
+	var paleta_ruim: Array[String] = []
+	for id2: String in Vilas.ordem():
+		for n: Dictionary in Vilas.obter(id2).get("npcs", []):
+			var qual := String(n.get("paleta", ""))
+			if not SpriteFactory.PALETAS.has(qual):
+				paleta_ruim.append("%s/%s: '%s'" % [id2, String(n["id"]), qual])
+	_ok(paleta_ruim.is_empty(), "todo morador veste uma paleta que existe%s" % (
+		"" if paleta_ruim.is_empty() else " — " + ", ".join(paleta_ruim)))
+
+	## E o rumo de um morador para quem chega é sempre um CARDEAL. Diagonal cai
+	## fora de `UnitSprite3D.VISTA_DO_FACING` e o morador congela na vista que
+	## estava — de costas para quem falou com ele, na pior das hipóteses.
+	var torto: Array[String] = []
+	for id3: String in Vilas.ordem():
+		var entrada := Vector2i(Vilas.obter(id3)["entrada"])
+		for n2: Dictionary in Vilas.obter(id3).get("npcs", []):
+			var r := VilaCena._rumo(Vector2i(n2["cell"]), entrada)
+			if not UnitSprite3D.VISTA_DO_FACING.has(r):
+				torto.append("%s/%s -> %s" % [id3, String(n2["id"]), str(r)])
+	_ok(torto.is_empty(), "todo morador encara quem chega por um cardeal%s" % (
+		"" if torto.is_empty() else " — " + ", ".join(torto)))

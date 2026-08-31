@@ -61,6 +61,10 @@ const ROTAS := {
 		"de": "MundoScreen", "como": "escolher uma batalha da região",
 		"porta": "MundoScreen.entrar_no_campo",
 	},
+	"VilaHUD": {
+		"de": "MundoScreen", "como": "escolher o povoado da região",
+		"porta": "MundoScreen.entrar_na_vila",
+	},
 }
 
 ## A raiz: a tela por onde o jogo entra.

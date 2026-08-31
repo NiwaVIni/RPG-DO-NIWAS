@@ -53,6 +53,10 @@ var acampamento: CampScreen = null
 ## nada agora e economiza uma leitura errada depois.
 var mapa_mundi: MundoScreen = null
 
+## A vila aberta agora, ou `null`. Existe enquanto o jogador esta dentro de um
+## povoado e e destruida ao sair — ver `_ao_escolher_vila`.
+var _vila: VilaCena = null
+
 ## O campo que o jogador escolheu no mapa-mundi. Vazio = ninguem escolheu, e
 ## entao vale o padrao da cena.
 var _mapa_id := ""
@@ -402,6 +406,7 @@ func _montar_hud() -> void:
 	add_child(mapa_mundi)
 	acampamento.abrir_mundo.connect(_ao_abrir_mundo)
 	mapa_mundi.entrar_no_campo.connect(_ao_escolher_campo)
+	mapa_mundi.entrar_na_vila.connect(_ao_escolher_vila)
 	mapa_mundi.fechar.connect(_ao_fechar_mundo)
 
 	## O baú de armas. Abre por cima do acampamento e só dele: equipar é
@@ -451,6 +456,23 @@ func _iniciar_batalha() -> void:
 		return
 	if _demo_tela == "mundo":
 		mapa_mundi.abrir(_loadout.mundo)
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
+	## `--demo-tela vila` entra direto num povoado, e `--demo-vila <id>` diz em
+	## qual. Existe pela mesma razao que os outros atalhos daqui: alcancar a
+	## vila pelo caminho do jogador sao quatro telas, e uma captura que custa
+	## quatro telas e uma captura que ninguem repete.
+	if _demo_tela == "vila":
+		var qual := Snapshot.arg("--demo-vila", Vilas.ordem()[0])
+		_ao_escolher_vila(qual)
+		## `--demo-falar` abre uma conversa, para a captura mostrar a caixa e nao
+		## so a praca. Vira para tras porque e la que fica o vizinho da entrada
+		## em toda vila — quem chega da de cara com alguem, de proposito.
+		if OS.get_cmdline_user_args().has("--demo-falar"):
+			await get_tree().process_frame
+			_vila._andar(Vector2i(0, -1))
+			_vila._falar()
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return
@@ -687,6 +709,11 @@ func _ao_substituir(saiu: TacticalUnit, entrou: TacticalUnit) -> void:
 		return
 	var s := UnitSprite3D.new()
 	_mundo.add_child(s)
+	## A câmera vai junto: é dela que sai a quina de onde o campo é visto, e o
+	## desenho da unidade precisa dela para ficar ancorado ao chão quando o
+	## jogador gira. Sem isto o reforço entraria em campo desenhado pela quina
+	## inicial enquanto todo o resto já estava girado.
+	s.camera = cam
 	s.montar(entrou, terreno)
 	_sprites[entrou] = s
 	s.entrar()
@@ -731,6 +758,8 @@ func _montar_batalha() -> void:
 	for u in batalha.aliados + batalha.inimigos:
 		var s := UnitSprite3D.new()
 		_mundo.add_child(s)
+		## Ver `_ao_substituir`: a vista desenhada é relativa à quina da câmera.
+		s.camera = cam
 		s.montar(u, terreno)
 		_sprites[u] = s
 
@@ -2185,6 +2214,61 @@ func _ao_escolher_campo(id: String) -> void:
 	mapa_mundi.visible = false
 	_mapa_id = id
 	prep.abrir(_loadout)
+
+
+## Mapa-mundi -> vila, e direto: nao ha tela de preparacao no meio.
+##
+## Entrar numa vila nao pede escolha nenhuma. A preparacao existe antes de uma
+## batalha porque ali se decide quem entra em campo e com que arma; numa praca
+## nao se decide nada, e uma tela de confirmacao entre o mapa e o povoado seria
+## um passo que so cobra clique.
+##
+## A vila e montada como FILHA desta cena e destruida ao sair. Ela traz o
+## proprio SubViewport, a propria camera e a propria luz, entao enquanto existe
+## ela e o jogo inteiro — por isso o mapa-mundi some, e por isso `_ao_sair_da_vila`
+## devolve o jogador exatamente onde ele estava.
+func _ao_escolher_vila(id: String) -> void:
+	if _vila != null:
+		return
+	mapa_mundi.visible = false
+	## A HUD do combate sai de cena junto.
+	##
+	## Ela e criada uma vez no `_montar_hud` e vive o jogo inteiro por baixo das
+	## telas, o que sempre funcionou porque toda tela ate hoje era um
+	## `CanvasLayer` OPACO por cima dela. A vila nao e: ela e um mundo 3D, e a
+	## HUD ficou aparecendo em cima da praca com o painel de HP vazio e a linha
+	## de comandos do combate por cima do nome do lugar. Foi a primeira captura
+	## da vila que mostrou isso — nenhum teste veria, porque nada esta errado no
+	## estado, so na ordem de desenho.
+	if hud != null:
+		hud.visible = false
+	_vila = VilaCena.new()
+	_vila.name = "Vila"
+	add_child(_vila)
+	_vila.saiu.connect(_ao_sair_da_vila)
+	_vila.montar(id, _lider_do_grupo())
+
+
+## Quem anda pela praca e o primeiro da ordem do grupo — o mesmo boneco que o
+## jogador ve liderando o combate. Um avatar generico aqui desmentiria a party
+## que ele acabou de montar duas telas atras.
+func _lider_do_grupo() -> TacticalUnit:
+	var quem := String(_loadout.ordem[0])
+	return UnitFactory.do_personagem(quem, _loadout.build_de(quem),
+		_loadout.nivel, _loadout.progresso_de(quem), _loadout.arma_de(quem))
+
+
+## Sair da vila devolve ao mapa-mundi, e nao ao acampamento: o jogador entrou
+## por ali e e para la que ele espera voltar. Devolver ao acampamento faria a
+## visita a uma vila custar duas telas de caminho de volta.
+func _ao_sair_da_vila() -> void:
+	if _vila != null:
+		_vila.queue_free()
+		_vila = null
+	if hud != null:
+		hud.visible = true
+	mapa_mundi.visible = true
+	mapa_mundi.abrir(_loadout.mundo)
 
 
 ## Esc no mapa devolve ao acampamento, e nao a lugar nenhum. Tela que se fecha

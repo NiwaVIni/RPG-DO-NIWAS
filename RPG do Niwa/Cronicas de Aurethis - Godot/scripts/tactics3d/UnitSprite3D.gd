@@ -949,30 +949,39 @@ func _process(delta: float) -> void:
 
 
 ## Qual das três vistas desenhadas mostrar — frente, costas ou perfil — e se
-## ela sai espelhada. Depende **só do `facing` da unidade**, e de mais nada.
+## ela sai espelhada. A tabela é lida com o `facing` já GIRADO pela quina de
+## onde a câmera olha, e não com o `facing` cru do mundo.
 ##
-## Isto já foi camera-relativo, e foi um defeito que o cliente reportou duas
-## vezes com palavras diferentes. A conta antiga comparava o `facing` com a
-## direção em que a câmera olhava, o que é geometricamente CERTO: quem está de
-## costas para você deve mostrar as costas, e se você andar em volta dele deve
-## passar a mostrar o perfil e depois o rosto.
+## Esta tabela sozinha, sem giro nenhum, foi o conserto de 25/08, e ela vale a
+## história inteira porque o mesmo relato do cliente já veio duas vezes com o
+## sinal trocado.
 ##
-## Só que num jogo de grade a câmera não "anda em volta": ela salta de noventa
-## em noventa graus, no meio do turno, a pedido do jogador. O que se vê então
-## não é o observador mudando de lugar — é o campo inteiro girando o corpo ao
-## mesmo tempo. Foi exatamente o relato: "quando eu giro a câmera todos giram
-## também". Numa projeção correta o personagem fica parado; nesta, ele não
-## tinha como ficar.
+## Na primeira, a conta era camera-relativa e a câmera saltava de QUARENTA E
+## CINCO em quarenta e cinco graus. Com passo de 45° quatro desenhos cardeais
+## não quantizam: metade dos ângulos caía entre dois desenhos, a vista trocava
+## em lugares onde não havia vista certa, e o que se lia era "quando eu giro a
+## câmera todos giram também". A tabela fixa matou aquilo — e cobrou um preço
+## que estava escrito aqui com todas as letras: com a câmera girada o desenho
+## deixava de bater com o ângulo de observação.
 ##
-## Então a escolha passa a ser uma TABELA fixa de quatro entradas. Girar a
-## câmera não mexe num pixel de ninguém; virar alguém é uma decisão de jogo,
-## tomada em `Estado.ENCARAR` no fim do turno, e só ela muda o desenho.
+## Na segunda, 31/08, o preço veio cobrar. A câmera passou a saltar de NOVENTA
+## em noventa (`TacticsCamera.PASSO_GIRO`), e com 90° a conta camera-relativa
+## quantiza EXATO — os quatro ângulos do jogo são a mesma quina vista de quatro
+## lados, e um passo de câmera é uma PERMUTAÇÃO da tabela, não uma interpolação
+## entre desenhos que não existem. A tabela fixa deixou de ser o conserto e
+## passou a ser a causa: o cenário girava 90°, o desenho de todo mundo ficava
+## idêntico, e em relação ao chão cada boneco parecia ter girado junto. É a
+## mesma queixa perceptiva, com o sinal invertido.
 ##
-## O preço, dito com todas as letras: com a câmera girada, o desenho deixa de
-## bater com o ângulo real de observação — quem olha para o norte mostra as
-## costas mesmo que você esteja olhando o campo pelo norte. É uma troca
-## deliberada: um desenho estável que o jogador lê como postura, no lugar de
-## um desenho exato que ele lê como o campo girando.
+## O que a referência estabelece: em Arc the Lad III a câmera de batalha NÃO
+## gira — é uma quina só, fixa, e por isso lá o sprite nunca precisa se
+## perguntar nada: ele está ancorado ao mundo de graça. Nós temos giro, que é
+## recurso a mais; a única forma de manter a mesma ancoragem com giro é a vista
+## acompanhar a quina. Um personagem que não mexeu não pode mudar de desenho, e
+## um campo que girou tem de mudar todos.
+##
+## Então a tabela continua sendo a de quatro entradas — ela é a convenção
+## ancorada em `TacticsCamera.YAW_INICIAL` —, e quem gira é a CHAVE.
 const VISTA_DO_FACING := {
 	Vector2i(0, 1): [SpriteFactory.FRENTE, false],
 	Vector2i(0, -1): [SpriteFactory.COSTAS, false],
@@ -981,11 +990,55 @@ const VISTA_DO_FACING := {
 }
 
 
+## O `facing` do mundo levado para a tela: gira `quartos` de volta no sentido
+## que DESFAZ o giro da câmera.
+##
+## O sentido é o que importa e é fácil de errar em silêncio, então está fixado
+## aqui e conferido por teste. A câmera olhando de `YAW_INICIAL + 90°` vê o
+## campo girado um quarto no sentido contrário; para o desenho ficar preso ao
+## chão, a chave da tabela tem de girar o mesmo tanto no sentido oposto ao da
+## câmera. Em coordenadas de grade isso é (x, z) -> (-z, x), aplicado `quartos`
+## vezes.
+##
+## Com `quartos` = 0 devolve o `facing` intacto — que é o que faz o
+## comportamento antigo ser o caso particular deste, e o que deixa um sprite
+## sem câmera (os testes, a folha de modelos) desenhar como sempre desenhou.
+static func facing_na_tela(f: Vector2i, quartos: int) -> Vector2i:
+	var r := f
+	for _i: int in range(posmod(quartos, 4)):
+		r = Vector2i(-r.y, r.x)
+	return r
+
+
+## A vista e o espelhamento para um `facing` de mundo visto de uma quina.
+## Devolve `[vista, espelhado]`, ou vazio se o `facing` não for cardeal.
+##
+## Fica estática e pura de propósito: é a garantia que o teste precisa cobrar —
+## dado um facing e um quarto de volta, qual desenho aparece — e cobrá-la sem
+## montar cena nenhuma é o que a torna barata o bastante para valer os quatro
+## facings vezes os quatro ângulos.
+static func vista_para(f: Vector2i, quartos: int) -> Array:
+	var par: Variant = VISTA_DO_FACING.get(facing_na_tela(f, quartos))
+	if par == null:
+		return []
+	return [par[0], par[1]]
+
+
+## A câmera do campo, para saber de que quina se olha. Fica opcional: sem ela o
+## sprite desenha pelo `facing` cru, que é o certo fora da batalha.
+var camera: TacticsCamera = null
+
+
 func _atualizar_giro(_delta: float) -> void:
 	if unidade == null or _placa == null:
 		return
-	var par: Variant = VISTA_DO_FACING.get(unidade.facing)
-	if par == null:
+	## `quartos_do_jogador` é ASSENTADO — só muda quando o jogador toca em
+	## girar. Ler o ângulo instantâneo aqui trocaria o desenho no meio da
+	## varredura de 90°, e trocar desenho durante o movimento é o que piscava:
+	## as três vistas são desenhos DIFERENTES, não ângulos do mesmo corpo.
+	var quartos := camera.quartos_do_jogador() if camera != null else 0
+	var par := vista_para(unidade.facing, quartos)
+	if par.is_empty():
 		return
 	var vista: String = par[0]
 	var espelhado: bool = par[1]
