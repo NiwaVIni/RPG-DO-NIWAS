@@ -80,8 +80,44 @@ const VEL_ENTRADA_PASSEIO := 0.9
 var camera: Camera3D = null
 var terreno: TerrainBuilder = null
 
+## --- Giro do jogador, na base do Arc the Lad III ---------------------------
+##
+## **Um quarto de volta por toque**, e não um oitavo.
+##
+## O passo era 45°, e é o que o cliente filmou como "a câmera ainda está
+## esquisita". Com 45° metade dos ângulos mostra a grade de canto — a leitura
+## isométrica clássica — e a outra metade mostra de frente, com as fileiras
+## paralelas à tela. São duas leituras diferentes do MESMO tabuleiro, e o
+## jogador tem de reaprender onde é o norte a cada toque.
+##
+## Com 90° partindo de 45°, os quatro ângulos são 45°, 135°, 225° e 315°: todos
+## de canto, todos com o mesmo desenho, e o que muda é só de qual quina se
+## olha. É exatamente o que a referência faz, e é por isso que lá girar não
+## desorienta.
+const PASSO_GIRO := 90.0
+
+## Acima disto ainda falta giro, e um toque novo é IGNORADO.
+##
+## Sem isto, tocar depressa empilha passos: no vídeo do cliente oito toques
+## viraram uma volta completa de dois segundos e meio, com o campo rodando
+## debaixo dos bonecos. Um quarto de volta de cada vez é o que faz o giro ser
+## uma reposição e não um carrossel.
+##
+## 12° a 6,0 de suavização é cerca de 0,35 s entre toques aceitos — rápido o
+## bastante para não parecer travado, lento o bastante para não empilhar.
+const GIRO_EM_CURSO := 12.0
+
 ## Ângulo horizontal atual, acumulado e sem normalizar.
 var _yaw := 45.0
+
+## O ângulo que o JOGADOR escolheu, e para onde a câmera volta.
+##
+## Existe porque `focar_golpe` empresta o `yaw` para olhar o golpe de lado, e
+## nada devolvia: depois de cada ataque a câmera ficava no ângulo do golpe, fora
+## das quatro quinas, e o tabuleiro nunca mais voltava à leitura que o jogador
+## tinha escolhido. Girar dali somava 90° a um ângulo torto e o campo ia parar
+## em lugar nenhum.
+var _yaw_jogador := 45.0
 var _pitch := PITCH_JOGO
 var _dist := DIST_JOGO
 var _fov := FOV_JOGO
@@ -145,7 +181,64 @@ func _compensacao_de_tela() -> float:
 	var proporcao := tam.x / tam.y
 	if proporcao >= 1.34:
 		return 1.0
-	return clampf(1.34 / maxf(proporcao, 0.25), 1.0, 1.85)
+	return clampf(1.34 / maxf(proporcao, 0.25), 1.0, COMPENSACAO_MAX)
+
+
+## Teto da compensação de tela. Vira constante porque o CENÁRIO precisa dele:
+## quem monta o entorno tem de saber até onde a câmera pode chegar, e o caso
+## mais longe é o da tela mais estreita.
+const COMPENSACAO_MAX := 1.85
+
+
+## Até que distância do centro do campo a câmera pode chegar, no enquadramento
+## de jogo. É a fronteira que o cenário de fora não pode cruzar.
+##
+## Existe porque o entorno estava sendo colocado por números escolhidos à mão —
+## `r + 3.5` para as ruínas, `r + 9.0` para o vale — e nenhum deles sabia onde a
+## câmera anda. As ruínas soltas ficavam a 12,0 do centro num campo em que a
+## câmera chega a 13,9, e com até 4 unidades de altura: uma coluna inteira entre
+## a lente e o tabuleiro. O cliente filmou isso como cenário "piscando ou
+## bugado", e é exatamente o que é — pedaço de cenário passando na frente do
+## campo conforme a câmera gira.
+##
+## A conta, em duas parcelas:
+##
+##   o pivô sai do centro       o olhar não é a unidade exata, é um ponto entre
+##                              ela e o meio do campo (`VIES_CENTRO`); no pior
+##                              caso a unidade está na borda, e o pivô fica a
+##                              `raio * (1 - VIES_CENTRO)` do centro;
+##   a lente sai do pivô        `DIST_JOGO` na diagonal, projetada no chão pelo
+##                              cosseno do pitch, e no teto da compensação de
+##                              tela estreita.
+##
+## Quem monta cenário chama isto em vez de escolher um número. Um número
+## escolhido à mão concorda com a câmera no dia em que foi escrito e para de
+## concordar na primeira vez que alguém mexe na distância ou no pitch.
+## `compensacao` é o afastamento extra da tela estreita, e o padrão é 1,0 —
+## a tela larga, que é onde o jogo é jogado.
+##
+## Ela é parâmetro, e não o teto fixo, porque usar o teto aqui empurraria o
+## entorno inteiro para 21 unidades do centro num campo em que a câmera de
+## verdade chega a 13,9. O cenário fugiria de um enquadramento que nunca
+## acontece, e o vale nem ficaria mais no lugar em que ele lê como vale.
+##
+## O caso da tela estreita é fechado do outro lado: `focar_unidade` não deixa a
+## lente passar da fronteira do cenário. Ou seja, ou o cenário sai da frente, ou
+## a câmera para antes dele — e nunca o meio-termo em que ninguém cede.
+static func raio_maximo_de_orbita(raio_do_campo: float, compensacao := 1.0) -> float:
+	var do_pivo := raio_do_campo * (1.0 - VIES_CENTRO)
+	var da_lente := DIST_JOGO * compensacao * cos(deg_to_rad(PITCH_JOGO))
+	return do_pivo + da_lente
+
+
+## A maior distância de lente que ainda cabe dentro do anel de cenário.
+##
+## Inversa da conta de cima: dado que o entorno começa em `fronteira`, até onde
+## a lente pode recuar sem que uma coluna entre ela e o campo.
+static func dist_que_cabe(raio_do_campo: float, fronteira: float) -> float:
+	var do_pivo := raio_do_campo * (1.0 - VIES_CENTRO)
+	return maxf(DIST_JOGO * 0.5,
+		(fronteira - do_pivo) / cos(deg_to_rad(PITCH_JOGO)))
 
 
 ## --- API que a cena chama ---
@@ -171,10 +264,25 @@ const VIES_CENTRO := 0.34
 
 func focar_unidade(pos: Vector3) -> void:
 	acordar()
+	## O enquadramento de jogo é o estado de repouso da batalha, e é aqui que o
+	## empréstimo de `focar_golpe` é devolvido.
+	retomar_angulo_do_jogador()
 	var meio := terreno.centro() if terreno != null else pos
 	_pivo_alvo = pos.lerp(meio, VIES_CENTRO) + Vector3(0.0, -DESVIO_HUD, 0.0)
 	_pitch_alvo = PITCH_JOGO
-	_dist_alvo = DIST_JOGO * _compensacao_de_tela()
+	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
+	## entorno foi posto logo depois da órbita da tela larga, então numa tela
+	## muito estreita a lente recuaria para trás do anel de ruínas e o jogador
+	## veria pedra na frente do campo. Aqui ela para antes.
+	##
+	## Perder um pouco de largura de tabuleiro numa tela de celular em pé é
+	## preço; ver o campo por trás de uma coluna não é preço, é defeito.
+	var recuo := DIST_JOGO * _compensacao_de_tela()
+	if terreno != null:
+		var r := terreno.raio()
+		recuo = minf(recuo, dist_que_cabe(r,
+			TerrainBuilder.distancia_do_cenario_alto(r)))
+	_dist_alvo = recuo
 	_fov_alvo = FOV_JOGO
 
 
@@ -261,11 +369,70 @@ func plano_geral() -> void:
 	_fov_alvo = FOV_GERAL
 
 
-## Gira a câmera em passos. É o jogador reposicionando para ver atrás de uma
-## coluna — em passo fixo porque giro livre desorienta numa grade.
-func girar(passos: int) -> void:
+## Gira a câmera um quarto de volta. É o jogador reposicionando para ver atrás
+## de uma coluna.
+##
+## Devolve se o giro foi aceito. Um toque durante um giro que ainda corre é
+## recusado — ver `GIRO_EM_CURSO`.
+func girar(passos: int) -> bool:
 	acordar()
-	_yaw_alvo += 45.0 * float(passos)
+	if not aceita_giro(_yaw, _yaw_alvo):
+		return false
+	## Um passo por toque, mesmo que peçam três. Quem chama com `signi()` já
+	## manda ±1; travar aqui também é o que impede um atalho de conferência de
+	## produzir um giro que o jogo não sabe fazer.
+	var passo := signi(passos)
+	if passo == 0:
+		return false
+	_yaw_alvo += PASSO_GIRO * float(passo)
+	_yaw_jogador = _yaw_alvo
+	return true
+
+
+## A regra do "um giro por vez", separada em função pura.
+##
+## Fica pura para poder ser conferida sem esperar quadro nenhum: a suavização é
+## exponencial e só chega perto, então um teste que quisesse ver a câmera
+## assentar teria de esperar tempo real — e teste que espera tempo real é teste
+## que um dia falha por lentidão da máquina e não por defeito.
+static func aceita_giro(yaw: float, yaw_alvo: float) -> bool:
+	return absf(yaw_alvo - yaw) <= GIRO_EM_CURSO
+
+
+## O ângulo para onde a câmera está indo, e o ângulo em que ela está.
+## Existem para a conferência poder afirmar alguma coisa sobre o giro.
+func angulo_alvo() -> float:
+	return _yaw_alvo
+
+
+func angulo() -> float:
+	return _yaw
+
+
+## Giro sem trava, e só para os atalhos de conferência.
+##
+## O JOGO nunca chama isto. As duas regras que `girar` impõe — um quarto de
+## volta por toque, um giro por vez — são regras de quem joga; uma captura que
+## tivesse de obedecê-las gastaria um terço de segundo por passo esperando a
+## suavização, e a foto sairia no meio do caminho.
+##
+## Existe separado, e não como um parâmetro de `girar`, porque um parâmetro
+## seria uma porta para o jogo burlar a própria regra sem que ninguém percebesse.
+func girar_conferencia(graus: float) -> void:
+	acordar()
+	_yaw_alvo += graus
+	_yaw_jogador = _yaw_alvo
+
+
+## Devolve o olhar ao ângulo que o jogador escolheu, pelo caminho curto.
+##
+## Chamada pelo enquadramento de jogo, que é para onde a batalha sempre volta.
+## O caminho curto importa: `_yaw` é acumulado e sem normalizar, então depois de
+## algumas voltas a diferença bruta entre ele e o ângulo do jogador pode ser de
+## vários giros inteiros — e a câmera daria essas voltas todas para chegar num
+## lugar a 30° de distância.
+func retomar_angulo_do_jogador() -> void:
+	_yaw_alvo = _yaw + wrapf(_yaw_jogador - _yaw, -180.0, 180.0)
 
 
 func aproximar(delta: float) -> void:

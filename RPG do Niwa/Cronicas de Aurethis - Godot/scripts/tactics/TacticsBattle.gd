@@ -201,13 +201,33 @@ func _proxima_unidade() -> void:
 	## inimigo e a frente para outro, que é uma jogada legítima.
 	##
 	## A IA se vira sozinha ao atacar; quem não age fica olhando para onde parou.
-	turno_iniciou.emit(atual)
 
+	## O turno é MONTADO antes de ser anunciado, e a ordem é o conserto.
+	##
+	## Estava ao contrário: o sinal saía primeiro e o alcance era calculado
+	## depois. Quem escuta `turno_iniciou` é a cena, que pinta o tapete azul na
+	## mesma linha — então ela pintava o que existia naquele instante, que era o
+	## alcance da unidade ANTERIOR, calculado a partir da casa dela. O cliente
+	## filmou o resultado: "Turno de Tobias" escrito na tela e o azul do outro
+	## lado do campo, em volta de outra pessoa.
+	##
+	## Nada disso dava erro. O jogo pintava um alcance legítimo — só que de
+	## quem já tinha jogado. É o modo de falha que este projeto mais paga: a
+	## resposta tem a forma certa e responde outra pergunta.
+	##
+	## A fase entra junto pelo mesmo motivo. `pode_mover()` exige `Fase.MOVER`,
+	## e anunciar antes de mudar a fase faz a cena montar a tela de movimento
+	## num instante em que o movimento ainda está fechado.
+	##
+	## Regra que fica: **sinal anuncia estado pronto.** Um sinal emitido no meio
+	## da montagem obriga todo mundo que escuta a saber em que meio ele foi
+	## emitido, e ninguém sabe.
 	if atual.is_ally:
 		_recalcular_alcance()
 		_mudar_fase(Fase.MOVER)
 	else:
 		_mudar_fase(Fase.INIMIGO)
+	turno_iniciou.emit(atual)
 
 
 ## Encerra o turno da unidade da vez e passa adiante.

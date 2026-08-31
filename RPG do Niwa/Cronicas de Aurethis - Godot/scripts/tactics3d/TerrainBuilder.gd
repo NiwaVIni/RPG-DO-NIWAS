@@ -1049,15 +1049,45 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	_raiz_cenario.add_child(fundo)
 
 
+## Folga entre a órbita da câmera e o primeiro cenário que pode tapar o campo.
+##
+## Uma unidade e meia, que é mais de um tile. Não é margem de erro de conta: é
+## margem para o tremor do impacto e para o `aproximar` do jogador, que mexem na
+## distância sem passar pelo enquadramento padrão.
+const FOLGA_DA_ORBITA := 1.5
+
+
+## A distância em que o cenário alto pode começar, para um campo deste raio.
+##
+## Separada e pura porque é ela que o teste confere. A pergunta que ela responde
+## — "isto fica atrás da câmera ou na frente dela?" — não se responde olhando a
+## tela num ângulo só: o defeito aparece em UM quarto de volta e some no
+## seguinte, e foi assim que ele sobreviveu a todas as capturas até agora.
+static func distancia_do_cenario_alto(raio_do_campo: float) -> float:
+	return TacticsCamera.raio_maximo_de_orbita(raio_do_campo) + FOLGA_DA_ORBITA
+
+
 ## Ruínas soltas em volta, em anel. Só o bioma de ruína as usa — num campo de
 ## gelo elas seriam cenografia sem história.
+##
+## O anel ficava a `r + 3.5`, e esse número nunca soube onde a câmera anda. Em
+## Vaelthar dava 12,0 do centro, com colunas de até 4 unidades acima do
+## tabuleiro — e a câmera de jogo chega a 13,9. Ou seja: em parte dos ângulos a
+## coluna ficava ENTRE a lente e o campo, e o jogador via um pedaço de pedra
+## atravessando a tela conforme girava. O cliente filmou e chamou de cenário
+## "piscando ou bugado"; é isso, e é geometria, não render.
+##
+## O vale ao lado já tinha aprendido a mesma lição — o comentário dele diz que
+## colado ele "virava uma parede" — mas o conserto de lá foi outro número
+## escolhido à mão, e este anel não foi junto. Agora os dois perguntam à câmera.
 func _montar_ruinas_soltas(mat: Material) -> void:
 	var meio := centro()
 	var r := raio()
+	var minimo := distancia_do_cenario_alto(r)
 	var poses: Array[Transform3D] = []
 	for i in range(14):
 		var ang := TAU * float(i) / 14.0 + 0.4
-		var dist := r + 3.5 + float((i * 37) % 7) * 0.9
+		var dist := maxf(r + 3.5, minimo) + float((i * 37) % 7) * 0.9
 		var alta := 1.2 + float((i * 53) % 9) * 0.55
 		var pos := Vector3(meio.x + cos(ang) * dist,
 			## Metade das ruínas afunda um pouco: fileira alinhada parece

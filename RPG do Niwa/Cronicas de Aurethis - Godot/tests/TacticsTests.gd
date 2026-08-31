@@ -60,6 +60,9 @@ func _ready() -> void:
 	_teste_lentidao_tira_casas_de_verdade()
 	_teste_a_troca_e_alcancavel_no_menu()
 	_teste_o_bestiario_tem_dois_golpes()
+	_teste_o_alcance_ja_e_do_dono_quando_o_turno_e_anunciado()
+	_teste_a_camera_gira_como_a_referencia()
+	_teste_o_cenario_nao_passa_na_frente_da_camera()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -2529,3 +2532,197 @@ func _teste_nenhuma_tabela_mostra_uma_imagem_so() -> void:
 	## `UnitSprite3D` e esquecer de vir aqui, isto avisa.
 	_ok(tabelas.size() == 4,
 		"e sao quatro tabelas conhecidas (se virarem cinco, acrescente acima)")
+
+
+## Quando o turno e ANUNCIADO, o alcance ja tem de ser o de quem vai jogar.
+##
+## Este e um defeito que o cliente filmou, e o video mostra exatamente a forma
+## dele: "Turno de Tobias" escrito na tela, e o tapete azul pintado do outro
+## lado do campo, em volta de outra pessoa.
+##
+## A causa e ordem de operacoes, e ela e invisivel lendo qualquer uma das duas
+## metades sozinha. `_proxima_unidade` emitia `turno_iniciou` ANTES de chamar
+## `_recalcular_alcance()`. Quem escuta o sinal — a cena — pinta na hora, e o
+## que existia naquele instante era o alcance da unidade ANTERIOR, calculado a
+## partir da CASA dela. Nao ha erro, nao ha aviso: o jogo pinta um alcance
+## legitimo, de outra pessoa.
+##
+## No primeiro turno da batalha e pior ainda: nao havia alcance nenhum, entao a
+## primeira pessoa a jogar nao via tapete algum.
+##
+## O teste nao olha a cena. Ele escuta o MESMO sinal que a cena escuta e
+## pergunta, no instante do sinal, se o alcance ja e o certo — porque o defeito
+## nao esta no calculo nem no desenho, e sim no INSTANTE em que um chama o
+## outro. Testar as duas pontas separadas passaria com o defeito no lugar, que
+## e o que aconteceu ate agora.
+func _teste_o_alcance_ja_e_do_dono_quando_o_turno_e_anunciado() -> void:
+	print("
+[o tapete azul e de quem vai jogar]")
+	var b := _batalha_simples()
+
+	## O que se ve no instante do anuncio, turno a turno.
+	var faltou_tapete: Array[String] = []
+	var de_outro: Array[String] = []
+	var fora_da_fase: Array[String] = []
+	b.turno_iniciou.connect(func(u: TacticalUnit) -> void:
+		if not u.is_ally:
+			return
+		var tiles := b.tiles_de_movimento()
+		if tiles.is_empty():
+			faltou_tapete.append(u.unit_name)
+			return
+		## A casa de quem joga esta SEMPRE no alcance dela — ficar parado e
+		## escolha legitima. Se ela nao esta, o tapete e de outra pessoa, e e
+		## exatamente isso que a filmagem mostra.
+		if not tiles.has(u.cell):
+			de_outro.append(u.unit_name)
+		## E a fase tambem ja tem de ser MOVER: anunciar o turno antes de
+		## abrir o movimento faz `pode_mover()` responder falso no instante em
+		## que a cena monta a tela do movimento.
+		if not b.pode_mover():
+			fora_da_fase.append(u.unit_name))
+
+	## Tres rodadas: a primeira pega o caso do alcance inexistente, as
+	## seguintes pegam o caso do alcance herdado de outra unidade.
+	var voltas := 0
+	while not b.terminou() and voltas < 12:
+		voltas += 1
+		b.avancar_turno()
+
+	_ok(faltou_tapete.is_empty(),
+		"todo turno de aliado abre com alcance calculado%s" % (
+			"" if faltou_tapete.is_empty() else " — vazio para " +
+			", ".join(faltou_tapete)))
+	_ok(de_outro.is_empty(),
+		"o alcance anunciado e o de quem joga%s" % (
+			"" if de_outro.is_empty() else " — de outra pessoa para " +
+			", ".join(de_outro)))
+	_ok(fora_da_fase.is_empty(),
+		"a fase ja e MOVER quando o turno e anunciado%s" % (
+			"" if fora_da_fase.is_empty() else " — nao para " +
+			", ".join(fora_da_fase)))
+
+
+## O giro da camera, na base do Arc the Lad III.
+##
+## O cliente filmou duas coisas juntas e vale separar: (a) a camera dava uma
+## VOLTA COMPLETA quando ele tocava depressa; (b) o campo mudava de leitura a
+## cada toque, ora de canto ora de frente.
+##
+## As duas saem do mesmo lugar. O passo era 45 graus, entao metade dos angulos
+## poe a grade de canto e metade poe de frente — duas leituras do mesmo
+## tabuleiro. E nada limitava quantos passos entravam na fila, entao oito
+## toques viravam 360 graus.
+##
+## Este teste NAO espera quadro nenhum, e e de proposito: a suavizacao e
+## exponencial e nunca termina, so chega perto. Esperar a camera assentar seria
+## esperar tempo real, e teste que espera tempo real falha por maquina lenta em
+## vez de por defeito. Por isso a regra do "um giro por vez" mora numa funcao
+## pura, e e ela que responde aqui.
+func _teste_a_camera_gira_como_a_referencia() -> void:
+	print("
+[a camera gira um quarto de volta por vez]")
+
+	## Um quarto, e nao um oitavo. E a diferenca entre os quatro angulos serem
+	## todos de canto e serem quatro de canto alternados com quatro de frente.
+	_ok(is_equal_approx(TacticsCamera.PASSO_GIRO, 90.0),
+		"o passo de giro e um quarto de volta")
+
+	var cam := TacticsCamera.new()
+	add_child(cam)
+
+	## Parada, ela aceita. E o angulo sai da quina de partida somando 90.
+	var primeiro := cam.girar(1)
+	_ok(primeiro, "camera parada aceita o giro")
+	_ok(is_equal_approx(cam.angulo_alvo(), 135.0),
+		"um toque leva de 45 para 135 graus (alvo %.0f)" % cam.angulo_alvo())
+
+	## E com o giro em curso, RECUSA. E este o conserto da volta completa.
+	_ok(not cam.girar(1), "toque durante o giro e recusado")
+	_ok(not cam.girar(-1), "e recusado tambem no outro sentido")
+	_ok(is_equal_approx(cam.angulo_alvo(), 135.0),
+		"o alvo nao andou com os toques recusados")
+
+	## Os quatro angulos que o giro alcanca sao todos de canto: 45 + 90k.
+	## Conferido pela regra, e nao andando de 90 em 90 pela camera — andar
+	## exigiria esperar ela assentar entre um passo e outro.
+	var todos_de_quina := true
+	for k in range(8):
+		var a := 45.0 + TacticsCamera.PASSO_GIRO * float(k)
+		if not is_equal_approx(fposmod(a - 45.0, 90.0), 0.0):
+			todos_de_quina = false
+	_ok(todos_de_quina, "todo angulo alcancavel mostra a grade de canto")
+
+	## E o emprestimo do golpe e DEVOLVIDO.
+	##
+	## `focar_golpe` vira a camera para o eixo perpendicular ao ataque, para se
+	## ler quem bate em quem. Nada devolvia: depois de cada golpe o tabuleiro
+	## ficava num angulo torto, fora das quatro quinas, e girar dali somava 90 a
+	## um angulo que nao era de ninguem.
+	cam.girar_conferencia(0.0)  ## fixa 135 como o angulo do jogador
+	cam.focar_golpe(Vector3(0, 0, 0), Vector3(3, 0, 1))
+	var torto := cam.angulo_alvo()
+	_ok(not is_equal_approx(fposmod(torto - 45.0, 90.0), 0.0),
+		"o golpe realmente tira a camera da quina (alvo %.1f)" % torto)
+	cam.retomar_angulo_do_jogador()
+	_ok(is_equal_approx(fposmod(cam.angulo_alvo() - 45.0, 90.0), 0.0),
+		"o enquadramento de jogo devolve a camera a uma quina (alvo %.1f)"
+			% cam.angulo_alvo())
+
+	cam.queue_free()
+
+
+## Nenhum cenario alto pode ficar entre a lente e o tabuleiro.
+##
+## Terceiro defeito do mesmo video: "o cenario da batalha tem locais que ficam
+## estaticos como se estivessem piscando ou bugados". Nao e render nem
+## iluminacao — e geometria. As ruinas soltas eram postas a `r + 3.5` do centro,
+## um numero escolhido a mao que nunca soube onde a camera anda; em Vaelthar isso
+## da 12,0, com colunas de ate 4 unidades ACIMA do tabuleiro, e a camera de jogo
+## chega a 13,9 do centro. Em parte dos angulos a coluna fica na frente do campo.
+##
+## Por que isto e um teste e nao uma olhada na tela: o defeito aparece em UM
+## quarto de volta e some no seguinte. Toda captura do projeto e de um angulo
+## so, entao ele passou por todas elas. A pergunta so tem resposta honesta em
+## numero.
+##
+## O que este teste NAO responde: se o entorno esta bonito, se a escala convence
+## ou se o vale le como vale. Ele responde uma coisa — o que e alto o bastante
+## para tapar esta atras da camera, e nao na frente dela.
+func _teste_o_cenario_nao_passa_na_frente_da_camera() -> void:
+	print("
+[o entorno fica atras da lente, nao na frente]")
+
+	## Os campos de verdade, e nao um raio inventado: o defeito e do tamanho do
+	## mapa, e um mapa pequeno tem orbita menor e perdoa o que um grande nao
+	## perdoa.
+	var apertados: Array[String] = []
+	for id: String in TerrainMaps.ORDEM:
+		var g := _grade(TerrainMaps.obter(id)["mapa"])
+		var meio_x := float(g.width) * TerrainBuilder.TILE * 0.5
+		var meio_z := float(g.height) * TerrainBuilder.TILE * 0.5
+		var r := sqrt(meio_x * meio_x + meio_z * meio_z)
+		var orbita := TacticsCamera.raio_maximo_de_orbita(r)
+		var cenario := TerrainBuilder.distancia_do_cenario_alto(r)
+		if cenario <= orbita:
+			apertados.append("%s (%.1f <= %.1f)" % [id, cenario, orbita])
+	_ok(apertados.is_empty(),
+		"em todo campo o cenario alto comeca depois da orbita%s" % (
+			"" if apertados.is_empty() else " — " + ", ".join(apertados)))
+
+	## E a folga e folga de verdade: mais de um tile, para o tremor do impacto e
+	## o `aproximar` do jogador nao comerem ela inteira.
+	_ok(TerrainBuilder.FOLGA_DA_ORBITA > TerrainBuilder.TILE,
+		"a folga entre orbita e cenario passa de um tile (%.2f)"
+			% TerrainBuilder.FOLGA_DA_ORBITA)
+
+	## E o numero antigo REPROVA. Sem esta linha o teste acima diria que esta
+	## tudo bem e nunca teria dito o contrario — uma fronteira que nada cruza
+	## nao prova que a fronteira funciona.
+	var vaelthar := _grade(TerrainMaps.obter("vaelthar")["mapa"])
+	var mx := float(vaelthar.width) * TerrainBuilder.TILE * 0.5
+	var mz := float(vaelthar.height) * TerrainBuilder.TILE * 0.5
+	var rv := sqrt(mx * mx + mz * mz)
+	_ok(rv + 3.5 < TacticsCamera.raio_maximo_de_orbita(rv),
+		"o antigo r+3.5 de Vaelthar cai DENTRO da orbita (%.1f < %.1f)" % [
+			rv + 3.5, TacticsCamera.raio_maximo_de_orbita(rv)])

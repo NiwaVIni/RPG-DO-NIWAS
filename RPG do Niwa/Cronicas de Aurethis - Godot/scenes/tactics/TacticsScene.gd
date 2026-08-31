@@ -763,12 +763,14 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 	## direto na pergunta que fecha o turno.
 	if u.is_ally and _demo_tela == "encarar":
 		cam.focar_unidade(terreno.topo(u.cell))
-		## `--girar N` dá N passos de câmera antes da foto. É assim que se PROVA em
+		## `--girar N` dá N quartos de volta antes da foto. É assim que se PROVA em
 		## imagem que girar a câmera não vira ninguém: a mesma cena, dois ângulos,
 		## os mesmos bonecos no mesmo desenho.
+		##
+		## O passo aqui acompanha o do jogo — se o jogo gira noventa graus, a
+		## prova tem de girar noventa também, ou ela prova outra coisa.
 		var giros := int(Snapshot.arg("--girar", "0"))
-		for _g in range(absi(giros)):
-			cam.girar(signi(giros))
+		cam.girar_conferencia(TacticsCamera.PASSO_GIRO * float(giros))
 		batalha.aguardar()
 		_encerrar_turno()
 		return
@@ -910,10 +912,14 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				## party some no canto e a conferência de arte não serve para nada.
 				cam.focar_unidade(terreno.topo(batalha.aliados[0].cell))
 				cam.aproximar(0.62)
-				## Meia volta para ver o grupo de FRENTE. Encarando o inimigo, a party
-				## fica de costas para quem joga, e de costas não dá para julgar rosto,
-				## cinto nem fivela.
-				cam.girar(2)
+				## Um quarto de volta, para tirar a party de costas. Encarando o
+				## inimigo, ela fica de costas para quem joga, e de costas não dá para
+				## julgar rosto, cinto nem fivela.
+				##
+				## Noventa graus, que é o que este atalho sempre fez — o texto antigo
+				## dizia "meia volta" e a conta era de um quarto. O ângulo da folha
+				## fica como estava; o que muda é a frase passar a descrevê-lo.
+				cam.girar_conferencia(90.0)
 				hud.fechar_menu()
 				hud.esconder_descricao()
 			"escala":
@@ -923,7 +929,7 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				cam.plano_geral()
 				## Meia volta: no enquadramento inicial a party fica atrás da faixa de
 				## HUD, e a captura de escala precisa dos dois times visíveis.
-				cam.girar(4)
+				cam.girar_conferencia(180.0)
 				hud.fechar_menu()
 				hud.esconder_descricao()
 			"vizinho":
