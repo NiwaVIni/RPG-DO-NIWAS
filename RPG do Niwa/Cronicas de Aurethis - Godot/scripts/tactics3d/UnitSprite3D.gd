@@ -560,6 +560,71 @@ const TEMPOS_DA_MAGIA: Array[Dictionary] = [
 ]
 
 
+## Os tempos da VARREDURA: habilidade física de área.
+##
+## Existia um buraco aqui, e ele valia oito das dezesseis pessoas. `conjurar()`
+## era chamada para TODA habilidade, e metade delas é física: a Ceifa do Vex, a
+## Chuva de Flechas do Rook, a Dança Curva do Fenn. Todas se recolhiam, se
+## fechavam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
+## conjura. Um ladino ceifando com pose de mago.
+##
+## A varredura sai das mesmas células do golpe, e não das de magia. O que a
+## separa do golpe comum é o TEMPO: ela recua mais (0,26 contra 0,18) e sustenta
+## a varrida (0,40 contra 0,30), porque cobre área. Um remate de quatro turnos
+## de recarga que passasse tão rápido quanto um golpe básico não valeria a
+## espera — e valer a espera é metade do que faz dele um remate.
+##
+## Os números do golpe medido no vídeo NÃO mudam: esta é outra tabela, e a
+## ordem do cliente sobre `TEMPOS_DO_GOLPE` continua intacta.
+const TEMPOS_DA_VARREDURA: Array[Dictionary] = [
+	{"pose": "preparo2", "seg": 0.26, "prender": 1.4},
+	{"pose": "ataque_a", "seg": 0.10, "prender": 1.4},
+	{"pose": "ataque", "seg": 0.40, "prender": 1.4},
+	{"pose": "golpe_fim", "seg": 0.14, "prender": 1.0},
+	{"pose": "golpe_volta", "seg": 0.12, "prender": 0.30},
+]
+
+## Os tempos da MISERICÓRDIA: o único remate que toca corpo.
+##
+## Quinze dos dezesseis remates são área centrada num tile, e neles o olho lê o
+## chão. Este é o outro: alvo único, corpo a corpo, e por isso é o único que
+## ganha gesto próprio em vez de entrar numa das duas famílias.
+##
+## O ritmo é o contrário do golpe: o golpe segura a arma no alto e resolve
+## rápido; este PARA antes. Meio segundo de arma erguida e imobilidade, depois
+## um golpe só, curto. A pausa é o gesto — é o que separa executar de bater.
+const TEMPOS_DA_MISERICORDIA: Array[Dictionary] = [
+	{"pose": "preparo2", "seg": 0.50, "prender": 2.0},
+	{"pose": "ataque", "seg": 0.12, "prender": 1.6},
+	{"pose": "golpe_fim", "seg": 0.22, "prender": 1.0},
+	{"pose": "golpe_volta", "seg": 0.10, "prender": 0.30},
+]
+
+
+## Habilidade física de área: varre, e não conjura.
+func varrer() -> void:
+	_tocar_tabela(TEMPOS_DA_VARREDURA)
+
+
+## O remate de alvo único do Kael.
+func misericordia() -> void:
+	_tocar_tabela(TEMPOS_DA_MISERICORDIA)
+
+
+## Toca uma tabela de tempos, passo a passo. As duas famílias novas usam isto em
+## vez de repetir o laço; `golpear` e `conjurar` têm cada uma o seu porque
+## carregam coisa a mais (estiramento e foco de câmera).
+func _tocar_tabela(tabela: Array[Dictionary]) -> void:
+	var tw := create_tween()
+	for passo: Dictionary in tabela:
+		var nome := String(passo["pose"])
+		var prender := float(passo["prender"])
+		var quanto := float(passo["seg"])
+		tw.tween_callback(func() -> void: definir_pose(nome, prender))
+		tw.tween_interval(quanto)
+	tw.tween_callback(func() -> void: animacao_terminou.emit())
+
+
 func conjurar() -> void:
 	_empurrao = Vector3.ZERO
 	_esmaga = Vector2.ONE

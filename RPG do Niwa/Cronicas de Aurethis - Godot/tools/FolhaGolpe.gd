@@ -57,6 +57,8 @@ func _ready() -> void:
 		["magia", UnitSprite3D.TEMPOS_DA_MAGIA],
 		["dano", UnitSprite3D.TEMPOS_DO_DANO],
 		["vitória", UnitSprite3D.TEMPOS_DA_VITORIA],
+		["varredura", UnitSprite3D.TEMPOS_DA_VARREDURA],
+		["miseric.", UnitSprite3D.TEMPOS_DA_MISERICORDIA],
 	]
 	var passos: Array[Dictionary] = []
 	var faixa: Array[Vector2i] = []

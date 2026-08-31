@@ -1742,3 +1742,48 @@ quadro é fundo idêntico. Foi a folha em imagem que denunciou — os seis estav
 óbvios lado a lado enquanto o relatório dizia que não separavam. **Quando a
 imagem e o número discordam assim, é o número que está respondendo outra
 pergunta.**
+
+## Divisão 5 — 2.4, a gramática de remate (e o mago que o ladino não era)
+
+A metade que faltava do 2.4: o gesto de quem lança. Ao ir fazê-la, apareceu um
+defeito de fundo que vale mais que a tarefa.
+
+**`conjurar()` era chamada para TODA habilidade**, e metade delas é física. A
+Ceifa do Vex, a Chuva de Flechas do Rook, a Dança Curva do Fenn — todas se
+recolhiam sobre a arma baixa e ABRIAM os braços no alto, que é o gesto de quem
+conjura. **Um ladino ceifando com pose de mago**, e ninguém tinha reparado porque
+nenhum teste olha para qual animação toca.
+
+Três gestos agora, e a contagem 15/1 explica por que três bastam: quinze dos
+dezesseis remates são área centrada num tile, e neles o olho lê o chão.
+
+| gesto | quando | total | assinatura |
+|---|---|---|---|
+| `conjurar` | habilidade mágica | 0,84 s | recolhe e abre |
+| `varrer` | habilidade **física** | 1,02 s | **+27%** sobre o golpe |
+| `misericordia` | só o remate do Kael | 0,94 s | **pausa de 0,50 s** = 2,8× o preparo do golpe |
+
+Os tempos do golpe medido no vídeo **não mudaram**: `TEMPOS_DA_VARREDURA` é outra
+tabela, e a ordem do cliente sobre `TEMPOS_DO_GOLPE` continua intacta.
+
+### Um bug que eu quase introduzi
+
+A cena esperava **0,34 s** antes de soltar o efeito — um número escrito à mão,
+casado com `conjurar()`. Com três gestos de durações diferentes isso vira um
+número certo para um caso e errado para dois: na Misericórdia o golpe só sai aos
+0,62 s, e o efeito teria estourado quase trinta centésimos **antes de a arma
+descer**. Agora o instante é somado da própria tabela, então quem mexer num tempo
+não precisa lembrar de vir mexer aqui.
+
+### O que isto NÃO entrega, dito antes de perguntarem
+
+`varredura 2/5` na folha de conferência: a varredura usa **as mesmas duas células
+desenhadas** que o golpe. O que a separa é só o tempo — 27% mais longa, com a
+varrida sustentada. Isso é o que "polir, não refazer" compra, e é honesto chamar
+pelo nome: **dois remates físicos de pessoas diferentes têm o mesmo desenho e o
+mesmo ritmo.** O que os separa é o efeito no chão, que é onde a identidade foi
+colocada de propósito.
+
+A Misericórdia é a exceção que lê sozinha, e não por sorte: meio segundo de arma
+erguida e imobilidade é 2,8 vezes o preparo do golpe comum. **A pausa é o gesto** —
+é o que separa executar de bater.

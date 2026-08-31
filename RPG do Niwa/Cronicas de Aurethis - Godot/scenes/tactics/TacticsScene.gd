@@ -470,7 +470,7 @@ func _conferir_ciclo_de_build() -> void:
 	## --- Slot 1: gasta tudo o que der ---
 	_abrir_rede_de(quem)
 	rede._editar_slot(0)
-	var n1 := _comprar_ate_travar()
+	var n1 := _comprar_ate_travar(quem)
 	var p1 := _loadout.slot_de(quem, 0)
 	print("[ciclo] slot 1: %d nós comprados, sobraram %d BP" % [n1, p1.pontos()])
 
@@ -493,13 +493,20 @@ func _conferir_ciclo_de_build() -> void:
 			p2.definir_trilha(String(id))
 			break
 	rede._fechar_modal()
-	rede._sel = ProgressionGraph.obter().entrada_da_trilha(p2.trilha)
-	var n2 := _comprar_ate_travar()
+	## A roda é a MESMA nos dois slots, e isso é o desenho e não um defeito: a
+	## pessoa é uma só, e Garrik virar mago por escolher outra trilha era
+	## exatamente o que a identidade fixa veio encerrar. O que separa os planos
+	## passou a ser QUAIS nós ela comprou — e é isso que esta sonda tem de
+	## provar. Comprar na ordem inversa força um conjunto diferente com o mesmo
+	## BP; a `definir_trilha` acima ficou inócua para quem tem árvore própria, e
+	## era só nela que a conferência antiga se apoiava.
+	var n2 := _comprar_ate_travar(quem, true)
 	print("[ciclo] slot 2: trilha %s, %d nós comprados, sobraram %d BP" % [
 		p2.trilha, n2, p2.pontos()])
 
 	var iguais := p1.adquiridos == p2.adquiridos
-	print("[ciclo] os dois slots têm a MESMA rede? %s (tem de ser false)" % str(iguais))
+	print("[ciclo] os dois slots guardam planos DIFERENTES? %s (tem de ser true)"
+		% str(not iguais))
 
 	## --- Preparação: só escolher o slot ---
 	rede.fechar()
@@ -523,13 +530,26 @@ func _conferir_ciclo_de_build() -> void:
 
 
 ## Compra nós enquanto houver algum ao alcance dos BP. Devolve quantos saíram.
-func _comprar_ate_travar() -> int:
+## Compra nós até travar, e devolve quantos comprou.
+##
+## Dois consertos de 30/08/2026, e o primeiro era grave: **ela comprava na roda
+## GENERICA** (`obter()` sem nome) enquanto o progresso do slot guarda os ids da
+## roda PESSOAL. Media uma coisa e mexia noutra — e por isso a sonda de ciclo
+## dizia que os dois slots eram iguais: os dois compravam a mesma lista alheia.
+##
+## O segundo é `inverso`. Mesma roda, mesmo BP e mesma ordem gulosa dão o mesmo
+## conjunto por construção; percorrer `ordem` ao contrário é o que faz o segundo
+## plano ser outro plano de verdade, em vez de o mesmo plano duas vezes.
+func _comprar_ate_travar(quem: String, inverso := false) -> int:
 	var p := rede._progresso()
-	var g := ProgressionGraph.obter()
+	var g := ProgressionGraph.obter(quem)
+	var lista := g.ordem.duplicate()
+	if inverso:
+		lista.reverse()
 	var n := 0
 	for _tentativa in range(40):
 		var achou := false
-		for id in g.ordem:
+		for id in lista:
 			if g.pode_adquirir(String(id), p.adquiridos, p.pontos()):
 				rede._sel = String(id)
 				rede._tentar_adquirir()
@@ -1513,6 +1533,41 @@ func _cancelar() -> void:
 			pass
 
 
+## Qual GESTO o lançador faz, pela natureza da habilidade.
+##
+## Isto era `conjurar()` para tudo, e metade das habilidades é física: a Ceifa
+## do Vex, a Chuva de Flechas do Rook, a Dança Curva do Fenn. Todas se
+## recolhiam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
+## conjura. Um ladino ceifando com pose de mago, e ninguém tinha reparado
+## porque nenhum teste olha para qual animação toca.
+##
+## Três gestos, e a contagem 15/1 está escrita no `BattleFX`: quinze remates são
+## área no tile, e neles o olho lê o chão — por isso duas famílias bastam. O
+## único que toca CORPO é a Misericórdia do Kael, e só ele ganha gesto próprio.
+## Devolve o instante em que o efeito deve nascer, contado do começo do gesto.
+func _gesto_da_habilidade(sp: UnitSprite3D, s: TacticalSkill) -> float:
+	if s.id == "kael_golpe_de_misericordia":
+		sp.misericordia()
+		return _ate_o_quadro(UnitSprite3D.TEMPOS_DA_MISERICORDIA, 1)
+	if s.tipo == "fisico":
+		sp.varrer()
+		return _ate_o_quadro(UnitSprite3D.TEMPOS_DA_VARREDURA, 2)
+	sp.conjurar()
+	return _ate_o_quadro(UnitSprite3D.TEMPOS_DA_MAGIA, 2)
+
+
+## Soma os tempos até o quadro de índice `i` — o quadro em que a coisa acontece:
+## a arma na frente do corpo, ou os braços abertos no alto.
+##
+## Somado da tabela, e não escrito à mão: quem mexer num tempo lá não precisa
+## lembrar de vir mexer aqui, e o efeito não sai do lugar em silêncio.
+func _ate_o_quadro(tabela: Array[Dictionary], i: int) -> float:
+	var t := 0.0
+	for k in range(mini(i, tabela.size())):
+		t += float(tabela[k]["seg"])
+	return t
+
+
 ## --- Execução ---
 
 func _executar_ataque(alvo_celula: Vector2i) -> void:
@@ -1600,12 +1655,18 @@ func _executar_habilidade(s: TacticalSkill, centro: Vector2i) -> void:
 	## Conjuração: primeiro quem lança, depois o efeito, depois os números. A
 	## ordem importa — mostrar o dano antes do efeito rouba o impacto dele.
 	var sl: UnitSprite3D = _sprites[lancador]
-	sl.conjurar()
-	## 0,34 s: o quadro em que o corpo ABRE, braços e arma no alto. O efeito
-	## tem de nascer nesse quadro e não antes, senão ele aparece enquanto o
-	## conjurador ainda está recolhido e a magia parece não ter sido lançada
-	## por ninguém. Casa com os tempos de `conjurar()`.
-	await get_tree().create_timer(0.34).timeout
+	var espera := _gesto_da_habilidade(sl, s)
+	## O efeito nasce no quadro em que o corpo ABRE — nem antes, senão ele
+	## aparece com o lançador ainda recolhido e a magia parece não ter sido
+	## lançada por ninguém.
+	##
+	## Era um 0,34 escrito à mão, casado com `conjurar()`. Com três gestos de
+	## durações diferentes isso passou a ser um número certo para um caso e errado
+	## para dois: na Misericórdia do Kael o golpe só sai aos 0,62 s, e o efeito
+	## teria estourado quase trinta centésimos antes de a arma descer.
+	##
+	## Agora o instante vem de quem escolheu o gesto, somando a própria tabela.
+	await get_tree().create_timer(espera).timeout
 
 	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx, s.id)
 	cam.tremer(0.5 if s.tipo != "cura" else 0.0)
