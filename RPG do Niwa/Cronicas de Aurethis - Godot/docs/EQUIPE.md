@@ -1501,6 +1501,21 @@ descrito na seção de 25/08 e continua sendo o caminho.
 Regras que ficam: arte desenhada ganha, o gerador cobre o resto; arma equipada
 derruba a arte desenhada e volta para o boneco gerado; **o retrato não cede**.
 
+## Como se commita — regra de 30/08/2026
+
+**`git add` só com caminhos nomeados. Nunca `git add -A` nem `git add .`**
+
+A árvore é usada por mais de uma sessão ao mesmo tempo. Um `add -A` levou
+trabalho de duas outras divisões dentro de um commit chamado "5.2", mais uma
+sonda que a Direção tinha deixado de fora de propósito. Nada quebrou — estava
+tudo verde —, mas o commit passou a mentir sobre o que é, e quem for procurar
+essa mudança daqui a um ano vai procurar no lugar errado.
+
+Quando isso acontecer: **não reescrever histórico.** Numa árvore que outras
+sessões estão usando, reescrever custa a todo mundo agora para economizar a uma
+pessoa depois. Corrige-se com um commit seguinte que separa o que dá para
+separar, e diz-se o que aconteceu.
+
 ## Arquivos compartilhados — só a Direção edita
 
 - `scenes/tactics/TacticsScene.gd` e `.tscn`
@@ -1668,3 +1683,62 @@ que se aprende a ignorar**, e aí ele deixa de servir no dia em que houver defei
 `golpe 2/5` fica documentado no cabeçalho como esperado e por quê — a folha do
 cliente tem uma célula de guarda e uma de golpe, e os cinco tempos são medidos do
 vídeo e não se mexe.
+
+## Divisão 5 — os seis remates que se confundiam, separados e medidos
+
+Três famílias elementais inteiras — `chama`, `gelo` e `eco` — dividiam **o mesmo
+ramo** em `BattleFX.habilidade`: mesmas formas, mesmos tempos, e só a cor
+mudando. Com a rede crescendo, isso virou seis remates de seis pessoas diferentes
+acendendo a mesma figura na mesma cor, em **24% dos esquadrões possíveis**
+(1056 de 4368).
+
+O conserto é de FORMA, não de cor — cor sozinha não separa nada em quarenta
+pixels vistos de cima. Duas camadas:
+
+1. **Cada família ganhou o seu gesto.** Brasa sobe (clarão alto, faíscas longas);
+   gelo vem do chão (estilhaços e anéis rentes, nada na altura do peito); eco se
+   espalha (só anéis em cascata, sem nenhum sólido — som não tem corpo, e a
+   ausência de estilhaço é metade do que o separa).
+2. **Dentro de um par que colide, a assinatura troca o sentido do movimento.**
+   O incêndio do Pyrrhus é rasteiro; o forno do Sable sobe. A maré da Ondina
+   sobe; o inverno da Ymira prende os pés. O coro da Sela abre; o capítulo do
+   Tobias **fecha** — é o único efeito do jogo que converge, e é por isso que ele
+   não se confunde com nada: tudo o mais abre.
+
+### Por que a identidade vive no FX e não na pose
+
+Contei: **quinze dos dezesseis remates são área centrada num tile, e um só toca
+corpo.** Nos quinze, o que o olho lê é o chão. A passada de pose é de duas
+famílias de gesto mais um gesto próprio para o remate do Kael — **15/1**, escrito
+no código, porque sem a contagem a economia parece preguiça.
+
+### O instrumento, e as quatro vezes que ele mentiu antes de servir
+
+`tools/FolhaRemate.tscn` fotografa os dois de um par nos mesmos instantes e conta
+quanto do que foi pintado eles não compartilham. Hoje: **81%, 91% e 74%** no pior
+instante de cada par, contra um mínimo de 55%. Conferido por reversão — apontando
+os dois do par de gelo para o mesmo efeito, cai para **1%** e reprova.
+
+Chegar lá custou quatro erros, e os quatro são o mesmo erro:
+
+1. **`SubViewport` com mundo próprio nunca desenhou.** Rodou, imprimiu 7%, 13% e
+   15%, e os números pareciam plausíveis. A folha saiu transparente: eu media
+   ruído entre dois quadros vazios. Se tivesse lido só o relatório, teria ido
+   consertar um efeito que não tinha defeito.
+2. **`await RenderingServer.frame_post_draw`** devolvia textura vazia. O
+   `Snapshot` do projeto usa `process_frame` e funciona há meses — quando existe
+   um caminho provado na casa, usar outro precisa de motivo.
+3. **Raiz `Node` em vez de `Node3D`.** Sob um `Node` comum os `MeshInstance3D`
+   não entram no mundo: a cena roda, nada dá erro, e a foto sai vazia. Achado
+   fazendo **um** quadro numa cena de três linhas — quando um instrumento
+   complicado não vê nada, o caminho é o instrumento mais simples possível, não
+   mais uma hipótese.
+4. **`blit_rect` falha calado com formatos diferentes**, e a folha saía em
+   branco enquanto os números já estavam certos.
+
+E, no fim, a calibragem: **o denominador media o palco.** Dividindo pela tela
+inteira, um anel rasteiro contra uma coluna que sobe dava 5%, porque 90% do
+quadro é fundo idêntico. Foi a folha em imagem que denunciou — os seis estavam
+óbvios lado a lado enquanto o relatório dizia que não separavam. **Quando a
+imagem e o número discordam assim, é o número que está respondendo outra
+pergunta.**
