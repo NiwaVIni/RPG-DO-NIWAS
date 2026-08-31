@@ -64,8 +64,13 @@ func _ok(cond: bool, texto: String) -> void:
 		printerr("  FALHA " + texto)
 
 
-func _grafo() -> ProgressionGraph:
-	return ProgressionGraph.obter()
+## A roda de quem for pedido; sem nome, a generica.
+##
+## Passou a aceitar nome quando as arvores pessoais foram ligadas: quem tem
+## arvore propria compra na roda DELE, e um teste que continuasse comprando a
+## generica mediria uma coisa que o jogo nao faz mais.
+func _grafo(quem := "") -> ProgressionGraph:
+	return ProgressionGraph.obter(quem)
 
 
 func _novo(trilha := NodeCatalog.TRILHA_PADRAO, nivel := 8) -> CharacterProgress:
@@ -75,7 +80,11 @@ func _novo(trilha := NodeCatalog.TRILHA_PADRAO, nivel := 8) -> CharacterProgress
 ## Compra o primeiro nó comprável que encontrar. Devolve o id, ou vazio se não
 ## havia nenhum — usado pelos testes que só precisam de "avance um pouco".
 func _comprar_qualquer(p: CharacterProgress) -> String:
-	var g := _grafo()
+	## A roda DE QUEM esta comprando. Com `_grafo()` sem nome, um teste que usa
+	## um heroi de verdade procurava no na roda generica e nao achava nenhum
+	## comprável — o teste falhava dizendo "comprou zero nos" e o defeito era
+	## dele, nao do jogo.
+	var g := _grafo(p.nome)
 	for id in g.ordem:
 		if g.pode_adquirir(id, p.adquiridos, p.pontos()):
 			if p.adquirir(id) == "":
@@ -726,7 +735,7 @@ func _boneco() -> TacticalUnit:
 ## capstone só libera depois de o setor ter investimento — uma passada só o
 ## deixaria para trás e o teste acusaria ramo travado onde não há.
 func _comprar_tudo(p: CharacterProgress) -> int:
-	var g := _grafo()
+	var g := _grafo(p.nome)
 	var comprados := 0
 	var andou := true
 	while andou:
@@ -748,14 +757,17 @@ func _comprar_tudo(p: CharacterProgress) -> int:
 ## envelhecer em silêncio.
 func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 	print("\n[os dezesseis percorrem a rede inteira e a ficha sobe]")
-	var g := _grafo()
+	## Cada um na roda DELE.
+	##
+	## Era a roda generica para os dezesseis, e isso deixou de descrever o jogo
+	## no dia em que as arvores pessoais foram ligadas: quem tem arvore propria
+	## compra nela, e a generica passou a ser o caminho de quem nao esta no
+	## elenco. Medir contra a generica reprovava os dezesseis por um motivo
+	## falso — "62 de 61" — que nao era defeito de ninguem, so o teste olhando
+	## para a roda errada.
 	var trilhas := NodeCatalog.trilhas()
 	var nomes: Array = Identidades.HEROIS.keys()
 	_ok(nomes.size() == 16, "o elenco tem %d nomes" % nomes.size())
-
-	var custo_total := 0
-	for id in g.ordem:
-		custo_total += g.custo(id)
 
 	var falharam: Array[String] = []
 	var sem_ganho: Array[String] = []
@@ -765,6 +777,10 @@ func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 		## entradas são exercitadas sem multiplicar o teste por três.
 		var trilha := String(trilhas[i % trilhas.size()])
 		var p := CharacterProgress.inicial(nome, trilha, 200)
+		var g := _grafo(nome)
+		var custo_total := 0
+		for id in g.ordem:
+			custo_total += g.custo(id)
 		_comprar_tudo(p)
 		if p.adquiridos.size() != g.ordem.size():
 			falharam.append("%s (%d de %d)" % [
@@ -773,7 +789,7 @@ func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 
 		## Conta de BP: o gasto tem de ser a rede inteira menos a entrada
 		## gratuita da trilha. Fecha a porta para nó de graça por engano.
-		var esperado := custo_total - g.custo(g.entrada_da_trilha(trilha))
+		var esperado := custo_total - g.custo(p._entrada())
 		if p.pontos_gastos() != esperado:
 			falharam.append("%s gastou %d, esperado %d" % [
 				nome, p.pontos_gastos(), esperado])
@@ -781,29 +797,48 @@ func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 
 		var cru := UnitFactory.do_personagem(nome, "vanguarda", 200, null)
 		var cheio := UnitFactory.do_personagem(nome, "vanguarda", 200, p)
-		var subiu := (cheio.atk > cru.atk and cheio.def > cru.def
-			and cheio.mat > cru.mat and cheio.mdf > cru.mdf
-			and cheio.max_hp > cru.max_hp and cheio.max_mp > cru.max_mp
-			and cheio.agi > cru.agi and cheio.luk > cru.luk
-			and cheio.move_range > cru.move_range
-			and cheio.attack_range > cru.attack_range
-			## As habilidades da roda GENÉRICA, e não as do catálogo inteiro.
-			##
-			## Eram a mesma coisa enquanto a genérica era a única roda. Com as
-			## dezesseis árvores pessoais, o catálogo passou a ter 48 entradas
-			## que moram em OUTRAS rodas — e quem compra a genérica inteira,
-			## corretamente, não as recebe. Contra o catálogo inteiro este teste
-			## reprovava os dezesseis por um motivo falso.
-			and cheio.skills.size() == cru.skills.size() + _skills_da_roda(g))
+
+		## Cobra o que ESTA arvore promete, e nao uma lista fixa de oito.
+		##
+		## Antes exigia que os oito atributos, o passo e o alcance subissem
+		## todos. Isso descrevia a roda generica, que tem de tudo — e reprovava
+		## toda arvore pessoal, que e FOCADA de proposito: a do Garrik mexe em
+		## def, mhp, mdf e atk, e nao em magia nenhuma. Exigir que a magia dele
+		## subisse seria cobrar da arvore o oposto do que ela existe para ser.
+		##
+		## Entao o teste le da propria roda quais atributos ela concede e cobra
+		## esses. Uma arvore que promete cinco coisas e entrega quatro reprova;
+		## uma que promete quatro e entrega quatro passa.
+		var prometidos := {}
+		for id in g.ordem:
+			var e: Dictionary = g.no(id).get("efeito", {})
+			if e.has("stat"):
+				prometidos[String(e["stat"])] = true
+		var campo := {
+			"atk": [cru.atk, cheio.atk], "def": [cru.def, cheio.def],
+			"mat": [cru.mat, cheio.mat], "mdf": [cru.mdf, cheio.mdf],
+			"mhp": [cru.max_hp, cheio.max_hp], "mmp": [cru.max_mp, cheio.max_mp],
+			"agi": [cru.agi, cheio.agi], "luk": [cru.luk, cheio.luk],
+			"move_range": [cru.move_range, cheio.move_range],
+			"attack_range": [cru.attack_range, cheio.attack_range],
+		}
+		var subiu := true
+		for stat: String in prometidos:
+			if not campo.has(stat):
+				continue
+			if float(campo[stat][1]) <= float(campo[stat][0]):
+				subiu = false
+		## E as habilidades DESTA roda chegam todas.
+		if cheio.skills.size() != cru.skills.size() + _skills_da_roda(g):
+			subiu = false
 		if not subiu:
 			sem_ganho.append(nome)
 
-	_ok(falharam.is_empty(), "todos os %d fecham a rede de %d nós%s" % [
-		nomes.size(), g.ordem.size(),
+	_ok(falharam.is_empty(), "todos os %d fecham a arvore inteira deles%s" % [
+		nomes.size(),
 		"" if falharam.is_empty() else " — falharam: " + ", ".join(falharam)])
 	_ok(sem_ganho.is_empty(),
-		"e em todos os oito atributos, passo, alcance e as %d habilidades chegam na ficha%s" % [
-			NodeCatalog.HABILIDADES.size(),
+		"e tudo que cada arvore promete chega na ficha%s" % [
 			"" if sem_ganho.is_empty() else " — sem ganho: " + ", ".join(sem_ganho)])
 
 

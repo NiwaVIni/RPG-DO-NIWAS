@@ -335,6 +335,15 @@ func _nome() -> String:
 	return _nomes[_i] if _i >= 0 and _i < _nomes.size() else ""
 
 
+
+## A roda que esta tela desenha: a DA PESSOA selecionada.
+##
+## Era `ProgressionGraph.obter()`, a generica, e por isso as dezesseis arvores
+## pessoais existiam sem aparecer — estavam prontas, testadas e invisiveis. A
+## tela e o unico caminho entre elas e quem joga.
+func _grafo() -> ProgressionGraph:
+	return ProgressionGraph.obter(_nome())
+
 func _progresso() -> CharacterProgress:
 	return _loadout.slot_de(_nome(), _slot)
 
@@ -367,7 +376,7 @@ func _atualizar() -> void:
 	if _loadout == null or _nome() == "":
 		return
 	var p := _progresso()
-	_canvas.grafo = ProgressionGraph.obter()
+	_canvas.grafo = _grafo()
 	_canvas.adquiridos = p.adquiridos
 	_canvas.pontos = p.pontos()
 	_canvas.selecionado = _sel
@@ -485,7 +494,7 @@ func _montar_detalhe() -> void:
 	_conteudo.add_child(_separador())
 
 	## O nó em foco.
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var d := g.no(_sel)
 	var tipo := String(d.get("tipo", NodeCatalog.ESPECIAL))
 	var cor := NodeCatalog.cor_do_tipo(tipo)
@@ -633,7 +642,7 @@ func _previa(antes: TacticalUnit, depois: TacticalUnit) -> String:
 ## se navega uma rede que não é uma grade: não existe "o de cima", existe "o que
 ## está mais para cima".
 func _navegar(dir: Vector2) -> void:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var origem := g.posicao(_sel)
 	var melhor := ""
 	var melhor_nota := -1.0
@@ -692,7 +701,7 @@ func _tentar_adquirir() -> void:
 	if _bloqueado():
 		return
 	var p := _progresso()
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var motivo := g.motivo_bloqueio(_sel, p.adquiridos, p.pontos())
 	if motivo != "":
 		_canvas.recusar()
@@ -719,7 +728,7 @@ func _tentar_adquirir() -> void:
 
 func _adquirir_agora() -> void:
 	var p := _progresso()
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var motivo := p.adquirir(_sel)
 	if motivo != "":
 		_canvas.recusar()
@@ -809,7 +818,7 @@ func _abrir_redefinir() -> void:
 		"Devolve todos os BP do slot %d de %s e apaga os nós adquiridos. A trilha continua a mesma." % [_slot + 1, _nome()],
 		func():
 			_progresso().redefinir()
-			_sel = ProgressionGraph.obter().entrada_da_trilha(_progresso().trilha)
+			_sel = _grafo().entrada_da_trilha(_progresso().trilha)
 			_marcar_mudanca()
 			_atualizar())
 
@@ -942,7 +951,7 @@ func _confirmar_modal() -> void:
 				"Todos os BP deste slot voltam e os nós adquiridos são apagados.",
 				func():
 					_progresso().definir_trilha(nova)
-					_sel = ProgressionGraph.obter().entrada_da_trilha(nova)
+					_sel = _grafo().entrada_da_trilha(nova)
 					_marcar_mudanca()
 					_atualizar())
 

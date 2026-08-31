@@ -46,9 +46,48 @@ static func inicial(quem: String, qual_trilha: String, qual_nivel: int,
 ## Os dois são de graça — sem eles, nenhum nó teria vizinho adquirido e a rede
 ## inteira começaria inalcançável.
 func semear() -> void:
-	var g := ProgressionGraph.obter()
-	adquiridos = [NodeCatalog.NUCLEO, g.entrada_da_trilha(trilha)]
+	var g := _grafo()
+	adquiridos = [NodeCatalog.NUCLEO, g.entrada_da_trilha(_setor())]
 
+
+
+## A roda DESTA pessoa.
+##
+## Aqui e onde as dezesseis arvores pessoais entram no jogo de verdade. O
+## `UnitFactory` nao le grafo nenhum — quem traduz no comprado em numero e em
+## habilidade e este arquivo, em `bonus()` e `habilidades()`. Trocar
+## `obter()` por `obter(nome)` nestes cinco lugares e o que faz a arvore da
+## pessoa deixar de ser tabela e virar ficha.
+##
+## Nome sem arvore propria cai na roda generica, que continua existindo. Nao e
+## erro: e o caminho de quem nao esta no elenco dos dezesseis.
+func _grafo() -> ProgressionGraph:
+	return ProgressionGraph.obter(nome)
+
+
+## Descarta o que a roda desta pessoa nao reconhece.
+##
+## Um save feito antes das arvores pessoais guarda ids da roda GENERICA
+## (`guerreiro_arcano_2_1`), e a roda pessoal usa outro namespace
+## (`Garrik_2_1`). Sem saneamento o estrago e silencioso e duplo: `bonus()` nao
+## acha efeito nenhum naqueles ids (o personagem perde o que comprou) e
+## `pontos_gastos` cobra zero por eles (o personagem ganha os pontos de volta
+## sem devolver os nos). Ficaria com BP de graca e ficha vazia, sem aviso.
+##
+## Entao o que nao existe sai, e se a entrada sumir junto a rede volta a
+## semente. Perder progresso de um save antigo e ruim; ficar com progresso que
+## nao existe e pior, porque nao da para ver.
+func sanear() -> void:
+	var g := _grafo()
+	var limpos: Array[String] = []
+	for id in adquiridos:
+		if g.existe(id):
+			limpos.append(id)
+	adquiridos = limpos
+	if not adquiridos.has(NodeCatalog.NUCLEO):
+		adquiridos.append(NodeCatalog.NUCLEO)
+	if not adquiridos.has(_entrada()):
+		adquiridos.append(_entrada())
 
 ## --- Pontos ------------------------------------------------------------------
 
@@ -59,7 +98,7 @@ func pontos_totais() -> int:
 ## Só conta o que foi COMPRADO. Núcleo e nó de entrada custam zero, então o
 ## cálculo já os ignora sozinho.
 func pontos_gastos() -> int:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var n := 0
 	for id in adquiridos:
 		if id != _entrada():
@@ -71,8 +110,17 @@ func pontos() -> int:
 	return maxi(0, pontos_totais() - pontos_gastos())
 
 
+## O SETOR desta pessoa na roda dela.
+##
+## Na roda pessoal o setor e o proprio nome — ela tem um so, dando a volta
+## inteira. Na generica continua sendo a trilha escolhida. E o unico lugar em
+## que as duas rodas precisam ser distinguidas.
+func _setor() -> String:
+	return nome if NodeCatalog.ARVORES.has(nome) else trilha
+
+
 func _entrada() -> String:
-	return ProgressionGraph.obter().entrada_da_trilha(trilha)
+	return _grafo().entrada_da_trilha(_setor())
 
 
 ## --- Mexer na rede -----------------------------------------------------------
@@ -84,7 +132,7 @@ func tem(id: String) -> bool:
 ## Compra um nó. Devolve o motivo da recusa, ou string vazia se deu certo — a
 ## tela mostra esse texto direto, sem precisar reinterpretar nada.
 func adquirir(id: String) -> String:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var motivo := g.motivo_bloqueio(id, adquiridos, pontos())
 	if motivo != "":
 		return motivo
@@ -150,7 +198,7 @@ func resumo() -> String:
 
 ## Soma de todos os nós de atributo adquiridos: stat -> total.
 func bonus() -> Dictionary:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var soma := {}
 	for id in adquiridos:
 		var e: Dictionary = g.no(id).get("efeito", {})
@@ -167,7 +215,7 @@ func bonus_de(stat: String) -> int:
 
 ## Ids de habilidade concedidos pela rede, na ordem em que aparecem na tabela.
 func habilidades() -> Array[String]:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var saida: Array[String] = []
 	for id in g.ordem:
 		if not adquiridos.has(id):
@@ -179,7 +227,7 @@ func habilidades() -> Array[String]:
 
 
 func passivas() -> Array[String]:
-	var g := ProgressionGraph.obter()
+	var g := _grafo()
 	var saida: Array[String] = []
 	for id in g.ordem:
 		if not adquiridos.has(id):
@@ -210,7 +258,7 @@ static func de_dicionario(quem: String, d: Dictionary, qual_nivel: int,
 	var qual_build := String(d.get("build", build_antiga))
 	var p := inicial(quem, String(d.get("trilha", NodeCatalog.TRILHA_PADRAO)),
 		qual_nivel, qual_build)
-	var g := ProgressionGraph.obter()
+	var g := p._grafo()
 	var lidos: Array[String] = []
 	for id in d.get("nos", []):
 		var s := String(id)

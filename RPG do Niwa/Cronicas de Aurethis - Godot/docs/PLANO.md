@@ -96,7 +96,7 @@ aplicou. Vazio é bom sinal.
 |---|---|---|---|
 | Divisao 5 (ex-codigo) | `TacticsAI.gd`, `TacticsTests.gd`, `Simulacao.gd` | IA passa a pontuar habilidade usada em si mesma; teste e contador de escolha | na arvore, verde — aguarda o cliente autorizar commit |
 | Divisao 5 | arte da Ondina | 5,6% mais baixa de perfil — e a pose, nao o recorte; uniformizar seria refazer | pergunta aberta com o cliente |
-| Divisao 5 | `tests/TacticsTests.gd` | teste: nenhuma tabela de tempos do `UnitSprite3D` pode render uma imagem so (4 tabelas, por iteracao) | aceito — a Direcao aplica quando a pausa acabar |
+| ~~Divisao 5~~ | ~~`tests/TacticsTests.gd`~~ | teste: nenhuma tabela de tempos do `UnitSprite3D` pode render uma imagem so (4 tabelas, por iteracao) | APLICADO em 30/08, conferido por reversao (48 casos) |
 | Divisao 1 | tela da arvore (5.2) | as 16 arvores existem e passam nos testes, mas ninguem chama `obter(quem)` — invisiveis no jogo | na fila, bloco 5 |
 | Direcao | ciclo de jogo | acampamento -> mapa-mundi -> preparacao: a tela existe e ninguem a chama | pergunta aberta com o cliente |
 
@@ -112,3 +112,21 @@ aplicou. Vazio é bom sinal.
 
 O item 2.4 (animacao das habilidades novas) so abre quando o Bloco 1 entregar a
 lista de habilidades. Blocos 3, 4 e 5 seguem em fila.
+
+---
+
+## Decisoes da Direcao — 30/08/2026, delegadas pelo cliente
+
+O cliente delegou as quatro perguntas abertas e mandou prosseguir. Testa
+**amanha as 10h**. Roteiro de teste: `TESTAR.bat` na raiz do projeto.
+
+| Pergunta | Decisao | Razao |
+|---|---|---|
+| Commitar | **Sim** — `830c14b5`, 982 verdes | tres divisoes na mesma arvore sem commit e risco sem beneficio |
+| Mapa-mundi | **Ligar**: acampamento -> mundo -> preparacao | tela que ninguem alcanca e trabalho que nao existe |
+| Ondina 5,6% | **Fica** | a ordem e polir, nao refazer; a causa e a pose |
+| Folha de arte nova | **Nao por agora** — FX proprio primeiro | pedir desenho antes de ver o que o FX resolve e pedir no escuro |
+
+Passada em curso: `OS 16` -> Divisao 1 (5.2 tela da arvore + 5.3 mapa-mundi
+alcancavel). `Cronicas de Aurethis` -> Divisao 5 (2.4 gramatica de remate + FX
+por elemento nos seis remates que colidem).

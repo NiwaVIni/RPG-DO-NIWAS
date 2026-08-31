@@ -65,15 +65,53 @@ static func impacto(pai: Node3D, pos: Vector3, cor: Color) -> void:
 ## Habilidade: sobe uma coluna de luz, estoura e abre dois anéis. `fx` escolhe o
 ## sabor; a cor vem da própria habilidade, então uma habilidade nova ganha
 ## efeito coerente sem código novo.
-static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String) -> void:
+## `assinatura` é o id da habilidade, e serve para dois remates do MESMO elemento
+## não saírem idênticos. Vazia é o caso normal: quase toda habilidade se
+## contenta com o gesto da família dela.
+##
+## ## Por que isto passou a existir
+##
+## `chama`, `eco` e `gelo` dividiam o MESMO ramo: mesmas formas, mesmos tempos,
+## e só a cor mudando. Três famílias elementais inteiras com um efeito só.
+##
+## Isso ficou visível quando o bestiario e a rede cresceram: **seis remates de
+## seis pessoas diferentes acendem a mesma figura na mesma cor**, e a conta diz
+## que **24% dos esquadrões possíveis (1056 de 4368)** põem duas dessas pessoas
+## no mesmo campo. Não é canto raro: é um em cada quatro.
+##
+## O conserto tem duas camadas, e as duas são de FORMA, não de cor — cor
+## sozinha não separa nada em quarenta pixels vistos de cima:
+##
+##   1. cada família elemental ganha o seu gesto: brasa SOBE, gelo vem do CHÃO,
+##      eco se ESPALHA em anéis;
+##   2. dentro de um par que colide, a assinatura troca o sentido do movimento.
+static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
+		assinatura := "") -> void:
+	if assinatura != "" and ASSINATURAS.has(assinatura):
+		(Callable(BattleFX, String(ASSINATURAS[assinatura]))).call(pai, pos, cor)
+		return
 	match fx:
 		"cura":
 			_coluna(pai, pos, cor, 2.4, 0.55, true)
 			_anel(pai, pos, cor, 2.2, 0.6)
-		"chama", "eco", "gelo":
-			_clarao(pai, pos + Vector3(0, 0.9, 0), cor, 1.5, 0.34)
-			_anel(pai, pos, cor, 3.0, 0.42)
-			_anel(pai, pos, cor.lightened(0.35), 2.0, 0.30)
+		"chama":
+			## Brasa SOBE. Clarão alto, faíscas longas, anel só para dizer a área.
+			_clarao(pai, pos + Vector3(0, 1.0, 0), cor, 1.6, 0.32)
+			_faiscas(pai, pos, cor.lightened(0.25), 10, 2.2)
+			_anel(pai, pos, cor, 2.6, 0.40)
+		"gelo":
+			## Gelo vem do CHÃO e é duro. Estilhaços e anéis rentes, nada de
+			## clarão na altura do peito — congelar é coisa que acontece nos pés.
+			_estilhacos(pai, pos, cor)
+			_anel(pai, pos, cor, 3.0, 0.50)
+			_anel(pai, pos, cor.lightened(0.45), 1.8, 0.34)
+		"eco":
+			## Eco se ESPALHA. Só anéis, em cascata, sem nenhum sólido — som não
+			## tem corpo, e a ausência de estilhaço é metade do que o separa dos
+			## outros dois.
+			_anel(pai, pos, cor, 2.2, 0.30)
+			_anel(pai, pos, cor.lightened(0.30), 3.2, 0.46)
+			_anel(pai, pos, cor, 4.0, 0.60)
 		"terra":
 			_anel(pai, pos, cor, 3.2, 0.5)
 			_estilhacos(pai, pos, cor)
@@ -82,6 +120,88 @@ static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String) -> voi
 		_:
 			_clarao(pai, pos + Vector3(0, 0.8, 0), cor, 1.1, 0.28)
 			_anel(pai, pos, cor, 2.2, 0.34)
+
+
+## --- Os seis remates que colidiam ---------------------------------------------
+##
+## Cada par divide elemento, cor e forma de área. O que os separa aqui é o
+## SENTIDO DO MOVIMENTO, que é o que o olho lê primeiro num tabuleiro visto de
+## cima — antes da cor e muito antes do texto.
+const ASSINATURAS := {
+	"pyrrhus_incendio_curto": "_incendio_rasteiro",
+	"sable_forno": "_forno_que_sobe",
+	"ondina_mare_alta": "_mare_que_sobe",
+	"ymira_inverno": "_gelo_que_prende",
+	"sela_coro_final": "_coro_que_abre",
+	"tobias_ultimo_capitulo": "_capitulo_que_fecha",
+}
+
+
+## Pyrrhus: incêndio CURTO, e curto quer dizer rasteiro. Nada sobe.
+static func _incendio_rasteiro(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	_anel(pai, pos, cor, 4.2, 0.30)
+	_anel(pai, pos, cor.lightened(0.30), 3.0, 0.22)
+	_faiscas(pai, pos, cor, 12, 0.5)
+
+
+## Sable: FORNO. O calor sobe e fica; o chão quase não participa.
+static func _forno_que_sobe(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	_coluna(pai, pos, cor, 3.2, 0.75, true)
+	_clarao(pai, pos + Vector3(0, 1.6, 0), cor.lightened(0.2), 1.4, 0.45)
+	_faiscas(pai, pos, cor, 8, 3.0)
+
+
+## Ondina: a MARÉ sobe e volta. Coluna larga e anel que abre atrás dela.
+static func _mare_que_sobe(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	_coluna(pai, pos, cor, 2.6, 0.70, true)
+	_anel(pai, pos, cor, 4.0, 0.62)
+	_anel(pai, pos, cor.lightened(0.35), 2.4, 0.44)
+
+
+## Ymira: o gelo PRENDE OS PÉS. Ordem da direção, e ela está certa — a
+## habilidade cobra movimento, então o efeito tem de estar onde o movimento
+## acontece. Nada acima do joelho, e o anel não abre: ele fecha.
+static func _gelo_que_prende(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	_estilhacos(pai, pos, cor)
+	_anel_fechando(pai, pos, cor, 3.4, 0.55)
+	_anel(pai, pos, cor.lightened(0.45), 1.2, 0.30)
+
+
+## Sela: o coro ABRE. Quatro anéis em cascata, cada um maior e mais lento.
+static func _coro_que_abre(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	for i in range(4):
+		_anel(pai, pos, cor if i % 2 == 0 else cor.lightened(0.3),
+			1.8 + 0.9 * float(i), 0.28 + 0.12 * float(i))
+
+
+## Tobias: o capítulo FECHA. É o único efeito do jogo que converge, e é por isso
+## que ele não se confunde com o coro nem com nada: tudo o mais no jogo abre.
+static func _capitulo_que_fecha(pai: Node3D, pos: Vector3, cor: Color) -> void:
+	_anel_fechando(pai, pos, cor, 4.2, 0.50)
+	_anel_fechando(pai, pos, cor.lightened(0.30), 3.0, 0.38)
+	_clarao(pai, pos + Vector3(0, 0.7, 0), cor, 1.0, 0.20)
+
+
+## Anel que começa grande e FECHA. O contrário de `_anel`, e existe só para os
+## dois remates que precisam se distinguir por sentido.
+static func _anel_fechando(pai: Node3D, pos: Vector3, cor: Color, de: float,
+		tempo: float) -> void:
+	var m := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.40
+	toro.outer_radius = 0.50
+	toro.rings = 16
+	m.mesh = toro
+	m.material_override = _material(cor)
+	m.position = pos + Vector3(0.0, 0.06, 0.0)
+	m.scale = Vector3(de, 0.6, de)
+	pai.add_child(m)
+
+	var tw := m.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(m, "scale", Vector3(0.2, 1.0, 0.2), tempo) 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(m.material_override, "albedo_color:a", 0.0, tempo) 		.set_delay(tempo * 0.55)
+	tw.chain().tween_callback(m.queue_free)
 
 
 ## --- Peças ---

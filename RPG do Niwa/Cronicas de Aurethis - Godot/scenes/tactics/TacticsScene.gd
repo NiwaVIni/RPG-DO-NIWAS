@@ -1589,7 +1589,7 @@ func _executar_habilidade(s: TacticalSkill, centro: Vector2i) -> void:
 	## por ninguém. Casa com os tempos de `conjurar()`.
 	await get_tree().create_timer(0.34).timeout
 
-	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx, s.id)
 	cam.tremer(0.5 if s.tipo != "cura" else 0.0)
 
 	## Gatilho de conferencia: o efeito dura fracao de segundo e nao da para
@@ -1645,7 +1645,7 @@ func _executar_item(id: String, centro: Vector2i) -> void:
 		## que faz o efeito sair da mão e não do nada.
 		await get_tree().create_timer(0.36).timeout
 
-	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx, s.id)
 	await get_tree().create_timer(0.18).timeout
 	for g in golpes:
 		await _aplicar_visual_do_golpe(usuario, g, terreno.topo(g.alvo.cell))
@@ -1951,7 +1951,7 @@ func _executar_habilidade_ia(u: TacticalUnit, s: TacticalSkill, centro: Vector2i
 	if sp:
 		sp.conjurar()
 	await get_tree().create_timer(0.42).timeout
-	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx)
+	BattleFX.habilidade(fx, alvo_pos, s.cor, s.fx, s.id)
 	cam.tremer(0.5)
 	await get_tree().create_timer(0.22).timeout
 	for g in golpes:
