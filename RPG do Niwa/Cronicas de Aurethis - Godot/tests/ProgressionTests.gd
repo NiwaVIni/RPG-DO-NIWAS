@@ -51,6 +51,7 @@ func _ready() -> void:
 	_teste_arma_e_no_nao_repetem_o_bonus()
 	_teste_toda_habilidade_pessoal_tem_mp()
 	_teste_toda_tela_e_alcancavel()
+	_teste_party_de_demonstracao()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1411,3 +1412,70 @@ func _codigo_contem(nome: String) -> bool:
 				return true
 	return false
 
+
+
+## A party com que o jogo abre quando alguem de fora esta olhando.
+##
+## Existe porque a demonstracao tem uma promessa que nenhuma outra parte do
+## projeto tem: ela precisa ficar boa sem ninguem ter jogado antes. As tres
+## assercoes abaixo sao as tres formas de essa promessa quebrar, e cada uma
+## quebra calada — o jogo abre, nao da erro, e quem decepciona e a tela.
+func _teste_party_de_demonstracao() -> void:
+	var l := Demonstracao.loadout()
+	var semente := PartyLoadout.sugestao()
+
+	## (1) A arvore nao pode abrir na semente. E o defeito que motivou o
+	## arquivo: dezessete nos apagados e dois acesos na melhor tela do jogo.
+	var todos_cresceram := true
+	var pior := ""
+	for nome in l.elenco:
+		var quem := String(nome)
+		for i in range(PartyLoadout.SLOTS):
+			var comprou: int = l.slot_de(quem, i).adquiridos.size()
+			var antes: int = semente.slot_de(quem, i).adquiridos.size()
+			if comprou <= antes:
+				todos_cresceram = false
+				pior = "%s slot %d" % [quem, i + 1]
+	_ok(todos_cresceram,
+		"demonstracao: os dois slots dos dezesseis abrem com nos comprados" +
+		("" if todos_cresceram else " (%s nao cresceu)" % pior))
+
+	## (2) Tem de sobrar BP, e nao basta sobrar: tem de sobrar o BASTANTE.
+	##
+	## O passo 5 do roteiro e comprar um no na frente de quem assiste. Sobrar 1
+	## BP numa fronteira que so oferece no de custo 2 e o mesmo que nao sobrar
+	## nada — por isso a pergunta aqui e "existe no comprável agora?", e nao
+	## "pontos() > 0". As duas perguntas parecem a mesma e nao sao.
+	var da_para_comprar := true
+	var seco := ""
+	for nome in l.elenco:
+		var quem := String(nome)
+		var p := l.progresso_de(quem)
+		var g := ProgressionGraph.obter(quem)
+		var achou := false
+		for id in g.ordem:
+			if not p.tem(String(id)) and g.pode_adquirir(
+					String(id), p.adquiridos, p.pontos()):
+				achou = true
+				break
+		if not achou:
+			da_para_comprar = false
+			seco = quem
+	_ok(da_para_comprar,
+		"demonstracao: sobra BP para comprar um no ao vivo" +
+		("" if da_para_comprar else " (%s nao consegue comprar nada)" % seco))
+
+	## (3) Nada do que foi comprado pode ser invencao. `sanear()` descarta o que
+	## a roda daquela pessoa nao reconhece; se ele derrubar alguma coisa, a
+	## demonstracao estaria exibindo no que nao existe, e a ficha mentiria
+	## calada — o modo de falha que este projeto ja pagou uma vez.
+	var tudo_valido := true
+	for nome in l.elenco:
+		var quem := String(nome)
+		for i in range(PartyLoadout.SLOTS):
+			var p := l.slot_de(quem, i)
+			var antes: int = p.adquiridos.size()
+			p.sanear()
+			if p.adquiridos.size() != antes:
+				tudo_valido = false
+	_ok(tudo_valido, "demonstracao: todo no comprado existe na roda da pessoa")

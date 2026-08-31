@@ -112,6 +112,16 @@ var _demo_critico := false
 var _demo_golpe := false
 ## Tira da CAMINHADA, pelo mesmo motivo e com o mesmo formato do golpe.
 var _demo_andar := false
+## Modo DEMONSTRACAO: o jogo aberto para alguem de fora ver.
+##
+## Nao entra em `_modo_conferencia()` de proposito, e a distincao e o ponto
+## inteiro. Conferencia e o jogo se jogando sozinho para eu fotografar;
+## demonstracao e uma pessoa jogando na frente de outras. Se este sinalizador
+## entrasse naquela lista, a IA assumiria o lado do jogador e nao haveria
+## demonstracao nenhuma — so um video.
+##
+## O que ele muda e uma coisa so: de onde o save vem e para onde ele vai.
+var _demonstracao := false
 
 
 ## Rede de seguranca: se a cena morrer no meio de uma parada de impacto, a
@@ -134,15 +144,25 @@ func _ready() -> void:
 	_demo_critico = OS.get_cmdline_user_args().has("--demo-critico")
 	_demo_golpe = OS.get_cmdline_user_args().has("--demo-golpe")
 	_demo_andar = OS.get_cmdline_user_args().has("--demo-andar")
+	_demonstracao = OS.get_cmdline_user_args().has("--demonstracao")
 	## Demo e captura NUNCA escrevem no save do jogador. Um roteiro de
 	## conferência gasta BP, troca slot e reordena a party; rodar a captura
 	## não pode custar a build de ninguém. De quebra, partir sempre da
 	## sugestão inicial deixa as capturas iguais entre execuções.
-	if _modo_conferencia():
+	if _modo_conferencia() or _demonstracao:
 		PartyLoadout.caminho_ativo = "user://loadout_demo.json"
 		if FileAccess.file_exists(PartyLoadout.caminho_ativo):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(
 				PartyLoadout.caminho_ativo))
+	## A demonstracao SEMEIA o arquivo que acabou de ser apagado.
+	##
+	## Apagar e semear parece redundante e nao e: apagar garante que a party
+	## nao carrega o que a demonstracao anterior gastou, e semear garante que
+	## ela nao abre na semente vazia. Sem o primeiro, mostrar duas vezes seguido
+	## da a segunda visita uma party diferente da primeira; sem o segundo, a
+	## arvore abre apagada.
+	if _demonstracao:
+		Demonstracao.loadout().salvar()
 	_montar_render()
 	_montar_mundo()
 	_montar_hud()

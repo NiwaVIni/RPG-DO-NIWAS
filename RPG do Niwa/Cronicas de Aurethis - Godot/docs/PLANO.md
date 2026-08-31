@@ -155,7 +155,75 @@ conversa nenhuma: o estado esta aqui.
 | `15ba9881` | a tecla M para o mapa, que o botao tinha esquecido |
 | `ab46006e` | a gramatica de remate, e o ladino que ceifava com pose de mago |
 
-**988 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+**1010 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+
+## A porta de entrada de quem chega de fora — 31/08/2026
+
+`DEMONSTRACAO.bat` na raiz, irmao de `JOGAR.bat` e `TESTAR.bat` e diferente dos
+dois de proposito. `TESTAR.bat` continua sendo a conferencia tecnica do cliente
+— ele fala em "1010 testes", "folha de polimento", "a Ondina sai 5,6% mais baixa
+de perfil", e nada disso e julgavel por quem nunca viu o projeto. Mostrar por
+ele transforma uma demonstracao numa auditoria.
+
+O novo abre um roteiro de dez minutos, em ordem, escrito para quem esta
+MOSTRANDO: batalha primeiro, troca de personagem em campo, comemoracao, duas
+arvores pessoais lado a lado, uma compra ao vivo, e o mapa do mundo no fim.
+
+O que estava faltando por baixo era o save. `PartyLoadout.sugestao()` monta a
+party na SEMENTE — nucleo mais no de entrada — e quem abrisse a arvore veria a
+melhor tela do jogo com dezessete nos apagados e dois acesos.
+`scripts/tactics/Demonstracao.gd` gasta os BP dos dois slots dos dezesseis e
+**deixa uma reserva de 3 de proposito**: comprar um no na frente de quem
+assiste explica a rede em cinco segundos, e uma arvore fechada nao tem o que
+demonstrar.
+
+O sinalizador `--demonstracao` grava em `user://loadout_demo.json`, o mesmo
+desvio que a conferencia ja usava — o save do jogador nao e lido nem escrito.
+Ele **nao** entra em `_modo_conferencia()`: naquela lista a IA assumiria o lado
+do jogador, e nao haveria demonstracao nenhuma, so um video.
+
+Nao gera `.exe`, e nao precisa: a demonstracao acontece na maquina do cliente,
+onde o Godot ja esta. Os export templates 4.7.2 continuam ausentes (~1 GB de
+download separado) e ficaram fora de escopo por decisao registrada.
+
+## Os tres defeitos do video de 31/08, e o que cada um era
+
+O cliente filmou dois minutos de batalha e apontou tres coisas. As tres eram
+reais, e nenhuma das tres era o que parecia.
+
+**1. O tapete azul era de outra pessoa.** "Turno de Tobias" na tela e o azul do
+outro lado do campo. Nao era o calculo do alcance nem o desenho dele: era
+ORDEM. `TacticsBattle._proxima_unidade` emitia `turno_iniciou` ANTES de chamar
+`_recalcular_alcance()`, e a cena, que pinta ao ouvir o sinal, pintava o que
+existia naquele instante — o alcance da unidade anterior, a partir da casa
+dela. No primeiro turno da batalha nao havia alcance nenhum e nao aparecia
+tapete. Regra que fica: **sinal anuncia estado pronto.**
+
+**2. A camera girava de 45 em 45.** Metade dos angulos poe a grade de canto,
+metade poe de frente — duas leituras do mesmo tabuleiro, alternando a cada
+toque. E nada limitava a fila: oito toques viravam uma volta completa, que e o
+que o video mostra. Agora e um quarto de volta por toque, um giro por vez, e os
+quatro angulos sao todos de canto — a camera da referencia. Junto: o
+enquadramento de golpe emprestava o angulo para olhar o ataque de lado e nunca
+devolvia, entao depois de cada golpe o tabuleiro ficava torto para sempre.
+
+**3. O cenario "piscando" era geometria, nao render.** A primeira hipotese era
+culling de MultiMesh — `EQUIPE.md` avisa que ele nao tem culling por instancia.
+**A hipotese estava errada, e medir foi o que mostrou:** uma sonda leu a caixa
+de recorte de cada conjunto e todas cobriam suas instancias com folga. O defeito
+era outro e mais simples: as ruinas soltas eram postas a `r + 3.5` do centro,
+numero escolhido a mao, com colunas de ate 4 unidades acima do tabuleiro — e a
+camera de jogo chega a 13,9 num campo em que aquilo da 12,0. A coluna ficava
+ENTRE a lente e o campo em parte dos angulos. Agora quem monta cenario pergunta
+a camera onde ela anda (`TacticsCamera.raio_maximo_de_orbita`), e a camera nao
+recua para tras do anel numa tela estreita.
+
+**A licao das tres juntas:** nenhuma aparecia num quadro parado. A primeira so
+existe no instante entre o sinal e o calculo; a segunda so existe entre um
+toque e o seguinte; a terceira aparece em um quarto de volta e some no proximo.
+Toda captura do projeto e de um angulo so e de um instante so, e foi por isso
+que as tres passaram por todas elas. **O que so existe no meio do movimento
+precisa de instrumento que ande junto.**
 
 ## O que ficou pendente, e e o que a proxima passada pega
 
@@ -164,7 +232,8 @@ conversa nenhuma: o estado esta aqui.
    regra escrita. **Nao reescrever historico**; corrige-se com commit seguinte
    quando houver o que separar.
 2. **Blocos 3 e 4 nao comecaram**: Mundo (vilas nas 12 regioes) e NPCs
-   (sistema de dialogo, cena de vila, elenco). Sao a maior parte do que falta.
+   (sistema de dialogo, cena de vila, elenco). Sao a maior parte do que falta,
+   e sao o que a passada seguinte pegou depois do `DEMONSTRACAO.bat`.
 3. **A folha de arte nova** continua sendo pergunta aberta ao cliente, e a
    decisao foi ver primeiro o que o FX resolve — ver `69545db1`.
 
