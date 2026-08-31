@@ -183,6 +183,7 @@ const POSE_PARA_COLUNA := {
 	## o personagem em pé, olhando para o jogador. Inventar uma pose de festa
 	## esticando o desenho de dano sairia como espasmo.
 	"vitoria": {"frente": FRENTE, "costas": FRENTE, "perfil": FRENTE},
+	"vitoria_b": {"frente": FRENTE, "costas": FRENTE, "perfil": FRENTE},
 
 	## --- As poses de evento ---
 	##
@@ -293,6 +294,28 @@ const DERIVADA := {
 	"esquiva_b": "passo",
 	"correr_a": "passo",
 	"correr_ar": "respiro",
+
+	## --- Os três gestos que a medição pegou parados ---
+	##
+	## Contei as imagens DISTINTAS que cada sequência mostra, por bytes, nos
+	## dezesseis e nas três vistas. O resultado:
+	##
+	##   magia    4 poses na tabela  ->  2 imagens
+	##   dano     2 poses            ->  1 imagem
+	##   vitória  1 pose             ->  1 imagem
+	##
+	## Ou seja: a tabela de tempos da magia gastava quatro passos e o olho via
+	## dois; o segundo quadro do dano era o primeiro de novo; e a comemoração
+	## era um boneco parado três segundos. **Ter pose na tabela e ter imagem na
+	## tela são coisas diferentes**, e só a contagem separa as duas.
+	##
+	## O conserto é o mesmo de sempre e não inventa desenho: quando duas poses
+	## caem na MESMA célula, a segunda ganha um quadro derivado. `respiro` desce
+	## o tronco, `passo` desce as pernas.
+	"conjura_b": "respiro",
+	"magia_b": "passo",
+	"dano_b": "respiro",
+	"vitoria_b": "respiro",
 }
 
 ## Quando a célula pedida NÃO existe, o quadro é reconstruído em vez de só recuar.
@@ -437,7 +460,18 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 	## Célula pedida ausente e pose de reação: reconstrói em vez de só recuar.
 	## Ver `SOCORRO` — é o que impede metade do elenco de apanhar em pé.
 	if coluna != desejada and SOCORRO.has(desejada):
-		derivada = String(SOCORRO[desejada])
+		## O socorro NÃO pode apagar o segundo quadro.
+		##
+		## Ele sobrescrevia a derivada, e com isso `dano` e `dano_b` viravam a
+		## mesma imagem para os oito heróis que não têm célula de dano — medido:
+		## média de 1,5 imagens quando deviam ser 2, com o pior caso em 1. O
+		## socorro existe para quem não tem o desenho ter ALGUMA reação; se ele
+		## achata os dois quadros num só, devolve o defeito que veio consertar.
+		##
+		## Então o segundo quadro ganha a versão BRANDA do mesmo gesto, que é o
+		## que o quadro de volta significa: o corpo já absorveu e está voltando.
+		var socorro := String(SOCORRO[desejada])
+		derivada = socorro + "_b" if derivada != "" and socorro == "cambaleio" 			else socorro
 	return {"coluna": coluna, "derivada": derivada}
 
 
@@ -496,6 +530,9 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 		img = _passo(img)
 	elif derivada == "cambaleio":
 		img = _comprimir(img, QUEDA_ALTURA, QUEDA_LARGURA)
+	elif derivada == "cambaleio_b":
+		## Metade do caminho de volta: o corpo já se reergue.
+		img = _comprimir(img, (QUEDA_ALTURA + 1.0) * 0.5, (QUEDA_LARGURA + 1.0) * 0.5)
 	elif derivada == "colapso":
 		img = _comprimir(img, _fator_de_queda(img), MORTE_LARGURA)
 	img.generate_mipmaps()

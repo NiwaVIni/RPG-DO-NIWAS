@@ -40,6 +40,38 @@ esta certo e foi caro de acertar: contagem forcada de poses, colagem de cacos
 por TINTA e nao por largura, enquadre pelos PES. O que veio de novo aqui e o
 casamento entre linha da folha e arquetipo nas folhas de bicho e de pessoa —
 ver `casar_por_correlacao`.
+
+
+QUANDO O MEDIDOR E O LIMPADOR DISCORDAM, DESCONFIE DA DEFINICAO
+---------------------------------------------------------------
+
+A limpeza da franja de compressao custou quatro tentativas, e as tres primeiras
+falharam pela MESMA razao com roupas diferentes. Esta escrito aqui, e nao no
+commit, porque e aqui que a proxima passada vai olhar.
+
+1. LIMPEI ANTES DE REAMOSTRAR. Rodei o corte inteiro e a medicao voltou
+   identica ao pixel. `encaixar` reescala, e reamostrar INVENTA meio alfa em
+   volta da silhueta — e o que interpolacao faz. Eu limpava o que ia ser jogado
+   fora. A ultima palavra sobre a borda tem de vir DEPOIS da ultima
+   reamostragem.
+
+   Corolario: numero identico depois de uma mudanca nao e "a mudanca nao
+   importa"; e "a mudanca nao esta no caminho".
+
+2. LIMIAR DIFERENTE DOS DOIS LADOS. Este arquivo chamava corpo de alfa >= 200;
+   a folha de conferencia chamava de alfa >= 0.9. O disco dizia zero fantasma e
+   a folha dizia cinquenta, e os dois estavam certos sobre coisas diferentes.
+
+3. VIZINHANCA DIFERENTE DOS DOIS LADOS, DUAS VEZES. Aqui a inundacao liga
+   diagonais; la ligava so os quatro lados. Um par de pixels preso ao corpo
+   pela quina era corpo para quem limpa e caco solto para quem mede.
+
+Nas tres eu suspeitei do importador do Godot antes de desconfiar de mim.
+
+A REGRA: quando dois instrumentos meus discordam, o primeiro suspeito e a
+DEFINICAO, e nao o mundo. Limiar, vizinhanca e ordem das operacoes sao a
+definicao; se elas nao forem as mesmas nos dois lados, os dois lados nao estao
+medindo a mesma coisa e a diferenca entre eles nao e informacao nenhuma.
 """
 from PIL import Image
 import numpy as np
@@ -253,6 +285,36 @@ def pes(img):
     return float(cols.mean()), chao
 
 
+ALFA_FANTASMA = 40
+
+
+def limpar_franja(img):
+    """Apaga o halo de meio alfa que a compressao JPEG deixa em volta do corpo.
+
+    A folha do cliente veio comprimida, e compressao com perda nao respeita a
+    borda: ela espalha uma auréola de tinta fraca por fora da silhueta. No
+    tamanho de jogo ninguem ve. Ampliado quatro vezes na folha de conferencia,
+    vira sujeira em volta de todo mundo — medi e estava nos DEZESSEIS, de 52 a
+    103 pixels cada.
+
+    A regra e a vizinhanca, e nao o alfa sozinho. Meio alfa COLADO num pixel
+    opaco e antisserrilhado, que e desejado e nao se toca. Meio alfa que nao
+    encosta em nada solido e fantasma. Foi essa distincao que permitiu limpar
+    sem comer a borda do desenho.
+    """
+    a = np.array(img)
+    alfa = a[:, :, 3]
+    solido = alfa >= 200
+    # Vizinhanca 8: dilata o solido um pixel e pergunta quem sobrou de fora.
+    perto = np.zeros_like(solido)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            perto |= np.roll(np.roll(solido, dy, 0), dx, 1)
+    fantasma = (alfa > 0) & (alfa < 200) & (~perto)
+    a[fantasma, 3] = 0
+    return Image.fromarray(a)
+
+
 def limpar_cacos(img):
     """Apaga os pedacos SOLTOS dentro de uma celula ja recortada.
 
@@ -265,7 +327,10 @@ def limpar_cacos(img):
     corpo por uma coluna de ar tem bem mais que isso e fica.
     """
     a = np.array(img)
-    op = a[:, :, 3] > 8
+    # O mesmo piso de `limpar_franja`: abaixo disto e fantasma de
+    # compressao, e contar fantasma como ilha fazia o corpo parecer ter
+    # vizinhos que nao existem.
+    op = a[:, :, 3] >= ALFA_FANTASMA
     h, w = op.shape
     rotulo = np.zeros((h, w), np.int32)
     areas = [0]
@@ -369,6 +434,7 @@ def poses_do_bloco(rgba, m, y0, y1, x0, x1, sublinhas, por_linha):
         for (cx0, cx1) in partir_em(perfil, por_linha):
             img = recorta(rgba, m, y0 + sy0, y0 + sy1, x0 + e0 + cx0, x0 + e0 + cx1)
             if img is not None:
+                img = limpar_franja(img)
                 img = limpar_cacos(img)
                 b = img.getbbox()
                 saida.append(img.crop(b) if b else img)
@@ -439,7 +505,21 @@ def conferir_ordem(novas, nomes):
 def gravar(recs, ordem, prefixo, alvo, resumo, nota=""):
     k = alvo / float(recs[0].size[1])
     for i, r in enumerate(recs):
-        encaixar(r, k).save("%s/%s_%d.png" % (DEST, prefixo, ordem[i]))
+        # A franja e limpa DEPOIS de `encaixar`, e nao so antes de cortar.
+        #
+        # Custou uma iteracao e vale escrito: eu limpei no recorte, rodei o corte
+        # inteiro de novo, e a medicao voltou identica ao pixel. Numero identico
+        # depois de uma mudanca e sinal de que a mudanca nao esta no caminho.
+        #
+        # O motivo e `redimensionar`: reamostrar INVENTA meio alfa em volta da
+        # silhueta: e o que interpolacao faz. Limpar antes e limpar o que vai ser
+        # jogado fora. A ultima palavra sobre a borda tem de ser depois da ultima
+        # reamostragem.
+        # E os cacos junto, pela mesma razao: reamostrar pode DESLIGAR do corpo
+        # um pixel de quina que antes encostava. Sobraram um e dois pixels em
+        # dois herois quando so a franja era limpa aqui.
+        limpar_cacos(limpar_franja(encaixar(r, k))).save(
+            "%s/%s_%d.png" % (DEST, prefixo, ordem[i]))
     resumo.append("  %-18s %d poses  x%.2f %s" % (prefixo, len(recs), k, nota))
 
 

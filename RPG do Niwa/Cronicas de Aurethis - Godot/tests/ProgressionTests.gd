@@ -46,6 +46,10 @@ func _ready() -> void:
 	_teste_todo_no_rende_numero_medido()
 	_teste_os_dezesseis_tem_arvore_funcional()
 	_teste_fluxo_dos_dois_slots_ponta_a_ponta()
+	_teste_as_dezesseis_arvores_pessoais()
+	_teste_arvore_cabe_no_bp()
+	_teste_arma_e_no_nao_repetem_o_bonus()
+	_teste_toda_habilidade_pessoal_tem_mp()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -101,13 +105,30 @@ func _teste_rede_monta() -> void:
 
 	## Toda habilidade da tabela precisa estar em algum nó. Sem isto, dá para
 	## escrever uma habilidade e ela nunca aparecer no jogo.
+	## A varredura passa pela roda GENÉRICA e pelas DEZESSEIS pessoais.
+	##
+	## Antes só olhava a genérica, e isso bastava enquanto ela era a única. Com
+	## as árvores pessoais o teste passou a reprovar por um motivo falso — as 48
+	## habilidades novas estavam em nós, só que em nós de outra roda. Um teste
+	## que reprova por não saber onde procurar é pior que teste nenhum: ele
+	## treina quem lê a ignorá-lo.
 	var achadas := {}
-	for id in g.ordem:
-		var e: Dictionary = g.no(id).get("efeito", {})
-		if e.has("skill"):
-			achadas[String(e["skill"])] = true
-	_ok(achadas.size() == NodeCatalog.HABILIDADES.size(),
-		"todas as %d habilidades estão em algum nó" % NodeCatalog.HABILIDADES.size())
+	var rodas: Array[ProgressionGraph] = [g]
+	for quem: String in NodeCatalog.ARVORES:
+		rodas.append(ProgressionGraph.obter(quem))
+	for roda: ProgressionGraph in rodas:
+		for id in roda.ordem:
+			var e: Dictionary = roda.no(id).get("efeito", {})
+			if e.has("skill"):
+				achadas[String(e["skill"])] = true
+	var orfas: Array[String] = []
+	for sid: String in NodeCatalog.HABILIDADES:
+		if not achadas.has(sid):
+			orfas.append(sid)
+	_ok(orfas.is_empty(),
+		"todas as %d habilidades estão em algum nó%s"
+		% [NodeCatalog.HABILIDADES.size(),
+			"" if orfas.is_empty() else " — órfãs: " + ", ".join(orfas)])
 
 
 func _teste_ninguem_fica_isolado() -> void:
@@ -766,7 +787,14 @@ func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 			and cheio.agi > cru.agi and cheio.luk > cru.luk
 			and cheio.move_range > cru.move_range
 			and cheio.attack_range > cru.attack_range
-			and cheio.skills.size() == cru.skills.size() + NodeCatalog.HABILIDADES.size())
+			## As habilidades da roda GENÉRICA, e não as do catálogo inteiro.
+			##
+			## Eram a mesma coisa enquanto a genérica era a única roda. Com as
+			## dezesseis árvores pessoais, o catálogo passou a ter 48 entradas
+			## que moram em OUTRAS rodas — e quem compra a genérica inteira,
+			## corretamente, não as recebe. Contra o catálogo inteiro este teste
+			## reprovava os dezesseis por um motivo falso.
+			and cheio.skills.size() == cru.skills.size() + _skills_da_roda(g))
 		if not subiu:
 			sem_ganho.append(nome)
 
@@ -977,3 +1005,239 @@ func _teste_fluxo_dos_dois_slots_ponta_a_ponta() -> void:
 	_ok(is_equal_approx(u_volta.mat, u_antes.mat)
 		and is_equal_approx(u_volta.max_hp, u_antes.max_hp),
 		"com a mesma ficha de antes (Arcano %d)" % int(u_volta.mat))
+
+
+## --- As dezesseis arvores pessoais -------------------------------------------
+
+## Nenhuma arvore e igual a outra, e nenhum anel repete atributo.
+##
+## As duas coisas sao a mesma regra vista de longe e de perto. De longe: se duas
+## pessoas tem a mesma arvore, uma delas nao precisava existir. De perto: se um
+## anel traz o MESMO atributo duas vezes, aqueles dois nos nao sao escolha — sao
+## um no com o preco dobrado, e o jogador que percebe se sente enganado.
+##
+## O segundo caso ja aconteceu nesta passada. A primeira geracao das arvores
+## usava dois atributos principais mais um preenchimento fixo de `mhp`, e em
+## Garrik e Orin, que ja tinham `mhp` como secundario, o anel saiu com `mhp`
+## duas vezes. Este teste existe porque o defeito ja nasceu uma vez.
+func _teste_as_dezesseis_arvores_pessoais() -> void:
+	print("\n[as dezesseis arvores pessoais]")
+
+	var faltando: Array[String] = []
+	for quem: String in Identidades.nomes():
+		if not NodeCatalog.ARVORES.has(quem):
+			faltando.append(quem)
+	_ok(faltando.is_empty(), "os dezesseis tem arvore propria%s" % (
+		"" if faltando.is_empty() else " — faltam: " + ", ".join(faltando)))
+
+	## Assinatura da arvore: o conteudo inteiro, em texto. Duas iguais sao a
+	## mesma arvore com outro nome na porta.
+	var vistas := {}
+	var repetidas: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var chave := str(NodeCatalog.ARVORES[quem])
+		if vistas.has(chave):
+			repetidas.append("%s=%s" % [quem, vistas[chave]])
+		vistas[chave] = quem
+	_ok(repetidas.is_empty(), "nenhuma arvore e igual a outra%s" % (
+		"" if repetidas.is_empty() else " — " + ", ".join(repetidas)))
+
+	var anel_sujo: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var aneis: Array = NodeCatalog.ARVORES[quem]
+		for a in range(aneis.size()):
+			var stats := {}
+			for spec: Array in aneis[a]:
+				if spec.size() < 2 or String(spec[0]) == "skill" \
+						or String(spec[0]) == "passiva":
+					continue
+				var st := String(spec[1])
+				if stats.has(st):
+					anel_sujo.append("%s anel %d: %s" % [quem, a, st])
+				stats[st] = true
+	_ok(anel_sujo.is_empty(), "nenhum anel repete o mesmo atributo%s" % (
+		"" if anel_sujo.is_empty() else " — " + ", ".join(anel_sujo)))
+
+	## Habilidade pessoal e de UMA pessoa so.
+	var dono := {}
+	var compartilhadas: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		for aneis: Array in NodeCatalog.ARVORES[quem]:
+			for spec: Array in aneis:
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					var sid := String(spec[1])
+					if dono.has(sid):
+						compartilhadas.append("%s: %s e %s" % [sid, dono[sid], quem])
+					dono[sid] = quem
+	_ok(compartilhadas.is_empty(), "nenhuma habilidade pessoal tem dois donos%s" % (
+		"" if compartilhadas.is_empty() else " — " + ", ".join(compartilhadas)))
+
+	## E a roda monta e e CONEXA: da para andar do nucleo a qualquer no.
+	var quebradas: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var g := ProgressionGraph.obter(quem)
+		var vistos := {NodeCatalog.NUCLEO: true}
+		var fila: Array[String] = [NodeCatalog.NUCLEO]
+		while not fila.is_empty():
+			for v: String in g.vizinhos(fila.pop_front()):
+				if not vistos.has(v):
+					vistos[v] = true
+					fila.append(v)
+		if vistos.size() != g.nos.size():
+			quebradas.append("%s (%d de %d)" % [quem, vistos.size(), g.nos.size()])
+	_ok(quebradas.is_empty(), "toda arvore e conexa a partir do nucleo%s" % (
+		"" if quebradas.is_empty() else " — " + ", ".join(quebradas)))
+
+
+## Toda arvore e ALCANCAVEL com o BP que o jogo entrega.
+##
+## Nao "compravel inteira", e a diferenca e o desenho todo: arvore que se
+## completa deixa de ser escolha e vira lista de compras. O que se cobra e que
+## o REMATE — o no mais fundo — esteja ao alcance de quem jogou o ritmo normal.
+## Se o caminho mais curto ate ele custar mais BP do que o jogo da, aquele no
+## nao e recompensa: e decoracao.
+##
+## `pontos_totais` da `4 + nivel`. O teste mede o caminho mais barato do nucleo
+## ate o ultimo anel, por Dijkstra sobre o custo dos nos.
+func _teste_arvore_cabe_no_bp() -> void:
+	print("\n[a arvore cabe no BP que o jogo entrega]")
+
+	var teto := NodeCatalog.pontos_totais(8)
+	var caros: Array[String] = []
+	var pior := 0
+	for quem: String in NodeCatalog.ARVORES:
+		var g := ProgressionGraph.obter(quem)
+		var custo := _custo_ate_anel(g, NodeCatalog.ARVORE_ANEIS.size() - 1)
+		pior = maxi(pior, custo)
+		if custo > teto:
+			caros.append("%s custa %d" % [quem, custo])
+	_ok(caros.is_empty(),
+		"o remate de toda arvore cabe no BP do nivel 8 (pior: %d de %d)%s"
+		% [pior, teto, "" if caros.is_empty() else " — " + ", ".join(caros)])
+
+	## E a arvore INTEIRA nao pode caber: se couber, nao ha escolha nenhuma.
+	var baratas: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var g := ProgressionGraph.obter(quem)
+		var total := 0
+		for id: String in g.nos:
+			total += g.custo(id)
+		if total <= teto:
+			baratas.append("%s soma %d" % [quem, total])
+	_ok(baratas.is_empty(), "e nenhuma arvore inteira cabe no BP do nivel 8%s" % (
+		"" if baratas.is_empty() else " — " + ", ".join(baratas)))
+
+
+## Caminho mais barato do nucleo ate qualquer no de um anel.
+func _custo_ate_anel(g: ProgressionGraph, anel: int) -> int:
+	var dist := {NodeCatalog.NUCLEO: 0}
+	var fila: Array[String] = [NodeCatalog.NUCLEO]
+	var melhor := 1 << 30
+	while not fila.is_empty():
+		fila.sort_custom(func(a, b): return int(dist[a]) < int(dist[b]))
+		var atual: String = fila.pop_front()
+		var d: int = dist[atual]
+		if int(g.no(atual).get("anel", 0)) == anel:
+			melhor = mini(melhor, d)
+			continue
+		for v: String in g.vizinhos(atual):
+			var nd: int = d + g.custo(v)
+			if nd < int(dist.get(v, 1 << 30)):
+				dist[v] = nd
+				fila.append(v)
+	return melhor
+
+
+## Arma e no nao podem dar o mesmo bonus pelo mesmo preco.
+##
+## Os dois gastam o mesmo recurso do jogador e sao pagos pela mesma economia. Se
+## um no do anel 1 (1 BP) da +3 ATK e a arma de grau 1 tambem da +3 ATK sem
+## custar BP nenhum, o no deixou de ser escolha: e o que sobra quando nao ha
+## arma.
+##
+## O que se cobra e a coincidencia EXATA no degrau mais barato — mesmo atributo,
+## mesmo valor. Arma de grau alto pode e deve dar mais que um no de anel baixo;
+## isso e progressao, nao repeticao.
+func _teste_arma_e_no_nao_repetem_o_bonus() -> void:
+	print("\n[arma e no nao dao o mesmo bonus pelo mesmo preco]")
+
+	var de_arma := {}
+	for id: String in Armory.ids():
+		var info := Armory.info(id)
+		if int(info.get("grau", 1)) != 1:
+			continue
+		for st: String in ["atk", "def", "mat", "mdf", "agi", "luk", "mhp", "mmp"]:
+			if info.has(st):
+				de_arma["%s=%d" % [st, int(info[st])]] = String(info.get("nome", id))
+
+	var colisoes: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var aneis: Array = NodeCatalog.ARVORES[quem]
+		for spec: Array in aneis[1]:
+			if spec.size() < 3 or String(spec[0]) == "skill" \
+					or String(spec[0]) == "passiva":
+				continue
+			var chave := "%s=%d" % [String(spec[1]), int(spec[2])]
+			if de_arma.has(chave):
+				colisoes.append("%s: %s == %s" % [quem, chave, de_arma[chave]])
+	_ok(colisoes.is_empty(),
+		"nenhum no de anel 1 repete o bonus de uma arma de grau 1%s" % (
+			"" if colisoes.is_empty() else " — " + ", ".join(colisoes)))
+
+
+## Toda habilidade tem MP, e o DONO consegue pagar.
+##
+## A primeira metade e a que ja falhou neste projeto: oito familias de inimigo
+## entraram no jogo com `mmp = 0` e habilidade declarada — uma jogada que nunca
+## acontecia. Custo zero e o outro lado do mesmo defeito: habilidade de graca
+## nao e escolha, e usada sempre.
+##
+## A segunda metade e a que faltava, e e o motivo de este teste existir na
+## divisao de Balanco e nao na de Personagens: nao basta a habilidade custar MP,
+## o dono precisa TER esse MP. Habilidade que custa mais do que o dono carrega e
+## um no comprado que nunca vira jogada — o mesmo estrago, pelo caminho oposto.
+func _teste_toda_habilidade_pessoal_tem_mp() -> void:
+	print("\n[toda habilidade pessoal tem MP, e o dono paga]")
+
+	var sem_mp: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		for aneis: Array in NodeCatalog.ARVORES[quem]:
+			for spec: Array in aneis:
+				if spec.size() < 2 or String(spec[0]) != "skill":
+					continue
+				var h: Dictionary = NodeCatalog.HABILIDADES[String(spec[1])]
+				if float(h.get("custo_mp", 0.0)) <= 0.0:
+					sem_mp.append(String(spec[1]))
+	_ok(sem_mp.is_empty(), "nenhuma habilidade pessoal e de graca%s" % (
+		"" if sem_mp.is_empty() else " — " + ", ".join(sem_mp)))
+
+	var l := PartyLoadout.sugestao()
+	var pobres: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
+			l.progresso_de(quem))
+		var caro := 0.0
+		var nome_caro := ""
+		for aneis: Array in NodeCatalog.ARVORES[quem]:
+			for spec: Array in aneis:
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					var h: Dictionary = NodeCatalog.HABILIDADES[String(spec[1])]
+					if float(h.get("custo_mp", 0.0)) > caro:
+						caro = float(h["custo_mp"])
+						nome_caro = String(h["nome"])
+		if caro > u.max_mp:
+			pobres.append("%s tem %d MP e %s custa %d"
+				% [quem, int(u.max_mp), nome_caro, int(caro)])
+	_ok(pobres.is_empty(), "e todo dono paga a mais cara da propria arvore%s" % (
+		"" if pobres.is_empty() else " — " + ", ".join(pobres)))
+
+
+## Quantas habilidades distintas uma roda entrega.
+func _skills_da_roda(g: ProgressionGraph) -> int:
+	var vistas := {}
+	for id in g.ordem:
+		var e: Dictionary = g.no(id).get("efeito", {})
+		if e.has("skill"):
+			vistas[String(e["skill"])] = true
+	return vistas.size()
+

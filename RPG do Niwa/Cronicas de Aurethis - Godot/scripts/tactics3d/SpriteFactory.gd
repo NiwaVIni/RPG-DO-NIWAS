@@ -134,6 +134,17 @@ const POSES := {
 	## comemoração simplesmente não acontecia.
 	"vitoria": {"corpo": -4, "cabeca": -2, "inclina": -4.0, "braco_f": -16, "braco_t": -14,
 				"perna_a": -2, "perna_b": 2, "arma": 96.0, "arma_y": -16, "lado": 0.0},
+	## O SEGUNDO quadro da vitória: o braço desce um pouco e o corpo assenta.
+	##
+	## A comemoração era **uma imagem segurada três segundos** — medido, não
+	## suposto. Três segundos é muito tempo para um boneco parado, e é o último
+	## que o jogador vê de uma batalha ganha: era o quadro mais importante do
+	## jogo e o mais imóvel.
+	##
+	## O par não é um gesto novo, é o mesmo gesto respirando. Inventar uma festa
+	## com pulo pediria desenho que a folha não tem, e o cliente pediu polir.
+	"vitoria_b": {"corpo": -2, "cabeca": -1, "inclina": -2.0, "braco_f": -11, "braco_t": -9,
+				"perna_a": -1, "perna_b": 1, "arma": 88.0, "arma_y": -12, "lado": 0.0},
 	## --- Quadros intermediários ---
 	##
 	## Estes não são poses novas: são os MEIOS-CAMINHOS entre as que já

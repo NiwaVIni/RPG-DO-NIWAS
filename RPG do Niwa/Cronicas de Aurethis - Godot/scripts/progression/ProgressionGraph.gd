@@ -21,14 +21,35 @@ var _vizinhos: Dictionary = {}
 ## Pares [a, b] sem repetição, para desenhar cada linha uma vez.
 var _arestas: Array = []
 
-static var _cache: ProgressionGraph = null
+## De quem e esta roda. Vazio = a roda generica das tres trilhas.
+var personagem := ""
+
+## Um grafo por chave: "" para a roda generica, o nome para cada roda pessoal.
+static var _cache: Dictionary = {}
 
 
-static func obter() -> ProgressionGraph:
-	if _cache == null:
-		_cache = ProgressionGraph.new()
-		_cache._construir()
-	return _cache
+## A roda de progressao. Sem argumento devolve a GENERICA, que e o que o resto
+## do projeto sempre pediu — por isso o parametro e opcional, e por isso nenhum
+## arquivo compartilhado precisou mudar para as arvores pessoais existirem.
+##
+## Com um nome que tenha arvore propria (`NodeCatalog.ARVORES`), devolve a roda
+## daquela pessoa: um setor unico ocupando os 360 graus, com os aneis dela.
+## Nome sem arvore cai na generica, e isso e o caminho normal — nao um erro.
+static func obter(quem := "") -> ProgressionGraph:
+	var chave := quem if NodeCatalog.ARVORES.has(quem) else ""
+	if not _cache.has(chave):
+		var g := ProgressionGraph.new()
+		g.personagem = chave
+		g._construir()
+		_cache[chave] = g
+	return _cache[chave]
+
+
+## Quantos aneis esta roda tem. A pessoal e menor que a generica.
+func _aneis() -> Array:
+	if personagem != "":
+		return NodeCatalog.ARVORE_ANEIS
+	return NodeCatalog.NOS_POR_SETOR
 
 
 ## --- Construção --------------------------------------------------------------
@@ -55,23 +76,41 @@ func _criar_nucleo() -> void:
 
 
 func _criar_aneis() -> void:
-	for anel in range(1, NodeCatalog.NOS_POR_SETOR.size()):
-		var n: int = NodeCatalog.NOS_POR_SETOR[anel]
+	var aneis := _aneis()
+	## A roda PESSOAL tem um setor so, e ele da a volta inteira. A generica tem
+	## tres de 120 graus. E a unica diferenca entre as duas construcoes — o
+	## resto (ligacao de circunferencia, radial, nucleo) e igual, e e por isso
+	## que a arvore pessoal nao precisou de codigo de grafo proprio.
+	var setores: Array = NodeCatalog.TRILHAS.keys()
+	if personagem != "":
+		setores = [personagem]
+	var arco := 360.0 if personagem != "" else 120.0
+	for anel in range(1, aneis.size()):
+		var n: int = aneis[anel]
 		if n <= 0:
 			continue
-		for setor in NodeCatalog.TRILHAS.keys():
-			var conteudo: Array = NodeCatalog.SETORES[setor][anel]
+		for setor: String in setores:
+			var conteudo: Array = _conteudo(setor, anel)
 			for i in range(n):
 				var spec: Array = conteudo[i] if i < conteudo.size() else []
-				_criar_no(setor, anel, i, n, spec)
+				_criar_no(setor, anel, i, n, spec, arco)
 
 
-func _criar_no(setor: String, anel: int, i: int, n: int, spec: Array) -> void:
+func _conteudo(setor: String, anel: int) -> Array:
+	if personagem != "":
+		return NodeCatalog.ARVORES[personagem][anel]
+	return NodeCatalog.SETORES[setor][anel]
+
+
+func _criar_no(setor: String, anel: int, i: int, n: int, spec: Array,
+		arco := 120.0) -> void:
 	## Os `n` nós do setor se espalham dentro dos 120° dele. Como os três setores
 	## têm o mesmo `n`, o anel inteiro acaba com 3n nós igualmente espaçados —
 	## que é o que faz as ligações de circunferência ficarem regulares.
-	var base: float = float(NodeCatalog.TRILHAS[setor]["angulo"])
-	var passo := 120.0 / float(n)
+	var base := 0.0
+	if NodeCatalog.TRILHAS.has(setor):
+		base = float(NodeCatalog.TRILHAS[setor]["angulo"])
+	var passo := arco / float(n)
 	var graus := base + (float(i) - float(n - 1) * 0.5) * passo
 	var rad := deg_to_rad(graus)
 	var raio := NodeCatalog.RAIO_ANEL * float(anel)
@@ -143,7 +182,7 @@ func _ligar_nucleo() -> void:
 ## fecha no primeiro. É esta volta fechada que permite entrar no setor de outro
 ## arquétipo sem voltar ao centro — a liberdade de misturar mora aqui.
 func _ligar_circunferencia() -> void:
-	for anel in range(1, NodeCatalog.NOS_POR_SETOR.size()):
+	for anel in range(1, _aneis().size()):
 		var lista := _do_anel(anel)
 		if lista.size() < 2:
 			continue
@@ -156,7 +195,7 @@ func _ligar_circunferencia() -> void:
 ## dois sentidos. Fazer só num sentido deixaria nós do anel de fora sem caminho
 ## de entrada quando os anéis têm contagens diferentes.
 func _ligar_radial() -> void:
-	for anel in range(1, NodeCatalog.NOS_POR_SETOR.size() - 1):
+	for anel in range(1, _aneis().size() - 1):
 		var dentro := _do_anel(anel)
 		var fora := _do_anel(anel + 1)
 		if dentro.is_empty() or fora.is_empty():
@@ -290,7 +329,7 @@ func motivo_bloqueio(id: String, adquiridos: Array, pontos: int) -> String:
 		return "Sem caminho até aqui."
 
 	var d: Dictionary = no(id)
-	if int(d["anel"]) >= NodeCatalog.NOS_POR_SETOR.size() - 1:
+	if int(d["anel"]) >= _aneis().size() - 1:
 		var setor := String(d["setor"])
 		var tem := adquiridos_no_setor(setor, adquiridos)
 		if tem < NodeCatalog.EXIGENCIA_CAPSTONE:

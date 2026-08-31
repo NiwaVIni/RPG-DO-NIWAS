@@ -1310,3 +1310,361 @@ que encolhe), entao era a que mais precisava da prova.
 `entrar_no_campo`, mas ninguem a chama ainda: quem amarra acampamento →
 preparacao → batalha e cena compartilhada, e a ligacao vai junto com a proxima
 passada.
+
+## Frente 6 — existir e ser escolhido são perguntas diferentes
+
+Dei ao bestiário um segundo golpe por família, escrevi um teste cobrando que os
+dois existem e que cobrem situações diferentes, e o teste passou. Depois medi.
+
+`tools/Simulacao.gd` ganhou um contador do que a IA **escolhe** em campo, e uma
+linha que denuncia o que foi oferecido e nunca usado. Em 40 batalhas contra
+quatro famílias:
+
+```
+OFERECIDA E NUNCA ESCOLHIDA: Fechar, Bote Torto
+```
+
+### "Fechar" era um buraco estrutural
+
+O laço de pontuação da IA percorre os **oponentes**. Uma habilidade que a unidade
+usa em si mesma — o Guardião de Pedra se blindando — nunca encontrava um alvo
+contra quem ser pontuada, então nunca valia nada, então nunca era escolhida.
+Vale para qualquer buff próprio que entre no futuro, não só para esta.
+
+Corrigido com um ramo próprio em `_avaliar`, que vale menos que atacar de
+propósito (55% do peso de atacar): um tanque que passa a batalha se blindando é
+tão sem graça de enfrentar quanto um que só bate. Ela ganha quando bater não é
+opção. Depois do conserto: **40 usos onde havia zero.**
+
+O teste novo foi conferido por reversão — desligado o ramo, ele reprova com
+"escolheu aguardar".
+
+### "Bote Torto" continua quase morto, e a causa é boa
+
+Foi de 0 para 1 uso. A causa não é a habilidade: é que o Trapaceiro **agora evita
+o corpo a corpo**, porque o mapa de ameaça o ensinou a não se enfiar no alcance
+de quem bate mais forte que ele. Um ladino frágil preferir a distância é
+comportamento certo — o que ficou errado foi dar a ele uma habilidade que só
+funciona colado.
+
+Fica registrado como número, não consertado por palpite. Trocar o alcance dela
+ou o peso da ameaça é ajuste de design, e mexer nos dois às cegas apagaria a
+única coisa que a medição diz com clareza.
+
+### O que o instrumento não responde
+
+Foi escrito no cabeçalho dele, seguindo a regra que veio da frente de cenários:
+ele conta turnos, vitórias e escolhas, e é só isso que sabe. Não diz se a batalha
+é divertida, se a animação lê, nem se o jogador entende por que perdeu. **Verde
+ali não é licença para não jogar.**
+
+---
+
+# Reorganização — 30/08/2026: cinco divisões e um diretor
+
+O cliente refez a estrutura de novo. Saem as oito frentes por assunto; entram
+**cinco divisões e uma direção**. A mudança de eixo é de comunicação, não de
+trabalho: antes nenhuma frente falava com outra e tudo passava pela cabeça.
+Agora **as divisões conversam entre si e devem conversar** — o que passa pela
+direção é a entrega, não a dúvida.
+
+## A Direção (D0)
+
+A direção é a única que fala com o cliente. Todas as cinco divisões reportam a
+ela e nenhuma reporta ao cliente direto.
+
+O que a direção faz, e só ela:
+
+1. **Confere** cada entrega contra as seis perguntas do líder (abaixo). Entrega
+   que não passa volta para a divisão com o defeito nomeado, não com elogio.
+2. **É dona dos arquivos compartilhados.** Divisão que precisa de mudança neles
+   descreve a mudança no relatório; a direção aplica.
+3. **Resolve conflito** quando duas divisões querem a mesma coisa de formas
+   incompatíveis. A decisão vira regra escrita aqui, não acordo verbal.
+4. **Faz a junção final** e roda a suíte inteira antes de qualquer pausa.
+5. **Marca a pausa** de ~60 minutos e entrega ao cliente o que testar.
+
+A direção é executada pela sessão principal do Claude Code, que faz uma passada
+por divisão em sequência — autorização do cliente de 25/08/2026, mantida.
+Nenhuma passada começa antes de a anterior estar verde.
+
+### As seis perguntas (herdadas, inalteradas)
+
+1. isso parece RPG tático retrô bem trabalhado?
+2. combina em escala e linguagem sem copiar nada?
+3. está bonito? — *julgado em folha de contato ampliada, nunca na captura*
+4. está funcional? — *suíte verde, e a suíte tem de medir a coisa certa*
+5. está divertido? — *há decisão, ou só um caminho certo?*
+6. melhora a experiência do jogador?
+
+## As cinco divisões
+
+As três frentes que ficaram fora da lista do cliente foram **absorvidas** por
+quem mais se encaixa, e a razão está escrita: nenhuma fica sem dono.
+
+| # | Divisão | Assunto | Absorveu |
+|---|---|---|---|
+| **1** | **Layout de Batalha** | HUD, menus, cursor, alcance, alvo, leitura da tela em combate | — |
+| **2** | **Balanço** | inimigos e protagonistas, HP/ATK/DEF/EXP/BP, papéis, chefes | **Árvore de Habilidades** e **Armas** |
+| **3** | **Mundo** | terreno, mapas táticos, mapa-múndi, regiões, travessia, câmera de cenário, luz | — |
+| **4** | **NPCs** | gente que não luta: arte, identidade e o sistema de diálogo | — |
+| **5** | **Personagens** | os 16: sprite, retrato, silhueta, polimento da arte importada | **Animações** |
+
+**Por que Árvore e Armas foram para Balanço.** As três tratam da mesma coisa
+vista de ângulos diferentes: a economia de escolha do jogador. Um nó de árvore
+que dá +8 ATK e uma arma que dá +8 ATK são o mesmo número disputando o mesmo
+espaço, e o EXP do bicho é o que paga os dois. Separá-las foi o que deixou
+`mmp = 0` em oito famílias de inimigo sem ninguém notar.
+
+**Por que Animações foi para Personagens.** Animação aqui não é sistema, é
+desenho: são quadros do mesmo boneco. Quem desenha a pose parada é quem tem de
+desenhar a pose de golpe, ou os pés saem do lugar entre uma e outra.
+
+### Divisão 1 — Layout de Batalha
+
+Possui: `scripts/tactics3d/TacticsHUD.gd`, `StatusPanel.gd`, `TileOverlay.gd`,
+`scripts/ui/*`.
+
+Pendência herdada: **alinhamento da arma no HUD** (frente 3 antiga).
+
+Regra que continua valendo: filho de `Container` não recebe `position` nem
+`size` à mão. Layout responsivo é aninhamento de container com `size_flags`.
+
+### Divisão 2 — Balanço
+
+Possui: `scripts/tactics/Bestiario.gd`, `scripts/progression/*`,
+`scripts/tactics/BuildLibrary.gd`, `TacticalBuild.gd`, `data/**` dos bichos,
+`tests/BalancoTests.gd`, `tests/ProgressionTests.gd`, e — acrescentado em
+30/08/2026 — `scripts/tactics/Condicoes.gd`. Condicao e economia de escolha
+como qualquer outro numero; o arquivo tinha ficado sem dono na lista original,
+e arquivo sem dono e o que gera pedido de permissao no meio do trabalho.
+
+Pendência herdada, e é a maior do projeto: **as 16 árvores de habilidade**. Há
+59 nós genéricos; nenhuma árvore pessoal.
+
+Regras que já custaram caro e não se renegociam:
+- recompensa se **calcula** (`Bestiario.exp_de`), não se digita;
+- a régua mede pela **melhor** das duas vias, física e mágica;
+- papel é promessa e promessa se **cobra** por teste (`Bestiario.PROMESSAS`);
+- **etiqueta não é comportamento**: papel novo precisa de desvio em `TacticsAI`;
+- ritmo alvo: 2 batalhas por nível, faixa aceita de 1,5 a 4.
+
+### Divisão 3 — Mundo
+
+Possui: `scripts/tactics3d/TerrainBuilder.gd`, `LowPoly.gd`, `TacticsCamera.gd`,
+`PSXMaterial.gd`, `RetroTexture.gd`, `scripts/tactics/TerrainMaps.gd`, e as
+telas de mapa-múndi.
+
+Estado: 20 campos, 12 regiões, 4 meios de travessia, tela de mapa entregue.
+
+Regras de geometria: `SurfaceTool` é o padrão (malha montada uma vez).
+`MultiMesh` para vegetação, lembrando que **não há culling por instância** — o
+conjunto inteiro desenha ou não desenha, então divida por região.
+
+### Divisão 4 — NPCs
+
+Território novo: não existe NPC, nem diálogo, nem cena fora de batalha no
+projeto hoje. Possuirá `scripts/npc/*`, `scenes/vila/*`, `data/dialogos/*`.
+
+Escopo aprovado: **arte + sistema de diálogo**, com uma cena de vila/hub
+navegável. Loja e missão ficam fora desta rodada.
+
+O que a pesquisa de RPGs de PS1 já fixou como convenção a seguir:
+- **caixa de diálogo em camada acima do cenário**, borda visível, fundo opaco
+  ou levemente translúcido — a leitura vem antes do efeito;
+- **nome de quem fala identificado** na caixa (convenção desde Final Fantasy II,
+  1988) — sem isso o jogador perde o fio numa roda de três NPCs;
+- **indicador de "há mais texto"** — o triângulo do Dragon Quest II. Sem ele o
+  jogador não sabe se aperta ou se a fala acabou;
+- **efeito de máquina de escrever com avanço por botão**: o texto entra letra a
+  letra, mas quem lê rápido pula a animação e vê o bloco inteiro. Nunca prender
+  o leitor rápido na animação;
+- **pausa por código de controle** dentro da fala (ordem de 15 quadros para um
+  quarto de segundo) para dar ritmo, não para atrasar.
+
+Isso é convenção de gênero, não asset de ninguém: forma da caixa, fonte e
+moldura são desenho original deste projeto.
+
+### Divisão 5 — Personagens
+
+Possui: `scripts/tactics3d/SpriteFactory.gd`, `CharacterModel3D.gd`, `Pixel.gd`,
+`UnitSprite3D.gd`, `CharacterAtlas.gd`, `BattleFX.gd`, `tools/Folha*.gd`.
+
+Pendência herdada: **animações** — golpe está medido do vídeo; magia, dano e
+vitória continuam simples.
+
+Ordem do cliente para a arte importada: **polir o que já tem**, não refazer.
+As duas folhas entregues são ilustrações DE folhas de sprite (sem alfa, sem
+grade regular, com ruído de compressão) — o recorte por inundação de borda está
+descrito na seção de 25/08 e continua sendo o caminho.
+
+Regras que ficam: arte desenhada ganha, o gerador cobre o resto; arma equipada
+derruba a arte desenhada e volta para o boneco gerado; **o retrato não cede**.
+
+## Arquivos compartilhados — só a Direção edita
+
+- `scenes/tactics/TacticsScene.gd` e `.tscn`
+- `project.godot`
+- `scripts/tactics/TacticalUnit.gd`, `TacticsBattle.gd`, `TacticalCombat.gd`,
+  `UnitFactory.gd`, `Identidades.gd`, `GridPathfinder.gd`, `BattleGrid.gd`
+- `tests/TacticsTests.gd`
+
+## Como as divisões conversam entre si
+
+Novo nesta reorganização, e é o ponto do cliente: **dúvida não sobe, atravessa**.
+A divisão que tem dúvida consulta diretamente a divisão dona do assunto. O que
+sobe para a direção é o resultado, e o pedido de mudança em arquivo alheio.
+
+Os pares que já se sabe que precisam conversar, e sobre o quê:
+
+| Par | O contrato entre elas |
+|---|---|
+| Personagens ↔ Layout | onde ficam os pés do sprite, e qual retrato o HUD lê |
+| Balanço ↔ Layout | que número a tela precisa mostrar para a escolha ter sentido |
+| Balanço ↔ Personagens | habilidade nova exige animação; animação sem número é enfeite |
+| Mundo ↔ Layout | a câmera não pode esconder o painel, e o painel não pode tapar o alvo |
+| Mundo ↔ NPCs | onde as vilas ficam no mapa, e como se entra nelas |
+| NPCs ↔ Personagens | o NPC e o herói têm de ser da mesma mão: escala, paleta, contorno |
+| NPCs ↔ Balanço | o que o NPC promete de recompensa tem de existir na conta |
+
+Regra dura: **conversa não autoriza escrita**. Combinar com a divisão vizinha
+não dá permissão de editar o arquivo dela. O pedido vai no relatório.
+
+## Cadência de pausa — acordo de 30/08/2026
+
+A cada **~60 minutos** a direção para no **primeiro ponto de entrega seguro**
+depois disso. Ponto seguro é: o jogo abre, a suíte roda verde, e nenhum arquivo
+está pela metade. Nunca parar no meio de um arquivo só porque deu a hora.
+
+Em cada pausa a direção entrega:
+1. o que cada divisão fez na hora;
+2. **o que testar**, passo a passo, e o que deve aparecer na tela;
+3. o que ficou pendente e por quê.
+
+O trabalho só recomeça quando o cliente mandar.
+
+## Referência: Arc the Lad III
+
+O cliente pediu que tudo se baseie nos modelos de Arc the Lad III. A regra 2 do
+projeto continua de pé e não conflita com isso, desde que se entenda o que
+"basear" significa aqui:
+
+**Entra:** proporção do boneco na tela, escala do personagem contra o cenário,
+altura e ângulo da câmera tática, ritmo de turno, densidade de informação no
+HUD, leitura de grade, cadência de fala.
+
+**Não entra:** sprite, retrato, cenário, ícone, nome, texto, logo, trilha, nome
+de habilidade, nome de item, nome de região. Nada de Arc the Lad III, Chrono
+Cross ou Final Fantasy X, nem redesenhado por cima.
+
+O motivo é o mesmo de sempre: **o jogo pode ser publicado.**
+
+## Divisão 5 — 2.2, a folha onde a arte se julga (e o 2.1 medido nela)
+
+`tools/FolhaPolimento.gd` — os dezesseis ampliados sobre uma régua. As outras
+folhas perguntam "cada um é diferente do outro?" e "este gesto se distingue do
+parado?". Esta pergunta a do item 2.1: **pisam na mesma linha e têm a mesma
+altura?** — e responde com número, não com impressão.
+
+```
+godot --headless --path . res://tools/FolhaPolimento.tscn -- --vista perfil --zoom 5
+```
+
+### O que ela achou
+
+**Pés: os dezesseis a zero.** Em frente, perfil e costas. O recortador já ancora
+pelos pés, então essa parte do 2.1 estava feita antes de eu chegar — e agora há
+como provar, em vez de supor.
+
+**Altura: uma exceção.** Ondina sai 5,6% mais baixa de perfil. É desenho, não
+recorte (a pose dela é encolhida); fica registrado como decisão de arte, não
+como defeito de corte.
+
+**Contorno: sujo nos dezesseis, e agora limpo.** De 5 a 27 cacos soltos e de 52 a
+103 pixels de franja fantasma por herói. Corrigido em `corta_folhas.py` com
+`limpar_franja`, e o resultado é **zero em todas as três vistas**.
+
+### Três iterações perdidas pelo mesmo erro, e ele é meu
+
+O conserto certo levou quatro tentativas, e as três primeiras falharam sempre
+pela mesma razão. Vale escrito porque é a regra do dia aplicada a mim:
+
+1. **Limpei antes de reamostrar.** Rodei o corte inteiro e a medição voltou
+   idêntica ao pixel. `encaixar` reescala, e reamostrar INVENTA meio alfa: eu
+   estava limpando o que seria jogado fora. **A última palavra sobre a borda tem
+   de vir depois da última reamostragem.**
+2. **Limiar diferente nos dois lados.** O disco dizia zero fantasma e a folha
+   dizia cinquenta. O limpador usava 200/255 e a folha usava 0,9.
+3. **Vizinhança diferente nos dois lados** — duas vezes, na franja e na ilha. O
+   limpador liga diagonais, a folha não ligava. Um par de pixels preso ao corpo
+   pela quina era corpo para um e caco solto para o outro.
+
+Nos três casos eu cheguei a suspeitar do importador do Godot antes de desconfiar
+de mim. A regra que fica: **quando dois instrumentos meus discordam, o primeiro
+suspeito é a definição, não o mundo.** E o corolário do dia continua valendo —
+número idêntico depois de uma mudança é sinal de que a mudança não está no
+caminho.
+
+### O que a folha não responde
+
+Se a arte é BOA. Ela mede alinhamento, escala e sujeira de borda, que são
+propriedades geométricas. Não diz se o rosto lê, se a paleta combina, nem se a
+silhueta é reconhecível a quarenta pixels. **Verde ali não é licença para não
+olhar a imagem.**
+
+## Divisão 5 — 2.3: três gestos que estavam parados, e o instrumento que não olhava
+
+Antes de animar, contei. Imagens DISTINTAS por bytes, nos dezesseis e nas três
+vistas:
+
+```
+magia    4 poses na tabela  ->  2 imagens
+dano     2 poses            ->  1 imagem
+vitória  1 pose             ->  1 imagem
+```
+
+A tabela de tempos da magia gastava quatro passos e o olho via dois. O "segundo
+quadro, mais brando" do dano era o primeiro de novo. E a comemoração era um
+boneco parado **três segundos** — o último quadro de uma batalha ganha, o
+momento mais importante do jogo e o mais imóvel.
+
+**Ter pose na tabela e ter imagem na tela são coisas diferentes**, e só a
+contagem separa as duas.
+
+### O conserto não inventa desenho
+
+Quando duas poses caem na mesma célula, a segunda ganha quadro derivado —
+`respiro` desce o tronco, `passo` desce as pernas. Foi assim que a caminhada
+ganhou o terceiro quadro, e é a mesma gramática. `conjura_b`, `magia_b`,
+`dano_b` e o novo `vitoria_b` entraram em `DERIVADA`.
+
+Dois consertos de fundo vieram junto:
+
+- **O socorro estava achatando o par.** Quando falta a célula de dano — oito dos
+  dezesseis —, `SOCORRO` sobrescrevia a derivada, e `dano` e `dano_b` viravam a
+  mesma imagem. O socorro existe para quem não tem o desenho ter alguma reação;
+  achatando os dois quadros num só, devolvia o defeito que veio consertar. Agora
+  o segundo quadro recebe `cambaleio_b`, a versão branda: o corpo voltando.
+- **Os tempos do dano viraram tabela** (`TEMPOS_DO_DANO`). Eram dois
+  `definir_pose` soltos dentro de `apanhar()`, e é exatamente por isso que o
+  defeito sobreviveu — a folha de conferência lê as tabelas, e o que está escrito
+  à mão dentro de uma função está fora do alcance dela.
+
+Depois: **magia 4/4, dano 2/2, vitória 2/2**, no pior caso dos dezesseis.
+
+### O instrumento só acha defeito onde ele olha
+
+`FolhaGolpe` cobria golpe e magia. Dano e vitória estavam fora do alcance dela, e
+foi por isso que "vitória é uma imagem só" viveu sob conferência verde. Ela passou
+a ler as **quatro** tabelas, iterando uma lista em vez de duas variáveis com nome
+fixo — era essa a razão de acrescentar um gesto exigir mexer em três lugares.
+
+E o alarme foi calibrado depois de sair errado: a primeira versão comparava as
+imagens com o número de PASSOS e gritava em todo mundo, porque o golpe tem cinco
+tempos e duas células de arte, e a vitória alterna dois quadros de propósito.
+Passou a comparar com as poses distintas. **Alarme que dispara sempre é alarme
+que se aprende a ignorar**, e aí ele deixa de servir no dia em que houver defeito.
+
+`golpe 2/5` fica documentado no cabeçalho como esperado e por quê — a folha do
+cliente tem uma célula de guarda e uma de golpe, e os cinco tempos são medidos do
+vídeo e não se mexe.

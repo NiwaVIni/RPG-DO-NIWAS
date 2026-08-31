@@ -266,6 +266,40 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 	var melhor := 0.0
 	var perto := 9999
 
+	## Habilidade que a unidade usa em SI MESMA — se fechar, se abençoar.
+	##
+	## Estas eram invisíveis para a IA, e o buraco era estrutural: o laço de
+	## pontuação percorre os ALVOS, que são os oponentes, e pula quem é do mesmo
+	## time. Uma habilidade que se aplica em quem a lança nunca encontrava um
+	## alvo para ser pontuada contra, então nunca valia nada, então nunca era
+	## escolhida.
+	##
+	## Achado medindo, e não lendo: a simulação contou "Fechar" (o Guardião de
+	## Pedra se blindando) como **oferecida e nunca escolhida** em quarenta
+	## batalhas. O teste de tabela dizia que ela existia e que era diferente da
+	## outra — e as duas coisas eram verdade. **Existir e ser escolhido são
+	## perguntas diferentes.**
+	##
+	## Vale menos que atacar de propósito (`PESO_PODER_ATACAR * 0.55`): um
+	## tanque que passa a batalha se blindando é tão sem graça de enfrentar
+	## quanto um que só bate. Ela ganha quando bater não é opção — ninguém ao
+	## alcance — ou quando a unidade está machucada.
+	for skill: TacticalSkill in repertorio:
+		if skill == null or skill.alvo != "aliado" or skill.alcance_max > 0:
+			continue
+		var proveito := 0.0
+		if skill.tipo == "cura":
+			proveito += (u.max_hp - u.hp) * skill.poder * 0.5
+		if skill.condicao != "" and not u.tem_condicao(skill.condicao):
+			proveito += _nota_condicao(u, u, skill)
+		if proveito > 0.0:
+			proveito += PESO_PODER_ATACAR * 0.55
+			if proveito > melhor:
+				melhor = proveito
+				saida["acao"] = "habilidade"
+				saida["alvo"] = destino
+				saida["habilidade"] = skill
+
 	for alvo in alvos:
 		var d := BattleGrid.distancia(destino, alvo.cell)
 		perto = mini(perto, d)

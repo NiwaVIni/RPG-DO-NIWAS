@@ -588,17 +588,33 @@ func conjurar() -> void:
 ## informação fica toda no desenho e o efeito fica todo no ESTÔURO.
 ##
 ## Vale igual para os dois lados: aliado e inimigo usam esta mesma rotina.
+## Os tempos do DANO, agora em tabela como os outros.
+##
+## Eram dois `definir_pose` soltos dentro de `apanhar()`. Vira dado pelo mesmo
+## motivo que os do golpe viraram: a folha de conferência LÊ as tabelas em vez
+## de guardar cópia, e o que está escrito à mão dentro de uma função é
+## exatamente o que ela não consegue conferir. Foi assim que "dano mostra uma
+## imagem só" sobreviveu — a folha cobria golpe e magia, e o dano estava fora
+## do alcance dela.
+##
+## Meio segundo largo no primeiro: o alvo tem de ficar visível na pose de dano
+## enquanto o número ainda sobe, senão o jogador lê o número e não vê em quem
+## ele caiu. O segundo é o corpo voltando, e é curto.
+const TEMPOS_DO_DANO: Array[Dictionary] = [
+	{"pose": "dano", "seg": 0.30},
+	{"pose": "dano_b", "seg": 0.16},
+]
+
+
 func apanhar(_de: Vector3) -> void:
 	_empurrao = Vector3.ZERO
 	_esmaga = Vector2.ONE
-	## Meio segundo largo. O alvo tem de ficar visível na pose de dano
-	## enquanto o número ainda está subindo, senão o jogador lê o número
-	## e não vê em quem ele caiu.
-	definir_pose("dano", 0.44)
+	definir_pose(String(TEMPOS_DO_DANO[0]["pose"]), 0.44)
 	var tw := create_tween()
-	tw.tween_interval(0.30)
-	## Um segundo quadro, mais brando, antes de voltar ao parado.
-	tw.tween_callback(func(): definir_pose("dano_b", 0.16))
+	tw.tween_interval(float(TEMPOS_DO_DANO[0]["seg"]))
+	var qual := String(TEMPOS_DO_DANO[1]["pose"])
+	var quanto := float(TEMPOS_DO_DANO[1]["seg"])
+	tw.tween_callback(func(): definir_pose(qual, quanto))
 
 
 ## Esquivar: o golpe passou e o corpo saiu da linha dele.
@@ -690,9 +706,34 @@ func curar_efeito() -> void:
 	_flash = 0.8
 
 
+## Os tempos da COMEMORAÇÃO.
+##
+## Era `definir_pose("vitoria", 3.0)`: **uma imagem segurada três segundos**.
+## Contei, não supus — uma imagem, nos dezesseis e nas três vistas. Três
+## segundos é muito tempo para um boneco imóvel, e este é o último quadro de
+## uma batalha ganha: era o momento mais importante do jogo e o mais parado.
+##
+## O ritmo é o inverso do golpe de propósito. O golpe segura o quadro forte e
+## resolve rápido; a comemoração ergue rápido e SUSTENTA, com o corpo assentando
+## duas vezes no meio. É a diferença entre um gesto que acontece com o inimigo
+## e um gesto que acontece com quem joga.
+const TEMPOS_DA_VITORIA: Array[Dictionary] = [
+	{"pose": "vitoria", "seg": 0.55},
+	{"pose": "vitoria_b", "seg": 0.35},
+	{"pose": "vitoria", "seg": 0.55},
+	{"pose": "vitoria_b", "seg": 0.35},
+	{"pose": "vitoria", "seg": 1.20},
+]
+
+
 ## Comemoração de vitória, para a cena chamar no fim.
 func comemorar() -> void:
-	definir_pose("vitoria", 3.0)
+	var tw := create_tween()
+	for passo: Dictionary in TEMPOS_DA_VITORIA:
+		var qual := String(passo["pose"])
+		var quanto := float(passo["seg"])
+		tw.tween_callback(func() -> void: definir_pose(qual, quanto))
+		tw.tween_interval(quanto)
 
 
 ## Entrada em campo de quem chega com a batalha já em curso.

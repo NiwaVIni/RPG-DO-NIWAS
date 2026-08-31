@@ -14,8 +14,14 @@ extends Node
 ## "pode estar certo" não é resposta. A folha CONTA as imagens distintas, por
 ## bytes, e diz de cada personagem quantas ele realmente mostra.
 ##
-## Um personagem que mostra **uma** imagem só no golpe inteiro está quebrado: o
+## Um personagem que mostra **uma** imagem só num gesto inteiro está quebrado: o
 ## ataque dele é um boneco parado enquanto um número aparece do outro lado.
+##
+## **`golpe 2/5` NÃO é defeito, e vale saber antes de tentar consertar.** A folha
+## do cliente traz uma célula de guarda e uma de golpe, e os cinco tempos foram
+## medidos do vídeo de referência e não se mexe — ordem do cliente. Animação de
+## quadro segurado vive de poucas imagens paradas por muito tempo; o que ela não
+## pode ter é UMA.
 ##
 ##   godot --headless --path . res://tools/FolhaGolpe.tscn
 ##
@@ -40,10 +46,25 @@ func _ready() -> void:
 	## As colunas são os passos das DUAS tabelas do `UnitSprite3D`, na ordem em
 	## que o jogo as executa. Lidas de lá, e não copiadas: uma folha que guarda
 	## sua própria cópia dos tempos mente no dia em que alguém mexer num só lado.
+	## QUATRO tabelas, e não duas.
+	##
+	## A folha cobria golpe e magia, e por isso "dano mostra uma imagem só" e
+	## "vitória é um boneco parado três segundos" viveram sob conferência verde.
+	## **O instrumento só acha defeito onde ele olha**, e não havia nada dizendo
+	## que ele olhava para dois dos quatro gestos.
+	var tabelas := [
+		["golpe", UnitSprite3D.TEMPOS_DO_GOLPE],
+		["magia", UnitSprite3D.TEMPOS_DA_MAGIA],
+		["dano", UnitSprite3D.TEMPOS_DO_DANO],
+		["vitória", UnitSprite3D.TEMPOS_DA_VITORIA],
+	]
 	var passos: Array[Dictionary] = []
-	passos.assign(UnitSprite3D.TEMPOS_DO_GOLPE)
-	var n_golpe := passos.size()
-	passos.append_array(UnitSprite3D.TEMPOS_DA_MAGIA)
+	var faixa: Array[Vector2i] = []
+	for t in tabelas:
+		var ini := passos.size()
+		passos.append_array(t[1])
+		faixa.append(Vector2i(ini, passos.size()))
+	var n_golpe: int = faixa[0].y
 
 	var cel_l := SpriteFactory.L * ZOOM + MARGEM
 	var cel_a := SpriteFactory.A * ZOOM + MARGEM
@@ -61,30 +82,43 @@ func _ready() -> void:
 		## colunas como uma sequência só.
 		_coluna(folha, n_golpe * cel_l - MARGEM / 2, Color(0.13, 0.13, 0.17, 1.0))
 
-		var vistos_golpe := {}
-		var vistos_magia := {}
+		## Um conjunto de marcas por tabela. Antes eram duas variáveis com nome
+		## fixo, e foi por isso que acrescentar uma terceira animação exigiu
+		## mexer em três lugares: o instrumento sabia contar dois gestos, e só.
+		var contagem: Array = []
+		for _t in range(tabelas.size()):
+			contagem.append({})
 		for c in range(passos.size()):
 			var pose := String(passos[c]["pose"])
 			var img := SpriteFactory.sprite(u, pose, vista).get_image()
 			_colar(folha, img, c * cel_l, linha * cel_a + MARGEM / 2)
 			var marca := hash(img.get_data())
-			if c < n_golpe:
-				vistos_golpe[marca] = true
-			else:
-				vistos_magia[marca] = true
+			for t in range(tabelas.size()):
+				if c >= faixa[t].x and c < faixa[t].y:
+					(contagem[t] as Dictionary)[marca] = true
 
 		var arte := ArteImportada.arquetipo_de(u)
 		var aviso := ""
-		if vistos_golpe.size() <= 1:
-			aviso = "  <<< GOLPE PARADO"
-			quebrados += 1
-		if vistos_magia.size() <= 1:
-			aviso += "  <<< MAGIA PARADA"
-			quebrados += 1
-		print("%-9s %-14s golpe %d/%d imagens   magia %d/%d%s" % [
-			nome, arte if arte != "" else "(gerado)",
-			vistos_golpe.size(), n_golpe,
-			vistos_magia.size(), passos.size() - n_golpe, aviso])
+		var texto := "%-9s %-14s" % [nome, arte if arte != "" else "(gerado)"]
+		for t in range(tabelas.size()):
+			var quantas: int = (contagem[t] as Dictionary).size()
+			## O denominador é quantas POSES DISTINTAS a tabela pede, e não quantos
+			## passos ela tem.
+			##
+			## A primeira versão comparava com o número de passos e gritava em todo
+			## mundo: o golpe tem cinco tempos e duas poses de arte, e a vitória
+			## alterna dois quadros em cinco passos de propósito. **Alarme que
+			## dispara sempre é alarme que se aprende a ignorar**, e aí ele deixa de
+			## servir no dia em que houver defeito de verdade.
+			var poses := {}
+			for k in range(faixa[t].x, faixa[t].y):
+				poses[String(passos[k]["pose"])] = true
+			texto += "  %s %d/%d" % [String(tabelas[t][0]), quantas, poses.size()]
+			## SÓ uma imagem é animação parada, e isso é sempre defeito.
+			if quantas <= 1:
+				aviso += "  <<< %s PARADA" % String(tabelas[t][0]).to_upper()
+				quebrados += 1
+		print("%s%s" % [texto, aviso])
 
 	var destino := "user://folha_golpe.png"
 	var erro := folha.save_png(destino)

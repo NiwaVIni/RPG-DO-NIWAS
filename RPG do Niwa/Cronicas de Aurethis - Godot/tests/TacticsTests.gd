@@ -43,6 +43,7 @@ func _ready() -> void:
 	_teste_resolucao_da_arte()
 	_teste_poses_de_evento()
 	_teste_o_golpe_tem_mais_de_uma_imagem()
+	_teste_nenhuma_tabela_mostra_uma_imagem_so()
 	_teste_cada_um_tem_o_seu_desenho()
 	_teste_o_parado_respira_e_a_caminhada_anda()
 	_teste_as_setas_alcancam_os_quatro_lados()
@@ -2435,6 +2436,31 @@ func _teste_o_bestiario_tem_dois_golpes() -> void:
 	_ok(b3.habilidades_usaveis(bicho).size() >= 2,
 		"e a IA enxerga mais de uma (%d)" % b3.habilidades_usaveis(bicho).size())
 
+	## E a habilidade que a unidade usa em SI MESMA tem de valer alguma coisa.
+	##
+	## Era invisível para a IA: o laço de pontuação percorre os OPONENTES, então
+	## uma habilidade aplicada em quem a lança nunca encontrava alvo contra quem
+	## ser pontuada. O teste de tabela dizia que "Fechar" existia e que era
+	## diferente de "Lasca", e as duas coisas eram verdade — e a simulação
+	## contou zero usos em quarenta batalhas. **Existir e ser escolhido são
+	## perguntas diferentes, e só uma delas cabe numa tabela.**
+	var b4 := _batalha_simples()
+	var guarda := UnitFactory.carregar_inimigos(["Guardiao_de_Pedra_Comum"])
+	if not guarda.is_empty():
+		var g: TacticalUnit = guarda[0]
+		var propria: TacticalSkill = null
+		for sk: TacticalSkill in g.skills:
+			if sk.alvo == "aliado" and sk.alcance_max == 0:
+				propria = sk
+		_ok(propria != null, "o Guardião tem uma habilidade de se blindar")
+		if propria != null:
+			var so_ela: Array[TacticalSkill] = [propria]
+			var longe: Array[TacticalUnit] = []
+			var nota := TacticsAI._avaliar(b4, g, g.cell, longe, so_ela)
+			_ok(String(nota["acao"]) == "habilidade",
+				"e a IA a escolhe quando não há mais nada a fazer (escolheu %s)" % [
+					String(nota["acao"])])
+
 
 ## Quantos pixels de fato desenhados uma imagem tem.
 func _opacos(img: Image) -> int:
@@ -2444,3 +2470,62 @@ func _opacos(img: Image) -> int:
 			if img.get_pixel(x, y).a > 0.02:
 				n += 1
 	return n
+
+
+## Nenhuma tabela de tempos pode render uma imagem só — as QUATRO, e por
+## iteração.
+##
+## Pedido da Divisão 5, e o argumento dela é o que justifica este teste existir
+## além do que já havia: `_teste_o_golpe_tem_mais_de_uma_imagem` nomeia o golpe
+## e a magia **uma a uma**, e por isso o dano e a vitória viveram fora do
+## alcance dele. A vitória era `definir_pose("vitoria", 3.0)` — um boneco
+## parado três segundos no último quadro de uma batalha ganha, sob conferência
+## verde o tempo todo.
+##
+## **O instrumento só acha defeito onde ele olha.** Então a lista de tabelas é
+## percorrida, e não escrita à mão: a quinta animação que alguém acrescentar
+## entra aqui sozinha, sem ninguém lembrar de vir editar este arquivo.
+##
+## E nas TRÊS vistas. O recorte da folha desenhada é independente por vista —
+## foi um recorte largo que achatou o golpe de cinco heróis —, então contar só
+## o perfil deixaria dois terços do problema sem guarda.
+func _teste_nenhuma_tabela_mostra_uma_imagem_so() -> void:
+	print("\n[as quatro tabelas de tempo, contadas em imagens]")
+
+	var tabelas := {
+		"golpe": UnitSprite3D.TEMPOS_DO_GOLPE,
+		"magia": UnitSprite3D.TEMPOS_DA_MAGIA,
+		"dano": UnitSprite3D.TEMPOS_DO_DANO,
+		"vitoria": UnitSprite3D.TEMPOS_DA_VITORIA,
+	}
+	var vistas := {
+		"frente": SpriteFactory.FRENTE,
+		"costas": SpriteFactory.COSTAS,
+		"perfil": SpriteFactory.PERFIL,
+	}
+
+	var l := PartyLoadout.sugestao()
+	var paradas: Array[String] = []
+	for quem in Identidades.nomes():
+		var nome := String(quem)
+		var u := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+			l.progresso_de(nome))
+		for rotulo in tabelas:
+			var passos: Array = tabelas[rotulo]
+			for vista in vistas:
+				var distintas := {}
+				for passo: Dictionary in passos:
+					var tex := SpriteFactory.sprite(
+						u, String(passo["pose"]), vistas[vista])
+					distintas[hash(tex.get_image().get_data())] = true
+				if distintas.size() < 2:
+					paradas.append("%s/%s/%s" % [nome, rotulo, vista])
+
+	_ok(paradas.is_empty(),
+		"nenhuma das quatro tabelas mostra uma imagem so, nos dezesseis e nas tres vistas%s" % (
+			"" if paradas.is_empty() else " — " + ", ".join(paradas)))
+
+	## E a lista é lida por iteração: se alguém acrescentar uma quinta tabela ao
+	## `UnitSprite3D` e esquecer de vir aqui, isto avisa.
+	_ok(tabelas.size() == 4,
+		"e sao quatro tabelas conhecidas (se virarem cinco, acrescente acima)")

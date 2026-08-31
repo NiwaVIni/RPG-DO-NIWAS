@@ -117,8 +117,53 @@ const TABELA := {
 		"cor": Color(0.55, 0.72, 0.90),
 		"texto": "Alcança menos casas ao andar.",
 	},
+	## --- As tres da passada das arvores pessoais ----------------------------
+	##
+	## As dezesseis arvores trouxeram habilidades que precisavam de condicao, e a
+	## primeira versao delas INVENTOU tres nomes que nao existiam aqui. As tres
+	## voltaram pela arbitracao da Direcao, e duas voltaram mudadas — o registro
+	## do que foi negado importa mais que o do que foi aceito.
+	##
+	## A regra que decidiu as tres: **so existem DANO e MODIFICADOR.** Uma
+	## condicao que faz algo especial e uma regra que so existe num lugar, e
+	## regra que so existe num lugar e a que ninguem lembra de conferir.
+	"cegueira": {
+		"nome": "Cegueira", "familia": MODIFICADOR, "turnos": 2,
+		"stat": "atk", "fator": 0.55, "bom": false,
+		"cor": Color(0.42, 0.40, 0.48),
+		"texto": "Quem nao enxerga nao mira: ataque fisico quase pela metade.",
+	},
+	## `silencio` foi pedida como BLOQUEIO de magia e negada assim.
+	##
+	## Bloquear uma acao e a terceira familia disfarcada: seria a unica condicao
+	## do jogo que impede em vez de piorar. Enfraquecer a magia diz a mesma coisa
+	## — a voz nao sai inteira — sem abrir a porta que o projeto fechou.
+	"silencio": {
+		"nome": "Silencio", "familia": MODIFICADOR, "turnos": 2,
+		"stat": "mat", "fator": 0.55, "bom": false,
+		"cor": Color(0.58, 0.56, 0.70),
+		"texto": "A conjuracao sai pela metade.",
+	},
+	## E esta e a que mais custou, porque o nome dela e a licao.
+	##
+	## Foi pedida como `congelamento`: perder o turno. NEGADO, e nao por gosto —
+	## perder o turno esta fora deste sistema de proposito (ver o cabecalho), e
+	## a decisao e mais velha que a passada que a pediu.
+	##
+	## O caminho legal ja estava escrito aqui do lado, na `lentidao`: prender no
+	## lugar e `move_range` baixo, e `INTEIROS` garante que ele nunca chega a
+	## zero. A unidade CONTINUA AGINDO — so nao anda.
+	##
+	## E o nome mudou junto, porque `congelamento` prometia o que a condicao nao
+	## faz. `pes_de_gelo` diz exatamente o que acontece: se a Ymira congela, ela
+	## congela os pes, nao o turno.
+	"pes_de_gelo": {
+		"nome": "Pes de Gelo", "familia": MODIFICADOR, "turnos": 2,
+		"stat": "move_range", "fator": 0.35, "bom": false,
+		"cor": Color(0.66, 0.88, 0.98),
+		"texto": "Anda quase nada. Age normalmente.",
+	},
 }
-
 ## Os atributos que uma condição pode empurrar. Fechado de propósito: a regra do
 ## projeto é que não se inventa atributo, e uma condição que mexesse em algo fora
 ## desta lista inventaria um pela porta dos fundos.

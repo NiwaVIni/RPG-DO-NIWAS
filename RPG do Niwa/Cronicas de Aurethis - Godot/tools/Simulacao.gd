@@ -18,6 +18,12 @@ extends Node
 ##   --inimigos <a,b>   nomes do bestiário (padrão: um grupo misto de quatro)
 ##   --skill <id>       a habilidade que o grupo leva (padrão: sopro_frio)
 ##
+## ## O que este instrumento NÃO responde
+##
+## Se a batalha é DIVERTIDA, se a animação lê, ou se o jogador entende por que
+## perdeu. Ele conta turnos e vitórias, e é só isso que ele sabe. **Verde aqui
+## não é licença para não jogar.**
+##
 ## ## Por que os dois lados são jogados pela mesma IA
 ##
 ## Porque isto NÃO mede se a IA é boa — mede se uma mudança de conteúdo desloca
@@ -50,9 +56,17 @@ func _ready() -> void:
 	## isso é uma informação diferente de "está forte" ou "está fraca".
 	var aplicadas := {}
 	var vida_de_condicao := 0.0
+	## Quantas vezes cada habilidade foi ESCOLHIDA em campo.
+	##
+	## Existe por uma lição cara: dei a cada família do bestiario um segundo
+	## golpe, escrevi um teste cobrando que os dois existem e cobrem situações
+	## diferentes, e o teste passou. **Existir e ser escolhido são perguntas
+	## diferentes.** Uma habilidade que a IA nunca prefere está na ficha e não
+	## está no jogo, e nenhum teste de tabela sabe disso.
+	var usos := {}
 
 	for i in range(quantas):
-		var r := _uma_batalha(i, nomes, qual, sem, aplicadas)
+		var r := _uma_batalha(i, nomes, qual, sem, aplicadas, usos)
 		if r["venceu"]:
 			vitorias += 1
 		turnos_total += int(r["turnos"])
@@ -82,12 +96,32 @@ func _ready() -> void:
 				mortas.append(Condicoes.nome_de(String(id)))
 		if not mortas.is_empty():
 			print("  <<< NUNCA APARECEU: %s" % ", ".join(mortas))
+
+	## As habilidades que o BESTIARIO tinha para usar, e quantas vezes usou.
+	## Zero numa que estava disponível é conteúdo morto — a mesma linha de
+	## raciocínio do medidor de poses da frente de arte.
+	print("  habilidades escolhidas em campo:")
+	var oferecidas := {}
+	for nome_i in nomes:
+		var ed := load("res://data/enemies/%s.tres" % String(nome_i)) as EnemyData
+		if ed == null:
+			continue
+		for sk: TacticalSkill in Bestiario.habilidades_de(ed):
+			oferecidas[sk.nome] = true
+	for chave in usos.keys():
+		print("    %-22s %d" % [String(chave), int(usos[chave])])
+	var nunca: Array[String] = []
+	for nome_h in oferecidas.keys():
+		if int(usos.get(nome_h, 0)) == 0:
+			nunca.append(String(nome_h))
+	if not nunca.is_empty():
+		print("  <<< OFERECIDA E NUNCA ESCOLHIDA: %s" % ", ".join(nunca))
 	get_tree().quit(0)
 
 
 ## Uma batalha inteira, com os dois lados na mão da IA.
 func _uma_batalha(semente: int, nomes: PackedStringArray, qual: String,
-		sem: bool, aplicadas: Dictionary) -> Dictionary:
+		sem: bool, aplicadas: Dictionary, usos: Dictionary) -> Dictionary:
 	var b := TacticsBattle.new(semente)
 	var l := PartyLoadout.sugestao()
 	var grupo: Array[TacticalUnit] = []
@@ -152,8 +186,11 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, qual: String,
 				u.moved = true
 		match plano.acao:
 			"atacar":
+				usos["(ataque comum)"] = int(usos.get("(ataque comum)", 0)) + 1
 				b.atacar(plano.alvo)
 			"habilidade":
+				var nome_h: String = plano.habilidade.nome
+				usos[nome_h] = int(usos.get(nome_h, 0)) + 1
 				b.usar_habilidade(plano.habilidade, plano.alvo)
 		b.avancar_turno()
 
