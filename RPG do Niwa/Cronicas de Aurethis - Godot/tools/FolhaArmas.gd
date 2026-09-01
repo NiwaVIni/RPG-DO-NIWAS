@@ -16,7 +16,7 @@ extends Node
 ##   godot --headless --path . res://tools/FolhaArmas.tscn
 ##
 ## Argumentos depois de `--`:
-##   --quem <Nome>   de quem é o corpo (padrão: Kael, o mais neutro do elenco)
+##   --quem <Nome>   de quem é o corpo (padrão: Ronin, o mais neutro do elenco)
 
 ## As colunas. Parado de frente e de perfil primeiro, porque é assim que a arma
 ## aparece 90% do tempo de jogo; depois os três tempos que mais mexem no ângulo,
@@ -34,10 +34,10 @@ const MARGEM := 6
 
 
 func _ready() -> void:
-	var quem := _arg("--quem", "Kael")
+	var quem := _arg("--quem", "Ronin")
 	if not Identidades.tem(quem):
-		push_warning("--quem %s não está em Identidades; usando Kael." % quem)
-		quem = "Kael"
+		push_warning("--quem %s não está em Identidades; usando Ronin." % quem)
+		quem = "Ronin"
 
 	## Uma linha por arma, mais uma para a arma de identidade da pessoa: sem
 	## essa primeira linha não há com o que comparar, e o ponto da folha é

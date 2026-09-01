@@ -13,7 +13,7 @@ extends Node3D
 ## em vez de todos ao mesmo tempo.
 
 const CHARACTER_DIR := "res://data/characters/"
-const ACTIVE_NAMES := ["Kael", "Wren", "Garrik"]
+const ACTIVE_NAMES := ["Ronin", "Gabideus", "Kobbin"]
 const BATTLE_LEVEL := 5
 
 ## O grupo fica adiantado no palco, mas não tão à frente a ponto de a HUD

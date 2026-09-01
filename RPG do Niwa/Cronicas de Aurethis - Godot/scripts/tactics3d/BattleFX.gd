@@ -127,14 +127,14 @@ static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
 ## ## Por que a identidade do remate vive AQUI, e não na pose do boneco
 ##
 ## Contei os dezesseis remates: **quinze são área centrada num tile, e um só
-## toca corpo** (o `kael_golpe_de_misericordia`). Naqueles quinze, o que o olho
+## toca corpo** (o `ronin_golpe_de_misericordia`). Naqueles quinze, o que o olho
 ## lê é o CHÃO: a figura que acende e o sentido em que ela se move. O corpo faz
 ## o mesmo gesto de sempre e ninguém repara nele, porque ninguém está olhando
 ## para ele.
 ##
 ## Isso explica uma economia que, sem a contagem escrita, pareceria preguiça
 ## daqui a três meses: a passada de POSE dos remates é de duas famílias de gesto
-## (área física e área mágica) mais um gesto próprio para o remate do Kael — e
+## (área física e área mágica) mais um gesto próprio para o remate do Ronin — e
 ## não dezesseis desenhos. **15/1.**
 ##
 ## Medido com `tools/FolhaRemate.tscn`, que fotografa os dois de um par nos
@@ -145,37 +145,37 @@ static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
 ## SENTIDO DO MOVIMENTO, que é o que o olho lê primeiro num tabuleiro visto de
 ## cima — antes da cor e muito antes do texto.
 const ASSINATURAS := {
-	"pyrrhus_incendio_curto": "_incendio_rasteiro",
-	"sable_forno": "_forno_que_sobe",
-	"ondina_mare_alta": "_mare_que_sobe",
-	"ymira_inverno": "_gelo_que_prende",
-	"sela_coro_final": "_coro_que_abre",
-	"tobias_ultimo_capitulo": "_capitulo_que_fecha",
+	"bradesco_incendio_curto": "_incendio_rasteiro",
+	"alan_forno": "_forno_que_sobe",
+	"vicent_mare_alta": "_mare_que_sobe",
+	"niwa_inverno": "_gelo_que_prende",
+	"mv_coro_final": "_coro_que_abre",
+	"lucca_ultimo_capitulo": "_capitulo_que_fecha",
 }
 
 
-## Pyrrhus: incêndio CURTO, e curto quer dizer rasteiro. Nada sobe.
+## Bradesco: incêndio CURTO, e curto quer dizer rasteiro. Nada sobe.
 static func _incendio_rasteiro(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_anel(pai, pos, cor, 4.2, 0.30)
 	_anel(pai, pos, cor.lightened(0.30), 3.0, 0.22)
 	_faiscas(pai, pos, cor, 12, 0.5)
 
 
-## Sable: FORNO. O calor sobe e fica; o chão quase não participa.
+## Alan: FORNO. O calor sobe e fica; o chão quase não participa.
 static func _forno_que_sobe(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_coluna(pai, pos, cor, 3.2, 0.75, true)
 	_clarao(pai, pos + Vector3(0, 1.6, 0), cor.lightened(0.2), 1.4, 0.45)
 	_faiscas(pai, pos, cor, 8, 3.0)
 
 
-## Ondina: a MARÉ sobe e volta. Coluna larga e anel que abre atrás dela.
+## Vicent: a MARÉ sobe e volta. Coluna larga e anel que abre atrás dela.
 static func _mare_que_sobe(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_coluna(pai, pos, cor, 2.6, 0.70, true)
 	_anel(pai, pos, cor, 4.0, 0.62)
 	_anel(pai, pos, cor.lightened(0.35), 2.4, 0.44)
 
 
-## Ymira: o gelo PRENDE OS PÉS. Ordem da direção, e ela está certa — a
+## Niwa: o gelo PRENDE OS PÉS. Ordem da direção, e ela está certa — a
 ## habilidade cobra movimento, então o efeito tem de estar onde o movimento
 ## acontece. Nada acima do joelho, e o anel não abre: ele fecha.
 static func _gelo_que_prende(pai: Node3D, pos: Vector3, cor: Color) -> void:
@@ -184,14 +184,14 @@ static func _gelo_que_prende(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_anel(pai, pos, cor.lightened(0.45), 1.2, 0.30)
 
 
-## Sela: o coro ABRE. Quatro anéis em cascata, cada um maior e mais lento.
+## MV: o coro ABRE. Quatro anéis em cascata, cada um maior e mais lento.
 static func _coro_que_abre(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	for i in range(4):
 		_anel(pai, pos, cor if i % 2 == 0 else cor.lightened(0.3),
 			1.8 + 0.9 * float(i), 0.28 + 0.12 * float(i))
 
 
-## Tobias: o capítulo FECHA. É o único efeito do jogo que converge, e é por isso
+## Lucca: o capítulo FECHA. É o único efeito do jogo que converge, e é por isso
 ## que ele não se confunde com o coro nem com nada: tudo o mais no jogo abre.
 static func _capitulo_que_fecha(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_anel_fechando(pai, pos, cor, 4.2, 0.50)

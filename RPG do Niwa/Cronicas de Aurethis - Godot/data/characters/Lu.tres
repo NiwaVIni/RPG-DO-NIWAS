@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
-[ext_resource type="Resource" path="res://data/classes/Bardo.tres" id="2"]
+[ext_resource type="Resource" path="res://data/classes/Guerreiro.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
-character_name = "Vex"
-role_name = "Bardo/Suporte"
-weapon = "Alaúde"
-element = "Som/Status"
+character_name = "Lu"
+role_name = "Guerreiro"
+weapon = "Machado duplo"
+element = "Físico"
 class_data = ExtResource("2")
 subtype = "ofensivo"
-skill_ids = Array[String](["vex_cancao_coragem", "vex_sinfonia_caos"])
+skill_ids = Array[String](["lu_golpe_duplo", "lu_furia_machado_duplo"])

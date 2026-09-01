@@ -448,7 +448,7 @@ func _iniciar_batalha() -> void:
 	## esconde justamente os problemas de sobreposição.
 	if _demo_tela == "bau":
 		acampamento.abrir(_loadout)
-		var quem := Snapshot.arg("--quem", "Rook")
+		var quem := Snapshot.arg("--quem", "Hanz")
 		if not _loadout.elenco.has(quem):
 			push_warning("--quem %s não está no elenco; usando o primeiro." % quem)
 			quem = String(_loadout.elenco[0])
@@ -466,6 +466,14 @@ func _iniciar_batalha() -> void:
 	if _demo_tela == "vila":
 		var qual := Snapshot.arg("--demo-vila", Vilas.ordem()[0])
 		_ao_escolher_vila(qual)
+		## `--girar N` tambem na vila, e pelo mesmo motivo que no campo: a camera
+		## da vila E a camera do combate, entao girar a praca e a segunda
+		## conferencia de que ninguem se descola do chao ao girar. Sem este
+		## gancho a unica prova possivel era alguem sentar e apertar Q quatro
+		## vezes, e prova que depende de alguem sentar nao se repete.
+		var giros_vila := int(Snapshot.arg("--girar", "0"))
+		if giros_vila != 0 and _vila != null and _vila.cam != null:
+			_vila.cam.girar_conferencia(TacticsCamera.PASSO_GIRO * float(giros_vila))
 		## `--demo-falar` abre uma conversa, para a captura mostrar a caixa e nao
 		## so a praca. Vira para tras porque e la que fica o vizinho da entrada
 		## em toda vila — quem chega da de cara com alguem, de proposito.
@@ -474,6 +482,19 @@ func _iniciar_batalha() -> void:
 			_vila._andar(Vector2i(0, -1))
 			_vila._falar()
 		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
+	## `--demo-tela rede` abre a roda de progressao direto, e `--demo-quem <nome>`
+	## diz a de quem. Mesmo motivo dos outros atalhos daqui: chegar na roda pelo
+	## caminho do jogador sao quatro telas mais um turno de batalha, e captura
+	## que custa isso e captura que ninguem repete — que foi como a roda cresceu
+	## de dezesseis nos para vinte e um sem ninguem olhar para ela.
+	if _demo_tela == "rede":
+		var quem_rede := Snapshot.arg("--demo-quem", Identidades.nomes()[0])
+		_abrir_rede_de(quem_rede)
+		if Snapshot.pedido():
+			await get_tree().create_timer(
+				float(Snapshot.arg("--snap-atraso", "2.5"))).timeout
 			Snapshot.capturar_e_sair(self)
 		return
 	if _demo_tela == "preparacao":
@@ -536,7 +557,7 @@ func _conferir_ciclo_de_build() -> void:
 			break
 	rede._fechar_modal()
 	## A roda é a MESMA nos dois slots, e isso é o desenho e não um defeito: a
-	## pessoa é uma só, e Garrik virar mago por escolher outra trilha era
+	## pessoa é uma só, e Kobbin virar mago por escolher outra trilha era
 	## exatamente o que a identidade fixa veio encerrar. O que separa os planos
 	## passou a ser QUAIS nós ela comprou — e é isso que esta sonda tem de
 	## provar. Comprar na ordem inversa força um conjunto diferente com o mesmo
@@ -1225,8 +1246,14 @@ func _entrar_menu() -> void:
 		nota_troca = _motivo_sem_troca(u)
 	## Rótulo curto de propósito: com a nota do custo à direita, o título
 	## longo era elidido para "Trocar ..." e virava um item mudo.
+	##
+	## E a NOTA também é curta aqui. `custo_da_troca` devolve uma frase inteira
+	## ("Custa o turno de Alan."), que é o texto certo na tela de troca, onde há
+	## largura para ela — no menu ela empurrava o nome do comando para fora. No
+	## menu a nota é preço, uma palavra; a frase inteira o jogador lê na caixa de
+	## descrição, logo abaixo, que é onde ela sempre esteve.
 	itens.append({"id": "trocar", "texto": "Trocar",
-		"ativo": pode_trocar, "nota": nota_troca})
+		"ativo": pode_trocar, "nota": nota_troca if not pode_trocar else "turno"})
 	## "Ver rede", e não "Rede": daqui não se gasta BP. A build inteira é
 	## montada na preparação, antes de a batalha começar, e em campo o
 	## jogador só confere o que escolheu.
@@ -1235,6 +1262,9 @@ func _entrar_menu() -> void:
 
 	hud.abrir_menu(itens)
 	cam.focar_unidade(terreno.topo(u.cell))
+	## Ja no quadro da abertura, para a caixa nao piscar no canto antes de
+	## achar o dono.
+	_ancorar_menu_na_unidade()
 
 
 ## Conjura a habilidade da unidade no primeiro alvo valido ao alcance, ou passa
@@ -1285,6 +1315,7 @@ func _abrir_menu_itens() -> void:
 			"nota": "x%d" % batalha.inventario.quantidade(String(id))})
 	itens.append({"id": "voltar_acoes", "texto": "Voltar", "ativo": true, "nota": ""})
 	hud.abrir_menu(itens)
+	_ancorar_menu_na_unidade()
 
 
 ## A caixa de descricao acompanha a navegacao do menu. Ler o que a habilidade
@@ -1591,17 +1622,17 @@ func _cancelar() -> void:
 ## Qual GESTO o lançador faz, pela natureza da habilidade.
 ##
 ## Isto era `conjurar()` para tudo, e metade das habilidades é física: a Ceifa
-## do Vex, a Chuva de Flechas do Rook, a Dança Curva do Fenn. Todas se
+## do Léo, a Chuva de Flechas do Hanz, a Dança Curva do Bill. Todas se
 ## recolhiam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
 ## conjura. Um ladino ceifando com pose de mago, e ninguém tinha reparado
 ## porque nenhum teste olha para qual animação toca.
 ##
 ## Três gestos, e a contagem 15/1 está escrita no `BattleFX`: quinze remates são
 ## área no tile, e neles o olho lê o chão — por isso duas famílias bastam. O
-## único que toca CORPO é a Misericórdia do Kael, e só ele ganha gesto próprio.
+## único que toca CORPO é a Misericórdia do Ronin, e só ele ganha gesto próprio.
 ## Devolve o instante em que o efeito deve nascer, contado do começo do gesto.
 func _gesto_da_habilidade(sp: UnitSprite3D, s: TacticalSkill) -> float:
-	if s.id == "kael_golpe_de_misericordia":
+	if s.id == "ronin_golpe_de_misericordia":
 		sp.misericordia()
 		return _ate_o_quadro(UnitSprite3D.TEMPOS_DA_MISERICORDIA, 1)
 	if s.tipo == "fisico":
@@ -1717,7 +1748,7 @@ func _executar_habilidade(s: TacticalSkill, centro: Vector2i) -> void:
 	##
 	## Era um 0,34 escrito à mão, casado com `conjurar()`. Com três gestos de
 	## durações diferentes isso passou a ser um número certo para um caso e errado
-	## para dois: na Misericórdia do Kael o golpe só sai aos 0,62 s, e o efeito
+	## para dois: na Misericórdia do Ronin o golpe só sai aos 0,62 s, e o efeito
 	## teria estourado quase trinta centésimos antes de a arma descer.
 	##
 	## Agora o instante vem de quem escolheu o gesto, somando a própria tabela.
@@ -1996,7 +2027,7 @@ func _fechar_encarar() -> void:
 ##
 ## O traço vale quarenta por cento de defesa a mais enquanto a unidade não
 ## tiver andado (ver `TacticalCombat`), e essa era uma regra que só existia
-## dentro da conta do dano: na tela, Garrik parado valendo o dobro e Garrik
+## dentro da conta do dano: na tela, Kobbin parado valendo o dobro e Kobbin
 ## parado à toa eram o mesmo boneco no mesmo vaivém. O jogador tinha de saber
 ## de cor, e "saber de cor" é como se chama uma regra que o jogo não mostra.
 ##
@@ -2229,6 +2260,18 @@ func _ao_escolher_campo(id: String) -> void:
 ## devolve o jogador exatamente onde ele estava.
 func _ao_escolher_vila(id: String) -> void:
 	if _vila != null:
+		return
+	## Povoado que nao existe nao monta NADA.
+	##
+	## `Vilas.grade` devolve `null` para id desconhecido, e a `VilaCena` seguia
+	## em frente com ele: a montagem quebrava no meio, com o mapa-mundi ja
+	## escondido e a HUD ja apagada, e o que sobrava na tela era um mundo vazio
+	## sem saida. Falhar aqui, ANTES de esconder qualquer coisa, deixa o jogador
+	## exatamente onde estava. O caminho normal nunca passa por aqui — o
+	## mapa-mundi so oferece povoado que existe —, mas o atalho de conferencia
+	## e um save antigo passam.
+	if not Vilas.existe(id):
+		push_warning("povoado \"%s\" nao existe; nada a abrir." % id)
 		return
 	mapa_mundi.visible = false
 	## A HUD do combate sai de cena junto.
@@ -2572,6 +2615,39 @@ func _celula_sob(pos_tela: Vector2):
 	return corpo.get_meta("celula")
 
 
+## Converte um ponto do mundo na coordenada da JANELA. Inverso de `_celula_sob`:
+## `unproject_position` devolve pixel do SubViewport, que e MENOR que a janela,
+## e sem desfazer a escala o menu ancoraria encolhido para o canto superior
+## esquerdo. Devolve `Vector2.INF` quando nao ha para onde projetar.
+func _ponto_de_tela(p: Vector3) -> Vector2:
+	var camera := _mundo.get_camera_3d() if _mundo != null else null
+	if camera == null or not camera.is_inside_tree():
+		return Vector2.INF
+	## Atras da camera `unproject_position` devolve numero sem sentido — e ele
+	## nao avisa. Perguntar antes e mais barato que descobrir na captura.
+	if camera.is_position_behind(p):
+		return Vector2.INF
+	var janela := get_viewport().get_visible_rect().size
+	if janela.x <= 0.0 or janela.y <= 0.0 or _mundo.size.x <= 0:
+		return Vector2.INF
+	var escala := Vector2(_mundo.size) / janela
+	return camera.unproject_position(p) / escala
+
+
+## Cola o menu de acao em quem age agora. Fora do turno do jogador nao ha "quem
+## age" nenhum, e o menu volta ao canto.
+func _ancorar_menu_na_unidade() -> void:
+	var u := batalha.atual if batalha != null else null
+	if u == null or not u.is_alive() or terreno == null:
+		hud.desancorar_menu()
+		return
+	var pos := _ponto_de_tela(terreno.topo(u.cell))
+	if pos == Vector2.INF:
+		hud.desancorar_menu()
+		return
+	hud.ancorar_menu(pos)
+
+
 ## --- Câmera ociosa ---
 
 ## Mantém a lista de pontos que o passeio pode escolher olhar. Sem isto a câmera
@@ -2592,6 +2668,13 @@ func _process(_delta: float) -> void:
 	if cam.esta_passeando():
 		## Durante o passeio a lista precisa acompanhar quem ainda está vivo.
 		_atualizar_candidatos_camera()
+	## O menu acompanha quem age, todo quadro.
+	##
+	## Ancorar so na abertura nao basta: `focar_unidade` move a camera POR
+	## ANIMACAO, entao no quadro em que o menu abre o boneco ainda esta onde
+	## estava antes. A caixa nascia num lugar e o dono dela ia parar noutro.
+	if hud != null and hud.menu_aberto():
+		_ancorar_menu_na_unidade()
 
 
 ## --- Captura para conferência ---

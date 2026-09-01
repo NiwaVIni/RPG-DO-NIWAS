@@ -155,7 +155,7 @@ const TABELA := {
 	## zero. A unidade CONTINUA AGINDO — so nao anda.
 	##
 	## E o nome mudou junto, porque `congelamento` prometia o que a condicao nao
-	## faz. `pes_de_gelo` diz exatamente o que acontece: se a Ymira congela, ela
+	## faz. `pes_de_gelo` diz exatamente o que acontece: se a Niwa congela, ela
 	## congela os pes, nao o turno.
 	"pes_de_gelo": {
 		"nome": "Pes de Gelo", "familia": MODIFICADOR, "turnos": 2,

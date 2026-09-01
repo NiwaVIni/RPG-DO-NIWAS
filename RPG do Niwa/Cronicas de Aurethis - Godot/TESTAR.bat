@@ -21,11 +21,11 @@ echo    CRONICAS DE AURETHIS - o que esta pronto para conferir
 echo   ================================================================
 echo.
 echo    [1]  Rodar as cinco suites de teste          (~2 min)
-echo         Deve dar 1042 e zero falhas.
+echo         Deve dar 1124 e zero falhas.
 echo.
 echo    [2]  Folha de POLIMENTO dos 16               (~1 min)
 echo         Os pes batem na linha? A altura fecha? O contorno esta limpo?
-echo         A Ondina sai 5,6%% mais baixa de perfil - e a pose, nao o corte.
+echo         A Vicent sai 5,6%% mais baixa de perfil - e a pose, nao o corte.
 echo.
 echo    [3]  Folha de ANIMACAO dos 16                (~1 min)
 echo         Conta as IMAGENS de verdade, nao as poses da tabela.
@@ -71,7 +71,7 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests) do (
   echo.
 )
 echo.
-echo   Somando as cinco: o esperado e 1042 e ZERO falhas.
+echo   Somando as cinco: o esperado e 1124 e ZERO falhas.
 pause
 goto MENU
 
@@ -85,7 +85,7 @@ echo.
 echo.
 echo   Abrindo. O que olhar:
 echo     - a linha horizontal e o chao: os dezesseis pisam nela
-echo     - a altura das cabecas: fecham, MENOS a Ondina
+echo     - a altura das cabecas: fecham, MENOS a Vicent
 echo     - o contorno: sem cacos soltos e sem franja de compressao
 echo.
 if exist "capturas\folha_polimento.png" start "" "capturas\folha_polimento.png"

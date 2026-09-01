@@ -69,7 +69,7 @@ func _grafo() -> ProgressionGraph:
 ##
 ## Um save feito antes das arvores pessoais guarda ids da roda GENERICA
 ## (`guerreiro_arcano_2_1`), e a roda pessoal usa outro namespace
-## (`Garrik_2_1`). Sem saneamento o estrago e silencioso e duplo: `bonus()` nao
+## (`Kobbin_2_1`). Sem saneamento o estrago e silencioso e duplo: `bonus()` nao
 ## acha efeito nenhum naqueles ids (o personagem perde o que comprou) e
 ## `pontos_gastos` cobra zero por eles (o personagem ganha os pontos de volta
 ## sem devolver os nos). Ficaria com BP de graca e ficha vazia, sem aviso.

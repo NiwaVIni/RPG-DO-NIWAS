@@ -208,7 +208,7 @@ func _proxima_unidade() -> void:
 	## depois. Quem escuta `turno_iniciou` é a cena, que pinta o tapete azul na
 	## mesma linha — então ela pintava o que existia naquele instante, que era o
 	## alcance da unidade ANTERIOR, calculado a partir da casa dela. O cliente
-	## filmou o resultado: "Turno de Tobias" escrito na tela e o azul do outro
+	## filmou o resultado: "Turno de Lucca" escrito na tela e o azul do outro
 	## lado do campo, em volta de outra pessoa.
 	##
 	## Nada disso dava erro. O jogo pintava um alcance legítimo — só que de
@@ -559,7 +559,7 @@ func aguardar() -> void:
 	_mudar_fase(Fase.RESOLVENDO)
 
 
-## Contragolpe (Kael): quem tem o traço revida METADE do dano em quem o
+## Contragolpe (Ronin): quem tem o traço revida METADE do dano em quem o
 ## acertou de perto.
 ##
 ## Três condições, e as três são o que impede o traço de virar um moedor:
@@ -633,7 +633,7 @@ func _aplicar(autor: TacticalUnit, g: TacticalCombat.Golpe) -> void:
 		g.alvo.receber_dano(g.dano)
 		if not g.alvo.is_alive():
 			g.matou = true
-		## Sede (Vex) e Rapina (Sable). O golpe só CALCULA a devolução;
+		## Sede (Léo) e Rapina (Alan). O golpe só CALCULA a devolução;
 		## quem entrega é aqui, junto com o dano, para os dois números
 		## saírem da mesma rodada de contas e nunca ficarem fora de passo.
 		if g.devolve_hp > 0.0 and autor.is_alive():

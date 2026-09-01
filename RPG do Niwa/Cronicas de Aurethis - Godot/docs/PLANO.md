@@ -95,7 +95,7 @@ aplicou. Vazio é bom sinal.
 | De | Arquivo | O que muda | Estado |
 |---|---|---|---|
 | Divisao 5 (ex-codigo) | `TacticsAI.gd`, `TacticsTests.gd`, `Simulacao.gd` | IA passa a pontuar habilidade usada em si mesma; teste e contador de escolha | na arvore, verde — aguarda o cliente autorizar commit |
-| Divisao 5 | arte da Ondina | 5,6% mais baixa de perfil — e a pose, nao o recorte; uniformizar seria refazer | pergunta aberta com o cliente |
+| Divisao 5 | arte da Vicent | 5,6% mais baixa de perfil — e a pose, nao o recorte; uniformizar seria refazer | pergunta aberta com o cliente |
 | ~~Divisao 5~~ | ~~`tests/TacticsTests.gd`~~ | teste: nenhuma tabela de tempos do `UnitSprite3D` pode render uma imagem so (4 tabelas, por iteracao) | APLICADO em 30/08, conferido por reversao (48 casos) |
 | Divisao 1 | tela da arvore (5.2) | as 16 arvores existem e passam nos testes, mas ninguem chama `obter(quem)` — invisiveis no jogo | na fila, bloco 5 |
 | Direcao | ciclo de jogo | acampamento -> mapa-mundi -> preparacao: a tela existe e ninguem a chama | pergunta aberta com o cliente |
@@ -124,7 +124,7 @@ O cliente delegou as quatro perguntas abertas e mandou prosseguir. Testa
 |---|---|---|
 | Commitar | **Sim** — `830c14b5`, 982 verdes | tres divisoes na mesma arvore sem commit e risco sem beneficio |
 | Mapa-mundi | **Ligar**: acampamento -> mundo -> preparacao | tela que ninguem alcanca e trabalho que nao existe |
-| Ondina 5,6% | **Fica** | a ordem e polir, nao refazer; a causa e a pose |
+| Vicent 5,6% | **Fica** | a ordem e polir, nao refazer; a causa e a pose |
 | Folha de arte nova | **Nao por agora** — FX proprio primeiro | pedir desenho antes de ver o que o FX resolve e pedir no escuro |
 
 Passada em curso: `OS 16` -> Divisao 1 (5.2 tela da arvore + 5.3 mapa-mundi
@@ -155,13 +155,13 @@ conversa nenhuma: o estado esta aqui.
 | `15ba9881` | a tecla M para o mapa, que o botao tinha esquecido |
 | `ab46006e` | a gramatica de remate, e o ladino que ceifava com pose de mago |
 
-**1042 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+**1124 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
 
 ## A porta de entrada de quem chega de fora — 31/08/2026
 
 `DEMONSTRACAO.bat` na raiz, irmao de `JOGAR.bat` e `TESTAR.bat` e diferente dos
 dois de proposito. `TESTAR.bat` continua sendo a conferencia tecnica do cliente
-— ele fala em "1042 testes", "folha de polimento", "a Ondina sai 5,6% mais baixa
+— ele fala em "1124 testes", "folha de polimento", "a Vicent sai 5,6% mais baixa
 de perfil", e nada disso e julgavel por quem nunca viu o projeto. Mostrar por
 ele transforma uma demonstracao numa auditoria.
 
@@ -191,7 +191,7 @@ download separado) e ficaram fora de escopo por decisao registrada.
 O cliente filmou dois minutos de batalha e apontou tres coisas. As tres eram
 reais, e nenhuma das tres era o que parecia.
 
-**1. O tapete azul era de outra pessoa.** "Turno de Tobias" na tela e o azul do
+**1. O tapete azul era de outra pessoa.** "Turno de Lucca" na tela e o azul do
 outro lado do campo. Nao era o calculo do alcance nem o desenho dele: era
 ORDEM. `TacticsBattle._proxima_unidade` emitia `turno_iniciou` ANTES de chamar
 `_recalcular_alcance()`, e a cena, que pinta ao ouvir o sinal, pintava o que
@@ -330,3 +330,194 @@ imagem.
 Fora do escopo por decisao do cliente: loja e missao. Nao ha esboco delas no
 codigo — codigo de loja desligado e codigo que ninguem testa e que alguem acha
 ligado depois.
+
+## O layout de batalha, medido no video da referencia — 31/08/2026
+
+O cliente entregou um video de gameplay de Arc the Lad III e disse: e este o
+layout de batalha que eu quero. O video foi aberto quadro a quadro (60 s,
+25 fps, gravado em retrato e girado 90 graus para leitura), e o que ele mostra
+nao era o que estava escrito no nosso codigo.
+
+**A grade da referencia e RETILINEA na tela.** Colunas de pe, fileiras
+deitadas, tiles de cerca de 200 por 118 pixels — um angulo de elevacao de uns
+37 graus, sem diagonal nenhuma. O nosso campo era isometrico de canto, com
+`YAW_INICIAL` em 45 graus, e o comentario que defendia esse 45 dizia que a zero
+"o campo some na perspectiva". Era palpite, e o palpite estava errado.
+
+Esta e a maior diferenca entre os dois campos, e e o que o cliente vinha
+chamando de "o layout". A vista de canto obriga o jogador a converter toda seta
+em diagonal antes de saber para onde o cursor vai; a retilinea faz a seta e a
+fileira serem a mesma coisa.
+
+O que mudou, e o numero de onde cada mudanca saiu:
+
+| constante | era | virou | de onde |
+| --- | --- | --- | --- |
+| `TacticsCamera.YAW_INICIAL` | 45,0 | 0,0 | grade retilinea, medida |
+| `TacticsCamera.PITCH_JOGO` | -42,0 | -37,0 | 118/200 px de tile |
+| `TacticsCamera.DIST_JOGO` | 11,2 | 9,4 | cerca de 8 tiles de largura |
+| `TacticsCamera.VIES_CENTRO` | 0,34 | 0,18 | a referencia centra em quem joga |
+| `TacticsCamera.DESVIO_HUD` | 0,16 | 0,35 | a faixa virou opaca |
+| `TerrainBuilder.DEGRAU` | 0,42 | 0,26 | parede de um degrau: 1/5 do tile |
+| `TerrainBuilder.JUNTA` | 0,022 | 0,012 | linha de grade, nao fresta |
+| `TileOverlay` movimento | azul claro | indigo escuro | tinge escurecendo |
+| `TacticsHUD.ALTURA_PAINEL` | 0,21 | 0,165 | faixa mais fina |
+
+**A faixa do rodape virou uma tira PRETA E OPACA de ponta a ponta**, sem
+moldura e sem o retrato. A opacidade nao e gosto: a faixa passa por cima do
+campo 3D e todo numero que o jogador consulta mora nela; com fundo translucido
+o valor de HP ficava legivel ou nao conforme a camera andasse. O retrato
+continua nas telas de fora do combate, e `RETRATO_NA_FAIXA` traz ele de volta
+numa linha.
+
+**O que NAO foi copiado.** Nenhum asset, sprite, retrato, fonte, icone, nome ou
+textura da referencia entrou no projeto — nem os quadros extraidos do video,
+que ficaram fora do repositorio de proposito. O que foi lido dali sao medidas
+de camera e arranjo de interface, que e o que o cliente pediu. E a referencia
+NAO gira a camera: uma quina so, fixa, tratada como defeito pelas resenhas da
+epoca. O giro em Q/E continua sendo recurso nosso, e agora os quatro angulos
+sao 0, 90, 180 e 270 — todos a mesma leitura retilinea.
+
+Dois testes novos, os dois verificados por reversao: a quina de partida e
+multipla de 90 (com 45 de volta, reprova), e a faixa de status e opaca (com
+alfa 0,8, reprova). E um defeito real achado no caminho: `_ao_escolher_vila`
+com id inexistente escondia o mapa-mundi e a HUD e so entao quebrava na
+montagem, deixando um mundo vazio sem saida — agora recusa antes de esconder
+qualquer coisa.
+
+### O menu de acao saiu do canto — 31/08/2026
+
+Segunda metade da mesma medicao. Na referencia o menu de comandos nasce AO LADO
+de quem age; o nosso era um painel preso no canto superior direito. A diferenca
+importa por um motivo so, e ele e de leitura: no canto, o jogador escolhe o
+golpe olhando para um lugar e o alvo olhando para outro, e nada na tela liga a
+caixa ao boneco. Ao lado, a caixa DIZ de quem e o turno sem escrever o nome.
+
+`TacticsHUD.lugar_do_menu` e o novo dono da colocacao. E funcao PURA e estatica
+de proposito: a posicao de uma caixa flutuante e a especie de coisa que so pode
+estar errada em UM turno, e captura e sempre de um turno so. Sendo pura, o teste
+varre a unidade pela tela inteira de 40 em 40 pixels e cobra tres garantias em
+todo ponto — a caixa nao sai da tela, nao encosta no rodape, e nao cobre quem
+age. Mais o recuo sem ancora (canto superior direito), a troca de lado, o
+acompanhamento da altura e o caso da caixa mais alta que a area livre.
+
+`TacticsScene._ponto_de_tela` faz a projecao, e e o inverso exato de
+`_celula_sob`: `unproject_position` devolve pixel do SubViewport, que e MENOR
+que a janela, e sem desfazer essa escala o menu ancorava encolhido para o canto
+superior esquerdo. A ancora e refeita a CADA QUADRO enquanto o menu esta aberto,
+porque `focar_unidade` move a camera por animacao — ancorar so na abertura punha
+a caixa onde o boneco estava, nao onde ele ia parar.
+
+**Dois defeitos que so a captura pegou**, os dois com a suite verde:
+
+- **A altura reservada ao menu era mentira.** Eram 240 pixels fixos, e a lista de
+  acoes tem nove itens. Um `Control` nunca fica menor que o proprio minimo: o
+  painel crescia para baixo por conta propria, cobria a caixa de descricao
+  inteira, e o calculo de posicao continuava achando que ele media 240. A altura
+  passou a sair de `get_combined_minimum_size`, e o chao do menu passou a ser a
+  faixa MAIS a descricao — as duas, porque escolher a habilidade sem poder ler o
+  que ela faz e o mesmo que nao ter descricao.
+- **Uma nota comprida emudecia o comando.** A nota pedia a largura inteira do
+  texto como minima, e "Custa o turno de Alan." encolhia o nome do item ate
+  "Tr". Ceder sempre tambem nao servia: por proporcao fixa, "MP 9" reservava um
+  terco do painel que nao usa e quem encolhia era "Estocada Sombria". A regra
+  ficou por tamanho (`NOTA_CURTA`): nota curta e PRECO e cabe inteira; nota longa
+  e MOTIVO, cede largura e tem a caixa de descricao logo abaixo.
+
+Em tela estreita — retrato de celular — o menu continua no canto. Ali o campo
+util e uma tira, e uma caixa ao lado do boneco cobriria o tabuleiro inteiro.
+
+**O que ficou de fora, e por que.** O terreno continua lendo como bloco
+empilhado: o degrau baixou e ajudou, mas o chao da referencia e superficie
+continua com textura de foto e o nosso e cubo com tampa. Isso e trabalho de arte
+de cenario, e e a mesma pergunta ainda aberta das casas da vila — decisao do
+cliente, nao minha.
+
+## A vila com casas, e a roda que cresceu em habilidade — 01/09/2026
+
+Duas perguntas da vila estavam abertas desde a rodada anterior, e as duas foram
+respondidas com captura.
+
+**O giro: passa.** Os moradores ficam presos ao chao e trocam de vista nas
+quatro quinas, que era a segunda conferencia do conserto dos bonecos. Ganhou
+gancho proprio (`--demo-tela vila --girar N`), porque prova que depende de
+alguem sentar e apertar Q quatro vezes nao se repete.
+
+**O bioma: era defeito, e nao gosto.** As casas da praca sairam como colunas
+quebradas de ruina, e o motivo nao era falta de arte: a paleta `vila` existia em
+`TerrainBuilder` desde que os biomas foram escritos e NUNCA foi usada.
+`_escolher_bioma` so sabia perguntar a `TerrainMaps`, o catalogo dos CAMPOS,
+onde vila nenhuma esta escrita — entao toda vila caia calada no bioma que
+estivesse ativo. Nada dava erro; a suite ficava verde.
+
+O conserto tem tres partes:
+
+- `TerrainBuilder.definir_bioma`, que deixa a cena DIZER o bioma em vez de o
+  construtor adivinhar. Bioma inexistente e recusado com aviso, e nao aceito em
+  silencio — o silencio e que fez o defeito durar.
+- Quatro paletas de POVOADO (`vila`, `porto`, `posto`, `mineiro`) e uma forma de
+  bloqueio nova: `casa`. Parede de alvenaria embaixo, telhado de duas aguas com
+  chamine e beiral em cima, em camadas separadas porque um `MultiMesh` tem um
+  material so e casa de uma cor le como caixa. Casa nao estica em degrau alto —
+  esticada 40% ela vira torre — e gira em QUARTOS de volta, e nao em vinte e
+  quatro avos: pedra e arvore nao tem frente, casa tem.
+- `TacticsCamera.DESVIO_SEM_FAIXA`. A vila herdava o desvio de olhar medido
+  contra a tira preta do combate, que ela nao tem, e gastava o terco de baixo da
+  tela escondendo a HUD de outra cena.
+
+E o teste que faltava, em tres degraus. Os dois primeiros olham os DADOS — todo
+bioma de vila existe, e o bloqueio dele e casa — e nenhum dos dois teria achado
+o defeito, porque a tabela sempre esteve certa. O terceiro MONTA cada uma das
+cinco vilas e pergunta ao terreno construido qual bioma ele usou. Com a linha de
+injecao removida, as cinco reprovam.
+
+### A roda: de 16 nos e tres habilidades para 21 e CINCO
+
+O pedido do cliente foi de tamanho, mas o que faltava nao era no de atributo.
+Com tres habilidades, duas chegavam tarde e a terceira era o remate: a roda
+inteira se resumia a "compre atributo ate poder comprar o remate". Os dois nos
+novos sao os dois que dao jogada — um no anel 4, e outro dividindo o anel 5 com
+o remate, o que faz o ultimo anel virar uma ESCOLHA entre dois fechos.
+
+Anel a anel: 4 atributos; 4 + 1 habilidade; 4 + 1; 3 + 1; 1 + 2. O caminho mais
+curto ate o remate continua custando 9 BP — a roda ficou mais LARGA, e nao mais
+funda, entao ninguem espera mais para ter a primeira jogada. A arvore inteira
+passou de 28 BP para 36.
+
+### As habilidades saem da ARMA, e a cura fica com quem parece curar
+
+Trinta e duas habilidades novas, duas por pessoa, escritas sob um criterio so —
+o que o cliente pediu com todas as letras: a habilidade tem de sair da arma que
+a pessoa carrega. Quem tem escudo aprende coisa de escudo; quem tem arco, de
+arco.
+
+Duas armas estavam ESQUECIDAS pela arvore de quem as carrega. Vicent tem sabre e
+tinha cinco habilidades de agua; MV tem florete e tinha cinco de canto. As duas
+ganharam a delas.
+
+E a cura. Aberta a folha dos dezesseis lado a lado, dois se leem como
+curandeiros sem precisar de legenda: `heroi_03`, de armadura branca e dourada
+com uma haste de cabeca alada, e `heroi_12`, de placa dourada e maos abertas,
+sem arma. Sao Lu e Mirin. Mirin ja curava e ganhou o kit inteiro; Lu nao curava
+NADA — a arvore dela era so haste — e ganhou as duas metades, porque ela e
+paladina e nao clériga.
+
+Isso virou regra em `Identidades.CURANDEIROS`, e o teste cobra os dois lados. O
+que importa e o lado NEGATIVO: quem nao esta na lista nao pode ter cura de forca
+cheia. Que Lu e Mirin curem, qualquer olhada na tela mostra; que mais ninguem
+cure e o que faz as duas serem uma escolha de formacao, e isso so aparece quando
+o decimo primeiro personagem ganha uma cura "so para arredondar a arvore dele" e
+ninguem nota. O corte e em `poder >= 1,0`: todo anteparo do jogo fica em 0,95 ou
+menos, toda cura em 1,0 ou mais, e o vao entre os dois nao e coincidencia.
+
+Instrumento novo: `tools/MedirMP.tscn` diz quanto MP cada um tem no nivel da
+demonstracao. O teto de custo de uma habilidade e o MP de quem vai usa-la, e
+chutar esse numero produz um no comprado que nunca vira jogada.
+
+### Uma nota sobre trabalho simultaneo
+
+No meio desta rodada o elenco inteiro foi renomeado por outra sessao no mesmo
+repositorio (Brenna virou Lu, Garrik virou Kobbin, e assim os dezesseis). As
+arvores que eu tinha acabado de gerar foram renomeadas junto, e as habilidades
+novas ficaram com os prefixos antigos — trinta e duas orfas, que a suite acusou
+na hora. O conserto foi alinhar ao nome NOVO, nunca desfazer o rename.

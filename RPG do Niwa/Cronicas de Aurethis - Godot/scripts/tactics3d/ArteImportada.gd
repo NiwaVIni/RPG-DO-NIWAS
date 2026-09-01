@@ -52,17 +52,17 @@ const PASTA := "res://art/importado/"
 ## de qualquer um. O cliente viu na primeira captura e mandou trocar.
 const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
-	"Garrik": "heroi_00",   ## Herói da Luz — espada e escudo azul
-	"Fenn": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
-	"Brenna": "heroi_03",   ## Paladino Lunar — haste longa
-	"Tobias": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
-	"Kael": "heroi_06",     ## Mercenário Solar — espada larga, brasa
-	"Pyrrhus": "heroi_07",  ## Duelista da Academia — estoque fino e azul
-	"Kiri": "heroi_08",     ## Ladino Alegre — adagas
-	"Ondina": "heroi_09",   ## Guardião das Marés — sabre curvo e água
-	"Sela": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
-	"Orin": "heroi_14",     ## Escudeiro Cristalino — escudo redondo
-	"Vex": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
+	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul
+	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
+	"Lu": "heroi_03",   ## Paladino Lunar — haste longa
+	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
+	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
+	"Bradesco": "heroi_07",  ## Duelista da Academia — estoque fino e azul
+	"Reger": "heroi_08",     ## Ladino Alegre — adagas
+	"Vicent": "heroi_09",   ## Guardião das Marés — sabre curvo e água
+	"MV": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
+	"Juka": "heroi_14",     ## Escudeiro Cristalino — escudo redondo
+	"Léo": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
 
 	## --- O corpo bate; a arma de identidade continua sendo outra --------------
 	##
@@ -75,11 +75,11 @@ const ARQUETIPO_DE_HEROI := {
 	## O cliente viu e mandou trocar: **os dezesseis usam esta folha.** O par foi
 	## escolhido pelo que se lê de longe, que é o elemento e a silhueta, e não
 	## pelo objeto na mão:
-	"Wren": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
-	"Sable": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
-	"Rook": "heroi_10",     ## a caçadora de folhas — a única de mata, como o arco
-	"Nyla": "heroi_12",     ## armadura dourada e relâmpago claro — a luz é dela
-	"Ymira": "heroi_13",    ## lâmina de GELO — casa com o cajado torto e o frio
+	"Gabideus": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
+	"Alan": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
+	"Hanz": "heroi_10",     ## a caçadora de folhas — a única de mata, como o arco
+	"Mirin": "heroi_12",     ## armadura dourada e relâmpago claro — a luz é dela
+	"Niwa": "heroi_13",    ## lâmina de GELO — casa com o cajado torto e o frio
 	##
 	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha
 	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
@@ -365,9 +365,9 @@ const QUEDA_LARGURA := 1.10
 ## A queda não tem fator: ela tem PROPORÇÃO ALVO.
 ##
 ## Foi assim que a primeira tentativa errou, e o erro é instrutivo. Comprimir a
-## 52% funcionava para quem partia de um quadro já agachado — o Garrik, cuja
+## 52% funcionava para quem partia de um quadro já agachado — o Kobbin, cuja
 ## célula de dano é um corpo curvado, virava um corpo caído perfeito. E não
-## funcionava para quem partia de um quadro EM PÉ: a Sela comprimida a 52%
+## funcionava para quem partia de um quadro EM PÉ: a MV comprimida a 52%
 ## continuava de pé, só menor. Um personagem que morre encolhendo.
 ##
 ## O que faz um corpo ler como caído não é ele ser menor, é ele ser mais LARGO

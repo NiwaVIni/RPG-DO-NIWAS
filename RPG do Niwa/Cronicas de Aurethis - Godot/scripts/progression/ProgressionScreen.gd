@@ -351,7 +351,7 @@ func _grafo() -> ProgressionGraph:
 ## arquetipos entre os quais escolher. A tela precisa saber disso em tres
 ## lugares — o rotulo do cabecalho, a cor do desenho e o botao que troca de
 ## trilha —, e os tres mentiam depois que as arvores pessoais foram ligadas: a
-## captura mostrava "Trilha: Fio Runico" em cima da roda do Garrik, que nao tem
+## captura mostrava "Trilha: Fio Runico" em cima da roda do Kobbin, que nao tem
 ## nada de runico.
 func _tem_arvore() -> bool:
 	return NodeCatalog.ARVORES.has(_nome())
@@ -360,7 +360,7 @@ func _tem_arvore() -> bool:
 ## A cor que representa esta roda.
 ##
 ## Na generica e a da trilha escolhida. Na pessoal e a do TIPO de no mais comum
-## da arvore — a do Garrik puxa para o azul de defesa, a da Ymira para o roxo de
+## da arvore — a do Kobbin puxa para o azul de defesa, a da Niwa para o roxo de
 ## magia. Sai do conteudo em vez de ser escrita a mao para nao existir um
 ## segundo lugar onde a identidade da pessoa esta declarada e pode divergir.
 func _cor_da_roda(p: CharacterProgress) -> Color:
@@ -517,7 +517,7 @@ func _montar_detalhe() -> void:
 	cab.add_child(_rotulo("%s · nível %d" % [build.nome, _loadout.nivel],
 		int(12.0 * _escala), TEXTO_FRACO))
 	## Quem tem arvore propria le o proprio nome, e nao uma trilha que ele nao
-	## segue. "Árvore de Garrik" é verdade; "Trilha: Fio Rúnico" era herança.
+	## segue. "Árvore de Kobbin" é verdade; "Trilha: Fio Rúnico" era herança.
 	cab.add_child(_rotulo(
 		("Árvore de " + _nome()) if _tem_arvore()
 		else ("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha)),

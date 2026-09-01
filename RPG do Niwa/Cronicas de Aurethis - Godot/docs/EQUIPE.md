@@ -341,8 +341,8 @@ Três filtros foram precisos para separar corpo de efeito:
 
 ### O conflito que a folha criou, e como foi resolvido
 
-Cinco personagens tinham arma que a folha não desenha em ninguém — Garrik
-(martelo), Ondina (tridente), Pyrrhus (machado), Vex (foice) e Sela (harpa). A
+Cinco personagens tinham arma que a folha não desenha em ninguém — Kobbin
+(martelo), Vicent (tridente), Bradesco (machado), Léo (foice) e MV (harpa). A
 folha dos heróis é toda de espadachins.
 
 Trocar os cinco por "espada longa" e "espada curva" reprovou na hora, num teste
@@ -417,8 +417,8 @@ alto do que a arma de qualquer um. Agora é **um para um**: dezesseis
 personagens, dezesseis heróis desenhados, nenhum repetido — e há teste cobrando
 as duas coisas.
 
-O que isso custa está dito: a etiqueta da arma na ficha de cinco deles (Wren,
-Sable, Rook, Nyla e Ymira) não bate mais com o desenho. Não custa nada em tela,
+O que isso custa está dito: a etiqueta da arma na ficha de cinco deles (Gabideus,
+Alan, Hanz, Mirin e Niwa) não bate mais com o desenho. Não custa nada em tela,
 porque o desenho da arma de identidade só chega a ser gerado quando não há arte
 importada — e agora há, para os dezesseis.
 
@@ -580,7 +580,7 @@ antigo que elas. Contagem das células por herói:
 
 **Nenhum dos oito heróis da parte 2 tem célula de dano, e nenhum dos dezesseis
 tem célula de queda.** A cadeia de recuo mandava os dois casos para a célula de
-FRENTE. Em jogo: Sela, Ondina, Kiri, Rook, Nyla, Ymira, Orin e Vex apanhavam **em
+FRENTE. Em jogo: MV, Vicent, Reger, Hanz, Mirin, Niwa, Juka e Léo apanhavam **em
 pé, de braços ao lado do corpo, encarando a câmera** enquanto o número vermelho
 subia — a reação mais frequente do jogo inteiro, ausente para metade do elenco.
 E dez dos dezesseis morriam na mesma imagem, de pé.
@@ -596,16 +596,16 @@ o corpo 12% e alarga 10%; cair comprime até o corpo ficar mais **largo que
 alto**.
 
 A queda não usa fator fixo, e a primeira tentativa errou justamente aí:
-comprimir a 52% derrubava quem já partia de um quadro curvado (o Garrik vira um
+comprimir a 52% derrubava quem já partia de um quadro curvado (o Kobbin vira um
 corpo caído perfeito) e deixava quem partia de um quadro ereto **de pé, só
-menor** — a Sela morria encolhendo. O que faz um corpo ler como caído não é ser
+menor** — a MV morria encolhendo. O que faz um corpo ler como caído não é ser
 menor, é ser mais largo que alto. Então o alvo é a PROPORÇÃO (1,55) e o fator sai
 dela: 0,72 para quem já está curvado, 0,34 para quem está ereto, e os dois chegam
 deitados.
 
 Isto é aproximação, e o conserto de verdade é **um quadro desenhado de dano e um
 de queda para os dezesseis**. Enquanto ele não vem, o corpo ao menos reage. Para
-Sela, Ymira e Vex — que também não têm guarda — a compressão parte da pose
+MV, Niwa e Léo — que também não têm guarda — a compressão parte da pose
 neutra e é a mais fraca das dezesseis; é o teto do que dá para fazer sem
 desenho novo.
 
@@ -1029,7 +1029,7 @@ confirmar, nao como resultado.
 ## Frente 6 — a Muralha estava morta, e nenhum teste podia saber
 
 A frente de arte mediu a frequência das poses em 200 batalhas e uma delas deu
-zero: a postura de guarda, que depende do traço MURALHA do Garrik. 1198 turnos
+zero: a postura de guarda, que depende do traço MURALHA do Kobbin. 1198 turnos
 dele, nenhum em guarda. A leitura de código dela levantou a suspeita; a medição
 não conseguia distinguir as causas, e ela registrou isso como suspeita em vez de
 achado. Estava certa nos dois pontos.
@@ -1042,7 +1042,7 @@ achado. Estava certa nos dois pontos.
   gasto por atacar, por conjurar e por Aguardar;
 - **"a unidade mudou de casa"** — que é o que o traço precisa saber.
 
-A Muralha lia `not moved`. Como o inimigo ataca DEPOIS do turno do Garrik, e
+A Muralha lia `not moved`. Como o inimigo ataca DEPOIS do turno do Kobbin, e
 `moved` já é verdadeiro nessa altura, **o bônus nunca estava ligado na hora em
 que precisava estar.** Pior: *Aguardar* — o comando cujo propósito inteiro é
 segurar posição — também o cancelava. O traço que define o jeito de jogar o
@@ -1055,12 +1055,12 @@ quando a Muralha é lida.
 
 ### Por que a suíte não pegava
 
-Havia um teste chamado "Muralha (Garrik) defende mais parado que andando", e ele
+Havia um teste chamado "Muralha (Kobbin) defende mais parado que andando", e ele
 passava. Ele fazia `parado.moved = false` e `andou.moved = true` **na mão**.
 
 Escrever o estado à mão pula exatamente a parte que estava quebrada. O teste
 perguntava o que a fórmula faz com `moved`, e nunca perguntava se `moved`
-significa o que o traço precisa que ele signifique. Reescrito: um Garrik
+significa o que o traço precisa que ele signifique. Reescrito: um Kobbin
 **Aguarda** e o outro **anda**, pelos métodos que o jogo usa. Conferido por
 reversão — com `not alvo.moved` de volta, ele reprova.
 
@@ -1073,7 +1073,7 @@ medindo.
 Consertado o traço, faltava a IA usá-lo. `_desconto_de_ficar` não é um bônus
 escrito à mão para quem tem MURALHA — ele **pergunta à conta de dano** quanto a
 unidade levaria parada e quanto levaria depois de andar, e usa a razão. Qualquer
-regra futura que dependa de ter andado entra sozinha. Para o Garrik dá 0,25–0,29;
+regra futura que dependa de ter andado entra sozinha. Para o Kobbin dá 0,25–0,29;
 para o resto do elenco e todo o bestiário dá 1,0.
 
 Junto veio uma linha pequena que faltava: **empate fica parado.** Sem ela, um
@@ -1083,12 +1083,12 @@ bando se remexendo sem motivo é como uma IA parece burra mesmo escolhendo bem.
 
 ### Medido depois
 
-Em 25 batalhas, 231 turnos do Garrik: **31 terminados sem sair da casa, todos os
+Em 25 batalhas, 231 turnos do Kobbin: **31 terminados sem sair da casa, todos os
 31 com inimigo ao alcance.** Antes eram zero em 719.
 
 E a mesma medição mostra o tamanho do defeito antigo: rodando o medidor de poses
 da frente de arte, "parado de fato" dá 85 e "sem `moved`" dá 29. A diferença de
-56 turnos é exatamente o Garrik parado atacando — parado, e sem o bônus.
+56 turnos é exatamente o Kobbin parado atacando — parado, e sem o bônus.
 
 ### Adendo — o zero da guarda era defeito de regra, e a roster muda tudo
 
@@ -1098,7 +1098,7 @@ Duas correcoes no `MedirPoses` depois que a frente 6 leu o relatorio.
 registrado como leitura de codigo — `moved` conflacionando "andou" com "gastou o
 movimento" — procedia, e era pior: **AGUARDAR tambem marcava `moved`**, ou seja,
 o comando cujo proposito inteiro e segurar posicao cancelava o bonus da Muralha.
-Como o inimigo ataca depois do turno do Garrik, quando `moved` ja era verdadeiro
+Como o inimigo ataca depois do turno do Kobbin, quando `moved` ja era verdadeiro
 por qualquer motivo, **o traco valia zero em 100% das batalhas** — para a IA e
 para o jogador humano igual.
 
@@ -1109,7 +1109,7 @@ tambem.
 O sinal que denuncia esse tipo de defeito esta agora fixo no relatorio: a guarda
 e medida DUAS vezes, pela regra (`not andou`) e pela grade (mesma casa no fim e
 no comeco). **Os dois numeros tem de bater.** Com o campo antigo davam 29 contra
-85 — os 56 de diferenca eram o Garrik parado ATACANDO, contado como se tivesse
+85 — os 56 de diferenca eram o Kobbin parado ATACANDO, contado como se tivesse
 andado. Hoje dao o mesmo numero. As duas linhas nao medem a pose: medem uma a
 outra.
 
@@ -1591,7 +1591,7 @@ godot --headless --path . res://tools/FolhaPolimento.tscn -- --vista perfil --zo
 pelos pés, então essa parte do 2.1 estava feita antes de eu chegar — e agora há
 como provar, em vez de supor.
 
-**Altura: uma exceção.** Ondina sai 5,6% mais baixa de perfil. É desenho, não
+**Altura: uma exceção.** Vicent sai 5,6% mais baixa de perfil. É desenho, não
 recorte (a pose dela é encolhida); fica registrado como decisão de arte, não
 como defeito de corte.
 
@@ -1700,16 +1700,16 @@ pixels vistos de cima. Duas camadas:
    espalha (só anéis em cascata, sem nenhum sólido — som não tem corpo, e a
    ausência de estilhaço é metade do que o separa).
 2. **Dentro de um par que colide, a assinatura troca o sentido do movimento.**
-   O incêndio do Pyrrhus é rasteiro; o forno do Sable sobe. A maré da Ondina
-   sobe; o inverno da Ymira prende os pés. O coro da Sela abre; o capítulo do
-   Tobias **fecha** — é o único efeito do jogo que converge, e é por isso que ele
+   O incêndio do Bradesco é rasteiro; o forno do Alan sobe. A maré da Vicent
+   sobe; o inverno da Niwa prende os pés. O coro da MV abre; o capítulo do
+   Lucca **fecha** — é o único efeito do jogo que converge, e é por isso que ele
    não se confunde com nada: tudo o mais abre.
 
 ### Por que a identidade vive no FX e não na pose
 
 Contei: **quinze dos dezesseis remates são área centrada num tile, e um só toca
 corpo.** Nos quinze, o que o olho lê é o chão. A passada de pose é de duas
-famílias de gesto mais um gesto próprio para o remate do Kael — **15/1**, escrito
+famílias de gesto mais um gesto próprio para o remate do Ronin — **15/1**, escrito
 no código, porque sem a contagem a economia parece preguiça.
 
 ### O instrumento, e as quatro vezes que ele mentiu antes de servir
@@ -1749,7 +1749,7 @@ A metade que faltava do 2.4: o gesto de quem lança. Ao ir fazê-la, apareceu um
 defeito de fundo que vale mais que a tarefa.
 
 **`conjurar()` era chamada para TODA habilidade**, e metade delas é física. A
-Ceifa do Vex, a Chuva de Flechas do Rook, a Dança Curva do Fenn — todas se
+Ceifa do Léo, a Chuva de Flechas do Hanz, a Dança Curva do Bill — todas se
 recolhiam sobre a arma baixa e ABRIAM os braços no alto, que é o gesto de quem
 conjura. **Um ladino ceifando com pose de mago**, e ninguém tinha reparado porque
 nenhum teste olha para qual animação toca.
@@ -1761,7 +1761,7 @@ dezesseis remates são área centrada num tile, e neles o olho lê o chão.
 |---|---|---|---|
 | `conjurar` | habilidade mágica | 0,84 s | recolhe e abre |
 | `varrer` | habilidade **física** | 1,02 s | **+27%** sobre o golpe |
-| `misericordia` | só o remate do Kael | 0,94 s | **pausa de 0,50 s** = 2,8× o preparo do golpe |
+| `misericordia` | só o remate do Ronin | 0,94 s | **pausa de 0,50 s** = 2,8× o preparo do golpe |
 
 Os tempos do golpe medido no vídeo **não mudaram**: `TEMPOS_DA_VARREDURA` é outra
 tabela, e a ordem do cliente sobre `TEMPOS_DO_GOLPE` continua intacta.

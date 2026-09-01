@@ -298,7 +298,7 @@ func _montar_lista() -> void:
 ## Uma linha por pessoa no banco.
 ##
 ## Mostra o slot de build ANTES dos números, e não depois: é o dado que muda o
-## que os números querem dizer. Ver "Kael — ATQ 41" sem saber que é o slot 2
+## que os números querem dizer. Ver "Ronin — ATQ 41" sem saber que é o slot 2
 ## não informa nada, porque o slot 1 dele tem outro ATQ.
 func _linha(i: int) -> PanelContainer:
 	var d: Dictionary = _candidatos[i]

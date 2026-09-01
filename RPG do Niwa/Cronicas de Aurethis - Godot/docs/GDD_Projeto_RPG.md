@@ -48,24 +48,24 @@ Distribuí em 8 papéis de combate, 2 personagens por papel — isso é o que ga
 
 | # | Nome | Papel | Arma | Elemento | Estilo de jogo |
 |---|---|---|---|---|---|
-| 1 | Kael | Guerreiro | Espada longa | Físico | Dano sustentado, alta HP |
-| 2 | Brenna | Guerreira | Machado duplo | Físico | Dano explosivo, baixa defesa |
-| 3 | Sable | Ladino | Adagas gêmeas | Físico/Veneno | Velocidade, ataques múltiplos |
-| 4 | Rook | Ladino | Arco | Físico | Dano à distância, mira crítica |
-| 5 | Ondina | Maga | Cajado | Água/Gelo | Controle de área, lentidão |
-| 6 | Pyrrhus | Mago | Grimório | Fogo | Dano em área, queimadura |
-| 7 | Wren | Clériga | Cajado sagrado | Luz/Cura | Cura em área, ressurreição |
-| 8 | Tobias | Clérigo | Martelo sagrado | Luz/Cura | Cura single-target + tank leve |
-| 9 | Garrik | Tanque | Escudo e maça | Terra | Provocar, redução de dano |
-| 10 | Ymira | Tanque | Lança e escudo | Terra | Contra-ataque, reflexo de dano |
-| 11 | Fenn | Monge | Punhos | Vento | Combos, buffs próprios |
-| 12 | Kiri | Monge | Chicote-lâmina | Vento | Debuffs físicos, mobilidade |
-| 13 | Orin | Invocador | Totem | Elemental variável | Invoca aliados temporários |
-| 14 | Sela | Invocadora | Cristal | Elemental variável | Buffs de equipe via invocações |
-| 15 | Vex | Bardo/Support | Alaúde | Som/Status | Buffs/debuffs em massa |
-| 16 | Nyla | Bardo/Support | Flauta | Som/Status | Controle de turno (haste/slow) |
+| 1 | Ronin | Guerreiro | Espada longa | Físico | Dano sustentado, alta HP |
+| 2 | Lu | Guerreira | Machado duplo | Físico | Dano explosivo, baixa defesa |
+| 3 | Alan | Ladino | Adagas gêmeas | Físico/Veneno | Velocidade, ataques múltiplos |
+| 4 | Hanz | Ladino | Arco | Físico | Dano à distância, mira crítica |
+| 5 | Vicent | Maga | Cajado | Água/Gelo | Controle de área, lentidão |
+| 6 | Bradesco | Mago | Grimório | Fogo | Dano em área, queimadura |
+| 7 | Gabideus | Clériga | Cajado sagrado | Luz/Cura | Cura em área, ressurreição |
+| 8 | Lucca | Clérigo | Martelo sagrado | Luz/Cura | Cura single-target + tank leve |
+| 9 | Kobbin | Tanque | Escudo e maça | Terra | Provocar, redução de dano |
+| 10 | Niwa | Tanque | Lança e escudo | Terra | Contra-ataque, reflexo de dano |
+| 11 | Bill | Monge | Punhos | Vento | Combos, buffs próprios |
+| 12 | Reger | Monge | Chicote-lâmina | Vento | Debuffs físicos, mobilidade |
+| 13 | Juka | Invocador | Totem | Elemental variável | Invoca aliados temporários |
+| 14 | MV | Invocadora | Cristal | Elemental variável | Buffs de equipe via invocações |
+| 15 | Léo | Bardo/Support | Alaúde | Som/Status | Buffs/debuffs em massa |
+| 16 | Mirin | Bardo/Support | Flauta | Som/Status | Controle de turno (haste/slow) |
 
-> Cada dupla de papel tem uma pequena diferença de subestilo (ex: Kael tanka melhor sustentado, Brenna arrisca mais por dano) — assim você tem 16 escolhas reais, não 8 clones duplicados.
+> Cada dupla de papel tem uma pequena diferença de subestilo (ex: Ronin tanka melhor sustentado, Lu arrisca mais por dano) — assim você tem 16 escolhas reais, não 8 clones duplicados.
 
 ---
 
@@ -94,7 +94,7 @@ Além de XP (que sobe nível/HP/MP/atributos base), toda batalha também dá **B
 - Nó médio (15-25 BP): nova habilidade ativa.
 - Nó caro (40-60 BP): habilidade de assinatura (uma por personagem, no fim da árvore).
 
-**Por que isso resolve o balanceamento:** XP sobe os números (todos crescem igual, por classe/papel), mas o **BP decide o estilo de jogo** — o jogador escolhe em que ordem desenvolver o personagem, então dois jogadores podem ter o "mesmo" Kael jogando bem diferente. Isso também é o gancho de diversão que você pediu: cada batalha rende duas recompensas com propósitos diferentes.
+**Por que isso resolve o balanceamento:** XP sobe os números (todos crescem igual, por classe/papel), mas o **BP decide o estilo de jogo** — o jogador escolhe em que ordem desenvolver o personagem, então dois jogadores podem ter o "mesmo" Ronin jogando bem diferente. Isso também é o gancho de diversão que você pediu: cada batalha rende duas recompensas com propósitos diferentes.
 
 ### 4.3 Por que nenhum personagem fica "melhor"
 - Todos os 16 personagens sobem os **mesmos multiplicadores de atributo por papel** (ex: todo Guerreiro ganha a mesma curva de HP/Ataque, toda Maga a mesma curva de MP/Magia).

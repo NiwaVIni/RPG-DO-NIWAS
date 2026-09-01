@@ -113,8 +113,8 @@ func _unidade(nome: String, aliado: bool, celula: Vector2i, mob := 4) -> Tactica
 
 func _batalha_simples() -> TacticsBattle:
 	var b := TacticsBattle.new(SEMENTE)
-	var a := UnitFactory.do_personagem("Brenna", "vanguarda", 8)
-	var c := UnitFactory.do_personagem("Tobias", "vigilia", 8)
+	var a := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var c := UnitFactory.do_personagem("Lucca", "vigilia", 8)
 	var inimigos := UnitFactory.carregar_inimigos(["Eco_Comum", "Eco_Comum"])
 	b.iniciar("vaelthar", [a, c], inimigos)
 	return b
@@ -499,26 +499,26 @@ func _teste_identidades() -> void:
 	_ok(sobreviveu, "a assinatura vem primeiro nas 8 builds, para os 16")
 
 	## --- 3. cada traço muda um número de verdade ---
-	_ok(_mede_traco_alcance(), "Longo Alcance (Nyla) estica alcance e habilidade")
-	_ok(_mede_traco_vento(), "Vento (Wren) anda uma casa a mais")
-	_ok(_mede_traco_mare(), "Maré (Ondina) recupõe MP no começo do turno")
-	_ok(_mede_traco_passo_leve(), "Passo Leve (Fenn) atravessa terreno caro")
-	_ok(_mede_traco_dano(Identidades.PRIMEIRO_SANGUE, "Brenna", 1.0, true),
-		"Primeiro Sangue (Brenna) bate mais em alvo inteiro")
-	_ok(_mede_traco_dano(Identidades.CACADOR, "Rook", 0.3, true),
-		"Caçador (Rook) bate mais em alvo ferido")
-	_ok(_mede_traco_dano(Identidades.PRIMEIRO_SANGUE, "Brenna", 0.3, false),
+	_ok(_mede_traco_alcance(), "Longo Alcance (Mirin) estica alcance e habilidade")
+	_ok(_mede_traco_vento(), "Vento (Gabideus) anda uma casa a mais")
+	_ok(_mede_traco_mare(), "Maré (Vicent) recupõe MP no começo do turno")
+	_ok(_mede_traco_passo_leve(), "Passo Leve (Bill) atravessa terreno caro")
+	_ok(_mede_traco_dano(Identidades.PRIMEIRO_SANGUE, "Lu", 1.0, true),
+		"Primeiro Sangue (Lu) bate mais em alvo inteiro")
+	_ok(_mede_traco_dano(Identidades.CACADOR, "Hanz", 0.3, true),
+		"Caçador (Hanz) bate mais em alvo ferido")
+	_ok(_mede_traco_dano(Identidades.PRIMEIRO_SANGUE, "Lu", 0.3, false),
 		"e Primeiro Sangue NÃO rende em alvo ferido")
-	_ok(_mede_traco_rocha(), "Rocha (Orin) sofre menos dano físico")
-	_ok(_mede_traco_muralha(), "Muralha (Garrik) defende mais parado que andando")
-	_ok(_mede_traco_brasa(), "Brasa Viva (Pyrrhus) troca o elemento do golpe comum")
-	_ok(_mede_traco_gelo(), "Gelo Eterno (Ymira) corta metade da resistência")
-	_ok(_mede_traco_devolucao("Vex", true), "Sede (Vex) devolve vida")
-	_ok(_mede_traco_devolucao("Sable", false), "Rapina (Sable) devolve MP")
-	_ok(_mede_traco_critico("Tobias"), "Sorte do Tolo (Tobias) sobe o crítico de frente")
-	_ok(_mede_traco_critico_costas(), "Sombra Fiel (Kiri) sobe o crítico só pelas costas")
-	_ok(_mede_traco_cantico(), "Cântico Firme (Sela) protege o aliado colado")
-	_ok(_mede_traco_contragolpe(), "Contragolpe (Kael) revida em quem bate colado")
+	_ok(_mede_traco_rocha(), "Rocha (Juka) sofre menos dano físico")
+	_ok(_mede_traco_muralha(), "Muralha (Kobbin) defende mais parado que andando")
+	_ok(_mede_traco_brasa(), "Brasa Viva (Bradesco) troca o elemento do golpe comum")
+	_ok(_mede_traco_gelo(), "Gelo Eterno (Niwa) corta metade da resistência")
+	_ok(_mede_traco_devolucao("Léo", true), "Sede (Léo) devolve vida")
+	_ok(_mede_traco_devolucao("Alan", false), "Rapina (Alan) devolve MP")
+	_ok(_mede_traco_critico("Lucca"), "Sorte do Tolo (Lucca) sobe o crítico de frente")
+	_ok(_mede_traco_critico_costas(), "Sombra Fiel (Reger) sobe o crítico só pelas costas")
+	_ok(_mede_traco_cantico(), "Cântico Firme (MV) protege o aliado colado")
+	_ok(_mede_traco_contragolpe(), "Contragolpe (Ronin) revida em quem bate colado")
 
 
 ## --- medidores ---------------------------------------------------------
@@ -527,23 +527,23 @@ func _teste_identidades() -> void:
 ## ponto: verificar só que o número é "alto" passaria com o traço desligado.
 
 func _mede_traco_alcance() -> bool:
-	var com := UnitFactory.do_personagem("Nyla", "vigilia", 8)
-	var sem := UnitFactory.do_personagem("Sela", "vigilia", 8)
+	var com := UnitFactory.do_personagem("Mirin", "vigilia", 8)
+	var sem := UnitFactory.do_personagem("MV", "vigilia", 8)
 	return com.attack_range > sem.attack_range \
-		and com.skills[0].alcance_max > Identidades.assinatura("Nyla").alcance_max
+		and com.skills[0].alcance_max > Identidades.assinatura("Mirin").alcance_max
 
 
 func _mede_traco_vento() -> bool:
-	return UnitFactory.do_personagem("Wren", "vigilia", 8).move_range \
-		> UnitFactory.do_personagem("Sela", "vigilia", 8).move_range
+	return UnitFactory.do_personagem("Gabideus", "vigilia", 8).move_range \
+		> UnitFactory.do_personagem("MV", "vigilia", 8).move_range
 
 
 func _mede_traco_mare() -> bool:
-	var u := UnitFactory.do_personagem("Ondina", "cinza", 8)
+	var u := UnitFactory.do_personagem("Vicent", "cinza", 8)
 	u.mp = 0.0
 	u.iniciar_turno()
 	var subiu := u.mp > 0.0
-	var outro := UnitFactory.do_personagem("Sable", "cinza", 8)
+	var outro := UnitFactory.do_personagem("Alan", "cinza", 8)
 	outro.mp = 0.0
 	outro.iniciar_turno()
 	return subiu and outro.mp == 0.0
@@ -551,8 +551,8 @@ func _mede_traco_mare() -> bool:
 
 func _mede_traco_passo_leve() -> bool:
 	var b := _batalha_simples()
-	var leve := UnitFactory.do_personagem("Fenn", "vigilia", 8)
-	var normal := UnitFactory.do_personagem("Sela", "vigilia", 8)
+	var leve := UnitFactory.do_personagem("Bill", "vigilia", 8)
+	var normal := UnitFactory.do_personagem("MV", "vigilia", 8)
 	leve.move_range = 4
 	normal.move_range = 4
 	leve.cell = b.aliados[0].cell
@@ -571,14 +571,14 @@ func _mede_traco_dano(_qual: String, quem: String, vida: float,
 		espera_maior: bool) -> bool:
 	var b := _batalha_simples()
 	var com := UnitFactory.do_personagem(quem, "vanguarda", 8)
-	var sem := UnitFactory.do_personagem("Sela", "vanguarda", 8)
+	var sem := UnitFactory.do_personagem("MV", "vanguarda", 8)
 	var soma_com := 0.0
 	var soma_sem := 0.0
 	for i in range(240):
-		var alvo := UnitFactory.do_personagem("Kiri", "baluarte", 8)
+		var alvo := UnitFactory.do_personagem("Reger", "baluarte", 8)
 		alvo.hp = alvo.max_hp * vida
 		soma_com += TacticalCombat.resolver(b.grid, com, alvo, 1.0).dano
-		var alvo2 := UnitFactory.do_personagem("Kiri", "baluarte", 8)
+		var alvo2 := UnitFactory.do_personagem("Reger", "baluarte", 8)
 		alvo2.hp = alvo2.max_hp * vida
 		soma_sem += TacticalCombat.resolver(b.grid, sem, alvo2, 1.0).dano
 	return soma_com > soma_sem * 1.10 if espera_maior else soma_com < soma_sem * 1.10
@@ -586,9 +586,9 @@ func _mede_traco_dano(_qual: String, quem: String, vida: float,
 
 func _mede_traco_rocha() -> bool:
 	var b := _batalha_simples()
-	var bate := UnitFactory.do_personagem("Sela", "vanguarda", 8)
-	var duro := UnitFactory.do_personagem("Orin", "baluarte", 8)
-	var mole := UnitFactory.do_personagem("Sela", "baluarte", 8)
+	var bate := UnitFactory.do_personagem("MV", "vanguarda", 8)
+	var duro := UnitFactory.do_personagem("Juka", "baluarte", 8)
+	var mole := UnitFactory.do_personagem("MV", "baluarte", 8)
 	duro.moved = true
 	mole.moved = true
 	var sa := 0.0
@@ -609,12 +609,12 @@ func _mede_traco_rocha() -> bool:
 ## `moved` significa o que o traço precisa que ele signifique.
 ##
 ## Escrever o estado à mão pula exatamente a parte que estava quebrada. Aqui um
-## Garrik AGUARDA e o outro ANDA de verdade, pelos métodos que o jogo usa.
+## Kobbin AGUARDA e o outro ANDA de verdade, pelos métodos que o jogo usa.
 func _mede_traco_muralha() -> bool:
 	var b := TacticsBattle.new(SEMENTE)
-	var parado := UnitFactory.do_personagem("Garrik", "baluarte", 8)
-	var andou := UnitFactory.do_personagem("Garrik", "baluarte", 8)
-	var bate := UnitFactory.do_personagem("Sela", "vanguarda", 8)
+	var parado := UnitFactory.do_personagem("Kobbin", "baluarte", 8)
+	var andou := UnitFactory.do_personagem("Kobbin", "baluarte", 8)
+	var bate := UnitFactory.do_personagem("MV", "vanguarda", 8)
 	b.iniciar("vaelthar", [parado, andou], UnitFactory.carregar_inimigos(["Eco_Comum"]))
 
 	## Cada um chega à vez dele pelo relógio normal da batalha.
@@ -649,16 +649,16 @@ func _mede_traco_muralha() -> bool:
 
 func _mede_traco_brasa() -> bool:
 	var b := _batalha_simples()
-	var p := UnitFactory.do_personagem("Pyrrhus", "vanguarda", 8)
-	var alvo := UnitFactory.do_personagem("Kiri", "baluarte", 8)
+	var p := UnitFactory.do_personagem("Bradesco", "vanguarda", 8)
+	var alvo := UnitFactory.do_personagem("Reger", "baluarte", 8)
 	return TacticalCombat.resolver(b.grid, p, alvo, 1.0).elemento == Elements.BRASA
 
 
 func _mede_traco_gelo() -> bool:
 	var b := _batalha_simples()
-	var y := UnitFactory.do_personagem("Ymira", "cinza", 8)
-	var outro := UnitFactory.do_personagem("Sela", "cinza", 8)
-	var alvo := UnitFactory.do_personagem("Kiri", "baluarte", 8)
+	var y := UnitFactory.do_personagem("Niwa", "cinza", 8)
+	var outro := UnitFactory.do_personagem("MV", "cinza", 8)
+	var alvo := UnitFactory.do_personagem("Reger", "baluarte", 8)
 	## Força o alvo a RESISTIR ao gelo: o traço só age onde há resistência.
 	alvo.resistencias = {Elements.GELO: 0.6}
 	var g1 := TacticalCombat.resolver(b.grid, y, alvo, 1.0, true, null, Elements.GELO)
@@ -669,7 +669,7 @@ func _mede_traco_gelo() -> bool:
 func _mede_traco_devolucao(quem: String, vida: bool) -> bool:
 	var b := _batalha_simples()
 	var u := UnitFactory.do_personagem(quem, "vanguarda", 8)
-	var alvo := UnitFactory.do_personagem("Kiri", "baluarte", 8)
+	var alvo := UnitFactory.do_personagem("Reger", "baluarte", 8)
 	## Mesma armadilha do contragolpe: um golpe que ERRA não devolve nada,
 	## e errar acontece em um em cada dez. Vinte tentativas.
 	for tentativa in range(20):
@@ -681,14 +681,14 @@ func _mede_traco_devolucao(quem: String, vida: bool) -> bool:
 
 func _mede_traco_critico(quem: String) -> bool:
 	var com := UnitFactory.do_personagem(quem, "vanguarda", 8)
-	var sem := UnitFactory.do_personagem("Sela", "vanguarda", 8)
+	var sem := UnitFactory.do_personagem("MV", "vanguarda", 8)
 	return TacticalCombat.chance_critico(com, "frente") \
 		> TacticalCombat.chance_critico(sem, "frente") + 0.05
 
 
 func _mede_traco_critico_costas() -> bool:
-	var k := UnitFactory.do_personagem("Kiri", "lamina", 8)
-	var outro := UnitFactory.do_personagem("Sela", "lamina", 8)
+	var k := UnitFactory.do_personagem("Reger", "lamina", 8)
+	var outro := UnitFactory.do_personagem("MV", "lamina", 8)
 	## Ganha MUITO pelas costas e NADA de frente. As duas metades importam:
 	## se ela ganhasse dos dois lados, o traço seria só "mais crítico".
 	return TacticalCombat.chance_critico(k, "costas") \
@@ -699,15 +699,15 @@ func _mede_traco_critico_costas() -> bool:
 
 func _mede_traco_cantico() -> bool:
 	var b := _batalha_simples()
-	var bate := UnitFactory.do_personagem("Rook", "vanguarda", 8)
+	var bate := UnitFactory.do_personagem("Hanz", "vanguarda", 8)
 	bate.is_ally = false
-	var protegido := UnitFactory.do_personagem("Kiri", "baluarte", 8)
-	var sozinho := UnitFactory.do_personagem("Kiri", "baluarte", 8)
-	var sela := UnitFactory.do_personagem("Sela", "cantico", 8)
-	## Sela COLADA no protegido, e longe do sozinho.
+	var protegido := UnitFactory.do_personagem("Reger", "baluarte", 8)
+	var sozinho := UnitFactory.do_personagem("Reger", "baluarte", 8)
+	var mv := UnitFactory.do_personagem("MV", "cantico", 8)
+	## MV COLADA no protegido, e longe do sozinho.
 	var c0 := b.aliados[0].cell
 	b.grid.colocar(protegido, c0 + Vector2i(0, 0))
-	b.grid.colocar(sela, c0 + Vector2i(1, 0))
+	b.grid.colocar(mv, c0 + Vector2i(1, 0))
 	b.grid.colocar(sozinho, c0 + Vector2i(5, 0))
 	var sa := 0.0
 	var sb := 0.0
@@ -721,14 +721,14 @@ func _mede_traco_cantico() -> bool:
 
 func _mede_traco_contragolpe() -> bool:
 	var b := _batalha_simples()
-	var kael := UnitFactory.do_personagem("Kael", "baluarte", 12)
-	kael.is_ally = false
+	var ronin := UnitFactory.do_personagem("Ronin", "baluarte", 12)
+	ronin.is_ally = false
 	var quem_bate: TacticalUnit = b.aliados[0]
-	## Coloca o Kael colado em quem vai atacar, e força o turno de quem bate.
+	## Coloca o Ronin colado em quem vai atacar, e força o turno de quem bate.
 	var destino := quem_bate.cell + Vector2i(1, 0)
 	if b.grid.ocupante(destino) != null or not b.grid.pisavel(destino):
 		return true  ## mapa sem casa livre ao lado; nada a medir
-	b.grid.colocar(kael, destino)
+	b.grid.colocar(ronin, destino)
 	## Tenta várias vezes, e não uma.
 	##
 	## O contragolpe passa pela MESMA rolagem de acerto de qualquer golpe,
@@ -737,7 +737,7 @@ func _mede_traco_contragolpe() -> bool:
 	## falha às vezes é pior que teste nenhum, porque ensina a ignorar
 	## falha. Vinte tentativas: se nenhuma revidar, o traço está morto.
 	for tentativa in range(20):
-		kael.hp = kael.max_hp
+		ronin.hp = ronin.max_hp
 		quem_bate.hp = quem_bate.max_hp
 		quem_bate.iniciar_turno()
 		b.atual = quem_bate
@@ -751,18 +751,18 @@ func _mede_traco_contragolpe() -> bool:
 func _teste_builds_definem_a_funcao() -> void:
 	print("\n[a build é quem manda, não o personagem]")
 	## O mesmo personagem, duas builds: tem que sair diferente.
-	var tanque := UnitFactory.do_personagem("Brenna", "baluarte", 8)
-	var mago := UnitFactory.do_personagem("Brenna", "cinza", 8)
+	var tanque := UnitFactory.do_personagem("Lu", "baluarte", 8)
+	var mago := UnitFactory.do_personagem("Lu", "cinza", 8)
 	_ok(tanque.max_hp > mago.max_hp, "de Baluarte ela tem mais HP que de Cinza")
 	_ok(mago.mat > tanque.mat, "e de Cinza tem mais poder mágico")
 	_ok(mago.max_mp > tanque.max_mp, "e mais MP")
-	_ok(tanque.move_range < UnitFactory.do_personagem("Brenna", "lamina", 8).move_range,
+	_ok(tanque.move_range < UnitFactory.do_personagem("Lu", "lamina", 8).move_range,
 		"Baluarte anda menos que Lâmina")
 
 	## Dois personagens DIFERENTES na mesma build: têm que sair idênticos, senão
 	## a escolha de build seria falsa.
-	var a := UnitFactory.do_personagem("Brenna", "vigilia", 8)
-	var c := UnitFactory.do_personagem("Ondina", "vigilia", 8)
+	var a := UnitFactory.do_personagem("Lu", "vigilia", 8)
+	var c := UnitFactory.do_personagem("Vicent", "vigilia", 8)
 	_ok(_quase(a.max_hp, c.max_hp) and _quase(a.atk, c.atk) and _quase(a.mat, c.mat),
 		"a CURVA de atributos continua vindo só da build")
 	_ok(a.unit_name != c.unit_name, "mas continuam sendo pessoas diferentes")
@@ -774,11 +774,11 @@ func _teste_builds_definem_a_funcao() -> void:
 	for h in a.skills:
 		ids_a.append(h.id)
 	_ok(ids_a.has("balsamo_de_vaelthar"), "a habilidade da build continua na lista")
-	_ok(a.skills[0].id == "furo_de_linha", "e a assinatura da Brenna vem primeiro")
+	_ok(a.skills[0].id == "furo_de_linha", "e a assinatura da Lu vem primeiro")
 
 	var todas_ok := true
 	for id in BuildLibrary.ids():
-		var u := UnitFactory.do_personagem("Kael", id, 8)
+		var u := UnitFactory.do_personagem("Ronin", id, 8)
 		if u.skill == null or u.max_hp <= 0.0 or u.move_range <= 0:
 			todas_ok = false
 	_ok(todas_ok, "as %d builds montam uma unidade válida" % BuildLibrary.ids().size())
@@ -788,13 +788,13 @@ func _teste_loadout_resiste_a_lixo() -> void:
 	print("\n[o loadout aguenta arquivo ruim]")
 	var l := PartyLoadout.sugestao()
 	_ok(l.ordem.size() == 5, "a sugestão traz 5 personagens")
-	_ok(l.build_de("Brenna") == "vanguarda", "com a build gravada")
+	_ok(l.build_de("Lu") == "vanguarda", "com a build gravada")
 	_ok(l.build_de("NinguemAqui") == BuildLibrary.PADRAO, "quem não tem build cai no padrão")
 
-	_ok(l.atribuir("Brenna", "cinza"), "atribuir uma build existente é aceito")
-	_ok(l.build_de("Brenna") == "cinza", "e a troca vale na hora")
-	_ok(not l.atribuir("Brenna", "necromante_do_caos"), "build inexistente é recusada")
-	_ok(l.build_de("Brenna") == "cinza", "e não estraga o que já estava lá")
+	_ok(l.atribuir("Lu", "cinza"), "atribuir uma build existente é aceito")
+	_ok(l.build_de("Lu") == "cinza", "e a troca vale na hora")
+	_ok(not l.atribuir("Lu", "necromante_do_caos"), "build inexistente é recusada")
+	_ok(l.build_de("Lu") == "cinza", "e não estraga o que já estava lá")
 
 	var antes := l.ordem[0]
 	_ok(l.trocar_posicao(0, 1), "dá para trocar a ordem de entrada")
@@ -1031,10 +1031,10 @@ func _teste_elenco_de_dezesseis() -> void:
 func _teste_substituicao_em_campo() -> void:
 	print("\n[trocar de personagem no meio da luta]")
 	var b := TacticsBattle.new(SEMENTE)
-	var a := UnitFactory.do_personagem("Brenna", "vanguarda", 8)
-	var c := UnitFactory.do_personagem("Tobias", "vigilia", 8)
-	var reserva := UnitFactory.do_personagem("Ymira", "raiz", 8)
-	var reserva2 := UnitFactory.do_personagem("Vex", "lamina", 8)
+	var a := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var c := UnitFactory.do_personagem("Lucca", "vigilia", 8)
+	var reserva := UnitFactory.do_personagem("Niwa", "raiz", 8)
+	var reserva2 := UnitFactory.do_personagem("Léo", "lamina", 8)
 	var bichos := UnitFactory.carregar_inimigos(["Eco_Comum"])
 	b.iniciar("vaelthar", [a, c], bichos, [reserva, reserva2])
 
@@ -1076,10 +1076,10 @@ func _teste_substituicao_em_campo() -> void:
 
 	## O slot de build tem de ter vindo intacto: a arma e a assinatura da
 	## pessoa são dela, e a rede se monta fora da batalha.
-	_ok(reserva.arma == Identidades.arma("Ymira", ""),
+	_ok(reserva.arma == Identidades.arma("Niwa", ""),
 		"entrou com a arma dela, não com a de quem saiu")
 	_ok(not reserva.skills.is_empty()
-		and reserva.skills[0].id == Identidades.assinatura("Ymira").id,
+		and reserva.skills[0].id == Identidades.assinatura("Niwa").id,
 		"e com a assinatura dela em primeiro lugar")
 
 	## A fila da rodada não pode engolir ninguém: `avancar_turno` remove pela
@@ -1170,9 +1170,9 @@ func _teste_orcamento_das_armas() -> void:
 func _teste_equipar_muda_ficha_e_desenho() -> void:
 	print("\n[equipar muda a ficha E o desenho]")
 	var l := PartyLoadout.sugestao()
-	## Rook é o arqueiro do elenco: se há alguém em quem a espada tem de
+	## Hanz é o arqueiro do elenco: se há alguém em quem a espada tem de
 	## aparecer, é ele.
-	var nome := "Rook"
+	var nome := "Hanz"
 
 	var descalco := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
 		l.progresso_de(nome))
@@ -1221,14 +1221,14 @@ func _teste_equipar_muda_ficha_e_desenho() -> void:
 	var vistos := {}
 	var iguais: Array[String] = []
 	var sem_desenho: Array[String] = []
-	## O corpo da prova NÃO é o Rook, e a razão é boa: a arma de identidade
+	## O corpo da prova NÃO é o Hanz, e a razão é boa: a arma de identidade
 	## dele é um arco simples, e "Arco Simples" também está no catálogo. São o
 	## MESMO objeto — ele equipar aquilo é um não-efeito legítimo, não um
 	## desenho faltando. Medir nele acusava desenho ausente onde havia acerto.
 	##
-	## Sela carrega uma harpa, que não é equipável por ninguém: qualquer arma
+	## MV carrega uma harpa, que não é equipável por ninguém: qualquer arma
 	## do catálogo na mão dela TEM de mudar a imagem, sem exceção defensável.
-	var corpo := "Sela"
+	var corpo := "MV"
 	var base := UnitFactory.do_personagem(corpo, l.build_de(corpo), l.nivel,
 		l.progresso_de(corpo))
 	var nu := _assinatura_do_sprite(base)
@@ -1273,31 +1273,31 @@ func _teste_o_bau_nao_duplica_arma() -> void:
 	## A longa é única no baú inicial: cenário perfeito para a disputa.
 	var antes := l.estoque("espada_longa")
 	_ok(antes == 1, "há exatamente uma espada longa no baú")
-	_ok(l.equipar("Brenna", "espada_longa"), "Brenna equipou a espada longa")
+	_ok(l.equipar("Lu", "espada_longa"), "Lu equipou a espada longa")
 	_ok(l.estoque("espada_longa") == 0, "e ela saiu do baú")
-	_ok(not l.equipar("Rook", "espada_longa"),
+	_ok(not l.equipar("Hanz", "espada_longa"),
 		"a MESMA espada não pode ir para a mão de outro")
-	_ok(l.arma_de("Rook") == "", "que continua com a arma de identidade")
+	_ok(l.arma_de("Hanz") == "", "que continua com a arma de identidade")
 
-	_ok(l.desequipar("Brenna"), "Brenna devolveu a espada")
+	_ok(l.desequipar("Lu"), "Lu devolveu a espada")
 	_ok(l.estoque("espada_longa") == antes,
 		"o baú voltou a ter exatamente %d — nada foi criado nem perdido" % antes)
-	_ok(l.arma_de("Brenna") == "", "e ela voltou para a arma dela")
+	_ok(l.arma_de("Lu") == "", "e ela voltou para a arma dela")
 
 	## Trocar uma arma pela outra devolve a antiga na mesma operação.
-	l.equipar("Brenna", "espada_ferro")
+	l.equipar("Lu", "espada_ferro")
 	var ferro_antes := l.estoque("espada_ferro")
-	l.equipar("Brenna", "adaga")
+	l.equipar("Lu", "adaga")
 	_ok(l.estoque("espada_ferro") == ferro_antes + 1,
 		"trocar de arma devolve a anterior ao baú na hora")
 
 	## E o total nunca muda, faça-se o que se fizer.
 	var total := _total_de_armas(l)
-	l.equipar("Rook", "arco_reforcado")
-	l.equipar("Sable", "adaga")
-	l.equipar("Ondina", "cajado_runico")
-	l.desequipar("Brenna")
-	l.equipar("Tobias", "fio_de_aurethis")
+	l.equipar("Hanz", "arco_reforcado")
+	l.equipar("Alan", "adaga")
+	l.equipar("Vicent", "cajado_runico")
+	l.desequipar("Lu")
+	l.equipar("Lucca", "fio_de_aurethis")
 	_ok(_total_de_armas(l) == total,
 		"depois de cinco trocas o total continua %d" % total)
 
@@ -1308,8 +1308,8 @@ func _teste_o_bau_nao_duplica_arma() -> void:
 	l.salvar()
 	var lido := PartyLoadout.carregar()
 	PartyLoadout.caminho_ativo = caminho_velho
-	_ok(lido.arma_de("Rook") == "arco_reforcado",
-		"depois de salvar e carregar, Rook continua com o arco reforçado")
+	_ok(lido.arma_de("Hanz") == "arco_reforcado",
+		"depois de salvar e carregar, Hanz continua com o arco reforçado")
 	_ok(_total_de_armas(lido) == total,
 		"e o total de armas atravessou o save inteiro")
 
@@ -1438,18 +1438,18 @@ func _teste_arte_importada() -> void:
 	_ok(sem_mapa.is_empty(), "toda pose do jogo sabe que célula usar%s" % (
 		"" if sem_mapa.is_empty() else " — " + ", ".join(sem_mapa)))
 
-	## Kael está coberto: com a arma dele, sai desenhado.
+	## Ronin está coberto: com a arma dele, sai desenhado.
 	var l := PartyLoadout.sugestao()
-	var kael := UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-		l.progresso_de("Kael"))
-	_ok(ArteImportada.cobre(kael), "Kael está na folha desenhada")
-	_ok(ArteImportada.textura(kael, "parado", SpriteFactory.FRENTE) != null,
+	var ronin := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+		l.progresso_de("Ronin"))
+	_ok(ArteImportada.cobre(ronin), "Ronin está na folha desenhada")
+	_ok(ArteImportada.textura(ronin, "parado", SpriteFactory.FRENTE) != null,
 		"e com a arma de identidade sai a arte desenhada")
 
 	## Com uma arma equipada, cede a vez para o gerador — senão a folha mostraria
 	## a espada longa dele enquanto a ficha declara um martelo.
-	var armado := UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-		l.progresso_de("Kael"), "martelo_simples")
+	var armado := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+		l.progresso_de("Ronin"), "martelo_simples")
 	_ok(ArteImportada.textura(armado, "parado", SpriteFactory.FRENTE) == null,
 		"com martelo equipado, a arte desenhada sai de cena")
 	_ok(SpriteFactory.sprite(armado, "parado", SpriteFactory.FRENTE) != null,
@@ -1463,8 +1463,8 @@ func _teste_arte_importada() -> void:
 	## A cadeia de recuo: um herói de quatro células atacando NÃO pode voltar a
 	## ser gerado no meio do golpe. Se voltasse, o personagem trocaria de estilo
 	## dentro do próprio ataque, que é mais feio que o boneco gerado.
-	var curto := UnitFactory.do_personagem("Vex", l.build_de("Vex"), l.nivel,
-		l.progresso_de("Vex"))
+	var curto := UnitFactory.do_personagem("Léo", l.build_de("Léo"), l.nivel,
+		l.progresso_de("Léo"))
 	var poses_mudas: Array[String] = []
 	for pose in SpriteFactory.POSES.keys():
 		for vista in [SpriteFactory.FRENTE, SpriteFactory.COSTAS, SpriteFactory.PERFIL]:
@@ -1492,10 +1492,10 @@ func _teste_resolucao_da_arte() -> void:
 [a arte desenhada e o boneco gerado têm o mesmo tamanho em campo]")
 
 	var l := PartyLoadout.sugestao()
-	var kael := UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-		l.progresso_de("Kael"))
-	var desenhado := ArteImportada.textura(kael, "parado", SpriteFactory.FRENTE)
-	_ok(desenhado != null, "Kael sai desenhado")
+	var ronin := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+		l.progresso_de("Ronin"))
+	var desenhado := ArteImportada.textura(ronin, "parado", SpriteFactory.FRENTE)
+	_ok(desenhado != null, "Ronin sai desenhado")
 	if desenhado == null:
 		return
 
@@ -1520,8 +1520,8 @@ func _teste_resolucao_da_arte() -> void:
 
 	## A conta do tamanho em mundo, refeita: pixel_size × altura da textura.
 	var gerado := SpriteFactory.sprite(
-		UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-			l.progresso_de("Kael"), "martelo_simples"),
+		UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+			l.progresso_de("Ronin"), "martelo_simples"),
 		"parado", SpriteFactory.FRENTE)
 	_ok(gerado != null and gerado.get_height() == SpriteFactory.A,
 		"o gerador continua desenhando em %d linhas" % SpriteFactory.A)
@@ -1599,7 +1599,7 @@ func _dono_de(arquetipo: String) -> String:
 	for quem: String in ArteImportada.ARQUETIPO_DE_HEROI.keys():
 		if String(ArteImportada.ARQUETIPO_DE_HEROI[quem]) == arquetipo:
 			return quem
-	return "Kael"
+	return "Ronin"
 
 
 ## As poses dos eventos que o combate já resolvia e não desenhava.
@@ -1630,8 +1630,8 @@ func _teste_poses_de_evento() -> void:
 	## Nenhuma pose nova pode ser IGUAL à parada: pose que não muda o desenho é
 	## animação que não acontece.
 	var l := PartyLoadout.sugestao()
-	var armado := UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-		l.progresso_de("Kael"), "martelo_simples")
+	var armado := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+		l.progresso_de("Ronin"), "martelo_simples")
 	var parado := SpriteFactory.sprite(armado, "parado", SpriteFactory.PERFIL)
 	var iguais: Array[String] = []
 	for pose in novas:
@@ -1807,7 +1807,7 @@ func _teste_cada_um_tem_o_seu_desenho() -> void:
 	##
 	## Isto é cobrado porque o estado anterior passava em todos os outros testes
 	## e ainda assim estava errado em tela: cinco personagens usavam a folha
-	## antiga e dois deles (Ymira e Sable) dividiam o MESMO corpo em paletas
+	## antiga e dois deles (Niwa e Alan) dividiam o MESMO corpo em paletas
 	## diferentes. Em campo, o grupo saía com dois estilos de desenho misturados,
 	## e a diferença entre eles saltava mais aos olhos do que qualquer arma.
 	var usados := {}
@@ -1872,8 +1872,8 @@ func _teste_o_parado_respira_e_a_caminhada_anda() -> void:
 	## baixo; se fosse feito com cópia crua em vez de mistura pelo alfa, o vazio
 	## do tronco apagaria a primeira linha das pernas e o personagem piscaria uma
 	## fatia de coxa a cada quadro alternado.
-	var u2 := UnitFactory.do_personagem("Kael", l.build_de("Kael"), l.nivel,
-		l.progresso_de("Kael"))
+	var u2 := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
+		l.progresso_de("Ronin"))
 	var base := SpriteFactory.sprite(u2, "parado", SpriteFactory.FRENTE).get_image()
 	var resp := SpriteFactory.sprite(u2, "parado2", SpriteFactory.FRENTE).get_image()
 	var n_base := _opacos(base)
@@ -2088,7 +2088,7 @@ func _teste_a_camera_nao_vira_ninguem() -> void:
 	## mesmo durante os 90 graus inteiros da varredura. Uma vista tirada de
 	## `angulo()` mudaria no meio do caminho, e trocar desenho durante o
 	## movimento e o piscar que este sistema existe para nao ter.
-	_ok(is_equal_approx(cam.angulo(), 45.0),
+	_ok(is_equal_approx(cam.angulo(), TacticsCamera.YAW_INICIAL),
 		"e a varredura ainda nem comecou (angulo %.1f)" % cam.angulo())
 	_ok(cam.quartos_do_jogador() == 1,
 		"mas o quarto ja e o de destino (%d)" % cam.quartos_do_jogador())
@@ -2097,7 +2097,7 @@ func _teste_a_camera_nao_vira_ninguem() -> void:
 	## camera para um angulo perpendicular ao ataque, fora das quatro quinas; um
 	## desenho tirado de `angulo_alvo()` trocaria de vista no meio de CADA golpe.
 	cam.focar_golpe(Vector3(0, 0, 0), Vector3(3, 0, 1))
-	_ok(not is_equal_approx(fposmod(cam.angulo_alvo() - 45.0, 90.0), 0.0),
+	_ok(not is_equal_approx(fposmod(cam.angulo_alvo() - TacticsCamera.YAW_INICIAL, 90.0), 0.0),
 		"o golpe realmente tira a camera da quina (alvo %.1f)" % cam.angulo_alvo())
 	_ok(cam.quartos_do_jogador() == 1,
 		"e o desenho de todo mundo fica onde estava (quarto %d)"
@@ -2439,9 +2439,9 @@ func _teste_a_troca_e_alcancavel_no_menu() -> void:
 	## chega onde chega jogando.
 	var b := TacticsBattle.new(SEMENTE)
 	var grupo: Array[TacticalUnit] = []
-	for quem in ["Brenna", "Tobias"]:
+	for quem in ["Lu", "Lucca"]:
 		grupo.append(UnitFactory.do_personagem(quem, "vanguarda", 8))
-	var banco: Array[TacticalUnit] = [UnitFactory.do_personagem("Kael", "baluarte", 8)]
+	var banco: Array[TacticalUnit] = [UnitFactory.do_personagem("Ronin", "baluarte", 8)]
 	b.iniciar("vaelthar", grupo, UnitFactory.carregar_inimigos(["Eco_Comum"]), banco)
 
 	var voltas := 0
@@ -2462,9 +2462,9 @@ func _teste_a_troca_e_alcancavel_no_menu() -> void:
 	## caminhada que não foi dele.
 	var b2 := TacticsBattle.new(SEMENTE)
 	var g2: Array[TacticalUnit] = []
-	for quem2 in ["Brenna", "Tobias"]:
+	for quem2 in ["Lu", "Lucca"]:
 		g2.append(UnitFactory.do_personagem(quem2, "vanguarda", 8))
-	var banco2: Array[TacticalUnit] = [UnitFactory.do_personagem("Kael", "baluarte", 8)]
+	var banco2: Array[TacticalUnit] = [UnitFactory.do_personagem("Ronin", "baluarte", 8)]
 	b2.iniciar("vaelthar", g2, UnitFactory.carregar_inimigos(["Eco_Comum"]), banco2)
 	voltas = 0
 	while (b2.atual == null or not b2.atual.is_ally) and voltas < 12:
@@ -2637,7 +2637,7 @@ func _teste_nenhuma_tabela_mostra_uma_imagem_so() -> void:
 ## Quando o turno e ANUNCIADO, o alcance ja tem de ser o de quem vai jogar.
 ##
 ## Este e um defeito que o cliente filmou, e o video mostra exatamente a forma
-## dele: "Turno de Tobias" escrito na tela, e o tapete azul pintado do outro
+## dele: "Turno de Lucca" escrito na tela, e o tapete azul pintado do outro
 ## lado do campo, em volta de outra pessoa.
 ##
 ## A causa e ordem de operacoes, e ela e invisivel lendo qualquer uma das duas
@@ -2714,6 +2714,11 @@ func _teste_o_alcance_ja_e_do_dono_quando_o_turno_e_anunciado() -> void:
 ## tabuleiro. E nada limitava quantos passos entravam na fila, entao oito
 ## toques viravam 360 graus.
 ##
+## A quina de partida hoje e ZERO, medida na referencia: a grade da referencia
+## e retilinea na tela. Por isso este teste nao cita mais o numero 45 em lugar
+## nenhum — ele cobra a REGRA (passo de 90 a partir de `YAW_INICIAL`), que e o
+## que continua valendo se a quina de partida mudar outra vez.
+##
 ## Este teste NAO espera quadro nenhum, e e de proposito: a suavizacao e
 ## exponencial e nunca termina, so chega perto. Esperar a camera assentar seria
 ## esperar tempo real, e teste que espera tempo real falha por maquina lenta em
@@ -2724,9 +2729,30 @@ func _teste_a_camera_gira_como_a_referencia() -> void:
 [a camera gira um quarto de volta por vez]")
 
 	## Um quarto, e nao um oitavo. E a diferenca entre os quatro angulos serem
-	## todos de canto e serem quatro de canto alternados com quatro de frente.
+	## todos a mesma leitura e serem quatro de uma alternados com quatro de outra.
 	_ok(is_equal_approx(TacticsCamera.PASSO_GIRO, 90.0),
 		"o passo de giro e um quarto de volta")
+
+	## E a quina de PARTIDA e multipla de 90, o que poe a grade retilinea na
+	## tela: colunas de pe, fileiras deitadas.
+	##
+	## Isto e o layout de batalha que o cliente pediu, medido no video de
+	## referencia que ele entregou — tiles de cerca de 200 por 118 pixels, sem
+	## diagonal nenhuma. Vale um assert proprio porque a constante e UMA e o
+	## estrago e o campo inteiro: 45 aqui devolve a leitura isometrica, e nada
+	## mais no jogo reclama. Nem os quatro angulos do giro reclamam — eles
+	## continuam consistentes entre si, so que consistentemente errados.
+	_ok(is_equal_approx(fposmod(TacticsCamera.YAW_INICIAL, 90.0), 0.0),
+		"a quina de partida poe a grade retilinea na tela (%.1f)"
+			% TacticsCamera.YAW_INICIAL)
+
+	## A faixa de status e OPACA. Ela passa por cima do campo 3D, e todo numero
+	## que o jogador consulta para decidir o turno mora nela; com fundo
+	## translucido o valor de HP fica legivel ou nao conforme a camera anda.
+	_ok(TacticsHUD.FAIXA_COMBATE.a >= 1.0,
+		"a faixa de status e opaca (alfa %.2f)" % TacticsHUD.FAIXA_COMBATE.a)
+
+	_testar_lugar_do_menu()
 
 	var cam := TacticsCamera.new()
 	add_child(cam)
@@ -2734,24 +2760,26 @@ func _teste_a_camera_gira_como_a_referencia() -> void:
 	## Parada, ela aceita. E o angulo sai da quina de partida somando 90.
 	var primeiro := cam.girar(1)
 	_ok(primeiro, "camera parada aceita o giro")
-	_ok(is_equal_approx(cam.angulo_alvo(), 135.0),
-		"um toque leva de 45 para 135 graus (alvo %.0f)" % cam.angulo_alvo())
+	var esperado := TacticsCamera.YAW_INICIAL + TacticsCamera.PASSO_GIRO
+	_ok(is_equal_approx(cam.angulo_alvo(), esperado),
+		"um toque leva de %.0f para %.0f graus (alvo %.0f)" % [
+			TacticsCamera.YAW_INICIAL, esperado, cam.angulo_alvo()])
 
 	## E com o giro em curso, RECUSA. E este o conserto da volta completa.
 	_ok(not cam.girar(1), "toque durante o giro e recusado")
 	_ok(not cam.girar(-1), "e recusado tambem no outro sentido")
-	_ok(is_equal_approx(cam.angulo_alvo(), 135.0),
+	_ok(is_equal_approx(cam.angulo_alvo(), esperado),
 		"o alvo nao andou com os toques recusados")
 
-	## Os quatro angulos que o giro alcanca sao todos de canto: 45 + 90k.
-	## Conferido pela regra, e nao andando de 90 em 90 pela camera — andar
-	## exigiria esperar ela assentar entre um passo e outro.
+	## Os quatro angulos que o giro alcanca sao todos a MESMA leitura:
+	## YAW_INICIAL + 90k. Conferido pela regra, e nao andando de 90 em 90 pela
+	## camera — andar exigiria esperar ela assentar entre um passo e outro.
 	var todos_de_quina := true
 	for k in range(8):
-		var a := 45.0 + TacticsCamera.PASSO_GIRO * float(k)
-		if not is_equal_approx(fposmod(a - 45.0, 90.0), 0.0):
+		var a := TacticsCamera.YAW_INICIAL + TacticsCamera.PASSO_GIRO * float(k)
+		if not is_equal_approx(fposmod(a - TacticsCamera.YAW_INICIAL, 90.0), 0.0):
 			todos_de_quina = false
-	_ok(todos_de_quina, "todo angulo alcancavel mostra a grade de canto")
+	_ok(todos_de_quina, "todo angulo alcancavel mostra a mesma leitura da grade")
 
 	## E o emprestimo do golpe e DEVOLVIDO.
 	##
@@ -2759,17 +2787,114 @@ func _teste_a_camera_gira_como_a_referencia() -> void:
 	## ler quem bate em quem. Nada devolvia: depois de cada golpe o tabuleiro
 	## ficava num angulo torto, fora das quatro quinas, e girar dali somava 90 a
 	## um angulo que nao era de ninguem.
-	cam.girar_conferencia(0.0)  ## fixa 135 como o angulo do jogador
+	cam.girar_conferencia(0.0)  ## fixa a quina seguinte como o angulo do jogador
 	cam.focar_golpe(Vector3(0, 0, 0), Vector3(3, 0, 1))
 	var torto := cam.angulo_alvo()
-	_ok(not is_equal_approx(fposmod(torto - 45.0, 90.0), 0.0),
+	_ok(not is_equal_approx(fposmod(torto - TacticsCamera.YAW_INICIAL, 90.0), 0.0),
 		"o golpe realmente tira a camera da quina (alvo %.1f)" % torto)
 	cam.retomar_angulo_do_jogador()
-	_ok(is_equal_approx(fposmod(cam.angulo_alvo() - 45.0, 90.0), 0.0),
+	_ok(is_equal_approx(fposmod(cam.angulo_alvo() - TacticsCamera.YAW_INICIAL, 90.0), 0.0),
 		"o enquadramento de jogo devolve a camera a uma quina (alvo %.1f)"
 			% cam.angulo_alvo())
 
 	cam.queue_free()
+
+
+## O menu de acao mora AO LADO de quem age, como na referencia, e nao mais no
+## canto. Isso troca uma caixa em posicao fixa — que so podia estar certa ou
+## errada uma vez — por uma que muda de lugar a cada turno e a cada passo da
+## camera. Tres jeitos de errar aparecem junto:
+##
+##   1. a caixa sai pela borda da tela quando a unidade esta na beirada;
+##   2. a caixa afunda na faixa preta de status e perde a ultima linha, que e
+##      onde moram "Aguardar" e "Status";
+##   3. a caixa fica por cima do proprio boneco quando nao ha espaco a direita.
+##
+## Nenhum dos tres derruba estado nenhum: o menu continua aberto, com os itens
+## certos e a selecao certa. So a captura de um turno especifico acusaria — e a
+## captura e sempre de UM turno. Por isso `lugar_do_menu` e funcao pura: aqui
+## da para varrer a unidade por toda a tela e cobrar as tres garantias.
+func _testar_lugar_do_menu() -> void:
+	var tela := Vector2(1280.0, 720.0)
+	var tamanho := Vector2(215.0, 240.0)
+	var margem := 14.0
+	## Faixa de status MAIS caixa de descricao, que e o que de fato ocupa o
+	## rodape em 720p. Passar so a faixa foi o primeiro erro: o menu parava logo
+	## acima do preto, em cima da descricao, e o jogador escolhia a habilidade
+	## sem poder ler o que ela faz.
+	var reservado := 119.0 + 14.0 + 76.0 + 14.0
+	var folga := 30.0
+
+	## Sem ancora, o canto superior direito — que e o unico lugar que cabe em
+	## qualquer tela. E o recuo de tela estreita, e nao pode mudar por descuido.
+	var canto := TacticsHUD.lugar_do_menu(Vector2.INF, tamanho, tela, margem,
+		reservado, folga)
+	_ok(is_equal_approx(canto.x, tela.x - margem - tamanho.x)
+			and is_equal_approx(canto.y, margem),
+		"sem ancora o menu volta ao canto superior direito (%.0f, %.0f)"
+			% [canto.x, canto.y])
+
+	## Agora a varredura: a unidade passeia pela tela inteira, de 40 em 40
+	## pixels, e em NENHUM ponto a caixa pode sair da tela ou tocar a faixa.
+	var fora := 0
+	var na_faixa := 0
+	var em_cima := 0
+	var x := 0.0
+	while x <= tela.x:
+		var y := 0.0
+		while y <= tela.y:
+			var p := Vector2(x, y)
+			var r := TacticsHUD.lugar_do_menu(p, tamanho, tela, margem,
+				reservado, folga)
+			if r.x < margem - 0.01 or r.x + tamanho.x > tela.x - margem + 0.01:
+				fora += 1
+			if r.y < margem - 0.01 or r.y + tamanho.y > tela.y - reservado - margem + 0.01:
+				na_faixa += 1
+			## A caixa nunca cobre a ancora na horizontal. Na vertical ela cobre
+			## de propósito — e o que a centra em quem age.
+			if r.x - 0.01 <= p.x and p.x <= r.x + tamanho.x + 0.01:
+				em_cima += 1
+			y += 40.0
+		x += 40.0
+
+	_ok(fora == 0, "o menu nunca sai da tela (%d pontos fora)" % fora)
+	_ok(na_faixa == 0, "o menu nunca encosta na faixa de status (%d pontos)"
+		% na_faixa)
+	_ok(em_cima == 0, "o menu nunca cobre quem age (%d pontos)" % em_cima)
+
+	## E ele TROCA DE LADO. Perto da esquerda nasce a direita da unidade; perto
+	## da direita, a esquerda dela. Sem isto o clamp sozinho tambem devolveria
+	## uma caixa dentro da tela — encostada na borda, por cima do boneco.
+	var esq := TacticsHUD.lugar_do_menu(Vector2(120.0, 360.0), tamanho, tela,
+		margem, reservado, folga)
+	_ok(esq.x > 120.0, "com a unidade a esquerda o menu abre a direita dela (%.0f)"
+		% esq.x)
+	var dirt := TacticsHUD.lugar_do_menu(Vector2(1160.0, 360.0), tamanho, tela,
+		margem, reservado, folga)
+	_ok(dirt.x + tamanho.x < 1160.0,
+		"com a unidade a direita o menu abre a esquerda dela (%.0f)"
+			% (dirt.x + tamanho.x))
+
+	## E ele acompanha a altura de quem age: duas unidades em alturas diferentes
+	## nao ganham o menu no mesmo lugar. E o que faz a caixa ler como "deste
+	## aqui" em vez de painel fixo que por acaso mudou de lado.
+	var alto := TacticsHUD.lugar_do_menu(Vector2(400.0, 220.0), tamanho, tela,
+		margem, reservado, folga)
+	var baixo := TacticsHUD.lugar_do_menu(Vector2(400.0, 340.0), tamanho, tela,
+		margem, reservado, folga)
+	_ok(baixo.y > alto.y, "o menu desce com quem age (%.0f -> %.0f)"
+		% [alto.y, baixo.y])
+
+	## Menu mais alto que a area livre. Acontece de verdade: a lista de acoes
+	## tem nove itens em tela de 720, e um `Control` nunca fica menor que o
+	## proprio minimo — ele cresce e pronto. Aqui o teto tem de ganhar do
+	## centramento, senao o `clampf` recebe limite invertido e devolve o
+	## resultado ao contrario: o menu comecaria FORA da tela, por cima.
+	var gigante := TacticsHUD.lugar_do_menu(Vector2(400.0, 500.0),
+		Vector2(215.0, 620.0), tela, margem, reservado, folga)
+	_ok(is_equal_approx(gigante.y, margem),
+		"menu mais alto que a tela encosta no topo, e nao fora dele (%.0f)"
+			% gigante.y)
 
 
 ## Nenhum cenario alto pode ficar entre a lente e o tabuleiro.

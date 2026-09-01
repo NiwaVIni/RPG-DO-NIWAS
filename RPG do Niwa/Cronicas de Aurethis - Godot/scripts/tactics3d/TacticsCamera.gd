@@ -14,26 +14,41 @@ extends Node3D
 ## passeio, pelo caminho curto.
 
 ## --- Enquadramento de jogo ---
-const PITCH_JOGO := -42.0
+const PITCH_JOGO := -37.0
 ## Distância de jogo. Encolheu de 14,5 quando os personagens deixaram de ser
 ## billboards de 1,78 e viraram modelos de 1,58: à distância antiga cada um
 ## ocupava sessenta pixels de uma tela de setecentos e não dava para distinguir
 ## quem era quem.
-const DIST_JOGO := 11.2
+const DIST_JOGO := 9.4
 const FOV_JOGO := 36.0
-## O ponto de mira desce um pouco em relação à unidade, para o corpo dela subir
-## acima da faixa de HUD no rodapé em vez de ficar atrás dela.
-const DESVIO_HUD := 0.16
+## O ponto de mira desce em relação à unidade, para o corpo dela subir acima da
+## faixa de HUD no rodapé em vez de ficar atrás dela.
+##
+## Subiu de 0,16 quando a faixa virou uma tira preta OPACA. Com o rodapé
+## translúcido de antes, uma unidade meio coberta ainda dava para ver; com
+## preto chapado, meio coberta é invisível — e a unidade que some é justamente
+## a que está jogando o turno. O valor é o que faz o corpo inteiro caber acima
+## da tira no pior caso, que é a unidade na fileira mais perto da câmera.
+const DESVIO_HUD := 0.35
+
+## O desvio de quem NAO tem faixa preta embaixo: a vila.
+##
+## A vila reusa esta camera inteira, e por isso herdava tambem um desvio medido
+## contra uma tira opaca que ela nao tem — o rodape dela e uma linha fina de
+## dica. O resultado aparecia em captura: o terco de baixo da tela era a beirada
+## do mapa e a plataforma de sustentacao, e a praca ficava espremida em cima.
+## Nao e enfeite: e um terco de tela gasto escondendo a HUD de outra cena.
+const DESVIO_SEM_FAIXA := 0.08
 
 ## Aproximação usada no golpe. Comedida de propósito: fechar até o rosto é
 ## bonito num quadro parado e péssimo jogando — perde-se de vista quem mais está
 ## em alcance, que é a informação de que o jogador precisa no turno seguinte.
-const PITCH_ACAO := -34.0
+const PITCH_ACAO := -31.0
 const DIST_ACAO := 9.0
 const FOV_ACAO := 32.0
 
 ## Plano geral, usado no início da batalha e na vitória.
-const PITCH_GERAL := -46.0
+const PITCH_GERAL := -41.0
 const FOV_GERAL := 38.0
 
 ## --- Passeio ocioso ---
@@ -90,10 +105,12 @@ var terreno: TerrainBuilder = null
 ## paralelas à tela. São duas leituras diferentes do MESMO tabuleiro, e o
 ## jogador tem de reaprender onde é o norte a cada toque.
 ##
-## Com 90° partindo de 45°, os quatro ângulos são 45°, 135°, 225° e 315°: todos
-## de canto, todos com o mesmo desenho, e o que muda é só de qual quina se
-## olha. É exatamente o que a referência faz, e é por isso que lá girar não
-## desorienta.
+## Com 90° partindo de `YAW_INICIAL`, os quatro ângulos são 0°, 90°, 180° e
+## 270°: todos retilíneos, todos com o mesmo desenho, e o que muda é só de qual
+## lado se olha. A referência não gira a câmera de jeito nenhum — isso foi
+## medido, não suposto, e as resenhas da época tratam a falta como defeito. O
+## giro é recurso nosso; o que se herda dela é a LEITURA, e a leitura só
+## sobrevive ao giro se todos os quatro ângulos forem a mesma leitura.
 const PASSO_GIRO := 90.0
 
 ## Acima disto ainda falta giro, e um toque novo é IGNORADO.
@@ -109,13 +126,29 @@ const GIRO_EM_CURSO := 12.0
 
 ## A quina de onde se olha o tabuleiro quando ninguém girou nada ainda.
 ##
-## Não é zero de propósito: a 0° as fileiras ficam paralelas à tela e o campo
-## some na perspectiva. A 45° vê-se a grade de canto, que é a leitura
-## isométrica. Os quatro ângulos do jogo são este mais 90°, 180° e 270°.
-const YAW_INICIAL := 45.0
+## **Zero: as fileiras paralelas à tela.** Era 45°, a leitura isométrica de
+## canto, e o comentário que ficava aqui dizia que a zero "o campo some na
+## perspectiva". Era palpite, e o palpite estava errado — a referência que o
+## cliente entregou (uma hora de batalha de Arc the Lad III) foi medida quadro
+## a quadro e mostra o contrário: a grade é RETILÍNEA na tela, com as colunas
+## de pé e as fileiras deitadas, e os tiles saem com cerca de 200 por 118
+## pixels, ou seja, um ângulo de elevação de uns 37°.
+##
+## A diferença não é de gosto. A vista de canto obriga o jogador a converter
+## toda seta em diagonal antes de saber para onde o cursor vai; a retilínea faz
+## a seta e a fileira serem a mesma coisa. É a primeira e maior das diferenças
+## entre o nosso campo e o da referência, e é o que o cliente vinha chamando de
+## "o layout de batalha".
+##
+## Os quatro ângulos do jogo são este mais 90°, 180° e 270° — todos retilíneos,
+## que é o que faz o giro trocar de lado sem trocar de leitura.
+const YAW_INICIAL := 0.0
 
 ## Ângulo horizontal atual, acumulado e sem normalizar.
-var _yaw := 45.0
+## Quanto o olhar desce para a faixa de HUD nao cobrir quem age. Variavel, e
+## nao constante, porque a vila usa esta mesma camera sem ter faixa nenhuma.
+var _desvio_hud := DESVIO_HUD
+var _yaw := YAW_INICIAL
 
 ## O ângulo que o JOGADOR escolheu, e para onde a câmera volta.
 ##
@@ -124,14 +157,14 @@ var _yaw := 45.0
 ## das quatro quinas, e o tabuleiro nunca mais voltava à leitura que o jogador
 ## tinha escolhido. Girar dali somava 90° a um ângulo torto e o campo ia parar
 ## em lugar nenhum.
-var _yaw_jogador := 45.0
+var _yaw_jogador := YAW_INICIAL
 var _pitch := PITCH_JOGO
 var _dist := DIST_JOGO
 var _fov := FOV_JOGO
 var _pivo := Vector3.ZERO
 
 ## Alvos que a suavização persegue.
-var _yaw_alvo := 45.0
+var _yaw_alvo := YAW_INICIAL
 var _pitch_alvo := PITCH_JOGO
 var _dist_alvo := DIST_JOGO
 var _fov_alvo := FOV_JOGO
@@ -267,7 +300,7 @@ func travar(v: bool) -> void:
 ## O alvo do olhar nao e a unidade exata: e um ponto entre ela e o centro do
 ## campo. Focar so nela deixa metade do tabuleiro fora da tela, e num jogo
 ## tatico perder de vista o tabuleiro e perder a jogada.
-const VIES_CENTRO := 0.34
+const VIES_CENTRO := 0.18
 
 func focar_unidade(pos: Vector3) -> void:
 	acordar()
@@ -275,7 +308,7 @@ func focar_unidade(pos: Vector3) -> void:
 	## empréstimo de `focar_golpe` é devolvido.
 	retomar_angulo_do_jogador()
 	var meio := terreno.centro() if terreno != null else pos
-	_pivo_alvo = pos.lerp(meio, VIES_CENTRO) + Vector3(0.0, -DESVIO_HUD, 0.0)
+	_pivo_alvo = pos.lerp(meio, VIES_CENTRO) + Vector3(0.0, -_desvio_hud, 0.0)
 	_pitch_alvo = PITCH_JOGO
 	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
 	## entorno foi posto logo depois da órbita da tela larga, então numa tela
@@ -467,6 +500,12 @@ func girar_conferencia(graus: float) -> void:
 ## lugar a 30° de distância.
 func retomar_angulo_do_jogador() -> void:
 	_yaw_alvo = _yaw + wrapf(_yaw_jogador - _yaw, -180.0, 180.0)
+
+
+## Diz quanta faixa de HUD ha embaixo, em unidades de mundo. A vila chama isto
+## com `DESVIO_SEM_FAIXA`; a batalha nao chama e fica com o padrao.
+func definir_desvio_hud(v: float) -> void:
+	_desvio_hud = maxf(0.0, v)
 
 
 func aproximar(delta: float) -> void:

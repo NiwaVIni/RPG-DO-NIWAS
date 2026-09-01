@@ -100,11 +100,11 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, c: Dictionary) -> void
 	var b := TacticsBattle.new(semente)
 	var l := PartyLoadout.sugestao()
 	var grupo: Array[TacticalUnit] = []
-	## Garrik entra SEMPRE porque ele é o único com o traço Muralha, e a pose de
+	## Kobbin entra SEMPRE porque ele é o único com o traço Muralha, e a pose de
 	## guarda é a única das onze que depende de um traço e não de um evento
 	## comum. Sem ele em campo, aquela linha do relatório mediria a ausência do
 	## personagem em vez da frequência da pose.
-	for quem in ["Garrik", "Brenna", "Tobias"]:
+	for quem in ["Kobbin", "Lu", "Lucca"]:
 		grupo.append(UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
 			l.progresso_de(quem)))
 	b.iniciar("vaelthar", grupo, UnitFactory.carregar_inimigos(Array(nomes)))
@@ -164,7 +164,7 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, c: Dictionary) -> void
 		## bateram foi o dia em que se descobriu o defeito.
 		##
 		## Com o campo antigo (`moved`) eles davam 29 contra 85: os 56 turnos de
-		## diferença eram o Garrik parado ATACANDO, contado como se tivesse
+		## diferença eram o Kobbin parado ATACANDO, contado como se tivesse
 		## andado, e portanto sem o bônus de defesa que o traço promete. Hoje os
 		## dois dão o mesmo número, e essa igualdade é a verificação contínua de
 		## que o campo lido continua significando "mudou de casa".

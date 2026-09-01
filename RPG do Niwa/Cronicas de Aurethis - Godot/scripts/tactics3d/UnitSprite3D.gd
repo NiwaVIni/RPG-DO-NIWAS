@@ -563,8 +563,8 @@ const TEMPOS_DA_MAGIA: Array[Dictionary] = [
 ## Os tempos da VARREDURA: habilidade física de área.
 ##
 ## Existia um buraco aqui, e ele valia oito das dezesseis pessoas. `conjurar()`
-## era chamada para TODA habilidade, e metade delas é física: a Ceifa do Vex, a
-## Chuva de Flechas do Rook, a Dança Curva do Fenn. Todas se recolhiam, se
+## era chamada para TODA habilidade, e metade delas é física: a Ceifa do Léo, a
+## Chuva de Flechas do Hanz, a Dança Curva do Bill. Todas se recolhiam, se
 ## fechavam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
 ## conjura. Um ladino ceifando com pose de mago.
 ##
@@ -606,7 +606,7 @@ func varrer() -> void:
 	_tocar_tabela(TEMPOS_DA_VARREDURA)
 
 
-## O remate de alvo único do Kael.
+## O remate de alvo único do Ronin.
 func misericordia() -> void:
 	_tocar_tabela(TEMPOS_DA_MISERICORDIA)
 

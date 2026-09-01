@@ -57,8 +57,39 @@ const VENTO := "vento"
 const GELO_ETERNO := "gelo_eterno"
 
 
+## --- Quem se LE como curandeiro --------------------------------------------
+
+## Os dois do elenco cuja ARTE diz "esta pessoa cura", e que por isso tem cura
+## de verdade na arvore.
+##
+## A lista existe porque o criterio nao esta em numero nenhum da ficha: esta no
+## desenho. Aberta a folha dos dezesseis lado a lado, dois saltam — `heroi_03`,
+## de armadura branca e dourada com uma haste de cabeca alada, e `heroi_12`, de
+## placa dourada e maos abertas, sem arma na mao. Os outros catorze empunham
+## lamina, arco ou cajado de ataque.
+##
+## Isso vira REGRA, e nao gosto, porque o teste cobra os dois lados:
+##
+##   * quem esta aqui tem de ter cura de forca cheia na arvore (`poder >= 1.0`);
+##   * e quem NAO esta aqui nao pode ter nenhuma.
+##
+## A segunda metade e a que importa. Cura espalhada por meia dezena de arvores
+## faz o curandeiro deixar de ser uma escolha de formacao — e faz o desenho
+## mentir, porque ai qualquer um cura e ninguem parece curar. As guardas e os
+## escudos continuam sendo `tipo: "cura"` de forca baixa em varias arvores: isso
+## e ANTEPARO, e nao remendo, e a diferenca esta no numero.
+##
+## Nomes, e nao classes: quem muda de build continua sendo quem e.
+const CURANDEIROS := ["Lu", "Mirin"]
+
+## Forca a partir da qual um `tipo: "cura"` conta como cura de verdade, e nao
+## como guarda. Todo anteparo do jogo fica em 0,95 ou menos; toda cura, em 1,0
+## ou mais. O vao entre os dois nao e coincidencia — e onde a regra mora.
+const CURA_DE_VERDADE := 1.0
+
+
 const HEROIS := {
-	"Brenna": {
+	"Lu": {
 		"arma": "lanca", "adereco": "elmo_crista",
 		"traco": PRIMEIRO_SANGUE, "traco_nome": "Primeiro Sangue",
 		"traco_texto": "Bate 25% mais forte em quem ainda está com a vida cheia.",
@@ -70,7 +101,7 @@ const HEROIS := {
 			"poder": 1.10, "fx": "corte", "cor": Color(0.86, 0.88, 0.94),
 		},
 	},
-	"Fenn": {
+	"Bill": {
 		"arma": "espada_curva", "adereco": "faixa",
 		"traco": PASSO_LEVE, "traco_nome": "Passo Leve",
 		"traco_texto": "Escombro, água e mato custam um passo só, como chão limpo.",
@@ -82,7 +113,7 @@ const HEROIS := {
 			"poder": 1.05, "fx": "corte", "cor": Color(0.80, 0.92, 0.86),
 		},
 	},
-	"Garrik": {
+	"Kobbin": {
 		"arma": "espada_ferro", "adereco": "elmo_fechado",
 		"traco": MURALHA, "traco_nome": "Muralha",
 		"traco_texto": "Segurando a posição sem andar no turno, a defesa sobe 40%.",
@@ -94,7 +125,7 @@ const HEROIS := {
 			"poder": 1.15, "fx": "terra", "cor": Color(0.76, 0.68, 0.52),
 		},
 	},
-	"Kael": {
+	"Ronin": {
 		"arma": "espada_longa", "adereco": "elmo_alado",
 		"traco": CONTRAGOLPE, "traco_nome": "Contragolpe",
 		"traco_texto": "Revida metade do dano em quem o acerta colado.",
@@ -106,7 +137,7 @@ const HEROIS := {
 			"poder": 1.30, "fx": "corte", "cor": Color(0.92, 0.94, 1.00),
 		},
 	},
-	"Kiri": {
+	"Reger": {
 		"arma": "adagas", "adereco": "capuz",
 		"traco": SOMBRA_FIEL, "traco_nome": "Sombra Fiel",
 		"traco_texto": "Pelas costas, a chance de crítico dobra outra vez.",
@@ -118,7 +149,7 @@ const HEROIS := {
 			"poder": 1.40, "fx": "corte", "cor": Color(0.62, 0.48, 0.86),
 		},
 	},
-	"Nyla": {
+	"Mirin": {
 		"arma": "cajado_luz", "adereco": "diadema",
 		"traco": LONGO_ALCANCE, "traco_nome": "Longo Alcance",
 		"traco_texto": "Toda habilidade dela alcança uma casa a mais.",
@@ -130,7 +161,7 @@ const HEROIS := {
 			"poder": 1.35, "fx": "cura", "cor": Color(0.86, 0.96, 0.80),
 		},
 	},
-	"Ondina": {
+	"Vicent": {
 		"arma": "sabre", "adereco": "coroa_de_conchas",
 		"traco": MARE, "traco_nome": "Maré",
 		"traco_texto": "Recupera 8% do MP no começo de cada turno dela.",
@@ -142,7 +173,7 @@ const HEROIS := {
 			"poder": 1.05, "fx": "gelo", "cor": Color(0.52, 0.82, 0.96),
 		},
 	},
-	"Orin": {
+	"Juka": {
 		"arma": "escudo", "adereco": "elmo_de_barra",
 		"traco": ROCHA, "traco_nome": "Rocha",
 		"traco_texto": "Sofre 20% menos de todo dano físico.",
@@ -154,7 +185,7 @@ const HEROIS := {
 			"poder": 1.20, "fx": "impacto", "cor": Color(0.72, 0.74, 0.78),
 		},
 	},
-	"Pyrrhus": {
+	"Bradesco": {
 		"arma": "rapieira", "adereco": "chifres",
 		"traco": BRASA_VIVA, "traco_nome": "Brasa Viva",
 		"traco_texto": "O ataque comum dele conta como Brasa, e não como físico.",
@@ -166,7 +197,7 @@ const HEROIS := {
 			"poder": 1.25, "fx": "chama", "cor": Color(1.00, 0.52, 0.22),
 		},
 	},
-	"Rook": {
+	"Hanz": {
 		"arma": "arco", "adereco": "chapeu_pena",
 		"traco": CACADOR, "traco_nome": "Caçador",
 		"traco_texto": "Bate 30% mais forte em quem já está abaixo de metade da vida.",
@@ -178,7 +209,7 @@ const HEROIS := {
 			"poder": 1.20, "fx": "corte", "cor": Color(0.84, 0.78, 0.56),
 		},
 	},
-	"Sable": {
+	"Alan": {
 		"arma": "cajado_brasa", "adereco": "chapeu_aba",
 		"traco": RAPINA, "traco_nome": "Rapina",
 		"traco_texto": "Recupera 12% do dano causado em MP.",
@@ -190,7 +221,7 @@ const HEROIS := {
 			"poder": 1.10, "fx": "chama", "cor": Color(1.00, 0.62, 0.28),
 		},
 	},
-	"Sela": {
+	"MV": {
 		"arma": "florete", "adereco": "veu_longo",
 		"traco": CANTICO_FIRME, "traco_nome": "Cântico Firme",
 		"traco_texto": "Aliados colados nela sofrem 15% menos dano.",
@@ -202,7 +233,7 @@ const HEROIS := {
 			"poder": 1.00, "fx": "cura", "cor": Color(0.80, 0.90, 1.00),
 		},
 	},
-	"Tobias": {
+	"Lucca": {
 		"arma": "livro", "adereco": "oculos_redondos",
 		"traco": SORTE_DO_TOLO, "traco_nome": "Sorte do Tolo",
 		"traco_texto": "Chance de crítico 12 pontos maior, em qualquer golpe.",
@@ -214,7 +245,7 @@ const HEROIS := {
 			"poder": 1.05, "fx": "eco", "cor": Color(0.72, 0.76, 0.98),
 		},
 	},
-	"Vex": {
+	"Léo": {
 		"arma": "lamina_negra", "adereco": "mascara_de_osso",
 		"traco": SEDE, "traco_nome": "Sede",
 		"traco_texto": "Cura 15% de todo dano que causa.",
@@ -226,7 +257,7 @@ const HEROIS := {
 			"poder": 0.95, "fx": "corte", "cor": Color(0.58, 0.42, 0.70),
 		},
 	},
-	"Wren": {
+	"Gabideus": {
 		"arma": "chicote", "adereco": "galhada",
 		"traco": VENTO, "traco_nome": "Vento",
 		"traco_texto": "Anda uma casa a mais e não sofre penalidade por atacar de baixo.",
@@ -238,7 +269,7 @@ const HEROIS := {
 			"poder": 1.10, "fx": "corte", "cor": Color(0.78, 0.86, 0.62),
 		},
 	},
-	"Ymira": {
+	"Niwa": {
 		"arma": "cajado_torto", "adereco": "capuz_de_pele",
 		"traco": GELO_ETERNO, "traco_nome": "Gelo Eterno",
 		"traco_texto": "A magia dela ignora metade da resistência de quem resiste.",
@@ -264,7 +295,7 @@ static func de(nome: String) -> Dictionary:
 ## A arma de identidade de CINCO personagens mudou em 25/08/2026, e vale saber
 ## por quê antes de mexer nela de novo.
 ##
-## Garrik carregava martelo, Pyrrhus machado, Ondina tridente, Vex foice e Sela
+## Kobbin carregava martelo, Bradesco machado, Vicent tridente, Léo foice e MV
 ## harpa. A folha de dezesseis heróis que o cliente entregou é toda de
 ## espadachins e não desenha nenhuma dessas cinco armas. A escolha foi entre
 ## deixar cinco de dezesseis como bonecos gerados ao lado de onze desenhados, ou

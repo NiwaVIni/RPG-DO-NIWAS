@@ -37,9 +37,15 @@ extends Node3D
 
 ## Lado do tile em unidades de mundo.
 const TILE := 1.0
-## Altura de um degrau. Baixo de propósito: degrau alto vira parede na
-## isométrica e esconde quem está atrás.
-const DEGRAU := 0.42
+## Altura de um degrau. Baixo de propósito: degrau alto vira parede e esconde
+## quem está atrás.
+##
+## Encolheu de 0,42 quando a câmera deixou de ser isométrica. Medida na
+## referência, a parede de um degrau ocupa cerca de um quinto da largura do
+## tile; com 0,42 num tile de 1,0 ela ocupava quase metade, e o campo lia como
+## uma pilha de caixas em vez de chão acidentado. O degrau continua existindo —
+## ele é regra de jogo, não enfeite —, só parou de gritar.
+const DEGRAU := 0.26
 ## Quanto o tile desce abaixo do próprio topo. Fino de propósito: com bloco
 ## grosso a câmera enxerga o fundo das frestas e o piso vira um monte de cubos
 ## soltos em vez de chão. A profundidade da borda do mapa quem dá é a
@@ -48,7 +54,7 @@ const ESPESSURA := 0.55
 
 ## Vão entre tiles. É o que desenha a grade sem eu precisar riscar linha —
 ## estreito, senão a fresta compete com o piso em vez de só separá-lo.
-const JUNTA := 0.022
+const JUNTA := 0.012
 
 ## Em quantas faixas o campo é dividido por eixo para os MultiMesh de chão.
 ## Dois por eixo dá quatro regiões: o bastante para a câmera descartar três
@@ -227,21 +233,92 @@ const BIOMAS := {
 		"anel": Color(0.38, 0.37, 0.36),
 	},
 
-	## Vila de Ravena. Terra batida, telhado baixo, fim de tarde de lugar onde
-	## mora gente. É o único bioma quente do jogo em que a pedra não está caída.
+	## --- Onde MORA gente ------------------------------------------------------
+	##
+	## As quatro abaixo sao as paletas de POVOADO, e o que as separa das de cima
+	## nao e cor: e o bloqueio, que aqui e `casa`. Num campo de batalha o que
+	## impede a passagem e ruina, arvore ou pedra — coisa que ninguem pos ali de
+	## proposito. Numa vila o que impede a passagem e CASA, e a diferenca conta
+	## historia: uma praca cercada de colunas quebradas e um lugar abandonado, e
+	## este tem moradores conversando dentro dele.
+	##
+	## A `vila` ja existia e NUNCA foi usada. `_escolher_bioma` so sabia
+	## perguntar a `TerrainMaps`, que e o catalogo dos CAMPOS, e nenhum campo a
+	## declara; a cena de vila caia calada no bioma padrao, que e ruina. Era
+	## exatamente por isso que as casas da praca sairam como colunas quebradas —
+	## o bioma certo estava escrito e ninguem o escolhia. O conserto e
+	## `definir_bioma`, mais abaixo.
+
+	## Ravena. Terra batida e telha de barro: fim de tarde de lugar onde mora
+	## gente. E o unico bioma quente do jogo em que a pedra nao esta caida.
 	"vila": {
 		"piso": "pedra",
 		"laje": Color(0.60, 0.51, 0.40),
 		"musgo_a": Color(0.48, 0.44, 0.33), "musgo_b": Color(0.40, 0.50, 0.26),
 		"escombro": Color(0.52, 0.44, 0.35),
 		"agua_a": Color(0.18, 0.27, 0.30), "agua_b": Color(0.48, 0.66, 0.68),
-		"parede": Color(0.44, 0.36, 0.29), "coluna": Color(0.57, 0.44, 0.33),
-		"bloqueio": "coluna", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"parede": Color(0.44, 0.36, 0.29), "coluna": Color(0.78, 0.72, 0.60),
+		"telhado": Color(0.60, 0.30, 0.22),
+		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.30,
 		"ceu": [Color(0.22, 0.32, 0.55), Color(0.96, 0.76, 0.52),
 			Color(0.42, 0.36, 0.31), Color(0.14, 0.12, 0.13)],
 		"nevoa": Color(0.72, 0.63, 0.52), "nevoa_forca": 0.010, "ambiente": 1.04,
 		"anel": Color(0.46, 0.40, 0.33),
+	},
+
+	## Selane. Porto: madeira lavada de sal, telha escurecida pela mare, e a
+	## agua clara porque e a primeira coisa que o jogo mostra do mundo.
+	"porto": {
+		"piso": "pedra",
+		"laje": Color(0.56, 0.54, 0.48),
+		"musgo_a": Color(0.46, 0.48, 0.45), "musgo_b": Color(0.30, 0.46, 0.38),
+		"escombro": Color(0.50, 0.48, 0.44),
+		"agua_a": Color(0.09, 0.25, 0.34), "agua_b": Color(0.44, 0.72, 0.80),
+		"parede": Color(0.42, 0.42, 0.42), "coluna": Color(0.72, 0.68, 0.60),
+		"telhado": Color(0.33, 0.41, 0.46),
+		"bloqueio": "casa", "tapete": "junco", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.28,
+		"ceu": [Color(0.22, 0.40, 0.62), Color(0.82, 0.86, 0.86),
+			Color(0.44, 0.52, 0.54), Color(0.14, 0.19, 0.22)],
+		"nevoa": Color(0.68, 0.76, 0.78), "nevoa_forca": 0.014, "ambiente": 1.10,
+		"anel": Color(0.46, 0.50, 0.50),
+	},
+
+	## Marcos e Kernvalt. Posto de fronteira: pedra seca, telha de ardosia, e
+	## nada crescendo em lugar nenhum. Construido para durar um turno de guarda.
+	"posto": {
+		"piso": "pedra",
+		"laje": Color(0.58, 0.53, 0.44),
+		"musgo_a": Color(0.50, 0.46, 0.38), "musgo_b": Color(0.42, 0.44, 0.30),
+		"escombro": Color(0.53, 0.48, 0.41),
+		"agua_a": Color(0.19, 0.31, 0.33), "agua_b": Color(0.52, 0.68, 0.68),
+		"parede": Color(0.40, 0.36, 0.31), "coluna": Color(0.70, 0.66, 0.58),
+		"telhado": Color(0.33, 0.35, 0.40),
+		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.24,
+		"ceu": [Color(0.20, 0.34, 0.58), Color(0.86, 0.80, 0.66),
+			Color(0.40, 0.40, 0.36), Color(0.13, 0.15, 0.16)],
+		"nevoa": Color(0.74, 0.72, 0.62), "nevoa_forca": 0.011, "ambiente": 1.08,
+		"anel": Color(0.50, 0.47, 0.40),
+	},
+
+	## Corvan. Boca da mina: po de carvao em tudo, ate no telhado. E a unica
+	## paleta de povoado que ESCURECE em vez de aquecer.
+	"mineiro": {
+		"piso": "pedra",
+		"laje": Color(0.44, 0.41, 0.38),
+		"musgo_a": Color(0.38, 0.37, 0.34), "musgo_b": Color(0.30, 0.36, 0.26),
+		"escombro": Color(0.40, 0.38, 0.35),
+		"agua_a": Color(0.08, 0.15, 0.18), "agua_b": Color(0.30, 0.48, 0.52),
+		"parede": Color(0.30, 0.28, 0.26), "coluna": Color(0.60, 0.56, 0.50),
+		"telhado": Color(0.38, 0.28, 0.24),
+		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
+		"alto_bloqueio": 1.32,
+		"ceu": [Color(0.14, 0.20, 0.34), Color(0.62, 0.56, 0.48),
+			Color(0.30, 0.28, 0.26), Color(0.09, 0.09, 0.10)],
+		"nevoa": Color(0.50, 0.48, 0.45), "nevoa_forca": 0.018, "ambiente": 0.94,
+		"anel": Color(0.38, 0.36, 0.33),
 	},
 
 	## Deserto de Sal. Branco por baixo e branco por cima; o que sobra de cor
@@ -391,6 +468,9 @@ var _raiz_tiles: Node3D = null
 var _raiz_cenario: Node3D = null
 
 var _bioma := BIOMA_PADRAO
+## Bioma pedido de fora por `definir_bioma`. Vazio = perguntar a `TerrainMaps`,
+## que continua sendo o caminho de todo campo de batalha.
+var _bioma_pedido := ""
 var _b: Dictionary = BIOMAS[BIOMA_PADRAO]
 ## Milissegundos gastos na última montagem. Geração de geometria é CPU no
 ## Godot, então este número é o único jeito honesto de dizer se um mapa novo
@@ -533,9 +613,31 @@ func construir(g: BattleGrid) -> void:
 ## relatório), esta é a leitura menos acoplada possível: uma pergunta ao
 ## catálogo, sem procurar nó nenhum na árvore.
 func _escolher_bioma() -> void:
+	if _bioma_pedido != "":
+		_bioma = _bioma_pedido
+		_b = BIOMAS[_bioma]
+		return
 	var id := String(TerrainMaps.ativo().get("bioma", BIOMA_PADRAO))
 	_bioma = id if BIOMAS.has(id) else BIOMA_PADRAO
 	_b = BIOMAS[_bioma]
+
+
+## Diz qual bioma montar, em vez de deixar o construtor perguntar a
+## `TerrainMaps`. Chamada ANTES de `construir`.
+##
+## Existe porque a pergunta antiga era boa para campo de batalha e cega para
+## tudo o mais. `TerrainMaps` e o catalogo dos CAMPOS; a vila nao esta la, e por
+## isso a vila caia no bioma padrao — ruina — sem um aviso sequer. Era esse o
+## motivo de as casas da praca serem colunas quebradas.
+##
+## Bioma que nao existe e RECUSADO com aviso, e nao aceito em silencio. O
+## silencio e que fez o defeito durar: `_escolher_bioma` ja engolia id
+## desconhecido calado, e o comentario do proprio arquivo avisava disso.
+func definir_bioma(id: String) -> void:
+	if not BIOMAS.has(id):
+		push_warning("bioma \"%s\" nao existe; fica o padrao." % id)
+		return
+	_bioma_pedido = id
 
 
 func _mat_laje() -> Material:
@@ -546,6 +648,11 @@ func _mat_laje() -> Material:
 
 func _mat_bloqueio() -> Material:
 	match String(_b["bloqueio"]):
+		"casa":
+			## Parede de casa usa a textura de ALVENARIA, e nao a de laje do
+			## chao: e o contraste de trama, e nao so de cor, que separa a
+			## parede do piso quando as duas pegam a mesma luz de fim de tarde.
+			return RetroTexture.material(RetroTexture.parede(5, _b["coluna"]))
 		"arvore":
 			return RetroTexture.material(RetroTexture.casca(21, _b["coluna"]))
 		"estalagmite", "rocha":
@@ -629,9 +736,14 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	var base := float(grid.altura(c)) * DEGRAU
 	var k := _chave(c)
 	var base_alta := float(_b["alto_bloqueio"])
+	var casa := String(_b["bloqueio"]) == "casa"
 	## Bloqueio em degrau alto é mais alto: acompanha a arquitetura em vez de
 	## repetir o mesmo poste no mapa inteiro.
-	var alta := base_alta * (1.4 if grid.altura(c) >= 2 else 1.0)
+	##
+	## CASA não. Uma ruína encavalada num degrau alto lê como ruína maior; uma
+	## casa esticada 40% lê como TORRE, e torre num povoado de doze casas é
+	## castelo. Quem mora no alto do morro não constrói mais alto por isso.
+	var alta := base_alta * (1.4 if grid.altura(c) >= 2 and not casa else 1.0)
 	alta *= 0.86 + float(k % 5) * 0.07
 	var largo := 0.86 + float((k / 5) % 4) * 0.09
 	## O teto é sobre o VOLUME, não sobre a altura: coluna fina e alta não
@@ -640,7 +752,13 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	alta = minf(alta, TETO_DENTRO / maxf(largo, 0.6))
 	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(largo, alta, largo)),
 		Vector3(float(c.x) * TILE, base, float(c.y) * TILE))
-	return t.rotated_local(Vector3.UP, float(k % 24) * (TAU / 24.0))
+	## Casa gira em QUARTOS de volta; o resto do cenário, em vinte e quatro
+	## avos. A diferença é o que separa construído de caído: pedra e árvore não
+	## têm frente, e uma fileira delas toda no mesmo ângulo lê como carimbo —
+	## por isso o passo fino. Casa tem frente, e uma praça de casas tortas em
+	## trinta graus não lê como povoado, lê como terremoto.
+	var passos := 4.0 if casa else 24.0
+	return t.rotated_local(Vector3.UP, float(k % int(passos)) * (TAU / passos))
 
 
 ## Rocha maciça no lugar do abismo. Só a caverna usa: lá o vazio não é um poço,
@@ -658,6 +776,8 @@ func _pose_macico(c: Vector2i) -> Transform3D:
 ## e ela é montada uma vez por batalha.
 func _malha_bloqueio() -> Mesh:
 	match String(_b["bloqueio"]):
+		"casa":
+			return _malha_casa()
 		"arvore":
 			return _malha_arvore()
 		"estalagmite":
@@ -685,12 +805,23 @@ func _malha_coluna() -> Mesh:
 ## Segunda camada de um bloqueio: malha e material próprios, desenhados sobre
 ## as mesmas poses da primeira. Vazio quando o bloqueio é de um material só.
 func _camada_extra() -> Dictionary:
-	if String(_b["bloqueio"]) != "arvore":
-		return {}
-	return {
-		"malha": _malha_copa(),
-		"mat": RetroTexture.material(RetroTexture.folhagem(22, _b["musgo_b"])),
-	}
+	match String(_b["bloqueio"]):
+		"casa":
+			## O telhado e camada propria pelo mesmo motivo que a copa da
+			## arvore: um `MultiMesh` tem UM material, e casa de uma cor so nao
+			## le como casa — le como caixa. A telha e o que da o telhado, e o
+			## telhado e o que da a casa.
+			return {
+				"malha": _malha_telhado(),
+				"mat": RetroTexture.material(
+					RetroTexture.laje(23, _b.get("telhado", _b["parede"]))),
+			}
+		"arvore":
+			return {
+				"malha": _malha_copa(),
+				"mat": RetroTexture.material(RetroTexture.folhagem(22, _b["musgo_b"])),
+			}
+	return {}
 
 
 ## A rocha maciça é mais clara que a parede dos degraus de propósito: é o fundo
@@ -698,6 +829,59 @@ func _camada_extra() -> Dictionary:
 ## valor que o chão apaga a diferença entre onde se passa e onde não se passa.
 func _mat_macico() -> Material:
 	return RetroTexture.material(RetroTexture.laje(7, _b["coluna"].darkened(0.28)))
+
+
+## Casa, camada de baixo: as PAREDES.
+##
+## Uma caixa, e de propósito. A tentação aqui é detalhar — porta, janela,
+## chaminé — e ela está errada por duas razões que a folha de estilo do projeto
+## já responde para todo o resto do cenário: a leitura do jogo é sprite 2D sobre
+## cenário 3D, e o que tem de ser lido é a PESSOA; e a casa é desenhada por
+## `MultiMesh`, com um material só, então detalhe vira relevo sem cor e some na
+## distância em que o jogo é visto. O que separa casa de caixa não é a porta —
+## é o telhado, que é a camada de cima.
+##
+## A parede sobe até 0,62 da altura da instância. O resto é telhado: proporção
+## de casa baixa, que é o que a praça pede. Casa mais alta que larga leria como
+## torre, e torre num povoado de doze casas é castelo.
+func _malha_casa() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	## Um pouco mais estreita que o tile: a parede tem de encostar no chão sem
+	## invadir a junta, senão a fileira de casas vira um muro contínuo.
+	LowPoly.caixa(st, Vector3(0.0, 0.31, 0.0), Vector3(0.80, 0.62, 0.74),
+		r, Color.WHITE)
+	## Puxadinho: um segundo volume mais baixo, encostado de lado. É o que
+	## impede a fileira de sair estampada — a mesma razão da coroa quebrada da
+	## coluna, e a mesma da terceira ponta da estalagmite.
+	LowPoly.caixa(st, Vector3(0.30, 0.17, 0.22), Vector3(0.36, 0.34, 0.34),
+		r, Color(0.94, 0.94, 0.94))
+	return LowPoly.fechar(st)
+
+
+## Casa, camada de cima: o TELHADO de duas águas.
+##
+## `tronco` com o topo esmagado em X e inteiro em Z dá uma cumeeira ao longo do
+## eixo Z — duas águas de verdade, e não uma pirâmide. A pose gira a instância
+## em passos de 24 avos de volta, então metade das casas fica com a cumeeira
+## atravessada em relação à outra metade, que é o que faz um povoado parecer um
+## povoado e não um loteamento.
+##
+## O beiral passa da parede (0,98 contra 0,80): telhado rente ao prumo lê como
+## tampa de caixa. É o beiral que projeta a sombra que diz "isto é um telhado".
+func _malha_telhado() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	LowPoly.tronco(st, Vector3(0.0, 0.79, 0.0), Vector3(0.98, 0.34, 0.92),
+		Vector2(0.10, 0.94), r, Color.WHITE)
+	## Chaminé: um bloco fino atravessando a água do telhado. É o único detalhe
+	## que sobrevive à distância, porque quebra a SILHUETA em vez de pedir cor.
+	LowPoly.caixa(st, Vector3(-0.24, 1.02, 0.26), Vector3(0.16, 0.30, 0.16),
+		r, Color(0.88, 0.88, 0.88))
+	## Telhadinho do puxadinho, na mesma direção do de baixo.
+	LowPoly.tronco(st, Vector3(0.30, 0.40, 0.22), Vector3(0.50, 0.16, 0.48),
+		Vector2(0.14, 0.92), r, Color(0.96, 0.96, 0.96))
+	return LowPoly.fechar(st)
 
 
 ## Árvore, camada de baixo: só o tronco.

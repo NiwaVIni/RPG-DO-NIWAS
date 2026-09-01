@@ -214,7 +214,7 @@ static func _mapa_de_ameaca(b: TacticsBattle, u: TacticalUnit,
 ## A razão entre o dano que `u` levaria PARADO e o que levaria depois de andar.
 ##
 ## Isto existe por causa da MURALHA, e o caminho até aqui vale registrar. Uma
-## simulação de 200 batalhas contou 1198 turnos do Garrik e ZERO em postura de
+## simulação de 200 batalhas contou 1198 turnos do Kobbin e ZERO em postura de
 ## guarda: a IA sempre reposicionava. Havia duas leituras possíveis — ou a IA
 ## não entendia o traço, ou o traço só existia para quem joga — e as duas
 ## estavam certas ao mesmo tempo, porque o traço também estava quebrado.

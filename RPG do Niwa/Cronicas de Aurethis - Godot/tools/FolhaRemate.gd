@@ -3,7 +3,7 @@ extends Node3D
 ## Dois remates que colidem, lado a lado, e um NÚMERO dizendo se dá para
 ## separá-los.
 ##
-## A pergunta é a que a direção fez: *Ymira e Ondina, os dois remates de gelo em
+## A pergunta é a que a direção fez: *Niwa e Vicent, os dois remates de gelo em
 ## losango — o jogador consegue dizer qual é qual sem ler o texto?* Isso não se
 ## responde olhando e achando que sim. Olhar é o último passo, não o primeiro.
 ##
@@ -32,9 +32,9 @@ extends Node3D
 ## Os pares que dividem elemento, cor e forma de área. Vem de `BattleFX`, e não
 ## copiado: uma lista própria mente no dia em que alguém mexer só de um lado.
 const PARES := [
-	["pyrrhus_incendio_curto", "sable_forno", "chama"],
-	["ondina_mare_alta", "ymira_inverno", "gelo"],
-	["sela_coro_final", "tobias_ultimo_capitulo", "eco"],
+	["bradesco_incendio_curto", "alan_forno", "chama"],
+	["vicent_mare_alta", "niwa_inverno", "gelo"],
+	["mv_coro_final", "lucca_ultimo_capitulo", "eco"],
 ]
 
 ## Instantes em que cada efeito é fotografado, contados do começo dele.
@@ -85,7 +85,7 @@ func _montar() -> void:
 	##
 	## Ou seja: o instrumento reprovou um par e aprovou dois sem ter visto
 	## nenhum. Se eu tivesse lido só o relatório, teria ido consertar o efeito do
-	## Pyrrhus, que não tinha defeito nenhum.
+	## Bradesco, que não tinha defeito nenhum.
 	##
 	## É a regra que está escrita no cabeçalho desta mesma folha, e ela me pegou
 	## na primeira execução: **verde aqui não é licença para não olhar a

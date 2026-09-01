@@ -332,12 +332,12 @@ func _teste_exp_vira_nivel_e_nivel_vira_bp() -> void:
 	## fixo em 8, nunca subia, e como os BP saem do nível, a rede nunca abria.
 	var l := PartyLoadout.sugestao()
 	var nivel_antes := l.nivel
-	var bp_antes := l.progresso_de("Brenna").pontos_totais()
+	var bp_antes := l.progresso_de("Lu").pontos_totais()
 
 	var subiu := l.ganhar_exp(500)
 	_ok(subiu > 0, "500 de EXP subiram %d nível(is), de %d para %d" % [
 		subiu, nivel_antes, l.nivel])
-	var bp_depois := l.progresso_de("Brenna").pontos_totais()
+	var bp_depois := l.progresso_de("Lu").pontos_totais()
 	_ok(bp_depois > bp_antes, "e os BP acompanharam: %d → %d" % [bp_antes, bp_depois])
 
 	_ok(l.ganhar_exp(0) == 0, "ganhar zero não muda nada")
@@ -370,7 +370,7 @@ func _teste_o_suporte_realmente_cura() -> void:
 		load(PASTA + "Eco_Coral.tres") as EnemyData)
 	var ferido := UnitFactory.do_inimigo(load(PASTA + "Eco_Comum.tres") as EnemyData)
 	var inteiro := UnitFactory.do_inimigo(load(PASTA + "Eco_Elite.tres") as EnemyData)
-	var heroi := UnitFactory.do_personagem("Brenna", "vanguarda", 8)
+	var heroi := UnitFactory.do_personagem("Lu", "vanguarda", 8)
 	b.iniciar("vaelthar", [heroi], [curandeiro, ferido, inteiro])
 
 	## Ninguém machucado: ele tem de ir para cima do jogador, e não ficar

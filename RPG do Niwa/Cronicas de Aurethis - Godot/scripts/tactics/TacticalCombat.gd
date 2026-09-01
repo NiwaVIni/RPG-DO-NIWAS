@@ -96,7 +96,7 @@ static func chance_acerto(grid: BattleGrid, atacante: TacticalUnit, alvo: Tactic
 
 static func chance_critico(atacante: TacticalUnit, orient: String) -> float:
 	var c := CRITICO_BASE + atacante.luk * CRITICO_POR_SORTE
-	## Sorte do Tolo (Tobias): doze pontos fixos, em qualquer ângulo. É o
+	## Sorte do Tolo (Lucca): doze pontos fixos, em qualquer ângulo. É o
 	## único traço que soma em vez de multiplicar, e isso é de propósito —
 	## ele vale para quem NÃO investiu em sorte, que é o ponto da piada.
 	if atacante.tem_traco(Identidades.SORTE_DO_TOLO):
@@ -104,7 +104,7 @@ static func chance_critico(atacante: TacticalUnit, orient: String) -> float:
 	## Pelas costas o crítico quase dobra. É a recompensa por manobrar.
 	if orient == "costas":
 		c *= 1.8
-		## Sombra Fiel (Kiri): dobra OUTRA vez, só pelas costas. Ela não
+		## Sombra Fiel (Reger): dobra OUTRA vez, só pelas costas. Ela não
 		## ganha nada de frente, e é essa assimetria que faz jogá-la ser
 		## manobrar em vez de bater.
 		if atacante.tem_traco(Identidades.SOMBRA_FIEL):
@@ -126,7 +126,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	var r := rng if rng != null else _rng_padrao()
 	var g := Golpe.new()
 	g.alvo = alvo
-	## Brasa Viva (Pyrrhus): o golpe COMUM dele deixa de ser físico. Muda o
+	## Brasa Viva (Bradesco): o golpe COMUM dele deixa de ser físico. Muda o
 	## jogo inteiro dele — passa a bater forte no Geleiforme e a não arranhar
 	## o Wyrm —, e por isso só vale quando o elemento chegou como físico; uma
 	## habilidade de gelo na mão dele continua sendo de gelo.
@@ -135,7 +135,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 		elem = Elements.BRASA
 	g.elemento = elem
 	g.fator_elemental = alvo.resistencia_a(elem)
-	## Gelo Eterno (Ymira): corta metade da resistência de quem resiste —
+	## Gelo Eterno (Niwa): corta metade da resistência de quem resiste —
 	## um fator 0,6 vira 0,8. NÃO quebra imunidade: imune continua imune, e
 	## é essa fronteira que impede o traço de apagar o sistema de elementos.
 	if atacante.tem_traco(Identidades.GELO_ETERNO) and magico \
@@ -154,7 +154,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	g.pelas_costas = orient == "costas"
 	g.pelo_flanco = orient == "flanco"
 	g.vantagem_altura = vantagem_altura(grid, atacante, alvo)
-	## Vento (Wren): atacar de baixo deixa de cobrar preco. O bônus de
+	## Vento (Gabideus): atacar de baixo deixa de cobrar preco. O bônus de
 	## atacar de CIMA continua valendo para ela — o traço tira a punicao,
 	## nao a recompensa, e é o que a deixa jogar pelo terreno baixo que o
 	## resto do grupo evita.
@@ -169,7 +169,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 
 	var ofensa := atacante.mat if magico else atacante.atk
 	var defesa := alvo.mdf if magico else alvo.def
-	## Muralha (Garrik): quarenta por cento de defesa a mais enquanto ele
+	## Muralha (Kobbin): quarenta por cento de defesa a mais enquanto ele
 	## NÃO tiver andado neste turno. É uma escolha real todo turno — chegar
 	## onde precisa ou valer o dobro onde já está —, e é disso que sai o
 	## jeito de jogá-lo.
@@ -194,7 +194,7 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	bruto *= g.fator_elemental
 	g.dano = maxf(DANO_MINIMO, round(bruto))
 
-	## Sede (Vex) e Rapina (Sable) leem o dano JÁ FORMADO. Calcular sobre o
+	## Sede (Léo) e Rapina (Alan) leem o dano JÁ FORMADO. Calcular sobre o
 	## bruto faria a devolução ignorar resistência e defesa, e aí bater em
 	## quem resiste renderia tanto quanto bater em quem não resiste.
 	if atacante.tem_traco(Identidades.SEDE):
@@ -214,27 +214,27 @@ static func _multiplicador_de_traco(grid: BattleGrid, atacante: TacticalUnit,
 		alvo: TacticalUnit, magico: bool) -> float:
 	var m := 1.0
 
-	## Primeiro Sangue (Brenna): 25% a mais em quem ainda está inteiro. Ela
+	## Primeiro Sangue (Lu): 25% a mais em quem ainda está inteiro. Ela
 	## é quem ABRE a troca, e o traço só rende se ela chegar primeiro.
 	if atacante.tem_traco(Identidades.PRIMEIRO_SANGUE) and alvo.hp >= alvo.max_hp:
 		m *= 1.25
 
-	## Caçador (Rook): 30% a mais em quem já está abaixo da metade. O
-	## contrário exato da Brenna, de propósito — os dois no mesmo grupo
+	## Caçador (Hanz): 30% a mais em quem já está abaixo da metade. O
+	## contrário exato da Lu, de propósito — os dois no mesmo grupo
 	## cobrem a troca inteira, um no começo e outro no fim.
 	if atacante.tem_traco(Identidades.CACADOR) and alvo.hp_ratio() < 0.5:
 		m *= 1.30
 
-	## Rocha (Orin): 20% a menos de tudo que for físico. Magia passa
+	## Rocha (Juka): 20% a menos de tudo que for físico. Magia passa
 	## inteira, e é essa a fraqueza que impede o traço de ser gratuito.
 	if alvo.tem_traco(Identidades.ROCHA) and not magico:
 		m *= 0.80
 
-	## Cântico Firme (Sela): 15% a menos para QUEM ESTIVER COLADO NELA.
+	## Cântico Firme (MV): 15% a menos para QUEM ESTIVER COLADO NELA.
 	##
 	## O único traço que age sobre outra pessoa, e por isso o único que
 	## muda a formação do grupo inteiro: com ela em campo, andar espalhado
-	## passa a custar caro. A própria Sela não se cobre — ela protege quem
+	## passa a custar caro. A própria MV não se cobre — ela protege quem
 	## está ao lado, não a si mesma.
 	if grid != null and alvo.is_ally:
 		for d in BattleGrid.CARDEAIS:

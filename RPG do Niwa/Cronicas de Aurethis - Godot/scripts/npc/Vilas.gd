@@ -38,6 +38,7 @@ extends RefCounted
 const VILAS := {
 	"selane_docas": {
 		"regiao": "selane",
+		"bioma": "porto",
 		## Cais e armazéns. A água fica à vista dos dois lados porque é a
 		## primeira coisa que o jogo mostra do mundo, e o porto tem de parecer
 		## um lugar de onde se chega.
@@ -70,6 +71,7 @@ const VILAS := {
 	},
 	"ravena_praca": {
 		"regiao": "ravena",
+		"bioma": "vila",
 		"mapa": [
 			",,#####,,,,",
 			",,,,,,,,,,,",
@@ -96,6 +98,7 @@ const VILAS := {
 	},
 	"marcos_posto": {
 		"regiao": "marcos",
+		"bioma": "posto",
 		"mapa": [
 			",,#,,,#,,",
 			",,,,,,,,,",
@@ -118,6 +121,7 @@ const VILAS := {
 	},
 	"kernvalt_guarda": {
 		"regiao": "kernvalt",
+		"bioma": "posto",
 		## O posto é elevado um degrau inteiro, e a rampa é a fileira de baixo.
 		## Como só se sobe um degrau por passo, isto é subida e não parede.
 		"mapa": [
@@ -142,6 +146,7 @@ const VILAS := {
 	},
 	"corvan_bocamina": {
 		"regiao": "corvan",
+		"bioma": "mineiro",
 		"mapa": [
 			"HHH..HHH,,,",
 			",,,...,,,,,",
@@ -167,6 +172,21 @@ const VILAS := {
 		],
 	},
 }
+
+## O bioma padrao de um povoado sem `bioma` declarado.
+##
+## E "vila" e nao o padrao do construtor porque o padrao do construtor e RUINA,
+## e ruina num lugar onde mora gente foi exatamente o defeito que a captura
+## pegou: as casas da praca sairam como colunas quebradas. Um povoado novo
+## escrito sem pensar no assunto tem de sair errado para o lado de "casa de
+## vila", nunca para o lado de "escombro".
+const BIOMA_PADRAO := "vila"
+
+
+## Qual paleta de cenario este povoado monta. Ver `TerrainBuilder.BIOMAS`.
+static func bioma(id: String) -> String:
+	return String(obter(id).get("bioma", BIOMA_PADRAO))
+
 
 ## Quantos moradores cada porte comporta. Confere com o `porte` do `MundoMapa`.
 const ELENCO_POR_PORTE := {"posto": 2, "vila": 3, "cidade": 4}

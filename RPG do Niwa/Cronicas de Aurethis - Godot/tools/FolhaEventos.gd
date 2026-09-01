@@ -48,7 +48,7 @@ const MARGEM := 6
 ## Quem aparece. Um herói de cada folha de origem, e um bicho — que é o único
 ## que tem célula de queda desenhada, e portanto a única linha em que a
 ## derrota não é aproximação.
-const ELENCO := ["Garrik", "Sela", "Ymira"]  ## parte 1, parte 2 de 6 celulas, parte 2 de 7
+const ELENCO := ["Kobbin", "MV", "Niwa"]  ## parte 1, parte 2 de 6 celulas, parte 2 de 7
 
 
 func _ready() -> void:

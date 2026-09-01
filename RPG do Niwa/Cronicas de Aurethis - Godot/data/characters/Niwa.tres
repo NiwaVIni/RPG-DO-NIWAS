@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
-[ext_resource type="Resource" path="res://data/classes/Guerreiro.tres" id="2"]
+[ext_resource type="Resource" path="res://data/classes/Tanque.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
-character_name = "Brenna"
-role_name = "Guerreiro"
-weapon = "Machado duplo"
-element = "Físico"
+character_name = "Niwa"
+role_name = "Tanque"
+weapon = "Lança e escudo"
+element = "Terra"
 class_data = ExtResource("2")
 subtype = "ofensivo"
-skill_ids = Array[String](["brenna_golpe_duplo", "brenna_furia_machado_duplo"])
+skill_ids = Array[String](["niwa_golpe_lanca", "niwa_retribuicao"])

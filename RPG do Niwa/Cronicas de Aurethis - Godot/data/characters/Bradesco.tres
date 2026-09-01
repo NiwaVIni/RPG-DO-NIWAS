@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
-[ext_resource type="Resource" path="res://data/classes/Ladino.tres" id="2"]
+[ext_resource type="Resource" path="res://data/classes/Mago.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
-character_name = "Rook"
-role_name = "Ladino"
-weapon = "Arco"
-element = "Físico"
+character_name = "Bradesco"
+role_name = "Mago"
+weapon = "Grimório"
+element = "Fogo"
 class_data = ExtResource("2")
 subtype = "ofensivo"
-skill_ids = Array[String](["rook_flecha_certeira", "rook_flecha_juizo"])
+skill_ids = Array[String](["bradesco_bola_fogo", "bradesco_supernova"])

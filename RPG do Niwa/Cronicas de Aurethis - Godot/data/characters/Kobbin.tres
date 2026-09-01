@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="CharacterData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/resources/CharacterData.gd" id="1"]
-[ext_resource type="Resource" path="res://data/classes/Guerreiro.tres" id="2"]
+[ext_resource type="Resource" path="res://data/classes/Tanque.tres" id="2"]
 
 [resource]
 script = ExtResource("1")
-character_name = "Kael"
-role_name = "Guerreiro"
-weapon = "Espada longa"
-element = "Físico"
+character_name = "Kobbin"
+role_name = "Tanque"
+weapon = "Escudo e maça"
+element = "Terra"
 class_data = ExtResource("2")
 subtype = "estavel"
-skill_ids = Array[String](["kael_golpe_fendente", "kael_lamina_guardiao"])
+skill_ids = Array[String](["kobbin_provocar", "kobbin_muralha_inabalavel"])

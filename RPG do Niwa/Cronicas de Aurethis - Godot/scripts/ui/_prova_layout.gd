@@ -40,7 +40,7 @@ extends SceneTree
 
 ## Comprido de propósito, e mais comprido que qualquer nome real: rótulo que
 ## sobrevive a este sobrevive ao elenco.
-const NOME_LONGO := "Ondina Vaisthelmarion das Marés Quietas do Norte Distante"
+const NOME_LONGO := "Vicent Vaisthelmarion das Marés Quietas do Norte Distante"
 
 const TELAS_PADRAO := "1920x1080,1280x720,540x960"
 
@@ -149,7 +149,7 @@ func _medir(tam: Vector2i) -> void:
 	var rede := ProgressionScreen.new()
 	root.add_child(rede)
 	await process_frame
-	rede.abrir(loadout, "Garrik")
+	rede.abrir(loadout, "Kobbin")
 	await _assentar(8)
 	_conferir("Rede", rede, tela)
 	await _fotografar("rede", tam)

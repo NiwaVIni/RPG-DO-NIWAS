@@ -10,7 +10,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 
 > Legenda: MHP=HP máx, MMP=MP máx, ATK=Ataque, DEF=Defesa, MAT=Magia, MDF=Defesa Mágica, AGI=Agilidade, LUK=Sorte
 
-### Guerreiro (Kael, Brenna)
+### Guerreiro (Ronin, Lu)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 150 | +28 | 150 | 962 | 2.894 |
@@ -22,7 +22,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 12 | +1,3 | 12 | 50 | 139 |
 | LUK | 10 | +1,2 | 10 | 45 | 128 |
 
-### Ladino (Sable, Rook)
+### Ladino (Alan, Hanz)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 110 | +20 | 110 | 690 | 2.070 |
@@ -34,7 +34,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 18 | +2,6 | 18 | 93 | 273 |
 | LUK | 14 | +1,8 | 14 | 66 | 190 |
 
-### Mago (Ondina, Pyrrhus)
+### Mago (Vicent, Bradesco)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 80 | +14 | 80 | 486 | 1.452 |
@@ -46,7 +46,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 11 | +1,4 | 11 | 52 | 148 |
 | LUK | 12 | +1,5 | 12 | 55 | 159 |
 
-### Clérigo (Wren, Tobias)
+### Clérigo (Gabideus, Lucca)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 95 | +16 | 95 | 559 | 1.663 |
@@ -58,7 +58,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 9 | +1,1 | 9 | 41 | 118 |
 | LUK | 14 | +1,7 | 14 | 63 | 181 |
 
-### Tanque (Garrik, Ymira)
+### Tanque (Kobbin, Niwa)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 170 | +32 | 170 | 1.098 | 3.306 |
@@ -70,7 +70,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 7 | +0,8 | 7 | 30 | 85 |
 | LUK | 9 | +1,1 | 9 | 41 | 117 |
 
-### Monge (Fenn, Kiri)
+### Monge (Bill, Reger)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 120 | +22 | 120 | 758 | 2.276 |
@@ -82,7 +82,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 17 | +2,4 | 17 | 87 | 253 |
 | LUK | 11 | +1,4 | 11 | 52 | 148 |
 
-### Invocador (Orin, Sela)
+### Invocador (Juka, MV)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 85 | +15 | 85 | 520 | 1.555 |
@@ -94,7 +94,7 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 | AGI | 10 | +1,2 | 10 | 45 | 128 |
 | LUK | 13 | +1,6 | 13 | 59 | 170 |
 
-### Bardo/Suporte (Vex, Nyla)
+### Bardo/Suporte (Léo, Mirin)
 | Stat | Base | Crescimento/nível | Lv1 | Lv30 | Lv99 |
 |---|---|---|---|---|---|
 | MHP | 100 | +17 | 100 | 593 | 1.766 |
@@ -108,8 +108,8 @@ Cada classe tem uma fórmula `Base + Crescimento × (Nível − 1)`. Coloque o *
 
 ### Como diferenciar os dois personagens da mesma classe
 Aplique um pequeno modificador (via **Traits** do Ator, não mexendo na classe) em cima da mesma base:
-- O "mais ofensivo" da dupla: **+8% ATK/MAT, −8% DEF/MDF** (ex: Brenna, Rook, Pyrrhus...)
-- O "mais estável" da dupla: **+8% DEF/MDF, −8% ATK/MAT** (ex: Kael, Sable, Ondina...)
+- O "mais ofensivo" da dupla: **+8% ATK/MAT, −8% DEF/MDF** (ex: Lu, Hanz, Bradesco...)
+- O "mais estável" da dupla: **+8% DEF/MDF, −8% ATK/MAT** (ex: Ronin, Alan, Vicent...)
 
 Isso mantém a fórmula de classe idêntica (fácil de balancear) e ainda dá identidade própria a cada um dos 16.
 
@@ -130,32 +130,32 @@ Isso mantém a fórmula de classe idêntica (fácil de balancear) e ainda dá id
 
 Custo total pra "zerar" a árvore de um personagem: `4×8 + 4×18 + 4×30 + 4×45 + 70 = 494 BP`.
 
-### 2.2 Exemplo completo — Kael (Guerreiro)
+### 2.2 Exemplo completo — Ronin (Guerreiro)
 - **T1**: +4% MHP · +4% ATK · +3% DEF · +3% AGI
-- **T2**: *Golpe Fendente* (dano físico 150%, chance de Atordoar) · *Grito de Guerra* (buff de ATK do grupo, 3 turnos) · *Postura Firme* (buff próprio de DEF, 3 turnos) · *Investida* (dano físico + move Kael pra frente do turno)
-- **T3**: *Fúria Contida* (quanto menor o HP de Kael, maior o ATK, até +25%) · *Pele de Ferro* (reduz dano crítico recebido em 30%) · *Recuperação em Combate* (recupera 2% do MHP a cada turno) · *Foco Ofensivo* (+10% chance de crítico)
-- **T4**: *Golpe Sísmico* (dano físico em área 130%) · *Última Defesa* (uma vez por batalha, sobrevive com 1 HP a um golpe fatal) · *Provocar Avançado* (força todos os inimigos a mirar em Kael por 2 turnos, +20% DEF nesse período) · *Fúria Dupla* (dois ataques físicos seguidos, 80% dano cada)
-- **T5 (assinatura)**: *Lâmina do Guardião Eterno* — dano físico massivo (300%) em um alvo + cura Kael em 20% do dano causado.
+- **T2**: *Golpe Fendente* (dano físico 150%, chance de Atordoar) · *Grito de Guerra* (buff de ATK do grupo, 3 turnos) · *Postura Firme* (buff próprio de DEF, 3 turnos) · *Investida* (dano físico + move Ronin pra frente do turno)
+- **T3**: *Fúria Contida* (quanto menor o HP de Ronin, maior o ATK, até +25%) · *Pele de Ferro* (reduz dano crítico recebido em 30%) · *Recuperação em Combate* (recupera 2% do MHP a cada turno) · *Foco Ofensivo* (+10% chance de crítico)
+- **T4**: *Golpe Sísmico* (dano físico em área 130%) · *Última Defesa* (uma vez por batalha, sobrevive com 1 HP a um golpe fatal) · *Provocar Avançado* (força todos os inimigos a mirar em Ronin por 2 turnos, +20% DEF nesse período) · *Fúria Dupla* (dois ataques físicos seguidos, 80% dano cada)
+- **T5 (assinatura)**: *Lâmina do Guardião Eterno* — dano físico massivo (300%) em um alvo + cura Ronin em 20% do dano causado.
 
 ### 2.3 Os outros 15 — resumo (Tier 1–4 seguem o padrão da seção 2.1; aqui só a assinatura T5, pra você já ter o "gancho" de cada personagem)
 
 | Personagem | Habilidade de assinatura (T5) | Efeito |
 |---|---|---|
-| Brenna | Fúria do Machado Duplo | 2 golpes físicos em área, ignora 30% da DEF inimiga |
-| Sable | Mil Cortes | 5 hits rápidos em um alvo, cada um pode aplicar veneno |
-| Rook | Flecha do Juízo | Dano perfurante que ignora esquiva e crítica automaticamente se o alvo estiver com <30% HP |
-| Ondina | Abismo Congelante | Dano de gelo em área + chance alta de congelar (pula 1 turno) |
-| Pyrrhus | Supernova | Maior dano de fogo em área do jogo, mas consome 60% do MP atual |
-| Wren | Luz Restauradora | Cura total (100% HP) + remove todos os status ruins do grupo |
-| Tobias | Julgamento Sagrado | Dano de luz em área + cura o grupo em 20% do dano causado |
-| Garrik | Muralha Inabalável | Reduz todo dano do grupo em 50% por 3 turnos |
-| Ymira | Retribuição | Reflete o próximo grande golpe recebido de volta multiplicado |
-| Fenn | Punho dos Mil Ventos | Combo de 6 hits, cada acerto aumenta a velocidade de Fenn |
-| Kiri | Dança das Lâminas | Reduz ATK/DEF/AGI de todos os inimigos em 25% |
-| Orin | Convocação Ancestral | Invoca um espírito elemental que luta por 3 turnos |
-| Sela | Pacto de Cristal | Buffa todo o grupo com o elemento da última invocação usada |
-| Vex | Sinfonia do Caos | Aplica um debuff aleatório forte em todos os inimigos |
-| Nyla | Compasso Acelerado | Concede um turno extra imediato para todo o grupo |
+| Lu | Fúria do Machado Duplo | 2 golpes físicos em área, ignora 30% da DEF inimiga |
+| Alan | Mil Cortes | 5 hits rápidos em um alvo, cada um pode aplicar veneno |
+| Hanz | Flecha do Juízo | Dano perfurante que ignora esquiva e crítica automaticamente se o alvo estiver com <30% HP |
+| Vicent | Abismo Congelante | Dano de gelo em área + chance alta de congelar (pula 1 turno) |
+| Bradesco | Supernova | Maior dano de fogo em área do jogo, mas consome 60% do MP atual |
+| Gabideus | Luz Restauradora | Cura total (100% HP) + remove todos os status ruins do grupo |
+| Lucca | Julgamento Sagrado | Dano de luz em área + cura o grupo em 20% do dano causado |
+| Kobbin | Muralha Inabalável | Reduz todo dano do grupo em 50% por 3 turnos |
+| Niwa | Retribuição | Reflete o próximo grande golpe recebido de volta multiplicado |
+| Bill | Punho dos Mil Ventos | Combo de 6 hits, cada acerto aumenta a velocidade de Bill |
+| Reger | Dança das Lâminas | Reduz ATK/DEF/AGI de todos os inimigos em 25% |
+| Juka | Convocação Ancestral | Invoca um espírito elemental que luta por 3 turnos |
+| MV | Pacto de Cristal | Buffa todo o grupo com o elemento da última invocação usada |
+| Léo | Sinfonia do Caos | Aplica um debuff aleatório forte em todos os inimigos |
+| Mirin | Compasso Acelerado | Concede um turno extra imediato para todo o grupo |
 
 ---
 
@@ -192,26 +192,26 @@ Não encontrei um plugin oficial da VisuStella chamado exatamente "Level Scaling
 ## 4. Conteúdo narrativo inicial
 
 ### 4.1 Estrutura do mapa-múndi (6 regiões)
-1. **Vale de Sonhar** — região inicial, vilarejos costeiros, clima ameno. (Kael e Wren começam aqui)
-2. **Arquipélago de Maré-Alta** — ilhas conectadas por barcos, tema aquático. (Feras da Maré, Sable)
+1. **Vale de Sonhar** — região inicial, vilarejos costeiros, clima ameno. (Ronin e Gabideus começam aqui)
+2. **Arquipélago de Maré-Alta** — ilhas conectadas por barcos, tema aquático. (Feras da Maré, Alan)
 3. **Terras Ecoantes** — ruínas antigas, névoa constante, tema de mortos-vivos (Ecos).
 4. **Picos de Aurethis** — montanhas, Guardiões de Pedra, clima frio.
-5. **Floresta Sussurrante** — vento constante, Trapaceiros das Sombras, Fenn e Kiri.
+5. **Floresta Sussurrante** — vento constante, Trapaceiros das Sombras, Bill e Reger.
 6. **O Fim do Tempo** — região final, onde o "eco paralelo" do mundo (referência ao tema de tempo/dimensões paralelas, sem copiar cena nenhuma) se sobrepõe ao mundo normal — ideal pro clímax da história.
 
 ### 4.2 Cena de abertura (rascunho de diálogo, 100% original)
 
 > **[Vale de Sonhar — Praia ao amanhecer]**
 >
-> **Kael**: Essa neblina não é normal. Ontem à noite o vale inteiro parecia... duplicado.
+> **Ronin**: Essa neblina não é normal. Ontem à noite o vale inteiro parecia... duplicado.
 >
-> **Wren**: Duplicado como assim?
+> **Gabideus**: Duplicado como assim?
 >
-> **Kael**: Como se eu tivesse visto a mesma vila, mas com quinze anos de diferença. As mesmas pessoas, os mesmos lugares — só que nada batia.
+> **Ronin**: Como se eu tivesse visto a mesma vila, mas com quinze anos de diferença. As mesmas pessoas, os mesmos lugares — só que nada batia.
 >
-> **Wren**: Isso soa com as lendas do Fim do Tempo. Achei que fossem só histórias pra assustar criança.
+> **Gabideus**: Isso soa com as lendas do Fim do Tempo. Achei que fossem só histórias pra assustar criança.
 >
-> **Kael**: Eu também achava. Até ontem.
+> **Ronin**: Eu também achava. Até ontem.
 >
 > *(O jogador ganha controle do personagem aqui, com o primeiro objetivo: investigar a névoa na entrada da vila.)*
 

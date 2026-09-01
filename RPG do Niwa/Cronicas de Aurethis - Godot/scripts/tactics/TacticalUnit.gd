@@ -105,7 +105,7 @@ var acted: bool = false
 
 ## `andou` quer dizer outra coisa: a unidade MUDOU DE CASA nesta rodada.
 ##
-## Os dois eram o mesmo campo, e isso matou a MURALHA do Garrik inteira.
+## Os dois eram o mesmo campo, e isso matou a MURALHA do Kobbin inteira.
 ##
 ## O traço vale quarenta por cento de defesa "enquanto ele não tiver andado", e
 ## a conta lia `not moved`. Só que `moved` vira verdadeiro assim que ele faz
@@ -115,7 +115,7 @@ var acted: bool = false
 ## o jeito de jogar o personagem valia zero em cem por cento das batalhas.
 ##
 ## Achado medindo, e não lendo: uma simulação de 200 batalhas contou 1198
-## turnos do Garrik e ZERO em postura de guarda. Nenhum teste pegava, porque
+## turnos do Kobbin e ZERO em postura de guarda. Nenhum teste pegava, porque
 ## todos perguntavam o que a fórmula faz com `moved` e nenhum perguntava se
 ## `moved` significa o que o traço precisa que ele signifique.
 var andou: bool = false
@@ -171,7 +171,7 @@ func iniciar_turno() -> void:
 	## durante os turnos dos OUTROS, que é exatamente quando a Muralha é lida.
 	andou = false
 	girar_recargas()
-	## Maré (Ondina): 8% do MP de volta a cada turno DELA.
+	## Maré (Vicent): 8% do MP de volta a cada turno DELA.
 	##
 	## Fica no começo do turno, e não no fim da rodada, porque é assim que
 	## o jogador conta o tempo — em turnos dela, como as recargas. E é

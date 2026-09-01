@@ -5,10 +5,10 @@
 
 [resource]
 script = ExtResource("1")
-character_name = "Nyla"
+character_name = "Léo"
 role_name = "Bardo/Suporte"
-weapon = "Flauta"
+weapon = "Alaúde"
 element = "Som/Status"
 class_data = ExtResource("2")
-subtype = "estavel"
-skill_ids = Array[String](["nyla_compasso_rapido", "nyla_compasso_acelerado"])
+subtype = "ofensivo"
+skill_ids = Array[String](["leo_cancao_coragem", "leo_sinfonia_caos"])

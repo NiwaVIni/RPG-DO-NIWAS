@@ -19,10 +19,15 @@ extends Node3D
 const ALTURA := 0.045
 
 const CORES := {
-	## Azul franco, e mais firme do que era (alfa 0.34). "Para onde dá para
-	## ir" é a informação que o jogador mais consulta na batalha inteira, e
-	## ela estava tímida demais em cima da grama.
-	"movimento": Color(0.28, 0.48, 1.00, 0.46),
+	## Azul-índigo, escuro, e não o azul claro que era. "Para onde dá para ir"
+	## é a informação que o jogador mais consulta na batalha inteira.
+	##
+	## A cor saiu medida da referência, e a mudança é de FAMÍLIA: o azul claro
+	## de antes CLAREAVA a grama, e sobre pedra clara ele quase sumia; o índigo
+	## escurece, e escurecer funciona igual sobre grama, pedra e areia porque
+	## nenhum piso do jogo é mais escuro que ele. Alfa mais alto pela mesma
+	## razão — o que muda a leitura é o tom, não a força.
+	"movimento": Color(0.20, 0.24, 0.68, 0.55),
 	## Vermelho quente: onde a arma alcança.
 	"ataque":    Color(1.00, 0.30, 0.24, 0.48),
 	## Âmbar: a área que a habilidade vai cobrir.

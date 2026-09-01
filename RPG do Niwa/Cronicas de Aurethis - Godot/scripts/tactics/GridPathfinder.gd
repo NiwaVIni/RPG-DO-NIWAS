@@ -53,7 +53,7 @@ static func varrer(grid: BattleGrid, unidade: TacticalUnit, orcamento: int = -1)
 				continue
 			if not grid.passagem_livre(unidade, atual, viz):
 				continue
-			## Passo Leve (Fenn): todo tile custa um, seja escombro, água ou mato.
+			## Passo Leve (Bill): todo tile custa um, seja escombro, água ou mato.
 			##
 			## É o traço que mais muda o desenho do alcance na tela, e não o que
 			## mais estica a distância: com quatro de movimento ele continua indo

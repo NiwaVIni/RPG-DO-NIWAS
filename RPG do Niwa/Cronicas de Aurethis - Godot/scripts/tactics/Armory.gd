@@ -4,7 +4,7 @@ extends RefCounted
 ## O arsenal: catálogo de armas equipáveis e as regras que as separam.
 ##
 ## Antes deste arquivo a arma de cada personagem era FIXA, escrita em
-## `Identidades`. Brenna nascia com lança e morreria com lança. Isso batia com a
+## `Identidades`. Lu nascia com lança e morreria com lança. Isso batia com a
 ## regra de que a identidade não muda, mas custava caro: equipar era a única
 ## decisão de RPG que o jogo ainda não deixava tomar, e duas builds diferentes
 ## do mesmo personagem saíam visualmente idênticas no tabuleiro.
@@ -240,7 +240,7 @@ static func resumo(id: String) -> String:
 
 ## Como se chama, em palavras, cada desenho de arma PESSOAL.
 ##
-## Existe porque a tela dizia "Arma de Brenna · a que ela sempre carregou" —
+## Existe porque a tela dizia "Arma de Lu · a que ela sempre carregou" —
 ## duas frases, nenhuma informação. O jogador precisa saber o que ela empunha
 ## para decidir se troca, e "lança" é exatamente o dado que faltava.
 ##

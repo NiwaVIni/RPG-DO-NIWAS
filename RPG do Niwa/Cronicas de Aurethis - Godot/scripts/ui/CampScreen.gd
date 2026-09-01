@@ -314,7 +314,7 @@ func _botao(texto: String, acao: Callable) -> Button:
 func _resumo_da_arma(nome: String) -> String:
 	var id := _loadout.arma_de(nome)
 	if id == "":
-		## Sem sufixo: a linha já diz "Lança de Brenna", e acrescentar "a que
+		## Sem sufixo: a linha já diz "Lança de Lu", e acrescentar "a que
 		## ela sempre carregou" seria a mesma frase duas vezes.
 		return ""
 	return "  ·  " + Armory.resumo(id)

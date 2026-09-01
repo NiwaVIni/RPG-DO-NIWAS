@@ -13,7 +13,7 @@ extends RefCounted
 ## SILHUETA, não a cor da roupa.
 ##
 ## Arte encomendada continua tendo prioridade: um PNG em `res://art/units/`
-## com o nome do personagem (`Brenna.png`) ou da build (`vanguarda.png`)
+## com o nome do personagem (`Lu.png`) ou da build (`vanguarda.png`)
 ## substitui o desenho gerado sem exigir mudança nenhuma de código.
 
 const PASTA_ARTE := "res://art/units/"
@@ -590,7 +590,7 @@ static func _pessoa(img: Image, u: TacticalUnit, pose: Dictionary, vista: String
 	var metal: Color = p["metal"]
 	## A ARMA e o ADEREÇO são da PESSOA, não da build.
 	##
-	## É o que faz Kael continuar sendo Kael quando o jogador o põe de
+	## É o que faz Ronin continuar sendo Ronin quando o jogador o põe de
 	## artilheiro: a paleta e o corte da roupa mudam com o papel, a espada
 	## longa e o elmo alado não. Inimigo e qualquer nome fora de
 	## `Identidades` caem no par da paleta, como sempre foi.
@@ -951,7 +951,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 		## cabeça —, e não só a cor: dois chapéus da mesma forma em cores
 		## diferentes viram o mesmo chapéu assim que a câmera se afasta.
 		"elmo_alado":
-			## Kael. Elmo com duas asas curtas nos lados. Larga a silhueta na
+			## Ronin. Elmo com duas asas curtas nos lados. Larga a silhueta na
 			## horizontal, que é o eixo em que nenhum outro cresce.
 			Pixel.esfera(img, cx, cy - 1.0, 10.2, 9.2, p["metal"])
 			Pixel.esfera(img, cx, cy - 3.5, 8.4, 4.0, (p["metal"] as Color).lightened(0.14))
@@ -963,7 +963,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 			if not costas:
 				Pixel.ret(img, int(cx) - 1, int(cy) - 2, 2, 8, (p["metal"] as Color).darkened(0.26))
 		"elmo_de_barra":
-			## Orin. Elmo fechado com uma barra vertical grossa no rosto. Sem
+			## Juka. Elmo fechado com uma barra vertical grossa no rosto. Sem
 			## nada saindo para fora — ele é o único com a cabeça LISA, e num
 			## elenco em que todos têm algo espetado, liso também é assinatura.
 			Pixel.esfera(img, cx, cy - 1.0, 10.8, 10.0, (p["metal"] as Color).darkened(0.08))
@@ -973,7 +973,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 				Pixel.ret(img, int(cx) - 8, int(cy) + 1, 5, 2, Pixel.CONTORNO)
 				Pixel.ret(img, int(cx) + 3, int(cy) + 1, 5, 2, Pixel.CONTORNO)
 		"chifres":
-			## Pyrrhus. Dois chifres curvos para cima e para trás.
+			## Bradesco. Dois chifres curvos para cima e para trás.
 			Pixel.esfera(img, cx, cy - 3.0, 10.0, 7.4, p["cabelo"])
 			for lado: float in [-1.0, 1.0]:
 				var base := Vector2(cx + 7.5 * lado, cy - 6.0)
@@ -981,7 +981,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 				Pixel.linha(img, base + Vector2(3.0 * lado, -6.0),
 					base + Vector2(8.0 * lado, -9.0), 2.4, (acento as Color).lightened(0.22))
 		"coroa_de_conchas":
-			## Ondina. Aro baixo com três conchas por cima e mechas caindo.
+			## Vicent. Aro baixo com três conchas por cima e mechas caindo.
 			Pixel.esfera(img, cx, cy - 3.0, 10.2, 7.6, p["cabelo"])
 			Pixel.ret(img, int(cx) - 9, int(cy) - 6, 18, 2, p["metal"])
 			for k: float in [-6.0, 0.0, 6.0]:
@@ -990,7 +990,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 			Pixel.chapa(img, cx - 10.0, cy + 6.0, 3.0, 7.0, p["cabelo"])
 			Pixel.chapa(img, cx + 10.0, cy + 6.0, 3.0, 7.0, (p["cabelo"] as Color).lightened(0.10))
 		"veu_longo":
-			## Sela. Véu que desce dos dois lados até abaixo do ombro. É o único
+			## MV. Véu que desce dos dois lados até abaixo do ombro. É o único
 			## adereço que ALONGA a silhueta para baixo em vez de para cima.
 			Pixel.esfera(img, cx, cy - 3.0, 10.0, 7.0, p["cabelo"])
 			Pixel.chapa(img, cx, cy - 6.0, 10.5, 3.2, p["manto"])
@@ -998,7 +998,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 			Pixel.chapa(img, cx + 10.5, cy + 8.0, 3.4, 11.0, (p["manto"] as Color).lightened(0.07))
 			Pixel.esfera(img, cx, cy - 8.0, 2.2, 2.2, acento)
 		"oculos_redondos":
-			## Tobias. Dois aros na frente do rosto. Detalhe mínimo e mesmo
+			## Lucca. Dois aros na frente do rosto. Detalhe mínimo e mesmo
 			## assim inconfundível — é o único do elenco com algo NO ROSTO.
 			Pixel.esfera(img, cx, cy - 4.0, 10.2, 7.2, p["cabelo"])
 			Pixel.chapa(img, cx - 3.0, cy - 9.0, 5.0, 2.4, (p["cabelo"] as Color).lightened(0.16))
@@ -1008,7 +1008,7 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 					Pixel.esfera(img, cx + 4.0 * lado, cy + 1.0, 2.0, 1.9, Pixel.CONTORNO)
 				Pixel.ret(img, int(cx) - 1, int(cy), 2, 1, acento)
 		"mascara_de_osso":
-			## Vex. Máscara clara cobrindo o rosto inteiro, com capuz escuro por
+			## Léo. Máscara clara cobrindo o rosto inteiro, com capuz escuro por
 			## trás. O contraste entre os dois é o que se vê de longe.
 			Pixel.esfera(img, cx, cy - 2.5, 11.0, 9.6, (p["manto"] as Color).darkened(0.16))
 			if not costas:
@@ -1018,8 +1018,8 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 				for k in range(4):
 					Pixel.ret(img, int(cx) - 4 + k * 3, int(cy) + 5, 2, 3, Color(0.70, 0.68, 0.60))
 		"capuz_de_pele":
-			## Ymira. Capuz com gola de pele larga em volta — a silhueta mais
-			## GORDA do elenco, e o oposto exato do capuz liso da Kiri.
+			## Niwa. Capuz com gola de pele larga em volta — a silhueta mais
+			## GORDA do elenco, e o oposto exato do capuz liso da Reger.
 			Pixel.esfera(img, cx, cy - 2.0, 11.0, 9.6, p["manto"])
 			for k in range(7):
 				var ang := -PI * 0.5 + (float(k) / 6.0 - 0.5) * PI * 1.5
@@ -1093,7 +1093,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 		## corpos são parecidos. Por isso nenhuma delas cabe dentro do
 		## contorno do personagem: todas atravessam ou ultrapassam.
 		"espada_longa":
-			## Kael. Lâmina reta e comprida, guarda em cruz. A leitura mais
+			## Ronin. Lâmina reta e comprida, guarda em cruz. A leitura mais
 			## clássica que existe, e por isso a do personagem mais direto.
 			var lado_e := Vector2(dir.y, -dir.x)
 			var ponta_e := punho + dir * 30.0
@@ -1104,7 +1104,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 				punho + dir * 3.0 + lado_e * 5.0, 2.4, acento)
 			Pixel.esfera(img, punho.x - dir.x * 5.0, punho.y - dir.y * 5.0, 2.4, 2.4, acento)
 		"espada_curva":
-			## Fenn. Mesma família da longa, e ainda assim inconfundível: a
+			## Bill. Mesma família da longa, e ainda assim inconfundível: a
 			## lâmina ARQUEIA. Três segmentos abrindo para o lado bastam — curva
 			## em pixel art é uma questão de dois desvios, não de matemática.
 			var lado_c := Vector2(dir.y, -dir.x)
@@ -1118,7 +1118,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, a1, a3, 1.2, gume)
 			Pixel.esfera(img, punho.x, punho.y, 2.2, 2.2, acento)
 		"lanca":
-			## Brenna. Haste longa que sai do quadro por cima e por baixo, com
+			## Lu. Haste longa que sai do quadro por cima e por baixo, com
 			## ponta de folha. É a silhueta mais alta do elenco.
 			var lado_l := Vector2(dir.y, -dir.x)
 			var ponta_l := punho + dir * 34.0
@@ -1128,7 +1128,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, ponta_l - dir * 8.0 - lado_l * 3.0,
 				ponta_l - dir * 8.0 + lado_l * 3.0, 2.0, acento)
 		"tridente":
-			## Ondina. Mesma haste da lança, e aí as duas se separam de longe:
+			## Vicent. Mesma haste da lança, e aí as duas se separam de longe:
 			## três pontas em vez de uma. Detalhe pequeno que muda a silhueta
 			## inteira, que é como se faz elenco reconhecível em quarenta pixels.
 			var lado_t := Vector2(dir.y, -dir.x)
@@ -1140,7 +1140,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, base_t - lado_t * 5.0, base_t + lado_t * 5.0, 2.4, aco.darkened(0.12))
 			Pixel.esfera(img, base_t.x, base_t.y, 2.2, 2.2, acento)
 		"martelo":
-			## Garrik. O contrário da lança: cabo curto e cabeça ENORME. Toda a
+			## Kobbin. O contrário da lança: cabo curto e cabeça ENORME. Toda a
 			## massa concentrada na ponta — é o que faz a arma parecer pesada
 			## parada, sem depender de animação nenhuma.
 			var lado_m := Vector2(dir.y, -dir.x)
@@ -1152,7 +1152,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, cabeca_m - lado_m * 6.5, cabeca_m + lado_m * 6.5, 2.0, gume)
 			Pixel.esfera(img, punho.x, punho.y, 2.4, 2.4, acento)
 		"foice":
-			## Vex. Haste longa E lâmina em gancho na ponta, aberta para o lado.
+			## Léo. Haste longa E lâmina em gancho na ponta, aberta para o lado.
 			## Nenhuma outra arma do elenco tem massa longe do eixo assim.
 			var lado_f := Vector2(dir.y, -dir.x)
 			var topo_f := punho + dir * 28.0
@@ -1166,7 +1166,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, g1, g3, 1.2, gume)
 			Pixel.esfera(img, topo_f.x, topo_f.y, 2.4, 2.4, acento)
 		"chicote":
-			## Wren. A única arma MOLE do elenco: cai em degraus em vez de sair
+			## Gabideus. A única arma MOLE do elenco: cai em degraus em vez de sair
 			## reta. Como ela acompanha o ângulo da pose como todas as outras, o
 			## açoite muda de forma a cada quadro do golpe sem custar desenho.
 			var lado_w := Vector2(dir.y, -dir.x)
@@ -1179,7 +1179,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 				atual = prox
 			Pixel.esfera(img, atual.x, atual.y, 2.0, 2.0, acento)
 		"livro":
-			## Tobias. Também sem giro: livro de cabeça para baixo não lê como
+			## Lucca. Também sem giro: livro de cabeça para baixo não lê como
 			## livro. Aberto, com as duas páginas claras — é o único objeto branco
 			## e retangular do elenco inteiro, e por isso se acha de longe.
 			Pixel.chapa(img, x + 2.0, y + 3.0, 6.5, 5.0, couro.darkened(0.18), 0.15)
@@ -1248,7 +1248,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.chapa(img, punho.x - dir.x * 5.0, punho.y - dir.y * 5.0, 2.6, 2.6,
 				acento, 0.0)
 		"adaga":
-			## UMA lâmina, e aí está a diferença para o par de adagas do Sable:
+			## UMA lâmina, e aí está a diferença para o par de adagas do Alan:
 			## mão vazia do outro lado. Curta (14), fina e com o gume mais claro
 			## do arsenal — é uma arma que se lê pelo brilho, não pelo tamanho.
 			var lado_ad := Vector2(dir.y, -dir.x)
@@ -1261,7 +1261,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.esfera(img, punho.x - dir.x * 4.0, punho.y - dir.y * 4.0, 1.8, 1.8,
 				acento.darkened(0.15))
 		"arco", "arco_simples", "arco_reforcado":
-			## Como o arco pessoal do Rook: NÃO gira com a pose, fica de pé ao
+			## Como o arco pessoal do Hanz: NÃO gira com a pose, fica de pé ao
 			## lado do corpo. A corda vertical é o que fecha a leitura — sem ela
 			## o desenho vira foice.
 			##
@@ -1352,7 +1352,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.esfera(img, alto_ru.x + 1.2, alto_ru.y - 1.2, 1.8, 1.8,
 				acento.lightened(0.55))
 		"lanca_curta":
-			## A lança da Brenna sai do quadro por cima e por baixo; esta cabe
+			## A lança da Lu sai do quadro por cima e por baixo; esta cabe
 			## inteira dentro dele. Mesma ponta de folha, metade da haste — a
 			## silhueta diz na hora que é a irmã pequena, e não outra arma.
 			var lado_lc := Vector2(dir.y, -dir.x)
@@ -1381,7 +1381,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 				acento)
 		"martelo_simples":
 			## Cabeça QUADRADA de madeira cintada, e não o bloco de aço do martelo
-			## do Garrik. É ferramenta virada arma, e o desenho tem de dizer isso:
+			## do Kobbin. É ferramenta virada arma, e o desenho tem de dizer isso:
 			## marrom com duas cintas de metal, sem gume nenhum.
 			var lado_ms := Vector2(dir.y, -dir.x)
 			var cabeca_ms := punho + dir * 18.0
@@ -1440,7 +1440,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 		## a cor do gume. Quatro espadas retas em quatro tons não resolveriam
 		## nada — seriam a mesma arma quatro vezes.
 		"sabre":
-			## Ondina. Fio ÚNICO: o dorso é grosso e escuro, o gume é uma linha
+			## Vicent. Fio ÚNICO: o dorso é grosso e escuro, o gume é uma linha
 			## clara só de um lado. É o que separa um sabre de uma espada reta a
 			## quarenta pixels, e vale mais que a curva, que é sutil demais.
 			var lado_sb := Vector2(dir.y, -dir.x)
@@ -1456,7 +1456,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 				punho - dir * 3.0 - lado_sb * 3.0, 2.0, acento)
 			Pixel.esfera(img, punho.x, punho.y, 2.0, 2.0, acento)
 		"rapieira":
-			## Pyrrhus. A lâmina mais FINA e mais COMPRIDA do elenco: trinta e dois
+			## Bradesco. A lâmina mais FINA e mais COMPRIDA do elenco: trinta e dois
 			## de comprimento por dois de espessura. Nenhuma outra arma tem essa
 			## proporção, e é só por ela que se reconhece uma arma de estocada.
 			var lado_rp := Vector2(dir.y, -dir.x)
@@ -1471,10 +1471,10 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.linha(img, punho - dir * 5.0 - lado_rp * 1.5,
 				punho - dir * 5.0 + lado_rp * 1.5, 2.0, acento)
 		"florete":
-			## Sela. Mesma família da rapieira e ainda assim inconfundível: mais
+			## MV. Mesma família da rapieira e ainda assim inconfundível: mais
 			## curta, e com uma FITA presa ao punho que cai em ondas. Ela era a
 			## bardo do elenco; a fita é o que sobrou disso, e é a única coisa mole
-			## do arsenal inteiro depois do chicote da Wren.
+			## do arsenal inteiro depois do chicote da Gabideus.
 			var lado_fl := Vector2(dir.y, -dir.x)
 			var ponta_fl := punho + dir * 24.0
 			Pixel.linha(img, punho - dir * 4.0, punho + dir * 1.0, 2.4, couro)
@@ -1492,7 +1492,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 					acento.lightened(0.12 + k * 0.10))
 				fita = prox
 		"lamina_negra":
-			## Vex. A única lâmina ESCURA do elenco, com o gume vermelho. Todas as
+			## Léo. A única lâmina ESCURA do elenco, com o gume vermelho. Todas as
 			## outras armas do jogo obedecem à regra de serem a coisa mais clara do
 			## sprite; esta é a exceção, e funciona pelo motivo contrário — ela é a
 			## única coisa mais ESCURA que o corpo, e por isso também salta.

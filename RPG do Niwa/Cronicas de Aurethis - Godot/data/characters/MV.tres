@@ -5,10 +5,10 @@
 
 [resource]
 script = ExtResource("1")
-character_name = "Orin"
+character_name = "MV"
 role_name = "Invocador"
-weapon = "Totem"
+weapon = "Cristal"
 element = "Elemental variável"
 class_data = ExtResource("2")
-subtype = "ofensivo"
-skill_ids = Array[String](["orin_invocar_salamandra", "orin_convocacao_ancestral"])
+subtype = "estavel"
+skill_ids = Array[String](["mv_cristal_fogo", "mv_pacto_cristal"])

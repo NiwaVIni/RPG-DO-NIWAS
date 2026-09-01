@@ -5,10 +5,10 @@
 
 [resource]
 script = ExtResource("1")
-character_name = "Wren"
+character_name = "Lucca"
 role_name = "Clérigo"
-weapon = "Cajado sagrado"
+weapon = "Martelo sagrado"
 element = "Luz/Cura"
 class_data = ExtResource("2")
-subtype = "ofensivo"
-skill_ids = Array[String](["wren_cura", "wren_luz_restauradora"])
+subtype = "estavel"
+skill_ids = Array[String](["lucca_cura_concentrada", "lucca_julgamento_sagrado"])

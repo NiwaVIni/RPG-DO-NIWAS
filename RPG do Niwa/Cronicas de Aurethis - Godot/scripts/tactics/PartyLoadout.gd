@@ -11,8 +11,8 @@ extends RefCounted
 ## desmontar nada.
 ##
 ## Fica em JSON em `user://` porque precisa sobreviver ao fechamento do jogo e
-## ser editável na mão. Nada aqui é derivado: se o arquivo diz que Brenna está no
-## slot 2 com Vigília, Brenna entra curando, e o jogo não discute.
+## ser editável na mão. Nada aqui é derivado: se o arquivo diz que Lu está no
+## slot 2 com Vigília, Lu entra curando, e o jogo não discute.
 
 const CAMINHO := "user://loadout.json"
 
@@ -145,22 +145,22 @@ static func sugestao() -> PartyLoadout:
 	l.exp_total = TacticalUnit.exp_para_nivel(l.nivel)
 	l.arsenal = Armory.inicial()
 	var padrao := {
-		"Brenna": ["vanguarda", "guerreiro_arcano"],
-		"Rook": ["baluarte", "guardiao"],
-		"Sable": ["lamina", "errante"],
-		"Ondina": ["cinza", "guerreiro_arcano"],
-		"Tobias": ["vigilia", "guardiao"],
-		"Fenn": ["lamina", "errante"],
-		"Garrik": ["baluarte", "guardiao"],
-		"Kael": ["vanguarda", "guardiao"],
-		"Kiri": ["lamina", "errante"],
-		"Nyla": ["vigilia", "guerreiro_arcano"],
-		"Orin": ["baluarte", "guardiao"],
-		"Pyrrhus": ["vanguarda", "errante"],
-		"Sela": ["cantico", "guerreiro_arcano"],
-		"Vex": ["lamina", "guerreiro_arcano"],
-		"Wren": ["punho", "errante"],
-		"Ymira": ["raiz", "guardiao"],
+		"Lu": ["vanguarda", "guerreiro_arcano"],
+		"Hanz": ["baluarte", "guardiao"],
+		"Alan": ["lamina", "errante"],
+		"Vicent": ["cinza", "guerreiro_arcano"],
+		"Lucca": ["vigilia", "guardiao"],
+		"Bill": ["lamina", "errante"],
+		"Kobbin": ["baluarte", "guardiao"],
+		"Ronin": ["vanguarda", "guardiao"],
+		"Reger": ["lamina", "errante"],
+		"Mirin": ["vigilia", "guerreiro_arcano"],
+		"Juka": ["baluarte", "guardiao"],
+		"Bradesco": ["vanguarda", "errante"],
+		"MV": ["cantico", "guerreiro_arcano"],
+		"Léo": ["lamina", "guerreiro_arcano"],
+		"Gabideus": ["punho", "errante"],
+		"Niwa": ["raiz", "guardiao"],
 	}
 	## A lista sai de `Identidades`, e não de um vetor escrito à mão aqui:
 	## personagem novo passa a existir sozinho, sem ninguém lembrar de vir
@@ -171,7 +171,7 @@ static func sugestao() -> PartyLoadout:
 	## O grupo inicial de campo é ESCRITO, e não fatiado do elenco: `nomes()`
 	## vem em ordem alfabética, e fatiar dali daria os cinco primeiros do
 	## alfabeto em vez de cinco funções que se completam.
-	for nome in ["Brenna", "Rook", "Sable", "Ondina", "Tobias"]:
+	for nome in ["Lu", "Hanz", "Alan", "Vicent", "Lucca"]:
 		if l.elenco.has(nome) and l.ordem.size() < EM_CAMPO:
 			l.ordem.append(nome)
 	for nome in l.elenco:

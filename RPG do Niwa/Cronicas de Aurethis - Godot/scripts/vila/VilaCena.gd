@@ -97,6 +97,13 @@ func _montar_mundo() -> void:
 	terreno = TerrainBuilder.new()
 	terreno.name = "Terreno"
 	_mundo.add_child(terreno)
+	## O bioma vem do POVOADO, e tem de ser dito antes de construir.
+	##
+	## Sem esta linha o construtor pergunta a `TerrainMaps` — o catalogo dos
+	## campos de batalha, onde vila nenhuma esta escrita — e cai calado no bioma
+	## padrao dele, que e ruina. Era esse o motivo de as casas da praca sairem
+	## como colunas quebradas: o cenario certo existia e ninguem o escolhia.
+	terreno.definir_bioma(Vilas.bioma(id))
 	terreno.construir(grade)
 
 	cam = TacticsCamera.new()
@@ -106,6 +113,10 @@ func _montar_mundo() -> void:
 	camera.current = true
 	cam.add_child(camera)
 	cam.montar(camera, terreno)
+	## A vila nao tem faixa preta embaixo — o rodape dela e uma linha de dica.
+	## Sem dizer isto, ela herda o desvio medido contra a tira opaca do combate
+	## e gasta o terco de baixo da tela escondendo uma HUD que nao esta la.
+	cam.definir_desvio_hud(TacticsCamera.DESVIO_SEM_FAIXA)
 
 	_montar_luz()
 

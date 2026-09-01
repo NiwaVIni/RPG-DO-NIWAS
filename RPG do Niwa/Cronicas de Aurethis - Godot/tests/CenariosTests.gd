@@ -632,6 +632,62 @@ func _teste_vilas_por_dentro() -> void:
 	_ok(porte_errado.is_empty(), "o elenco de cada vila bate com o porte dela%s" % (
 		"" if porte_errado.is_empty() else " — " + ", ".join(porte_errado)))
 
+	## E o CENARIO de toda vila e cenario de vila.
+	##
+	## Este e o teste que faltava, e a falta dele custou uma rodada inteira. A
+	## paleta "vila" existia em `TerrainBuilder` desde que o bioma foi escrito, e
+	## nunca foi usada: `_escolher_bioma` so sabia perguntar a `TerrainMaps`, o
+	## catalogo dos CAMPOS, onde vila nenhuma esta escrita. Toda vila caia calada
+	## no bioma padrao — ruina — e as casas da praca sairam como colunas
+	## quebradas de escombro. Nada dava erro. A suite ficava verde.
+	##
+	## As duas metades do teste sao as duas metades do defeito:
+	##
+	##   1. o bioma declarado tem de EXISTIR no construtor, senao ele cai no
+	##      padrao em silencio (a mesma falha calada que os campos ja cobrem);
+	##   2. e o bloqueio desse bioma tem de ser CASA. E o que impede um povoado
+	##      novo de nascer com o cenario de um campo de batalha: numa praca onde
+	##      mora gente, o que fecha a passagem e a casa de alguem.
+	var sem_paleta: Array[String] = []
+	var sem_casa: Array[String] = []
+	for id3: String in Vilas.ordem():
+		var bioma := Vilas.bioma(id3)
+		if not TerrainBuilder.BIOMAS.has(bioma):
+			sem_paleta.append("%s→%s" % [id3, bioma])
+			continue
+		var forma := String(TerrainBuilder.BIOMAS[bioma].get("bloqueio", ""))
+		if forma != "casa":
+			sem_casa.append("%s→%s (%s)" % [id3, bioma, forma])
+	_ok(sem_paleta.is_empty(), "todo bioma de vila existe no construtor%s" % (
+		"" if sem_paleta.is_empty() else " — " + ", ".join(sem_paleta)))
+	_ok(sem_casa.is_empty(), "em toda vila o que bloqueia e CASA%s" % (
+		"" if sem_casa.is_empty() else " — " + ", ".join(sem_casa)))
+
+	## E a vila MONTADA tem de sair com esse bioma.
+	##
+	## As duas checagens de cima olham os DADOS, e por isso as duas passavam com
+	## o defeito inteiro no lugar: a tabela estava certa desde sempre, e o que
+	## faltava era `VilaCena` DIZER o bioma ao construtor. Um teste de tabela
+	## nunca teria achado isso — foi a captura que achou, e captura ninguem
+	## repete a cada mudanca.
+	##
+	## Entao este monta a cena de verdade, uma vila de cada vez, e pergunta ao
+	## terreno construido qual bioma ele usou. Custa cinco montagens de cenario
+	## no headless e paga por si: qualquer volta atras na ligacao reprova aqui.
+	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var bioma_errado: Array[String] = []
+	for id4: String in Vilas.ordem():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id4, lider)
+		var montado := cena.terreno.bioma() if cena.terreno != null else ""
+		if montado != Vilas.bioma(id4):
+			bioma_errado.append("%s: pediu %s, montou %s" % [
+				id4, Vilas.bioma(id4), montado])
+		cena.queue_free()
+	_ok(bioma_errado.is_empty(), "a vila montada sai com o bioma que declarou%s" % (
+		"" if bioma_errado.is_empty() else " — " + ", ".join(bioma_errado)))
+
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.
 ##

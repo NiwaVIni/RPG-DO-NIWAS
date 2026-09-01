@@ -11,7 +11,7 @@ extends Control
 ## A arte é placeholder gerada por código (ver CharacterPortrait.gd).
 
 const CHARACTER_DIR := "res://data/characters/"
-const ACTIVE_NAMES := ["Kael", "Wren", "Garrik"]
+const ACTIVE_NAMES := ["Ronin", "Gabideus", "Kobbin"]
 const BATTLE_LEVEL := 5
 
 const COR_FUNDO := Color(0.09, 0.11, 0.16)

@@ -5,10 +5,10 @@
 
 [resource]
 script = ExtResource("1")
-character_name = "Sela"
+character_name = "Juka"
 role_name = "Invocador"
-weapon = "Cristal"
+weapon = "Totem"
 element = "Elemental variável"
 class_data = ExtResource("2")
-subtype = "estavel"
-skill_ids = Array[String](["sela_cristal_fogo", "sela_pacto_cristal"])
+subtype = "ofensivo"
+skill_ids = Array[String](["juka_invocar_salamandra", "juka_convocacao_ancestral"])
