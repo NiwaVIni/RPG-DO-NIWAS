@@ -166,18 +166,20 @@ ORDEM_HD = [FRENTE, COSTAS, PERFIL, PERFIL_B, GUARDA, GOLPE, DANO, DERROTA, MAGI
 # ordem da vespa foi conferida.
 HD_ESCOLHIDOS = [
     ("herois_01_04_animacoes_expandidas.png", 2, "heroi_hd_03",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 7, 10, 11, 9], {}),
+    ## Lu: a linha nao tem quadro de aura. MAGIA e a peca 9 (pose neutra) com a
+    ## peca 8 (o rastro dourado orfao) devolvida por cima. Ver `compor`.
     ("herois_01_04_animacoes_expandidas.png", 3, "heroi_hd_04",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 7, 10, 11, 9], {MAGIA: 8}),
     ("herois_05_08_animacoes_expandidas.png", 0, "heroi_hd_05",
-     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 8, 10, 11, 9], {}),
     ("herois_05_08_animacoes_expandidas.png", 2, "heroi_hd_07",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 7, 10, 11, 9], {}),
     ## Juka trocou MAGIA e GUARDA de peca depois que o cliente reclamou: a 9 e
     ## uma pose parada, sem efeito nenhum, e a 8 e o escudo com o rastro azul —
     ## a unica da linha que tem magia de verdade.
     ("herois_13_16_animacoes_expandidas.png", 2, "heroi_hd_15",
-     [0, 2, 3, 4, 9, 7, 10, 11, 8]),
+     [0, 2, 3, 4, 9, 7, 10, 11, 8], {}),
     ## --- segunda leva: sete que ja tinham corpo, e ganharam DANO e DERROTA ---
     ##
     ## Estes nao trocam de personagem: cada um foi pareado com a SUA propria
@@ -197,22 +199,23 @@ HD_ESCOLHIDOS = [
     ## o Kobbin conjurava de bracos cruzados. A arte antiga dele tem um clarao
     ## dourado, e vale mais que a queda que o corpo HD trazia.
     ("herois_05_08_animacoes_expandidas.png", 1, "heroi_hd_06",
-     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 8, 10, 11, 9], {}),
+    ## Bradesco: mesmo caso da Lu; aqui o rastro orfao e a peca 7, azul.
     ("herois_05_08_animacoes_expandidas.png", 3, "heroi_hd_08",
-     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 8, 10, 11, 9], {MAGIA: 7}),
     ("herois_09_12_animacoes_expandidas.png", 0, "heroi_hd_09",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 7, 10, 11, 9], {}),
     ## O MV foge do padrao: a linha dele nao tem segundo quadro parado, e as
     ## costas caem na peca 1 em vez da 2. Conferido na tira, nao deduzido.
     ("herois_09_12_animacoes_expandidas.png", 3, "heroi_hd_12",
-     [0, 1, 2, 3, 6, 7, 10, 11, 9]),
+     [0, 1, 2, 3, 6, 7, 10, 11, 9], {}),
     ## Niwa: a peca 7 e ele CONJURANDO, com o orbe azul na mao; a 6 e a estocada
     ## e a 9 e so a mao erguida. Estava com a 9 na magia e a 7 fora, entao ele
     ## lancava feitico parado e atacava conjurando.
     ("herois_13_16_animacoes_expandidas.png", 1, "heroi_hd_14",
-     [0, 2, 3, 4, 9, 6, 10, 11, 7]),
+     [0, 2, 3, 4, 9, 6, 10, 11, 7], {}),
     ("herois_13_16_animacoes_expandidas.png", 3, "heroi_hd_16",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 6, 7, 10, 11, 9], {}),
 ]
 HD_POR_LINHA = 13
 
@@ -631,7 +634,7 @@ def conferir_entradas(folhas):
     checagens custam microssegundos e nenhuma delas depende do apagamento.
     """
     faltando = []
-    for arquivo, _linha, _prefixo, _pecas in HD_ESCOLHIDOS:
+    for arquivo, _linha, _prefixo, _pecas, _juntar in HD_ESCOLHIDOS:
         caminho = os.path.join(FONTE_HD, arquivo)
         if not os.path.exists(caminho):
             faltando.append("folha HD ausente: %s" % caminho)
@@ -649,75 +652,82 @@ def conferir_entradas(folhas):
 
 
 
-# ----------------------------------------------------------- queda deitada
+# ------------------------------------------------------ queda, de costas
 #
-# Quatro herois ficaram sem quadro de DERROTA: Ronin, Bill, Gabideus e Lucca.
-# As folhas antigas nunca desenharam queda, e a linha HD de cada um deles foi
-# para os cinco da primeira leva; as tres que sobram sao femininas. Nao ha corpo
-# pronto e eu nao desenho.
+# Cinco herois nao tem quadro de DERROTA desenhado: Kobbin, Ronin, Bill,
+# Gabideus e Lucca. As folhas antigas nunca desenharam queda e nao ha linha HD
+# masculina livre para eles.
 #
-# O que da para fazer sem inventar pixel: GIRAR o quadro de dano 90 graus. Cada
-# pixel vai inteiro para outro lugar, e um corpo de lado e, literalmente, o que
-# um corpo caido e. Duas coisas precisam de cuidado, e as duas custaram uma
-# iteracao cada:
+# PRIMEIRA TENTATIVA, REPROVADA: girar o quadro de dano noventa graus. A
+# proporcao batia com a das quedas desenhadas, os pes assentavam, e mesmo assim
+# o cliente reprovou de imediato — "completamente erradas". O motivo nao esta em
+# nenhum numero: a luz do desenho vem de cima, e girada ela passa a vir de lado.
+# Nenhuma medicao pega isso; so o olho.
 #
-#   A SOMBRA. A arte antiga traz uma elipse escura sob os pes. Girada, ela vira
-#   uma mancha EM PE ao lado do corpo. Sai antes — e sai por LUMINANCIA BAIXA,
-#   nao por cinza-medio: medida em rgb(31,22,14) no Ronin, luminancia 22. O
-#   primeiro filtro exigia luminancia acima de 40 e achava zero pixel justo em
-#   quem tinha a sombra mais escura.
-#
-#   A PROPORCAO. Girar sozinho nao basta: a pose de dano e um agachamento, e
-#   agachamento girado parece gente sentada no ar. As quedas DESENHADAS dos doze
-#   sao largas e baixas, perto de 1,7 para 1, e e essa proporcao que faz o olho
-#   ler "caido" em vez de "de lado".
-#
-# Isto NAO substitui arte desenhada, e nao pretende: e melhor que a `SOCORRO`,
-# que deforma o quadro parado em tempo de jogo, e pior que uma queda que alguem
-# tenha desenhado. Se um dia chegarem as linhas que faltam, apaga-se a lista.
-## VAZIA de proposito. A queda girada foi tentada, gerada e REPROVADA pelo
-## cliente: "completamente erradas". O corpo agachado girado noventa graus le
-## como gente deitada de lado no ar, e a luz do desenho continua vindo de cima,
-## o que denuncia a rotacao. Numero nenhum pegava isso — a proporcao batia com a
-## das quedas desenhadas, os pes assentavam no chao, e mesmo assim estava errado.
-##
-## Quem nao tem queda desenhada volta a depender da `ArteImportada.SOCORRO`, que
-## comprime o quadro parado contra o chao. E menos ambicioso e nao mente sobre a
-## direcao da luz.
-QUEDA_SINTETICA = []
-QUEDA_ASPECTO = 1.70
+# O QUE FUNCIONA: achatar o quadro de COSTAS, sem girar nada. O corpo caido das
+# folhas HD mostra nuca, costas e botas — que e exatamente a composicao do
+# quadro de costas. Espremido contra o chao e alargado (massa nao some, ela se
+# espalha), ele le como alguem que desabou de bruços, e a luz continua certa
+# porque nada girou.
+QUEDA_DE_COSTAS = ["heroi_00", "heroi_01", "heroi_02", "heroi_04", "heroi_06"]
+QUEDA_ASPECTO = 1.75
+QUEDA_ALARGA = 1.22
 
 
 def _sem_sombra(img):
+    """Tira a elipse pintada sob os pes, que achatada viraria uma tarja."""
     a = np.array(img.convert("RGBA")).astype(int)
     ink = a[..., 3] > 40
     if not ink.any():
-        return img, 0
+        return img
     ys = np.where(ink)[0]
     base, topo = ys.max(), ys.min()
+    ## Escurissima, e nao cinza-media: rgb(31,22,14) no Ronin, luminancia 22.
+    ## Um filtro que exigia luminancia acima de 40 achava zero justo nele.
     lum = a[..., :3].mean(axis=2)
-    escura = ink & (np.ptp(a[..., :3], axis=2) < 34) & (lum > 8) & (lum < 78)
-    escura[:int(base - (base - topo) * 0.26), :] = False
+    esc = ink & (np.ptp(a[..., :3], axis=2) < 34) & (lum > 8) & (lum < 78)
+    esc[:int(base - (base - topo) * 0.26), :] = False
     b = a.copy()
-    b[escura] = 0
-    return Image.fromarray(b.astype(np.uint8)), int(escura.sum())
+    b[esc] = 0
+    return Image.fromarray(b.astype(np.uint8))
 
 
-def deitar(img):
-    """Gira o quadro de dano, achata ate a proporcao de queda e assenta no chao."""
-    limpa, _ = _sem_sombra(img)
-    a = np.array(limpa)
+def deitar_de_costas(img):
+    a = np.array(_sem_sombra(img))
     ys, xs = np.where(a[..., 3] > 40)
     if len(ys) == 0:
         return None
     rec = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-    gir = rec.transpose(Image.ROTATE_90)
-    alvo = max(8, int(round(gir.size[0] / QUEDA_ASPECTO)))
-    if alvo < gir.size[1]:
-        gir = gir.resize((gir.size[0], alvo), Image.LANCZOS)
+    larg = max(8, int(round(rec.size[0] * QUEDA_ALARGA)))
+    alt = max(6, int(round(larg / QUEDA_ASPECTO)))
+    rec = rec.resize((larg, min(alt, rec.size[1])), Image.LANCZOS)
     cel = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-    cel.alpha_composite(gir, ((L - gir.size[0]) // 2, CHAO - gir.size[1]))
+    cel.alpha_composite(rec, ((L - rec.size[0]) // 2, CHAO - rec.size[1]))
     return limpar_cacos(limpar_franja(cel))
+
+
+# ------------------------------------------------- magia com efeito devolvido
+#
+# Duas linhas HD nao trazem quadro de aura: a da Lu e a do Bradesco. A magia
+# deles saia sendo uma pose parada, e o cliente viu.
+#
+# O conserto usa uma sobra do proprio corte. O rastro do golpe se SOLTA do corpo
+# nessas folhas e vira uma peca sozinha — foi o que obrigou a escrever o mapa de
+# cada linha a mao. Essa peca e um efeito orfao, do mesmo personagem, com a
+# mesma luz e a mesma paleta: devolvida por cima da pose neutra, vira o quadro
+# de conjuracao que a linha nao tinha.
+def compor(base, efeito):
+    """Poe o efeito centrado no corpo da pose."""
+    fora = base.copy()
+    bb, be = base.getbbox(), efeito.getbbox()
+    if not bb or not be:
+        return fora
+    ef = efeito.crop(be)
+    cx = (bb[0] + bb[2]) // 2 - ef.width // 2
+    cy = (bb[1] + bb[3]) // 2 - ef.height // 2
+    fora.alpha_composite(ef, (max(0, min(L - ef.width, cx)),
+                              max(0, min(A - ef.height, cy))))
+    return fora
 
 
 def main():
@@ -758,7 +768,7 @@ def main():
 
     # ------------------------------------------------------------ folhas HD
     # Fundo branco OPACO nestas: a mascara sai do mesmo `fundo_claro` da parte 2.
-    for arquivo, linha, prefixo, pecas in HD_ESCOLHIDOS:
+    for arquivo, linha, prefixo, pecas, juntar in HD_ESCOLHIDOS:
         im = Image.open(os.path.join(FONTE_HD, arquivo)).convert("RGBA")
         a = np.array(im); m = fundo_claro(a, 200)
         linhas = faixas(m.sum(axis=1), 3, 40)
@@ -769,6 +779,18 @@ def main():
         escolhidas = [recs[i] for i in pecas]
         gravar(escolhidas, ORDEM_HD, prefixo, ALVO_HEROI, resumo,
                "(HD, linha %d)" % linha)
+        ## Efeito orfao devolvido por cima, DEPOIS de gravar: as duas pecas
+        ## precisam passar pelo mesmo enquadre para se encontrarem no lugar.
+        for coluna, i_fx in juntar.items():
+            alvo = "%s/%s_%d.png" % (DEST, prefixo, coluna)
+            k = ALVO_HEROI / float(recs[pecas[0]].size[1])
+            fx = redimensionar(recs[i_fx], (
+                max(1, int(round(recs[i_fx].size[0] * k))),
+                max(1, int(round(recs[i_fx].size[1] * k)))))
+            cel_fx = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+            cel_fx.alpha_composite(fx, ((L - fx.size[0]) // 2, A // 3))
+            compor(Image.open(alvo).convert("RGBA"), cel_fx).save(alvo)
+            resumo.append("  %-18s magia composta com a peça %d" % (prefixo, i_fx))
 
     # --------------------------------------------------- bichos e personagens
     for arquivo, nomes, ordem_padrao, excecoes, alvo_padrao in FOLHAS_EM_LINHA:
@@ -795,17 +817,17 @@ def main():
                    "confere %.2f" % forca)
 
     # ------------------------------------------------------- quedas deitadas
-    for prefixo in QUEDA_SINTETICA:
-        origem = "%s/%s_%d.png" % (DEST, prefixo, DANO)
+    for prefixo in QUEDA_DE_COSTAS:
+        origem = "%s/%s_%d.png" % (DEST, prefixo, COSTAS)
         if not os.path.exists(origem):
-            resumo.append("  %-18s SEM dano, queda nao gerada" % prefixo)
+            resumo.append("  %-18s SEM costas, queda nao gerada" % prefixo)
             continue
-        caida = deitar(Image.open(origem).convert("RGBA"))
+        caida = deitar_de_costas(Image.open(origem).convert("RGBA"))
         if caida is None:
-            resumo.append("  %-18s dano vazio, queda nao gerada" % prefixo)
+            resumo.append("  %-18s costas vazio, queda nao gerada" % prefixo)
             continue
         caida.save("%s/%s_%d.png" % (DEST, prefixo, DERROTA))
-        resumo.append("  %-18s queda deitada, do quadro de dano" % prefixo)
+        resumo.append("  %-18s queda, do quadro de costas" % prefixo)
 
     print("\n".join(resumo))
     print("\ncelula %dx%d, chao em y=%d — %d arquivos"
