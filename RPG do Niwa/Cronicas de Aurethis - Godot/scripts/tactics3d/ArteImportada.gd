@@ -50,18 +50,26 @@ const PASTA := "res://art/importado/"
 ## com dois estilos misturados: onze corpos acabados ao lado de cinco mais
 ## toscos, e a diferença entre eles saltava muito mais aos olhos do que a arma
 ## de qualquer um. O cliente viu na primeira captura e mandou trocar.
+## Cinco vestem corpos das folhas `art/codex_hd_sprites` (prefixo `heroi_hd_`)
+## e nao das duas folhas originais. Foi pedido do cliente: quatro precisavam
+## parecer homens e um precisava de outro visual. Editar os pixels da arte
+## antiga foi tentado e reprovado — ela e anti-serrilhada, sem contorno separado
+## do preenchimento, e todo corte de cabelo deixava franja ou comia braco.
+##
+## De quebra estes cinco sao os UNICOS com DANO e DERROTA desenhados: os outros
+## onze ainda dependem do `SOCORRO` logo abaixo, que deforma o quadro parado.
 const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
 	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul
 	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
-	"Lu": "heroi_03",   ## Paladino Lunar — haste longa
+	"Lu": "heroi_hd_04",   ## cavaleiro de escudo e cruz — corpo HD
 	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
 	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
 	"Bradesco": "heroi_07",  ## Duelista da Academia — estoque fino e azul
 	"Reger": "heroi_08",     ## Ladino Alegre — adagas
-	"Vicent": "heroi_09",   ## Guardião das Marés — sabre curvo e água
+	"Vicent": "heroi_hd_03",   ## lenço de água e lâmina curta — corpo HD
 	"MV": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
-	"Juka": "heroi_14",     ## Escudeiro Cristalino — escudo redondo
+	"Juka": "heroi_hd_15",     ## armadura fechada e escudo maior — corpo HD
 	"Léo": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
 
 	## --- O corpo bate; a arma de identidade continua sendo outra --------------
@@ -77,8 +85,8 @@ const ARQUETIPO_DE_HEROI := {
 	## pelo objeto na mão:
 	"Gabideus": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
 	"Alan": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
-	"Hanz": "heroi_10",     ## a caçadora de folhas — a única de mata, como o arco
-	"Mirin": "heroi_12",     ## armadura dourada e relâmpago claro — a luz é dela
+	"Hanz": "heroi_hd_05",     ## casaco verde comprido — o verde de mata, corpo HD
+	"Mirin": "heroi_hd_07",     ## manto claro e dourado — a luz é dele, corpo HD
 	"Niwa": "heroi_13",    ## lâmina de GELO — casa com o cajado torto e o frio
 	##
 	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha

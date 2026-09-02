@@ -135,6 +135,50 @@ ORDEM_PERS = [FRENTE, COSTAS, PERFIL, PERFIL_B, GUARDA, GOLPE, DANO]
 ORDEM_VESPA = [FRENTE, COSTAS, PERFIL, PERFIL_B, GUARDA, GOLPE, MAGIA, DANO,
                DERROTA]
 
+# ------------------------------------------------------------- folhas HD
+#
+# Cinco dos dezesseis passaram a vestir os corpos das folhas
+# `art/codex_hd_sprites`, que o cliente gerou depois e que nunca tinham sido
+# cortadas. O motivo foi pedido: quatro precisavam parecer homens e um precisava
+# de outro visual, e cirurgia de pixel na arte antiga nao chega la — ela e
+# anti-serrilhada, sem contorno separado do preenchimento, entao todo corte de
+# cabelo deixa franja cinza ou come braco (sete tentativas, nenhuma aproveitavel).
+#
+# Elas entram AQUI, e nao como um script a parte, por um motivo pratico: `main`
+# apaga `art/importado/*.png` antes de cortar. Arte nova gravada por fora
+# sobreviveria exatamente ate a proxima rodada deste arquivo.
+FONTE_HD = os.path.join(RAIZ, "art", "codex_hd_sprites")
+
+# As folhas HD trazem 13 quadros por linha, e tres deles o jogo nunca teve
+# desenhados: DANO, DERROTA e uma vitoria que ainda nao tem coluna. Ate aqui a
+# `ArteImportada.SOCORRO` inventava o dano deformando o quadro parado, e derrota
+# nao existia para ninguem. Estes cinco sao os primeiros com as duas de verdade.
+ORDEM_HD = [FRENTE, COSTAS, PERFIL, PERFIL_B, GUARDA, GOLPE, DANO, DERROTA, MAGIA]
+
+# Qual PEDACO da linha vai para cada coluna de ORDEM_HD.
+#
+# Escrito a mao, linha por linha, e nao deduzido de um indice fixo — porque o
+# RASTRO DO GOLPE se solta como pedaco proprio e nao cai sempre no mesmo lugar:
+# na HD 5 a peca solta e a 7, na HD 15 e a 6. Indice fixo entregaria ao jogo um
+# rastro sem corpo como quadro de ataque, e isso so apareceria batendo.
+#
+# Conferido na tira ampliada (ver `capturas/_elenco/`), do mesmo jeito que a
+# ordem da vespa foi conferida.
+HD_ESCOLHIDOS = [
+    ("herois_01_04_animacoes_expandidas.png", 2, "heroi_hd_03",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ("herois_01_04_animacoes_expandidas.png", 3, "heroi_hd_04",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ("herois_05_08_animacoes_expandidas.png", 0, "heroi_hd_05",
+     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+    ("herois_05_08_animacoes_expandidas.png", 2, "heroi_hd_07",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ("herois_13_16_animacoes_expandidas.png", 2, "heroi_hd_15",
+     [0, 2, 3, 4, 7, 8, 10, 11, 9]),
+]
+HD_POR_LINHA = 13
+
+
 # A ordem das LINHAS em cada folha. Conferida quadro a quadro na propria folha
 # (ver `tools/` e as tiras em `capturas/`), e nao deduzida do nome: nenhuma das
 # duas esta em ordem alfabetica.
@@ -536,6 +580,10 @@ def conferir_entradas(folhas):
     checagens custam microssegundos e nenhuma delas depende do apagamento.
     """
     faltando = []
+    for arquivo, _linha, _prefixo, _pecas in HD_ESCOLHIDOS:
+        caminho = os.path.join(FONTE_HD, arquivo)
+        if not os.path.exists(caminho):
+            faltando.append("folha HD ausente: %s" % caminho)
     for arquivo, nomes, _ordem, _exc, _alvo in folhas:
         caminho = os.path.join(FONTE, arquivo)
         if not os.path.exists(caminho):
@@ -584,6 +632,20 @@ def main():
             assert len(recs) == len(ordem), \
                 "p2 heroi %d saiu com %d" % (heroi, len(recs))
             gravar(recs, ordem, "heroi_%02d" % heroi, ALVO_HEROI, resumo)
+
+    # ------------------------------------------------------------ folhas HD
+    # Fundo branco OPACO nestas: a mascara sai do mesmo `fundo_claro` da parte 2.
+    for arquivo, linha, prefixo, pecas in HD_ESCOLHIDOS:
+        im = Image.open(os.path.join(FONTE_HD, arquivo)).convert("RGBA")
+        a = np.array(im); m = fundo_claro(a, 200)
+        linhas = faixas(m.sum(axis=1), 3, 40)
+        assert linha < len(linhas),             "%s: pedi a linha %d e a folha tem %d" % (arquivo, linha, len(linhas))
+        y0, y1 = linhas[linha]
+        recs = poses_do_bloco(a, m, y0, y1, 0, im.size[0] - 1, 1, HD_POR_LINHA)
+        assert len(recs) == HD_POR_LINHA,             "%s linha %d saiu com %d pedacos" % (arquivo, linha, len(recs))
+        escolhidas = [recs[i] for i in pecas]
+        gravar(escolhidas, ORDEM_HD, prefixo, ALVO_HEROI, resumo,
+               "(HD, linha %d)" % linha)
 
     # --------------------------------------------------- bichos e personagens
     for arquivo, nomes, ordem_padrao, excecoes, alvo_padrao in FOLHAS_EM_LINHA:
