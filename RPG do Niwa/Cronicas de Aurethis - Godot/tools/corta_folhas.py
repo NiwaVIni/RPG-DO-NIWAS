@@ -175,6 +175,35 @@ HD_ESCOLHIDOS = [
      [0, 2, 3, 4, 6, 7, 10, 11, 9]),
     ("herois_13_16_animacoes_expandidas.png", 2, "heroi_hd_15",
      [0, 2, 3, 4, 7, 8, 10, 11, 9]),
+    ## --- segunda leva: sete que ja tinham corpo, e ganharam DANO e DERROTA ---
+    ##
+    ## Estes nao trocam de personagem: cada um foi pareado com a SUA propria
+    ## linha HD, olhando as duas lado a lado (ver `capturas/_elenco/`). O ganho
+    ## nao e visual, e de quadro: ate aqui onze dos dezesseis nao tinham dano
+    ## desenhado e NENHUM tinha derrota, e a `ArteImportada.SOCORRO` inventava
+    ## as duas deformando o quadro parado.
+    ##
+    ## Quatro ficaram de fora — Bill, Gabideus, Lucca e Ronin — porque as linhas
+    ## deles foram para os cinco da primeira leva, e as tres linhas que sobram
+    ## sao femininas. Nao ha corpo masculino livre para eles, e vestir um corpo
+    ## de outro personagem para ganhar um quadro seria trocar um defeito por um
+    ## pior.
+    ("herois_01_04_animacoes_expandidas.png", 0, "heroi_hd_01",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ("herois_05_08_animacoes_expandidas.png", 1, "heroi_hd_06",
+     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+    ("herois_05_08_animacoes_expandidas.png", 3, "heroi_hd_08",
+     [0, 2, 3, 4, 6, 8, 10, 11, 9]),
+    ("herois_09_12_animacoes_expandidas.png", 0, "heroi_hd_09",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ## O MV foge do padrao: a linha dele nao tem segundo quadro parado, e as
+    ## costas caem na peca 1 em vez da 2. Conferido na tira, nao deduzido.
+    ("herois_09_12_animacoes_expandidas.png", 3, "heroi_hd_12",
+     [0, 1, 2, 3, 6, 7, 10, 11, 9]),
+    ("herois_13_16_animacoes_expandidas.png", 1, "heroi_hd_14",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ("herois_13_16_animacoes_expandidas.png", 3, "heroi_hd_16",
+     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
 ]
 HD_POR_LINHA = 13
 
@@ -369,6 +398,19 @@ def limpar_cacos(img):
     O corpo e sempre a MAIOR ilha de tinta. Tudo abaixo de um doze avos dela
     some. A conta e generosa de proposito: uma capa esvoacante que se separou do
     corpo por uma coluna de ar tem bem mais que isso e fica.
+
+    **Nao tente separar caco de arma por ALTURA.** Foi tentado: a regra era
+    "ilha pequena que nao desce ate os 40% de baixo do corpo e caco", pensada
+    para tirar um estilhaco de lamina que sobrou no quadro de DANO do
+    `heroi_hd_08` com 9,7% do corpo — pouco para o olho, muito para o piso de um
+    doze avos. Funcionou nele e arrancou A ESPADA ERGUIDA do `heroi_14`, que
+    tambem flutua alto e tambem e pequena. Espada levantada e caco de lamina tem
+    a mesma assinatura geometrica; o que os separa e o que a peca significa, e
+    isso a geometria nao ve.
+
+    O estilhaco do `heroi_hd_08` fica, entao, de proposito: e azul como a lamina
+    dele e le como arma arrancada no golpe. Um pixel de sujeira custa menos que
+    um heroi desarmado.
     """
     a = np.array(img)
     # O mesmo piso de `limpar_franja`: abaixo disto e fantasma de

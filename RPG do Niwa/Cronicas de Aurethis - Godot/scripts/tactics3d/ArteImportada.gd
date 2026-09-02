@@ -50,25 +50,39 @@ const PASTA := "res://art/importado/"
 ## com dois estilos misturados: onze corpos acabados ao lado de cinco mais
 ## toscos, e a diferença entre eles saltava muito mais aos olhos do que a arma
 ## de qualquer um. O cliente viu na primeira captura e mandou trocar.
-## Cinco vestem corpos das folhas `art/codex_hd_sprites` (prefixo `heroi_hd_`)
-## e nao das duas folhas originais. Foi pedido do cliente: quatro precisavam
-## parecer homens e um precisava de outro visual. Editar os pixels da arte
-## antiga foi tentado e reprovado — ela e anti-serrilhada, sem contorno separado
-## do preenchimento, e todo corte de cabelo deixava franja ou comia braco.
+## DOZE dos dezesseis vestem corpos das folhas `art/codex_hd_sprites` (prefixo
+## `heroi_hd_`), e nao das duas folhas originais.
 ##
-## De quebra estes cinco sao os UNICOS com DANO e DERROTA desenhados: os outros
-## onze ainda dependem do `SOCORRO` logo abaixo, que deforma o quadro parado.
+## Os cinco primeiros — Juka, Lu, Hanz, Vicent e Mirin — trocaram por pedido do
+## cliente: quatro precisavam parecer homens e um precisava de outro visual.
+## Editar os pixels da arte antiga foi tentado e reprovado; ela e
+## anti-serrilhada, sem contorno separado do preenchimento, e todo corte de
+## cabelo deixava franja ou comia braco.
+##
+## Os sete seguintes trocaram por outro motivo: **o quadro de queda**. Cada um
+## foi pareado com a SUA propria linha HD, entao nao mudou de personagem, so de
+## fidelidade. Antes disso oito dos dezesseis nao tinham DANO desenhado e
+## NENHUM tinha DERROTA, e a `SOCORRO` logo abaixo inventava as duas deformando
+## o quadro parado.
+##
+## Onde isso chegou, e a conta que o `SOCORRO` ainda paga:
+##   DANO desenhado ....... os dezesseis
+##   DERROTA desenhada .... doze; faltam Bill, Gabideus, Lucca e Ronin
+##
+## Esses quatro ficam porque as linhas HD deles foram para os cinco da primeira
+## leva, e as tres que sobram sao femininas. Vestir o corpo de outro personagem
+## para ganhar um quadro seria trocar um defeito por um pior.
 const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
-	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul
+	"Kobbin": "heroi_hd_01",   ## espada e escudo azul — corpo HD
 	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
-	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
+	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO (sem par HD livre)
 	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
-	"Bradesco": "heroi_07",  ## Duelista da Academia — estoque fino e azul
-	"Reger": "heroi_08",     ## Ladino Alegre — adagas
-	"MV": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
+	"Bradesco": "heroi_hd_08",  ## estoque fino e azul — corpo HD
+	"Reger": "heroi_hd_09",     ## adagas — corpo HD
+	"MV": "heroi_hd_12",     ## Corsário Nobre — florete, corpo HD
 	"Juka": "heroi_hd_15",     ## armadura fechada e escudo maior — corpo HD
-	"Léo": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
+	"Léo": "heroi_hd_16",      ## Cavaleiro da Vingança — lâmina escura, corpo HD
 
 	## --- O corpo bate; a arma de identidade continua sendo outra --------------
 	##
@@ -84,10 +98,10 @@ const ARQUETIPO_DE_HEROI := {
 	"Lu": "heroi_hd_04",        ## a lança dela virou espada e escudo no corpo HD
 	"Vicent": "heroi_hd_03",    ## o sabre dele virou par de lâminas curtas
 	"Gabideus": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
-	"Alan": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
+	"Alan": "heroi_hd_06",    ## óculos e faísca — o cajado dele é de brasa, corpo HD
 	"Hanz": "heroi_hd_05",     ## casaco verde comprido — o verde de mata, corpo HD
 	"Mirin": "heroi_hd_07",     ## manto claro e dourado — a luz é dele, corpo HD
-	"Niwa": "heroi_13",    ## lâmina de GELO — casa com o cajado torto e o frio
+	"Niwa": "heroi_hd_14",    ## lâmina de GELO — casa com o cajado torto, corpo HD
 	##
 	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha
 	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
@@ -116,9 +130,12 @@ const ARMA_DESENHADA := {
 	"heroi_07": "rapieira", "heroi_08": "adagas",
 	"heroi_11": "florete", "heroi_13": "lamina_negra",
 	"heroi_15": "lamina_negra",
-	"heroi_hd_03": "adagas", "heroi_hd_04": "espada_ferro",
-	"heroi_hd_05": "espada_ferro", "heroi_hd_07": "espada_ferro",
-	"heroi_hd_15": "escudo",
+	"heroi_hd_01": "espada_ferro", "heroi_hd_03": "adagas",
+	"heroi_hd_04": "espada_ferro", "heroi_hd_05": "espada_ferro",
+	"heroi_hd_06": "adagas", "heroi_hd_07": "espada_ferro",
+	"heroi_hd_08": "rapieira", "heroi_hd_09": "adagas",
+	"heroi_hd_12": "florete", "heroi_hd_14": "lamina_negra",
+	"heroi_hd_15": "escudo", "heroi_hd_16": "lamina_negra",
 }
 
 ## Quem carrega na ficha uma arma que o desenho não mostra, e o que se ganhou
