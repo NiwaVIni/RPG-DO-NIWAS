@@ -62,12 +62,10 @@ const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
 	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul
 	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
-	"Lu": "heroi_hd_04",   ## cavaleiro de escudo e cruz — corpo HD
 	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO
 	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
 	"Bradesco": "heroi_07",  ## Duelista da Academia — estoque fino e azul
 	"Reger": "heroi_08",     ## Ladino Alegre — adagas
-	"Vicent": "heroi_hd_03",   ## lenço de água e lâmina curta — corpo HD
 	"MV": "heroi_11",     ## Corsário Nobre — florete, o mais teatral
 	"Juka": "heroi_hd_15",     ## armadura fechada e escudo maior — corpo HD
 	"Léo": "heroi_15",      ## Cavaleiro da Vingança — lâmina escura
@@ -83,6 +81,8 @@ const ARQUETIPO_DE_HEROI := {
 	## O cliente viu e mandou trocar: **os dezesseis usam esta folha.** O par foi
 	## escolhido pelo que se lê de longe, que é o elemento e a silhueta, e não
 	## pelo objeto na mão:
+	"Lu": "heroi_hd_04",        ## a lança dela virou espada e escudo no corpo HD
+	"Vicent": "heroi_hd_03",    ## o sabre dele virou par de lâminas curtas
 	"Gabideus": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
 	"Alan": "heroi_05",    ## óculos e fogo alaranjado — o cajado dela é de brasa
 	"Hanz": "heroi_hd_05",     ## casaco verde comprido — o verde de mata, corpo HD
@@ -93,6 +93,54 @@ const ARQUETIPO_DE_HEROI := {
 	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
 	## desenho da arma de identidade só chega a ser gerado quando NÃO há arte
 	## importada — e agora há, para os dezesseis. Ver `Identidades`.
+}
+
+## O que a ARTE mostra na mão, por arquétipo.
+##
+## Isto existe porque o agrupamento acima era só COMENTÁRIO, e comentário
+## ninguém confere. Quando cinco heróis trocaram de corpo, a Lu continuou
+## listada sob "a arma desenhada bate com a de identidade" enquanto o desenho
+## novo dela passou a trazer espada e escudo — e o Vicent, par de lâminas no
+## lugar do sabre. O texto mentiu por uma sessão inteira e nada acusou.
+##
+## Vira dado para poder ser cobrado: `TacticsTests` compara isto com a etiqueta
+## de `Identidades` e exige que toda divergência esteja declarada logo abaixo.
+## Repontar um herói sem mexer aqui quebra o teste — que é exatamente o ponto.
+##
+## Os valores foram LIDOS DO DESENHO, olhando a folha de contato, e não
+## deduzidos do nome do arquétipo.
+const ARMA_DESENHADA := {
+	"heroi_00": "espada_ferro", "heroi_01": "espada_curva",
+	"heroi_02": "espada_ferro", "heroi_04": "livro",
+	"heroi_05": "espada_ferro", "heroi_06": "espada_longa",
+	"heroi_07": "rapieira", "heroi_08": "adagas",
+	"heroi_11": "florete", "heroi_13": "lamina_negra",
+	"heroi_15": "lamina_negra",
+	"heroi_hd_03": "adagas", "heroi_hd_04": "espada_ferro",
+	"heroi_hd_05": "espada_ferro", "heroi_hd_07": "espada_ferro",
+	"heroi_hd_15": "escudo",
+}
+
+## Quem carrega na ficha uma arma que o desenho não mostra, e o que se ganhou
+## em troca. Sete dos dezesseis.
+##
+## Nenhuma destas custa em tela: o desenho da arma de identidade só chega a ser
+## gerado quando NÃO há arte importada, e há para os dezesseis. O que custa é a
+## ETIQUETA — quem lê a ficha da Lu vê "lança" e vê espada no campo.
+##
+## A alternativa seria trocar a arma de identidade destes sete para casar com o
+## desenho. Sairia de graça em balanço, porque a etiqueta é chave de DESENHO e
+## as estatísticas vêm do arsenal equipável. Mas sairia caro em coerência: o
+## Hanz tem três habilidades de arco com alcance de 2 a 5 casas, e chamá-lo de
+## espadachim poria o texto a brigar com a regra.
+const DIVERGENCIA_ACEITA := {
+	"Gabideus": "chicote — a folha não desenha chicote; veio pelo vento e pelos braços nus",
+	"Alan": "cajado de brasa — veio pelos óculos e pelo fogo alaranjado",
+	"Niwa": "cajado torto — veio pela lâmina de gelo, que casa com o frio",
+	"Hanz": "arco — veio pelo verde de mata do casaco",
+	"Mirin": "cajado de luz — veio pelo dourado claro",
+	"Lu": "lança — perdida na troca para corpo masculino; o HD 4 traz espada e escudo",
+	"Vicent": "sabre — perdido na troca; o HD 3 traz um par de lâminas curtas",
 }
 
 ## Família do bestiário -> arquétipo da folha.

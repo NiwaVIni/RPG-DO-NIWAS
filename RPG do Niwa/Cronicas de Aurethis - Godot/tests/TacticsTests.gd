@@ -40,6 +40,7 @@ func _ready() -> void:
 	_teste_equipar_muda_ficha_e_desenho()
 	_teste_o_bau_nao_duplica_arma()
 	_teste_arte_importada()
+	_teste_etiqueta_da_arma()
 	_teste_resolucao_da_arte()
 	_teste_poses_de_evento()
 	_teste_o_golpe_tem_mais_de_uma_imagem()
@@ -1390,6 +1391,52 @@ func _teste_itens_da_bolsa() -> void:
 ## quê; mapa de pose apontando para coluna inexistente faz o mesmo; e a regra da
 ## arma equipada é a única coisa que impede a tela de mentir sobre o que a
 ## pessoa está segurando.
+## A etiqueta da arma na ficha bate com o que o desenho mostra na mão?
+##
+## Este teste existe por um defeito que passou uma sessão inteira sem ninguém
+## notar: cinco heróis trocaram de corpo, e a Lu continuou listada em
+## `ArteImportada` sob o cabeçalho "a arma desenhada bate com a de identidade"
+## enquanto o corpo novo dela passou a trazer espada e escudo no lugar da lança.
+## O agrupamento era COMENTÁRIO, e comentário nenhum teste lê.
+##
+## O que se cobra aqui não é que tudo case — sete não casam, e é decisão tomada.
+## Cobra-se que toda divergência esteja DECLARADA. Quem repontar um herói amanhã
+## ou faz a arma casar, ou escreve por que não casa; as duas servem, o silêncio
+## não.
+##
+## E cobra-se o outro lado também: nome declarado como divergente que na verdade
+## casa é lista velha, e lista velha mente na direção contrária.
+func _teste_etiqueta_da_arma() -> void:
+	var mudas: Array[String] = []
+	var falsas: Array[String] = []
+	var sem_desenho: Array[String] = []
+	for nome in ArteImportada.ARQUETIPO_DE_HEROI:
+		var arq := String(ArteImportada.ARQUETIPO_DE_HEROI[nome])
+		if not ArteImportada.ARMA_DESENHADA.has(arq):
+			sem_desenho.append("%s -> %s" % [nome, arq])
+			continue
+		var desenhada := String(ArteImportada.ARMA_DESENHADA[arq])
+		var ficha := Identidades.arma(String(nome), "")
+		var declarada: bool = ArteImportada.DIVERGENCIA_ACEITA.has(nome)
+		if ficha != desenhada and not declarada:
+			mudas.append("%s: ficha %s, desenho %s" % [nome, ficha, desenhada])
+		elif ficha == desenhada and declarada:
+			falsas.append(String(nome))
+
+	_ok(sem_desenho.is_empty(),
+		"todo arquétipo de herói diz o que desenha na mão%s" % (
+			"" if sem_desenho.is_empty() else " — sem entrada: " + ", ".join(sem_desenho)))
+	_ok(mudas.is_empty(),
+		"nenhuma arma diverge do desenho sem estar declarada%s" % (
+			"" if mudas.is_empty() else " — " + ", ".join(mudas)))
+	_ok(falsas.is_empty(),
+		"nem sobra declaração para quem casa%s" % (
+			"" if falsas.is_empty() else " — " + ", ".join(falsas)))
+	## E a conta fecha: sete divergem hoje, e o número está no lugar onde se lê.
+	_ok(ArteImportada.DIVERGENCIA_ACEITA.size() == 7,
+		"são sete as divergências declaradas (%d)" % ArteImportada.DIVERGENCIA_ACEITA.size())
+
+
 func _teste_arte_importada() -> void:
 	print("
 [a arte desenhada, e quando ela cede a vez]")
