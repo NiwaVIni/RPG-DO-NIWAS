@@ -639,6 +639,69 @@ def conferir_entradas(folhas):
             "corte ABORTADO, nada foi apagado:\n  " + "\n  ".join(faltando))
 
 
+
+# ----------------------------------------------------------- queda deitada
+#
+# Quatro herois ficaram sem quadro de DERROTA: Ronin, Bill, Gabideus e Lucca.
+# As folhas antigas nunca desenharam queda, e a linha HD de cada um deles foi
+# para os cinco da primeira leva; as tres que sobram sao femininas. Nao ha corpo
+# pronto e eu nao desenho.
+#
+# O que da para fazer sem inventar pixel: GIRAR o quadro de dano 90 graus. Cada
+# pixel vai inteiro para outro lugar, e um corpo de lado e, literalmente, o que
+# um corpo caido e. Duas coisas precisam de cuidado, e as duas custaram uma
+# iteracao cada:
+#
+#   A SOMBRA. A arte antiga traz uma elipse escura sob os pes. Girada, ela vira
+#   uma mancha EM PE ao lado do corpo. Sai antes — e sai por LUMINANCIA BAIXA,
+#   nao por cinza-medio: medida em rgb(31,22,14) no Ronin, luminancia 22. O
+#   primeiro filtro exigia luminancia acima de 40 e achava zero pixel justo em
+#   quem tinha a sombra mais escura.
+#
+#   A PROPORCAO. Girar sozinho nao basta: a pose de dano e um agachamento, e
+#   agachamento girado parece gente sentada no ar. As quedas DESENHADAS dos doze
+#   sao largas e baixas, perto de 1,7 para 1, e e essa proporcao que faz o olho
+#   ler "caido" em vez de "de lado".
+#
+# Isto NAO substitui arte desenhada, e nao pretende: e melhor que a `SOCORRO`,
+# que deforma o quadro parado em tempo de jogo, e pior que uma queda que alguem
+# tenha desenhado. Se um dia chegarem as linhas que faltam, apaga-se a lista.
+QUEDA_SINTETICA = ["heroi_01", "heroi_02", "heroi_04", "heroi_06"]
+QUEDA_ASPECTO = 1.70
+
+
+def _sem_sombra(img):
+    a = np.array(img.convert("RGBA")).astype(int)
+    ink = a[..., 3] > 40
+    if not ink.any():
+        return img, 0
+    ys = np.where(ink)[0]
+    base, topo = ys.max(), ys.min()
+    lum = a[..., :3].mean(axis=2)
+    escura = ink & (np.ptp(a[..., :3], axis=2) < 34) & (lum > 8) & (lum < 78)
+    escura[:int(base - (base - topo) * 0.26), :] = False
+    b = a.copy()
+    b[escura] = 0
+    return Image.fromarray(b.astype(np.uint8)), int(escura.sum())
+
+
+def deitar(img):
+    """Gira o quadro de dano, achata ate a proporcao de queda e assenta no chao."""
+    limpa, _ = _sem_sombra(img)
+    a = np.array(limpa)
+    ys, xs = np.where(a[..., 3] > 40)
+    if len(ys) == 0:
+        return None
+    rec = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
+    gir = rec.transpose(Image.ROTATE_90)
+    alvo = max(8, int(round(gir.size[0] / QUEDA_ASPECTO)))
+    if alvo < gir.size[1]:
+        gir = gir.resize((gir.size[0], alvo), Image.LANCZOS)
+    cel = Image.new("RGBA", (L, A), (0, 0, 0, 0))
+    cel.alpha_composite(gir, ((L - gir.size[0]) // 2, CHAO - gir.size[1]))
+    return limpar_cacos(limpar_franja(cel))
+
+
 def main():
     ## Confere TUDO antes de apagar QUALQUER coisa. Ver `conferir_entradas`.
     conferir_entradas(FOLHAS_EM_LINHA + [
@@ -712,6 +775,19 @@ def main():
             gravar(recs, ordem, nome,
                    ALVO_MONS_ESPECIAL.get(nome, alvo_padrao), resumo,
                    "confere %.2f" % forca)
+
+    # ------------------------------------------------------- quedas deitadas
+    for prefixo in QUEDA_SINTETICA:
+        origem = "%s/%s_%d.png" % (DEST, prefixo, DANO)
+        if not os.path.exists(origem):
+            resumo.append("  %-18s SEM dano, queda nao gerada" % prefixo)
+            continue
+        caida = deitar(Image.open(origem).convert("RGBA"))
+        if caida is None:
+            resumo.append("  %-18s dano vazio, queda nao gerada" % prefixo)
+            continue
+        caida.save("%s/%s_%d.png" % (DEST, prefixo, DERROTA))
+        resumo.append("  %-18s queda deitada, do quadro de dano" % prefixo)
 
     print("\n".join(resumo))
     print("\ncelula %dx%d, chao em y=%d — %d arquivos"

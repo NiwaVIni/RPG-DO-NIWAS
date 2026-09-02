@@ -65,13 +65,20 @@ const PASTA := "res://art/importado/"
 ## NENHUM tinha DERROTA, e a `SOCORRO` logo abaixo inventava as duas deformando
 ## o quadro parado.
 ##
-## Onde isso chegou, e a conta que o `SOCORRO` ainda paga:
+## Onde isso chegou:
 ##   DANO desenhado ....... os dezesseis
-##   DERROTA desenhada .... doze; faltam Bill, Gabideus, Lucca e Ronin
+##   DERROTA .............. os dezesseis — doze desenhadas, quatro DEITADAS
 ##
-## Esses quatro ficam porque as linhas HD deles foram para os cinco da primeira
-## leva, e as tres que sobram sao femininas. Vestir o corpo de outro personagem
-## para ganhar um quadro seria trocar um defeito por um pior.
+## Bill, Gabideus, Lucca e Ronin nao tem queda desenhada e nao ha corpo HD livre
+## para eles (as linhas deles foram para os cinco da primeira leva, e as tres
+## que sobram sao femininas). A queda deles e construida pelo recortador,
+## girando o quadro de dano noventa graus e achatando ate a proporcao de um
+## corpo caido — ver `QUEDA_SINTETICA` em `tools/corta_folhas.py`.
+##
+## Isso nao e o mesmo que arte desenhada, e nao se pretende: e melhor que a
+## `SOCORRO` logo abaixo, que deformava o quadro parado em tempo de jogo, e pior
+## que uma queda que alguem tenha desenhado. O `SOCORRO` continua existindo para
+## quem nao tiver celula, mas hoje nao sobra ninguem.
 const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
 	"Kobbin": "heroi_hd_01",   ## espada e escudo azul — corpo HD
