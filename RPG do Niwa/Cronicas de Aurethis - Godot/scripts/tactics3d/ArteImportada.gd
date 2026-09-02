@@ -81,7 +81,7 @@ const PASTA := "res://art/importado/"
 ## quem nao tiver celula, mas hoje nao sobra ninguem.
 const ARQUETIPO_DE_HEROI := {
 	## --- A arma desenhada bate com a de identidade ----------------------------
-	"Kobbin": "heroi_hd_01",   ## espada e escudo azul — corpo HD
+	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul (o corpo HD dele não tem magia)
 	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
 	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO (sem par HD livre)
 	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
@@ -137,7 +137,7 @@ const ARMA_DESENHADA := {
 	"heroi_07": "rapieira", "heroi_08": "adagas",
 	"heroi_11": "florete", "heroi_13": "lamina_negra",
 	"heroi_15": "lamina_negra",
-	"heroi_hd_01": "espada_ferro", "heroi_hd_03": "adagas",
+	"heroi_hd_03": "adagas",
 	"heroi_hd_04": "espada_ferro", "heroi_hd_05": "espada_ferro",
 	"heroi_hd_06": "adagas", "heroi_hd_07": "espada_ferro",
 	"heroi_hd_08": "rapieira", "heroi_hd_09": "adagas",

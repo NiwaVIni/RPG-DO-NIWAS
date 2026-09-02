@@ -173,8 +173,11 @@ HD_ESCOLHIDOS = [
      [0, 2, 3, 4, 6, 8, 10, 11, 9]),
     ("herois_05_08_animacoes_expandidas.png", 2, "heroi_hd_07",
      [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ## Juka trocou MAGIA e GUARDA de peca depois que o cliente reclamou: a 9 e
+    ## uma pose parada, sem efeito nenhum, e a 8 e o escudo com o rastro azul —
+    ## a unica da linha que tem magia de verdade.
     ("herois_13_16_animacoes_expandidas.png", 2, "heroi_hd_15",
-     [0, 2, 3, 4, 7, 8, 10, 11, 9]),
+     [0, 2, 3, 4, 9, 7, 10, 11, 8]),
     ## --- segunda leva: sete que ja tinham corpo, e ganharam DANO e DERROTA ---
     ##
     ## Estes nao trocam de personagem: cada um foi pareado com a SUA propria
@@ -188,8 +191,11 @@ HD_ESCOLHIDOS = [
     ## sao femininas. Nao ha corpo masculino livre para eles, e vestir um corpo
     ## de outro personagem para ganhar um quadro seria trocar um defeito por um
     ## pior.
-    ("herois_01_04_animacoes_expandidas.png", 0, "heroi_hd_01",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+    ## heroi_hd_01 (Kobbin) saiu daqui. A linha dele nao tem quadro de MAGIA:
+    ## sao idle, idle2, costas, tres perfis, preparo, impacto, rastro solto,
+    ## POSE PARADA, dano, derrota e vitoria. Escolhida a pose parada para magia,
+    ## o Kobbin conjurava de bracos cruzados. A arte antiga dele tem um clarao
+    ## dourado, e vale mais que a queda que o corpo HD trazia.
     ("herois_05_08_animacoes_expandidas.png", 1, "heroi_hd_06",
      [0, 2, 3, 4, 6, 8, 10, 11, 9]),
     ("herois_05_08_animacoes_expandidas.png", 3, "heroi_hd_08",
@@ -666,7 +672,16 @@ def conferir_entradas(folhas):
 # Isto NAO substitui arte desenhada, e nao pretende: e melhor que a `SOCORRO`,
 # que deforma o quadro parado em tempo de jogo, e pior que uma queda que alguem
 # tenha desenhado. Se um dia chegarem as linhas que faltam, apaga-se a lista.
-QUEDA_SINTETICA = ["heroi_01", "heroi_02", "heroi_04", "heroi_06"]
+## VAZIA de proposito. A queda girada foi tentada, gerada e REPROVADA pelo
+## cliente: "completamente erradas". O corpo agachado girado noventa graus le
+## como gente deitada de lado no ar, e a luz do desenho continua vindo de cima,
+## o que denuncia a rotacao. Numero nenhum pegava isso — a proporcao batia com a
+## das quedas desenhadas, os pes assentavam no chao, e mesmo assim estava errado.
+##
+## Quem nao tem queda desenhada volta a depender da `ArteImportada.SOCORRO`, que
+## comprime o quadro parado contra o chao. E menos ambicioso e nao mente sobre a
+## direcao da luz.
+QUEDA_SINTETICA = []
 QUEDA_ASPECTO = 1.70
 
 
