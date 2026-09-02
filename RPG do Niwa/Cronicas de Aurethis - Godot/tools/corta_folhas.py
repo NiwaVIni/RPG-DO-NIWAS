@@ -206,8 +206,11 @@ HD_ESCOLHIDOS = [
     ## costas caem na peca 1 em vez da 2. Conferido na tira, nao deduzido.
     ("herois_09_12_animacoes_expandidas.png", 3, "heroi_hd_12",
      [0, 1, 2, 3, 6, 7, 10, 11, 9]),
+    ## Niwa: a peca 7 e ele CONJURANDO, com o orbe azul na mao; a 6 e a estocada
+    ## e a 9 e so a mao erguida. Estava com a 9 na magia e a 7 fora, entao ele
+    ## lancava feitico parado e atacava conjurando.
     ("herois_13_16_animacoes_expandidas.png", 1, "heroi_hd_14",
-     [0, 2, 3, 4, 6, 7, 10, 11, 9]),
+     [0, 2, 3, 4, 9, 6, 10, 11, 7]),
     ("herois_13_16_animacoes_expandidas.png", 3, "heroi_hd_16",
      [0, 2, 3, 4, 6, 7, 10, 11, 9]),
 ]
