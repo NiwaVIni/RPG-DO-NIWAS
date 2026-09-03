@@ -378,6 +378,92 @@ const PALETAS := {
 		"manto": Color(0.22, 0.36, 0.54),
 		"chapeu": "chapeu_pena", "arma": "harpa", "capa": true,
 	},
+
+## --- MORADORES DE VILA -----------------------------------------------------
+##
+## Dez paletas de gente comum, para os NPCs das cinco vilas. São PROVISÓRIAS:
+## o boneco gerado sai em 64x80, metade da resolução da arte desenhada dos
+## dezesseis, e o cliente já rejeitou essa mistura uma vez. Ver `PROVISORIO` em
+## `scripts/npc/Moradores.gd` e o pedido de folha em `docs/PEDIDO_ARTE.md`.
+##
+## A COR DO PEITO É O REQUISITO, e veio medido do cenário: a rua da vila ficou
+## escura (calçamento em 0,235 na tela) e os prédios claros. Roupa de valor
+## médio some no calçamento — o que faz a pessoa existir na tela é o contraste
+## do torso contra o chão. Por isso `roupa` é sempre clara ou saturada nestas
+## dez, mesmo quando o personagem seria mais sóbrio: avental, xale, lenço.
+##
+## `arma` é `SEM_ARMA` em nove das dez. A guarda é a exceção — e é ela que prova
+## que o valor novo não quebrou o desenho de arma.
+"npc_comerciante": {
+	"pele": Color(0.84, 0.66, 0.50), "cabelo": Color(0.30, 0.22, 0.16),
+	"roupa": Color(0.88, 0.84, 0.72), "acento": Color(0.72, 0.44, 0.22),
+	"couro": Color(0.46, 0.32, 0.20), "metal": Color(0.66, 0.66, 0.62),
+	"manto": Color(0.52, 0.36, 0.24),
+	"chapeu": "chapeu_aba", "arma": SEM_ARMA, "capa": false,
+},
+"npc_ferreira": {
+	"pele": Color(0.72, 0.52, 0.38), "cabelo": Color(0.18, 0.14, 0.12),
+	"roupa": Color(0.80, 0.52, 0.24), "acento": Color(0.90, 0.78, 0.46),
+	"couro": Color(0.36, 0.24, 0.16), "metal": Color(0.60, 0.62, 0.66),
+	"manto": Color(0.34, 0.24, 0.18),
+	"chapeu": "faixa", "arma": SEM_ARMA, "capa": false,
+},
+"npc_taberneiro": {
+	"pele": Color(0.86, 0.68, 0.54), "cabelo": Color(0.42, 0.30, 0.18),
+	"roupa": Color(0.90, 0.88, 0.80), "acento": Color(0.56, 0.28, 0.24),
+	"couro": Color(0.44, 0.30, 0.20), "metal": Color(0.68, 0.68, 0.64),
+	"manto": Color(0.48, 0.26, 0.22),
+	"chapeu": "", "arma": SEM_ARMA, "capa": false,
+},
+"npc_guarda": {
+	"pele": Color(0.78, 0.60, 0.46), "cabelo": Color(0.26, 0.20, 0.16),
+	"roupa": Color(0.72, 0.74, 0.82), "acento": Color(0.86, 0.72, 0.34),
+	"couro": Color(0.38, 0.28, 0.20), "metal": Color(0.74, 0.76, 0.80),
+	"manto": Color(0.28, 0.34, 0.46),
+	"chapeu": "elmo_de_barra", "arma": "lanca_curta", "capa": false,
+},
+"npc_crianca": {
+	"pele": Color(0.88, 0.72, 0.58), "cabelo": Color(0.52, 0.36, 0.20),
+	"roupa": Color(0.82, 0.80, 0.62), "acento": Color(0.60, 0.66, 0.48),
+	"couro": Color(0.44, 0.32, 0.22), "metal": Color(0.60, 0.60, 0.58),
+	"manto": Color(0.56, 0.48, 0.34),
+	"chapeu": "", "arma": SEM_ARMA, "capa": false,
+},
+"npc_velha": {
+	"pele": Color(0.82, 0.68, 0.58), "cabelo": Color(0.82, 0.82, 0.80),
+	"roupa": Color(0.86, 0.62, 0.68), "acento": Color(0.92, 0.86, 0.74),
+	"couro": Color(0.40, 0.30, 0.22), "metal": Color(0.62, 0.62, 0.60),
+	"manto": Color(0.66, 0.44, 0.50),
+	"chapeu": "veu_longo", "arma": SEM_ARMA, "capa": true,
+},
+"npc_carroceira": {
+	"pele": Color(0.76, 0.56, 0.42), "cabelo": Color(0.34, 0.22, 0.14),
+	"roupa": Color(0.90, 0.76, 0.38), "acento": Color(0.54, 0.40, 0.26),
+	"couro": Color(0.34, 0.24, 0.16), "metal": Color(0.64, 0.64, 0.62),
+	"manto": Color(0.44, 0.34, 0.22),
+	"chapeu": "chapeu_aba", "arma": SEM_ARMA, "capa": false,
+},
+"npc_marinheiro": {
+	"pele": Color(0.80, 0.62, 0.46), "cabelo": Color(0.24, 0.20, 0.18),
+	"roupa": Color(0.78, 0.86, 0.90), "acento": Color(0.32, 0.46, 0.62),
+	"couro": Color(0.40, 0.30, 0.22), "metal": Color(0.66, 0.68, 0.70),
+	"manto": Color(0.26, 0.40, 0.54),
+	"chapeu": "faixa", "arma": SEM_ARMA, "capa": false,
+},
+"npc_serva": {
+	"pele": Color(0.86, 0.70, 0.56), "cabelo": Color(0.46, 0.30, 0.16),
+	"roupa": Color(0.92, 0.88, 0.78), "acento": Color(0.70, 0.44, 0.52),
+	"couro": Color(0.42, 0.30, 0.20), "metal": Color(0.66, 0.66, 0.62),
+	"manto": Color(0.62, 0.40, 0.46),
+	"chapeu": "", "arma": SEM_ARMA, "capa": false,
+},
+"npc_mineiro": {
+	"pele": Color(0.74, 0.58, 0.44), "cabelo": Color(0.28, 0.22, 0.18),
+	"roupa": Color(0.86, 0.80, 0.52), "acento": Color(0.90, 0.84, 0.40),
+	"couro": Color(0.38, 0.28, 0.20), "metal": Color(0.62, 0.64, 0.66),
+	"manto": Color(0.40, 0.34, 0.26),
+	"chapeu": "elmo_de_barra", "arma": SEM_ARMA, "capa": false,
+},
 }
 
 ## Criaturas. UMA SILHUETA POR FAMÍLIA, e a cor só depois disso.
@@ -1038,8 +1124,20 @@ static func _adereco(img: Image, cx: float, cy: float, tipo: String, p: Dictiona
 			Pixel.esfera(img, cx, cy - 4.0, 10.2, 7.0, p["cabelo"])
 
 
+## Quem NÃO carrega arma. É um valor, e não a ausência de um.
+##
+## `arma` vazia já significava outra coisa: "usa a arma da paleta". Os dezesseis
+## dependem disso — todos passam "" e recebem a espada, o cajado ou o arco que a
+## paleta deles declara. Então mão vazia precisava de um valor PRÓPRIO, senão o
+## morador da vila sai de escudo na mão, que foi exatamente o que a primeira
+## sonda mostrou.
+const SEM_ARMA := "nenhuma"
+
+
 static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 		metal: Color, couro: Color, acento: Color) -> void:
+	if tipo == SEM_ARMA:
+		return
 	var r := deg_to_rad(ang)
 	## Eixo do cabo, girado pela pose. Uma arma que não acompanha o corpo é o
 	## detalhe que mais denuncia sprite montado em pedaços.
