@@ -320,14 +320,37 @@ const VIES_CENTRO := 0.18
 const VIES_SALA := 0.88
 const DIST_SALA := 7.4
 
+## O enquadramento de POVOADO, e por que ele tambem e outro.
+##
+## Uma vila tem PREDIO, e predio sobe. Com a distancia de campo de batalha — que
+## foi medida contra bonecos de 1,38 e pedras de meio metro — uma fachada de tres
+## pavimentos e telhado sai pelo alto do quadro: o jogador ve a porta e a janela
+## do terreo e nunca ve a telha. Na referencia o telhado aparece, e ele e metade
+## do que faz aquela rua ter cara de rua.
+##
+## Dois numeros resolvem. `DIST_POVOADO` afasta a lente um metro; `ALTO_POVOADO`
+## levanta o ponto de mira meio corpo — e e este que faz o trabalho, porque
+## afastar sozinho encolhe a pessoa sem mostrar mais telhado.
+const DIST_POVOADO := 10.6
+const ALTO_POVOADO := 0.62
+
 var _vies := VIES_CENTRO
 var _dist_jogo := DIST_JOGO
+var _alto := 0.0
 
 
 ## Passa a enquadrar como SALA. So a cena de interior chama; a batalha nunca.
 func enquadrar_sala() -> void:
 	_vies = VIES_SALA
 	_dist_jogo = DIST_SALA
+	_alto = 0.0
+
+
+## Passa a enquadrar como POVOADO: lente um pouco mais longe e mira mais alta,
+## para o telhado caber no quadro.
+func enquadrar_povoado() -> void:
+	_dist_jogo = DIST_POVOADO
+	_alto = ALTO_POVOADO
 
 
 func focar_unidade(pos: Vector3) -> void:
@@ -336,7 +359,7 @@ func focar_unidade(pos: Vector3) -> void:
 	## empréstimo de `focar_golpe` é devolvido.
 	retomar_angulo_do_jogador()
 	var meio := terreno.centro() if terreno != null else pos
-	_pivo_alvo = pos.lerp(meio, _vies) + Vector3(0.0, -_desvio_hud, 0.0)
+	_pivo_alvo = pos.lerp(meio, _vies) + Vector3(0.0, _alto - _desvio_hud, 0.0)
 	_pitch_alvo = PITCH_JOGO
 	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
 	## entorno foi posto logo depois da órbita da tela larga, então numa tela

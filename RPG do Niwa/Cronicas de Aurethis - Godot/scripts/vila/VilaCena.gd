@@ -202,6 +202,8 @@ func _montar_mundo() -> void:
 	## tela preta embaixo.
 	if Vilas.e_dentro(id):
 		cam.enquadrar_sala()
+	else:
+		cam.enquadrar_povoado()
 
 	_montar_luz()
 
