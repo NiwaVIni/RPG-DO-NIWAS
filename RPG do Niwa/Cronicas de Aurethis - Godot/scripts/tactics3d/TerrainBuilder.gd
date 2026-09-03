@@ -710,18 +710,20 @@ func construir(g: BattleGrid) -> void:
 				## nao mais uma copia da forma unica do bioma.
 				if _mobiliado():
 					_montar_movel(c)
+				elif _com_fachada():
+					_montar_predio(c)
 				else:
 					bloqueios[_regiao(c)].append(_pose_bloqueio(c))
 				continue
 			_montar_tile(c, mat_piso.get(terreno, mat_piso["laje"]), mat_parede)
 
-	if not _mobiliado():
+	if not _mobiliado() and not _com_fachada():
 		_emitir(_raiz_cenario, "Bloqueio", _malha_bloqueio(), mat_coluna, bloqueios)
 	## Segunda camada do bloqueio, quando ele é feito de dois materiais — hoje
 	## só a árvore, que é casca embaixo e folha em cima. Duas malhas com as
 	## MESMAS poses, e não uma malha só, porque um MultiMeshInstance3D aceita
 	## um material — e copa marrom não é copa.
-	var copa := {} if _mobiliado() else _camada_extra()
+	var copa := {} if (_mobiliado() or _com_fachada()) else _camada_extra()
 	if not copa.is_empty():
 		_emitir(_raiz_cenario, "Copa", copa["malha"], copa["mat"], bloqueios)
 	if bool(_b["macico"]):
@@ -1647,6 +1649,34 @@ func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 		st.set_uv(p / ESCALA_CALCAMENTO)
 		st.set_color(Color.WHITE)
 		st.add_vertex(Vector3(p.x, h, p.y))
+
+
+## Se o que bloqueia neste cenario e um PREDIO desenhado peca a peca, em vez de
+## uma forma repetida por `MultiMesh`.
+##
+## Vale para os quatro povoados, e a razao esta em `Fachadas`: um `MultiMesh`
+## tem um material so, e uma fachada tem cinco matérias a vista — pedra, telha,
+## veneziana, ferro e pano. Com um material so, o melhor resultado possivel e um
+## bloco de uma cor com relevo, que foi o que o cliente viu e recusou.
+func _com_fachada() -> bool:
+	return String(_b["bloqueio"]) == "casa"
+
+
+## O predio de uma celula. O tipo sai da posicao (ver `Fachadas.tipo_de`) e a
+## frente dele olha para dentro do povoado — pela mesma conta que vira o movel
+## dentro de casa.
+##
+## A ESCALA nao entra aqui. O bloqueio comum e esticado por `_pose_bloqueio`
+## para variar a silhueta da fileira; predio nao: uma fachada esticada 40% em
+## altura vira torre, e esticada em largura vira galpao. O que varia entre um
+## predio e o vizinho e o TIPO, que muda o numero de pavimentos e o que ha na
+## fachada — variacao de arquitetura, e nao de borracha.
+func _montar_predio(c: Vector2i) -> void:
+	var no := Fachadas.montar(Fachadas.tipo_de(c), _b)
+	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
+		float(c.y) * TILE)
+	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
+	_raiz_cenario.add_child(no)
 
 
 ## Se este cenario tem MOVEL no lugar de bloqueio repetido — isto e, se e um

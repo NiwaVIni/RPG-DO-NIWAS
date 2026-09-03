@@ -225,6 +225,39 @@ static func casca(semente: int = 21, base := Color(0.30, 0.24, 0.19)) -> ImageTe
 	return _finalizar(img, chave)
 
 
+## Telha de canudo: o telhado de um predio de rua.
+##
+## A telha da referencia e GROSSA e ARREDONDADA — meias canas assentadas lado a
+## lado, com sombra funda entre uma e outra. Isso e o que separa telhado de
+## "tampa vermelha": a listra de sombra corre no sentido da queda da agua, e e
+## ela que da escala ao telhado quando a casa e vista de cima, que e sempre.
+##
+## Seis canas por ladrilho. Menos, e a telha fica do tamanho de uma pessoa;
+## mais, e a listra some na distancia em que o jogo e visto.
+static func telha(semente: int = 47, base := Color(0.34, 0.23, 0.21)) -> ImageTexture:
+	const CANA := 6
+	var chave := "telha_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var t := float(x % CANA) / float(CANA - 1)
+			## A curva da meia cana: clara no alto do dorso, escura no vale.
+			var forma := sin(t * PI)
+			var c := base.lightened((forma - 0.45) * 0.38)
+			if t < 0.12 or t > 0.92:
+				c = c.darkened(0.30)
+			## Fiadas: a emenda horizontal a cada meia altura de ladrilho.
+			if y % (TAM / 2) == 0:
+				c = c.darkened(0.22)
+			c = c.darkened(_mancha(x, y, semente + 4, 5) * 0.14)
+			c = c.lightened((_grao(x, y, semente) - 0.5) * 0.08)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
 ## Paralelepipedo: a rua de uma cidade.
 ##
 ## Medido no video: a calcada da referencia fica em 0,24 / 0,20 / 0,20 — cinza

@@ -74,19 +74,30 @@ const VILAS := {
 	"ravena_praca": {
 		"regiao": "ravena",
 		"bioma": "vila",
+		## O traçado é de RUA, e não de praça, e essa foi a última coisa a mudar.
+		##
+		## Antes os prédios ficavam espalhados — inclusive um no meio do largo —
+		## e o resultado era um pátio com blocos, por melhor que a fachada
+		## ficasse. A referência do cliente é uma rua: construção prensando os
+		## dois lados, calçamento correndo entre elas, e passeio de laje colado
+		## em cada fileira. Prédio no meio do caminho não existe lá, e não
+		## existe porque uma rua é justamente o vazio ENTRE as construções.
+		##
+		## As duas falhas na fileira (linha 2 à direita, linha 3 à esquerda) são
+		## as entradas de beco. Fileira sem falha lê como muralha.
 		"mapa": [
-			",,#####,,,,",
-			",,,,,,,,,,,",
-			",.......,,,",
-			",...#...,,,",
-			",.......,,,",
-			",,,,,,,,,,,",
-			"##,,,,,,,##",
+			"#,,,,,,,,,#",
+			"#,.......,#",
+			"#,.......,,",
+			",,.......,#",
+			"#,.......,#",
+			"#,.......,#",
+			"#,,,,,,,,,#",
 			",,,,,.,,,,,",
 		],
 		"entrada": Vector2i(5, 6),
 		"saida": Vector2i(5, 7),
-		"portas": [{"cell": Vector2i(4, 1), "para": "ravena_taberna",
+		"portas": [{"cell": Vector2i(1, 2), "para": "ravena_taberna",
 			"nome": "a taberna"}],
 		"npcs": [
 			{"id": "ravena_ferreira", "nome": "Ferreira",
