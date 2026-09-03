@@ -70,6 +70,7 @@ func montar(regiao: String, quem: TacticalUnit) -> void:
 	grade = MapaMundo.grade()
 	_montar_render()
 	_montar_mundo()
+	_montar_marcos()
 	_montar_lider(regiao)
 	get_viewport().size_changed.connect(_ajustar_render)
 	_ajustar_render()
@@ -123,6 +124,41 @@ func _montar_mundo() -> void:
 	env.ambient_light_energy = 0.34
 	amb.environment = env
 	_mundo.add_child(amb)
+
+
+## O MARCO de cada região: o que se vê no mapa antes de saber o nome.
+##
+## Na referência do cliente as regiões não são pontos: são coisas desenhadas —
+## um casario, uma boca de caverna, um ancoradouro. É por isso que aquele mapa
+## se lê sem legenda, e é o que separa um mundo de um diagrama de nós.
+##
+## Aqui o marco reusa as peças que já existem: quem tem povoado ganha uma CASA
+## reduzida (a mesma de `Fachadas`, que já sabe ser casa, sobrado ou loja), e
+## quem é ermo ganha o MARCO DE ESQUINA de `MobiliaRua`, aumentado, que vira um
+## menir. Duas peças que eu não precisei desenhar, e o mapa passa a distinguir
+## de longe onde mora gente e onde não mora.
+##
+## Fica meio tile atrás da praça e reduzido a dois terços. Meio tile
+## porque a praça é onde o jogador pisa, e uma casa em cima dela seria uma casa
+## dentro do grupo; dois terços porque no mapa-múndi um povoado inteiro cabe num
+## tile — e porque a primeira tentativa, a um terço, saiu do tamanho de um grão
+## escuro que não se lia como nada.
+func _montar_marcos() -> void:
+	var b: Dictionary = TerrainBuilder.BIOMAS["mundo"]
+	for id: String in MapaMundo.CELULA_DA_REGIAO:
+		var c: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
+		var tem_vila := not MundoMapa.vila_de(id).is_empty()
+		var no: Node3D
+		if tem_vila:
+			no = Fachadas.montar(Fachadas.tipo_de(c), b)
+			no.scale = Vector3.ONE * 0.62
+		else:
+			no = MobiliaRua.montar("marco", b)
+			no.scale = Vector3.ONE * 1.5
+		var p := terreno.topo(c)
+		no.position = Vector3(p.x, p.y, p.z - TerrainBuilder.TILE * 0.5)
+		no.name = "Marco_" + id
+		_mundo.add_child(no)
 
 
 func _montar_lider(regiao: String) -> void:

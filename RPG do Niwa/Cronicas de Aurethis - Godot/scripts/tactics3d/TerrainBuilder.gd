@@ -265,7 +265,7 @@ const BIOMAS := {
 		"piso": "campo",
 		"laje": Color(0.185, 0.155, 0.115),
 		"musgo_a": Color(0.115, 0.135, 0.095), "musgo_b": Color(0.145, 0.175, 0.105),
-		"escombro": Color(0.26, 0.24, 0.20),
+		"escombro": Color(0.34, 0.30, 0.21),
 		"agua_a": Color(0.07, 0.13, 0.16), "agua_b": Color(0.16, 0.28, 0.30),
 		"parede": Color(0.24, 0.22, 0.18), "coluna": Color(0.15, 0.13, 0.10),
 		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "oceano",
