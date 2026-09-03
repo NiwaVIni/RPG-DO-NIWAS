@@ -263,11 +263,11 @@ const BIOMAS := {
 	## quadrado.
 	"mundo": {
 		"piso": "campo",
-		"laje": Color(0.185, 0.155, 0.115),
-		"musgo_a": Color(0.115, 0.135, 0.095), "musgo_b": Color(0.145, 0.175, 0.105),
-		"escombro": Color(0.34, 0.30, 0.21),
-		"agua_a": Color(0.07, 0.13, 0.16), "agua_b": Color(0.16, 0.28, 0.30),
-		"parede": Color(0.24, 0.22, 0.18), "coluna": Color(0.15, 0.13, 0.10),
+		"laje": Color(0.26, 0.21, 0.14),
+		"musgo_a": Color(0.115, 0.155, 0.085), "musgo_b": Color(0.150, 0.205, 0.100),
+		"escombro": Color(0.36, 0.32, 0.23),
+		"agua_a": Color(0.055, 0.115, 0.145), "agua_b": Color(0.145, 0.290, 0.310),
+		"parede": Color(0.30, 0.27, 0.21), "coluna": Color(0.13, 0.11, 0.08),
 		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "oceano",
 		"macico": false, "alto_bloqueio": 1.10,
 		"ceu": [Color(0.14, 0.20, 0.30), Color(0.30, 0.34, 0.34),
@@ -1705,7 +1705,19 @@ func _montar_chao_rua(mat_piso: Dictionary) -> void:
 		st.generate_normals()
 		var no := MeshInstance3D.new()
 		no.mesh = st.commit()
-		no.material_override = mat_piso.get(terreno2, mat_piso["laje"])
+		## Celula BLOQUEADA usa o chao do entorno, e nao o padrao.
+		##
+		## O terreno de um bloqueio chama-se "coluna", e "coluna" nao esta em
+		## `mat_piso` — entao ele caia na laje. Num povoado isso passou
+		## despercebido porque a laje E o calcamento; no mapa-mundi cada arvore
+		## ficou de pe sobre um quadrado de terra batida, e a mata inteira saiu
+		## sobre chao marrom em vez de sobre o verde.
+		##
+		## E o mesmo defeito do mar, na mesma funcao e pelo mesmo motivo: um
+		## terreno sem material proprio cai calado no primeiro da lista. Dois em
+		## dois dias — o padrao silencioso e a armadilha desta tabela.
+		no.material_override = mat_piso.get(terreno2,
+			mat_piso["musgo"] if terreno2 == "coluna" else mat_piso["laje"])
 		no.name = "Chao_" + terreno2
 		_raiz_tiles.add_child(no)
 

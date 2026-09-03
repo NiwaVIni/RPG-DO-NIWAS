@@ -54,6 +54,7 @@ const SIMBOLOS := {
 	"2": {"terreno": "laje",     "altura": 2},
 	"3": {"terreno": "laje",     "altura": 3},
 	"m": {"terreno": "musgo",    "altura": 1},
+	"n": {"terreno": "musgo",    "altura": 2},
 	"#": {"terreno": "coluna",   "altura": 1},
 	## "o" bloqueia como o "#", mas na altura ZERO.
 	##

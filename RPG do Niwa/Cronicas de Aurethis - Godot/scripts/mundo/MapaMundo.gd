@@ -26,7 +26,13 @@ extends RefCounted
 ## alguem que lembrasse de fazer isso — e a lembranca e o que sempre falta.
 ##
 ## A legenda e a de `BattleGrid.SIMBOLOS`, como todo cenario deste projeto:
-##   "=" mar (nao se pisa)   "x" praia   "," mata rasteira   "." trilha   "#" arvore
+##   "=" mar   "x" praia   "~" rio   "m"/"n" campo   "1"/"2" trilha   "#"/"H" mata
+##
+## A ilha tem TRES niveis, e e deles que sai a falesia. A praia fica no degrau
+## zero, a terra no um e o planalto do norte no dois; onde dois niveis se
+## encontram, a lateral do tile aparece — e a lateral do tile e, sem mais nada,
+## a parede de rocha que a referencia mostra na costa. Nao ha malha de penhasco
+## neste arquivo: ha diferenca de altura, que o construtor ja sabia desenhar.
 ##
 ## A PRAIA e a faixa de areia entre a terra e o mar, e ela e desenhada ANTES da
 ## trilha e da mata — toda celula de terra encostada na agua vira areia, mesmo na
@@ -41,30 +47,30 @@ const ALTURA := 24
 const ESCALA := 3
 
 const MAPA := [
-		"=================xxxxx.xxxx=========",
-		"==============xxxx,,,...,#x==xxxxx==",
-		"=============xx,,,,.....,#x=xx##,xx=",
-		"==========xxxx,,....,,,.,,xxx,,.,#xx",
-		"=====xxxxxx,,,,...,,,#,..,#,,,...,#x",
-		"====xx#,,,,,...,.,,xxx,,.,,,....,#xx",
-		"===xx,,.,...,,,,,#xx=x,,.....,,,,xx=",
-		"===x##...,,,,,##xxx==x#,...,,,xxxx==",
-		"===xx#,....,,,#,x====xx#,.,,xxx=====",
-		"====xx#,,,....,,xx====xx,,.,x=======",
-		"=====xxxx,,,...,,x=====xx,.,xx======",
-		"========xx,,...,#x======x,.,,x======",
-		"=========x,,.,.,,x======x,,.,x======",
-		"========xx,..,..,xx=====xx,.,xx=====",
-		"=======xx,,.,,,.,,xx=====x,.,,xx====",
-		"=====xxx,,..,,,..,,xxx=xxx,,.,,xx===",
-		"==xxxx,,,.........,,,xxx,,,...,,x===",
-		"=xx,,,,....,,,,,....,,,,,.....,#x===",
-		"xx,,....,,,#xxx#,,,.......,,,.,,x===",
-		"x,#...,,,xxxx=xxxx,,,...,,,,,..,xx==",
-		"xx,,.,,xxx=======xxx,,.,,xxx,,.,,xx=",
-		"=xx#,#xx===========xx#,,xx=x#,..,#xx",
-		"==xxxxx=============xxxxx==x#,...#,x",
-		"===========================xxxx.xxxx",
+		"=================xxHHH2HHHx=========",
+		"==============xxxx#Hn222HHx==xxxxx==",
+		"=============xHHnHH22222HHx=xHHHHHx=",
+		"==========xxxHHH2222HHH2n#xxHHn2HHnx",
+		"=====xxxxxx##Hn222Hn##m11###HH222nHx",
+		"====xHHHnHmm122n2HnHxxmm1###2222~Hnx",
+		"===xnHH2H221#mHH~HHx=xm#11111nHH~Hx=",
+		"===xHH222HH##m##~xx==x##111#mmxx~~==",
+		"===xHHH2222##m#~~====xx##1#mxxx=====",
+		"====xHHnHH1111~mxx====xxm#1#x=======",
+		"=====xxxx##m111mmx=====xx#1mxx======",
+		"========xx#~111m#x======x#1##x======",
+		"=========x~~1m1#mx======x#m1#x======",
+		"========xx~11m11mxx=====xx#1#x~=====",
+		"=======xxm~1m##1##xx=====x#1##~x====",
+		"=====xxx##11##m11##xxx=xxx##1~~xx===",
+		"==xxxx##m111111111###xxx###111mmx===",
+		"=xxm#m#1111#m###1111m####11111~#x===",
+		"xxm#1111m###xxx####1111111###1~mx===",
+		"xm#111###xxxx=xxxx#m#111#####11~xx==",
+		"xxm#1#mxxx=======xxx##1#mxxx#m1~mxx=",
+		"=xx###xx===========xx#mmxx=x##11~#xx",
+		"==xxxxx=============xxxxx==x#m111##x",
+		"===========================xxxx1xxxx",
 ]
 
 ## Onde cada regiao fica na ilha. Sai de `pos * ESCALA + 1`, e esta escrito aqui
