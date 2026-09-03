@@ -61,6 +61,7 @@ func _ready() -> void:
 	_teste_o_recheio_das_salas()
 	_teste_os_moradores_passeiam()
 	_teste_a_mobilia_de_rua()
+	_teste_a_ilha_liga_as_regioes()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1136,6 +1137,64 @@ func _teste_a_mobilia_de_rua() -> void:
 	_ok(mudas.is_empty(), "e toda celula \"o\" tem objeto dito%s" % _poucos(mudas))
 	_ok(tipo_torto.is_empty(), "nenhum objeto de rua tem tipo que nao existe%s" % (
 		_poucos(tipo_torto)))
+
+
+## A ilha do mapa-mundi: toda regiao existe, e da para chegar a pe em todas.
+##
+## E o mesmo teste da saida da vila, um andar acima. Uma vila sem saida
+## alcancavel perde a sessao do jogador; uma REGIAO sem terra ligando ate ela
+## perde a campanha inteira — e do mesmo jeito calado, porque a regiao continua
+## no mapa, continua na lista de viagem e continua com campo de batalha escrito.
+## Nada trava. O jogador simplesmente anda pela costa e nao acha caminho.
+##
+## O desenho da ilha e GERADO das posicoes das regioes, entao este risco e real
+## e permanente: mover uma regiao no `MundoMapa` muda a ilha, e nada garante que
+## os istmos continuem se encontrando depois.
+func _teste_a_ilha_liga_as_regioes() -> void:
+	print("
+[a ilha do mapa-mundi]")
+	var g := MapaMundo.grade()
+	_ok(g.width == MapaMundo.LARGURA and g.height == MapaMundo.ALTURA,
+		"a ilha tem o tamanho que declara — %dx%d" % [g.width, g.height])
+
+	## Toda regiao do mundo tem praca na ilha, e a praca e chao.
+	var sem_praca: Array[String] = []
+	var na_agua: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		if not MapaMundo.CELULA_DA_REGIAO.has(id):
+			sem_praca.append(id)
+			continue
+		var c: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
+		if not g.pisavel(c):
+			na_agua.append("%s em %s" % [id, c])
+	_ok(sem_praca.is_empty(), "toda regiao do mundo tem lugar na ilha%s" % (
+		_poucos(sem_praca)))
+	_ok(na_agua.is_empty(), "e nenhuma praca cai no mar%s" % _poucos(na_agua))
+
+	## E da para ir de uma a qualquer outra ANDANDO. A varredura parte de
+	## Ravena porque e a regiao do meio do mapa — partir de uma ponta faria a
+	## falha aparecer sempre no mesmo lugar, e o que se quer saber e se a ilha e
+	## UMA.
+	var alcance := _andar_de(g, MapaMundo.CELULA_DA_REGIAO["ravena"])
+	var ilhadas: Array[String] = []
+	for id2: String in MapaMundo.CELULA_DA_REGIAO:
+		if not alcance.has(Vector2i(MapaMundo.CELULA_DA_REGIAO[id2])):
+			ilhadas.append(id2)
+	_ok(ilhadas.is_empty(), "e todas se alcancam a pe a partir de Ravena%s" % (
+		_poucos(ilhadas)))
+
+	## A praca tambem nao pode ser um beco: quem chega tem de poder sair dela.
+	var becos: Array[String] = []
+	for id3: String in MapaMundo.CELULA_DA_REGIAO:
+		var c3: Vector2i = MapaMundo.CELULA_DA_REGIAO[id3]
+		var vizinhos := 0
+		for d in BattleGrid.CARDEAIS:
+			if g.pisavel(c3 + d):
+				vizinhos += 1
+		if vizinhos < 2:
+			becos.append("%s: %d saidas" % [id3, vizinhos])
+	_ok(becos.is_empty(), "e nenhuma praca e um beco de uma saida so%s" % (
+		_poucos(becos)))
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.

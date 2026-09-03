@@ -111,6 +111,17 @@ const VEL_GIRO := 11.0
 ## mexer num sem olhar o outro sempre erra.
 const PIXEL := 0.0182
 
+## O pixel DESTE boneco. Sai de `PIXEL` e o mapa-mundi baixa antes de montar.
+##
+## Existe porque o mesmo desenho tem de aparecer em duas escalas: na vila o
+## corpo ocupa um oitavo da tela e no mapa-mundi um doze avos, que e o que diz
+## que ali se atravessa um pais e nao uma praca. A alternativa seria um recorte
+## de arte menor, e ela foi MEDIDA e descartada: nesta faixa a reducao por
+## mipmap que a placa faz sozinha e indistinguivel da feita a mao, e o rosto se
+## perde nas duas — ele ja tem nove pixels na arte cheia. Um asset a mais seria
+## trabalho para chegar no mesmo lugar, e mais um arquivo para manter em dia.
+var pixel := PIXEL
+
 var unidade: TacticalUnit = null
 var terreno: TerrainBuilder = null
 
@@ -191,7 +202,7 @@ func montar(u: TacticalUnit, terra: TerrainBuilder) -> void:
 	add_child(_sombra)
 
 	_placa = Sprite3D.new()
-	_placa.pixel_size = PIXEL
+	_placa.pixel_size = pixel
 	## Billboard CHEIO, e não preso no eixo Y.
 	##
 	## Este ponto já foi errado duas vezes e vale escrever por quê. Um quadro
@@ -271,7 +282,7 @@ func _montar_seta() -> void:
 
 	_seta = Sprite3D.new()
 	_seta.texture = ImageTexture.create_from_image(img)
-	_seta.pixel_size = PIXEL * 1.5
+	_seta.pixel_size = pixel * 1.5
 	_seta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_seta.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	_seta.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
@@ -344,7 +355,7 @@ func altura_efeito() -> float:
 	## Um pouco acima da cabeça: é onde número de dano e clarão de magia
 	## nascem. Sai da altura do próprio sprite para acompanhar sozinho se a
 	## escala mudar.
-	return float(SpriteFactory.CHAO) * PIXEL * 1.12
+	return float(SpriteFactory.CHAO) * pixel * 1.12
 
 
 ## Troca a pose. `segurar` mantem ela por N segundos, ignorando o vaivem parado —
@@ -1131,7 +1142,7 @@ func _repintar() -> void:
 func _assentar_placa(tex: Texture2D) -> void:
 	if _placa == null or tex == null:
 		return
-	var ajuste := escala_da_placa(tex)
+	var ajuste := escala_da_placa(tex, pixel)
 	if ajuste.is_empty():
 		return
 	_placa.pixel_size = float(ajuste["pixel_size"])
@@ -1159,14 +1170,17 @@ func _assentar_placa(tex: Texture2D) -> void:
 ## **um teste que exercita o caminho com o valor NEUTRO da operação não
 ## exercita o caminho.** Multiplicar por 1, somar 0, ou — como aqui — montar
 ## uma conta cujos termos se anulam.
-static func escala_da_placa(tex: Texture2D) -> Dictionary:
+## `px` entra por parametro e nao sai do no porque esta funcao e ESTATICA — e
+## ela e estatica porque ha teste cobrando a conta sem montar sprite nenhum. O
+## padrao e o pixel da vila; o mapa-mundi passa o dele.
+static func escala_da_placa(tex: Texture2D, px := PIXEL) -> Dictionary:
 	if tex == null:
 		return {}
 	var k := float(tex.get_height()) / float(SpriteFactory.A)
 	if k <= 0.0:
 		return {}
 	return {
-		"pixel_size": PIXEL / k,
+		"pixel_size": px / k,
 		"offset_y": (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k,
 	}
 

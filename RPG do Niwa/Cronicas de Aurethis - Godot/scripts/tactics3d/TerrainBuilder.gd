@@ -249,6 +249,33 @@ const BIOMAS := {
 	## o bioma certo estava escrito e ninguem o escolhia. O conserto e
 	## `definir_bioma`, mais abaixo.
 
+	## O MAPA-MUNDI. A ilha vista de cima: mar, mata, trilha de terra.
+	##
+	## Medido no video de referencia e na imagem que o cliente mandou: o mar
+	## ocupa quase metade do quadro e e ESCURO e azul-esverdeado; a mata e a
+	## massa de valor medio; e a trilha de terra e a unica coisa clara, um risco
+	## bege atravessando o verde. E essa trilha que o olho segue — sem ela a
+	## ilha e uma mancha, e com ela vira um lugar com caminhos.
+	##
+	## `piso: "campo"` liga o chao continuo (ver `_chao_continuo`). Num mapa de
+	## trinta e seis por vinte e quatro a repeticao por tile seria devastadora:
+	## a mesma moita de grama aparecendo oitocentas vezes no mesmo lugar de cada
+	## quadrado.
+	"mundo": {
+		"piso": "campo",
+		"laje": Color(0.185, 0.155, 0.115),
+		"musgo_a": Color(0.115, 0.135, 0.095), "musgo_b": Color(0.145, 0.175, 0.105),
+		"escombro": Color(0.26, 0.24, 0.20),
+		"agua_a": Color(0.07, 0.13, 0.16), "agua_b": Color(0.16, 0.28, 0.30),
+		"parede": Color(0.24, 0.22, 0.18), "coluna": Color(0.15, 0.13, 0.10),
+		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "oceano",
+		"macico": false, "alto_bloqueio": 1.10,
+		"ceu": [Color(0.14, 0.20, 0.30), Color(0.30, 0.34, 0.34),
+			Color(0.10, 0.14, 0.16), Color(0.05, 0.07, 0.09)],
+		"nevoa": Color(0.24, 0.30, 0.32), "nevoa_forca": 0.006, "ambiente": 0.70,
+		"anel": Color(0.13, 0.19, 0.22),
+	},
+
 	## --- OS POVOADOS -------------------------------------------------------
 	##
 	## As quatro paletas abaixo foram REESCRITAS com cores medidas no video, e a
@@ -708,7 +735,18 @@ func construir(g: BattleGrid) -> void:
 		for x in range(grid.width):
 			var c := Vector2i(x, y)
 			var terreno := grid.terreno(c)
-			if terreno == "abismo":
+			## MAR nao ganha tile, como o abismo nao ganha.
+			##
+			## Sem esta linha a ilha saia RETANGULAR: as celulas de mar caiam
+			## no material padrao — a laje — e o oceano em volta virava terra
+			## batida ate a borda da grade. O mapa estava certo, o bioma estava
+			## certo, e o que faltava era o construtor saber que ali nao ha chao.
+			##
+			## Quem desenha a agua e o plano de oceano (ver `_montar_oceano`),
+			## que passa por baixo de tudo. O recorte da costa e, entao, o
+			## proprio desenho ASCII — e nao uma forma que alguem tenha de
+			## manter em dia num segundo lugar.
+			if terreno == "abismo" or terreno == "mar":
 				if bool(_b["macico"]):
 					macicos[_regiao(c)].append(_pose_macico(c))
 				continue
@@ -1457,6 +1495,8 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	_raiz_cenario.add_child(chao)
 
 	match entorno:
+		"oceano":
+			_montar_oceano(mat_anel)
 		"gruta":
 			_montar_gruta(mat_anel)
 		"mata":
@@ -1494,6 +1534,39 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 		RetroTexture.laje(14, _b["anel"].darkened(0.55)))
 	fundo.position = Vector3(meio.x, -2.58, meio.z)
 	_raiz_cenario.add_child(fundo)
+
+
+## O OCEANO: a agua que continua alem da ilha.
+##
+## Um plano grande e um so, e nao um anel de pecas: mar nao tem silhueta, e o
+## que se quer dele e que nao acabe. O truque que faz isso funcionar e a UV
+## tirada da posicao — a mesma do calcamento da rua —, entao a textura de agua
+## corre continua pelos duzentos metros em vez de repetir o mesmo quadrado.
+##
+## Ele fica um fio ABAIXO do nivel zero: a orla da ilha e feita de tiles de mar
+## na propria grade, e os dois precisam se encontrar sem brigar por
+## profundidade. O que se ve na juncao e a lateral do tile de terra, que e
+## exatamente a barranca que a referencia mostra na costa.
+func _montar_oceano(mat: Material) -> void:
+	var meio := centro()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r := 130.0
+	var cantos := [
+		Vector2(meio.x - r, meio.z - r), Vector2(meio.x + r, meio.z - r),
+		Vector2(meio.x + r, meio.z + r), Vector2(meio.x - r, meio.z + r)]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		var p: Vector2 = cantos[i]
+		st.set_uv(p / 2.6)
+		st.set_color(Color.WHITE)
+		st.add_vertex(Vector3(p.x, -0.06, p.y))
+	st.generate_normals()
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	no.material_override = RetroTexture.material(
+		RetroTexture.agua(62, _b["agua_a"], _b["agua_b"]), false)
+	no.name = "Oceano"
+	_raiz_cenario.add_child(no)
 
 
 ## As paredes de uma SALA: quatro, rentes a borda da grade.
@@ -1580,7 +1653,7 @@ func _montar_sala(mat: Material) -> void:
 
 ## Se o chao deste cenario e um pano so em vez de uma tampa por tile.
 func _chao_continuo() -> bool:
-	return String(_b["piso"]) == "rua"
+	return ["rua", "campo"].has(String(_b["piso"]))
 
 
 ## Escala do calcamento: quantas unidades de mundo cabem numa volta da textura.
@@ -1593,6 +1666,15 @@ func _chao_continuo() -> bool:
 ## Comecou em tres e a captura mostrou o preco: a pedra ficava com sessenta
 ## centimetros e o calcamento lia como faixas borradas em vez de pedra.
 const ESCALA_CALCAMENTO := 1.15
+
+## No MUNDO a mesma textura corre por quatro unidades, e nao por uma.
+##
+## Numa rua o calcamento tem de ter escala de pedra — cada paralelepipedo com
+## uns vinte centimetros. Num mapa-mundi o mesmo tile e um pedaco de campo com
+## centenas de metros, e uma textura que se repete a cada tile devolve
+## exatamente a grade que o chao continuo veio apagar: a captura mostrou a mata
+## quadriculada, um tufo igual no mesmo lugar de cada quadrado.
+const ESCALA_CAMPO := 4.0
 
 
 ## O chao de um povoado, emendado num pano so.
@@ -1611,7 +1693,7 @@ func _montar_chao_rua(mat_piso: Dictionary) -> void:
 		for x in range(grid.width):
 			var c := Vector2i(x, y)
 			var terreno := grid.terreno(c)
-			if terreno == "abismo":
+			if terreno == "abismo" or terreno == "mar":
 				continue
 			if not por_material.has(terreno):
 				por_material[terreno] = SurfaceTool.new()
@@ -1656,7 +1738,8 @@ func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 	var ordem := [0, 1, 2, 0, 2, 3]
 	for i in ordem:
 		var p: Vector2 = cantos[i]
-		st.set_uv(p / ESCALA_CALCAMENTO)
+		st.set_uv(p / (ESCALA_CAMPO if String(_b["piso"]) == "campo"
+			else ESCALA_CALCAMENTO))
 		st.set_color(Color.WHITE)
 		st.add_vertex(Vector3(p.x, h, p.y))
 

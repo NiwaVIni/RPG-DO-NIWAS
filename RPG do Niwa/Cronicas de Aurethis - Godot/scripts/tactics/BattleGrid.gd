@@ -26,6 +26,15 @@ const TERRENOS := {
 	"musgo":    {"custo": 1, "pisavel": true,  "visual": "musgo"},
 	"escombro": {"custo": 2, "pisavel": true,  "visual": "escombro"},
 	"agua":     {"custo": 3, "pisavel": true,  "visual": "agua"},
+	## "mar" e agua que NAO se atravessa, e existe so para o mapa-mundi.
+	##
+	## A "agua" comum e vadeavel: custa tres para entrar e o combate acontece
+	## dentro dela. No mapa-mundi isso seria o grupo caminhando pelo oceano. Sao
+	## dois conceitos com a mesma cor, e por isso sao dois terrenos — dar-lhes o
+	## mesmo nome obrigaria a cena a perguntar "que mapa e este?" para saber se
+	## pode pisar, e essa pergunta e justamente a que a grade existe para nao
+	## precisar ser feita.
+	"mar":      {"custo": CUSTO_BLOQUEADO, "pisavel": false, "visual": "agua"},
 	"coluna":   {"custo": CUSTO_BLOQUEADO, "pisavel": false, "visual": "coluna"},
 	"abismo":   {"custo": CUSTO_BLOQUEADO, "pisavel": false, "visual": "abismo"},
 }
@@ -36,6 +45,11 @@ const SIMBOLOS := {
 	",": {"terreno": "musgo",    "altura": 0},
 	"x": {"terreno": "escombro", "altura": 0},
 	"~": {"terreno": "agua",     "altura": 0},
+	## "=" e o mar, e nao "m": "m" ja era musgo alto desde sempre. Colisao de
+	## simbolo num mapa ASCII nao da erro de dado — da uma ilha inteira coberta
+	## de mato onde devia haver oceano, e so o parser reclamou porque a chave
+	## repetia no mesmo dicionario. Num arquivo de mapa teria passado calado.
+	"=": {"terreno": "mar",      "altura": 0},
 	"1": {"terreno": "laje",     "altura": 1},
 	"2": {"terreno": "laje",     "altura": 2},
 	"3": {"terreno": "laje",     "altura": 3},

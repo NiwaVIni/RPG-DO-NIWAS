@@ -501,6 +501,26 @@ func _iniciar_batalha() -> void:
 	## caminho do jogador sao quatro telas mais um turno de batalha, e captura
 	## que custa isso e captura que ninguem repete — que foi como a roda cresceu
 	## de dezesseis nos para vinte e um sem ninguem olhar para ela.
+	## `--demo-tela ilha` abre o mapa-mundi POR ONDE SE ANDA, e `--demo-onde
+	## <regiao>` diz de que praca o grupo parte. E o gancho novo desta rodada,
+	## pelo mesmo motivo dos outros: alcancar o mundo pelo caminho do jogador sao
+	## tres telas, e captura que custa tres telas ninguem repete.
+	if _demo_tela == "ilha":
+		## A HUD de combate sai de cena. Ela nao pertence ao mundo — mostra HP,
+		## MP e ordem de turno, e no mapa-mundi os tres estao vazios: a primeira
+		## captura saiu com duas barras zeradas cruzando o rodape da ilha.
+		if hud != null:
+			hud.visible = false
+		var cena := MundoCena.new()
+		cena.name = "MundoCena"
+		add_child(cena)
+		cena.montar(Snapshot.arg("--demo-onde", "ravena"),
+			UnitFactory.do_personagem(Identidades.nomes()[0], "vanguarda", 8))
+		if Snapshot.pedido():
+			await get_tree().create_timer(
+				float(Snapshot.arg("--snap-atraso", "1.2"))).timeout
+			Snapshot.capturar_e_sair(self)
+		return
 	if _demo_tela == "rede":
 		var quem_rede := Snapshot.arg("--demo-quem", Identidades.nomes()[0])
 		_abrir_rede_de(quem_rede)

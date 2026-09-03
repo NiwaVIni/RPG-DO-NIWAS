@@ -346,6 +346,37 @@ func enquadrar_sala() -> void:
 	_alto = 0.0
 
 
+## O enquadramento de MUNDO.
+##
+## Trinta unidades, contra nove e meia do combate. Nao e exagero: a ilha tem
+## trinta e seis por vinte e quatro celulas e o que o jogador precisa ver e a
+## COSTA — onde a terra acaba e para onde a trilha vai. Com a distancia de
+## batalha ele via tres tiles de grama e nao sabia se estava numa ilha ou num
+## campo, que foi exatamente o que a primeira captura mostrou.
+##
+## O vies fica em zero: aqui a camera segue a PESSOA de novo, como no combate e
+## ao contrario da sala. Um mapa que cabe inteiro na tela seria um mapa pequeno
+## demais para valer a viagem.
+const DIST_MUNDO := 42.0
+const PITCH_MUNDO := -58.0
+
+var _pitch_jogo := PITCH_JOGO
+
+
+## Passa a enquadrar como MUNDO: lente longe e olhar mais de cima.
+##
+## O pitch fecha de 37 para 58 graus porque a leitura muda de assunto. Num campo
+## de batalha o angulo raso e o que deixa ver a ALTURA — quem esta em cima de
+## que degrau. Num mapa-mundi a altura nao decide nada e o que importa e a
+## FORMA da terra; de cima, a costa aparece, e e a costa que diz onde se pode
+## andar. A referencia do cliente e quase um mapa de verdade.
+func enquadrar_mundo() -> void:
+	_dist_jogo = DIST_MUNDO
+	_pitch_jogo = PITCH_MUNDO
+	_vies = 0.0
+	_alto = 0.0
+
+
 ## Passa a enquadrar como POVOADO: lente um pouco mais longe e mira mais alta,
 ## para o telhado caber no quadro.
 func enquadrar_povoado() -> void:
@@ -360,7 +391,7 @@ func focar_unidade(pos: Vector3) -> void:
 	retomar_angulo_do_jogador()
 	var meio := terreno.centro() if terreno != null else pos
 	_pivo_alvo = pos.lerp(meio, _vies) + Vector3(0.0, _alto - _desvio_hud, 0.0)
-	_pitch_alvo = PITCH_JOGO
+	_pitch_alvo = _pitch_jogo
 	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
 	## entorno foi posto logo depois da órbita da tela larga, então numa tela
 	## muito estreita a lente recuaria para trás do anel de ruínas e o jogador
@@ -369,7 +400,14 @@ func focar_unidade(pos: Vector3) -> void:
 	## Perder um pouco de largura de tabuleiro numa tela de celular em pé é
 	## preço; ver o campo por trás de uma coluna não é preço, é defeito.
 	var recuo := _dist_jogo * _compensacao_de_tela()
-	if terreno != null:
+	## O teto de distancia NAO vale no mapa-mundi.
+	##
+	## Ele existe para a lente nao recuar para tras do anel de cenario alto de um
+	## campo de batalha e mostrar pedra na frente do tabuleiro. O mundo nao tem
+	## anel: tem oceano, e o oceano e para ser visto. Com o teto ligado, os
+	## cinquenta e dois de distancia eram cortados para os nove e meio do combate
+	## e a ilha continuava do tamanho de tres tiles.
+	if terreno != null and _dist_jogo < DIST_MUNDO:
 		var r := terreno.raio()
 		recuo = minf(recuo, dist_que_cabe(r,
 			TerrainBuilder.distancia_do_cenario_alto(r)))
