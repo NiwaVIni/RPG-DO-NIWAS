@@ -9,7 +9,7 @@ rem
 rem  Irmao de JOGAR.bat e TESTAR.bat, e diferente dos dois de proposito:
 rem
 rem    JOGAR.bat   abre o jogo, e mais nada.
-rem    TESTAR.bat  e a conferencia tecnica do cliente: fala em "1167 testes",
+rem    TESTAR.bat  e a conferencia tecnica do cliente: fala em "1169 testes",
 rem                "folha de polimento", "a Vicent sai 5,6%% mais baixa de
 rem                perfil". Um amigo que nunca viu o projeto nao tem como
 rem                julgar nada disso, e mostrar por ele transformaria uma

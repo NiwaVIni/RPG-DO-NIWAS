@@ -386,6 +386,18 @@ const DERIVADA := {
 	## perfil alternado — sem derivada, correr de frente seria uma imagem
 	## deslizando, que foi exatamente o defeito que o `respiro` já consertou na
 	## caminhada.
+	## `salto` VOLTA para a tabela geral, e a licao vale o comentario.
+	##
+	## Eu o movi para `DERIVADA_CHAPADA` achando que so a vista de frente
+	## precisava dele. De frente precisava mesmo — la ele divide celula com
+	## `andar_a2` e "respiro" nos dois davam duas imagens iguais. Mas DE PERFIL
+	## ele divide celula com `andar_a`, e tirando-o daqui os dois viraram a mesma
+	## imagem: o perfil, que sempre funcionou, caiu de quatro quadros para tres.
+	##
+	## Consertar uma vista quebrando outra e o preco de uma tabela que depende da
+	## vista. As duas entradas coexistem: esta vale no perfil, a de
+	## `DERIVADA_CHAPADA` a substitui de frente e de costas.
+	"salto": "recolher",
 	"defesa2": "respiro",
 	## As duas metades da esquiva ficam na mesma célula da pose parada — é o
 	## preço de não trocar de vista. Então elas PRECISAM da derivada, senão o
@@ -633,6 +645,8 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 		img = _respirar(img)
 	elif derivada == "passo":
 		img = _passo(img)
+	elif derivada == "recolher":
+		img = _recolher(img)
 	elif derivada == "passada_e":
 		img = _passada(img, 1)
 	elif derivada == "passada_d":
@@ -683,6 +697,38 @@ static func _passo(origem: Image) -> Image:
 	saida.blit_rect(origem, Rect2i(0, cintura - d, l, a - cintura),
 		Vector2i(0, cintura))
 	## Tronco por cima, no lugar, misturando pelo alfa.
+	saida.blend_rect(origem, Rect2i(0, r.position.y, l, cintura - r.position.y),
+		Vector2i(0, r.position.y))
+	return saida
+
+
+## RECOLHER: as pernas SOBEM, e é o quadro do corpo no ar.
+##
+## É o `passo` ao contrário, e nasceu de uma medição que desmentiu a minha
+## primeira explicação. O ciclo de caminhada tem quatro poses, e de perfil ele
+## sempre mostrou TRÊS imagens: `salto` e `andar_a2` caem na mesma célula
+## desenhada e dividiam a mesma derivada, o `respiro`. Eu tinha atribuído isso a
+## uma mexida minha; não era — vinha de antes, e o teste antigo até documentava
+## o número, cobrando "a caminhada tem três".
+##
+## Dar ao `salto` uma derivada própria resolveria com qualquer gesto, e é aí que
+## a escolha importa: `passo` desce as pernas, e desço-as num quadro que
+## representa o corpo NO AR. Recolher é o gesto certo — quem salta dobra as
+## pernas para cima — e custa exatamente o mesmo que teria custado o gesto
+## errado.
+static func _recolher(origem: Image) -> Image:
+	var r := origem.get_used_rect()
+	if r.size.y < 8:
+		return origem
+	var l := origem.get_width()
+	var a := origem.get_height()
+	var cintura: int = r.position.y + int(r.size.y * CINTURA)
+	var d := _passos(origem, 1)
+	var saida := Image.create_empty(l, a, false, origem.get_format())
+	## As pernas sobem `d`, e a cópia vai até `d` ALÉM do pé: sem isso o último
+	## pixel do calcanhar some e o personagem fica sem salto do sapato.
+	saida.blit_rect(origem, Rect2i(0, cintura, l, a - cintura),
+		Vector2i(0, cintura - d))
 	saida.blend_rect(origem, Rect2i(0, r.position.y, l, cintura - r.position.y),
 		Vector2i(0, r.position.y))
 	return saida

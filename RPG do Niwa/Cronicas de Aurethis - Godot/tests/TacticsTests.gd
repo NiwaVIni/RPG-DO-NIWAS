@@ -15,6 +15,7 @@ var _falhou := 0
 
 func _ready() -> void:
 	_teste_mapa_carrega()
+	_teste_a_caminhada_tem_quatro_imagens()
 	_teste_alcance_respeita_terreno()
 	_teste_alcance_nao_vaza_do_mapa()
 	_teste_caminho_contorna_abismo()
@@ -122,6 +123,55 @@ func _batalha_simples() -> TacticsBattle:
 
 
 ## --- Testes ---
+
+## A caminhada mostra QUATRO IMAGENS DIFERENTES, nas tres vistas.
+##
+## Este teste existe porque o cliente pediu duas vezes que os personagens
+## mexessem as pernas, e das duas eu respondi olhando o lugar errado.
+##
+## O ciclo de caminhada tem quatro poses (`CICLO_PAR`), e ter quatro poses na
+## tabela nao e ter quatro imagens na tela: de frente, a folha desenhada oferece
+## UMA celula por direcao, e tres das quatro poses caiam nela sem quadro
+## derivado. O boneco andava alternando entre a mesma figura tres vezes e uma
+## quarta um pixel diferente — uma imagem parada deslizando pelo chao.
+##
+## Nao adianta cobrar a tabela de poses, nem a de derivadas: as duas estavam
+## "certas" o tempo todo. O que se cobra aqui e a IMAGEM, comparada byte a byte.
+## Ter pose e ter desenho sao coisas diferentes, e so a contagem separa as duas.
+##
+## Vale para as tres vistas de proposito. O perfil sempre funcionou e continua
+## coberto: e nele que uma mexida na derivada nova pode estragar arte boa.
+func _teste_a_caminhada_tem_quatro_imagens() -> void:
+	print("
+[a caminhada tem quatro imagens]")
+	var pobres: Array[String] = []
+	var sem_arte: Array[String] = []
+	for nome: String in Identidades.nomes():
+		var u := UnitFactory.do_personagem(nome, "vanguarda", 8)
+		if not ArteImportada.cobre(u):
+			sem_arte.append(nome)
+			continue
+		for vista: String in ["frente", "costas", "perfil"]:
+			var vistos: Array[String] = []
+			for pose: String in UnitSprite3D.CICLO_PAR:
+				var tex := ArteImportada.textura(u, pose, vista)
+				if tex == null:
+					continue
+				## A ASSINATURA da imagem, e nao a textura: duas texturas
+				## diferentes podem carregar o mesmo desenho, e e o desenho que
+				## o jogador ve. Comparar objeto em vez de conteudo era a versao
+				## do teste que teria passado com o defeito no lugar.
+				var chave := Marshalls.raw_to_base64(tex.get_image().get_data()).md5_text()
+				if not vistos.has(chave):
+					vistos.append(chave)
+			if vistos.size() < 4:
+				pobres.append("%s/%s: %d" % [nome, vista, vistos.size()])
+	_ok(sem_arte.is_empty(), "os dezesseis tem arte desenhada%s" % (
+		"" if sem_arte.is_empty() else " — sem: " + ", ".join(sem_arte)))
+	_ok(pobres.is_empty(),
+		"e o ciclo de caminhada tem quatro imagens distintas em toda vista%s" % (
+			"" if pobres.is_empty() else " — " + ", ".join(pobres.slice(0, 6))))
+
 
 func _teste_mapa_carrega() -> void:
 	print("\n[o mapa vira grade]")
