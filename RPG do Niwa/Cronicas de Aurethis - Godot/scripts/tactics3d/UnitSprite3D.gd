@@ -317,6 +317,22 @@ func ir_para(c: Vector2i, imediato := false) -> void:
 		position = _base
 
 
+## Se o corpo esta no meio de um passo. A vila pergunta isto a cada quadro para
+## saber se ja pode pedir a casa seguinte: pedir antes atropelaria o tween em
+## curso, e a caminhada sairia aos trancos.
+func andando() -> bool:
+	return _andando
+
+
+## O pe no chao, sem o balanco nem o arco do passo.
+##
+## A camera segue ISTO, e nao `global_position`, porque `global_position` carrega
+## o vaivem parado e o arco do salto. Uma camera presa neles subiria e desceria
+## junto com o boneco, e a tela inteira ficaria respirando.
+func base_no_chao() -> Vector3:
+	return _base
+
+
 func marcar_ativo(v: bool) -> void:
 	_ativo = v
 	if _seta != null:
@@ -352,7 +368,18 @@ func definir_pose(nome: String, segurar := 0.0) -> void:
 ## o pé do chão, e o resultado lia como peça de tabuleiro sendo arrastada.
 ## Agora cada célula é dividida em duas metades — sobe na primeira, desce
 ## na segunda —, com agachada antes de sair e amortecimento ao chegar.
-func andar(rota: Array) -> void:
+## `encadeado` e o modo de caminhada LIVRE, e existe por causa da vila.
+##
+## Em combate uma caminhada e um evento fechado: o personagem agacha, atravessa
+## a rota inteira e amortece ao chegar. Isso esta certo la, porque a rota chega
+## pronta e ninguem anda de novo no quadro seguinte.
+##
+## Fora do combate o jogador segura a seta e a cena pede UMA casa de cada vez.
+## Com a agachada de partida e o amortecimento de chegada em toda casa, andar
+## tres casas seguidas viravam tres partidas e tres paradas — o boneco engasgava
+## a cada tile. Encadeado tira as duas pontas e deixa so o passo, que e o que
+## emenda uma casa na seguinte sem costura visivel.
+func andar(rota: Array, encadeado := false) -> void:
 	if rota.size() <= 1:
 		animacao_terminou.emit()
 		return
@@ -372,8 +399,9 @@ func andar(rota: Array) -> void:
 	## Antecipação da partida: agacha um instante antes do primeiro passo.
 	## São sete centésimos e mudam a saída inteira — o personagem passa a
 	## ter um MOTIVO para começar a andar em vez de simplesmente começar.
-	tw.tween_property(self, "_esmaga", Vector2(1.10, 0.90), 0.05).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(self, "_esmaga", Vector2.ONE, 0.04).set_trans(Tween.TRANS_SINE)
+	if not encadeado:
+		tw.tween_property(self, "_esmaga", Vector2(1.10, 0.90), 0.05).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(self, "_esmaga", Vector2.ONE, 0.04).set_trans(Tween.TRANS_SINE)
 
 	for i in range(1, rota.size()):
 		var origem: Vector3 = terreno.topo(rota[i - 1])
@@ -457,8 +485,9 @@ func andar(rota: Array) -> void:
 	## Chegada: amortece. O corpo achata contra o chão e volta com uma
 	## sobra elástica, que é o que diz que ele PAROU em vez de o tween ter
 	## simplesmente acabado.
-	tw.tween_property(self, "_esmaga", Vector2(1.13, 0.87), 0.05).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "_esmaga", Vector2.ONE, 0.17).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if not encadeado:
+		tw.tween_property(self, "_esmaga", Vector2(1.13, 0.87), 0.05).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "_esmaga", Vector2.ONE, 0.17).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
 		_andando = false
 		_correndo = false

@@ -54,6 +54,12 @@ func _ready() -> void:
 	_teste_toda_fala_tem_dono()
 	_teste_a_caixa_nao_prende_ninguem()
 	_teste_a_vila_e_o_mesmo_mundo()
+	_teste_o_boneco_da_vila_gira_com_a_camera()
+	_teste_a_bolha_de_fala_sai_de_quem_fala()
+	_teste_as_portas_levam_e_trazem()
+	_teste_a_parede_da_frente_sai_da_frente()
+	_teste_o_recheio_das_salas()
+	_teste_os_moradores_passeiam()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -615,7 +621,7 @@ func _teste_vilas_por_dentro() -> void:
 	_ok(npc_ilhado.is_empty(), "todo morador esta ao alcance de quem anda%s" % (
 		"" if npc_ilhado.is_empty() else " — " + ", ".join(npc_ilhado)))
 	_ok(empilhados.is_empty(), "ninguem divide casa com outro nem com a porta%s" % (
-		"" if empilhados.is_empty() else " — " + ", ".join(empilhados)))
+		_poucos(empilhados)))
 
 	## E o porte declarado no mapa-mundi bate com quanta gente mora ali. Um
 	## posto de fronteira com oito moradores desmente a propria descricao.
@@ -689,6 +695,500 @@ func _teste_vilas_por_dentro() -> void:
 		"" if bioma_errado.is_empty() else " — " + ", ".join(bioma_errado)))
 
 
+## Na vila, todo boneco montado conhece a camera — e o desenho gira junto.
+##
+## Este teste existe por causa de um defeito que o cliente sentiu jogando e que
+## a suite inteira nao via: em `VilaCena` ninguem atribuia `sprite.camera`.
+##
+## Sem camera, `UnitSprite3D` desenha pelo facing CRU do mundo — o que esta
+## certo fora de cena (folha de modelos, testes) e errado dentro de uma cena que
+## gira. Depois de um Q o boneco continuava desenhando como se a camera nao
+## tivesse saido do lugar: andando para o alto da tela mostrava perfil, andando
+## de lado mostrava as costas. Nada acusava, porque o padrao SEM camera e um
+## valor valido — e valor neutro que funciona e o defeito que atravessa a suite.
+##
+## As duas metades cobram coisas diferentes de proposito. A primeira e a
+## LIGACAO; sozinha, ela se satisfaria com qualquer camera amarrada ali. A
+## segunda e o EFEITO, e le a quina pela camera DO PROPRIO BONECO: se a ligacao
+## sumir, e por ali que ela some.
+func _teste_o_boneco_da_vila_gira_com_a_camera() -> void:
+	print("\n[o boneco da vila gira com a camera]")
+	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var sem_camera: Array[String] = []
+	var nao_gira: Array[String] = []
+	for id5: String in Vilas.ordem():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id5, lider)
+
+		for b: UnitSprite3D in _bonecos_da(cena):
+			## 1. LIGACAO: o boneco aponta para a camera DESTA cena.
+			if b.camera != cena.cam:
+				sem_camera.append("%s/%s" % [id5, b.name])
+				nao_gira.append("%s/%s: sem camera" % [id5, b.name])
+				continue
+			## 2. EFEITO: girando a cena, a vista que este boneco desenha tem de
+			## mudar. A quina e lida por `b.camera`, e nao por `cena.cam`: e o
+			## caminho que o desenho percorre de verdade, e o unico que reprova
+			## quando a ligacao volta a faltar.
+			var facing: Vector2i = b.unidade.facing
+			var antes := UnitSprite3D.vista_para(facing, b.camera.quartos_do_jogador())
+			cena.cam.girar_conferencia(TacticsCamera.PASSO_GIRO)
+			var depois := UnitSprite3D.vista_para(facing, b.camera.quartos_do_jogador())
+			cena.cam.girar_conferencia(-TacticsCamera.PASSO_GIRO)
+			if antes.is_empty() or antes == depois:
+				nao_gira.append("%s/%s: quina nao muda o desenho" % [id5, b.name])
+		cena.queue_free()
+	_ok(sem_camera.is_empty(), "todo boneco da vila conhece a camera da cena%s" % (
+		"" if sem_camera.is_empty() else " — " + ", ".join(sem_camera)))
+	_ok(nao_gira.is_empty(), "e girar a cena troca o desenho do boneco%s" % (
+		"" if nao_gira.is_empty() else " — " + ", ".join(nao_gira)))
+
+
+## A bolha de fala sai de quem fala, e nunca cobre quem fala.
+##
+## `lugar_da_bolha` e estatica e pura pelo mesmo motivo que a do menu de acao: a
+## colocacao depende de tela, tamanho e ancora, e um teste que monte a cena so
+## consegue conferir a combinacao que aquela cena tem. Pura, o teste varre a
+## tela inteira de 40 em 40 pixels e cobra as tres promessas em todos os pontos.
+##
+## A terceira e a que importa e a que ninguem lembra de escrever: a bolha nao
+## pode cobrir a cabeca de onde ela sai. Uma bolha que cobre o falante e pior
+## que uma bolha no rodape, porque promete apontar e aponta para si mesma.
+func _teste_a_bolha_de_fala_sai_de_quem_fala() -> void:
+	print("\n[a bolha de fala sai de quem fala]")
+	var tela := Vector2(960.0, 600.0)
+	var tam := Vector2(600.0, 140.0)
+	var margem := 28.0
+	var folga := 26.0
+
+	## Sem ancora, a fala vai para o rodape — e nao para um canto. Fala sem dono
+	## visivel ainda e fala; o rodape e onde o genero inteiro a coloca.
+	var solta := CaixaDeDialogo.lugar_da_bolha(Vector2.INF, tam, tela, margem, folga)
+	_ok(absf(solta.x + tam.x * 0.5 - tela.x * 0.5) < 1.0,
+		"sem ancora a bolha fica centrada")
+	_ok(absf(solta.y + tam.y - (tela.y - margem)) < 1.0,
+		"e assentada no rodape")
+
+	var fora: Array[String] = []
+	var cobrindo: Array[String] = []
+	var y := 0.0
+	while y <= tela.y:
+		var x := 0.0
+		while x <= tela.x:
+			var a := Vector2(x, y)
+			var c := CaixaDeDialogo.lugar_da_bolha(a, tam, tela, margem, folga)
+			if c.x < margem - 0.01 or c.y < margem - 0.01 \
+					or c.x + tam.x > tela.x - margem + 0.01 \
+					or c.y + tam.y > tela.y - margem + 0.01:
+				fora.append("(%d,%d)" % [x, y])
+			if Rect2(c, tam).has_point(a):
+				cobrindo.append("(%d,%d)" % [x, y])
+			x += 40.0
+		y += 40.0
+	_ok(fora.is_empty(), "a bolha nunca sai da tela%s" % (
+		"" if fora.is_empty() else " — %d pontos, ex.: %s" % [fora.size(), fora[0]]))
+	_ok(cobrindo.is_empty(), "e nunca cobre quem esta falando%s" % (
+		"" if cobrindo.is_empty() else " — %d pontos, ex.: %s" % [
+			cobrindo.size(), cobrindo[0]]))
+
+	## Em cima quando cabe, embaixo quando nao cabe. As duas metades: sem a
+	## segunda, um morador encostado no alto da tela ficaria com a fala presa na
+	## margem, colada na testa dele.
+	var meio := CaixaDeDialogo.lugar_da_bolha(Vector2(480.0, 460.0), tam, tela, margem, folga)
+	_ok(meio.y + tam.y <= 460.0, "com espaco, a bolha fica ACIMA da cabeca")
+	var alto := CaixaDeDialogo.lugar_da_bolha(Vector2(480.0, 30.0), tam, tela, margem, folga)
+	_ok(alto.y >= 30.0, "sem espaco em cima, ela desce para baixo da cabeca")
+
+	## E ela SEGUE quem fala na horizontal, senao a bolha de dois moradores lado
+	## a lado seria a mesma bolha no mesmo lugar e o rabicho nao resolveria.
+	var esq := CaixaDeDialogo.lugar_da_bolha(Vector2(360.0, 460.0), tam, tela, margem, folga)
+	var dirr := CaixaDeDialogo.lugar_da_bolha(Vector2(600.0, 460.0), tam, tela, margem, folga)
+	_ok(dirr.x > esq.x, "e acompanha quem fala na horizontal")
+
+
+## As portas: levam a algum lugar, e trazem de volta.
+##
+## Sao tres degraus, e os dois primeiros nao acham o defeito que importa.
+##
+## (1) e (2) olham a TABELA — porta apontando para sala que existe, sala com
+## saida pisavel e alcancavel a pe. Sao a mesma armadilha das vilas, agora
+## dentro de casa: uma sala sem saida alcancavel nao trava, nao avisa, e o
+## jogador simplesmente nao sai mais. Barato de cobrar, e tem de ser cobrado.
+##
+## (3) MONTA a cena e atravessa a porta de verdade. E o unico degrau que ve a
+## ligacao: a soleira que chama `entrar_em`, a pilha que lembra de onde se veio,
+## a `sair` que sabe distinguir "voltar para a rua" de "voltar para o mapa". Com
+## a tabela inteira certa, qualquer uma dessas tres pode faltar e os dois
+## primeiros degraus continuam verdes — foi assim que o bioma da vila passou uma
+## rodada inteira errado.
+func _teste_as_portas_levam_e_trazem() -> void:
+	print("\n[as portas levam e trazem de volta]")
+
+	## (1) Porta aponta para lugar que existe, e a soleira e chao de verdade.
+	var quebradas: Array[String] = []
+	for id: String in Vilas.ordem():
+		var g := Vilas.grade(id)
+		for p: Dictionary in Vilas.obter(id).get("portas", []):
+			var c := Vector2i(p["cell"])
+			if not Vilas.existe(String(p["para"])):
+				quebradas.append("%s: porta para %s, que nao existe" % [id, p["para"]])
+			elif not Vilas.e_dentro(String(p["para"])):
+				quebradas.append("%s: porta para %s, que nao e sala" % [id, p["para"]])
+			if not g.pisavel(c):
+				quebradas.append("%s: soleira %s nao e pisavel" % [id, c])
+			## A soleira nao pode ser a saida do povoado, senao um passo faz as
+			## duas coisas e ganha a que estiver escrita primeiro no codigo.
+			if c == Vector2i(Vilas.obter(id)["saida"]):
+				quebradas.append("%s: soleira em cima da saida" % id)
+	_ok(quebradas.is_empty(), "toda porta leva a uma sala que existe%s" % (
+		"" if quebradas.is_empty() else " — " + ", ".join(quebradas)))
+
+	## (2) Toda sala tem saida, ela e chao, e da para chegar nela andando.
+	var presos: Array[String] = []
+	var ilhados: Array[String] = []
+	for id2: String in Vilas.interiores():
+		var v := Vilas.obter(id2)
+		var g2 := Vilas.grade(id2)
+		var entrada := Vector2i(v["entrada"])
+		var saida := Vector2i(v["saida"])
+		if not g2.pisavel(entrada) or not g2.pisavel(saida):
+			presos.append("%s: entrada ou saida sem chao" % id2)
+			continue
+		var alcance := _andar_de(g2, entrada)
+		if not alcance.has(saida):
+			presos.append("%s: nao se chega na saida a pe" % id2)
+		## E todo morador tem de ser alcancavel: um NPC atras de um movel e
+		## conteudo que ninguem le, e nada acusa.
+		for n: Dictionary in v.get("npcs", []):
+			var c2 := Vector2i(n["cell"])
+			var perto := false
+			for d in BattleGrid.CARDEAIS:
+				if alcance.has(c2 + d):
+					perto = true
+			if not perto:
+				ilhados.append("%s/%s" % [id2, n["id"]])
+	_ok(presos.is_empty(), "de toda sala se sai andando%s" % (
+		"" if presos.is_empty() else " — " + ", ".join(presos)))
+	_ok(ilhados.is_empty(), "e todo morador de sala e alcancavel%s" % (
+		"" if ilhados.is_empty() else " — " + ", ".join(ilhados)))
+
+	## (3) A travessia de verdade, cena montada.
+	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var nao_entrou: Array[String] = []
+	var nao_voltou: Array[String] = []
+	var vazou: Array[String] = []
+	for id3: String in Vilas.ordem():
+		var portas: Array = Vilas.obter(id3).get("portas", [])
+		if portas.is_empty():
+			continue
+		var porta: Dictionary = portas[0]
+		var dentro := String(porta["para"])
+		var soleira := Vector2i(porta["cell"])
+
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id3, lider)
+		## `saiu` NAO pode disparar ao atravessar uma porta: quem escuta esse
+		## sinal e a cena de fora, e ela devolveria o jogador ao mapa-mundi no
+		## instante em que ele entrasse numa casa.
+		var saiu_disparou := [false]
+		cena.saiu.connect(func() -> void: saiu_disparou[0] = true)
+
+		## ANDA ate a soleira e pisa nela, em vez de chamar `entrar_em` direto.
+		## Chamando direto, o teste passava mesmo com a soleira desligada do
+		## passo — provava que a porta funciona para quem ja sabe abri-la, que e
+		## a unica pessoa que nao precisa da porta.
+		## A grade DA CENA, e nao uma grade nova: e nela que os moradores estao
+		## de pe. Numa grade limpa a rota atravessava a praca em linha reta por
+		## cima do guarda, o passo era recusado, e as direcoes seguintes eram
+		## aplicadas a partir do lugar errado — o grupo saia andando para o
+		## outro lado e caia na saida do povoado. O teste reprovava um defeito
+		## que era dele.
+		for d: Vector2i in _rota_ate(cena.grade, cena.celula_do_grupo(), soleira):
+			cena.andar_para(d)
+		if cena.id != dentro:
+			nao_entrou.append("%s: pediu %s, ficou em %s" % [id3, dentro, cena.id])
+		elif cena.terreno == null or cena.terreno.bioma() != "interior":
+			nao_entrou.append("%s: %s montou fora do bioma de interior" % [id3, dentro])
+
+		cena.sair()
+		if cena.id != id3:
+			nao_voltou.append("%s: saiu de %s e foi parar em %s" % [id3, dentro, cena.id])
+		elif cena.celula_do_grupo() != soleira:
+			## Volta-se PARA A SOLEIRA, e nao para a entrada do povoado. Sair de
+			## uma casa e reaparecer do outro lado da praca e teletransporte com
+			## porta, e o jogador perde o lugar de onde estava.
+			nao_voltou.append("%s: voltou em %s, esperava %s" % [
+				id3, cena.celula_do_grupo(), soleira])
+		if saiu_disparou[0]:
+			vazou.append(id3)
+		cena.queue_free()
+	_ok(nao_entrou.is_empty(), "atravessar a porta monta a sala%s" % (
+		"" if nao_entrou.is_empty() else " — " + ", ".join(nao_entrou)))
+	_ok(nao_voltou.is_empty(), "e sair da sala devolve o grupo a propria soleira%s" % (
+		"" if nao_voltou.is_empty() else " — " + ", ".join(nao_voltou)))
+	_ok(vazou.is_empty(), "sem largar o jogador no mapa-mundi no caminho%s" % (
+		"" if vazou.is_empty() else " — " + ", ".join(vazou)))
+
+
+## Os passos de `origem` ate `destino`, como direcoes cardeais. Lista vazia
+## quando nao ha caminho — e ai o teste que a usa reprova por outro motivo, que
+## e o certo: caminho inexistente ja e o defeito.
+func _rota_ate(g: BattleGrid, origem: Vector2i, destino: Vector2i) -> Array[Vector2i]:
+	var veio := {origem: origem}
+	var fila: Array[Vector2i] = [origem]
+	while not fila.is_empty():
+		var atual: Vector2i = fila.pop_front()
+		if atual == destino:
+			break
+		for d in BattleGrid.CARDEAIS:
+			var viz: Vector2i = atual + d
+			if veio.has(viz) or not g.pisavel(viz):
+				continue
+			## Casa ocupada nao serve: quem anda pela vila desvia de morador,
+			## e uma rota que passa por dentro de gente nao e uma rota.
+			if not g.livre(viz):
+				continue
+			if absi(g.altura(viz) - g.altura(atual)) > BattleGrid.DEGRAU_MAXIMO:
+				continue
+			veio[viz] = atual
+			fila.append(viz)
+	if not veio.has(destino):
+		return []
+	var passos: Array[Vector2i] = []
+	var c := destino
+	while c != origem:
+		var antes: Vector2i = veio[c]
+		passos.push_front(c - antes)
+		c = antes
+	return passos
+
+
+## Dentro de casa, a parede da frente sai da frente — e so ela.
+##
+## Um comodo fechado visto de fora e uma caixa: sem cortar a parede de ca, a
+## camera olharia para o lado de fora de um cubo. Cortar e a solucao da
+## referencia, e ela tem um jeito de dar errado que nao faz barulho: cortar a
+## parede ERRADA. A sala continua fechada, o jogador continua vendo madeira, e o
+## que ele ve e o avesso do comodo. Nada trava, nada avisa.
+##
+## Por isso as quatro quinas, e por isso a conta e pura e fica em `TerrainBuilder`
+## em vez de morar dentro do `_process` da vila.
+func _teste_a_parede_da_frente_sai_da_frente() -> void:
+	print("\n[a parede da frente sai da frente]")
+	## Na quina inicial a lente esta do lado +Z, que e a parede de indice 2 (a
+	## ordem das paredes e -Z, +X, +Z, -X). Este numero e a ancora de todo o
+	## resto: se ele mudar, o comodo abriu pelo lado errado.
+	_ok(TerrainBuilder.parede_da_frente(TacticsCamera.YAW_INICIAL) == 2,
+		"na quina inicial some a parede de tras da lente")
+
+	## Cada quarto de volta troca de parede, e as quatro sao diferentes. Uma
+	## tabela errada pode acertar uma quina por acaso; nao acerta as quatro.
+	var vistas: Array[int] = []
+	for q: int in range(4):
+		vistas.append(TerrainBuilder.parede_da_frente(
+			TacticsCamera.YAW_INICIAL + TacticsCamera.PASSO_GIRO * float(q)))
+	var repetidas := false
+	for i: int in range(4):
+		for j: int in range(4):
+			if i != j and vistas[i] == vistas[j]:
+				repetidas = true
+	_ok(not repetidas, "as quatro quinas somem quatro paredes diferentes — %s" % str(vistas))
+
+	## E volta inteira devolve a mesma parede: o angulo e acumulado e nunca
+	## normalizado (ver `TacticsCamera.retomar_angulo_do_jogador`), entao depois
+	## de algumas voltas ele passa de mil graus. Uma conta que use o angulo cru
+	## sem envolve-lo comeca a errar exatamente ali, e demora dias para aparecer.
+	var longe := true
+	for v: int in range(-3, 4):
+		if TerrainBuilder.parede_da_frente(TacticsCamera.YAW_INICIAL + 360.0 * float(v)) != 2:
+			longe = false
+	_ok(longe, "e voltas inteiras nao mudam nada")
+
+
+## O recheio das salas: o movel esta onde se bate, e nenhuma celula fica vazia.
+##
+## Um interior tem duas listas que precisam concordar com o mapa ASCII, e as
+## duas falham em silencio quando discordam:
+##
+## - Movel numa celula PISAVEL vira um armario que o jogador atravessa.
+## - Celula bloqueada SEM movel declarado vira um bloqueio invisivel — o
+##   jogador bate numa parede que nao existe na tela. Este e o pior dos dois,
+##   porque nada aparece: o construtor cai na arca padrao so quando alguem
+##   escreveu a celula no mapa e esqueceu de dizer o que ha nela.
+##
+## E o terceiro degrau e o tipo: nome de movel escrito errado tambem cai na arca
+## padrao, e uma sala inteira de arcas foi exatamente o defeito que o cliente
+## apontou. Silencio nao pode ser o comportamento de nada disso.
+func _teste_o_recheio_das_salas() -> void:
+	print("\n[o recheio das salas]")
+	var flutuando: Array[String] = []
+	var vazias: Array[String] = []
+	var tipo_torto: Array[String] = []
+	var tapete_torto: Array[String] = []
+	var sem_janela: Array[String] = []
+
+	for id: String in Vilas.interiores():
+		var g := Vilas.grade(id)
+		var moveis := Vilas.moveis(id)
+		## (1) Todo movel declarado esta numa celula que BLOQUEIA.
+		for c: Vector2i in moveis:
+			if g.pisavel(c):
+				flutuando.append("%s/%s" % [id, c])
+			if not MoveisInterior.TIPOS.has(String(moveis[c])):
+				tipo_torto.append("%s/%s: %s" % [id, c, moveis[c]])
+
+		## (2) E toda celula que bloqueia tem movel declarado.
+		for y: int in range(g.height):
+			for x: int in range(g.width):
+				var c2 := Vector2i(x, y)
+				if not g.pisavel(c2) and g.terreno(c2) != "abismo" \
+						and not moveis.has(c2):
+					vazias.append("%s/%s" % [id, c2])
+
+		## (3) Tapete fica onde se PISA. Tapete em cima de movel e tapete que
+		## ninguem ve, e some sem dar erro.
+		for t: Vector2i in Vilas.tapetes(id):
+			if not g.pisavel(t):
+				tapete_torto.append("%s/%s" % [id, t])
+
+		## (4) Toda sala tem janela.
+		##
+		## Nao e capricho de decoracao: a janela e a unica FONTE DE LUZ do
+		## comodo (ver `_montar_deco_parede`). Sem ela a sala fica so com a luz
+		## ambiente, que e chapada — toda face recebe o mesmo tanto, o volume
+		## some, e o cenario perde a hora do dia. Uma sala sem janela nao fica
+		## escura: fica sem relevo, que e pior e mais dificil de notar.
+		var tem_janela := false
+		for d: Dictionary in Vilas.deco_parede(id):
+			if not MoveisInterior.TIPOS_PAREDE.has(String(d.get("tipo", ""))):
+				tipo_torto.append("%s/parede: %s" % [id, d.get("tipo", "")])
+			if String(d.get("tipo", "")) == "janela":
+				tem_janela = true
+		if not tem_janela:
+			sem_janela.append(id)
+
+	_ok(flutuando.is_empty(), "todo movel fica numa celula que bloqueia%s" % (
+		"" if flutuando.is_empty() else " — " + ", ".join(flutuando)))
+	_ok(vazias.is_empty(), "e toda celula que bloqueia tem movel dito%s" % (
+		"" if vazias.is_empty() else " — " + ", ".join(vazias)))
+	_ok(tipo_torto.is_empty(), "nenhum movel tem tipo que nao existe%s" % (
+		"" if tipo_torto.is_empty() else " — " + ", ".join(tipo_torto)))
+	_ok(tapete_torto.is_empty(), "todo tapete fica onde se pisa%s" % (
+		"" if tapete_torto.is_empty() else " — " + ", ".join(tapete_torto)))
+	_ok(sem_janela.is_empty(), "e toda sala tem janela, que e a luz dela%s" % (
+		"" if sem_janela.is_empty() else " — " + ", ".join(sem_janela)))
+
+	## E o giro: encostado numa borda, o movel olha para DENTRO.
+	##
+	## Errar aqui e silencioso do jeito mais caro: um armario de costas continua
+	## sendo um armario, so que com a louca virada para a parede — e a louca e a
+	## unica coisa clara dele. A conta e pura, entao as quatro bordas custam
+	## quatro linhas.
+	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(3, 0), 7, 6), 0.0),
+		"movel na borda de tras olha para a sala")
+	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(3, 5), 7, 6), PI),
+		"movel na borda da frente olha para tras")
+	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(0, 2), 7, 6), PI * 0.5),
+		"movel na borda esquerda olha para a direita")
+	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(6, 2), 7, 6), -PI * 0.5),
+		"e o da direita olha para a esquerda")
+
+
+## Uma lista de defeitos, cortada no que cabe numa linha de terminal.
+##
+## Existe porque uma reversao do teste do passeio despejou setecentos nomes
+## repetidos e a mensagem virou ilegivel — e mensagem de falha ilegivel e quase
+## tao ruim quanto falha nenhuma: quem le desiste e vai olhar o codigo. Seis
+## exemplos e a CONTAGEM dizem a mesma coisa e cabem na tela.
+static func _poucos(lista: Array) -> String:
+	if lista.is_empty():
+		return ""
+	var unicos: Array[String] = []
+	for x in lista:
+		if not unicos.has(String(x)):
+			unicos.append(String(x))
+	if unicos.size() <= 6:
+		return " — " + ", ".join(unicos)
+	return " — %d casos, ex.: %s" % [unicos.size(), ", ".join(unicos.slice(0, 6))]
+
+
+## Os moradores passeiam, e nenhum passeio quebra a vila.
+##
+## Gente que se mexe e o que separa uma praca de um diorama, e foi o que o
+## cliente pediu olhando a referencia. Tambem e a mudanca mais facil de fazer
+## errado no jogo inteiro, porque tudo o que ela quebra quebra CALADO:
+##
+## - Um morador que anda demais deixa de estar onde foi posto. O ferreiro ao
+##   lado da bigorna vira o ferreiro no meio da rua, e a vila perde o arranjo.
+## - Um morador em cima da SAIDA e uma vila da qual nao se sai. Nada trava,
+##   nada avisa: o jogador empurra contra ele e conclui que ali nao e a saida.
+## - Um morador em cima de uma SOLEIRA e uma casa que nao abre.
+## - E dois no mesmo lugar e a grade de ocupacao desmentida, que e o defeito que
+##   depois aparece a tres telas de distancia.
+##
+## Sessenta passos forcados em cada uma das cinco vilas cobrem os quatro.
+func _teste_os_moradores_passeiam() -> void:
+	print("\n[os moradores passeiam]")
+	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var longe: Array[String] = []
+	var em_saida: Array[String] = []
+	var empilhados: Array[String] = []
+	var mexeu := 0
+
+	for id: String in Vilas.ordem():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id, lider)
+		var v := Vilas.obter(id)
+		var casas := cena.celulas_dos_moradores()
+
+		for _passo: int in range(60):
+			cena.passear_conferencia()
+			var agora := cena.celulas_dos_moradores()
+			var vistas: Array[Vector2i] = []
+			for quem: String in agora:
+				var c: Vector2i = agora[quem]
+				var casa: Vector2i = casas[quem]
+				if c != casa:
+					mexeu += 1
+				if maxi(absi(c.x - casa.x), absi(c.y - casa.y)) > VilaCena.RAIO_PASSEIO:
+					longe.append("%s/%s" % [id, quem])
+				if c == Vector2i(v["saida"]) or c == Vector2i(v["entrada"]) \
+						or not Vilas.porta_em(id, c).is_empty():
+					em_saida.append("%s/%s em %s" % [id, quem, c])
+				if vistas.has(c):
+					empilhados.append("%s/%s em %s" % [id, quem, c])
+				vistas.append(c)
+		cena.queue_free()
+
+	## A primeira cobranca e que eles SE MEXAM. Sem ela as tres seguintes passam
+	## sozinhas com o passeio desligado — e um teste que passa com o recurso
+	## desligado nao esta testando o recurso, esta testando a vila parada.
+	_ok(mexeu > 0, "os moradores saem do lugar — %d passos contados" % mexeu)
+	_ok(longe.is_empty(), "e nenhum se afasta de casa mais que o raio%s" % (
+		_poucos(longe)))
+	_ok(em_saida.is_empty(), "nenhum tapa a saida da vila nem uma porta%s" % (
+		_poucos(em_saida)))
+	_ok(empilhados.is_empty(), "e nenhum entra dentro de outro%s" % (
+		"" if empilhados.is_empty() else " — " + ", ".join(empilhados)))
+
+
+## Os `UnitSprite3D` de uma vila montada: o lider e os moradores.
+##
+## Varre a arvore de nos em vez de pedir a `VilaCena` uma lista pronta. Uma
+## lista que a propria cena mantivesse poderia ficar desatualizada junto com o
+## defeito que este teste procura; a arvore e o que existe de verdade.
+func _bonecos_da(no: Node) -> Array[UnitSprite3D]:
+	var achados: Array[UnitSprite3D] = []
+	if no is UnitSprite3D:
+		achados.append(no as UnitSprite3D)
+	for f: Node in no.get_children():
+		achados.append_array(_bonecos_da(f))
+	return achados
+
+
 ## Toda fala tem dono, e nenhuma caixa prende quem le.
 ##
 ## "Toda fala tem dono" e a promessa escrita em EQUIPE.md, e ela corta dos dois
@@ -700,7 +1200,11 @@ func _teste_toda_fala_tem_dono() -> void:
 	print("\n[toda fala tem dono, e nenhuma prende]")
 	var apontadas: Array[String] = []
 	var sem_conversa: Array[String] = []
-	for id: String in Vilas.ordem():
+	## Povoados E salas. Quem mora dentro de casa fala tanto quanto quem mora na
+	## rua, e a promessa "toda fala tem dono" nao tem por que parar na soleira.
+	## Sem os interiores nesta lista, as seis conversas de dentro sairiam como
+	## orfas — que foi exatamente o que aconteceu no minuto em que elas nasceram.
+	for id: String in Vilas.ordem() + Vilas.interiores():
 		for n: Dictionary in Vilas.obter(id).get("npcs", []):
 			var qual := String(n["dialogo"])
 			apontadas.append(qual)

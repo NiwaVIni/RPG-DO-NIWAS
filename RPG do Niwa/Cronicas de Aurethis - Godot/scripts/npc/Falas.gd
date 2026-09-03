@@ -143,6 +143,61 @@ const CONVERSAS := {
 			"Todo mundo aqui fala baixo quando eu pergunto.{p} Eu já entendi. "
 			+ "Só quero que alguém diga."},
 	],
+
+	## --- DENTRO DE CASA ---------------------------------------------------
+	##
+	## Seis moradores que so existem depois que o jogador atravessa uma porta.
+	##
+	## Sao provisorios de proposito — o cliente vai escrever a historia, e estas
+	## falas saem quando ela chegar. Provisorio nao quer dizer vazio: cada uma
+	## diz do LUGAR, e nenhuma diz de enredo. Uma fala de recheio ("Ola,
+	## viajante!") custaria o mesmo trabalho e ensinaria ao jogador que entrar
+	## numa casa nao vale a pena, que e a licao mais cara que uma porta pode dar.
+	##
+	## A regra que elas seguem: quem esta dentro sabe algo que quem esta na rua
+	## nao sabe. E o unico motivo pelo qual atravessar a porta e uma acao.
+	"selane_armazenista": [
+		{"quem": "Armazenista", "texto":
+			"Conta pelo peso, não pelo caixote. Caixote mente."},
+		{"quem": "Armazenista", "texto":
+			"O que sobe a rampa daqui é o que o mundo lá fora vai comer no mês "
+			+ "que vem.{p} Ninguém pensa nisso enquanto come."},
+	],
+	"ravena_serva": [
+		{"quem": "Serva da taberna", "texto":
+			"Senta onde quiser. As duas mesas do fundo mancam."},
+		{"quem": "Serva da taberna", "texto":
+			"Quem chega de fora sempre pergunta da estrada.{p} Eu só sei o que "
+			+ "bebe quem volta dela."},
+	],
+	"ravena_hospede": [
+		{"quem": "Hóspede", "texto":
+			"Três noites. Ia ser uma."},
+		{"quem": "Hóspede", "texto":
+			"Não é a chuva que me segura.{p} É que daqui para a frente a "
+			+ "estrada deixa de ter nome."},
+	],
+	"marcos_viajante": [
+		{"quem": "Viajante", "texto":
+			"Dormir em posto é dormir com um olho na porta. Você acostuma."},
+		{"quem": "Viajante", "texto":
+			"Levo carta de um lado para o outro. Já li nenhuma{p} e sei o "
+			+ "conteúdo de todas pelo peso do lacre."},
+	],
+	"kernvalt_armeiro": [
+		{"quem": "Armeiro", "texto":
+			"Ferro daqui é ferro de guarda: pesado, feio, e volta inteiro."},
+		{"quem": "Armeiro", "texto":
+			"Lâmina bonita é lâmina que alguém puxou pouco.{p} Não me tragam "
+			+ "bonita para consertar."},
+	],
+	"corvan_mae": [
+		{"quem": "Mãe do garoto", "texto":
+			"Ele fica na carroça o dia inteiro. Eu deixo."},
+		{"quem": "Mãe do garoto", "texto":
+			"Aqui dentro eu não consigo dizer para ele.{p} Lá fora ele não "
+			+ "pergunta. Assim vai indo."},
+	],
 }
 
 

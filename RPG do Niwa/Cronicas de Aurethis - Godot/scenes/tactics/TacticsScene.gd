@@ -471,16 +471,28 @@ func _iniciar_batalha() -> void:
 		## conferencia de que ninguem se descola do chao ao girar. Sem este
 		## gancho a unica prova possivel era alguem sentar e apertar Q quatro
 		## vezes, e prova que depende de alguem sentar nao se repete.
-		var giros_vila := int(Snapshot.arg("--girar", "0"))
-		if giros_vila != 0 and _vila != null and _vila.cam != null:
-			_vila.cam.girar_conferencia(TacticsCamera.PASSO_GIRO * float(giros_vila))
 		## `--demo-falar` abre uma conversa, para a captura mostrar a caixa e nao
 		## so a praca. Vira para tras porque e la que fica o vizinho da entrada
 		## em toda vila — quem chega da de cara com alguem, de proposito.
 		if OS.get_cmdline_user_args().has("--demo-falar"):
 			await get_tree().process_frame
-			_vila._andar(Vector2i(0, -1))
+			_vila.andar_para(Vector2i(0, -1))
 			_vila._falar()
+		## `--demo-porta` atravessa a primeira porta do povoado, para a captura
+		## mostrar o INTERIOR. Entra pelo mesmo `entrar_em` que a soleira chama:
+		## um atalho que montasse a sala por fora provaria que a sala existe e
+		## nao que se chega nela.
+		if OS.get_cmdline_user_args().has("--demo-porta") and _vila != null:
+			var portas: Array = Vilas.obter(_vila.id).get("portas", [])
+			if not portas.is_empty():
+				await get_tree().process_frame
+				_vila.entrar_em(String(portas[0]["para"]), Vector2i(portas[0]["cell"]))
+		## O giro vem DEPOIS da porta: atravessar uma porta remonta o lugar
+		## inteiro, camera incluida, entao um giro pedido antes era desfeito no
+		## caminho — e a captura saia na quina inicial fingindo ser a segunda.
+		var giros_vila := int(Snapshot.arg("--girar", "0"))
+		if giros_vila != 0 and _vila != null and _vila.cam != null:
+			_vila.cam.girar_conferencia(TacticsCamera.PASSO_GIRO * float(giros_vila))
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return

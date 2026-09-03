@@ -54,6 +54,8 @@ const VILAS := {
 		],
 		"entrada": Vector2i(5, 6),
 		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(2, 5), "para": "selane_armazem",
+			"nome": "o armazém"}],
 		"npcs": [
 			{"id": "selane_mestra", "nome": "Mestra do cais",
 				"cell": Vector2i(2, 2), "paleta": "seda",
@@ -84,6 +86,8 @@ const VILAS := {
 		],
 		"entrada": Vector2i(5, 6),
 		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(4, 1), "para": "ravena_taberna",
+			"nome": "a taberna"}],
 		"npcs": [
 			{"id": "ravena_ferreira", "nome": "Ferreira",
 				"cell": Vector2i(2, 3), "paleta": "brasa",
@@ -110,6 +114,8 @@ const VILAS := {
 		],
 		"entrada": Vector2i(4, 5),
 		"saida": Vector2i(4, 6),
+		"portas": [{"cell": Vector2i(2, 1), "para": "marcos_abrigo",
+			"nome": "o abrigo"}],
 		"npcs": [
 			{"id": "marcos_cartografo", "nome": "Cartógrafo",
 				"cell": Vector2i(2, 2), "paleta": "seda",
@@ -135,6 +141,8 @@ const VILAS := {
 		],
 		"entrada": Vector2i(4, 5),
 		"saida": Vector2i(4, 6),
+		"portas": [{"cell": Vector2i(4, 3), "para": "kernvalt_corpo",
+			"nome": "o corpo da guarda"}],
 		"npcs": [
 			{"id": "kernvalt_sargento", "nome": "Sargento",
 				"cell": Vector2i(3, 3), "paleta": "aco",
@@ -159,6 +167,8 @@ const VILAS := {
 		],
 		"entrada": Vector2i(5, 6),
 		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(5, 1), "para": "corvan_casa",
+			"nome": "a casa do capataz"}],
 		"npcs": [
 			{"id": "corvan_capataz", "nome": "Capataz",
 				"cell": Vector2i(3, 2), "paleta": "terra",
@@ -169,6 +179,190 @@ const VILAS := {
 			{"id": "corvan_garoto", "nome": "Garoto da carroça",
 				"cell": Vector2i(2, 5), "paleta": "linho",
 				"dialogo": "corvan_garoto"},
+		],
+	},
+
+	## --- DENTRO DE CASA ---------------------------------------------------
+	##
+	## Um interior e uma vila minuscula. Mesma tabela, mesmo construtor, mesma
+	## grade, mesma caixa de fala; o que muda e o bioma, o tamanho e o `dentro`.
+	##
+	## Isso e escolha, e a alternativa era pior. Uma "cena de interior" separada
+	## teria a propria camera, o proprio boneco e a propria colisao, e o corte
+	## entre a rua e a casa — que e o momento em que o jogador esta MAIS atento —
+	## seria o corte entre dois jogos. Do jeito que esta, atravessar a porta nao
+	## troca nada alem do cenario.
+	##
+	## Sao pequenos de proposito. Na referencia o interior tem uma sala, dois ou
+	## tres moveis e alguem para conversar; andar dentro de casa nao e conteudo,
+	## e o que importa e a pessoa que esta la dentro. Sete por cinco da tres
+	## passos de qualquer canto ate qualquer outro.
+	##
+	## `saida` aqui NAO devolve ao mapa-mundi: devolve a rua. Quem sabe disso e
+	## `VilaCena`, que empilha de onde veio (ver `entrar_em`).
+	##
+	## A fileira de baixo e a SOLEIRA, e ela e chao inteiro — nao um vao com uma
+	## casa pisavel no meio. O vao foi a primeira tentativa, e a captura mostrou
+	## por que nao serve: celula de abismo nao ganha tile, entao a fileira ficava
+	## sem assoalho e abria uma faixa preta entre o piso e o rodape. Chao inteiro
+	## com outro material le como esteira de entrada, que e o que ela e.
+
+	"selane_armazem": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Armazém do cais",
+		"mapa": [
+			".#...#.",
+			".......",
+			"#....#.",
+			".......",
+			"#.....#",
+			",,,,,,,",
+		],
+		"entrada": Vector2i(3, 4),
+		"saida": Vector2i(3, 5),
+		"moveis": {
+			Vector2i(1, 0): "armario", Vector2i(5, 0): "barril",
+			Vector2i(0, 2): "barril", Vector2i(5, 2): "arca",
+			Vector2i(0, 4): "cesto", Vector2i(6, 4): "barril",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.52, "tipo": "janela"},
+			{"lado": 0, "u": 0.14, "tipo": "prateleira"},
+			{"lado": 1, "u": 0.30, "tipo": "roupas"},
+		],
+		"tapetes": [Vector2i(3, 2), Vector2i(3, 3)],
+		"npcs": [
+			{"id": "selane_armazenista", "nome": "Armazenista",
+				"cell": Vector2i(3, 2), "paleta": "linho",
+				"dialogo": "selane_armazenista"},
+		],
+	},
+	"ravena_taberna": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Taberna de Ravena",
+		"mapa": [
+			".#...#.",
+			".......",
+			"#....#.",
+			".......",
+			"#.....#",
+			",,,,,,,",
+		],
+		"entrada": Vector2i(3, 4),
+		"saida": Vector2i(3, 5),
+		"moveis": {
+			Vector2i(1, 0): "armario", Vector2i(5, 0): "barril",
+			Vector2i(0, 2): "vaso", Vector2i(5, 2): "mesa",
+			Vector2i(0, 4): "cesto", Vector2i(6, 4): "barril",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.32, "tipo": "quadro"},
+			{"lado": 1, "u": 0.26, "tipo": "roupas"},
+			{"lado": 0, "u": 0.86, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "ravena_serva", "nome": "Serva da taberna",
+				"cell": Vector2i(2, 2), "paleta": "linho",
+				"dialogo": "ravena_serva"},
+			{"id": "ravena_hospede", "nome": "Hóspede",
+				"cell": Vector2i(4, 1), "paleta": "seda",
+				"dialogo": "ravena_hospede"},
+		],
+	},
+	"marcos_abrigo": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Abrigo dos Marcos",
+		"mapa": [
+			".#...#.",
+			".......",
+			"#....#.",
+			".......",
+			"#.....#",
+			",,,,,,,",
+		],
+		"entrada": Vector2i(3, 4),
+		"saida": Vector2i(3, 5),
+		"moveis": {
+			Vector2i(1, 0): "cama", Vector2i(5, 0): "arca",
+			Vector2i(0, 2): "barril", Vector2i(5, 2): "banco",
+			Vector2i(0, 4): "cesto", Vector2i(6, 4): "arca",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.30, "tipo": "roupas"},
+		],
+		"tapetes": [Vector2i(3, 3)],
+		"npcs": [
+			{"id": "marcos_viajante", "nome": "Viajante",
+				"cell": Vector2i(2, 2), "paleta": "terra",
+				"dialogo": "marcos_viajante"},
+		],
+	},
+	"kernvalt_corpo": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Corpo da guarda",
+		"mapa": [
+			".#...#.",
+			".......",
+			"#....#.",
+			".......",
+			"#.....#",
+			",,,,,,,",
+		],
+		"entrada": Vector2i(3, 4),
+		"saida": Vector2i(3, 5),
+		"moveis": {
+			Vector2i(1, 0): "armario", Vector2i(5, 0): "arca",
+			Vector2i(0, 2): "barril", Vector2i(5, 2): "mesa",
+			Vector2i(0, 4): "banco", Vector2i(6, 4): "arca",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.30, "tipo": "quadro"},
+			{"lado": 0, "u": 0.86, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(3, 2)],
+		"npcs": [
+			{"id": "kernvalt_armeiro", "nome": "Armeiro",
+				"cell": Vector2i(3, 1), "paleta": "aco",
+				"dialogo": "kernvalt_armeiro"},
+		],
+	},
+	"corvan_casa": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa do capataz",
+		"mapa": [
+			".#...#.",
+			".......",
+			"#....#.",
+			".......",
+			"#.....#",
+			",,,,,,,",
+		],
+		"entrada": Vector2i(3, 4),
+		"saida": Vector2i(3, 5),
+		"moveis": {
+			Vector2i(1, 0): "cama", Vector2i(5, 0): "armario",
+			Vector2i(0, 2): "vaso", Vector2i(5, 2): "mesa",
+			Vector2i(0, 4): "cesto", Vector2i(6, 4): "barril",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.34, "tipo": "quadro"},
+			{"lado": 1, "u": 0.28, "tipo": "roupas"},
+		],
+		"tapetes": [Vector2i(3, 3), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "corvan_mae", "nome": "Mãe do garoto",
+				"cell": Vector2i(4, 2), "paleta": "luz",
+				"dialogo": "corvan_mae"},
 		],
 	},
 }
@@ -200,12 +394,63 @@ static func obter(id: String) -> Dictionary:
 	return VILAS.get(id, {})
 
 
-## Os ids, na ordem em que a campanha os encontra.
+## Os POVOADOS, na ordem em que a campanha os encontra.
+##
+## Interior nao entra. Um interior nao tem regiao no mapa-mundi, nao tem porte e
+## nao e um destino de viagem — quem trata os dois na mesma lista acaba cobrando
+## de uma sala de sete por cinco que ela tenha tres moradores e uma vaga no mapa.
 static func ordem() -> Array[String]:
 	var saida: Array[String] = []
 	for id: String in VILAS:
-		saida.append(String(id))
+		if not bool(VILAS[id].get("dentro", false)):
+			saida.append(String(id))
 	return saida
+
+
+## Os interiores, na mesma ordem da tabela.
+static func interiores() -> Array[String]:
+	var saida: Array[String] = []
+	for id: String in VILAS:
+		if bool(VILAS[id].get("dentro", false)):
+			saida.append(String(id))
+	return saida
+
+
+## Se este id e uma sala, e nao um povoado. Muda duas coisas em `VilaCena`: a
+## saida devolve a rua em vez do mapa-mundi, e o nome no alto vem daqui em vez
+## de vir do `MundoMapa`, que nao conhece interior nenhum.
+static func e_dentro(id: String) -> bool:
+	return bool(obter(id).get("dentro", false))
+
+
+## O nome escrito deste lugar. Povoado nao guarda nome — quem tem o nome dele e
+## o `MundoMapa`, e e la que ele fica, porque o nome aparece na lista de viagem
+## antes de o lugar existir. Sala guarda, porque nenhum mapa a conhece.
+static func nome(id: String) -> String:
+	return String(obter(id).get("nome", ""))
+
+
+## O recheio de uma sala: que movel fica em cada celula bloqueada, o que ha nas
+## paredes e onde ha tapete. Vazio para um povoado, que nao tem nada disso.
+static func moveis(id: String) -> Dictionary:
+	return obter(id).get("moveis", {})
+
+
+static func deco_parede(id: String) -> Array:
+	return obter(id).get("parede", [])
+
+
+static func tapetes(id: String) -> Array:
+	return obter(id).get("tapetes", [])
+
+
+## A porta que ha nesta casa, ou dicionario vazio. Mesma forma de `npc_em`, e
+## pelo mesmo motivo: quem anda pergunta "o que ha aqui?" uma vez por passo.
+static func porta_em(id: String, c: Vector2i) -> Dictionary:
+	for p: Dictionary in obter(id).get("portas", []):
+		if Vector2i(p["cell"]) == c:
+			return p
+	return {}
 
 
 ## A grade pronta desta vila. Devolve `null` para id que não existe, porque
@@ -216,6 +461,14 @@ static func grade(id: String) -> BattleGrid:
 	var g := BattleGrid.new()
 	g.carregar(VILAS[id]["mapa"])
 	return g
+
+
+## O NPC de um id, ou dicionario vazio.
+static func npc_por_id(id: String, quem: String) -> Dictionary:
+	for n: Dictionary in obter(id).get("npcs", []):
+		if String(n["id"]) == quem:
+			return n
+	return {}
 
 
 ## O NPC que está nesta casa, ou dicionário vazio.

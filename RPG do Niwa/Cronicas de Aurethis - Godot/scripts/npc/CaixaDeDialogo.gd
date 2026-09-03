@@ -38,6 +38,25 @@ const VELOCIDADE := 0.022
 
 const MARGEM := 28
 
+## --- A caixa ANCORADA, medida no video de referencia ---
+##
+## Na referencia a fala nao e uma faixa no rodape: e uma bolha compacta que
+## aparece ACIMA de quem esta falando, com um rabicho apontando para a pessoa.
+## A diferenca nao e enfeite. Numa praca com quatro moradores, a faixa do rodape
+## obriga o jogador a lembrar com quem ele apertou Enter; a bolha responde essa
+## pergunta sozinha, sem gastar uma linha de texto com o nome.
+##
+## Medido no quadro de 14:29 do video, a 640x480: a bolha ocupa cerca de 75% da
+## largura da tela e 19% da altura, e a ponta do rabicho encosta na cabeca de
+## quem fala. `LARGURA_BOLHA` e essa fracao; o resto sai do conteudo.
+const LARGURA_BOLHA := 0.62
+const LARGURA_MINIMA := 340.0
+## Quanto a base da bolha fica acima do ponto ancorado. A ponta do rabicho
+## desce por dentro dessa folga ate encostar em quem fala.
+const FOLGA_ANCORA := 26.0
+const RABICHO_LARGO := 22.0
+const RABICHO_ALTO := 13.0
+
 var _conversa: Array[Dictionary] = []
 var _qual := 0
 
@@ -55,6 +74,15 @@ var _nome: Label
 var _texto: RichTextLabel
 var _mais: Label
 var _piscar := 0.0
+
+## O ponto da tela em que a fala nasce — a cabeca de quem fala. `Vector2.INF`
+## quer dizer "sem ancora", e ai a caixa volta a ser a faixa do rodape. Esse
+## recuo importa: quem fala pode estar atras da camera, fora do quadro, ou nem
+## existir (uma placa, um bau, um narrador), e a fala tem de aparecer do mesmo
+## jeito.
+var _ancora := Vector2.INF
+var _bolha: Control = null
+var _rabicho: Control = null
 
 
 func _ready() -> void:
@@ -75,23 +103,27 @@ func _ready() -> void:
 
 
 func _montar() -> void:
-	var raiz := VBoxContainer.new()
-	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	raiz.alignment = BoxContainer.ALIGNMENT_END
-	add_child(raiz)
+	## O RABICHO entra ANTES da bolha, para ficar por baixo dela: a base do
+	## triangulo tem de sumir atras da moldura, senao aparece uma costura entre
+	## os dois. Ele e desenhado a mao porque e a unica peca desta tela que nao e
+	## um retangulo — `ChanfroStyleBox` corta cantos, nao aponta para lugar.
+	_rabicho = Control.new()
+	_rabicho.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rabicho.visible = false
+	_rabicho.draw.connect(_desenhar_rabicho)
+	add_child(_rabicho)
 
-	var faixa := MarginContainer.new()
-	faixa.add_theme_constant_override("margin_left", MARGEM)
-	faixa.add_theme_constant_override("margin_right", MARGEM)
-	faixa.add_theme_constant_override("margin_bottom", MARGEM)
-	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	raiz.add_child(faixa)
-
+	## A bolha NAO fica dentro de container nenhum.
+	##
+	## Antes ela era a ultima linha de um `VBoxContainer` de tela cheia, o que a
+	## prendia ao rodape — e prender ao rodape era justamente o que este trecho
+	## deixou de fazer. Solta, ela toma o tamanho do proprio conteudo e a cena
+	## diz onde ela fica (ver `ancorar`).
 	var coluna := VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 0)
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	faixa.add_child(coluna)
+	add_child(coluna)
+	_bolha = coluna
 
 	## A tarjeta do nome fica ACIMA e à esquerda da caixa, e não dentro dela.
 	## Dentro, o nome disputa a primeira linha com o texto e o olho tem de
@@ -127,7 +159,10 @@ func _montar() -> void:
 	_texto = RichTextLabel.new()
 	_texto.bbcode_enabled = false
 	_texto.scroll_active = false
-	_texto.custom_minimum_size.y = 92.0
+	## Tres linhas, e nao a altura de uma faixa. A bolha da referencia tem duas
+	## ou tres linhas curtas; o texto longo quebra em mais CAIXAS, que e o que a
+	## maquina de escrever e o indicador de "tem mais" existem para conduzir.
+	_texto.custom_minimum_size.y = 62.0
 	_texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_texto.add_theme_font_size_override("normal_font_size", 18)
@@ -161,6 +196,91 @@ func _moldura(tarjeta: bool) -> ChanfroStyleBox:
 	s.cortar_inf_dir = false
 	s.set_content_margin_all(10.0 if tarjeta else 16.0)
 	return s
+
+
+## Onde a fala nasce, em pixels de tela. A cena chama isto a cada quadro
+## enquanto a caixa esta aberta, porque a camera se move: uma bolha ancorada uma
+## vez so descolaria de quem fala assim que o mundo deslizasse por baixo dela.
+##
+## `Vector2.INF` desancora e devolve a caixa ao rodape.
+func ancorar(ponto: Vector2) -> void:
+	_ancora = ponto
+	_posicionar()
+
+
+## A conta da colocacao, pura e estatica, pelo mesmo motivo que a do menu de
+## acao: assim o teste varre a tela inteira em vez de conferir um caso.
+##
+## A bolha fica ACIMA da ancora e centrada nela — e o que a referencia faz, e
+## faz sentido: a fala sai da cabeca, e o corpo de quem fala nao pode ficar
+## escondido atras da propria fala. Quando nao cabe em cima, ela desce para
+## baixo da ancora em vez de invadir a borda; o rabicho vira junto.
+##
+## Sem ancora, o recuo e o rodape — e nao o canto, como no menu. Fala sem dono
+## visivel ainda e fala, e o rodape e onde o genero inteiro a coloca.
+static func lugar_da_bolha(ancora: Vector2, tamanho: Vector2, tela: Vector2,
+		margem: float, folga: float) -> Vector2:
+	var dir := tela.x - margem
+	var baixo := tela.y - margem
+	if not (is_finite(ancora.x) and is_finite(ancora.y)):
+		return Vector2((tela.x - tamanho.x) * 0.5, baixo - tamanho.y)
+	var y := ancora.y - folga - tamanho.y
+	if y < margem:
+		## Nao cabe em cima: desce para baixo da ancora. So entao clampa — a
+		## ordem importa, porque clampar antes grudaria a bolha na testa de quem
+		## fala em vez de move-la para o outro lado.
+		y = ancora.y + folga
+	y = clampf(y, margem, maxf(margem, baixo - tamanho.y))
+	var x := ancora.x - tamanho.x * 0.5
+	x = clampf(x, margem, maxf(margem, dir - tamanho.x))
+	return Vector2(x, y)
+
+
+## Assenta a bolha e o rabicho. Chamada a cada quadro: o tamanho da bolha muda
+## quando o texto muda, e a ancora muda quando a camera anda.
+func _posicionar() -> void:
+	if _bolha == null or not is_inside_tree():
+		return
+	var tela := get_viewport_rect().size
+	## A largura sai da TELA e nao do texto. Bolha que encolhe e cresce a cada
+	## caixa da conversa pisca; largura fixa deixa o olho parado no mesmo lugar.
+	var larg := maxf(LARGURA_MINIMA, tela.x * LARGURA_BOLHA)
+	larg = minf(larg, tela.x - MARGEM * 2.0)
+	_bolha.custom_minimum_size.x = larg
+	_bolha.size.x = larg
+	var tam := Vector2(larg, maxf(_bolha.get_combined_minimum_size().y, _bolha.size.y))
+	var canto := lugar_da_bolha(_ancora, tam, tela, float(MARGEM), FOLGA_ANCORA)
+	_bolha.position = canto
+
+	var tem_ancora := is_finite(_ancora.x) and is_finite(_ancora.y)
+	_rabicho.visible = tem_ancora and visible
+	if not tem_ancora:
+		return
+	## O rabicho aponta para a ancora a partir da borda mais proxima dela. Ele
+	## acompanha o X da ancora, e nao o meio da bolha: com a bolha encostada na
+	## beira da tela os dois deixam de coincidir, e um rabicho no meio apontaria
+	## para o vizinho de quem esta falando.
+	var em_cima := canto.y + tam.y <= _ancora.y
+	var px := clampf(_ancora.x, canto.x + RABICHO_LARGO, canto.x + tam.x - RABICHO_LARGO)
+	var base := (canto.y + tam.y) if em_cima else canto.y
+	_rabicho.position = Vector2(px - RABICHO_LARGO * 0.5,
+		base - (0.0 if em_cima else RABICHO_ALTO))
+	_rabicho.size = Vector2(RABICHO_LARGO, RABICHO_ALTO)
+	_rabicho.set_meta("para_baixo", em_cima)
+	_rabicho.queue_redraw()
+
+
+## O triangulo. Preenchido com a cor da moldura e contornado com a da borda, nos
+## dois lados que ficam de fora — o terceiro lado e a base, que fica escondida
+## atras da bolha e nao pode ganhar linha nenhuma.
+func _desenhar_rabicho() -> void:
+	var l := RABICHO_LARGO
+	var a := RABICHO_ALTO
+	var para_baixo: bool = _rabicho.get_meta("para_baixo", true)
+	var pontos := PackedVector2Array([Vector2(0.0, 0.0), Vector2(l, 0.0), Vector2(l * 0.5, a)]) 		if para_baixo else 		PackedVector2Array([Vector2(0.0, a), Vector2(l, a), Vector2(l * 0.5, 0.0)])
+	_rabicho.draw_colored_polygon(pontos, TelaEstilo.FUNDO_FORTE)
+	_rabicho.draw_line(pontos[0], pontos[2], TelaEstilo.BORDA, 2.0)
+	_rabicho.draw_line(pontos[1], pontos[2], TelaEstilo.BORDA, 2.0)
 
 
 ## Começa uma conversa. `conversa` é o que `Falas.conversa` devolve: caixas com
@@ -240,6 +360,10 @@ func _encher() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	## A cada quadro, e nao so ao abrir: a camera anda enquanto a fala esta na
+	## tela, e a bolha cresce enquanto o texto e digitado. Assentar uma vez so
+	## deixaria a bolha para tras de quem fala no primeiro passo de camera.
+	_posicionar()
 	if _cheia:
 		## O indicador pisca. Parado, ele lê como enfeite da moldura; piscando,
 		## lê como "estou esperando você".

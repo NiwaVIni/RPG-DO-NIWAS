@@ -249,76 +249,157 @@ const BIOMAS := {
 	## o bioma certo estava escrito e ninguem o escolhia. O conserto e
 	## `definir_bioma`, mais abaixo.
 
+	## --- OS POVOADOS -------------------------------------------------------
+	##
+	## As quatro paletas abaixo foram REESCRITAS com cores medidas no video, e a
+	## mudanca e uma so, repetida quatro vezes: **o chao escureceu e a parede
+	## clareou**.
+	##
+	## Medido: rua 0,24 / 0,20 / 0,20 e parede de predio 0,53 / 0,53 / 0,49. A
+	## versao anterior tinha laje 0,60 e parede 0,44 — ou seja, a relacao
+	## INVERTIDA. Com o chao mais claro que a arquitetura, a casa desaparecia no
+	## calcamento e a rua virava o assunto da tela; e por isso que a praca lia
+	## como um patio vazio com blocos, por mais detalhe que as casas ganhassem.
+	##
+	## `piso: "rua"` liga os dois calcamentos: "." vira paralelepipedo e "," vira
+	## passeio de laje. Ver `_mat_musgo`.
+	##
+	## ## As cores aqui NAO sao as medidas; sao as CALIBRADAS
+	##
+	## A rua da referencia esta em 0,24 e a pedra aqui esta escrita em 0,15. Nao
+	## e engano: o shader de PS1 do projeto nao devolve o albedo na tela, e a
+	## diferenca e grande — com a pedra escrita em 0,32 a captura media 0,47.
+	## Nem o ambiente nem a nevoa nem o ceu mudam isso; o valor de tela e o que
+	## se mede, e foi contra ele que estes numeros foram acertados.
+	##
+	## Escrever a medida do video aqui e confiar que ela chega igual do outro
+	## lado seria o mesmo erro de sempre: acreditar no estado em vez de olhar a
+	## tela. Quem mexer nestes numeros mede de novo com `--snap`.
+
 	## Ravena. Terra batida e telha de barro: fim de tarde de lugar onde mora
 	## gente. E o unico bioma quente do jogo em que a pedra nao esta caida.
 	"vila": {
-		"piso": "pedra",
-		"laje": Color(0.60, 0.51, 0.40),
-		"musgo_a": Color(0.48, 0.44, 0.33), "musgo_b": Color(0.40, 0.50, 0.26),
+		"piso": "rua",
+		"laje": Color(0.17, 0.15, 0.14),
+		"musgo_a": Color(0.15, 0.13, 0.13), "musgo_b": Color(0.40, 0.50, 0.26),
 		"escombro": Color(0.52, 0.44, 0.35),
 		"agua_a": Color(0.18, 0.27, 0.30), "agua_b": Color(0.48, 0.66, 0.68),
-		"parede": Color(0.44, 0.36, 0.29), "coluna": Color(0.78, 0.72, 0.60),
-		"telhado": Color(0.60, 0.30, 0.22),
+		"parede": Color(0.36, 0.36, 0.33), "coluna": Color(0.40, 0.39, 0.35),
+		"telhado": Color(0.22, 0.14, 0.13),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.30,
 		"ceu": [Color(0.22, 0.32, 0.55), Color(0.96, 0.76, 0.52),
 			Color(0.42, 0.36, 0.31), Color(0.14, 0.12, 0.13)],
 		"nevoa": Color(0.72, 0.63, 0.52), "nevoa_forca": 0.010, "ambiente": 1.04,
-		"anel": Color(0.46, 0.40, 0.33),
+		"anel": Color(0.24, 0.22, 0.19),
+	},
+
+	## DENTRO DE CASA. O unico bioma que nao e paisagem.
+	##
+	## Medido no video, no quadro de 14:29: chao de tabua corrida clara, parede
+	## de reboco fosco, moveis de madeira escura, e a luz entrando de UMA
+	## janela. O que faz o interior ler como interior nao e o movel — e o
+	## fechamento: o `entorno` e "gruta", a unica forma que cerca o tabuleiro em
+	## vez de abri-lo para o horizonte. Uma sala com vale ao fundo e um palco.
+	##
+	## `ambiente` baixo e `nevoa_forca` quase zero, pelo mesmo motivo: neblina
+	## dentro de casa nao existe, e sala clara demais perde o contraste da
+	## janela, que e a coisa que da hora do dia a um cenario sem ceu.
+	"interior": {
+		"piso": "tabua",
+		## MEDIDO no video, quadro a quadro, e nao escolhido: o piso de um
+		## interior da referencia fica em 0,26 / 0,21 / 0,15, e o movel escuro em
+		## 0,15 / 0,13 / 0,08. A primeira versao desta paleta tinha o dobro
+		## disso, e era o defeito de fundo do comodo inteiro — com o chao claro,
+		## nada dentro dele conseguia se destacar, e a sala saia sem hora do dia.
+		##
+		## O contraste e a peca de design aqui: SO tres coisas sao claras num
+		## interior — o pano da mesa (0,55), a louca e a janela (0,61). Tudo o
+		## mais e escuro. Ver `MoveisInterior`.
+		"laje": Color(0.26, 0.21, 0.15),
+		## As duas cores de "musgo" sao MARRONS aqui, e nao verdes.
+		##
+		## O terreno chamado musgo e o que a soleira usa, e ele existe para dar
+		## um material diferente do piso sem precisar de um simbolo novo no mapa
+		## ASCII. Fora, isso e mato entre as pedras; dentro, com a cor herdada, a
+		## fileira da porta saia VERDE — grama dentro de casa, e a captura pegou
+		## na primeira olhada. Aqui ela e esteira de entrada: fibra escura,
+		## puxando para o vermelho, contra o assoalho claro.
+		"musgo_a": Color(0.24, 0.19, 0.15), "musgo_b": Color(0.31, 0.22, 0.16),
+		"escombro": Color(0.23, 0.19, 0.15),
+		"agua_a": Color(0.14, 0.16, 0.18), "agua_b": Color(0.30, 0.36, 0.38),
+		"parede": Color(0.21, 0.17, 0.13), "coluna": Color(0.22, 0.17, 0.12),
+		"bloqueio": "movel", "tapete": "lasca", "entorno": "sala", "macico": false,
+		"alto_bloqueio": 0.62,
+		"ceu": [Color(0.10, 0.09, 0.08), Color(0.30, 0.25, 0.18),
+			Color(0.13, 0.11, 0.09), Color(0.05, 0.05, 0.04)],
+		"nevoa": Color(0.20, 0.17, 0.14), "nevoa_forca": 0.004,
+		## Ambiente BAIXO, e a janela faz o resto.
+		##
+		## Com ambiente alto o comodo fica chapado: toda face recebe o mesmo
+		## tanto e o volume some. A referencia tem uma janela forte de um lado e
+		## canto escuro do outro, e e essa diferenca que da hora do dia a um
+		## cenario que nao tem ceu. Ver `_montar_deco_parede`.
+		"ambiente": 0.44,
+		## O reboco da parede. Mais claro que o movel e mais dessaturado que o
+		## piso: se parede e chao tem o mesmo valor, a quina entre os dois
+		## desaparece e o comodo perde o canto — que e a unica coisa que diz ao
+		## olho onde a sala acaba.
+		"anel": Color(0.33, 0.30, 0.26),
 	},
 
 	## Selane. Porto: madeira lavada de sal, telha escurecida pela mare, e a
 	## agua clara porque e a primeira coisa que o jogo mostra do mundo.
 	"porto": {
-		"piso": "pedra",
-		"laje": Color(0.56, 0.54, 0.48),
-		"musgo_a": Color(0.46, 0.48, 0.45), "musgo_b": Color(0.30, 0.46, 0.38),
+		"piso": "rua",
+		"laje": Color(0.18, 0.17, 0.16),
+		"musgo_a": Color(0.16, 0.15, 0.15), "musgo_b": Color(0.30, 0.46, 0.38),
 		"escombro": Color(0.50, 0.48, 0.44),
 		"agua_a": Color(0.09, 0.25, 0.34), "agua_b": Color(0.44, 0.72, 0.80),
-		"parede": Color(0.42, 0.42, 0.42), "coluna": Color(0.72, 0.68, 0.60),
-		"telhado": Color(0.33, 0.41, 0.46),
+		"parede": Color(0.38, 0.37, 0.33), "coluna": Color(0.42, 0.40, 0.35),
+		"telhado": Color(0.19, 0.17, 0.16),
 		"bloqueio": "casa", "tapete": "junco", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.28,
 		"ceu": [Color(0.22, 0.40, 0.62), Color(0.82, 0.86, 0.86),
 			Color(0.44, 0.52, 0.54), Color(0.14, 0.19, 0.22)],
 		"nevoa": Color(0.68, 0.76, 0.78), "nevoa_forca": 0.014, "ambiente": 1.10,
-		"anel": Color(0.46, 0.50, 0.50),
+		"anel": Color(0.26, 0.25, 0.22),
 	},
 
 	## Marcos e Kernvalt. Posto de fronteira: pedra seca, telha de ardosia, e
 	## nada crescendo em lugar nenhum. Construido para durar um turno de guarda.
 	"posto": {
-		"piso": "pedra",
-		"laje": Color(0.58, 0.53, 0.44),
-		"musgo_a": Color(0.50, 0.46, 0.38), "musgo_b": Color(0.42, 0.44, 0.30),
+		"piso": "rua",
+		"laje": Color(0.18, 0.16, 0.13),
+		"musgo_a": Color(0.16, 0.14, 0.12), "musgo_b": Color(0.42, 0.44, 0.30),
 		"escombro": Color(0.53, 0.48, 0.41),
 		"agua_a": Color(0.19, 0.31, 0.33), "agua_b": Color(0.52, 0.68, 0.68),
-		"parede": Color(0.40, 0.36, 0.31), "coluna": Color(0.70, 0.66, 0.58),
-		"telhado": Color(0.33, 0.35, 0.40),
+		"parede": Color(0.34, 0.33, 0.28), "coluna": Color(0.38, 0.36, 0.30),
+		"telhado": Color(0.20, 0.15, 0.12),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.24,
 		"ceu": [Color(0.20, 0.34, 0.58), Color(0.86, 0.80, 0.66),
 			Color(0.40, 0.40, 0.36), Color(0.13, 0.15, 0.16)],
 		"nevoa": Color(0.74, 0.72, 0.62), "nevoa_forca": 0.011, "ambiente": 1.08,
-		"anel": Color(0.50, 0.47, 0.40),
+		"anel": Color(0.24, 0.22, 0.18),
 	},
 
 	## Corvan. Boca da mina: po de carvao em tudo, ate no telhado. E a unica
 	## paleta de povoado que ESCURECE em vez de aquecer.
 	"mineiro": {
-		"piso": "pedra",
-		"laje": Color(0.44, 0.41, 0.38),
-		"musgo_a": Color(0.38, 0.37, 0.34), "musgo_b": Color(0.30, 0.36, 0.26),
+		"piso": "rua",
+		"laje": Color(0.15, 0.13, 0.12),
+		"musgo_a": Color(0.14, 0.12, 0.11), "musgo_b": Color(0.30, 0.36, 0.26),
 		"escombro": Color(0.40, 0.38, 0.35),
 		"agua_a": Color(0.08, 0.15, 0.18), "agua_b": Color(0.30, 0.48, 0.52),
-		"parede": Color(0.30, 0.28, 0.26), "coluna": Color(0.60, 0.56, 0.50),
-		"telhado": Color(0.38, 0.28, 0.24),
+		"parede": Color(0.32, 0.31, 0.29), "coluna": Color(0.36, 0.35, 0.31),
+		"telhado": Color(0.18, 0.13, 0.11),
 		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
 		"alto_bloqueio": 1.32,
 		"ceu": [Color(0.14, 0.20, 0.34), Color(0.62, 0.56, 0.48),
 			Color(0.30, 0.28, 0.26), Color(0.09, 0.09, 0.10)],
 		"nevoa": Color(0.50, 0.48, 0.45), "nevoa_forca": 0.018, "ambiente": 0.94,
-		"anel": Color(0.38, 0.36, 0.33),
+		"anel": Color(0.22, 0.20, 0.18),
 	},
 
 	## Deserto de Sal. Branco por baixo e branco por cima; o que sobra de cor
@@ -471,6 +552,54 @@ var _bioma := BIOMA_PADRAO
 ## Bioma pedido de fora por `definir_bioma`. Vazio = perguntar a `TerrainMaps`,
 ## que continua sendo o caminho de todo campo de batalha.
 var _bioma_pedido := ""
+
+## As quatro paredes de um interior, na ordem -Z, +X, +Z, -X. Vazio em qualquer
+## cenario que nao seja sala.
+var _paredes: Array[MeshInstance3D] = []
+
+## O que fica em cada celula bloqueada de um interior: `Vector2i -> tipo`.
+##
+## Dentro de casa o bloqueio deixa de ser uma forma repetida e passa a ser um
+## MOVEL nomeado. Ver `MoveisInterior` para o porque — em resumo: no campo, um
+## obstaculo tem de ser reconhecivel num relance e a repeticao ajuda; num comodo,
+## a repeticao transforma a sala num deposito.
+var _moveis := {}
+## O que fica pendurado nas paredes: `[{"lado": 0..3, "u": 0..1, "tipo": ...}]`.
+var _deco_parede: Array[Dictionary] = []
+## Onde ha tapete. Celula pisavel, entao mora fora do mapa ASCII.
+var _tapetes: Array[Vector2i] = []
+
+
+## O recheio de um interior. Chamado antes de `construir`, como `definir_bioma`.
+##
+## Fica em tres listas separadas e nao numa so porque as tres tem naturezas
+## diferentes: movel OCUPA celula (e o mapa ASCII ja disse quais), decoracao de
+## parede nao ocupa nada, e tapete fica numa celula que se PISA. Misturar as tres
+## numa lista faria cada leitor filtrar a que interessa a ele.
+func definir_recheio(moveis: Dictionary, parede: Array, tapetes: Array) -> void:
+	_moveis = moveis.duplicate()
+	_deco_parede.clear()
+	for d: Dictionary in parede:
+		_deco_parede.append(d)
+	_tapetes.clear()
+	for t: Vector2i in tapetes:
+		_tapetes.append(t)
+
+## Altura da parede de sala, e o quanto ela desce abaixo do piso.
+##
+## Tres unidades e mais que o dobro da altura de um boneco (1,38): parede que
+## acaba na altura da cabeca le como muro de quintal. Descer 3,2 e o que tapa a
+## lateral da plataforma de sustentacao, que aparecia por baixo do comodo.
+const ALTURA_PAREDE := 2.4
+const ESPESSURA_PAREDE := 0.5
+## Quanto a parede desce abaixo do piso.
+##
+## So o bastante para passar da espessura do tile (0,55) e do forro logo abaixo.
+## Comecou em 1,4 — herdado da ideia de tapar a plataforma do campo de batalha,
+## que a sala nem constroi — e a captura mostrou o preco: o rodape do lado de ca
+## e o mais PERTO da lente, e um rodape de 1,7 de altura colado na camera comia
+## o terco de baixo da tela. Cenario perto da lente cobra caro por unidade.
+const FUNDO_PAREDE := 0.66
 var _b: Dictionary = BIOMAS[BIOMA_PADRAO]
 ## Milissegundos gastos na última montagem. Geração de geometria é CPU no
 ## Godot, então este número é o único jeito honesto de dizer se um mapa novo
@@ -551,8 +680,7 @@ func construir(g: BattleGrid) -> void:
 
 	var mat_piso := {
 		"laje": _mat_laje(),
-		"musgo": RetroTexture.material(
-			RetroTexture.musgo(2, _b["musgo_a"], _b["musgo_b"])),
+		"musgo": _mat_musgo(),
 		"escombro": RetroTexture.material(RetroTexture.escombro(3, _b["escombro"])),
 		"agua": RetroTexture.material(
 			RetroTexture.agua(4, _b["agua_a"], _b["agua_b"]), false),
@@ -578,23 +706,34 @@ func construir(g: BattleGrid) -> void:
 				## O pedestal continua sendo tile de verdade: é ele que segura a
 				## silhueta do bloqueio na altura certa da grade.
 				_montar_tile_bruto(c, float(grid.altura(c)) * DEGRAU, mat_parede)
-				bloqueios[_regiao(c)].append(_pose_bloqueio(c))
+				## Dentro de casa a celula bloqueada recebe um movel proprio, e
+				## nao mais uma copia da forma unica do bioma.
+				if _mobiliado():
+					_montar_movel(c)
+				else:
+					bloqueios[_regiao(c)].append(_pose_bloqueio(c))
 				continue
 			_montar_tile(c, mat_piso.get(terreno, mat_piso["laje"]), mat_parede)
 
-	_emitir(_raiz_cenario, "Bloqueio", _malha_bloqueio(), mat_coluna, bloqueios)
+	if not _mobiliado():
+		_emitir(_raiz_cenario, "Bloqueio", _malha_bloqueio(), mat_coluna, bloqueios)
 	## Segunda camada do bloqueio, quando ele é feito de dois materiais — hoje
 	## só a árvore, que é casca embaixo e folha em cima. Duas malhas com as
 	## MESMAS poses, e não uma malha só, porque um MultiMeshInstance3D aceita
 	## um material — e copa marrom não é copa.
-	var copa := _camada_extra()
+	var copa := {} if _mobiliado() else _camada_extra()
 	if not copa.is_empty():
 		_emitir(_raiz_cenario, "Copa", copa["malha"], copa["mat"], bloqueios)
 	if bool(_b["macico"]):
 		_emitir(_raiz_cenario, "Macico", _malha_macico(), _mat_macico(), macicos)
 
+	if _chao_continuo():
+		_montar_chao_rua(mat_piso)
 	_montar_tapete()
 	_montar_entorno(mat_parede, mat_coluna)
+	if _mobiliado():
+		_montar_tapetes_da_sala()
+		_montar_deco_parede()
 	_aplicar_ambiente()
 
 	_ms_montagem = float(Time.get_ticks_usec() - comeco) / 1000.0
@@ -643,7 +782,29 @@ func definir_bioma(id: String) -> void:
 func _mat_laje() -> Material:
 	if String(_b["piso"]) == "gelo":
 		return RetroTexture.material(RetroTexture.gelo(20, _b["laje"]), false)
+	if String(_b["piso"]) == "tabua":
+		return RetroTexture.material(RetroTexture.tabua(24, _b["laje"]))
+	if String(_b["piso"]) == "rua":
+		## O "." de um mapa de vila e o LARGO — o miolo aberto, de laje
+		## assentada. O "," e a rua em volta, de paralelepipedo. Foi ao
+		## contrario na primeira tentativa e a praca saiu de cabeca para baixo:
+		## pedra irregular so no meio, laje lisa na periferia, que e o desenho
+		## de um patio e nao o de um povoado.
+		return RetroTexture.material(RetroTexture.passeio(44, _b["laje"]))
 	return RetroTexture.material(RetroTexture.laje(1, _b["laje"]))
+
+
+## O SEGUNDO piso. Fora, e mato entre as pedras; num povoado, e o PASSEIO.
+##
+## A referencia tem dois pisos na rua e isso e metade do desenho dela: laje lisa
+## junto aos predios, pedra irregular no meio. Os mapas de vila ja escreviam os
+## dois simbolos — "." e "," —, entao a divisao ja existia no papel e so nao
+## existia na tela: os dois saiam como variacao do mesmo chao.
+func _mat_musgo() -> Material:
+	if String(_b["piso"]) == "rua":
+		return RetroTexture.material(RetroTexture.paralelo(43, _b["musgo_a"]))
+	return RetroTexture.material(
+		RetroTexture.musgo(2, _b["musgo_a"], _b["musgo_b"]))
 
 
 func _mat_bloqueio() -> Material:
@@ -653,6 +814,11 @@ func _mat_bloqueio() -> Material:
 			## chao: e o contraste de trama, e nao so de cor, que separa a
 			## parede do piso quando as duas pegam a mesma luz de fim de tarde.
 			return RetroTexture.material(RetroTexture.parede(5, _b["coluna"]))
+		"movel":
+			## Movel e madeira aparelhada, e nao tronco: mesma geradora de fibra
+			## da arvore, outra semente e outra cor. A diferenca entre os dois na
+			## tela e a FORMA, que e o que `_malha_movel` resolve.
+			return RetroTexture.material(RetroTexture.casca(25, _b["coluna"]))
 		"arvore":
 			return RetroTexture.material(RetroTexture.casca(21, _b["coluna"]))
 		"estalagmite", "rocha":
@@ -677,14 +843,23 @@ func _montar_tile(c: Vector2i, mat_topo: Material, mat_lado: Material) -> void:
 	bloco.position = Vector3(float(c.x) * TILE, h - ESPESSURA * 0.5, float(c.y) * TILE)
 	bloco.name = "Tile_%d_%d" % [c.x, c.y]
 
-	var tampa := MeshInstance3D.new()
-	var plano := PlaneMesh.new()
-	plano.size = Vector2(lado, lado)
-	tampa.mesh = plano
-	tampa.material_override = mat_topo
-	## Um fio acima da caixa para não brigar por profundidade (z-fighting).
-	tampa.position = Vector3(0.0, ESPESSURA * 0.5 + 0.001, 0.0)
-	bloco.add_child(tampa)
+	## A TAMPA do tile so existe quando o chao nao e continuo.
+	##
+	## Num povoado ela e substituida por um pano unico (ver `_montar_chao_rua`),
+	## e a diferenca e enorme: com tampa por tile, a mesma textura de 32 pixels
+	## se repete casa a casa e o olho acha a grade na hora — cada pedra do
+	## calcamento aparecendo de novo, no mesmo lugar, a cada metro. Num campo de
+	## batalha isso e desejavel, porque a grade E a regra do jogo. Numa rua e
+	## defeito.
+	if not _chao_continuo():
+		var tampa := MeshInstance3D.new()
+		var plano := PlaneMesh.new()
+		plano.size = Vector2(lado, lado)
+		tampa.mesh = plano
+		tampa.material_override = mat_topo
+		## Um fio acima da caixa para não brigar por profundidade (z-fighting).
+		tampa.position = Vector3(0.0, ESPESSURA * 0.5 + 0.001, 0.0)
+		bloco.add_child(tampa)
 
 	_montar_colisao(bloco, lado, c)
 	_raiz_tiles.add_child(bloco)
@@ -736,7 +911,9 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	var base := float(grid.altura(c)) * DEGRAU
 	var k := _chave(c)
 	var base_alta := float(_b["alto_bloqueio"])
-	var casa := String(_b["bloqueio"]) == "casa"
+	## Construido: casa e movel. Os dois tem FRENTE e os dois tem tamanho de
+	## fabrica; o resto do cenario e caido e nao tem nem um nem outro.
+	var casa := ["casa", "movel"].has(String(_b["bloqueio"]))
 	## Bloqueio em degrau alto é mais alto: acompanha a arquitetura em vez de
 	## repetir o mesmo poste no mapa inteiro.
 	##
@@ -778,6 +955,8 @@ func _malha_bloqueio() -> Mesh:
 	match String(_b["bloqueio"]):
 		"casa":
 			return _malha_casa()
+		"movel":
+			return _malha_movel()
 		"arvore":
 			return _malha_arvore()
 		"estalagmite":
@@ -815,6 +994,14 @@ func _camada_extra() -> Dictionary:
 				"malha": _malha_telhado(),
 				"mat": RetroTexture.material(
 					RetroTexture.laje(23, _b.get("telhado", _b["parede"]))),
+			}
+		"movel":
+			## A TAMPA do movel, em pano. Mesmo motivo do telhado e da copa: um
+			## `MultiMesh` tem um material so, e um bau inteiro da cor da madeira
+			## le como caixote. O pano por cima e o que diz que ali mora gente.
+			return {
+				"malha": _malha_pano(),
+				"mat": RetroTexture.material(RetroTexture.laje(26, _b["anel"])),
 			}
 		"arvore":
 			return {
@@ -856,6 +1043,45 @@ func _malha_casa() -> Mesh:
 	## coluna, e a mesma da terceira ponta da estalagmite.
 	LowPoly.caixa(st, Vector3(0.30, 0.17, 0.22), Vector3(0.36, 0.34, 0.34),
 		r, Color(0.94, 0.94, 0.94))
+	return LowPoly.fechar(st)
+
+
+## Movel, camada de baixo: o CORPO.
+##
+## Uma arca: caixa baixa, tampa levemente maior que o corpo, e um pe de cada
+## lado. Baixa de proposito — 0,52 da altura da instancia, contra 0,62 da casa.
+## Movel alto vira armario, armario esconde a pessoa, e esconder a pessoa e o
+## que o cenario deste jogo tem proibido desde o primeiro campo.
+##
+## Nao ha mesa, cadeira e prateleira separadas. O motivo e o mesmo da casa: uma
+## forma so, girada e escalada, e o que faz o bloqueio ser RECONHECIVEL — quem
+## entra numa sala precisa saber num relance por onde nao passa.
+func _malha_movel() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	var branco := Color.WHITE
+	## Corpo, recuado das juntas para dois moveis vizinhos nao virarem um banco
+	## corrido.
+	LowPoly.caixa(st, Vector3(0.0, 0.30, 0.0), Vector3(0.72, 0.44, 0.62), r, branco)
+	## Pes: dois blocos curtos nas pontas. Sao eles que levantam o movel do chao
+	## um dedo — movel encostado no piso le como buraco no piso.
+	LowPoly.caixa(st, Vector3(-0.26, 0.05, 0.0), Vector3(0.12, 0.14, 0.56), r,
+		Color(0.86, 0.86, 0.86))
+	LowPoly.caixa(st, Vector3(0.26, 0.05, 0.0), Vector3(0.12, 0.14, 0.56), r,
+		Color(0.86, 0.86, 0.86))
+	return LowPoly.fechar(st)
+
+
+## Movel, camada de cima: o PANO por cima.
+##
+## Passa da borda do corpo (0,80 contra 0,72) pelo mesmo motivo que o beiral do
+## telhado passa da parede: rente ao prumo le como tampa; sobrando, le como pano
+## posto por alguem. E a sobra que faz a sombra que conta essa historia.
+func _malha_pano() -> Mesh:
+	var st := LowPoly.abrir()
+	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	LowPoly.caixa(st, Vector3(0.0, 0.55, 0.0), Vector3(0.80, 0.09, 0.70),
+		r, Color.WHITE)
 	return LowPoly.fechar(st)
 
 
@@ -1010,6 +1236,15 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 ## por quadrante continua existindo — que é justamente o que um MultiMesh único
 ## do mapa inteiro jogaria fora.
 func _montar_tapete() -> void:
+	## Rua nao tem caco no chao.
+	##
+	## O adorno de chao — seixo, junco, lasca — existe para quebrar a monotonia
+	## de um campo de batalha, e faz isso bem. Num povoado ele vira LIXO: a
+	## captura mostrou lascas de madeira espalhadas por uma praca calcada, como
+	## se ninguem varresse ali ha um ano. A rua da referencia e limpa, e a
+	## variacao dela vem da propria pedra.
+	if _chao_continuo():
+		return
 	var tipo := String(_b["tapete"])
 	if tipo == "":
 		return
@@ -1181,6 +1416,22 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	var entorno := String(_b["entorno"])
 	var mat_anel := RetroTexture.material(RetroTexture.laje(10, _b["anel"]))
 
+	## SALA sai por aqui, antes de tudo o que vem depois.
+	##
+	## O que vem depois e a maquinaria de um campo de batalha ao ar livre: um
+	## chao infinito la no fundo da nevoa, uma plataforma de sustentacao 2,2
+	## unidades MAIOR que a grade, e uma tampa escura de fundo de abismo. As
+	## tres existem por bons motivos, e nenhum deles vale dentro de casa.
+	##
+	## A plataforma foi a que estragou a primeira captura: mais larga que o
+	## comodo, ela aparecia por fora das paredes como uma borda de madeira em
+	## volta da sala, e a taberna lia como uma MESA vista de cima. Sala nao tem
+	## beirada; o piso encosta na parede e acaba ali.
+	if entorno == "sala":
+		_montar_sala(mat_anel)
+		return
+
+
 	## Fundo do poço: uma cor escura no fim da névoa, para nunca haver um
 	## buraco por onde se veja o céu por baixo do mundo.
 	var chao := MeshInstance3D.new()
@@ -1231,6 +1482,335 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 		RetroTexture.laje(14, _b["anel"].darkened(0.55)))
 	fundo.position = Vector3(meio.x, -2.58, meio.z)
 	_raiz_cenario.add_child(fundo)
+
+
+## As paredes de uma SALA: quatro, rentes a borda da grade.
+##
+## Este entorno existe porque `gruta` nao serve para dentro de casa, e a captura
+## mostrou por que em um segundo. A gruta e um anel de rocha a `raio + 18`, uma
+## medida pensada para um campo de batalha; numa sala de sete por seis o raio e
+## tres e meio, entao o anel ficava a vinte unidades de distancia — um paredao
+## bege no horizonte, com a sala flutuando numa plataforma a vista. Fechado, sim.
+## Sala, nao.
+##
+## Aqui a parede encosta no tabuleiro. Ela sobe de abaixo do piso ate acima da
+## cabeca, e e ela que esconde a lateral da plataforma — o que fazia o comodo
+## parecer uma mesa suspensa no ar.
+##
+## A parede DA FRENTE fica invisivel, e isso e o recorte da referencia, nao um
+## atalho: no video o interior e visto com a parede de ca cortada, senao a
+## camera olharia para o lado de fora de uma caixa fechada. Ver
+## `parede_da_frente`.
+func _montar_sala(mat: Material) -> void:
+	var meio := centro()
+	var larg := float(grid.width) * TILE
+	var alt := float(grid.height) * TILE
+	var mat_parede := RetroTexture.material(RetroTexture.parede(27, _b["anel"]))
+	## Normais para FORA, na mesma ordem de `parede_da_frente`: -Z, +X, +Z, -X.
+	var lados := [
+		{"n": Vector3(0.0, 0.0, -1.0), "tam": Vector3(larg + ESPESSURA_PAREDE * 2.0,
+			ALTURA_PAREDE, ESPESSURA_PAREDE)},
+		{"n": Vector3(1.0, 0.0, 0.0), "tam": Vector3(ESPESSURA_PAREDE, ALTURA_PAREDE,
+			alt + ESPESSURA_PAREDE * 2.0)},
+		{"n": Vector3(0.0, 0.0, 1.0), "tam": Vector3(larg + ESPESSURA_PAREDE * 2.0,
+			ALTURA_PAREDE, ESPESSURA_PAREDE)},
+		{"n": Vector3(-1.0, 0.0, 0.0), "tam": Vector3(ESPESSURA_PAREDE, ALTURA_PAREDE,
+			alt + ESPESSURA_PAREDE * 2.0)},
+	]
+	## Uma peca por lado, e a da frente some inteira.
+	##
+	## Houve uma versao com RODAPE — uma faixa baixa que ficava mesmo no lado da
+	## frente, para tapar a espessura do assoalho quando a parede sumia. A ideia
+	## estava certa e o resultado estava errado, e so a captura disse por que:
+	## o lado da frente e o mais PERTO da lente, e um vulto de um metro colado na
+	## camera comia o terco de baixo da tela — mais do que a parede inteira
+	## escondia. Cenario perto da lente cobra por unidade, e cobra caro.
+	##
+	## Sem ele o que aparece na beirada e a espessura do proprio piso, 0,55, com
+	## o forro escuro logo abaixo. Isso nao e defeito: assoalho tem espessura, e
+	## a sombra debaixo dele e o que diz que o comodo esta apoiado em alguma
+	## coisa.
+	_paredes.clear()
+	for i in range(lados.size()):
+		var lado: Dictionary = lados[i]
+		var n: Vector3 = lado["n"]
+		var parede := MeshInstance3D.new()
+		var caixa := BoxMesh.new()
+		caixa.size = lado["tam"]
+		parede.mesh = caixa
+		parede.material_override = mat_parede
+		## Meia largura do comodo mais meia espessura da parede: encosta sem
+		## atravessar o tile da beirada.
+		var fora := Vector3(n.x * (larg * 0.5 + ESPESSURA_PAREDE * 0.5), 0.0,
+			n.z * (alt * 0.5 + ESPESSURA_PAREDE * 0.5))
+		## Comeca abaixo do piso, para nao sobrar fresta entre a parede e o forro.
+		parede.position = Vector3(meio.x,
+			ALTURA_PAREDE * 0.5 - FUNDO_PAREDE, meio.z) + fora
+		parede.name = "ParedeSala%d" % i
+		_raiz_cenario.add_child(parede)
+		_paredes.append(parede)
+
+	## O forro embaixo, DENTRO das paredes e mais escuro que tudo.
+	##
+	## Cada tile e um bloco com 0,55 de espessura e nada por baixo; sem este
+	## forro, um degrau ou a soleira que se projeta deixariam ver o vazio por
+	## entre as juntas. Escuro de proposito: qualquer fresta que sobre le como
+	## sombra sob o assoalho, que e o que ela seria numa casa de verdade.
+	var forro := MeshInstance3D.new()
+	var chao := PlaneMesh.new()
+	chao.size = Vector2(larg, alt)
+	forro.mesh = chao
+	forro.material_override = RetroTexture.material(
+		RetroTexture.laje(28, _b["anel"].darkened(0.72)))
+	forro.position = Vector3(meio.x, -ESPESSURA - 0.05, meio.z)
+	_raiz_cenario.add_child(forro)
+
+
+## Se o chao deste cenario e um pano so em vez de uma tampa por tile.
+func _chao_continuo() -> bool:
+	return String(_b["piso"]) == "rua"
+
+
+## Escala do calcamento: quantas unidades de mundo cabem numa volta da textura.
+##
+## Uma e pouco. A textura tem 32 pixels com umas vinte pedras, entao cada pedra
+## sai com um quinto de tile — vinte centimetros de mundo, que e a medida de um
+## paralelepipedo de verdade e a que a referencia mostra contra a altura de quem
+## anda em cima dele.
+##
+## Comecou em tres e a captura mostrou o preco: a pedra ficava com sessenta
+## centimetros e o calcamento lia como faixas borradas em vez de pedra.
+const ESCALA_CALCAMENTO := 1.15
+
+
+## O chao de um povoado, emendado num pano so.
+##
+## Uma malha por MATERIAL — calcamento e passeio —, e nao uma por tile. O que
+## torna isso possivel e a UV vir da POSICAO NO MUNDO: dois tiles vizinhos
+## recebem trechos consecutivos da textura em vez de duas copias do mesmo
+## trecho, e a junta entre eles desaparece. E o mesmo truque que faz o chao da
+## referencia parecer calcamento assentado em vez de tabuleiro.
+##
+## Os degraus continuam existindo: cada quadrado sai na altura da propria
+## celula. O que some e a repeticao, nao o relevo.
+func _montar_chao_rua(mat_piso: Dictionary) -> void:
+	var por_material := {}
+	for y in range(grid.height):
+		for x in range(grid.width):
+			var c := Vector2i(x, y)
+			var terreno := grid.terreno(c)
+			if terreno == "abismo":
+				continue
+			if not por_material.has(terreno):
+				por_material[terreno] = SurfaceTool.new()
+				(por_material[terreno] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+			_quadrado_de_chao(por_material[terreno], c)
+
+	for terreno2: String in por_material:
+		var st: SurfaceTool = por_material[terreno2]
+		st.generate_normals()
+		var no := MeshInstance3D.new()
+		no.mesh = st.commit()
+		no.material_override = mat_piso.get(terreno2, mat_piso["laje"])
+		no.name = "Chao_" + terreno2
+		_raiz_tiles.add_child(no)
+
+
+## Um quadrado de chao na altura da celula, com a UV tirada do mundo.
+func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
+	## Um CENTIMETRO acima do bloco, e nao um milimetro.
+	##
+	## Com 0,001 as duas superficies brigavam por profundidade e o topo do bloco
+	## — que tem textura de PAREDE, clara — atravessava o calcamento em faixas.
+	## Na captura isso parecia um chao listrado de claro e escuro, e eu passei
+	## quatro medicoes achando que era cor de textura ou intensidade de luz: as
+	## faixas claras nao eram chao nenhum, eram a tampa do bloco aparecendo.
+	var h := float(grid.altura(c)) * DEGRAU + 0.012
+	var meio := Vector2(float(c.x) * TILE, float(c.y) * TILE)
+	## Cobre o TILE INTEIRO, e nao `TILE - JUNTA`: a junta e o risco que desenha
+	## a grade, e numa rua ela nao existe. Nas laterais ela continua, e e la que
+	## ela ainda serve — separando degraus de altura diferente.
+	var m := TILE * 0.5
+	var cantos := [
+		Vector2(meio.x - m, meio.y - m), Vector2(meio.x + m, meio.y - m),
+		Vector2(meio.x + m, meio.y + m), Vector2(meio.x - m, meio.y + m),
+	]
+	## A ORDEM decide para que lado a face olha, e errar isso e invisivel do
+	## pior jeito: a malha existe, o material esta certo, e ela simplesmente nao
+	## e desenhada — o que aparece e o TOPO DO BLOCO por baixo dela, com a
+	## textura de parede. Passei tres medicoes achando que a luz estava errada
+	## porque o chao nao reagia a nenhuma mudanca de cor: nao reagia porque nao
+	## era o chao. Vista de cima, a face sobe com a ordem horaria em XZ.
+	var ordem := [0, 1, 2, 0, 2, 3]
+	for i in ordem:
+		var p: Vector2 = cantos[i]
+		st.set_uv(p / ESCALA_CALCAMENTO)
+		st.set_color(Color.WHITE)
+		st.add_vertex(Vector3(p.x, h, p.y))
+
+
+## Se este cenario tem MOVEL no lugar de bloqueio repetido — isto e, se e um
+## interior. Sai do bioma e nao de uma bandeira a parte: quem escreve um bioma
+## com `bloqueio: "movel"` esta dizendo justamente isso.
+func _mobiliado() -> bool:
+	return String(_b["bloqueio"]) == "movel"
+
+
+## O movel de uma celula. O tipo vem dos dados; celula bloqueada sem tipo dito
+## recebe a arca, que e o padrao de `MoveisInterior.montar`.
+##
+## O giro NAO e sorteado. No campo, girar em vinte e quatro avos e o que impede a
+## fileira de pedras de sair carimbada; num comodo e o contrario — movel torto le
+## como casa saqueada. Ele encara o CENTRO da sala, que e onde a pessoa esta.
+func _montar_movel(c: Vector2i) -> void:
+	var tipo := String(_moveis.get(c, "arca"))
+	var no := MoveisInterior.montar(tipo, _b)
+	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
+		float(c.y) * TILE)
+	no.rotation.y = _volta_para_dentro(c)
+	_raiz_cenario.add_child(no)
+
+
+## O giro que faz uma peca encostada na borda olhar para dentro da sala.
+##
+## Pura e estatica para o teste poder cobrar as quatro bordas sem montar nada. A
+## conta e simples e o erro dela nao seria: um armario de costas para a sala
+## continua sendo um armario, so que com a louca virada para a parede — e a louca
+## e a unica coisa clara dele.
+static func giro_para_dentro(c: Vector2i, largura: int, altura: int) -> float:
+	var dx := float(c.x) - float(largura - 1) * 0.5
+	var dz := float(c.y) - float(altura - 1) * 0.5
+	## Encostado num lado, o eixo mais afastado do meio manda. No meio da sala,
+	## empate: fica de frente, que e a vista com mais peca desenhada.
+	if absf(dz) >= absf(dx):
+		if dz < -0.01:
+			return 0.0
+		if dz > 0.01:
+			return PI
+	if dx > 0.01:
+		return -PI * 0.5
+	if dx < -0.01:
+		return PI * 0.5
+	return 0.0
+
+
+func _volta_para_dentro(c: Vector2i) -> float:
+	return giro_para_dentro(c, grid.width, grid.height)
+
+
+## Os tapetes. Um plano fino logo acima do piso, com uma borda mais clara.
+##
+## Existe por uma razao de leitura e nao de decoracao: o chao de um comodo e uma
+## superficie so, e uma superficie so nao tem onde o olho parar. O tapete e a
+## mancha que diz "a cena acontece aqui" — na referencia ele fica sempre sob a
+## mesa ou no meio da sala, nunca num canto.
+func _montar_tapetes_da_sala() -> void:
+	if _tapetes.is_empty():
+		return
+	var mat := RetroTexture.material(RetroTexture.laje(42,
+		Color(0.29, 0.26, 0.23)))
+	for c: Vector2i in _tapetes:
+		if not grid.dentro(c):
+			continue
+		var no := MeshInstance3D.new()
+		var plano := PlaneMesh.new()
+		plano.size = Vector2(TILE - JUNTA, TILE - JUNTA)
+		no.mesh = plano
+		no.material_override = mat
+		## Um fio acima do piso: no mesmo plano os dois brigam por profundidade
+		## e o tapete pisca conforme a camera anda.
+		no.position = Vector3(float(c.x) * TILE,
+			float(grid.altura(c)) * DEGRAU + 0.004, float(c.y) * TILE)
+		no.name = "Tapete_%d_%d" % [c.x, c.y]
+		_raiz_cenario.add_child(no)
+
+
+## O que fica pendurado nas paredes, e a LUZ que a janela joga no comodo.
+##
+## A luz e o motivo pelo qual isto nao e so enfeite. Um interior iluminado so
+## pela luz ambiente e chapado: todas as faces recebem o mesmo tanto e o comodo
+## perde o volume. A referencia resolve com uma janela forte de um lado e canto
+## escuro do outro, e e essa diferenca que da hora do dia a um cenario sem ceu.
+func _montar_deco_parede() -> void:
+	var larg := float(grid.width) * TILE
+	var alt := float(grid.height) * TILE
+	var meio := centro()
+	for d: Dictionary in _deco_parede:
+		var lado := int(d.get("lado", 0))
+		var u := clampf(float(d.get("u", 0.5)), 0.0, 1.0)
+		var tipo := String(d.get("tipo", "quadro"))
+		var no := MoveisInterior.montar_parede(tipo, _b)
+		## `lado` segue a mesma ordem das paredes: -Z, +X, +Z, -X. `u` corre ao
+		## longo da parede, de 0 a 1.
+		var pos := Vector3.ZERO
+		var giro := 0.0
+		match lado:
+			0:
+				pos = Vector3(meio.x + (u - 0.5) * larg, 0.0, meio.z - alt * 0.5)
+				giro = 0.0
+			1:
+				pos = Vector3(meio.x + larg * 0.5, 0.0, meio.z + (u - 0.5) * alt)
+				giro = -PI * 0.5
+			2:
+				pos = Vector3(meio.x + (0.5 - u) * larg, 0.0, meio.z + alt * 0.5)
+				giro = PI
+			_:
+				pos = Vector3(meio.x - larg * 0.5, 0.0, meio.z + (0.5 - u) * alt)
+				giro = PI * 0.5
+		no.position = pos
+		no.rotation.y = giro
+		_raiz_cenario.add_child(no)
+
+		if tipo == "janela":
+			var luz := OmniLight3D.new()
+			luz.light_color = Color(1.0, 0.92, 0.74)
+			luz.light_energy = 2.6
+			## Alcance pouco maior que a diagonal do comodo: menor, o canto
+			## oposto fica preto de verdade e o jogador perde quem esta la.
+			luz.omni_range = maxf(larg, alt) * 1.35
+			luz.omni_attenuation = 1.6
+			luz.shadow_enabled = false
+			## Um passo PARA DENTRO da parede, senao metade da luz fica do lado
+			## de fora da casa iluminando ninguem.
+			luz.position = pos + Vector3(-sin(giro), 0.0, -cos(giro)) * -0.55 \
+				+ Vector3(0.0, 1.30, 0.0)
+			luz.name = "LuzJanela"
+			_raiz_cenario.add_child(luz)
+
+
+## Qual das quatro paredes esta entre a lente e o comodo, para poder sumir.
+##
+## Pura e estatica para o teste poder cobrar as quatro quinas sem montar cena
+## nenhuma — e ha teste, porque errar o SENTIDO aqui e silencioso: a sala
+## continua fechada, so que pelo lado errado, e o jogador passa a olhar para o
+## avesso de uma parede em vez de para dentro do quarto.
+##
+## `frente` aponta do comodo PARA a camera, com a mesma conta de
+## `TacticsCamera.direcao_de_tela`. A parede a esconder e a de normal mais
+## alinhada com ela.
+static func parede_da_frente(yaw: float) -> int:
+	var ang := deg_to_rad(yaw)
+	var frente := Vector2(sin(ang), cos(ang))
+	var normais := [Vector2(0.0, -1.0), Vector2(1.0, 0.0),
+		Vector2(0.0, 1.0), Vector2(-1.0, 0.0)]
+	var melhor := 0
+	var maior := -2.0
+	for i in range(normais.size()):
+		var d: float = (normais[i] as Vector2).dot(frente)
+		if d > maior:
+			maior = d
+			melhor = i
+	return melhor
+
+
+## Esconde a parede que esta na frente da lente e mostra as outras tres. A cena
+## chama isto quando o angulo muda; sem camera nao ha o que esconder.
+func mostrar_paredes(yaw: float) -> void:
+	if _paredes.is_empty():
+		return
+	var frente := parede_da_frente(yaw)
+	for i in range(_paredes.size()):
+		(_paredes[i] as MeshInstance3D).visible = i != frente
 
 
 ## Folga entre a órbita da câmera e o primeiro cenário que pode tapar o campo.

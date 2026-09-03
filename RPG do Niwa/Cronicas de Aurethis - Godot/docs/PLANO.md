@@ -155,13 +155,13 @@ conversa nenhuma: o estado esta aqui.
 | `15ba9881` | a tecla M para o mapa, que o botao tinha esquecido |
 | `ab46006e` | a gramatica de remate, e o ladino que ceifava com pose de mago |
 
-**1124 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
+**1159 testes, zero falhas.** Roteiro de conferencia: `TESTAR.bat` na raiz.
 
 ## A porta de entrada de quem chega de fora — 31/08/2026
 
 `DEMONSTRACAO.bat` na raiz, irmao de `JOGAR.bat` e `TESTAR.bat` e diferente dos
 dois de proposito. `TESTAR.bat` continua sendo a conferencia tecnica do cliente
-— ele fala em "1124 testes", "folha de polimento", "a Vicent sai 5,6% mais baixa
+— ele fala em "1159 testes", "folha de polimento", "a Vicent sai 5,6% mais baixa
 de perfil", e nada disso e julgavel por quem nunca viu o projeto. Mostrar por
 ele transforma uma demonstracao numa auditoria.
 
@@ -521,3 +521,158 @@ repositorio (Brenna virou Lu, Garrik virou Kobbin, e assim os dezesseis). As
 arvores que eu tinha acabado de gerar foram renomeadas junto, e as habilidades
 novas ficaram com os prefixos antigos — trinta e duas orfas, que a suite acusou
 na hora. O conserto foi alinhar ao nome NOVO, nunca desfazer o rename.
+
+
+## A vila com movimento de verdade, e a porta que abre — 02/09/2026
+
+Rodada tirada do video de gameplay que o cliente entregou (a segunda parte, 20
+minutos). Do video saem MEDIDAS e MOLDES: proporcao, camera, ritmo, arranjo de
+interface. Nao sai forma, nome nem asset — a regra 2 continua de pe, e a arte e
+toda nova.
+
+### O boneco virava errado, e era ligacao faltando
+
+Relatado pelo cliente jogando: "quando me movo o personagem vira de forma
+errada". `VilaCena` nunca atribuia `sprite.camera`. Sem camera, `UnitSprite3D`
+desenha o facing CRU do mundo — certo fora de cena, errado dentro de uma que
+gira. Depois de um Q o boneco desenhava como se a camera nao tivesse saido do
+lugar. Nada acusava, porque o padrao sem camera e um valor valido.
+
+A batalha faz a ligacao em dois lugares; a vila em nenhum. Ha teste agora, com
+as duas metades — a ligacao e o efeito —, e ele MONTA as cinco vilas: teste de
+tabela nao acha defeito de ligacao. Desfeito o conserto, reprova nos 19 bonecos.
+
+### A caminhada, medida no video
+
+Duas coisas erradas ao mesmo tempo. `_unhandled_input` descarta os eventos de
+repeticao, entao segurar a seta dava UM passo; e o passo era `ir_para`, que
+assenta o corpo na casa nova no mesmo quadro — teleporte com outro nome.
+
+Agora a caminhada e lida a cada quadro pela tecla segurada, e o passo usa o
+`andar()` que ja existia e so o combate usava, com um modo `encadeado` novo que
+tira a agachada de partida e o amortecimento de chegada: emendadas casa a casa,
+as duas engasgavam o boneco a cada tile. A camera segue o CORPO, quadro a
+quadro, e nao a casa de destino.
+
+**A VELOCIDADE nao mudou, e isso foi medido e nao chutado.** Fluxo optico e
+rastreio de cenario no video dao ~12,7 px por quadro a 640x480, ou seja 380 px/s,
+com um personagem de uns 70 px de altura: **cerca de 5 alturas de corpo por
+segundo**. O nosso `VEL_PASSO` de 6,6 unidades/s sobre um boneco de 1,38 unidade
+da 4,8. Ja batia. Mexer no numero para parecer trabalho teria PIORADO.
+
+### A bolha de fala saiu do rodape
+
+Na referencia a fala nasce ACIMA de quem fala, com rabicho apontando. A
+diferenca nao e enfeite: numa praca de quatro moradores, a faixa do rodape
+obriga o jogador a lembrar com quem apertou Enter.
+
+`CaixaDeDialogo.lugar_da_bolha` e pura e estatica, entao o teste varre a tela de
+40 em 40 pixels e cobra tres promessas em todos os pontos. A terceira e a que
+ninguem lembra de escrever: **a bolha nao pode cobrir quem ela aponta**. Sem
+ancora ela volta ao rodape — fala sem dono visivel ainda e fala.
+
+### As casas abrem
+
+Cinco interiores, um por povoado. Um interior e uma vila minuscula: mesma
+tabela, mesmo construtor, mesma grade, mesma caixa. So muda o bioma, o tamanho e
+a bandeira `dentro`. Uma "cena de interior" separada teria a propria camera, o
+proprio boneco e a propria colisao, e o corte entre a rua e a casa seria o corte
+entre dois jogos.
+
+Bioma `interior` novo: piso de tabua (textura `RetroTexture.tabua`, com JUNTA —
+a primeira tentativa reusou `casca`, que e fibra de tronco, e o chao saiu com
+veios de trinta centimetros), movel como bloqueio, e o entorno `sala`.
+
+O entorno `sala` foi tres capturas ate ficar de pe, e nenhuma delas era um teste:
+
+1. `gruta` nao serve dentro de casa — o anel dela fica a `raio + 18`, o que numa
+   sala de sete por seis vira um paredao no horizonte com o comodo flutuando.
+2. A plataforma de sustentacao do campo de batalha e 2,2 unidades MAIOR que a
+   grade: ela aparecia por fora das paredes e a taberna lia como uma MESA.
+   Sala nao constroi plataforma nenhuma.
+3. Houve um RODAPE, para tapar a espessura do assoalho quando a parede da frente
+   some. A ideia estava certa e o resultado errado: o lado da frente e o mais
+   PERTO da lente, e um vulto de um metro colado na camera comia o terco de
+   baixo da tela — mais do que a parede escondia. Cenario perto da lente cobra
+   caro por unidade.
+
+A parede da frente some conforme a camera gira, que e o recorte da referencia.
+`TerrainBuilder.parede_da_frente` e pura, e ha teste para as quatro quinas: errar
+o SENTIDO aqui e silencioso — a sala continua fechada, so que o jogador passa a
+ver o avesso dela.
+
+Seis moradores novos dentro de casa, com falas provisorias ate a historia
+chegar. Provisorio nao quer dizer vazio: cada uma diz do LUGAR e nenhuma diz de
+enredo, e a regra e que quem esta dentro sabe algo que quem esta na rua nao sabe
+— e o unico motivo pelo qual atravessar a porta e uma acao.
+
+### O teste que passou de primeira, e por que isso era suspeito
+
+O primeiro teste de porta chamava `entrar_em` direto e passava. Passava tambem
+com a soleira DESLIGADA do passo: provava que a porta funciona para quem ja sabe
+abri-la, que e a unica pessoa que nao precisa da porta. Refeito, ele ANDA ate a
+soleira pela rota real e pisa nela. E ai reprovou — por defeito do proprio
+teste, cuja rota atravessava um morador de pe no meio da praca.
+
+1159 testes, zero falhas. Tres reversoes conferidas: sem o gatilho da soleira, o
+grupo cai no mapa-mundi; com `sair` ignorando a pilha, ele nunca volta da sala;
+com a volta fixada na entrada, ele reaparece do outro lado da praca.
+
+
+### O interior refeito contra o video — 03/09/2026
+
+O cliente olhou a primeira taberna e disse que estava longe: "preciso de todos
+os detalhes da casa". Ele tinha razao, e o diagnostico e curto — o comodo era
+uma caixa de madeira com quatro arcas iguais.
+
+**A causa era arquitetural, e nao falta de capricho.** O cenario do jogo e
+montado com `MultiMesh`: uma forma so, girada e escalada, repetida pelas
+celulas. Isso e certo num campo de batalha, onde o que bloqueia passagem tem de
+ser reconhecivel num relance. Dentro de casa a regra se inverte — um comodo em
+que todo obstaculo tem a mesma forma nao e um comodo, e um deposito.
+
+`MoveisInterior` e a resposta: cada movel e um no proprio, com malha e material
+proprios. Oito pecas de chao (armario, mesa, barril, vaso, cesto, banco, cama,
+arca) e quatro de parede (janela, quadro, prateleira, roupa pendurada), todas
+desenhadas em codigo com o mesmo `LowPoly` do resto do jogo. Sao cinco a oito
+por sala; o custo e irrelevante.
+
+**As cores foram MEDIDAS no video, quadro a quadro:**
+
+    chao            0,26 / 0,21 / 0,15
+    movel escuro    0,15 / 0,13 / 0,08
+    barril          0,18 / 0,15 / 0,14
+    pano da mesa    0,55 / 0,53 / 0,44
+    luz da janela   0,61 / 0,58 / 0,57
+
+O que a tabela diz importa mais que os numeros: **o comodo e escuro, e so tres
+coisas sao claras** — o pano, a louca e a janela. A paleta anterior tinha o chao
+com o DOBRO do brilho da referencia, e por isso nada dentro dela conseguia se
+destacar. O ambiente caiu de 0,86 para 0,44, e a janela virou fonte de luz de
+verdade (`OmniLight3D` quente, com vidro emissivo que nao apaga junto com o
+quarto).
+
+**Quatro defeitos que so a captura pegou, nesta rodada:**
+
+1. A soleira saiu VERDE — o terreno "musgo" herdava a cor de mato do cenario
+   aberto, e virou grama dentro de casa.
+2. A louca do armario ficava ATRAS da face do vao (z = -0,06 contra -0,02), e o
+   movel saia como um bloco preto. A louca e a unica coisa clara da peca.
+3. O movel era mais escuro que a parede em que encosta, e perdia a silhueta.
+4. O assoalho listrava: 0,22 de variacao por tabua brigava com tudo em cima.
+   Caiu para 0,10.
+
+**E o enquadramento mudou de regra.** No campo a camera segue a UNIDADE, porque
+o tabuleiro e maior que a tela. Um comodo cabe inteiro, e ai seguir a pessoa faz
+a sala escorregar para cima e sobrar um terco de tela preta embaixo. `VIES_SALA`
+0,88 e `DIST_SALA` 7,4: o quarto fica centrado e a pessoa anda dentro dele, que
+e o que a referencia faz — la a camera de interior nao segue ninguem.
+
+O teste novo cobra o que falha em silencio: movel em celula pisavel (o jogador
+atravessa), celula bloqueada sem movel dito (parede invisivel), tipo escrito
+errado (cai na arca padrao — a sala de arcas de volta), tapete em cima de movel,
+e **toda sala tem janela**, que e a luz dela. Mais o giro para dentro nas quatro
+bordas: armario de costas continua sendo armario, so que com a louca virada para
+a parede.
+
+1159 testes, zero falhas.

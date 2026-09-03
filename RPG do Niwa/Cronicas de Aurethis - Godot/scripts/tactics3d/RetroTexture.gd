@@ -225,6 +225,151 @@ static func casca(semente: int = 21, base := Color(0.30, 0.24, 0.19)) -> ImageTe
 	return _finalizar(img, chave)
 
 
+## Paralelepipedo: a rua de uma cidade.
+##
+## Medido no video: a calcada da referencia fica em 0,24 / 0,20 / 0,20 — cinza
+## puxando para o roxo, ESCURA. E a descoberta que mais mudou esta rodada, e ela
+## e sobre contraste e nao sobre cor: **na referencia a rua e escura e os
+## predios sao claros** (0,53 na parede), e a minha vila tinha exatamente o
+## contrario — chao claro e casa escura. Com a relacao invertida, a arquitetura
+## desaparecia no chao e a rua virava o assunto da tela.
+##
+## A pedra e feita por VORONOI e nao por grade. Grade da paralelepipedo de
+## catalogo — fileiras alinhadas, junta reta —, e o da referencia e assentado a
+## mao: pedras de tamanhos diferentes, juntas que se encontram em Y. Vinte
+## sementes numa textura de 32 dao pedras de uns sete pixels, que e a escala
+## medida na tela.
+##
+## As sementes se REPETEM nos nove ladrilhos vizinhos para a distancia mais curta
+## atravessar a borda. Sem isso, a junta do ladrilho vira uma linha reta no chao
+## a cada tile, e o olho acha essa linha na hora.
+static func paralelo(semente: int = 43, base := Color(0.24, 0.20, 0.20)) -> ImageTexture:
+	const PEDRAS := 20
+	var chave := "paralelo_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var centros: Array[Vector2] = []
+	var tons: Array[float] = []
+	for i in range(PEDRAS):
+		centros.append(Vector2(
+			_grao(i, 0, semente) * float(TAM),
+			_grao(0, i, semente + 11) * float(TAM)))
+		tons.append(_grao(i, i, semente + 23))
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var p := Vector2(float(x), float(y))
+			var d1 := 1.0e9
+			var d2 := 1.0e9
+			var dono := 0
+			for i in range(PEDRAS):
+				for ox: float in [-float(TAM), 0.0, float(TAM)]:
+					for oy: float in [-float(TAM), 0.0, float(TAM)]:
+						var d: float = p.distance_squared_to(centros[i] + Vector2(ox, oy))
+						if d < d1:
+							d2 = d1
+							d1 = d
+							dono = i
+						elif d < d2:
+							d2 = d
+			## A JUNTA sai da diferenca entre a pedra mais perto e a segunda:
+			## onde as duas empatam, e borda. E a maneira barata de achar a
+			## fronteira de um Voronoi sem construir o diagrama.
+			var borda := sqrt(d2) - sqrt(d1)
+			var c := base.lightened((tons[dono] - 0.5) * 0.30)
+			if borda < 1.3:
+				## Argamassa: escura e um fio mais fria que a pedra.
+				c = c.darkened(0.40 - borda * 0.18)
+			else:
+				## O miolo da pedra e abaulado — clareia para o centro. E o que
+				## faz cada uma ler como uma PEDRA e nao como um retalho de cor.
+				c = c.lightened(minf(borda - 1.3, 2.0) * 0.045)
+			c = c.darkened(_grao(x, y, semente + 5) * 0.10)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Passeio: a laje grande da calcada, ao lado do paralelepipedo.
+##
+## A referencia tem DOIS pisos na rua, e essa e metade do desenho dela: a faixa
+## lisa junto aos predios e a pedra irregular no meio. Um piso so, por melhor
+## que seja, faz a rua ler como um patio — e o que diz "isto e uma rua" e a
+## divisao entre por onde se anda e por onde passavam as carrocas.
+##
+## Quatro lajes por ladrilho, com junta reta: laje ASSENTADA, em oposicao a
+## pedra assentada a mao. O contraste entre as duas juntas — reta aqui, em Y ali
+## — e mais legivel de longe que o contraste de cor.
+static func passeio(semente: int = 44, base := Color(0.31, 0.27, 0.25)) -> ImageTexture:
+	const LADO := 16
+	var chave := "passeio_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			## As fileiras se deslocam meia laje, como assentamento de verdade.
+			var linha := int(y / LADO)
+			var xd := (x + (LADO / 2) * (linha % 2)) % TAM
+			var laje := Vector2i(int(xd / LADO), linha)
+			var c := base.lightened((_grao(laje.x, laje.y, semente) - 0.5) * 0.16)
+			c = c.darkened(_mancha(x, y, semente + 3, 4) * 0.12)
+			c = c.darkened(_grao(x, y, semente + 7) * 0.07)
+			if xd % LADO == 0 or y % LADO == 0:
+				c = c.darkened(0.34)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Tabua corrida: piso de madeira aparelhada.
+##
+## Nasceu porque a primeira tentativa reusou `casca`, que e fibra de TRONCO, e o
+## chao da taberna saiu com veios de trinta centimetros de largura — parecia
+## tabua de acougue vista de perto, e nao assoalho. A diferenca entre os dois
+## nao e a cor: e a JUNTA. Tronco nao tem junta; assoalho e feito de pecas, e a
+## linha entre elas e a unica coisa que da escala ao chao.
+##
+## Quatro tabuas por tile (`LARGURA`), que a 32 pixels da oito pixels de largura
+## cada. Menos que isso e o olho perde a junta na distancia em que o jogo e
+## visto; mais e o chao vira grade.
+static func tabua(semente: int = 24, base := Color(0.52, 0.39, 0.26)) -> ImageTexture:
+	const LARGURA := 8
+	var chave := "tabua_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var peca := int(x / LARGURA)
+			## Cada peca tem o proprio tom: madeira serrada de arvores
+			## diferentes nunca sai igual, e assoalho de tom unico le como
+			## papel de parede deitado.
+			## Um décimo, e não um quinto. Cada tábua ter tom próprio é o que
+			## impede o assoalho de virar papel de parede — mas com 0,22 de
+			## variação o piso saía LISTRADO, faixas claras e escuras alternando
+			## e brigando com tudo que estivesse em cima. Num cômodo cujo assunto
+			## é o contraste entre o escuro e as três coisas claras, o chão é
+			## justamente quem não pode ter contraste próprio.
+			var c := base.lightened((_grao(peca, 0, semente) - 0.5) * 0.10)
+			## A fibra corre no comprimento da peca, com deriva pequena para
+			## nao virar codigo de barras.
+			var fibra := _grao(x, int(y / 3) + peca * 7, semente + 3)
+			c = c.lightened((fibra - 0.5) * 0.13)
+			c = c.darkened(_mancha(x, y, semente + 6, 6) * 0.10)
+			## A JUNTA: a linha escura entre duas pecas, e o degrau de luz do
+			## lado de dentro dela. Sem o degrau a junta le como risco pintado.
+			var dentro := x % LARGURA
+			if dentro == 0:
+				c = c.darkened(0.42)
+			elif dentro == 1:
+				c = c.lightened(0.08)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
 ## Folhagem: massa de verdes, sem forma de folha nenhuma.
 ##
 ## Desenhar folha individual em 32px é desperdício — a essa distância a copa é

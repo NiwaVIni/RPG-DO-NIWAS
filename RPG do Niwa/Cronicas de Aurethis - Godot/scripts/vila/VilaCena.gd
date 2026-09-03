@@ -48,21 +48,97 @@ var _fator := 1
 var _bonecos := {}  ## id do npc -> UnitSprite3D
 var _lider: UnitSprite3D = null
 var _unidade: TacticalUnit = null
+## Quem esta falando agora, para a bolha de fala saber de que cabeca sair.
+var _falando: UnitSprite3D = null
+
+## O passeio dos moradores: `id do npc -> {"casa": Vector2i, "espera": float}`.
+##
+## "casa" e a celula em que ele nasceu, e nao a em que ele esta: o passeio e
+## medido a partir dela. Sem um ponto fixo, um morador que sorteasse direcao a
+## cada pausa faria um passeio aleatorio de verdade e acabaria do outro lado da
+## praca em dois minutos — e o ferreiro estaria no cais.
+var _passeio := {}
+
+## Quanto um morador se afasta de casa, em casas.
+##
+## UM. Nao e timidez de programador: e o que a referencia mostra. Os moradores
+## dela nao atravessam a rua — eles trocam de pe, dao um passo para o lado e
+## voltam. Movimento que LEVA a pessoa embora quebra duas coisas de uma vez: o
+## jogador que voltou para falar com alguem nao o acha mais, e um morador
+## colocado ao lado da bigorna deixa de estar ao lado da bigorna.
+const RAIO_PASSEIO := 1
+## A pausa entre um passo e o outro, sorteada nesta faixa.
+##
+## Longa de proposito. Morador que anda sem parar vira formiga; o que se quer e
+## a vila parecer VIVA, e vida e sobretudo gente parada que de vez em quando se
+## mexe. Na referencia dá para contar os segundos entre dois passos de um NPC.
+const PAUSA_MIN := 1.6
+const PAUSA_MAX := 4.2
+
+## De onde se veio, para a porta ter volta. Cada entrada empilha
+## `{"id": <povoado>, "cell": <a soleira, do lado de fora>}`.
+##
+## Pilha e nao um campo so, porque nada impede uma sala ter porta para outra —
+## e o dia em que tiver, um campo unico levaria o jogador da sala de dentro
+## direto para a rua, pulando a sala do meio. Custa uma linha agora e nao custa
+## um defeito depois.
+var _pilha: Array[Dictionary] = []
 
 
 ## Monta a vila `qual`. `quem` é o líder do grupo, para o boneco que anda pela
 ## praça ser o mesmo que o jogador vê no combate — e não um avatar genérico que
 ## desmentiria a party inteira.
 func montar(qual: String, quem: TacticalUnit) -> void:
+	_unidade = quem
+	## O sinal da janela e ligado UMA vez, aqui, e nao em `_montar_lugar`:
+	## atravessar uma porta remonta o lugar inteiro, e uma ligacao por travessia
+	## faria a mesma funcao ser chamada uma vez por porta que o jogador ja
+	## cruzou. Isso nao da erro; so fica mais lento a cada casa visitada, que e
+	## a forma mais chata de defeito que existe.
+	get_viewport().size_changed.connect(_ajustar_render)
+	_montar_lugar(qual)
+
+
+## Monta um lugar — povoado ou sala — do zero. Chamada na entrada e a cada
+## travessia de porta.
+func _montar_lugar(qual: String) -> void:
 	id = qual
 	grade = Vilas.grade(qual)
-	_unidade = quem
+	_falando = null
+	_bonecos.clear()
+	_passeio.clear()
+	_lider = null
 	_montar_render()
 	_montar_mundo()
 	_montar_gente()
 	_montar_hud()
-	get_viewport().size_changed.connect(_ajustar_render)
 	_ajustar_render()
+
+
+## Desfaz o lugar atual, deixando de pe o que atravessa a porta: a `TacticalUnit`
+## do lider e a ligacao com a janela.
+##
+## `free()` e nao `queue_free()`, de proposito. `queue_free` so apaga no fim do
+## quadro, entao o lugar novo seria montado com o velho ainda na arvore: duas
+## cameras marcadas `current`, dois `SubViewport` desenhando, e o segundo
+## `_process` da cena andando por cima do primeiro. Nada disso da erro — da uma
+## tela piscando que ninguem sabe explicar.
+func _desmontar_lugar() -> void:
+	if grade != null and _unidade != null:
+		grade.remover(_unidade)
+	if hud != null and is_instance_valid(hud):
+		hud.free()
+	if _retro != null and is_instance_valid(_retro):
+		_retro.free()
+	hud = null
+	_passeio.clear()
+	_retro = null
+	_mundo = null
+	terreno = null
+	cam = null
+	_lider = null
+	_falando = null
+	_bonecos.clear()
 
 
 func _montar_render() -> void:
@@ -104,6 +180,9 @@ func _montar_mundo() -> void:
 	## padrao dele, que e ruina. Era esse o motivo de as casas da praca sairem
 	## como colunas quebradas: o cenario certo existia e ninguem o escolhia.
 	terreno.definir_bioma(Vilas.bioma(id))
+	## O recheio da sala tem de chegar ANTES de construir, como o bioma: os
+	## moveis nascem no mesmo laco que percorre as celulas bloqueadas.
+	terreno.definir_recheio(Vilas.moveis(id), Vilas.deco_parede(id), Vilas.tapetes(id))
 	terreno.construir(grade)
 
 	cam = TacticsCamera.new()
@@ -117,6 +196,11 @@ func _montar_mundo() -> void:
 	## Sem dizer isto, ela herda o desvio medido contra a tira opaca do combate
 	## e gasta o terco de baixo da tela escondendo uma HUD que nao esta la.
 	cam.definir_desvio_hud(TacticsCamera.DESVIO_SEM_FAIXA)
+	## Dentro de casa a camera enquadra o COMODO, e nao segue a pessoa: uma sala
+	## cabe inteira na tela, e seguindo o boneco ela escorrega para cima e sobra
+	## tela preta embaixo.
+	if Vilas.e_dentro(id):
+		cam.enquadrar_sala()
 
 	_montar_luz()
 
@@ -124,10 +208,24 @@ func _montar_mundo() -> void:
 ## A mesma luz de fim de tarde do combate. A vila é o mesmo mundo e a mesma
 ## hora do dia; iluminá-la diferente diria ao jogador que ele mudou de lugar
 ## mais do que mudou.
+## A luz da vila. Os tres numeros abaixo foram REDUZIDOS pela metade contra a
+## textura medida, e vale dizer como isso foi descoberto.
+##
+## O calcamento saiu BRANCO na tela. A pedra tem albedo 0,23 medido; na captura
+## ela apareceu a 0,95 — quatro vezes mais clara. Ninguem sabe olhando a cena se
+## a culpa e da cor da pedra ou da luz, entao `tools/VerTextura.tscn` salvou a
+## textura sozinha em PNG: 0,23, certa. Sobrou a luz, que somava quase tres
+## (sol 1,75 + preenchimento 0,42 + ambiente 0,60) e estourava tudo o que fosse
+## claro antes de a cena comecar.
+##
+## Numa paleta clara isso passava despercebido — o chao antigo tinha 0,60 de
+## albedo e o estouro so tirava contraste. Com a paleta medida na referencia,
+## que e escura de proposito, a mesma luz apagava a diferenca inteira entre
+## calcamento e passeio.
 func _montar_luz() -> void:
 	var sol := DirectionalLight3D.new()
 	sol.rotation_degrees = Vector3(-48.0, -38.0, 0.0)
-	sol.light_energy = 1.75
+	sol.light_energy = 1.02
 	sol.light_color = Color(1.0, 0.94, 0.84)
 	sol.shadow_enabled = true
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -137,7 +235,7 @@ func _montar_luz() -> void:
 
 	var preenche := DirectionalLight3D.new()
 	preenche.rotation_degrees = Vector3(-28.0, 132.0, 0.0)
-	preenche.light_energy = 0.42
+	preenche.light_energy = 0.24
 	preenche.light_color = Color(0.68, 0.76, 0.94)
 	_mundo.add_child(preenche)
 
@@ -147,7 +245,7 @@ func _montar_luz() -> void:
 	env.background_color = Color(0.09, 0.11, 0.16)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.40, 0.44, 0.56)
-	env.ambient_light_energy = 0.60
+	env.ambient_light_energy = 0.36
 	amb.environment = env
 	_mundo.add_child(amb)
 
@@ -159,10 +257,31 @@ func _montar_gente() -> void:
 		var u := _morador(n)
 		var b := UnitSprite3D.new()
 		b.name = "NPC_" + String(n["id"])
+		## SEM ISTO O BONECO VIRA ERRADO, e foi o defeito que o cliente sentiu
+		## andando na praca. `UnitSprite3D` desenha o facing do MUNDO; para o
+		## desenho ficar preso ao chao quando a camera gira, ele precisa saber
+		## de que quina esta sendo olhado. Sem a camera, `quartos_do_jogador` vale
+		## zero para sempre e o boneco desenha como se a camera nunca tivesse
+		## girado: depois de um Q, andar para o alto da tela mostrava as costas
+		## de quem estava andando de lado.
+		##
+		## A batalha faz esta ligacao em dois lugares (`TacticsScene`); a vila
+		## nao fazia em nenhum. Nada acusava: sem camera o sprite tem um padrao
+		## que funciona, e a suite inteira passava. Ha teste agora, e ele monta
+		## a cena — teste de tabela nao acha defeito de LIGACAO.
+		b.camera = cam
 		_mundo.add_child(b)
 		b.montar(u, terreno)
 		grade.colocar(u, u.cell)
 		_bonecos[String(n["id"])] = b
+		## Cada um comeca com uma espera propria, tirada do id: sem isso os
+		## quatro moradores da praca dariam o primeiro passo no mesmo quadro, e
+		## quatro pessoas se mexendo em sincronia le como maquina, nao como gente.
+		_passeio[String(n["id"])] = {
+			"casa": u.cell,
+			"espera": PAUSA_MIN + float(absi(String(n["id"]).hash()) % 100) * 0.01
+				* (PAUSA_MAX - PAUSA_MIN),
+		}
 
 	## O líder entra por último, para ficar por cima na ordem de desenho quando
 	## empatar profundidade com um morador na mesma linha.
@@ -170,6 +289,7 @@ func _montar_gente() -> void:
 	_unidade.facing = Vector2i(0, 1)
 	_lider = UnitSprite3D.new()
 	_lider.name = "Lider"
+	_lider.camera = cam
 	_mundo.add_child(_lider)
 	_lider.montar(_unidade, terreno)
 	_lider.marcar_ativo(true)
@@ -214,16 +334,88 @@ func _montar_hud() -> void:
 	hud = VilaHUD.new()
 	hud.name = "VilaHUD"
 	add_child(hud)
-	var regiao := MundoMapa.regiao_da_vila(id)
-	hud.nomear(String(MundoMapa.vila_de(regiao).get("nome", id)))
+	## Sala guarda o proprio nome; povoado nao. Quem tem o nome de um povoado e o
+	## `MundoMapa`, porque ele aparece na lista de viagem antes de o lugar
+	## existir — e o `MundoMapa` nao conhece interior nenhum.
+	if Vilas.e_dentro(id):
+		hud.nomear(Vilas.nome(id))
+	else:
+		var regiao := MundoMapa.regiao_da_vila(id)
+		hud.nomear(String(MundoMapa.vila_de(regiao).get("nome", id)))
 	hud.caixa.terminou.connect(_fala_terminou)
 
 
 ## --- Entrada ---
 
+## As quatro setas, lidas na TELA. O par de teclas divide a mesma entrada porque
+## quem joga de teclado usa uma ou outra e nunca as duas.
+const SETAS := {
+	KEY_UP: Vector2i(0, 1), KEY_W: Vector2i(0, 1),
+	KEY_DOWN: Vector2i(0, -1), KEY_S: Vector2i(0, -1),
+	KEY_LEFT: Vector2i(-1, 0), KEY_A: Vector2i(-1, 0),
+	KEY_RIGHT: Vector2i(1, 0), KEY_D: Vector2i(1, 0),
+}
+
+
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		_tecla(evento as InputEventKey)
+
+
+## A caminhada e LIDA A CADA QUADRO, e nao por evento de tecla. Esta e a
+## diferenca inteira entre o que havia e o que a referencia faz.
+##
+## Por evento, segurar a seta dava UM passo: `_unhandled_input` descarta os
+## eventos de repeticao (`echo`), entao o jogador tinha de martelar a tecla uma
+## vez por casa. No video de referencia o personagem anda enquanto a direcao
+## estiver pedida, sem pausa entre casas, e a camera desliza junto com ele.
+##
+## Aqui a casa seguinte e pedida no quadro em que a anterior termina, e o passo
+## sai `encadeado` — sem a agachada de partida e sem o amortecimento de chegada,
+## que sao pontuacao de uma caminhada que acabou. Emendadas, elas engasgavam.
+func _process(delta: float) -> void:
+	if _lider == null or _unidade == null:
+		return
+
+	## A camera segue o CORPO, quadro a quadro, e nao a casa de destino. Presa a
+	## casa, ela saltava de tile em tile enquanto o boneco deslizava por dentro
+	## do salto — o mundo pulava e o personagem nao. Sai do pe no chao, sem o
+	## balanco parado nem o arco do passo (ver `base_no_chao`).
+	## A parede da frente some conforme a camera gira. So a sala tem paredes;
+	## nos povoados a chamada nao faz nada, e por isso ela pode ficar aqui em vez
+	## de virar um caso especial na entrada.
+	## `angulo()` e nao `angulo_alvo()`: a troca tem de acontecer quando a lente
+	## CRUZA a diagonal, e nao quando o jogador aperta Q. Pelo alvo, a parede
+	## nova reaparecia no primeiro quadro do giro e ficava atravessada na frente
+	## do comodo durante a varredura inteira.
+	terreno.mostrar_paredes(cam.angulo())
+
+	## Os moradores passeiam mesmo enquanto o grupo anda: uma vila em que a vida
+	## para quando o jogador se mexe e um diorama.
+	_passear(delta)
+
+	if _lider.andando():
+		cam.focar_unidade(_lider.base_no_chao())
+		return
+
+	## Falando, ninguem anda: o teclado inteiro pertence a caixa. Mas a bolha
+	## precisa continuar colada em quem fala — a camera nao para so porque
+	## alguem abriu a boca.
+	if hud.caixa.aberta():
+		_ancorar_fala()
+		return
+
+	var passo := Vector2i.ZERO
+	for tecla: int in SETAS:
+		if Input.is_key_pressed(tecla):
+			passo = SETAS[tecla]
+			break
+	if passo != Vector2i.ZERO:
+		## A seta e lida na tela e traduzida para a grade pela camera: com a
+		## camera girada, "para cima" tem de continuar sendo para o alto da
+		## tela. Sem esta traducao, girar troca o significado das quatro setas
+		## de uma vez.
+		andar_para(cam.direcao_de_tela(passo))
 
 
 func _tecla(e: InputEventKey) -> void:
@@ -248,23 +440,18 @@ func _tecla(e: InputEventKey) -> void:
 			_falar()
 		KEY_ESCAPE, KEY_BACKSPACE:
 			sair()
-		_:
-			var passo := Vector2i.ZERO
-			match e.keycode:
-				KEY_UP, KEY_W: passo = Vector2i(0, 1)
-				KEY_DOWN, KEY_S: passo = Vector2i(0, -1)
-				KEY_LEFT, KEY_A: passo = Vector2i(-1, 0)
-				KEY_RIGHT, KEY_D: passo = Vector2i(1, 0)
-			if passo != Vector2i.ZERO:
-				## A seta é lida na tela e traduzida para a grade pela câmera:
-				## com a câmera girada, "para cima" tem de continuar sendo para
-				## o alto da tela. Sem esta tradução, girar a câmera troca o
-				## significado das quatro setas de uma vez.
-				_andar(cam.direcao_de_tela(passo))
+	## As setas NAO sao tratadas aqui: quem anda e `_process`, lendo a tecla
+	## segurada. Duas fontes para o mesmo movimento dariam um passo a mais no
+	## quadro em que a tecla e apertada.
 	get_viewport().set_input_as_handled()
 
 
-func _andar(dir: Vector2i) -> void:
+## UM passo na direcao dada, em coordenadas de GRADE (a traducao da tela para a
+## grade e de quem chama). Publica porque e por onde o jogo inteiro se move
+## dentro de um povoado: entrar numa casa, sair dela e falar com alguem sao
+## todos consequencia de um passo, e um teste que nao possa dar um passo so
+## consegue conferir os atalhos.
+func andar_para(dir: Vector2i) -> void:
 	if dir == Vector2i.ZERO or _lider == null:
 		return
 	## Virar vem antes de andar, e acontece mesmo quando o passo é recusado.
@@ -275,16 +462,43 @@ func _andar(dir: Vector2i) -> void:
 	if not _pode_pisar(destino):
 		_atualizar_dica()
 		return
+	var origem := _unidade.cell
 	grade.remover(_unidade)
 	_unidade.cell = destino
 	grade.colocar(_unidade, destino)
-	_lider.ir_para(destino)
-	cam.focar_unidade(terreno.topo(destino))
+	## `andar` e nao `ir_para`: `ir_para` assenta o corpo na casa nova no mesmo
+	## quadro, que e teleporte com outro nome. A travessia com arco, quatro
+	## quadros de perna e a troca do pe que lidera ja existia — era usada so no
+	## combate, e a vila a ignorava.
+	_lider.andar([origem, destino], true)
 
 	if destino == Vector2i(Vilas.obter(id)["saida"]):
 		sair()
 		return
+	var porta := Vilas.porta_em(id, destino)
+	if not porta.is_empty():
+		entrar_em(String(porta["para"]), destino)
+		return
 	_atualizar_dica()
+
+
+## Atravessa uma porta. `de_onde` e a casa em que o jogador estava na rua, e e
+## para ela que ele volta — nao para a entrada do povoado. Sair de uma casa e
+## reaparecer na praca inteira do outro lado seria teletransporte com porta.
+func entrar_em(destino_id: String, de_onde: Vector2i) -> void:
+	if not Vilas.existe(destino_id):
+		push_warning("porta para \"%s\", que nao existe." % destino_id)
+		return
+	_pilha.push_back({"id": id, "cell": de_onde})
+	_desmontar_lugar()
+	_montar_lugar(destino_id)
+
+
+## Em que casa o grupo esta. Existe para o teste poder perguntar: a travessia de
+## porta so esta certa se o jogador VOLTA no lugar de onde saiu, e isso e uma
+## coordenada, nao um estado que se veja de fora.
+func celula_do_grupo() -> Vector2i:
+	return _unidade.cell if _unidade != null else Vector2i.ZERO
 
 
 func _pode_pisar(c: Vector2i) -> bool:
@@ -297,12 +511,117 @@ func _pode_pisar(c: Vector2i) -> bool:
 	return absi(grade.altura(c) - grade.altura(_unidade.cell)) <= BattleGrid.DEGRAU_MAXIMO
 
 
+## Os moradores dao um passo de vez em quando.
+##
+## Quem fala NAO passeia — sair de perto de quem esta conversando com voce e a
+## unica coisa que um morador nao pode fazer, e e o erro que aparece primeiro se
+## a conversa e o passeio nao se conhecem.
+func _passear(delta: float) -> void:
+	if hud.caixa.aberta():
+		return
+	for chave: String in _passeio:
+		var b: UnitSprite3D = _bonecos.get(chave)
+		if b == null or b.unidade == null or b.andando():
+			continue
+		var estado: Dictionary = _passeio[chave]
+		estado["espera"] = float(estado["espera"]) - delta
+		if float(estado["espera"]) > 0.0:
+			continue
+		estado["espera"] = randf_range(PAUSA_MIN, PAUSA_MAX)
+		_dar_um_passo(b, Vector2i(estado["casa"]))
+
+
+## Um passo em TODO morador, agora, sem esperar relogio nem tween.
+##
+## So conferencia e captura chamam — o jogo nunca. Existe pelo mesmo motivo que
+## `TacticsCamera.girar_conferencia`: a unica prova possivel do passeio seria
+## alguem sentar e olhar a praca por dois minutos, e prova que depende de alguem
+## sentar nao se repete. Com isto, sessenta passos cabem num teste de um segundo.
+func passear_conferencia() -> void:
+	for chave: String in _passeio:
+		var b: UnitSprite3D = _bonecos.get(chave)
+		if b == null or b.unidade == null:
+			continue
+		_dar_um_passo(b, Vector2i((_passeio[chave] as Dictionary)["casa"]))
+
+
+## Onde cada morador esta agora: `id -> celula`. Para o teste poder olhar sem
+## desmontar a cena.
+func celulas_dos_moradores() -> Dictionary:
+	var saida := {}
+	for chave: String in _bonecos:
+		var b: UnitSprite3D = _bonecos[chave]
+		if b != null and b.unidade != null:
+			saida[chave] = b.unidade.cell
+	return saida
+
+
+## Um passo de morador, se houver para onde.
+##
+## Ele SEMPRE vira, mesmo quando o passo e recusado. E o mesmo do jogador, e pelo
+## mesmo motivo: virar e movimento barato que le como decisao, e um morador que
+## so muda de rumo quando consegue andar fica congelado num canto apertado.
+func _dar_um_passo(b: UnitSprite3D, casa: Vector2i) -> void:
+	var u := b.unidade
+	var opcoes: Array[Vector2i] = []
+	for d in BattleGrid.CARDEAIS:
+		if _morador_pode_pisar(u, casa, u.cell + d):
+			opcoes.append(d)
+	if opcoes.is_empty():
+		return
+	var d2: Vector2i = opcoes[randi() % opcoes.size()]
+	u.facing = d2
+	var destino := u.cell + d2
+	grade.remover(u)
+	u.cell = destino
+	grade.colocar(u, destino)
+	b.andar([destino - d2, destino], true)
+	## O rodape diz com quem se fala daqui, e quem esta ali acabou de mudar.
+	_atualizar_dica()
+
+
+## Onde um morador pode pisar. Mais restrito que o do jogador de proposito.
+func _morador_pode_pisar(u: TacticalUnit, casa: Vector2i, c: Vector2i) -> bool:
+	if not grade.dentro(c) or not grade.pisavel(c) or not grade.livre(c):
+		return false
+	if absi(grade.altura(c) - grade.altura(u.cell)) > BattleGrid.DEGRAU_MAXIMO:
+		return false
+	## Nunca sai do quarteirao dele. Ver `RAIO_PASSEIO`.
+	if maxi(absi(c.x - casa.x), absi(c.y - casa.y)) > RAIO_PASSEIO:
+		return false
+	## E nunca pisa numa saida ou numa soleira.
+	##
+	## Nao e cuidado exagerado: um morador parado em cima da porta da taberna e
+	## uma porta que nao abre, e nada avisa — o jogador empurra contra ele e
+	## conclui que a casa nao tem entrada. O mesmo vale para a saida da vila, que
+	## e a unica coisa que separa "vila" de "armadilha".
+	var v := Vilas.obter(id)
+	if c == Vector2i(v["saida"]) or c == Vector2i(v["entrada"]):
+		return false
+	return Vilas.porta_em(id, c).is_empty()
+
+
+## Quem esta NESTA casa agora.
+##
+## Substituiu `Vilas.npc_em`, que le a tabela — e a tabela diz onde o morador
+## NASCEU, nao onde ele esta. Enquanto ninguem se mexia as duas respostas eram a
+## mesma; com o passeio ligado, a tabela passa a mentir, e o defeito e do tipo
+## que enlouquece: o jogador fica de frente para o taberneiro e o Enter nao faz
+## nada, porque a tabela ainda acha que ele esta uma casa a esquerda.
+func _npc_em(c: Vector2i) -> Dictionary:
+	for chave: String in _bonecos:
+		var b: UnitSprite3D = _bonecos[chave]
+		if b != null and b.unidade != null and b.unidade.cell == c:
+			return Vilas.npc_por_id(id, chave)
+	return {}
+
+
 ## Fala com quem estiver na casa da frente. Só a da frente: falar com qualquer
 ## vizinho faria o jogador puxar conversa de costas, e a direção é justamente o
 ## que ele acabou de escolher com a seta.
 func _falar() -> void:
 	var alvo := _unidade.cell + _unidade.facing
-	var n := Vilas.npc_em(id, alvo)
+	var n := _npc_em(alvo)
 	if n.is_empty():
 		return
 	var b: UnitSprite3D = _bonecos.get(String(n["id"]))
@@ -310,30 +629,84 @@ func _falar() -> void:
 		## Quem fala vira para quem chegou. É a única vez que um morador se
 		## mexe, e é o que separa "cenário com gente pintada" de "gente".
 		b.unidade.facing = _rumo(b.unidade.cell, _unidade.cell)
+	_falando = b
 	hud.esconder_dica(true)
 	hud.caixa.abrir(Falas.conversa(String(n["dialogo"])))
+	_ancorar_fala()
 
 
 func _fala_terminou() -> void:
+	_falando = null
+	hud.caixa.ancorar(Vector2.INF)
 	hud.esconder_dica(false)
 	_atualizar_dica()
+
+
+## Cola a bolha de fala na cabeca de quem esta falando.
+##
+## Quando o ponto nao existe — ninguem falando, boneco fora do quadro, camera
+## por tras dele — a bolha volta ao rodape em vez de sumir. Fala que some porque
+## o falante saiu de vista seria pior que fala no lugar errado: o jogador ficaria
+## esperando um texto que ja passou.
+func _ancorar_fala() -> void:
+	if _falando == null or not is_instance_valid(_falando):
+		hud.caixa.ancorar(Vector2.INF)
+		return
+	var alto := _falando.global_position + Vector3(0.0, _falando.altura_efeito(), 0.0)
+	hud.caixa.ancorar(_ponto_de_tela(alto))
+
+
+## Um ponto do mundo em pixels de JANELA.
+##
+## Sao duas conversoes e nao uma, e a segunda e a que se esquece: a vila desenha
+## num `SubViewport` de resolucao baixa que depois e ampliado, entao
+## `unproject_position` devolve pixel do viewport pequeno. Sem dividir pela
+## escala, a bolha fica a um terco do caminho ate quem fala — perto o bastante
+## para parecer certo numa captura e errado em toda tela que nao seja a do teste.
+func _ponto_de_tela(p: Vector3) -> Vector2:
+	var camera := _mundo.get_camera_3d() if _mundo != null else null
+	if camera == null or not camera.is_inside_tree():
+		return Vector2.INF
+	## Atras da camera `unproject_position` devolve numero sem sentido, e nao
+	## avisa. Perguntar antes e mais barato que descobrir na captura.
+	if camera.is_position_behind(p):
+		return Vector2.INF
+	var janela := get_viewport().get_visible_rect().size
+	if janela.x <= 0.0 or janela.y <= 0.0 or _mundo.size.x <= 0:
+		return Vector2.INF
+	return camera.unproject_position(p) / (Vector2(_mundo.size) / janela)
 
 
 ## O rodapé diz o que dá para fazer daqui, e muda conforme o grupo anda. Uma
 ## linha de comandos fixa é decoração; esta é informação.
 func _atualizar_dica() -> void:
 	var frente := _unidade.cell + _unidade.facing
-	var n := Vilas.npc_em(id, frente)
+	var n := _npc_em(frente)
 	if not n.is_empty():
 		hud.dizer("Enter falar com %s   ·   Q/E girar   ·   Esc sair" % String(n["nome"]))
 		return
+	var porta := Vilas.porta_em(id, frente)
+	if not porta.is_empty():
+		hud.dizer("Um passo à frente entra em %s   ·   Q/E girar   ·   Esc sair"
+			% String(porta["nome"]))
+		return
 	if frente == Vector2i(Vilas.obter(id)["saida"]):
-		hud.dizer("Um passo à frente sai da vila   ·   Q/E girar   ·   Esc sair")
+		hud.dizer("Um passo à frente %s   ·   Q/E girar   ·   Esc sair"
+			% ("volta para a rua" if not _pilha.is_empty() else "sai da vila"))
 		return
 	hud.dizer("Setas/WASD andar   ·   Q/E girar a câmera   ·   Enter falar   ·   Esc sair")
 
 
 func sair() -> void:
+	## Dentro de casa, "sair" e voltar para a rua — e nao para o mapa-mundi. A
+	## mesma tecla, o mesmo passo na soleira, e o jogador nunca precisa saber
+	## que ha duas coisas acontecendo.
+	if not _pilha.is_empty():
+		var volta: Dictionary = _pilha.pop_back()
+		_desmontar_lugar()
+		_montar_lugar(String(volta["id"]))
+		_repor_na_casa(Vector2i(volta["cell"]))
+		return
 	## Tira o grupo do tabuleiro antes de desmontar: a `TacticalUnit` do líder
 	## sobrevive a esta cena — é a mesma que volta ao combate — e sair daqui
 	## deixando-a registrada numa grade destruída é como um bug nasce três telas
@@ -341,3 +714,22 @@ func sair() -> void:
 	if grade != null and _unidade != null:
 		grade.remover(_unidade)
 	saiu.emit()
+
+
+## Poe o grupo de volta na casa em que ele estava antes de entrar.
+##
+## Vale conferir se a casa serve: entre a saida e a volta o povoado foi montado
+## de novo, e um morador pode estar em cima dela. Casa ocupada devolve o grupo a
+## entrada do povoado, que e sempre livre — melhor reaparecer no lugar errado do
+## que dentro de outra pessoa.
+func _repor_na_casa(c: Vector2i) -> void:
+	if _lider == null or _unidade == null:
+		return
+	var bom := c if (grade.dentro(c) and grade.pisavel(c) and grade.livre(c)) \
+		else Vector2i(Vilas.obter(id)["entrada"])
+	grade.remover(_unidade)
+	_unidade.cell = bom
+	grade.colocar(_unidade, bom)
+	_lider.ir_para(bom, true)
+	cam.focar_unidade(terreno.topo(bom))
+	_atualizar_dica()

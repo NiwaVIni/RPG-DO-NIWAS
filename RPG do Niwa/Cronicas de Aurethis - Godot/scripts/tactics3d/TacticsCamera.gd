@@ -302,13 +302,41 @@ func travar(v: bool) -> void:
 ## tatico perder de vista o tabuleiro e perder a jogada.
 const VIES_CENTRO := 0.18
 
+## O enquadramento de SALA, e por que ele e outro.
+##
+## Num campo de batalha a camera segue a UNIDADE: o tabuleiro e maior que a
+## tela, e o que importa e quem esta jogando o turno. `VIES_CENTRO` de 0,18 puxa
+## so um pouco para o meio, o bastante para nao perder o contexto.
+##
+## Um comodo cabe inteiro na tela, e ai a regra se inverte. Seguindo a pessoa, a
+## sala escorrega para cima e sobra um terco de tela preta embaixo — foi o que a
+## captura mostrou. Com o vies quase todo no meio do comodo, o quarto fica
+## centrado e a pessoa anda dentro dele, que e o que a referencia faz: la a
+## camera de interior nao segue ninguem, e fixa por comodo.
+##
+## A distancia tambem encolhe. Nove e meia foi medida para um tabuleiro de
+## batalha; num quarto de sete por seis ela deixa o comodo pequeno no meio da
+## tela e mostra o lado de fora da caixa.
+const VIES_SALA := 0.88
+const DIST_SALA := 7.4
+
+var _vies := VIES_CENTRO
+var _dist_jogo := DIST_JOGO
+
+
+## Passa a enquadrar como SALA. So a cena de interior chama; a batalha nunca.
+func enquadrar_sala() -> void:
+	_vies = VIES_SALA
+	_dist_jogo = DIST_SALA
+
+
 func focar_unidade(pos: Vector3) -> void:
 	acordar()
 	## O enquadramento de jogo é o estado de repouso da batalha, e é aqui que o
 	## empréstimo de `focar_golpe` é devolvido.
 	retomar_angulo_do_jogador()
 	var meio := terreno.centro() if terreno != null else pos
-	_pivo_alvo = pos.lerp(meio, VIES_CENTRO) + Vector3(0.0, -_desvio_hud, 0.0)
+	_pivo_alvo = pos.lerp(meio, _vies) + Vector3(0.0, -_desvio_hud, 0.0)
 	_pitch_alvo = PITCH_JOGO
 	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
 	## entorno foi posto logo depois da órbita da tela larga, então numa tela
@@ -317,7 +345,7 @@ func focar_unidade(pos: Vector3) -> void:
 	##
 	## Perder um pouco de largura de tabuleiro numa tela de celular em pé é
 	## preço; ver o campo por trás de uma coluna não é preço, é defeito.
-	var recuo := DIST_JOGO * _compensacao_de_tela()
+	var recuo := _dist_jogo * _compensacao_de_tela()
 	if terreno != null:
 		var r := terreno.raio()
 		recuo = minf(recuo, dist_que_cabe(r,
