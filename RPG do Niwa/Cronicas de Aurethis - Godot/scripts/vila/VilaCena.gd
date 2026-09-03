@@ -183,6 +183,7 @@ func _montar_mundo() -> void:
 	## O recheio da sala tem de chegar ANTES de construir, como o bioma: os
 	## moveis nascem no mesmo laco que percorre as celulas bloqueadas.
 	terreno.definir_recheio(Vilas.moveis(id), Vilas.deco_parede(id), Vilas.tapetes(id))
+	terreno.definir_objetos(Vilas.objetos(id))
 	terreno.construir(grade)
 
 	cam = TacticsCamera.new()

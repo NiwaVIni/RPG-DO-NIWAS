@@ -566,6 +566,16 @@ var _paredes: Array[MeshInstance3D] = []
 var _moveis := {}
 ## O que fica pendurado nas paredes: `[{"lado": 0..3, "u": 0..1, "tipo": ...}]`.
 var _deco_parede: Array[Dictionary] = []
+## O que fica de pe na rua: `Vector2i -> tipo` (ver `MobiliaRua`).
+var _objetos := {}
+
+
+## A mobilia de rua de um povoado. Fica separada do recheio de sala pelo mesmo
+## motivo que aquele ficou separado do mapa: sao coisas de naturezas diferentes
+## que por acaso moram em celulas. Misturar as duas obrigaria todo leitor a
+## filtrar a que interessa a ele.
+func definir_objetos(quais: Dictionary) -> void:
+	_objetos = quais.duplicate()
 ## Onde ha tapete. Celula pisavel, entao mora fora do mapa ASCII.
 var _tapetes: Array[Vector2i] = []
 
@@ -1672,9 +1682,28 @@ func _com_fachada() -> bool:
 ## predio e o vizinho e o TIPO, que muda o numero de pavimentos e o que ha na
 ## fachada — variacao de arquitetura, e nao de borracha.
 func _montar_predio(c: Vector2i) -> void:
+	## Celula de altura ZERO com bloqueio e mobilia de rua, e nao predio: e o
+	## que o simbolo "o" quer dizer (ver `BattleGrid.SIMBOLOS`). A altura nao e
+	## um detalhe de desenho aqui, e a propria distincao entre construcao e
+	## coisa posta na rua.
+	if grid.altura(c) == 0:
+		_montar_objeto(c)
+		return
 	var no := Fachadas.montar(Fachadas.tipo_de(c), _b)
 	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
 		float(c.y) * TILE)
+	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
+	_raiz_cenario.add_child(no)
+
+
+## Uma peca de mobilia de rua. O tipo vem dos dados; celula "o" sem tipo dito
+## recebe o marco, que e a peca mais neutra e a que menos chama atencao errada.
+func _montar_objeto(c: Vector2i) -> void:
+	var no := MobiliaRua.montar(String(_objetos.get(c, "marco")), _b)
+	no.position = Vector3(float(c.x) * TILE, 0.0, float(c.y) * TILE)
+	## Olha para dentro da rua, como o movel olha para dentro da sala: banco de
+	## costas para quem passa e um banco em que ninguem senta, e a placa de rua
+	## virada para a parede nao e placa nenhuma.
 	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
 	_raiz_cenario.add_child(no)
 

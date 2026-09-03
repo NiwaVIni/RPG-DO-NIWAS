@@ -87,18 +87,26 @@ const VILAS := {
 		## as entradas de beco. Fileira sem falha lê como muralha.
 		"mapa": [
 			"#,,,,,,,,,#",
-			"#,.......,#",
+			"#o.......o#",
 			"#,.......,,",
 			",,.......,#",
-			"#,.......,#",
-			"#,.......,#",
-			"#,,,,,,,,,#",
+			"#,.......o#",
+			"#o.......,#",
+			"#,,,,,,,,o#",
 			",,,,,.,,,,,",
 		],
 		"entrada": Vector2i(5, 6),
 		"saida": Vector2i(5, 7),
 		"portas": [{"cell": Vector2i(1, 2), "para": "ravena_taberna",
 			"nome": "a taberna"}],
+		## A mobilia da rua. Sao cinco pecas em onze por oito, e e pouco de
+		## proposito: rua entulhada e rua por onde nao se anda, e o calcamento
+		## vazio entre elas e o que da tamanho a cidade.
+		"objetos": {
+			Vector2i(1, 1): "poste", Vector2i(9, 1): "placa",
+			Vector2i(1, 5): "banco", Vector2i(9, 4): "floreira",
+			Vector2i(9, 6): "marco",
+		},
 		"npcs": [
 			{"id": "ravena_ferreira", "nome": "Ferreira",
 				"cell": Vector2i(2, 3), "paleta": "brasa",
@@ -439,6 +447,11 @@ static func e_dentro(id: String) -> bool:
 ## antes de o lugar existir. Sala guarda, porque nenhum mapa a conhece.
 static func nome(id: String) -> String:
 	return String(obter(id).get("nome", ""))
+
+
+## A mobilia de rua deste povoado: `Vector2i -> tipo`. Vazio para uma sala.
+static func objetos(id: String) -> Dictionary:
+	return obter(id).get("objetos", {})
 
 
 ## O recheio de uma sala: que movel fica em cada celula bloqueada, o que ha nas

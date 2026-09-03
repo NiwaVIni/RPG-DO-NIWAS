@@ -41,6 +41,13 @@ const SIMBOLOS := {
 	"3": {"terreno": "laje",     "altura": 3},
 	"m": {"terreno": "musgo",    "altura": 1},
 	"#": {"terreno": "coluna",   "altura": 1},
+	## "o" bloqueia como o "#", mas na altura ZERO.
+	##
+	## E o que a mobilia de rua precisa: poste, banco e floreira ficam de pe no
+	## calcamento, e o "#" os poria em cima de um degrau — um poste de luz num
+	## pedestal de meio metro. A diferenca entre os dois nao e visual, e de
+	## geografia: "#" e construcao, "o" e coisa POSTA na rua.
+	"o": {"terreno": "coluna",   "altura": 0},
 	"H": {"terreno": "coluna",   "altura": 2},
 	" ": {"terreno": "abismo",   "altura": 0},
 }

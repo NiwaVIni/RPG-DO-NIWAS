@@ -21,7 +21,7 @@ echo    CRONICAS DE AURETHIS - o que esta pronto para conferir
 echo   ================================================================
 echo.
 echo    [1]  Rodar as cinco suites de teste          (~2 min)
-echo         Deve dar 1159 e zero falhas.
+echo         Deve dar 1162 e zero falhas.
 echo.
 echo    [2]  Folha de POLIMENTO dos 16               (~1 min)
 echo         Os pes batem na linha? A altura fecha? O contorno esta limpo?
@@ -71,7 +71,7 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests) do (
   echo.
 )
 echo.
-echo   Somando as cinco: o esperado e 1159 e ZERO falhas.
+echo   Somando as cinco: o esperado e 1162 e ZERO falhas.
 pause
 goto MENU
 

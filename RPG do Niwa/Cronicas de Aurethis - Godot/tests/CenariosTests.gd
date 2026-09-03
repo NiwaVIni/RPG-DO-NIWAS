@@ -60,6 +60,7 @@ func _ready() -> void:
 	_teste_a_parede_da_frente_sai_da_frente()
 	_teste_o_recheio_das_salas()
 	_teste_os_moradores_passeiam()
+	_teste_a_mobilia_de_rua()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1094,6 +1095,47 @@ func _teste_o_recheio_das_salas() -> void:
 		"movel na borda esquerda olha para a direita")
 	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(6, 2), 7, 6), -PI * 0.5),
 		"e o da direita olha para a esquerda")
+
+
+## A mobilia de rua esta onde o mapa diz que ela esta.
+##
+## Este teste nasceu de um erro que eu ja tinha cometido uma vez com os moveis de
+## dentro de casa e cometi de novo na rua: escrevi a lista de objetos em (2,1) e
+## desenhei a celula "o" em (1,1). O resultado nao foi erro nenhum — o poste caiu
+## no padrao ("marco") e o "poste" declarado ficou numa celula pisavel, onde
+## objeto nenhum e construido. A rua saiu com cinco marcos iguais e eu so
+## descobri olhando a captura.
+##
+## As duas metades sao as mesmas do recheio das salas, e por isso ficam juntas
+## num teste so: objeto em celula que nao bloqueia e objeto que nunca aparece;
+## celula "o" sem objeto dito e o padrao entrando em silencio.
+func _teste_a_mobilia_de_rua() -> void:
+	print("
+[a mobilia de rua]")
+	var flutuando: Array[String] = []
+	var mudas: Array[String] = []
+	var tipo_torto: Array[String] = []
+	for id: String in Vilas.ordem():
+		var g := Vilas.grade(id)
+		var objs := Vilas.objetos(id)
+		for c: Vector2i in objs:
+			if g.pisavel(c) or g.altura(c) != 0:
+				flutuando.append("%s/%s" % [id, c])
+			if not MobiliaRua.TIPOS.has(String(objs[c])):
+				tipo_torto.append("%s/%s: %s" % [id, c, objs[c]])
+		for y: int in range(g.height):
+			for x: int in range(g.width):
+				var c2 := Vector2i(x, y)
+				## Celula que bloqueia na altura ZERO e mobilia de rua: e a
+				## definicao do simbolo "o". Na altura 1 e predio, e predio nao
+				## precisa ser declarado — o tipo dele sai da posicao.
+				if not g.pisavel(c2) and g.terreno(c2) != "abismo" 						and g.altura(c2) == 0 and not objs.has(c2):
+					mudas.append("%s/%s" % [id, c2])
+	_ok(flutuando.is_empty(), "todo objeto de rua fica numa celula \"o\"%s" % (
+		_poucos(flutuando)))
+	_ok(mudas.is_empty(), "e toda celula \"o\" tem objeto dito%s" % _poucos(mudas))
+	_ok(tipo_torto.is_empty(), "nenhum objeto de rua tem tipo que nao existe%s" % (
+		_poucos(tipo_torto)))
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.
