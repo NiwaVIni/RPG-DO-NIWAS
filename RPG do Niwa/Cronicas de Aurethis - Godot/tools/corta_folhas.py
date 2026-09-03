@@ -74,6 +74,7 @@ definicao; se elas nao forem as mesmas nos dois lados, os dois lados nao estao
 medindo a mesma coisa e a diferenca entre eles nao e informacao nenhuma.
 """
 from PIL import Image
+import colorsys
 import numpy as np
 from collections import deque
 import glob, os
@@ -652,115 +653,126 @@ def conferir_entradas(folhas):
 
 
 
-# ------------------------------------------------------ queda, de costas
+# --------------------------------------------------- queda emprestada
 #
-# Cinco herois nao tem quadro de DERROTA desenhado: Kobbin, Ronin, Bill,
-# Gabideus e Lucca. As folhas antigas nunca desenharam queda e nao ha linha HD
-# masculina livre para eles.
+# Cinco herois nao tem queda desenhada: Kobbin, Ronin, Bill, Gabideus e Lucca.
 #
-# Duas tentativas foram reprovadas antes desta, e as duas vale registrar porque
-# NENHUM NUMERO as separava da certa:
+# QUATRO TENTATIVAS DE CONSTRUIR UMA foram reprovadas pelo cliente, e ficam
+# escritas porque nenhuma delas era distinguivel por NUMERO:
 #
-#   1. girar o quadro de DANO. A pose de dano e um agachamento, e agachamento
-#      girado vira um bolo — o corpo nao le como deitado, le como alguem sentado
-#      de lado no ar.
-#   2. ACHATAR o quadro de costas sem girar. A proporcao ficava em 1,8, dentro
-#      da faixa das quedas desenhadas (1,07 a 2,63), os pes assentavam no chao e
-#      a razao largura/altura batia. E estava errado assim mesmo: achatado, o
-#      boneco continua com o cabelo EM CIMA e as botas EMBAIXO, empilhados. E um
-#      personagem espremido de pe, nao um corpo no chao.
+#   1. girar o quadro de DANO. Agachamento girado vira um bolo.
+#   2. ACHATAR o de costas. Razao largura/altura 1,8, dentro da faixa das onze
+#      desenhadas; pes no chao; e ainda assim um boneco espremido de pe, com o
+#      cabelo em cima e as botas embaixo.
+#   3. GIRAR o de costas. Composicao certa (corpo horizontal) e proporcao igual
+#      a das desenhadas — e mesmo assim "nao parece derrotado por nada": corpo
+#      ereto girado continua ereto, ombros alinhados e capa lisa.
+#   4. montar em tres faixas com angulos proprios. Faixa horizontal de um boneco
+#      de pe nao da membro, da lasca.
 #
-# O que as onze quedas DESENHADAS fazem, e que so aparece pondo lado a lado: o
-# corpo e HORIZONTAL. Cabelo num extremo, tronco no meio, botas no outro.
-#
-# Entao gira-se o quadro de COSTAS — que ja mostra nuca, costas e botas na ordem
-# certa — e achata-se ate a proporcao mediana das desenhadas. Girar o de costas
-# funciona onde girar o de dano falhou porque o corpo de costas esta ERETO: gira
-# reto, e o resultado deita reto.
-QUEDA_DE_COSTAS = ["heroi_00", "heroi_01", "heroi_02", "heroi_04", "heroi_06"]
-## As onze quedas desenhadas formam DOIS grupos, e a mediana das duas juntas
-## (2,02) nao servia para nenhum: ha as ACHATADAS, de 2,02 a 2,63, em que o
-## corpo esta esticado no chao, e as AMONTOADAS, de 1,07 a 1,47, em que ele
-## esta dobrado sobre si. O cliente apontou uma achatada como exemplo — a do
-## Reger, 95x38 —, entao o alvo e a mediana desse grupo.
-QUEDA_ASPECTO = 2.50
+# O que resolve nao e transformacao: e PEGAR UM CORPO CAIDO DESENHADO de uma
+# linha HD que ninguem usa e trocar a cor. Num corpo caido o que se le e massa
+# de cor — cabelo e roupa —, nao rosto nem postura. E retintar, ao contrario de
+# recortar, nao mexe em um pixel de silhueta.
+FOLHA_A = "herois_01_04_animacoes_expandidas.png"
+FOLHA_C = "herois_09_12_animacoes_expandidas.png"
+FOLHA_D = "herois_13_16_animacoes_expandidas.png"
+
+## arquetipo -> (folha, linha, peca da queda, [retintas])
+##
+## Retinta por JANELA DE MATIZ e nao por indice de regiao: indice muda se a
+## segmentacao mudar, matiz nao. ("claro", ...) pega cabelo branco, que nao tem
+## matiz para janela nenhuma.
+QUEDA_EMPRESTADA = {
+    ## Kobbin: e ELE MESMO — a linha HD 1 e a dele, e ficou livre quando ele
+    ## voltou para a arte antiga por causa da magia. So a capa muda, que la e
+    ## verde e na arte antiga e vermelha.
+    "heroi_00": (FOLHA_A, 0, 11, [("matiz", 70, 175, (170, 22, 14), 1.05)]),
+    ## Bill: corpo da HD 2. A juba e branca, e retintar branco preservando o
+    ## brilho devolve lavanda pastel — por isso o ganho cai para 0,52.
+    "heroi_01": (FOLHA_A, 1, 11, [("claro", (96, 44, 120), 0.52)]),
+    ## Gabideus: corpo da HD 10, que ja tem cabelo castanho. Azul -> agua do
+    ## lenco dele.
+    "heroi_02": (FOLHA_C, 1, 11, [("matiz", 175, 260, (46, 150, 152), 1.0)]),
+    ## Lucca: MESMO corpo do Gabideus, azul -> verde da capa. Ele estava na
+    ## HD 11 e saiu de la porque aquela linha traz um adorno de PENAS que ele
+    ## nao usa, e as penas se sobrepoem ao corpo: apagar abre buraco, cortar
+    ## reto nao alcanca e transplantar cabelo nao integra. Trocar de corpo
+    ## custou menos que remendar. Os dois dividem a POSE e diferem na cor.
+    "heroi_04": (FOLHA_C, 1, 11, [("matiz", 175, 260, (74, 108, 56), 0.95)]),
+    ## Ronin: corpo da HD 13. Juba rosa -> laranja dele, roxo -> aco escuro.
+    "heroi_06": (FOLHA_D, 0, 11, [("matiz", 320, 360, (214, 132, 40), 1.0),
+                                  ("matiz", 260, 320, (90, 92, 96), 0.9)]),
+}
 
 
-def _sem_sombra(img):
-    """Tira a elipse pintada sob os pes, que achatada viraria uma tarja."""
-    a = np.array(img.convert("RGBA")).astype(int)
-    ink = a[..., 3] > 40
-    if not ink.any():
-        return img
-    ys = np.where(ink)[0]
-    base, topo = ys.max(), ys.min()
-    ## Escurissima, e nao cinza-media: rgb(31,22,14) no Ronin, luminancia 22.
-    ## Um filtro que exigia luminancia acima de 40 achava zero justo nele.
-    lum = a[..., :3].mean(axis=2)
-    esc = ink & (np.ptp(a[..., :3], axis=2) < 34) & (lum > 8) & (lum < 78)
-    esc[:int(base - (base - topo) * 0.26), :] = False
-    b = a.copy()
-    b[esc] = 0
-    return Image.fromarray(b.astype(np.uint8))
+def _mascara_matiz(a, h0, h1, s_min=0.20, v_min=0.10):
+    m = a[..., 3] > 40
+    out = np.zeros(m.shape, bool)
+    for y, x in zip(*np.where(m)):
+        h, s, v = colorsys.rgb_to_hsv(*[c / 255.0 for c in a[y, x, :3]])
+        if s < s_min or v < v_min:
+            continue
+        g = h * 360.0
+        if ((h0 <= g <= h1) if h0 <= h1 else (g >= h0 or g <= h1)):
+            out[y, x] = True
+    return out
 
 
-def _apara_pontas(img, piso=0.22):
-    """Corta as colunas das PONTAS cuja coluna de tinta e fina demais.
-
-    Girado, o que apontava para baixo passa a apontar para o lado: a espada do
-    Ronin e a do Lucca ficavam esticadas para fora do corpo, e as quedas
-    desenhadas nao tem isso — nelas a arma some sob o corpo. Ponta fina na
-    extremidade e arma ou franja; tronco nunca e fino.
-
-    O piso e RELATIVO a coluna mais cheia, e nao um numero de pixels, porque os
-    cinco tem tamanhos diferentes.
-    """
-    a = np.array(img)
-    op = a[..., 3] > 40
-    if not op.any():
-        return img
-    col = op.sum(axis=0)
-    xs = np.where(col > 0)[0]
-    limite = col.max() * piso
-    x0, x1 = int(xs.min()), int(xs.max())
-    while x0 < x1 and col[x0] < limite:
-        x0 += 1
-    while x1 > x0 and col[x1] < limite:
-        x1 -= 1
-    b = a.copy()
-    b[:, :x0] = 0
-    b[:, x1 + 1:] = 0
-    return Image.fromarray(b)
+def _mascara_clara(a, v_min=0.62, s_max=0.22):
+    m = a[..., 3] > 40
+    out = np.zeros(m.shape, bool)
+    for y, x in zip(*np.where(m)):
+        _h, s, v = colorsys.rgb_to_hsv(*[c / 255.0 for c in a[y, x, :3]])
+        if v >= v_min and s <= s_max:
+            out[y, x] = True
+    return out
 
 
-def deitar_de_costas(img):
-    a = np.array(_sem_sombra(img))
-    ys, xs = np.where(a[..., 3] > 40)
-    if len(ys) == 0:
-        return None
-    rec = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-    ## Cabeca para a ESQUERDA, como a maioria das desenhadas.
-    gir = _apara_pontas(rec.transpose(Image.ROTATE_90))
-    bb = gir.getbbox()
-    if bb:
-        gir = gir.crop(bb)
-    alt = max(6, int(round(gir.size[0] / QUEDA_ASPECTO)))
-    if alt < gir.size[1]:
-        gir = gir.resize((gir.size[0], alt), Image.LANCZOS)
-    cel = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-    cel.alpha_composite(gir, ((L - gir.size[0]) // 2, CHAO - gir.size[1]))
-    return limpar_cacos(limpar_franja(cel))
+def _sem_cacos_mask(mask, minimo=4):
+    """Ilha de um ou dois pixels e sujeira de anti-serrilhado, nao e roupa."""
+    h, w = mask.shape
+    visto = np.zeros_like(mask); out = np.zeros_like(mask)
+    for y0 in range(h):
+        for x0 in range(w):
+            if not mask[y0, x0] or visto[y0, x0]:
+                continue
+            fila = deque([(y0, x0)]); visto[y0, x0] = True; comp = []
+            while fila:
+                y, x = fila.popleft(); comp.append((y, x))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = y + dy, x + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not visto[ny, nx]:
+                            visto[ny, nx] = True; fila.append((ny, nx))
+            if len(comp) >= minimo:
+                for y, x in comp:
+                    out[y, x] = True
+    return out
+
+
+def _retintar(a, mask, alvo, ganho=1.0, sat_min=0.45):
+    """Troca matiz e saturacao e PRESERVA o brilho — nele esta o sombreado."""
+    out = a.astype(float).copy()
+    ah, as_, _ = colorsys.rgb_to_hsv(*[c / 255.0 for c in alvo])
+    for y, x in zip(*np.where(mask)):
+        _h, s, v = colorsys.rgb_to_hsv(*[c / 255.0 for c in a[y, x, :3]])
+        ns = min(1.0, as_ * (sat_min + (1 - sat_min) * min(1.0, s / 0.5)))
+        nr, ng, nb = colorsys.hsv_to_rgb(ah, max(ns, as_ * sat_min), min(1.0, v * ganho))
+        out[y, x, :3] = [nr * 255, ng * 255, nb * 255]
+    return out.astype(np.uint8)
+
 
 
 # ------------------------------------------------- magia com efeito devolvido
 #
-# Duas linhas HD nao trazem quadro de aura: a da Lu e a do Bradesco. A magia
-# deles saia sendo uma pose parada, e o cliente viu.
+# Duas linhas HD nao trazem quadro de aura: a da Lu e a do Bradesco, e a magia
+# delas saia sendo uma pose parada.
 #
-# O conserto usa uma sobra do proprio corte. O rastro do golpe se SOLTA do corpo
+# O conserto usa uma sobra do proprio corte: o rastro do golpe se SOLTA do corpo
 # nessas folhas e vira uma peca sozinha — foi o que obrigou a escrever o mapa de
 # cada linha a mao. Essa peca e um efeito orfao, do mesmo personagem, com a
-# mesma luz e a mesma paleta: devolvida por cima da pose neutra, vira o quadro
+# mesma luz e a mesma paleta. Devolvida por cima da pose neutra, vira o quadro
 # de conjuracao que a linha nao tinha.
 def compor(base, efeito):
     """Poe o efeito centrado no corpo da pose."""
@@ -862,18 +874,28 @@ def main():
                    ALVO_MONS_ESPECIAL.get(nome, alvo_padrao), resumo,
                    "confere %.2f" % forca)
 
-    # ------------------------------------------------------- quedas deitadas
-    for prefixo in QUEDA_DE_COSTAS:
-        origem = "%s/%s_%d.png" % (DEST, prefixo, COSTAS)
-        if not os.path.exists(origem):
-            resumo.append("  %-18s SEM costas, queda nao gerada" % prefixo)
-            continue
-        caida = deitar_de_costas(Image.open(origem).convert("RGBA"))
-        if caida is None:
-            resumo.append("  %-18s costas vazio, queda nao gerada" % prefixo)
-            continue
-        caida.save("%s/%s_%d.png" % (DEST, prefixo, DERROTA))
-        resumo.append("  %-18s queda, do quadro de costas" % prefixo)
+    # ---------------------------------------------------- quedas emprestadas
+    for prefixo, (folha, linha, peca, retintas) in QUEDA_EMPRESTADA.items():
+        im = Image.open(os.path.join(FONTE_HD, folha)).convert("RGBA")
+        a = np.array(im); m = fundo_claro(a, 200)
+        y0, y1 = faixas(m.sum(axis=1), 3, 40)[linha]
+        recs = poses_do_bloco(a, m, y0, y1, 0, im.size[0] - 1, 1, HD_POR_LINHA)
+        assert len(recs) == HD_POR_LINHA,             "%s linha %d saiu com %d pecas" % (folha, linha, len(recs))
+        k = ALVO_HEROI / float(recs[0].size[1])
+        cel = limpar_cacos(limpar_franja(encaixar(recs[peca], k)))
+        arr = np.array(cel)
+        tocados = 0
+        for reg in retintas:
+            if reg[0] == "claro":
+                mk = _mascara_clara(arr); alvo, ganho = reg[1], reg[2]
+            else:
+                mk = _mascara_matiz(arr, reg[1], reg[2]); alvo, ganho = reg[3], reg[4]
+            mk = _sem_cacos_mask(mk)
+            tocados += int(mk.sum())
+            arr = _retintar(arr, mk, alvo, ganho=ganho)
+        Image.fromarray(arr).save("%s/%s_%d.png" % (DEST, prefixo, DERROTA))
+        resumo.append("  %-18s queda emprestada (linha %d), %d px retintados"
+                      % (prefixo, linha, tocados))
 
     print("\n".join(resumo))
     print("\ncelula %dx%d, chao em y=%d — %d arquivos"
