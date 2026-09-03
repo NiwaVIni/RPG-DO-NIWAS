@@ -350,6 +350,27 @@ const POSE_PARA_COLUNA := {
 ## Um pixel, e só no tronco, de propósito. Deformar o corpo inteiro é o que o
 ## cliente rejeitou duas vezes no ataque, e o ataque continua sem nada disto:
 ## nenhuma pose do golpe está nesta tabela.
+## As derivadas que valem SÓ de frente e de costas.
+##
+## De perfil a folha entrega dois desenhos distintos para a caminhada, e a
+## caminhada acontece sozinha — mexer neles seria deformar arte boa. De frente e
+## de costas ela entrega UM, e é aí que o corpo precisa de ajuda.
+##
+## Esta tabela é consultada antes da geral (ver `resolver`), e é a única coisa
+## no arquivo que depende da vista. Vale a exceção: o defeito que ela conserta
+## também só existe numa vista.
+const DERIVADA_CHAPADA := {
+	"andar_a": "passada_e",
+	"andar_b": "passada_d",
+	"correr_a": "passada_e",
+	"correr_ar": "passada_d",
+	## `salto` cai no mesmo quadro derivado de `andar_a2` se usar "respiro",
+	## e dois quadros iguais no meio do ciclo devolvem metade do defeito. Com
+	## "passo" as quatro imagens do ciclo de frente ficam distintas:
+	## passada esquerda, pernas descendo, tronco descendo, passada direita.
+	"salto": "passo",
+}
+
 const DERIVADA := {
 	"parado2": "respiro",
 	"andar_a2": "respiro",
@@ -536,7 +557,11 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 		return vazio
 	## A derivada entra na CHAVE do cache: parado e `parado2` saem da mesma
 	## célula e têm de virar duas texturas diferentes.
+	## De frente e de costas, a caminhada usa a derivada FORTE. Ver
+	## `DERIVADA_CHAPADA`: é onde a folha só tem uma imagem por direção.
 	var derivada := String(DERIVADA.get(pose, ""))
+	if vista != "perfil" and DERIVADA_CHAPADA.has(pose):
+		derivada = String(DERIVADA_CHAPADA[pose])
 	## Célula pedida ausente e pose de reação: reconstrói em vez de só recuar.
 	## Ver `SOCORRO` — é o que impede metade do elenco de apanhar em pé.
 	if coluna != desejada and SOCORRO.has(desejada):
@@ -608,6 +633,10 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 		img = _respirar(img)
 	elif derivada == "passo":
 		img = _passo(img)
+	elif derivada == "passada_e":
+		img = _passada(img, 1)
+	elif derivada == "passada_d":
+		img = _passada(img, -1)
 	elif derivada == "cambaleio":
 		img = _comprimir(img, QUEDA_ALTURA, QUEDA_LARGURA)
 	elif derivada == "cambaleio_b":
@@ -641,14 +670,107 @@ static func _passo(origem: Image) -> Image:
 
 	var d := _passos(origem, 1)
 	var saida := Image.create_empty(l, a, false, origem.get_format())
-	## Pernas primeiro, um pixel abaixo. A última linha cai fora do quadro, e
-	## cair fora é o certo: é o pixel do chão, e o pé continua encostado nele.
-	saida.blit_rect(origem, Rect2i(0, cintura, l, a - cintura - d),
-		Vector2i(0, cintura + d))
+	## Pernas primeiro, `d` pixels abaixo, e a cópia começa `d` ACIMA da cintura.
+	##
+	## Começava na própria cintura, e isso deixava `d` linhas vazias logo abaixo
+	## dela — uma fresta transparente atravessando o corpo. Com `d` valendo um
+	## pixel numa arte de cento e sessenta linhas ninguém viu por meses; a folha
+	## de conferência da caminhada mostrou na primeira olhada, e o mesmo erro
+	## estava na derivada nova, onde `d` é maior e o risco ficou grosso.
+	##
+	## Deslocar imagem é sempre a mesma conta: ou se traz o que entra pela borda,
+	## ou se deixa buraco.
+	saida.blit_rect(origem, Rect2i(0, cintura - d, l, a - cintura),
+		Vector2i(0, cintura))
 	## Tronco por cima, no lugar, misturando pelo alfa.
 	saida.blend_rect(origem, Rect2i(0, r.position.y, l, cintura - r.position.y),
 		Vector2i(0, r.position.y))
 	return saida
+
+
+## A PASSADA: uma perna vai à frente, a outra fica para trás.
+##
+## É a peça que faltava, e o cliente disse com todas as letras: "faça meus
+## personagens movimentarem as pernas quando andam". Andando de lado, a folha dá
+## dois perfis desenhados e a caminhada acontece. Andando de FRENTE ou de
+## COSTAS, a folha dá uma imagem só, e o `respiro` e o `passo` que a socorriam
+## deslocam UM PIXEL — o suficiente para o corpo respirar, longe do suficiente
+## para alguém ver perna se mexendo. O boneco lia como uma figura parada
+## deslizando pelo chão, que é exatamente o defeito que os dois vieram consertar
+## e consertaram só metade.
+##
+## Aqui a banda das pernas é cortada AO MEIO no eixo vertical, e as duas metades
+## andam em sentidos opostos: uma desce e avança, a outra sobe e recua. Duas
+## pernas, alternando. `sentido` +1 e -1 dão os dois quadros do ciclo.
+##
+## O corte ao meio é grosseiro e funciona porque o corpo visto de frente é
+## simétrico: a perna esquerda ocupa a metade esquerda do desenho e a direita a
+## direita. De perfil isso seria falso — uma perna está na frente da outra — e é
+## por isso que esta derivada NUNCA se aplica ao perfil (ver `resolver`).
+##
+## A passada sai da ALTURA DO CORPO, e não de um número de pixels.
+##
+## Comecei com dois pixels fixos e a folha de conferência mostrou o problema na
+## hora: a arte desenhada tem célula de cento e sessenta linhas, então dois
+## pixels são um e um quarto por cento do corpo — as pernas se mexiam, e
+## ninguém veria. O boneco gerado tem oitenta, e nele os mesmos dois pixels
+## valeriam o dobro. Número fixo em cima de duas resoluções diferentes acerta em
+## nenhuma das duas.
+##
+## Três e meio por cento da altura do corpo é o que dá passo visível nas duas: uns
+## cinco pixels na arte desenhada e três no gerado. O mínimo de dois existe para
+## um sprite muito pequeno não perder o passo por arredondamento.
+const PASSADA_FRACAO := 0.035
+const PASSADA_MIN := 2
+static func _passada(origem: Image, sentido: int) -> Image:
+	var r := origem.get_used_rect()
+	if r.size.y < 12 or r.size.x < 6:
+		return origem
+	var l := origem.get_width()
+	var a := origem.get_height()
+	var cintura: int = r.position.y + int(r.size.y * CINTURA)
+	var meio: int = r.position.x + int(r.size.x * 0.5)
+	var alto := a - cintura
+	var px := maxi(PASSADA_MIN, int(round(float(r.size.y) * PASSADA_FRACAO)))
+
+	var saida := Image.create_empty(l, a, false, origem.get_format())
+	## Cada metade das pernas desce puxando a CÓPIA DE CIMA junto.
+	##
+	## Este é o ponto em que a primeira versão errou, e o erro era visível: eu
+	## copiava a banda das pernas a partir da cintura e a colava `px` abaixo, o
+	## que deixava `px` linhas vazias logo abaixo da cintura. Na folha de
+	## conferência isso apareceu como um risco escuro atravessando o escudo, e a
+	## minha primeira explicação — "é o tronco que subiu" — estava errada: o
+	## risco continuava nos quadros em que o tronco não subia.
+	##
+	## Copiar a partir de `cintura - px` resolve sem tapar nada: o conteúdo desce
+	## os mesmos `px` e a faixa de cima é preenchida pelo pedaço de corpo que
+	## estava logo acima dela. Deslocar imagem é sempre isto — ou se traz o que
+	## entra, ou se deixa buraco.
+	var e_desce := sentido > 0
+	_meia_perna(saida, origem, 0, meio, cintura, px, e_desce)
+	_meia_perna(saida, origem, meio, l - meio, cintura, px, not e_desce)
+	## E o tronco por cima, com um pixel de balanço no contratempo: o corpo sobe
+	## quando a perna da frente estica. Sem ele a metade de cima fica rígida e a
+	## caminhada lê como pernas mexendo debaixo de uma estátua.
+	var bob := -maxi(1, px / 3) if sentido > 0 else 0
+	saida.blend_rect(origem,
+		Rect2i(0, r.position.y, l, cintura - r.position.y + absi(bob)),
+		Vector2i(0, r.position.y + bob))
+	return saida
+
+
+## Uma perna: a banda de `x` a `x + larg`, da cintura para baixo, descendo `px`
+## ou ficando onde está. Descendo, a cópia começa `px` acima da cintura — ver o
+## comentário em `_passada`.
+static func _meia_perna(saida: Image, origem: Image, x: int, larg: int,
+		cintura: int, px: int, desce: bool) -> void:
+	if larg <= 0:
+		return
+	var a := origem.get_height()
+	var de := cintura - px if desce else cintura
+	saida.blend_rect(origem, Rect2i(x, de, larg, a - cintura),
+		Vector2i(x, cintura))
 
 
 ## Quanto este corpo precisa encolher para ficar DEITADO.
