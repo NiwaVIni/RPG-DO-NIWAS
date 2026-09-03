@@ -658,20 +658,28 @@ def conferir_entradas(folhas):
 # Gabideus e Lucca. As folhas antigas nunca desenharam queda e nao ha linha HD
 # masculina livre para eles.
 #
-# PRIMEIRA TENTATIVA, REPROVADA: girar o quadro de dano noventa graus. A
-# proporcao batia com a das quedas desenhadas, os pes assentavam, e mesmo assim
-# o cliente reprovou de imediato — "completamente erradas". O motivo nao esta em
-# nenhum numero: a luz do desenho vem de cima, e girada ela passa a vir de lado.
-# Nenhuma medicao pega isso; so o olho.
+# Duas tentativas foram reprovadas antes desta, e as duas vale registrar porque
+# NENHUM NUMERO as separava da certa:
 #
-# O QUE FUNCIONA: achatar o quadro de COSTAS, sem girar nada. O corpo caido das
-# folhas HD mostra nuca, costas e botas — que e exatamente a composicao do
-# quadro de costas. Espremido contra o chao e alargado (massa nao some, ela se
-# espalha), ele le como alguem que desabou de bruços, e a luz continua certa
-# porque nada girou.
+#   1. girar o quadro de DANO. A pose de dano e um agachamento, e agachamento
+#      girado vira um bolo — o corpo nao le como deitado, le como alguem sentado
+#      de lado no ar.
+#   2. ACHATAR o quadro de costas sem girar. A proporcao ficava em 1,8, dentro
+#      da faixa das quedas desenhadas (1,07 a 2,63), os pes assentavam no chao e
+#      a razao largura/altura batia. E estava errado assim mesmo: achatado, o
+#      boneco continua com o cabelo EM CIMA e as botas EMBAIXO, empilhados. E um
+#      personagem espremido de pe, nao um corpo no chao.
+#
+# O que as onze quedas DESENHADAS fazem, e que so aparece pondo lado a lado: o
+# corpo e HORIZONTAL. Cabelo num extremo, tronco no meio, botas no outro.
+#
+# Entao gira-se o quadro de COSTAS — que ja mostra nuca, costas e botas na ordem
+# certa — e achata-se ate a proporcao mediana das desenhadas. Girar o de costas
+# funciona onde girar o de dano falhou porque o corpo de costas esta ERETO: gira
+# reto, e o resultado deita reto.
 QUEDA_DE_COSTAS = ["heroi_00", "heroi_01", "heroi_02", "heroi_04", "heroi_06"]
-QUEDA_ASPECTO = 1.75
-QUEDA_ALARGA = 1.22
+## Mediana medida nas onze quedas desenhadas (largura sobre altura da tinta).
+QUEDA_ASPECTO = 2.02
 
 
 def _sem_sombra(img):
@@ -698,11 +706,13 @@ def deitar_de_costas(img):
     if len(ys) == 0:
         return None
     rec = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-    larg = max(8, int(round(rec.size[0] * QUEDA_ALARGA)))
-    alt = max(6, int(round(larg / QUEDA_ASPECTO)))
-    rec = rec.resize((larg, min(alt, rec.size[1])), Image.LANCZOS)
+    ## Cabeca para a ESQUERDA, como a maioria das desenhadas.
+    gir = rec.transpose(Image.ROTATE_90)
+    alt = max(6, int(round(gir.size[0] / QUEDA_ASPECTO)))
+    if alt < gir.size[1]:
+        gir = gir.resize((gir.size[0], alt), Image.LANCZOS)
     cel = Image.new("RGBA", (L, A), (0, 0, 0, 0))
-    cel.alpha_composite(rec, ((L - rec.size[0]) // 2, CHAO - rec.size[1]))
+    cel.alpha_composite(gir, ((L - gir.size[0]) // 2, CHAO - gir.size[1]))
     return limpar_cacos(limpar_franja(cel))
 
 
