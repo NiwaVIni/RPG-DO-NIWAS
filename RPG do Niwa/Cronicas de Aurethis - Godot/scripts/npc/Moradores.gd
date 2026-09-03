@@ -53,6 +53,35 @@ const LISTA: Array[Dictionary] = [
 		"traje": "saia e bandeja", "adereco": ""},
 	{"id": "npc_mineiro", "nome": "Mineiro", "sexo": "homem",
 		"traje": "capacete de lanterna e casaco de pó", "adereco": "elmo_de_barra"},
+	## --- segunda leva: o que as cinco vilas ainda pediam ---------------------
+	##
+	## Escolhidos pela sessão do cenário para cobrir lugar, e não profissão: o
+	## cais de Selane, a praça de Ravena, o posto dos Marcos, o passo de
+	## Kernvalt e a boca da mina de Corvan.
+	##
+	## Duas ausências são deliberadas e vieram de lá: nada de mago, nada de
+	## mercenário. Aventureiro parado numa esquina promete uma missão que não
+	## existe.
+	{"id": "npc_pescador", "nome": "Pescador", "sexo": "homem",
+		"traje": "rede dobrada no ombro", "adereco": "capuz"},
+	{"id": "npc_estivadora", "nome": "Estivadora", "sexo": "mulher",
+		"traje": "faixa na testa e fardo", "adereco": "faixa"},
+	{"id": "npc_lavadeira", "nome": "Lavadeira", "sexo": "mulher",
+		"traje": "trouxa de roupa", "adereco": ""},
+	{"id": "npc_carpinteiro", "nome": "Carpinteiro", "sexo": "homem",
+		"traje": "serrote e avental de serragem", "adereco": "chapeu_aba"},
+	{"id": "npc_padeira", "nome": "Padeira", "sexo": "mulher",
+		"traje": "cesto de pães ao quadril", "adereco": ""},
+	{"id": "npc_escriba", "nome": "Escriba", "sexo": "homem",
+		"traje": "tábua de notas e manga de tinta", "adereco": "oculos_redondos"},
+	{"id": "npc_batedor", "nome": "Batedora", "sexo": "mulher",
+		"traje": "capa curta de estrada e mapa", "adereco": "capuz_de_pele"},
+	{"id": "npc_cabo", "nome": "Cabo de guarda", "sexo": "homem",
+		"traje": "mais velho que o recruta", "adereco": "elmo_alado"},
+	{"id": "npc_peneiradora", "nome": "Peneiradora", "sexo": "mulher",
+		"traje": "joelhos sujos e bateia", "adereco": "faixa"},
+	{"id": "npc_velho_da_mina", "nome": "Velho da mina", "sexo": "homem",
+		"traje": "bengala e casaco de pó", "adereco": ""},
 ]
 
 

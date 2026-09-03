@@ -464,6 +464,86 @@ const PALETAS := {
 	"manto": Color(0.40, 0.34, 0.26),
 	"chapeu": "elmo_de_barra", "arma": SEM_ARMA, "capa": false,
 },
+## --- MORADORES, SEGUNDA LEVA -----------------------------------------------
+##
+## Mesma regra da primeira: `roupa` clara ou saturada, porque a rua da vila é
+## escura. Aqui a peça clara quase sempre É o objeto de trabalho — a rede, o
+## fardo, a trouxa, o cesto de pães, a tábua de notas, o mapa, a bateia —, então
+## a cor do torso os acompanha em vez de brigar com eles.
+##
+## Duas reutilizações que o gerador já sabia desenhar e que caem bem aqui: o
+## escriba usa `oculos_redondos`, e a BENGALA do velho da mina é o
+## `cajado_torto` — um cajado torto lido como bordão de quem anda devagar.
+"npc_pescador": {
+	"pele": Color(0.78, 0.60, 0.46), "cabelo": Color(0.26, 0.22, 0.18),
+	"roupa": Color(0.74, 0.88, 0.84), "acento": Color(0.36, 0.54, 0.56),
+	"couro": Color(0.40, 0.30, 0.20), "metal": Color(0.64, 0.66, 0.68),
+	"manto": Color(0.30, 0.46, 0.48),
+	"chapeu": "capuz", "arma": SEM_ARMA, "capa": false,
+},
+"npc_estivadora": {
+	"pele": Color(0.70, 0.50, 0.36), "cabelo": Color(0.16, 0.14, 0.12),
+	"roupa": Color(0.88, 0.70, 0.46), "acento": Color(0.60, 0.38, 0.22),
+	"couro": Color(0.34, 0.24, 0.16), "metal": Color(0.62, 0.62, 0.60),
+	"manto": Color(0.46, 0.32, 0.20),
+	"chapeu": "faixa", "arma": SEM_ARMA, "capa": false,
+},
+"npc_lavadeira": {
+	"pele": Color(0.84, 0.66, 0.52), "cabelo": Color(0.34, 0.24, 0.16),
+	"roupa": Color(0.92, 0.92, 0.88), "acento": Color(0.56, 0.70, 0.74),
+	"couro": Color(0.42, 0.30, 0.20), "metal": Color(0.66, 0.66, 0.64),
+	"manto": Color(0.60, 0.70, 0.72),
+	"chapeu": "", "arma": SEM_ARMA, "capa": false,
+},
+"npc_carpinteiro": {
+	"pele": Color(0.80, 0.62, 0.48), "cabelo": Color(0.38, 0.26, 0.16),
+	"roupa": Color(0.86, 0.78, 0.58), "acento": Color(0.66, 0.46, 0.26),
+	"couro": Color(0.44, 0.32, 0.20), "metal": Color(0.70, 0.72, 0.74),
+	"manto": Color(0.50, 0.36, 0.22),
+	"chapeu": "chapeu_aba", "arma": SEM_ARMA, "capa": false,
+},
+"npc_padeira": {
+	"pele": Color(0.86, 0.70, 0.56), "cabelo": Color(0.48, 0.32, 0.18),
+	"roupa": Color(0.94, 0.86, 0.66), "acento": Color(0.80, 0.56, 0.30),
+	"couro": Color(0.44, 0.32, 0.22), "metal": Color(0.64, 0.64, 0.62),
+	"manto": Color(0.72, 0.52, 0.30),
+	"chapeu": "", "arma": SEM_ARMA, "capa": false,
+},
+"npc_escriba": {
+	"pele": Color(0.82, 0.66, 0.54), "cabelo": Color(0.28, 0.22, 0.18),
+	"roupa": Color(0.84, 0.82, 0.90), "acento": Color(0.44, 0.40, 0.58),
+	"couro": Color(0.38, 0.28, 0.20), "metal": Color(0.66, 0.66, 0.68),
+	"manto": Color(0.38, 0.34, 0.50),
+	"chapeu": "oculos_redondos", "arma": SEM_ARMA, "capa": false,
+},
+"npc_batedor": {
+	"pele": Color(0.76, 0.58, 0.44), "cabelo": Color(0.30, 0.20, 0.14),
+	"roupa": Color(0.80, 0.88, 0.72), "acento": Color(0.48, 0.58, 0.38),
+	"couro": Color(0.36, 0.28, 0.18), "metal": Color(0.62, 0.64, 0.62),
+	"manto": Color(0.42, 0.52, 0.34),
+	"chapeu": "capuz_de_pele", "arma": SEM_ARMA, "capa": true,
+},
+"npc_cabo": {
+	"pele": Color(0.74, 0.56, 0.42), "cabelo": Color(0.70, 0.68, 0.64),
+	"roupa": Color(0.78, 0.80, 0.86), "acento": Color(0.84, 0.68, 0.32),
+	"couro": Color(0.36, 0.26, 0.18), "metal": Color(0.72, 0.74, 0.78),
+	"manto": Color(0.30, 0.36, 0.48),
+	"chapeu": "elmo_alado", "arma": "espada_ferro", "capa": false,
+},
+"npc_peneiradora": {
+	"pele": Color(0.72, 0.54, 0.40), "cabelo": Color(0.22, 0.18, 0.14),
+	"roupa": Color(0.86, 0.84, 0.60), "acento": Color(0.58, 0.62, 0.36),
+	"couro": Color(0.34, 0.26, 0.18), "metal": Color(0.68, 0.70, 0.70),
+	"manto": Color(0.44, 0.40, 0.24),
+	"chapeu": "faixa", "arma": SEM_ARMA, "capa": false,
+},
+"npc_velho_da_mina": {
+	"pele": Color(0.78, 0.64, 0.52), "cabelo": Color(0.84, 0.84, 0.82),
+	"roupa": Color(0.88, 0.82, 0.70), "acento": Color(0.62, 0.54, 0.38),
+	"couro": Color(0.40, 0.32, 0.22), "metal": Color(0.62, 0.62, 0.60),
+	"manto": Color(0.52, 0.46, 0.34),
+	"chapeu": "", "arma": "cajado_torto", "capa": false,
+},
 }
 
 ## Criaturas. UMA SILHUETA POR FAMÍLIA, e a cor só depois disso.
