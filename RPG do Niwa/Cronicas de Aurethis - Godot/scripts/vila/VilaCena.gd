@@ -305,6 +305,24 @@ func _montar_gente() -> void:
 ## impede o jogador de atravessar uma pessoa, sem uma segunda regra de colisão
 ## escrita só para a vila.
 func _morador(n: Dictionary) -> TacticalUnit:
+	## Quem tem ARQUÉTIPO de morador sai de `Moradores`, e não de uma paleta
+	## solta: o arquétipo carrega roupa, adereço e a regra de não ter arma na
+	## mão. Antes, um morador era um herói repintado, e o taberneiro da praça
+	## aparecia de escudo.
+	##
+	## O `paleta` continua na tabela e continua servindo de recuo, porque estes
+	## dez são PROVISÓRIOS (ver `Moradores.PROVISORIO`) — o dia em que um id de
+	## arquétipo sumir, a vila tem de continuar montando gente em vez de abrir
+	## um buraco onde estava alguém.
+	var arquetipo := String(n.get("morador", ""))
+	if arquetipo != "":
+		var pronto := Moradores.unidade(arquetipo)
+		if pronto != null:
+			pronto.unit_name = String(n["nome"])
+			pronto.visual_seed = abs(String(n["id"]).hash()) % 1000
+			pronto.cell = Vector2i(n["cell"])
+			pronto.facing = _rumo(pronto.cell, Vector2i(Vilas.obter(id)["entrada"]))
+			return pronto
 	var u := TacticalUnit.new()
 	u.unit_name = String(n["nome"])
 	u.palette_key = String(n["paleta"])
