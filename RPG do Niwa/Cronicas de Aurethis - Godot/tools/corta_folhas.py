@@ -678,8 +678,12 @@ def conferir_entradas(folhas):
 # funciona onde girar o de dano falhou porque o corpo de costas esta ERETO: gira
 # reto, e o resultado deita reto.
 QUEDA_DE_COSTAS = ["heroi_00", "heroi_01", "heroi_02", "heroi_04", "heroi_06"]
-## Mediana medida nas onze quedas desenhadas (largura sobre altura da tinta).
-QUEDA_ASPECTO = 2.02
+## As onze quedas desenhadas formam DOIS grupos, e a mediana das duas juntas
+## (2,02) nao servia para nenhum: ha as ACHATADAS, de 2,02 a 2,63, em que o
+## corpo esta esticado no chao, e as AMONTOADAS, de 1,07 a 1,47, em que ele
+## esta dobrado sobre si. O cliente apontou uma achatada como exemplo — a do
+## Reger, 95x38 —, entao o alvo e a mediana desse grupo.
+QUEDA_ASPECTO = 2.50
 
 
 def _sem_sombra(img):
@@ -700,6 +704,35 @@ def _sem_sombra(img):
     return Image.fromarray(b.astype(np.uint8))
 
 
+def _apara_pontas(img, piso=0.22):
+    """Corta as colunas das PONTAS cuja coluna de tinta e fina demais.
+
+    Girado, o que apontava para baixo passa a apontar para o lado: a espada do
+    Ronin e a do Lucca ficavam esticadas para fora do corpo, e as quedas
+    desenhadas nao tem isso — nelas a arma some sob o corpo. Ponta fina na
+    extremidade e arma ou franja; tronco nunca e fino.
+
+    O piso e RELATIVO a coluna mais cheia, e nao um numero de pixels, porque os
+    cinco tem tamanhos diferentes.
+    """
+    a = np.array(img)
+    op = a[..., 3] > 40
+    if not op.any():
+        return img
+    col = op.sum(axis=0)
+    xs = np.where(col > 0)[0]
+    limite = col.max() * piso
+    x0, x1 = int(xs.min()), int(xs.max())
+    while x0 < x1 and col[x0] < limite:
+        x0 += 1
+    while x1 > x0 and col[x1] < limite:
+        x1 -= 1
+    b = a.copy()
+    b[:, :x0] = 0
+    b[:, x1 + 1:] = 0
+    return Image.fromarray(b)
+
+
 def deitar_de_costas(img):
     a = np.array(_sem_sombra(img))
     ys, xs = np.where(a[..., 3] > 40)
@@ -707,7 +740,10 @@ def deitar_de_costas(img):
         return None
     rec = Image.fromarray(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
     ## Cabeca para a ESQUERDA, como a maioria das desenhadas.
-    gir = rec.transpose(Image.ROTATE_90)
+    gir = _apara_pontas(rec.transpose(Image.ROTATE_90))
+    bb = gir.getbbox()
+    if bb:
+        gir = gir.crop(bb)
     alt = max(6, int(round(gir.size[0] / QUEDA_ASPECTO)))
     if alt < gir.size[1]:
         gir = gir.resize((gir.size[0], alt), Image.LANCZOS)
