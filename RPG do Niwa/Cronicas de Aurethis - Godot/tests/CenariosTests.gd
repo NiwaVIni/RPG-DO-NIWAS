@@ -64,6 +64,7 @@ func _ready() -> void:
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
 	_teste_o_ceu_do_mundo_se_mexe()
+	_teste_as_marcas_da_mira()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1292,6 +1293,53 @@ func _teste_o_ceu_do_mundo_se_mexe() -> void:
 	_ok(andou == antes.size(), "e todas derivam com o tempo (%d de %d)" % [
 		andou, antes.size()])
 	cena.queue_free()
+
+
+## As duas marcas que o video de batalha mostra e que a nossa tela nao tinha: a
+## mira de area DESENHADA SO EM CONTORNO, e o nome da acao pendurado em quem age.
+##
+## Nenhuma das duas se prova montando a batalha inteira — ela custa um tabuleiro,
+## uma party e um turno —, e as duas tem uma propriedade que se prova sozinha e
+## que e exatamente a que quebra se alguem desfizer o conserto.
+func _teste_as_marcas_da_mira() -> void:
+	print("
+[as marcas da mira]")
+
+	## (1) Toda camada declarada como VAZADA tem de existir na tabela de cores.
+	##
+	## O par cor/vazada era uma comparacao de texto solta no meio do laco de
+	## montagem — `chave == "previa_golpe"` —, e um nome errado ali nao da erro
+	## nenhum: a camada simplesmente sai PREENCHIDA, cobrindo o que estava
+	## embaixo. E o defeito favorito deste projeto, o valor padrao silencioso,
+	## agora numa tabela onde da para cobrar.
+	var orfas: Array[String] = []
+	for chave: String in TileOverlay.VAZADAS:
+		if not TileOverlay.CORES.has(chave):
+			orfas.append(chave)
+	_ok(orfas.is_empty(), "toda camada vazada existe na tabela de cores%s" % (
+		_poucos(orfas)))
+	_ok(TileOverlay.VAZADAS.has("area"),
+		"e a mira de area e contorno, e nao preenchimento")
+
+	## (2) O rotulo de acao FICA sobre quem age, e fica ACIMA da seta de turno.
+	##
+	## A altura e a cobranca de verdade. A primeira versao nasceu a 1,72 e ficou
+	## atras do triangulo que marca de quem e a vez — as duas marcas caem sobre a
+	## MESMA pessoa no MESMO instante, e sobravam metades de palavra dos dois
+	## lados da seta. `BattleFX.etiqueta`, que conta acontecimento, mira 1,95; o
+	## rotulo de estado tem de passar disso.
+	var pai := Node3D.new()
+	add_child(pai)
+	var l := BattleFX.rotulo_acao(pai, Vector3.ZERO, "Furo de Linha")
+	_ok(l != null and l.get_parent() == pai, "o rotulo de acao nasce em quem age")
+	if l != null:
+		_ok(l.text == "Furo de Linha", "com o nome da acao escrito nele")
+		_ok(l.position.y > 1.95, "e acima da altura da etiqueta de acontecimento"
+			+ " (%.2f)" % l.position.y)
+		## Opaco: `etiqueta` some por animacao de alfa, e este NAO pode sumir —
+		## ele conta um estado que continua depois de a animacao acabar.
+		_ok(is_equal_approx(l.modulate.a, 1.0), "e sem desbotar sozinho")
+	pai.queue_free()
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.

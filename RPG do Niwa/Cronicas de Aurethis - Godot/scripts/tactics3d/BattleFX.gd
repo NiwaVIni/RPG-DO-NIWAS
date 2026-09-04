@@ -56,6 +56,51 @@ static func etiqueta(pai: Node3D, pos: Vector3, texto: String, cor: Color) -> vo
 	tw.tween_callback(l.queue_free)
 
 
+## A etiqueta da AÇÃO EM CURSO, sobre a cabeça de quem age. Fica; não sobe e
+## não some.
+##
+## É a irmã de `etiqueta` e a diferença entre as duas é toda a razão desta
+## existir. `etiqueta` conta um acontecimento — "crítico", "errou", "pelas
+## costas" — e por isso ela nasce, sobe e morre: o acontecimento já passou. Esta
+## conta um ESTADO — "estou mirando um ataque" —, e estado que se apaga sozinho
+## mente, porque o estado continua lá depois de a animação acabar.
+##
+## Vem do vídeo de referência, onde a palavra ATK aparece em amarelo sobre quem
+## vai golpear e permanece o tempo todo em que o jogador move a mira. Ela
+## responde a pergunta que a barra de baixo não responde: a barra diz QUE ação
+## está escolhida, e esta diz DE QUEM ela é — e no instante da mira o cursor
+## está longe do dono, muitas vezes fora do alcance da vista.
+##
+## Devolve o nó porque quem a criou é quem sabe quando o estado acaba. Uma
+## etiqueta de estado que se limpasse sozinha por cronômetro seria a etiqueta
+## de acontecimento de novo, com outro nome.
+static func rotulo_acao(pai: Node3D, pos: Vector3, texto: String,
+		cor := Color(1.0, 0.82, 0.22)) -> Label3D:
+	var l := Label3D.new()
+	l.text = texto
+	l.font_size = 38
+	## Contorno GROSSO, e escuro. A etiqueta fica sobre o campo de batalha, que
+	## tem pedra clara, grama e sombra no mesmo quadro: sem contorno ela some
+	## sobre um dos três, e qual dos três depende de onde o jogador parou.
+	l.outline_size = 18
+	l.outline_modulate = Color(0.05, 0.04, 0.03, 1.0)
+	l.modulate = cor
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.pixel_size = 0.0026
+	## ACIMA da seta de turno, e nao na altura dela.
+	##
+	## A 1,72 a etiqueta nascia atras do triangulo que marca de quem e a vez, e
+	## as duas coisas se comiam: sobrava meia palavra de cada lado da seta. Sao
+	## as duas marcas que ficam sobre a MESMA pessoa no MESMO instante, entao
+	## elas nao podem disputar altura — a seta fica na cabeca, o nome da acao
+	## fica acima dela.
+	l.position = pos + Vector3(0.0, 2.24, 0.0)
+	l.name = "RotuloAcao"
+	pai.add_child(l)
+	return l
+
+
 ## Impacto de golpe físico: um clarão curto e um anel que abre no chão.
 static func impacto(pai: Node3D, pos: Vector3, cor: Color) -> void:
 	_clarao(pai, pos + Vector3(0.0, 0.7, 0.0), cor, 0.5, 0.22)

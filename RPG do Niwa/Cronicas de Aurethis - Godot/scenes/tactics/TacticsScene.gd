@@ -85,6 +85,9 @@ var _cursor := Vector2i.ZERO
 var _mira_skill: TacticalSkill = null
 ## Id do item sendo mirado, vazio quando a mira e de ataque ou habilidade.
 var _mira_item := ""
+## A etiqueta de "estou mirando isto", pendurada em quem age. Guardada porque
+## quem a apaga é o fim do estado, e não um cronômetro — ver `BattleFX`.
+var _rotulo_acao: Label3D = null
 ## "acoes" ou "itens" — de qual lista o menu esta mostrando.
 var _menu_modo := "acoes"
 ## Guardados para o cancelamento devolver a unidade exatamente onde estava.
@@ -997,6 +1000,36 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 					hud.mostrar_unidade(vivos_ini[0])
 					print("[bicho] %d em campo, familia %s" % [
 						vivos_ini.size(), vivos_ini[0].palette_key])
+			"mira":
+				## Para na MIRA de uma habilidade de area, que e o unico estado
+				## em que o contorno branco da mira e a etiqueta de acao existem
+				## ao mesmo tempo — e portanto o unico quadro em que da para
+				## conferir os dois contra o video de referencia.
+				##
+				## Escolhe a primeira habilidade que TEM area. Sem esse filtro a
+				## captura caia numa habilidade de alvo unico e saia sem contorno
+				## nenhum, e a conferencia dava "nao mudou nada" com a mudanca
+				## inteira no lugar.
+				## Procura no ELENCO inteiro, e nao so em quem esta jogando o
+				## turno: quem calha de comecar pode nao ter magia de area
+				## nenhuma — foi o que aconteceu na primeira tentativa, e a
+				## captura saiu com o menu aberto fingindo que nada mudara.
+				## O que esta captura confere e a CAMADA de mira, e a camada nao
+				## depende de quem conjura.
+				var com_area: TacticalSkill = null
+				for quem: TacticalUnit in batalha.aliados:
+					for h: TacticalSkill in quem.skills:
+						if h.area_ativa():
+							com_area = h
+							break
+					if com_area != null:
+						break
+				if com_area == null:
+					push_warning("ninguem em campo tem habilidade de area")
+					return
+				_entrar_mira(com_area)
+				print("[mira] %s mirando %s (%s %d)" % [
+					u.unit_name, com_area.nome, com_area.forma, com_area.tamanho])
 			"rede":
 				_abrir_rede()
 			"poses":
@@ -1442,6 +1475,7 @@ func _entrar_mira(s: TacticalSkill) -> void:
 	_cursor = _primeiro_alvo(tiles, s)
 	overlay.mostrar_cursor(true)
 	overlay.mover_cursor(_cursor)
+	_marcar_acao_em_curso("Atacar" if s == null else s.nome)
 	_atualizar_mira()
 
 
@@ -1465,6 +1499,21 @@ func _primeiro_alvo(tiles: Array, s: TacticalSkill) -> Vector2i:
 		elif batalha.alvo_valido(s, c) and batalha.grid.ocupante(c) != null:
 			return c
 	return tiles[0] if not tiles.is_empty() else batalha.atual.cell
+
+
+## Põe (ou troca) a etiqueta de ação sobre quem está agindo. Ver
+## `BattleFX.rotulo_acao`.
+func _marcar_acao_em_curso(texto: String) -> void:
+	_limpar_rotulo_de_acao()
+	if batalha == null or batalha.atual == null or terreno == null:
+		return
+	_rotulo_acao = BattleFX.rotulo_acao(fx, terreno.topo(batalha.atual.cell), texto)
+
+
+func _limpar_rotulo_de_acao() -> void:
+	if _rotulo_acao != null and is_instance_valid(_rotulo_acao):
+		_rotulo_acao.queue_free()
+	_rotulo_acao = null
 
 
 ## Redesenha a prévia de área e mostra a ficha de quem está sob o cursor. É o
@@ -2700,6 +2749,17 @@ func _process(_delta: float) -> void:
 	if cam.esta_passeando():
 		## Durante o passeio a lista precisa acompanhar quem ainda está vivo.
 		_atualizar_candidatos_camera()
+	## A etiqueta de ação se apaga quando o estado deixa de ser MIRAR, e isso é
+	## conferido AQUI e não nas saídas.
+	##
+	## Sai-se da mira por dez portas — confirmou, cancelou, o alvo morreu, o
+	## turno passou, a batalha acabou —, e uma limpeza escrita em cada porta é
+	## uma limpeza que a décima primeira porta vai esquecer. Uma etiqueta
+	## esquecida fica flutuando sobre um campo em que ninguém está mirando nada,
+	## e o jogador não tem como saber que ela mente.
+	if _estado != Estado.MIRAR and _rotulo_acao != null:
+		_limpar_rotulo_de_acao()
+
 	## O menu acompanha quem age, todo quadro.
 	##
 	## Ancorar so na abertura nao basta: `focar_unidade` move a camera POR

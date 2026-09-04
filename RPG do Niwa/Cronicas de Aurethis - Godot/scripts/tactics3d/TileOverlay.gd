@@ -30,8 +30,20 @@ const CORES := {
 	"movimento": Color(0.20, 0.24, 0.68, 0.55),
 	## Vermelho quente: onde a arma alcança.
 	"ataque":    Color(1.00, 0.30, 0.24, 0.48),
-	## Âmbar: a área que a habilidade vai cobrir.
-	"area":      Color(1.00, 0.74, 0.24, 0.52),
+	## A área que a habilidade vai cobrir: CONTORNO BRANCO, e não âmbar cheio.
+	##
+	## Assim é no vídeo de referência que o cliente mandou, e a razão fica clara
+	## no quadro em que a mira de `Knife Rain` está aberta: por baixo da mira já
+	## existe o alcance pintado, e a mira precisa dizer "estas cinco células, e
+	## não aquelas doze" SEM apagar o que está embaixo. Contorno faz isso;
+	## preenchimento âmbar sobre azul dava uma terceira cor que não era nenhuma
+	## das duas — o mesmo defeito que a prévia de inimigo já tinha tido aqui.
+	##
+	## E branco, e não uma cor com significado. Todas as outras camadas desta
+	## tabela usam cor de família — azul é caminho, vermelho é golpe, verde é
+	## apoio. A mira não é uma família: ela é a pergunta do instante, e o branco
+	## é a única coisa da paleta que não compete com resposta nenhuma.
+	"area":      Color(1.00, 1.00, 1.00, 0.92),
 	## Verde: alcance de habilidade de suporte.
 	"apoio":     Color(0.34, 0.96, 0.62, 0.42),
 	## Marca discreta sob quem já agiu.
@@ -73,6 +85,18 @@ const PRIORIDADE := {
 	"ataque": 1, "apoio": 1, "movimento": 2, "area": 3,
 }
 
+## Quais camadas são só CONTORNO, sem miolo pintado.
+##
+## Era uma comparação solta com `"previa_golpe"` dentro do laço de montagem, e
+## uma comparação de texto escondida no meio de outra coisa é onde se esquece de
+## acrescentar a próxima — que foi exatamente o que quase aconteceu quando a
+## mira de área virou contorno. Numa tabela ao lado das cores e das prioridades,
+## quem for mexer numa das três vê as três.
+##
+## As duas que estão aqui têm o mesmo motivo: as duas se desenham POR CIMA de
+## outra camada que já pintou aquele chão, e a de baixo é a que importa.
+const VAZADAS := ["previa_golpe", "area"]
+
 ## O cursor vem DEPOIS de todas as camadas.
 ##
 ## Estar mais alto no espaço não bastava: o motor ordena transparente por
@@ -101,7 +125,7 @@ func montar(terra: TerrainBuilder) -> void:
 		add_child(raiz)
 		_camadas[chave] = raiz
 		_materiais[chave] = _material(CORES[chave], int(PRIORIDADE.get(chave, 1)),
-		chave == "previa_golpe")
+			VAZADAS.has(chave))
 	_montar_cursor()
 
 
