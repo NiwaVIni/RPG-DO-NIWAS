@@ -1041,22 +1041,10 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 								maior = q
 								com_area = h
 				## Se ninguem em campo tiver a habilidade PEDIDA, monta ela do
-				## catalogo.
-				##
-				## Sem isto, conferir uma forma dependia de sortear uma partida
-				## em que alguem a trouxesse — e as formas que mais precisam ser
-				## conferidas sao justamente as raras, porque sao as que ninguem
-				## viu desenhadas. A camada de mira nao pergunta de quem e a
-				## habilidade: ela desenha uma forma num tabuleiro.
+				## catalogo. Ver `CatalogoDeHabilidades` — a lista de tabelas
+				## ficava aqui, e ficava INCOMPLETA.
 				if com_area == null and pedida != "":
-					for tabela: Dictionary in [NodeCatalog.HABILIDADES, TacticalSkillbook.POR_FAMILIA]:
-						for chave: String in tabela:
-							var d: Dictionary = tabela[chave]
-							if String(d.get("nome", "")) == pedida:
-								com_area = TacticalSkill.criar(d)
-								break
-						if com_area != null:
-							break
+					com_area = CatalogoDeHabilidades.por_nome(pedida)
 				if com_area == null:
 					push_warning("nenhuma habilidade de area em campo%s" % (
 						" nem no catalogo com o nome '%s'" % pedida if pedida != "" else ""))

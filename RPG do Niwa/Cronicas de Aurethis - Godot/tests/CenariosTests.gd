@@ -65,6 +65,7 @@ func _ready() -> void:
 	_teste_a_chegada_nao_cai_dentro_do_marco()
 	_teste_o_ceu_do_mundo_se_mexe()
 	_teste_as_marcas_da_mira()
+	_teste_o_catalogo_acha_toda_habilidade()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1340,6 +1341,69 @@ func _teste_as_marcas_da_mira() -> void:
 		## ele conta um estado que continua depois de a animacao acabar.
 		_ok(is_equal_approx(l.modulate.a, 1.0), "e sem desbotar sozinho")
 	pai.queue_free()
+
+
+## `CatalogoDeHabilidades` acha TODA habilidade escrita no jogo, e o teste
+## descobre quais sao elas por REFLEXAO — nao por uma segunda lista.
+##
+## Este teste nasceu de um defeito, e a forma dele e toda a licao. A busca por
+## nome era uma lista de duas tabelas escrita a mao, e faltava
+## `TacticalSkillbook.SEGUNDO`: vinte e quatro habilidades invisiveis para a
+## ferramenta de captura, entre elas tres das cinco maiores areas do jogo. Pedir
+## uma delas devolvia nada e a captura voltava calada ao caso facil.
+##
+## Um teste que repetisse a lista de tabelas erraria a lista pelo mesmo motivo
+## que a ferramenta errou — seria a mesma omissao escrita duas vezes, e passaria
+## verde. Por isso ele NAO le a lista: ele varre as constantes dos scripts de
+## catalogo (`get_script_constant_map`), acha sozinho todo dicionario que guarda
+## habilidade, e cobra que cada nome ali seja achavel. Quando alguem escrever
+## `TERCEIRO`, o teste reprova no mesmo dia.
+func _teste_o_catalogo_acha_toda_habilidade() -> void:
+	print("
+[o catalogo de habilidades]")
+	var achadas := CatalogoDeHabilidades.nomes()
+	_ok(achadas.size() > 40, "o catalogo conhece %d habilidades" % achadas.size())
+
+	var invisiveis: Array[String] = []
+	var tabelas_vistas := 0
+	for script: Script in [NodeCatalog, TacticalSkillbook] as Array[Script]:
+		for nome_const: String in script.get_script_constant_map():
+			var valor: Variant = script.get_script_constant_map()[nome_const]
+			if not (valor is Dictionary):
+				continue
+			var d: Dictionary = valor
+			## Um dicionario de habilidades e o que tem entradas com `forma` e
+			## `nome`. E o mesmo criterio que um humano usaria olhando o arquivo,
+			## e nao depende de o dicionario se chamar algo em especial.
+			var e_de_habilidade := false
+			for chave: String in d:
+				if d[chave] is Dictionary and Dictionary(d[chave]).has("forma") 						and Dictionary(d[chave]).has("nome"):
+					e_de_habilidade = true
+					break
+			if not e_de_habilidade:
+				continue
+			tabelas_vistas += 1
+			for chave2: String in d:
+				if not (d[chave2] is Dictionary):
+					continue
+				var n := String(Dictionary(d[chave2]).get("nome", ""))
+				if not n.is_empty() and not achadas.has(n):
+					invisiveis.append("%s.%s: %s" % [nome_const, chave2, n])
+	_ok(tabelas_vistas >= 4,
+		"e varreu %d tabelas de habilidade nos dois catalogos" % tabelas_vistas)
+	_ok(invisiveis.is_empty(),
+		"e nenhuma habilidade escrita e invisivel para a busca por nome%s" % (
+			_poucos(invisiveis)))
+
+	## E as que TEM AREA sao achaveis montadas, que e para o que a busca serve:
+	## a captura da mira monta a habilidade pedida e desenha a forma dela.
+	var sem_montar: Array[String] = []
+	for n2: String in achadas:
+		var h := CatalogoDeHabilidades.por_nome(n2)
+		if h == null:
+			sem_montar.append(n2)
+	_ok(sem_montar.is_empty(), "e toda uma delas se monta pelo nome%s" % (
+		_poucos(sem_montar)))
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.
