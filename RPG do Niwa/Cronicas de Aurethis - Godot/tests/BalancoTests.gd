@@ -484,6 +484,26 @@ func _teste_toda_familia_esta_registrada() -> void:
 	_ok(lotadas.is_empty(), "nenhum contorno serve mais de %d famílias%s" % [
 		TETO_POR_FORMA, _lista(lotadas)])
 
+	## A arte é o sexto lugar, e a cobrança dela é diferente das outras cinco.
+	##
+	## Aqui não dá para exigir folha: rodar só no gerador é um estado válido, e
+	## um teste que proibisse isso proibiria uma decisão de desenho legítima.
+	##
+	## O que dá para exigir é que a decisão esteja ESCRITA. Família sem folha e
+	## sem estar em `SO_GERADOR` não é uma escolha, é uma linha que faltou — e
+	## as duas produzem o mesmo silêncio na tela. Eu tinha deixado este mapa
+	## fora deste teste alegando "de propósito", que foi a mesma alegação que
+	## deixou o gerador dois dias sem ninguém olhar para ele.
+	var sem_decisao: Array[String] = []
+	for f: String in familias.keys():
+		if ArteImportada.ARQUETIPO_DE_FAMILIA.has(f):
+			continue
+		if f in ArteImportada.SO_GERADOR:
+			continue
+		sem_decisao.append(f)
+	_ok(sem_decisao.is_empty(),
+		"toda família diz se tem folha ou se roda no gerador%s" % _lista(sem_decisao))
+
 
 func _lista(faltando: Array) -> String:
 	return "" if faltando.is_empty() else " — falta: " + ", ".join(faltando)

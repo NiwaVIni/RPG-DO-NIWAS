@@ -213,6 +213,23 @@ const ARQUETIPO_DE_FAMILIA := {
 	"Cantor de Pedra": "mons_golem",
 }
 
+## Famílias que rodam SÓ no gerador, de propósito e por escolha escrita.
+##
+## Cair no gerador é estado legítimo — `textura()` devolve nulo e o boneco
+## desenhado por código assume. O problema nunca foi o estado; foi ele ser
+## indistinguível de um esquecimento. Uma família que sumiu do mapa acima e uma
+## família que nunca deveria estar nele produzem exatamente o mesmo silêncio.
+##
+## Esta lista existe para a escolha ficar DITA. Está vazia hoje: as vinte e
+## quatro famílias têm folha, ainda que dezesseis delas por empréstimo. No dia
+## em que alguém quiser uma criatura só procedural, o nome entra aqui — e o
+## teste em `BalancoTests` cobra que toda família esteja num lugar ou no outro.
+##
+## Eu tinha deixado este mapa fora daquele teste escrevendo "de propósito", que
+## é a mesma frase que usei sobre o gerador pouco antes de descobrir que ninguém
+## nunca tinha olhado para ele.
+const SO_GERADOR: Array[String] = []
+
 ## --- As colunas da folha ------------------------------------------------------
 ##
 ## A coluna é a POSE, e não a posição na folha de origem. As três folhas
