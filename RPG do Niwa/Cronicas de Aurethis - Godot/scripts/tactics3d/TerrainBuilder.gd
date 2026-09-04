@@ -303,6 +303,10 @@ const BIOMAS := {
 		## grama aparecendo entre elas. O 1,15 e o que fecha a massa de longe
 		## sem virar bola de perto.
 		"macico": false, "alto_bloqueio": 0.92, "largo_bloqueio": 1.15,
+		## So o mapa-mundi tem costa irregular. Ver `_empurrao_da_costa`: num
+		## campo de batalha o desenho do chao TEM de bater com a celula, porque
+		## e contra ele que o jogador conta passo.
+		"costa_irregular": true,
 		"ceu": [Color(0.42, 0.58, 0.80), Color(0.78, 0.84, 0.86),
 			Color(0.52, 0.58, 0.58), Color(0.30, 0.36, 0.38)],
 		"nevoa": Color(0.66, 0.74, 0.78), "nevoa_forca": 0.004, "ambiente": 1.32,
@@ -1592,6 +1596,7 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 ## profundidade. O que se ve na juncao e a lateral do tile de terra, que e
 ## exatamente a barranca que a referencia mostra na costa.
 func _montar_oceano(mat: Material) -> void:
+	_montar_raso()
 	_montar_espuma()
 	var meio := centro()
 	var st := SurfaceTool.new()
@@ -1611,7 +1616,7 @@ func _montar_oceano(mat: Material) -> void:
 		## levou, e pelo mesmo motivo.
 		st.set_uv(p / 1.1)
 		st.set_color(Color.WHITE)
-		st.add_vertex(Vector3(p.x, -0.06, p.y))
+		st.add_vertex(Vector3(p.x, -0.10, p.y))
 	st.generate_normals()
 	var no := MeshInstance3D.new()
 	no.mesh = st.commit()
@@ -1648,6 +1653,87 @@ func _montar_espuma() -> void:
 			if not beira:
 				continue
 			quantas += 1
+			## A peca e ORIENTADA: V=0 aponta para a terra.
+			##
+			## E o que transforma um quadrado branco numa lingua de onda. A
+			## textura tem o degrade escrito em V (ver `RetroTexture.espuma`), e
+			## sem girar a peca esse degrade apontaria sempre para o mesmo lado
+			## do mapa — a costa norte teria rebentacao e a sul teria uma faixa
+			## desbotada virada para o mar aberto.
+			var rumo := Vector2.ZERO
+			for d2: Vector2i in BattleGrid.CARDEAIS:
+				var vz2: Vector2i = c + d2
+				if grid.dentro(vz2) and grid.terreno(vz2) != "mar":
+					rumo += Vector2(float(d2.x), float(d2.y))
+			if rumo == Vector2.ZERO:
+				continue
+			rumo = rumo.normalized()
+			var lado := Vector2(-rumo.y, rumo.x)
+			var m := TILE * 0.5
+			var meio := Vector2(float(x) * TILE, float(y) * TILE)
+			## Um pouco mais larga que o tile na direcao do lado, para duas
+			## pecas vizinhas se tocarem em vez de deixarem um dente entre elas.
+			var l := m * 1.22
+			var cantos := [
+				meio - lado * l + rumo * m, meio + lado * l + rumo * m,
+				meio + lado * l - rumo * m, meio - lado * l - rumo * m]
+			var uvs := [Vector2(0.0, 0.0), Vector2(1.0, 0.0),
+				Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				var pp: Vector2 = cantos[i]
+				st.set_uv(uvs[i])
+				st.set_color(Color.WHITE)
+				st.add_vertex(Vector3(pp.x, -0.01, pp.y))
+	if quantas == 0:
+		return
+	st.generate_normals()
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	## A espuma tem de ser QUASE BRANCA, e nao um azul claro.
+	##
+	## Estas cores foram acertadas contra o oceano ESCURO de antes, e quando eu
+	## clareei a paleta do mundo elas ficaram no mesmo valor da agua: as cento e
+	## dezoito celulas continuaram sendo construidas, e nenhuma aparecia. A
+	## captura nao me avisou porque nao havia nada de errado na tela — so nao
+	## havia espuma, e o que nao existe nao chama atencao.
+	##
+	## Fica registrado como consequencia de mudanca de paleta: cor calibrada
+	## contra um fundo morre quando o fundo muda, sem erro e sem teste vermelho.
+	## Transparente, e nao opaca: a espuma e a agua VISTA POR BAIXO de espuma, e
+	## o raso tem de continuar aparecendo atraves dela. Opaca, ela recorta a
+	## costa numa segunda linha dura logo depois da que ela existe para amaciar.
+	no.material_override = PSXMaterial.vidro(RetroTexture.espuma(65))
+	no.name = "Espuma"
+	_raiz_cenario.add_child(no)
+
+
+## O RASO: a faixa de agua clara entre a rebentacao e o mar aberto.
+##
+## Na referencia o oceano tem duas aguas — funda e escura longe, clara junto da
+## terra — e e essa diferenca que da FUNDO ao mar. Com um tom so, a ilha parece
+## recortada e colada sobre uma cartolina azul; com dois, ela parece assentada
+## numa plataforma que afunda.
+##
+## Duas celulas de distancia da terra, e nao uma: uma so ja e a espuma, e as
+## duas juntas ficariam a mesma faixa em dois tons.
+func _montar_raso() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quantas := 0
+	for y in range(grid.height):
+		for x in range(grid.width):
+			var c := Vector2i(x, y)
+			if grid.terreno(c) != "mar":
+				continue
+			var perto := false
+			for dy: int in range(-2, 3):
+				for dx: int in range(-2, 3):
+					var vz := c + Vector2i(dx, dy)
+					if grid.dentro(vz) and grid.terreno(vz) != "mar":
+						perto = true
+			if not perto:
+				continue
+			quantas += 1
 			var m := TILE * 0.5
 			var meio := Vector2(float(x) * TILE, float(y) * TILE)
 			var cantos := [
@@ -1655,22 +1741,42 @@ func _montar_espuma() -> void:
 				Vector2(meio.x + m, meio.y + m), Vector2(meio.x - m, meio.y + m)]
 			for i: int in [0, 1, 2, 0, 2, 3]:
 				var pp: Vector2 = cantos[i]
-				## Escala FINA. A 1,7 cada celula mostrava meia volta da textura
-				## de agua e a espuma saia como uma fita listrada de desenho
-				## animado, atravessando a costa inteira. Rebentacao e ruido
-				## miudo: quanto menor a escala, mais ela le como agua branca e
-				## menos como enfeite.
-				st.set_uv(pp / 0.62)
+				st.set_uv(pp / 1.1)
 				st.set_color(Color.WHITE)
-				st.add_vertex(Vector3(pp.x, -0.03, pp.y))
+				## Abaixo da espuma e acima do mar aberto: as tres aguas em tres
+				## alturas, para nenhuma brigar por profundidade com a outra.
+				##
+				## Os degraus sao de CINCO centimetros, e a primeira versao usou
+				## um e meio — o raso simplesmente nao aparecia. Nao era a cor:
+				## era precisao de profundidade. O oceano e um quadrado de
+				## duzentas e sessenta unidades de lado, e um plano tao grande
+				## empurra o plano distante para longe; com a lente a vinte e um,
+				## um centimetro e meio cai abaixo do que o buffer distingue e as
+				## duas aguas passam a disputar o mesmo pixel. E a terceira vez
+				## que este projeto perde tempo com isto, e as tres foram aqui.
+				st.add_vertex(Vector3(pp.x, -0.05, pp.y))
 	if quantas == 0:
 		return
 	st.generate_normals()
 	var no := MeshInstance3D.new()
 	no.mesh = st.commit()
+	## Clareado em pouco — e a historia deste numero e um aviso.
+	##
+	## Subi para 0,26, a captura nao mostrou diferenca nenhuma, e eu escrevi
+	## aqui que a culpa era da tinta clara do material da agua. Estava ERRADO.
+	## O raso nao aparecia porque estava um centimetro e meio abaixo do oceano
+	## e o buffer de profundidade nao separava os dois — a cor nunca tinha sido
+	## o problema. Separadas as tres aguas, o mesmo 0,26 puxado para 0,46 saiu
+	## BRANCO e cobriu a ilha inteira de um halo leitoso.
+	##
+	## Fica o registro porque o erro nao foi o numero: foi eu ter explicado uma
+	## captura sem diferenca por uma causa que nao medi. Diagnostico por
+	## suposicao vira comentario, e comentario errado custa mais caro que
+	## codigo errado, porque o proximo confia nele.
 	no.material_override = RetroTexture.material(
-		RetroTexture.agua(63, Color(0.16, 0.27, 0.30), Color(0.46, 0.56, 0.58)), false)
-	no.name = "Espuma"
+		RetroTexture.agua(64, Color(_b["agua_a"]).lightened(0.16),
+			Color(_b["agua_b"]).lightened(0.14)), false)
+	no.name = "Raso"
 	_raiz_cenario.add_child(no)
 
 
@@ -1828,6 +1934,66 @@ func _montar_chao_rua(mat_piso: Dictionary) -> void:
 
 
 ## Um quadrado de chao na altura da celula, com a UV tirada do mundo.
+## Os quatro cantos de uma celula, em indices de CANTO — que sao um a mais em
+## cada direcao que os indices de celula. O canto `(i, j)` e partilhado pelas
+## celulas `(i-1, j-1)`, `(i, j-1)`, `(i-1, j)` e `(i, j)`.
+const CANTOS_DA_CELULA := [
+	Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]
+
+## Quanto um canto de praia se afasta da grade, para a costa deixar de ser uma
+## escada.
+##
+## ## O problema
+##
+## A ilha e desenhada em arte ASCII de uma celula, e uma celula tem um metro. A
+## costa saia com degraus de um metro, todos do mesmo tamanho e todos em angulo
+## reto — a ilha parecia recortada com tesoura de papel. Na referencia do
+## cliente o corte e fino e curvo, e e a primeira coisa que diz que aquilo e um
+## mapa e nao um tabuleiro.
+##
+## ## Por que isto resolve sem meia grade
+##
+## O caminho obvio seria dobrar a resolucao da grade so no mapa-mundi, e ele
+## custa caro: a grade e a MESMA classe que decide onde se pisa na batalha, e
+## meia celula ali e meia celula em tudo. Aqui a grade nao muda — muda so onde o
+## VERTICE do chao e desenhado. Quem anda continua andando em celulas inteiras.
+##
+## Duas regras fazem funcionar:
+##
+## 1. **O empurrao sai do CANTO, e nao da celula.** Duas celulas vizinhas
+##    partilham dois cantos; se cada uma sorteasse o proprio deslocamento, elas
+##    se descolariam e o chao abriria fendas por onde se veria o oceano. Sendo
+##    funcao pura do canto, as duas chegam ao mesmo numero e a costura fecha.
+##
+## 2. **So empurra PARA O MAR, nunca para dentro.** Um canto puxado para a terra
+##    descobre a tampa do bloco por baixo — a textura de parede aparecendo em
+##    faixas claras, que e o defeito que ja me custou quatro medicoes nesta
+##    mesma funcao. Empurrado para fora, o chao apenas avanca sobre a agua, que
+##    e o que uma praia faz.
+##
+## Cantos que nao sao de praia nao se mexem, e por isso o miolo da ilha continua
+## uma grade honesta: o desalinhamento existe onde ele conta uma coisa.
+func _empurrao_da_costa(canto: Vector2i) -> Vector2:
+	## Para onde fica o mar, visto deste canto: a soma das direcoes das celulas
+	## vizinhas que sao agua. Se nenhuma for, o canto nao e de praia.
+	var rumo := Vector2.ZERO
+	var terra := 0
+	for d: Vector2i in CANTOS_DA_CELULA:
+		var vz := canto - Vector2i(1, 1) + d
+		if not grid.dentro(vz) or grid.terreno(vz) == "mar":
+			rumo += Vector2(float(d.x) - 0.5, float(d.y) - 0.5)
+		else:
+			terra += 1
+	if terra == 0 or rumo == Vector2.ZERO:
+		return Vector2.ZERO
+	## O quanto, sorteado pelo proprio canto. Entre um decimo e dois quintos do
+	## tile: menos que isso nao se ve, e mais que isso a praia invade a celula
+	## seguinte e o desenho da ilha deixa de bater com o mapa por onde se anda.
+	var n := absi((canto.x * 374761393) ^ (canto.y * 668265263)) % 1000
+	var forca := (0.10 + float(n) / 1000.0 * 0.32) * TILE
+	return rumo.normalized() * forca
+
+
 func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 	## Um CENTIMETRO acima do bloco, e nao um milimetro.
 	##
@@ -1846,6 +2012,9 @@ func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 		Vector2(meio.x - m, meio.y - m), Vector2(meio.x + m, meio.y - m),
 		Vector2(meio.x + m, meio.y + m), Vector2(meio.x - m, meio.y + m),
 	]
+	if bool(_b.get("costa_irregular", false)):
+		for i: int in range(4):
+			cantos[i] = cantos[i] + _empurrao_da_costa(c + CANTOS_DA_CELULA[i])
 	## A ORDEM decide para que lado a face olha, e errar isso e invisivel do
 	## pior jeito: a malha existe, o material esta certo, e ela simplesmente nao
 	## e desenhada — o que aparece e o TOPO DO BLOCO por baixo dela, com a

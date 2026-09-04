@@ -66,6 +66,7 @@ func _ready() -> void:
 	_teste_o_ceu_do_mundo_se_mexe()
 	_teste_as_marcas_da_mira()
 	_teste_o_catalogo_acha_toda_habilidade()
+	_teste_a_costa_nao_rasga()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1404,6 +1405,80 @@ func _teste_o_catalogo_acha_toda_habilidade() -> void:
 			sem_montar.append(n2)
 	_ok(sem_montar.is_empty(), "e toda uma delas se monta pelo nome%s" % (
 		_poucos(sem_montar)))
+
+
+## A costa irregular do mapa-mundi nao pode RASGAR o chao nem descobrir o bloco
+## por baixo.
+##
+## O desenho da costa deixou de ser a grade: cada canto de praia e empurrado
+## para o mar por um sorteio. Sao duas invariantes, e as duas falham CALADAS.
+##
+## 1. **Duas celulas vizinhas tem de concordar no canto que partilham.** Se
+##    discordarem, o chao abre uma fenda por onde se ve o oceano — e como as
+##    fendas ficam justamente na beira da agua, elas parecem parte do desenho.
+##    O risco real nao e a formula: e a tabela `CANTOS_DA_CELULA`, onde o canto
+##    2 de uma celula tem de ser o canto 0 da vizinha de sudeste. Errar esse
+##    mapeamento continua compilando e continua desenhando uma ilha.
+##
+## 2. **O empurrao nunca aponta para a terra.** Um canto puxado para dentro
+##    descobre a tampa do bloco, que tem textura de parede e sai clara — o
+##    defeito que ja custou quatro medicoes neste arquivo, e que na captura
+##    parece iluminacao errada e nao geometria errada.
+func _teste_a_costa_nao_rasga() -> void:
+	print("\n[a costa do mapa-mundi]")
+	var t := TerrainBuilder.new()
+	add_child(t)
+	t.definir_bioma("mundo")
+	t.construir(MapaMundo.grade())
+	var g := t.grid
+
+	## (1) O canto partilhado. Para cada celula, o canto 2 (sudeste) tem de ser
+	## o mesmo ponto que o canto 0 da celula em (+1, +1) — e o empurrao ali tem
+	## de ser identico, senao as duas malhas nao se encostam.
+	var discordam: Array[String] = []
+	var mexidos := 0
+	for y: int in range(g.height - 1):
+		for x: int in range(g.width - 1):
+			var c := Vector2i(x, y)
+			var meu := t._empurrao_da_costa(c + TerrainBuilder.CANTOS_DA_CELULA[2])
+			var dele := t._empurrao_da_costa(
+				c + Vector2i(1, 1) + TerrainBuilder.CANTOS_DA_CELULA[0])
+			if not meu.is_equal_approx(dele):
+				discordam.append("%s: %s vs %s" % [c, meu, dele])
+			if meu != Vector2.ZERO:
+				mexidos += 1
+	_ok(mexidos > 60, "a costa sai da grade em %d cantos" % mexidos)
+	_ok(discordam.is_empty(), "e celulas vizinhas concordam no canto de ambas%s" % (
+		_poucos(discordam)))
+
+	## (2) Nunca para dentro. O empurrao e comparado com a direcao de CADA
+	## celula de terra que toca o canto: se ele apontasse para alguma delas, o
+	## chao recuaria e descobriria o bloco.
+	var para_dentro: Array[String] = []
+	for y2: int in range(g.height + 1):
+		for x2: int in range(g.width + 1):
+			var canto := Vector2i(x2, y2)
+			var e := t._empurrao_da_costa(canto)
+			if e == Vector2.ZERO:
+				continue
+			for d: Vector2i in TerrainBuilder.CANTOS_DA_CELULA:
+				var vz := canto - Vector2i(1, 1) + d
+				if not g.dentro(vz) or g.terreno(vz) == "mar":
+					continue
+				var para_a_terra := Vector2(float(d.x) - 0.5, float(d.y) - 0.5)
+				if e.dot(para_a_terra) > 0.001:
+					para_dentro.append("%s -> %s" % [canto, vz])
+	_ok(para_dentro.is_empty(), "e nenhum canto recua para cima da terra%s" % (
+		_poucos(para_dentro)))
+
+	## (3) E isto vale SO no mapa-mundi. Num campo de batalha o desenho do chao
+	## tem de bater com a celula, porque e contra ele que se conta passo.
+	var tortos: Array[String] = []
+	for id: String in TerrainBuilder.BIOMAS:
+		if id != "mundo" and bool(TerrainBuilder.BIOMAS[id].get("costa_irregular", false)):
+			tortos.append(id)
+	_ok(tortos.is_empty(), "e so o mapa-mundi tem costa torta%s" % _poucos(tortos))
+	t.queue_free()
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.

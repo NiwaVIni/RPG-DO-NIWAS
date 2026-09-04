@@ -481,6 +481,40 @@ static func nuvem(semente: int = 70) -> ImageTexture:
 	return _finalizar(img, chave)
 
 
+## ESPUMA de rebentacao: branca e opaca junto da terra, e some para o mar.
+##
+## A primeira versao era a textura de agua pintada de branco no tile inteiro, e
+## o resultado na captura foi uma fileira de RETANGULOS BRANCOS ao longo da
+## costa — pareciam blocos de gelo a deriva, nao rebentacao. O erro nao era a
+## cor: era a forma. Espuma nao ocupa uma celula, ela ocupa a BEIRA de uma
+## celula, e o que a define e o degrade.
+##
+## Entao o alfa desce ao longo de V: cheio em V=0, que a peca orienta para a
+## terra, e zero antes de V=0,8. A borda e comida por ruido pelo mesmo motivo
+## da nuvem — degrade limpo em trinta e dois pixels denuncia a resolucao, e
+## rebentacao com borda reta e a unica coisa pior que rebentacao quadrada.
+static func espuma(semente: int = 65) -> ImageTexture:
+	var chave := "espuma_%d" % semente
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGBA8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var w := float(y) / float(TAM)
+			## A rampa. O joelho em 0,18 deixa uma faixa cheia encostada na
+			## areia: sem ele a espuma comeca a sumir onde ela devia ser solida,
+			## e a linha de agua fica lavada.
+			var a := 1.0 - clampf((w - 0.18) / 0.60, 0.0, 1.0)
+			## A LINGUA de onda: o ruido largo faz a espuma avancar mais em
+			## alguns pontos que noutros, que e como a onda de fato quebra.
+			a -= _mancha(x, y, semente, 6) * 0.42 + _grao(x, y, semente + 3) * 0.16
+			var claro := 0.94 + _grao(x, y, semente + 9) * 0.06
+			img.set_pixel(x, y, Color(claro, claro, minf(1.0, claro * 1.01),
+				clampf(a, 0.0, 1.0) * 0.92))
+	return _finalizar(img, chave)
+
+
 ## Material padrão de cenário: sem brilho especular e com filtro nearest, que é
 ## o que segura a leitura retrô. Sem isso a textura de 32px vira borrão.
 ## O cenário usa o MESMO shader dos personagens (ver PSXMaterial). Deixar o
