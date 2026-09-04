@@ -144,7 +144,14 @@ func _montar_mundo() -> void:
 ## tile — e porque a primeira tentativa, a um terço, saiu do tamanho de um grão
 ## escuro que não se lia como nada.
 func _montar_marcos() -> void:
-	var b: Dictionary = TerrainBuilder.BIOMAS["mundo"]
+	## O marco usa a paleta da VILA, e nao a do mundo.
+	##
+	## A do mundo e escura de proposito — mata e rocha —, e uma casa pintada com
+	## ela vira uma mancha preta no verde: foi o que a captura mostrou, doze
+	## borroes que nao se liam como nada. Na referencia o casario e a coisa mais
+	## CLARA da ilha depois da praia, e e por isso que se acha uma vila no mapa
+	## sem procurar. Parede clara e telha vermelha contra copa escura.
+	var b: Dictionary = TerrainBuilder.BIOMAS["vila"]
 	for id: String in MapaMundo.CELULA_DA_REGIAO:
 		var c: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
 		var tem_vila := not MundoMapa.vila_de(id).is_empty()

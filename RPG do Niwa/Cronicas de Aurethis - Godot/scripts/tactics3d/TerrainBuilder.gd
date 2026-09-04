@@ -269,7 +269,7 @@ const BIOMAS := {
 		"agua_a": Color(0.055, 0.115, 0.145), "agua_b": Color(0.145, 0.290, 0.310),
 		"parede": Color(0.30, 0.27, 0.21), "coluna": Color(0.13, 0.11, 0.08),
 		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "oceano",
-		"macico": false, "alto_bloqueio": 1.10,
+		"macico": false, "alto_bloqueio": 1.10, "largo_bloqueio": 1.55,
 		"ceu": [Color(0.14, 0.20, 0.30), Color(0.30, 0.34, 0.34),
 			Color(0.10, 0.14, 0.16), Color(0.05, 0.07, 0.09)],
 		"nevoa": Color(0.24, 0.30, 0.32), "nevoa_forca": 0.006, "ambiente": 0.70,
@@ -972,7 +972,18 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	## castelo. Quem mora no alto do morro não constrói mais alto por isso.
 	var alta := base_alta * (1.4 if grid.altura(c) >= 2 and not casa else 1.0)
 	alta *= 0.86 + float(k % 5) * 0.07
-	var largo := 0.86 + float((k / 5) % 4) * 0.09
+	## `largo_bloqueio` deixa a copa passar da propria celula.
+	##
+	## Uma arvore que cabe no tile deixa chao a mostra entre ela e a vizinha, e a
+	## mata sai como uma fileira de brocolis — foi o que a captura do mapa-mundi
+	## mostrou contra a referencia, onde a copa e um tapete FECHADO. Passando de
+	## um tile, as copas se tocam e a mata vira massa.
+	##
+	## Isso e proibido num campo de batalha, e por isso o padrao e um: la a
+	## arvore diz onde nao se pisa, e uma copa que invade a celula vizinha mente
+	## sobre a regra do jogo. No mapa-mundi nao se luta, e a mata e paisagem.
+	var largo := (0.86 + float((k / 5) % 4) * 0.09) \
+		* float(_b.get("largo_bloqueio", 1.0))
 	## O teto é sobre o VOLUME, não sobre a altura: coluna fina e alta não
 	## esconde ninguém, copa larga e alta esconde. A largura entra na conta
 	## para as duas coisas caberem na mesma regra.
@@ -1548,6 +1559,7 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 ## profundidade. O que se ve na juncao e a lateral do tile de terra, que e
 ## exatamente a barranca que a referencia mostra na costa.
 func _montar_oceano(mat: Material) -> void:
+	_montar_espuma()
 	var meio := centro()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1566,6 +1578,59 @@ func _montar_oceano(mat: Material) -> void:
 	no.material_override = RetroTexture.material(
 		RetroTexture.agua(62, _b["agua_a"], _b["agua_b"]), false)
 	no.name = "Oceano"
+	_raiz_cenario.add_child(no)
+
+
+## A ESPUMA da rebentacao: a faixa clara onde a onda encontra a terra.
+##
+## Na imagem da referencia ela ocupa a costa inteira e e a segunda coisa mais
+## clara do quadro. Nao e enfeite: e o que separa o mar da praia. Sem ela as duas
+## se encontram num corte seco, e a ilha parece recortada e colada sobre a agua
+## em vez de banhada por ela.
+##
+## Uma peca por celula de MAR encostada em terra, um fio acima do oceano. Sai da
+## propria grade — nao ha lista para manter em dia, e mexer no desenho da ilha
+## move a espuma junto.
+func _montar_espuma() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var quantas := 0
+	for y in range(grid.height):
+		for x in range(grid.width):
+			var c := Vector2i(x, y)
+			if grid.terreno(c) != "mar":
+				continue
+			var beira := false
+			for d in BattleGrid.CARDEAIS:
+				var vz: Vector2i = c + d
+				if grid.dentro(vz) and grid.terreno(vz) != "mar":
+					beira = true
+			if not beira:
+				continue
+			quantas += 1
+			var m := TILE * 0.5
+			var meio := Vector2(float(x) * TILE, float(y) * TILE)
+			var cantos := [
+				Vector2(meio.x - m, meio.y - m), Vector2(meio.x + m, meio.y - m),
+				Vector2(meio.x + m, meio.y + m), Vector2(meio.x - m, meio.y + m)]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				var pp: Vector2 = cantos[i]
+				## Escala FINA. A 1,7 cada celula mostrava meia volta da textura
+				## de agua e a espuma saia como uma fita listrada de desenho
+				## animado, atravessando a costa inteira. Rebentacao e ruido
+				## miudo: quanto menor a escala, mais ela le como agua branca e
+				## menos como enfeite.
+				st.set_uv(pp / 0.62)
+				st.set_color(Color.WHITE)
+				st.add_vertex(Vector3(pp.x, -0.03, pp.y))
+	if quantas == 0:
+		return
+	st.generate_normals()
+	var no := MeshInstance3D.new()
+	no.mesh = st.commit()
+	no.material_override = RetroTexture.material(
+		RetroTexture.agua(63, Color(0.16, 0.27, 0.30), Color(0.46, 0.56, 0.58)), false)
+	no.name = "Espuma"
 	_raiz_cenario.add_child(no)
 
 
