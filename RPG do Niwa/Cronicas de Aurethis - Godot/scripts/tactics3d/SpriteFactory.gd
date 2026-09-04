@@ -699,13 +699,37 @@ const TINTA_ELEMENTO := {
 }
 
 
+## As palavras que marcam POSTO no nome, fora "Elite" e "Ancestral".
+##
+## As oito famílias antigas nomeavam o posto pelo posto: Comum, Elite,
+## Ancestral. As dezesseis novas nomeiam pelo que o bicho É — Rainha, Alfa,
+## Coroada, Timoneiro —, que é melhor nome e pior chave.
+##
+## Sem esta tabela, `posto_de` devolvia COMUM para todos eles, e o efeito era
+## silencioso e completo: a Ossada **Coroada** não recebia coroa, a Vespa
+## **Rainha** não recebia nada que a separasse da Batedora, e o Alfa era um
+## filhote do tamanho do pai. Toda peça de silhueta que os desenhos põem em
+## posto alto ficou morta para dezesseis famílias de uma vez, sem erro nenhum.
+const PALAVRAS_DE_POSTO := {
+	POSTO_ANCESTRAL: ["ancestral", "antiga", "coroad", "rainha", "rei-", "rei ", "ysbra"],
+	POSTO_ELITE: ["elite", "alfa", "timoneiro", "contramestre", "cantor",
+		"coroa", "rompe", "mae-esporo", "boca da enseada", "grahl", "vhorn"],
+}
+
+
 ## Posto de um inimigo pelo nome. Comum quando não diz nada — é o caso da
 ## maioria e também o de qualquer nome inventado por ferramenta.
+##
+## Ancestral é conferido ANTES de Elite: "A Mãe-Esporo Antiga" casa com
+## "mae-esporo" (Elite) e com "antiga" (Ancestral), e o que ela é vem da
+## palavra mais forte.
 static func posto_de(nome: String) -> int:
-	if nome.findn("ancestral") >= 0:
-		return POSTO_ANCESTRAL
-	if nome.findn("elite") >= 0:
-		return POSTO_ELITE
+	for pedaco: String in PALAVRAS_DE_POSTO[POSTO_ANCESTRAL]:
+		if nome.findn(pedaco) >= 0:
+			return POSTO_ANCESTRAL
+	for pedaco: String in PALAVRAS_DE_POSTO[POSTO_ELITE]:
+		if nome.findn(pedaco) >= 0:
+			return POSTO_ELITE
 	return POSTO_COMUM
 
 
@@ -753,6 +777,27 @@ static func sprite(u: TacticalUnit, pose := "parado", vista := FRENTE) -> Textur
 			_cache[chave] = externo
 			return externo
 
+	var t := gerar(u, pose, vista)
+	_cache[chave] = t
+	return t
+
+
+## O sprite DESENHADO PELO CÓDIGO, sem consultar a arte importada.
+##
+## Estava embutido no fim de `sprite()`, e por isso não havia como olhar para
+## ele: `sprite()` devolve a folha desenhada sempre que existe uma, e as folhas
+## cobrem quase tudo. Desenhei duas silhuetas novas (`alcateia` e `ossada`) e
+## elas não apareceram em nenhuma folha de contato — porque toda folha de
+## contato passa por `sprite()`. Escrevi dois desenhos que ninguém, nem eu,
+## tinha visto uma vez.
+##
+## O gerador não é código morto: é o que entra em campo quando a folha não cobre
+## a pose, quando a família não tem arquétipo, e quando o jogador equipa uma
+## arma (a folha traz a arma pintada, então quem equipa volta para o boneco).
+## Um caminho que sempre roda e nunca é olhado é onde defeito mora.
+##
+## `ferramenta` é o único chamador esperado além de `sprite()`.
+static func gerar(u: TacticalUnit, pose := "parado", vista := FRENTE) -> Texture2D:
 	var img := Image.create(L, A, false, Image.FORMAT_RGBA8)
 	img.fill(Pixel.TRANSPARENTE)
 	if u.is_ally:
@@ -777,9 +822,7 @@ static func sprite(u: TacticalUnit, pose := "parado", vista := FRENTE) -> Textur
 	## estava DEITADO no chão. Com mipmap, a redução é média e o sprite
 	## continua sendo o mesmo personagem, só menor.
 	img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
-	_cache[chave] = t
-	return t
+	return ImageTexture.create_from_image(img)
 
 
 static func retrato(u: TacticalUnit) -> Texture2D:
@@ -1908,14 +1951,22 @@ static func _forma_alcateia(img: Image, p: Dictionary, cx: float, dy: float, inc
 			5.0 + sin(t2 * PI) * 3.5, 7.5 + sin(t2 * PI) * 2.0,
 			corpo.darkened(0.20 - t2 * 0.14))
 
-	## Pelo do cangote. Ancestral levanta mais, e é o que muda o alto do
-	## contorno sem mexer na proporção deitada.
-	var espetos := 5 + posto * 2
+	## Pelo do CANGOTE — do ombro à nuca, e nada além disso.
+	##
+	## A primeira versão espalhava os espetos por dezesseis pixels, que é quase
+	## o comprimento inteiro do tronco: na folha do gerador o bicho saiu com a
+	## espinha eriçada de ponta a ponta e lia como porco-espinho, não como lobo.
+	## O pelo levantado de um canídeo é uma faixa curta sobre as escápulas; é a
+	## curva do lombo LIMPA depois dela que diz que o bicho é rápido.
+	##
+	## Ancestral levanta mais alto, não mais longo: altura muda o contorno,
+	## comprimento muda o animal.
+	var espetos := 4 + posto
 	for i in range(espetos):
 		var t3 := float(i) / float(espetos - 1)
-		Pixel.cunha(img, Vector2(cx - 4.0 + t3 * 16.0, dorso - 4.0),
-			Vector2(cx - 6.0 + t3 * 16.0, dorso - 11.0 - float(posto) * 3.0
-				- float((v + i) % 4)), 3.2, corpo.lightened(0.06))
+		Pixel.cunha(img, Vector2(cx + 6.0 + t3 * 7.0, dorso - 4.0),
+			Vector2(cx + 4.0 + t3 * 7.0, dorso - 10.0 - float(posto) * 3.5
+				- float((v + i) % 3)), 3.0, corpo.lightened(0.06))
 
 	## Cabeça baixa, na altura do dorso ou abaixo dele: cabeça alta lê como
 	## cavalo, cabeça baixa lê como caçada.
@@ -1971,15 +2022,25 @@ static func _forma_ossada(img: Image, p: Dictionary, cx: float, dy: float, inc: 
 	## e o vão entre elas é o desenho — por isso nada é pintado atrás delas.
 	Pixel.linha(img, Vector2(cx + inc * 0.5, base - 36.0 - alto),
 		Vector2(cx + inc, base - 54.0 - alto), 3.0, corpo.darkened(0.30))
-	var costelas := 4 + posto
-	for i in range(costelas):
-		var t := float(i) / float(costelas - 1)
-		var y := base - 39.0 - alto - t * 13.0
-		var largura := 9.0 - absf(t - 0.35) * 5.0
+	## Quatro costelas, com TRÊS pixels de vão entre elas.
+	##
+	## Eram cinco a sete costelas em treze linhas — um pixel e meio de vão, que
+	## o contorno e o realce fecham depois e o peito voltava a ser sólido. O vão
+	## é o desenho inteiro desta família: costela colada em costela é só um
+	## tronco listrado, e aí a Ossada vira o Trapaceiro pintado de osso.
+	##
+	## Menos costelas e mais espaço, portanto — e o posto engrossa a caixa em
+	## vez de acrescentar barra, para o vão nunca fechar de novo.
+	const COSTELAS := 4
+	const VAO := 4.0
+	for i in range(COSTELAS):
+		var t := float(i) / float(COSTELAS - 1)
+		var y := base - 40.0 - alto - float(i) * VAO
+		var largura := (8.5 + float(posto) * 0.8) - absf(t - 0.3) * 3.5
 		for lado: float in [-1.0, 1.0]:
 			Pixel.linha(img, Vector2(cx + inc * 0.6, y),
-				Vector2(cx + largura * lado + inc * 0.6, y + 2.0), 2.2,
-				corpo.lightened(0.10 if lado > 0.0 else -0.06))
+				Vector2(cx + largura * lado + inc * 0.6, y + 1.5), 2.0,
+				corpo.lightened(0.12 if lado > 0.0 else -0.04))
 
 	## Ombros e braços. O da frente segura a lâmina e acompanha o golpe; o de
 	## trás fica caído, porque um esqueleto não tem músculo para segurar os dois.
@@ -2016,9 +2077,17 @@ static func _forma_ossada(img: Image, p: Dictionary, cx: float, dy: float, inc: 
 	## Ancestral ganha uma coroa lascada. Muda o alto do contorno, que é onde o
 	## olho vai primeiro, e é o que separa a Ossada Coroada das outras duas.
 	if posto >= POSTO_ELITE:
+		## A ponta da coroa é PRESA dentro da célula.
+		##
+		## Sem o teto ela saía em y = -6 no posto Ancestral: a célula tem 80
+		## linhas e começa em 0, então os seis pixels de cima da coroa eram
+		## cortados fora e o bicho ficava com três tocos. Contas de silhueta
+		## medem para cima a partir do chão (76) e não sabem sozinhas onde o
+		## desenho acaba.
+		var topo := maxf(2.0, hy - 12.0 - float(posto))
 		for k in range(3):
 			Pixel.cunha(img, Vector2(cx + float(k - 1) * 4.0 + inc, hy - 5.0),
-				Vector2(cx + float(k - 1) * 5.0 + inc, hy - 12.0 - float(posto)),
+				Vector2(cx + float(k - 1) * 5.0 + inc, topo),
 				2.6, borda.darkened(0.10))
 
 
