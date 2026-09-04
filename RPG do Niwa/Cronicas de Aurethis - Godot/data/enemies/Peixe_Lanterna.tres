@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Peixe-Lanterna"
+family = "Cardume"
+level = 12
+mhp = 80.0
+mmp = 24.0
+atk = 28.0
+def = 8.0
+mat = 16.0
+mdf = 10.0
+agi = 42.0
+luk = 40.0
+exp_reward = 46
+papel = "raro"

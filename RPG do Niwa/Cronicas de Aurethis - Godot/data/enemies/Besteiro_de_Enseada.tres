@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Besteiro de Enseada"
+family = "Salteadores da Enseada"
+level = 9
+mhp = 160.0
+mmp = 21.0
+atk = 30.0
+def = 18.0
+mat = 52.0
+mdf = 26.0
+agi = 15.0
+luk = 10.0
+exp_reward = 15
+papel = "magico"

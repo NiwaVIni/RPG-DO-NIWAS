@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Timoneiro Afogado"
+family = "Afogados"
+level = 15
+mhp = 520.0
+mmp = 30.0
+atk = 104.0
+def = 56.0
+mat = 40.0
+mdf = 46.0
+agi = 14.0
+luk = 12.0
+exp_reward = 52
+papel = "mini_chefe"

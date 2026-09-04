@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Rompe-Cais"
+family = "Salteadores da Enseada"
+level = 16
+mhp = 560.0
+mmp = 21.0
+atk = 118.0
+def = 60.0
+mat = 30.0
+mdf = 48.0
+agi = 18.0
+luk = 13.0
+exp_reward = 59
+papel = "mini_chefe"

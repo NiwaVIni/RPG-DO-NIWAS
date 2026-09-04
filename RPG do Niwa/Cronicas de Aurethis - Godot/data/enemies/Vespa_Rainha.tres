@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Vespa Rainha"
+family = "Vespario"
+level = 13
+mhp = 420.0
+mmp = 24.0
+atk = 84.0
+def = 34.0
+mat = 60.0
+mdf = 40.0
+agi = 22.0
+luk = 14.0
+exp_reward = 42
+papel = "mini_chefe"

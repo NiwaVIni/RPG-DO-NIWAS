@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Estrige da Falesia"
+family = "Asas da Falesia"
+level = 9
+mhp = 165.0
+mmp = 24.0
+atk = 26.0
+def = 20.0
+mat = 56.0
+mdf = 32.0
+agi = 16.0
+luk = 9.0
+exp_reward = 17
+papel = "magico"

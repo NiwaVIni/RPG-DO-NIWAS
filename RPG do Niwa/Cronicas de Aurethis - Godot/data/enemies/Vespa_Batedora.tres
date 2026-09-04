@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Vespa Batedora"
+family = "Vespario"
+level = 6
+mhp = 95.0
+mmp = 24.0
+atk = 42.0
+def = 10.0
+mat = 12.0
+mdf = 12.0
+agi = 22.0
+luk = 8.0
+exp_reward = 13
+papel = "rapido"

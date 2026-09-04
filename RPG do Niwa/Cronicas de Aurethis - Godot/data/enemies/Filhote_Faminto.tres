@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Filhote Faminto"
+family = "Alcateia da Nevoa"
+level = 2
+mhp = 45.0
+mmp = 27.0
+atk = 16.0
+def = 5.0
+mat = 4.0
+mdf = 4.0
+agi = 8.0
+luk = 4.0
+exp_reward = 3

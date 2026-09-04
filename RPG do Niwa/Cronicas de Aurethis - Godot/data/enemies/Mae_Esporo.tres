@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Mae-Esporo"
+family = "Fungos da Mata"
+level = 13
+mhp = 330.0
+mmp = 36.0
+atk = 28.0
+def = 34.0
+mat = 62.0
+mdf = 70.0
+agi = 10.0
+luk = 9.0
+exp_reward = 27
+papel = "suporte"

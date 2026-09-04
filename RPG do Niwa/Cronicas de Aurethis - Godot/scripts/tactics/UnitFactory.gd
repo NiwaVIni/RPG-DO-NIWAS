@@ -25,6 +25,57 @@ const PASSO_DA_FAMILIA := {
 	"Trapaceiros das Sombras": 5,
 	"Espiritos Elementais": 4,
 	"Ecos": 3,
+
+	## As dezesseis novas. O passo é a primeira coisa que o jogador aprende de
+	## um bicho — antes do nome e antes da ficha —, então ele é escolhido para
+	## SEPARAR as famílias, e não para ficar todo mundo no meio da faixa.
+	##
+	## Os dois extremos são de propósito: o Fungo anda 1 e a Alcateia anda 6.
+	## Nenhuma das oito antigas ocupava nenhuma das duas pontas, e uma faixa em
+	## que ninguém está na ponta é uma faixa que não separa nada.
+	"Fungos da Mata": 1,
+	"Afogados": 2,
+	"Ossada": 4,
+	"Salteadores da Enseada": 4,
+	"Vespario": 5,
+	"Asas da Falesia": 5,
+	"Cardume": 5,
+	"Alcateia da Nevoa": 6,
+
+	## Chefe anda como a parentela dele, e não mais devagar por ser grande. Um
+	## chefe lento demais se resolve andando para trás, que é o defeito que o
+	## Colosso já tem (passo 3) e que o `arremesso` teve de ir remendar depois.
+	"Mae Esporo": 2,
+	"Coroa Afogada": 3,
+	"Cantor de Pedra": 2,
+	"Contramestre": 4,
+	"Boca da Enseada": 4,
+	"Rei Vespa": 5,
+	"Wyrm Branca": 5,
+	"Alcateia de Grahl": 6,
+}
+
+## Quem alcança de longe com o ATAQUE BÁSICO — não com a habilidade.
+##
+## Era uma lista escrita no meio da linha (`if ed.family in [...]`), com duas
+## famílias dentro. Vinte e quatro famílias depois, uma lista embutida numa
+## condição é o lugar onde alguém esquece de acrescentar a família nova e nada
+## avisa: o bicho voador nasce tendo de encostar para bater.
+##
+## Voa ou atira: são as duas razões aceitas aqui. O Fungo tem alcance 3 porque
+## ele anda 1 — sem isso ele seria um alvo parado que nunca chega em ninguém.
+const ALCANCE_BASICO := {
+	"Ecos": 2,
+	"Espiritos Elementais": 2,
+	"Asas da Falesia": 2,
+	"Vespario": 2,
+	"Fungos da Mata": 3,
+	"Salteadores da Enseada": 2,
+	"Cantor de Pedra": 3,
+	"Rei Vespa": 2,
+	"Wyrm Branca": 2,
+	"Mae Esporo": 3,
+	"Coroa Afogada": 3,
 }
 
 
@@ -279,7 +330,7 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	## jogador aprende o bestiario pelo passo — o Trapaceiro chega antes de
 	## todo mundo, o Colosso demora dois turnos e dá tempo de sair da frente.
 	u.move_range = int(PASSO_DA_FAMILIA.get(ed.family, 4))
-	u.attack_range = 2 if ed.family in ["Ecos", "Espiritos Elementais"] else 1
+	u.attack_range = int(ALCANCE_BASICO.get(ed.family, 1))
 	u.palette_key = "inimigo_" + ed.family.to_lower().replace(" ", "_")
 	u.skills = Bestiario.habilidades_de(ed)
 	u.skill = u.skills[0] if not u.skills.is_empty() else null

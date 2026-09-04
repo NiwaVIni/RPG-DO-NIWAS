@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Sopro de Mofo"
+family = "Fungos da Mata"
+level = 10
+mhp = 200.0
+mmp = 27.0
+atk = 24.0
+def = 24.0
+mat = 66.0
+mdf = 36.0
+agi = 8.0
+luk = 8.0
+exp_reward = 17
+papel = "magico"

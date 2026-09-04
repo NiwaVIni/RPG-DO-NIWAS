@@ -587,6 +587,99 @@ const PALETAS_INIMIGO := {
 	"inimigo_feras_da_mare": {
 		"corpo": Color(0.28, 0.52, 0.50), "borda": Color(0.60, 0.88, 0.80),
 		"olho": Color(0.86, 1.00, 0.92), "forma": "mare", "esqueleto": "bicho"},
+
+	## --- As dezesseis famílias novas ------------------------------------------
+	##
+	## ## O que aqui está honesto e o que aqui é empréstimo
+	##
+	## A COR é própria de cada uma: vinte e quatro paletas, nenhuma repetida.
+	## A FORMA é emprestada — existem oito desenhadas e vinte e quatro famílias,
+	## então três famílias dividem cada contorno.
+	##
+	## Isso é exatamente o defeito que este dicionário foi criado para corrigir
+	## ("dez inimigos chegavam ao campo com o MESMO contorno e outra pintura"),
+	## e não adianta escrever o contrário aqui: quando a câmera afasta, a
+	## pintura some antes do contorno. **A silhueta própria de cada família nova
+	## é trabalho que ainda não foi feito**, e está pedida em
+	## `docs/PEDIDO_ARTE.md` junto com as folhas.
+	##
+	## O que dá para fazer sem desenhar nada é escolher BEM o empréstimo, e a
+	## regra usada foi: quem divide contorno não divide região nem faixa de
+	## nível. O jogador não vê os três lado a lado, e o que ele vê lado a lado
+	## nunca tem o mesmo contorno. É um remendo, mas é um remendo com regra.
+	##
+	## Cair no `_:` do `match` seria pior que o empréstimo: o padrão é
+	## `_forma_eco`, então as dezesseis nasceriam TODAS com cara de Eco, calado.
+
+	## Vespário e Rei Vespa emprestam do Espírito Elemental — é a única forma
+	## que voa sem asa, com o anel de lascas em volta que serve de enxame.
+	"inimigo_vespario": {
+		"corpo": Color(0.62, 0.52, 0.16), "borda": Color(0.94, 0.86, 0.38),
+		"olho": Color(1.00, 0.96, 0.62), "forma": "elemental", "esqueleto": "espectro"},
+	"inimigo_rei_vespa": {
+		"corpo": Color(0.48, 0.34, 0.08), "borda": Color(1.00, 0.82, 0.24),
+		"olho": Color(1.00, 0.42, 0.24), "forma": "elemental", "esqueleto": "espectro"},
+
+	## Alcateia, Cardume e Boca emprestam da Fera da Maré: corpo baixo e largo,
+	## que é o contorno de bicho que anda em quatro. Mata alta, raso da praia e
+	## fundo da enseada — três regiões que não se encontram.
+	"inimigo_alcateia_da_nevoa": {
+		"corpo": Color(0.42, 0.44, 0.50), "borda": Color(0.78, 0.82, 0.90),
+		"olho": Color(0.98, 0.86, 0.40), "forma": "alcateia", "esqueleto": "bicho"},
+	"inimigo_cardume": {
+		"corpo": Color(0.34, 0.58, 0.66), "borda": Color(0.74, 0.94, 1.00),
+		"olho": Color(0.98, 1.00, 0.86), "forma": "mare", "esqueleto": "bicho"},
+	"inimigo_boca_da_enseada": {
+		"corpo": Color(0.16, 0.34, 0.42), "borda": Color(0.52, 0.82, 0.88),
+		"olho": Color(1.00, 0.94, 0.52), "forma": "mare", "esqueleto": "bicho"},
+	"inimigo_alcateia_de_grahl": {
+		"corpo": Color(0.30, 0.32, 0.40), "borda": Color(0.88, 0.92, 1.00),
+		"olho": Color(1.00, 0.62, 0.30), "forma": "alcateia", "esqueleto": "bicho"},
+
+	## Asas da Falésia e Ysbra emprestam do Wyrm — a única forma com asa.
+	"inimigo_asas_da_falesia": {
+		"corpo": Color(0.38, 0.26, 0.32), "borda": Color(0.74, 0.54, 0.62),
+		"olho": Color(1.00, 0.70, 0.40), "forma": "wyrm", "esqueleto": "bicho"},
+	"inimigo_wyrm_branca": {
+		"corpo": Color(0.78, 0.84, 0.90), "borda": Color(0.96, 0.99, 1.00),
+		"olho": Color(0.42, 0.86, 1.00), "forma": "wyrm", "esqueleto": "bicho"},
+
+	## Afogados e Coroa emprestam do Eco: o contorno que não fecha embaixo. Cai
+	## bem — um afogado não tem pé firme no chão, ele arrasta.
+	"inimigo_afogados": {
+		"corpo": Color(0.26, 0.44, 0.46), "borda": Color(0.56, 0.80, 0.78),
+		"olho": Color(0.86, 1.00, 0.94), "forma": "eco", "esqueleto": "espectro"},
+	"inimigo_coroa_afogada": {
+		"corpo": Color(0.18, 0.36, 0.44), "borda": Color(0.72, 0.92, 0.90),
+		"olho": Color(1.00, 0.88, 0.36), "forma": "eco", "esqueleto": "espectro"},
+
+	## Ossada, Salteadores e Contramestre emprestam do Trapaceiro. É o único
+	## empréstimo que não é aproximação nenhuma: os três são humanoides de pé,
+	## que é exatamente o que aquela forma desenha.
+	"inimigo_ossada": {
+		"corpo": Color(0.72, 0.70, 0.62), "borda": Color(0.92, 0.90, 0.84),
+		"olho": Color(0.40, 0.90, 0.72), "forma": "ossada", "esqueleto": "bicho"},
+	"inimigo_salteadores_da_enseada": {
+		"corpo": Color(0.46, 0.36, 0.28), "borda": Color(0.80, 0.66, 0.44),
+		"olho": Color(0.96, 0.92, 0.86), "forma": "trapaceiro", "esqueleto": "bicho"},
+	"inimigo_contramestre": {
+		"corpo": Color(0.34, 0.26, 0.34), "borda": Color(0.88, 0.72, 0.36),
+		"olho": Color(1.00, 0.94, 0.88), "forma": "trapaceiro", "esqueleto": "bicho"},
+
+	## Fungos e Mãe-Esporo emprestam do Geleiforme — massa sem membro, que é o
+	## que um chapéu de fungo é visto de longe.
+	"inimigo_fungos_da_mata": {
+		"corpo": Color(0.48, 0.52, 0.36), "borda": Color(0.78, 0.84, 0.58),
+		"olho": Color(0.96, 0.98, 0.72), "forma": "geleia", "esqueleto": "espectro"},
+	"inimigo_mae_esporo": {
+		"corpo": Color(0.40, 0.46, 0.26), "borda": Color(0.86, 0.92, 0.54),
+		"olho": Color(1.00, 0.78, 0.86), "forma": "geleia", "esqueleto": "espectro"},
+
+	## O Cantor empresta do Guardião de Pedra. Único a dividir aquele contorno
+	## — o Guardião não aparece na luta dele, justamente por isso.
+	"inimigo_cantor_de_pedra": {
+		"corpo": Color(0.44, 0.42, 0.48), "borda": Color(0.76, 0.74, 0.86),
+		"olho": Color(0.86, 0.72, 1.00), "forma": "monolito", "esqueleto": "bruto"},
 }
 
 ## Postos do bestiário. Sai do NOME porque é só lá que ele existe: o `.tres`
@@ -1749,12 +1842,184 @@ static func _criatura(img: Image, u: TacticalUnit, pose: Dictionary, vista: Stri
 			_forma_monolito(img, p, cx, dy, inc, posto, costas, v, sw)
 		"trapaceiro":
 			_forma_trapaceiro(img, p, cx, dy, inc, posto, costas, v, sw)
+		"alcateia":
+			_forma_alcateia(img, p, cx, dy, inc, posto, costas, v, sw)
+		"ossada":
+			_forma_ossada(img, p, cx, dy, inc, posto, costas, v, sw)
 		"wyrm":
 			_forma_wyrm(img, p, cx, dy, inc, posto, costas, v, sw)
 		"mare":
 			_forma_mare(img, p, cx, dy, inc, posto, costas, v, sw)
 		_:
 			_forma_eco(img, p, cx, dy, inc, posto, costas, v, sw)
+
+
+## Alcateia — QUADRÚPEDE DE PERFIL. Corpo comprido na horizontal, quatro pernas
+## retas, cabeça baixa à frente, cauda erguida atrás.
+##
+## Nasceu porque a Alcateia e o Grahl estavam emprestando o contorno da Fera da
+## Maré, e um teste passou a cobrar o teto de três famílias por forma. Podia ter
+## afrouxado o teto; o teto era a parte certa.
+##
+## O que separa este contorno do da Fera é a HORIZONTAL: a Fera é um bloco largo
+## e baixo com uma pinça erguida, e esta aqui é uma linha deitada sobre quatro
+## hastes. A trinta pixels, com a cor já ilegível, é a proporção que fica — e as
+## duas proporções são opostas.
+static func _forma_alcateia(img: Image, p: Dictionary, cx: float, dy: float, inc: float,
+		posto: int, costas: bool, v: int, sw: float) -> void:
+	var corpo: Color = p["corpo"]
+	var borda: Color = p["borda"]
+	var olho: Color = p["olho"]
+	var base := float(CHAO) + dy
+	var alto := float(posto) * 2.0
+	## O dorso fica a 26 do chão e o corpo tem 34 de comprimento: mais comprido
+	## que alto, que é a única coisa que este desenho precisa dizer.
+	var dorso := base - 26.0 - alto
+
+	## Cauda: sobe atrás e cai na ponta. Acompanha o golpe abrindo para cima —
+	## é o que dá movimento sem quadro próprio.
+	for i in range(9):
+		var t := float(i) / 8.0
+		Pixel.esfera(img, cx - 17.0 - t * 12.0,
+			dorso - 2.0 - sin(t * PI * 0.55) * (9.0 + sw * 4.0),
+			3.6 - t * 2.2, 3.2 - t * 2.0, corpo.darkened(0.30 + t * 0.10))
+
+	## As quatro pernas. O par de trás fica mais atrás e mais escuro; o da
+	## frente acompanha a passada. Retas de propósito — perna dobrada some no
+	## contorno e o bicho vira um tronco flutuando.
+	for par in range(2):
+		var px_ := cx + (12.0 if par == 0 else -12.0)
+		var tras := par == 1
+		for lado: float in [-1.0, 1.0]:
+			var ox := px_ + 2.0 * lado + (sw * 4.0 if not tras else 0.0)
+			var tinta := corpo.darkened(0.22 if lado > 0.0 else 0.40)
+			if tras:
+				tinta = tinta.darkened(0.10)
+			Pixel.linha(img, Vector2(ox, dorso + 3.0), Vector2(ox + 1.0 * lado, base - 5.0),
+				4.5, tinta)
+			Pixel.ret(img, int(ox + 1.0 * lado) - 4, int(base) - 5, 8, 4,
+				tinta.darkened(0.20))
+
+	## Tronco deitado: uma esfera comprida do quadril ao peito, com o peito mais
+	## alto que a garupa. É a linha que dá o perfil de lobo.
+	for i in range(9):
+		var t2 := float(i) / 8.0
+		Pixel.esfera(img, cx - 14.0 + t2 * 30.0, dorso + 1.0 - t2 * 2.5,
+			5.0 + sin(t2 * PI) * 3.5, 7.5 + sin(t2 * PI) * 2.0,
+			corpo.darkened(0.20 - t2 * 0.14))
+
+	## Pelo do cangote. Ancestral levanta mais, e é o que muda o alto do
+	## contorno sem mexer na proporção deitada.
+	var espetos := 5 + posto * 2
+	for i in range(espetos):
+		var t3 := float(i) / float(espetos - 1)
+		Pixel.cunha(img, Vector2(cx - 4.0 + t3 * 16.0, dorso - 4.0),
+			Vector2(cx - 6.0 + t3 * 16.0, dorso - 11.0 - float(posto) * 3.0
+				- float((v + i) % 4)), 3.2, corpo.lightened(0.06))
+
+	## Cabeça baixa, na altura do dorso ou abaixo dele: cabeça alta lê como
+	## cavalo, cabeça baixa lê como caçada.
+	var hx := cx + 19.0 + inc
+	var hy := dorso + 2.0
+	Pixel.esfera(img, hx, hy, 7.0, 6.0, corpo.lightened(0.08))
+	## Focinho comprido, o traço que mais separa lobo de urso.
+	Pixel.cunha(img, Vector2(hx + 3.0, hy + 1.0), Vector2(hx + 13.0, hy + 3.0), 6.0,
+		corpo.lightened(0.14))
+	## Orelhas de pé.
+	for lado: float in [-1.0, 1.0]:
+		Pixel.cunha(img, Vector2(hx - 2.0 + 2.0 * lado, hy - 4.0),
+			Vector2(hx - 4.0 + 3.0 * lado, hy - 13.0), 3.4, borda.darkened(0.18))
+	if not costas:
+		Pixel.esfera(img, hx + 2.0, hy - 1.0, 2.6, 2.2, olho)
+		Pixel.px(img, int(hx + 2.0), int(hy) - 1, Pixel.CONTORNO)
+		## Dentes: três riscos claros na linha do focinho. Some de costas, que é
+		## o único jeito honesto de virar um bicho que só tem um lado.
+		for k in range(3):
+			Pixel.px(img, int(hx) + 6 + k * 3, int(hy) + 4, Color(0.96, 0.96, 0.92))
+
+
+## Ossada — ESQUELETO DE PÉ. Vão entre as costelas, quadril estreito, crânio.
+##
+## O traço da família é o BURACO: este é o único contorno do bestiário que tem
+## fundo aparecendo no meio do peito. Costela é linha separada por vão, e é isso
+## que o olho pega antes da cor — um esqueleto pintado de verde continua lendo
+## como esqueleto, e um vulto pintado de osso não.
+static func _forma_ossada(img: Image, p: Dictionary, cx: float, dy: float, inc: float,
+		posto: int, costas: bool, v: int, sw: float) -> void:
+	var corpo: Color = p["corpo"]
+	var borda: Color = p["borda"]
+	var olho: Color = p["olho"]
+	var base := float(CHAO) + dy
+	var alto := float(posto) * 3.0
+
+	## Pernas: fêmur e canela como dois ossos finos, com o joelho marcado. Sem
+	## carne nenhuma — a largura é 3, contra 5 das outras famílias de pé.
+	for lado: float in [-1.0, 1.0]:
+		var bx := cx + 5.0 * lado + inc * 0.4
+		var joelho := base - 20.0
+		Pixel.linha(img, Vector2(bx, base - 34.0 - alto), Vector2(bx + 1.0 * lado, joelho),
+			3.2, corpo.darkened(0.18))
+		Pixel.esfera(img, bx + 1.0 * lado, joelho, 2.6, 2.4, corpo.lightened(0.10))
+		Pixel.linha(img, Vector2(bx + 1.0 * lado, joelho), Vector2(bx + 2.0 * lado, base - 5.0),
+			3.0, corpo.darkened(0.10))
+		Pixel.ret(img, int(bx + 2.0 * lado) - 4, int(base) - 5, 8, 4, corpo.darkened(0.34))
+
+	## Quadril: uma chapa estreita. É o que impede as pernas de nascerem do ar.
+	Pixel.chapa(img, cx + inc * 0.5, base - 36.0 - alto, 7.5, 4.5, corpo.darkened(0.24), 0.0)
+
+	## Coluna e costelas. As costelas são pares de riscos que descem para fora,
+	## e o vão entre elas é o desenho — por isso nada é pintado atrás delas.
+	Pixel.linha(img, Vector2(cx + inc * 0.5, base - 36.0 - alto),
+		Vector2(cx + inc, base - 54.0 - alto), 3.0, corpo.darkened(0.30))
+	var costelas := 4 + posto
+	for i in range(costelas):
+		var t := float(i) / float(costelas - 1)
+		var y := base - 39.0 - alto - t * 13.0
+		var largura := 9.0 - absf(t - 0.35) * 5.0
+		for lado: float in [-1.0, 1.0]:
+			Pixel.linha(img, Vector2(cx + inc * 0.6, y),
+				Vector2(cx + largura * lado + inc * 0.6, y + 2.0), 2.2,
+				corpo.lightened(0.10 if lado > 0.0 else -0.06))
+
+	## Ombros e braços. O da frente segura a lâmina e acompanha o golpe; o de
+	## trás fica caído, porque um esqueleto não tem músculo para segurar os dois.
+	Pixel.chapa(img, cx + inc, base - 55.0 - alto, 9.0, 3.0, corpo.darkened(0.16), 0.0)
+	for lado: float in [-1.0, 1.0]:
+		var frente := lado > 0.0
+		var ax := cx + 8.0 * lado + inc
+		var cot := Vector2(ax + (5.0 + sw * 6.0) * lado, base - 44.0 - alto)
+		Pixel.linha(img, Vector2(ax, base - 54.0 - alto), cot, 2.8,
+			corpo.darkened(0.06 if frente else 0.30))
+		var mao := Vector2(cot.x + 3.0 * lado, cot.y + (10.0 if not frente else 4.0))
+		Pixel.linha(img, cot, mao, 2.6, corpo.darkened(0.02 if frente else 0.26))
+		if frente:
+			## Lâmina cega e curta. É a arma que o `talho` descreve, e ela
+			## acompanha o ângulo do golpe como a dos personagens.
+			Pixel.cunha(img, Vector2(mao.x, mao.y),
+				Vector2(mao.x + 6.0 + sw * 8.0, mao.y - 14.0 - sw * 4.0), 4.0,
+				borda.lightened(0.12))
+
+	## Crânio: caixa alta, maxilar curto, e duas órbitas VAZIAS. A órbita é
+	## desenhada escura primeiro e o brilho vem depois, menor — é o que faz o
+	## buraco parecer buraco em vez de olho pintado.
+	var hy := base - 62.0 - alto
+	Pixel.esfera(img, cx + inc, hy, 6.5, 6.0, corpo.lightened(0.12))
+	Pixel.chapa(img, cx + inc, hy + 5.5, 4.5, 2.6, corpo.darkened(0.10), 0.0)
+	if not costas:
+		for lado: float in [-1.0, 1.0]:
+			Pixel.esfera(img, cx + 2.6 * lado + inc, hy - 0.5, 2.2, 2.4,
+				corpo.darkened(0.62))
+			Pixel.esfera(img, cx + 2.6 * lado + inc, hy - 0.5, 1.2, 1.2, olho)
+		for k in range(3):
+			Pixel.px(img, int(cx + inc) - 2 + k * 2, int(hy) + 6,
+				corpo.darkened(0.50))
+	## Ancestral ganha uma coroa lascada. Muda o alto do contorno, que é onde o
+	## olho vai primeiro, e é o que separa a Ossada Coroada das outras duas.
+	if posto >= POSTO_ELITE:
+		for k in range(3):
+			Pixel.cunha(img, Vector2(cx + float(k - 1) * 4.0 + inc, hy - 5.0),
+				Vector2(cx + float(k - 1) * 5.0 + inc, hy - 12.0 - float(posto)),
+				2.6, borda.darkened(0.10))
 
 
 ## Ecos — VULTO ENCAPUZADO. Sem pé, corpo abrindo em sino, barra rasgada.
@@ -2627,6 +2892,41 @@ static func _busto_criatura(img: Image, u: TacticalUnit) -> void:
 				Pixel.px(img, int(cx + 5.0 * lado), 26, Pixel.CONTORNO)
 			for k in range(3):
 				Pixel.px(img, int(cx) - 3 + k * 3, 41, Color(0.96, 0.96, 0.92))
+		"alcateia":
+			## De perfil, como em campo. A cara de frente de um lobo é a de
+			## qualquer bicho de focinho; o perfil é o que diz qual.
+			Pixel.esfera(img, cx - 4.0, 34.0, 14.0, 12.0, corpo.lightened(0.06))
+			Pixel.cunha(img, Vector2(cx + 2.0, 34.0), Vector2(cx + 24.0, 40.0), 12.0,
+				corpo.lightened(0.14))
+			for lado: float in [-1.0, 1.0]:
+				Pixel.cunha(img, Vector2(cx - 8.0 + 3.0 * lado, 24.0),
+					Vector2(cx - 12.0 + 5.0 * lado, 2.0), 7.0, borda.darkened(0.16))
+			var espetos_r := 6
+			for i in range(espetos_r):
+				var t_r := float(i) / float(espetos_r - 1)
+				Pixel.cunha(img, Vector2(cx - 18.0 + t_r * 6.0, 30.0 + t_r * 14.0),
+					Vector2(cx - 26.0 + t_r * 5.0, 22.0 + t_r * 16.0), 5.0,
+					corpo.darkened(0.24))
+			Pixel.esfera(img, cx + 1.0, 30.0, 3.4, 2.8, olho)
+			Pixel.px(img, int(cx + 1.0), 30, Pixel.CONTORNO)
+			for k in range(4):
+				Pixel.px(img, int(cx) + 8 + k * 3, 42, Color(0.96, 0.96, 0.92))
+		"ossada":
+			## Crânio de frente, e só o crânio. A órbita vazia é o retrato
+			## inteiro desta família — corpo nenhum diria mais.
+			Pixel.esfera(img, cx, 28.0, 17.0, 16.0, corpo.lightened(0.12))
+			Pixel.chapa(img, cx, 43.0, 11.0, 6.0, corpo.darkened(0.10), 0.0)
+			for lado: float in [-1.0, 1.0]:
+				Pixel.esfera(img, cx + 7.0 * lado, 26.0, 5.4, 6.0, corpo.darkened(0.62))
+				Pixel.esfera(img, cx + 7.0 * lado, 27.0, 2.6, 2.6, olho)
+			Pixel.chapa(img, cx, 36.0, 2.6, 3.4, corpo.darkened(0.55), 0.0)
+			for k in range(5):
+				Pixel.px(img, int(cx) - 6 + k * 3, 44, corpo.darkened(0.50))
+			if posto >= POSTO_ELITE:
+				for k in range(3):
+					Pixel.cunha(img, Vector2(cx + float(k - 1) * 9.0, 13.0),
+						Vector2(cx + float(k - 1) * 11.0, 1.0), 5.0,
+						borda.darkened(0.10))
 		"wyrm":
 			## De perfil, como em campo: o Wyrm é a única criatura cuja cara
 			## de frente não diria nada.

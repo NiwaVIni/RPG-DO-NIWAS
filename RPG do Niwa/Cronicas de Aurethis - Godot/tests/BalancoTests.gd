@@ -51,6 +51,7 @@ func _ready() -> void:
 	_teste_o_grupo_de_abertura_paga_o_ritmo()
 	_teste_exp_vira_nivel_e_nivel_vira_bp()
 	_teste_o_suporte_realmente_cura()
+	_teste_toda_familia_esta_registrada()
 
 	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -394,3 +395,95 @@ func _teste_o_suporte_realmente_cura() -> void:
 	b.usar_habilidade(plano.habilidade, plano.alvo)
 	_ok(ferido.hp > antes, "o Remendo devolveu %d de vida" % int(ferido.hp - antes))
 	_ok(curandeiro.mp < curandeiro.max_mp, "e custou MP, como qualquer conjuração")
+
+
+## --- A família tem de existir em CINCO lugares --------------------------------
+##
+## Uma família do bestiário não é uma palavra no `.tres`: é uma chave que cinco
+## dicionários diferentes precisam ter, e cada um deles falha CALADO quando não
+## tem.
+##
+##   TacticalSkillbook  — sem entrada, o bicho entra em campo mudo (`get` devolve
+##                        nulo, a IA cai no ataque básico e nada acusa)
+##   Elements           — sem entrada, tabela vazia = neutro a tudo, e o bicho
+##                        nasce sem identidade elemental nenhuma
+##   UnitFactory.PASSO  — sem entrada, passo 4 por padrão, e a geografia do
+##                        campo some
+##   ALCANCE_BASICO     — sem entrada, alcance 1: o bicho voador tem de encostar
+##   SpriteFactory      — sem paleta, ele cai na paleta dos Ecos e vira um Eco
+##                        colorido
+##
+## Este projeto já pagou por cada um desses silêncios: oito habilidades
+## desenhadas que nunca dispararam uma vez, e dez inimigos com o mesmo contorno.
+## De oito famílias para vinte e quatro, conferir isso a olho deixou de ser
+## possível — então quem confere é o teste.
+##
+## O mapa de ARTE fica de fora de propósito: `ArteImportada` cai no gerador
+## quando não acha a folha, que é um estado legítimo e não um defeito.
+func _teste_toda_familia_esta_registrada() -> void:
+	print("
+[toda família existe nos cinco dicionários]")
+	var familias := {}
+	for ed: EnemyData in _fichas:
+		familias[ed.family] = true
+
+	var faltas := {"golpe": [], "par": [], "elemento": [], "passo": [],
+		"alcance": [], "paleta": []}
+	for f: String in familias.keys():
+		if TacticalSkillbook.da_familia(f) == null:
+			faltas["golpe"].append(f)
+		if TacticalSkillbook.todas_da_familia(f).size() < 2:
+			faltas["par"].append(f)
+		if Elements.tabela_de_familia(f).is_empty():
+			faltas["elemento"].append(f)
+		if not UnitFactory.PASSO_DA_FAMILIA.has(f):
+			faltas["passo"].append(f)
+		if not UnitFactory.ALCANCE_BASICO.has(f):
+			faltas["alcance"].append(f)
+		var chave := "inimigo_" + f.to_lower().replace(" ", "_")
+		if not SpriteFactory.PALETAS_INIMIGO.has(chave):
+			faltas["paleta"].append("%s (%s)" % [f, chave])
+
+	_ok(faltas["golpe"].is_empty(), "toda família tem golpe%s" % _lista(faltas["golpe"]))
+	_ok(faltas["par"].is_empty(), "e todas as %d têm o PAR%s" % [
+		familias.size(), _lista(faltas["par"])])
+	_ok(faltas["elemento"].is_empty(), "toda família tem tabela elemental%s" % (
+		_lista(faltas["elemento"])))
+	_ok(faltas["passo"].is_empty(), "toda família tem passo próprio%s" % (
+		_lista(faltas["passo"])))
+	_ok(faltas["paleta"].is_empty(), "toda família tem paleta própria%s" % (
+		_lista(faltas["paleta"])))
+
+	## O alcance é o único que tem padrão LEGÍTIMO — bicho que briga de perto
+	## não precisa de linha. Então aqui a cobrança é ao contrário: quem voa ou
+	## atira tem de estar na tabela, e a lista de quem voa é esta.
+	var voadoras := ["Vespario", "Asas da Falesia", "Rei Vespa", "Wyrm Branca"]
+	var no_chao: Array[String] = []
+	for f: String in voadoras:
+		if familias.has(f) and not UnitFactory.ALCANCE_BASICO.has(f):
+			no_chao.append(f)
+	_ok(no_chao.is_empty(), "quem voa alcança de longe%s" % _lista(no_chao))
+
+	## Contorno emprestado é estado aceito hoje (oito formas desenhadas para
+	## vinte e quatro famílias), mas EMPRESTAR NÃO É REPETIR SEM LIMITE: se um
+	## contorno passar a servir cinco famílias, o bestiário volta a ser uma
+	## paleta trocada por cima do mesmo boneco, que é o defeito que
+	## `PALETAS_INIMIGO` foi criado para consertar.
+	const TETO_POR_FORMA := 3
+	var por_forma := {}
+	for f: String in familias.keys():
+		var chave := "inimigo_" + f.to_lower().replace(" ", "_")
+		if not SpriteFactory.PALETAS_INIMIGO.has(chave):
+			continue
+		var forma := String(SpriteFactory.PALETAS_INIMIGO[chave]["forma"])
+		por_forma[forma] = int(por_forma.get(forma, 0)) + 1
+	var lotadas: Array[String] = []
+	for forma: String in por_forma.keys():
+		if int(por_forma[forma]) > TETO_POR_FORMA:
+			lotadas.append("%s (%d famílias)" % [forma, int(por_forma[forma])])
+	_ok(lotadas.is_empty(), "nenhum contorno serve mais de %d famílias%s" % [
+		TETO_POR_FORMA, _lista(lotadas)])
+
+
+func _lista(faltando: Array) -> String:
+	return "" if faltando.is_empty() else " — falta: " + ", ".join(faltando)

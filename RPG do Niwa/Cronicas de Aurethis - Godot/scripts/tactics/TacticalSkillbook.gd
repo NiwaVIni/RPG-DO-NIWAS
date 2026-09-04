@@ -111,6 +111,177 @@ const POR_FAMILIA := {
 		"poder": 1.20, "fx": "chama", "cor": Color(1.00, 0.48, 0.30),
 		"condicao": "queimadura",
 	},
+
+	## --- As dezesseis famílias novas ------------------------------------------
+	##
+	## Oito de criatura e oito de chefe. A regra do par continua valendo e é o
+	## que mais custou a montar: **um golpe de perto e um de longe**, ou **um em
+	## alvo único e um em área**. Par que serve à mesma situação é um golpe só
+	## com dois nomes, e a IA — que pontua os dois e escolhe — não teria escolha
+	## nenhuma para fazer.
+	##
+	## Cada chefe tem família própria de propósito. No bestiário antigo os três
+	## Colossos dividiam `pisada` e `arremesso` com tudo o mais que fosse
+	## "Chefes": um chefe que usa o truque do bicho comum não é um chefe, é um
+	## comum grande.
+
+	## Vespário: ferroa colado. O par dele castiga formação APERTADA e formação
+	## ESPALHADA com golpes diferentes.
+	"Vespario": {
+		"id": "ferroada", "elemento": Elements.FISICO, "recarga": 1, "nome": "Ferroada",
+		"descricao": "Entra, deixa o ferrão e sai antes da resposta.",
+		"custo_mp": 5.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.15, "fx": "corte", "cor": Color(0.92, 0.84, 0.36),
+		"condicao": "veneno",
+	},
+	## Alcateia: abocanha. O passo dela já é 6 — o maior do bestiário —, então o
+	## golpe de perto não precisa de alcance nenhum para chegar.
+	"Alcateia da Nevoa": {
+		"id": "abocanhar", "elemento": Elements.FISICO, "recarga": 1, "nome": "Abocanhar",
+		"descricao": "Fecha os dentes e puxa para trás.",
+		"custo_mp": 6.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.35, "fx": "corte", "cor": Color(0.78, 0.80, 0.86),
+	},
+	## Asas da Falésia: mergulha de cima. Alcance 2 porque ela voa, e voar tem
+	## de valer alguma coisa que andar não tenha.
+	"Asas da Falesia": {
+		"id": "mergulho", "elemento": Elements.FISICO, "recarga": 1, "nome": "Mergulho",
+		"descricao": "Cai de cima com o peso todo e sobe de novo.",
+		"custo_mp": 6.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.25, "fx": "corte", "cor": Color(0.72, 0.56, 0.62),
+	},
+	## Afogados: agarram e SEGURAM. Passo 2 é o segundo mais lento do jogo; a
+	## lentidão que eles penduram existe para o jogador não simplesmente andar
+	## para longe e esquecer que eles estão ali.
+	"Afogados": {
+		"id": "agarrao", "elemento": Elements.FISICO, "recarga": 2, "nome": "Agarrão",
+		"descricao": "A mão fecha no tornozelo e não abre.",
+		"custo_mp": 7.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.00, "fx": "impacto", "cor": Color(0.46, 0.62, 0.66),
+		"condicao": "lentidao",
+	},
+	## Ossada: talho seco, barato, sem condição. É o golpe mais simples do
+	## bestiário e tem de ser: Ossada aparece de quatro em quatro.
+	"Ossada": {
+		"id": "talho", "elemento": Elements.FISICO, "recarga": 1, "nome": "Talho",
+		"descricao": "Lâmina cega, braço que não cansa.",
+		"custo_mp": 4.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.20, "fx": "corte", "cor": Color(0.86, 0.84, 0.76),
+	},
+	## Fungos: esporo em área, de longe. O único do bestiário que ataca sem
+	## nunca sair do lugar — o passo dele é 1.
+	"Fungos da Mata": {
+		"id": "esporo", "elemento": Elements.SOMBRA, "recarga": 2, "nome": "Esporo",
+		"descricao": "Solta a nuvem e deixa ela trabalhar.",
+		"custo_mp": 9.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.85, "fx": "eco", "cor": Color(0.68, 0.76, 0.48),
+		"condicao": "veneno",
+	},
+	## Cardume: cerco em cruz. Fraco por alvo e forte pelo número — é a
+	## tradução do bicho que só existe em bando.
+	"Cardume": {
+		"id": "cerco", "elemento": Elements.GELO, "recarga": 2, "nome": "Cerco",
+		"descricao": "Fecham em volta e mordem todos ao mesmo tempo.",
+		"custo_mp": 8.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
+		"poder": 0.70, "fx": "gelo", "cor": Color(0.66, 0.86, 0.94),
+	},
+	## Salteadores: facada colada. São gente, e gente briga de perto e barato.
+	"Salteadores da Enseada": {
+		"id": "facada", "elemento": Elements.FISICO, "recarga": 1, "nome": "Facada",
+		"descricao": "Curta, rápida, e por baixo da guarda.",
+		"custo_mp": 5.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.30, "fx": "corte", "cor": Color(0.84, 0.72, 0.46),
+	},
+
+	## --- Os oito chefes -------------------------------------------------------
+
+	## Grahl fecha distância em um turno. O golpe de perto dele abre a guarda de
+	## quem apanhou, e é isso que faz o segundo turno doer mais que o primeiro.
+	"Alcateia de Grahl": {
+		"id": "investida_de_grahl", "elemento": Elements.FISICO, "recarga": 1,
+		"nome": "Investida", "descricao": "Vem do nevoeiro e já está em cima.",
+		"custo_mp": 10.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.50, "fx": "corte", "cor": Color(0.82, 0.86, 0.92),
+		"condicao": "fragilidade",
+	},
+	## Kaelor grita ordem e o bando bate mais forte. Matar o chefe primeiro é a
+	## resposta certa aqui, e é a única luta do jogo em que ela é.
+	"Contramestre": {
+		"id": "ordem_no_conves", "elemento": Elements.FISICO, "recarga": 3,
+		"nome": "Ordem no Convés", "descricao": "Uma palavra, e todo mundo aperta.",
+		"custo_mp": 14.0, "alcance_min": 0, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 0.20, "fx": "cura", "cor": Color(0.96, 0.80, 0.42),
+		"condicao": "bencao",
+	},
+	## Vhorn cobre meio tabuleiro de veneno. É o chefe que obriga a ESPALHAR,
+	## e um dos dois cuja área tem tamanho 2.
+	"Rei Vespa": {
+		"id": "enxame", "elemento": Elements.SOMBRA, "recarga": 3, "nome": "Enxame",
+		"descricao": "O ar fica sólido de asa e ferrão.",
+		"custo_mp": 16.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.80, "fx": "eco", "cor": Color(0.88, 0.82, 0.34),
+		"condicao": "veneno",
+	},
+	## A Boca engole. É o golpe de alvo único mais forte do bestiário, e existe
+	## para quem estiver na frente dela ter de sair da frente dela.
+	"Boca da Enseada": {
+		"id": "engolir", "elemento": Elements.FISICO, "recarga": 2, "nome": "Engolir",
+		"descricao": "A água sobe, a boca abre, e o chão some por baixo.",
+		"custo_mp": 14.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.80, "fx": "gelo", "cor": Color(0.44, 0.72, 0.78),
+	},
+	## A Mãe-Esporo CURA os bichos dela. Tem de morrer antes deles, e é a
+	## primeira luta do jogo que ensina isso.
+	"Mae Esporo": {
+		"id": "rebrota", "elemento": Elements.LUZ, "recarga": 2, "nome": "Rebrota",
+		"descricao": "O que caiu volta a encher, do pé para cima.",
+		"custo_mp": 15.0, "alcance_min": 0, "alcance_max": 4,
+		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 1.30, "fx": "cura", "cor": Color(0.74, 0.92, 0.66),
+	},
+	## A Coroa chama de volta o que já caiu. Levantar o morto é o mesmo
+	## mecanismo da cura — o corpo caído volta com o que ela empurrar nele.
+	"Coroa Afogada": {
+		"id": "chamado_da_coroa", "elemento": Elements.SOMBRA, "recarga": 3,
+		"nome": "Chamado da Coroa", "descricao": "Ninguém afunda enquanto ela mandar.",
+		"custo_mp": 16.0, "alcance_min": 0, "alcance_max": 4,
+		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 1.20, "fx": "cura", "cor": Color(0.58, 0.80, 0.84),
+		"condicao": "bencao",
+	},
+	## O Cantor cobre o tabuleiro de eco e abre a guarda de todo mundo. A
+	## batalha vira braço puro — que é exatamente o que o Colosso já cobrava ao
+	## contrário, e por isso os dois nunca aparecem juntos.
+	"Cantor de Pedra": {
+		"id": "cantico_de_pedra", "elemento": Elements.ECO, "recarga": 3,
+		"nome": "Cântico", "descricao": "A pedra lembra o som e devolve ele inteiro.",
+		"custo_mp": 18.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.90, "fx": "eco", "cor": Color(0.72, 0.70, 0.86),
+		"condicao": "fragilidade",
+	},
+	## Ysbra sopra em linha. É a única do jogo que resiste a gelo E a brasa: o
+	## jogador chega nela com o bestiário inteiro aprendido e nada serve.
+	"Wyrm Branca": {
+		"id": "sopro_branco", "elemento": Elements.GELO, "recarga": 3,
+		"nome": "Sopro Branco", "descricao": "Uma linha de frio que atravessa a formação.",
+		"custo_mp": 18.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "linha", "tamanho": 3, "alvo": "tile", "tipo": "magico",
+		"poder": 1.30, "fx": "gelo", "cor": Color(0.86, 0.96, 1.00),
+		"condicao": "lentidao",
+	},
 }
 
 
@@ -205,6 +376,177 @@ const SEGUNDO := {
 		"custo_mp": 6.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.45, "fx": "corte", "cor": Color(0.92, 0.62, 0.44),
+	},
+
+	## --- O par das dezesseis famílias novas -----------------------------------
+	##
+	## Cada uma abaixo é o CONTRÁRIO da primeira: onde a primeira é de perto,
+	## esta é de longe; onde a primeira é de alvo único, esta é de área. Montar
+	## assim não é simetria decorativa — é o que faz a IA ter duas situações
+	## diferentes para pontuar em vez de dois botões para o mesmo caso.
+
+	## O Vespário ferroa colado; de longe, ele ZUMBE e o barulho embola quem
+	## está junto. Perto/longe, e a de longe é a que castiga formação apertada.
+	"Vespario": {
+		"id": "zumbido", "elemento": Elements.ECO, "recarga": 2, "nome": "Zumbido",
+		"descricao": "O som entra pelo ouvido e o passo perde o rumo.",
+		"custo_mp": 8.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.65, "fx": "eco", "cor": Color(0.90, 0.86, 0.52),
+		"condicao": "lentidao",
+	},
+	## A Alcateia abocanha um; junta, ela UIVA e o bando inteiro bate mais
+	## forte. É a única família de criatura comum que se fortalece — e é por
+	## isso que uma alcateia grande é pior que a soma dos lobos dela.
+	"Alcateia da Nevoa": {
+		"id": "uivo", "elemento": Elements.FISICO, "recarga": 3, "nome": "Uivo",
+		"descricao": "Um chama, e os outros lembram que são muitos.",
+		"custo_mp": 9.0, "alcance_min": 0, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 0.10, "fx": "cura", "cor": Color(0.86, 0.88, 0.94),
+		"condicao": "bencao",
+	},
+	## A Asa mergulha; parada no alto, ela GRITA e abre a guarda de longe.
+	"Asas da Falesia": {
+		"id": "grito_de_asa", "elemento": Elements.ECO, "recarga": 2,
+		"nome": "Grito", "descricao": "Um som fino que faz a armadura parecer fina também.",
+		"custo_mp": 8.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 0.75, "fx": "eco", "cor": Color(0.78, 0.62, 0.72),
+		"condicao": "fragilidade",
+	},
+	## O Afogado agarra colado; em volta, ele deixa a MARÉ subir. Ele é lento
+	## demais para perseguir, então a área existe para ele alcançar alguma
+	## coisa sem andar.
+	"Afogados": {
+		"id": "mare_baixa", "elemento": Elements.GELO, "recarga": 3,
+		"nome": "Maré Baixa", "descricao": "A água que ele traz junto não escorre.",
+		"custo_mp": 10.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.80, "fx": "gelo", "cor": Color(0.52, 0.70, 0.74),
+		"condicao": "lentidao",
+	},
+	## A Ossada talha de perto; sem braço para talhar, ela ARREMESSA a própria
+	## costela. Barato e de longe: um encontro de Ossada nunca é seguro de
+	## nenhuma distância.
+	"Ossada": {
+		"id": "costela_lancada", "elemento": Elements.FISICO, "recarga": 2,
+		"nome": "Costela Lançada", "descricao": "Arranca uma do peito e joga.",
+		"custo_mp": 6.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.00, "fx": "corte", "cor": Color(0.90, 0.88, 0.80),
+	},
+	## O Fungo esporeia de longe; colado, ele ENRAÍZA. O par dele é o inverso
+	## de todos os outros — a área é a de longe e o alvo único é a de perto —,
+	## e é o que faz encostar num Fungo ser uma decisão de verdade.
+	"Fungos da Mata": {
+		"id": "raizes", "elemento": Elements.TERRA, "recarga": 2, "nome": "Raízes",
+		"descricao": "O chão fecha em volta do pé e não devolve.",
+		"custo_mp": 7.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.10, "fx": "terra", "cor": Color(0.58, 0.50, 0.34),
+		"condicao": "lentidao",
+	},
+	## O Cardume cerca em cruz; sozinho, um deles ainda dá uma DENTADINHA. É o
+	## golpe mais fraco do bestiário de propósito: o último peixe vivo tem de
+	## continuar sendo um problema pequeno.
+	"Cardume": {
+		"id": "dentadinha", "elemento": Elements.FISICO, "recarga": 1,
+		"nome": "Dentadinha", "descricao": "Pouco, mas todo turno.",
+		"custo_mp": 4.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 0.95, "fx": "corte", "cor": Color(0.72, 0.90, 0.96),
+	},
+	## O Salteador dá a facada colado; de longe, ele solta o VIROTE. Gente que
+	## sabe usar as duas distâncias é o que separa esta família dos bichos.
+	"Salteadores da Enseada": {
+		"id": "virote", "elemento": Elements.FISICO, "recarga": 2, "nome": "Virote",
+		"descricao": "Besta armada devagar e solta de uma vez.",
+		"custo_mp": 7.0, "alcance_min": 2, "alcance_max": 5,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.20, "fx": "arco", "cor": Color(0.88, 0.78, 0.54),
+	},
+
+	## --- O segundo golpe dos oito chefes --------------------------------------
+
+	## Grahl investe de perto; espalhado, ele UIVA e chama o bando. Um chefe que
+	## se resolve mantendo distância não é um chefe: o uivo é o que impede isso.
+	"Alcateia de Grahl": {
+		"id": "uivo_de_guerra", "elemento": Elements.FISICO, "recarga": 3,
+		"nome": "Uivo de Guerra", "descricao": "A névoa devolve o uivo três vezes.",
+		"custo_mp": 12.0, "alcance_min": 0, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "aliado", "tipo": "cura",
+		"poder": 0.15, "fx": "cura", "cor": Color(0.90, 0.92, 0.98),
+		"condicao": "bencao",
+	},
+	## Kaelor comanda de longe; encurralado, ele usa o GANCHO. É a única coisa
+	## que ele faz sozinho, e o jogador só a vê se cercar o chefe.
+	"Contramestre": {
+		"id": "gancho", "elemento": Elements.FISICO, "recarga": 1, "nome": "Gancho",
+		"descricao": "Ferro curvo de subir carga, usado no que estiver por perto.",
+		"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.55, "fx": "corte", "cor": Color(0.86, 0.72, 0.40),
+	},
+	## Vhorn enxameia a área; num alvo só, o FERRÃO REAL. Área contra alvo
+	## único, e o de alvo único é o que mata quem ficou sozinho fugindo do
+	## enxame — as duas metades cobram posições opostas.
+	"Rei Vespa": {
+		"id": "ferrao_real", "elemento": Elements.FISICO, "recarga": 1,
+		"nome": "Ferrão Real", "descricao": "Entra até o cabo e sai limpo.",
+		"custo_mp": 10.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.60, "fx": "corte", "cor": Color(0.94, 0.86, 0.40),
+		"condicao": "veneno",
+	},
+	## A Boca engole um; toda a enseada, ela VAGALHÃO. A área é o tabuleiro
+	## inteiro perto dela, e é o que transforma o terreno no inimigo.
+	"Boca da Enseada": {
+		"id": "vagalhao", "elemento": Elements.GELO, "recarga": 3, "nome": "Vagalhão",
+		"descricao": "A enseada inteira sobe de uma vez e desce em cima.",
+		"custo_mp": 18.0, "alcance_min": 0, "alcance_max": 3,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.95, "fx": "gelo", "cor": Color(0.52, 0.80, 0.86),
+		"condicao": "lentidao",
+	},
+	## A Mãe-Esporo rebrota os dela; sem ninguém para curar, ela SOPRA a névoa.
+	## Cura contra dano em área: o jogador escolhe se mata os bichos primeiro e
+	## come a névoa, ou mata ela primeiro e come os bichos.
+	"Mae Esporo": {
+		"id": "nevoa_de_esporo", "elemento": Elements.SOMBRA, "recarga": 3,
+		"nome": "Névoa de Esporo", "descricao": "O ar fica verde e continua verde.",
+		"custo_mp": 16.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.85, "fx": "eco", "cor": Color(0.70, 0.82, 0.50),
+		"condicao": "veneno",
+	},
+	## A Coroa levanta os dela; de longe, a MÃO DO FUNDO puxa um. Apoio contra
+	## alvo único, e o alvo único abre a guarda de quem ela escolher.
+	"Coroa Afogada": {
+		"id": "mao_do_fundo", "elemento": Elements.SOMBRA, "recarga": 2,
+		"nome": "Mão do Fundo", "descricao": "Vem de baixo do chão que não é chão.",
+		"custo_mp": 12.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 1.25, "fx": "eco", "cor": Color(0.44, 0.60, 0.68),
+		"condicao": "fragilidade",
+	},
+	## O Cantor canta em área; parado, ele LASCA como os Guardiões — só que a
+	## lasca dele é de monólito inteiro.
+	"Cantor de Pedra": {
+		"id": "lasca_maior", "elemento": Elements.TERRA, "recarga": 1,
+		"nome": "Lasca Maior", "descricao": "Um naco do próprio corpo, do tamanho de um homem.",
+		"custo_mp": 10.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.45, "fx": "terra", "cor": Color(0.70, 0.66, 0.60),
+	},
+	## Ysbra sopra em linha; colada, a CAUDA. O sopro é de gelo e a cauda é
+	## física de propósito: quem se preparou só para o frio ainda apanha.
+	"Wyrm Branca": {
+		"id": "cauda_branca", "elemento": Elements.FISICO, "recarga": 1,
+		"nome": "Cauda", "descricao": "Gira uma vez e limpa o que estava colado.",
+		"custo_mp": 12.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
+		"poder": 1.10, "fx": "impacto", "cor": Color(0.92, 0.96, 1.00),
 	},
 }
 

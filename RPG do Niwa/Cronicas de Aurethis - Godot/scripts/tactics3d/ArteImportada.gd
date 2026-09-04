@@ -182,6 +182,35 @@ const ARQUETIPO_DE_FAMILIA := {
 	"Guardioes de Pedra": "mons_golem",
 	"Trapaceiros das Sombras": "mons_assassino",
 	"Chefes": "mons_monolito",
+
+	## As dezesseis novas. Oito folhas desenhadas para vinte e quatro famílias,
+	## então aqui também é empréstimo — e vale dizer quais são bons e quais não.
+	##
+	## Bons (a folha desenha o bicho certo): Vespário e Rei Vespa na vespa,
+	## Alcateia e Grahl no lobo, Asas e Ysbra no morcego, Afogados e Coroa no
+	## encapuzado, Ossada, Salteadores e Contramestre no assassino.
+	##
+	## Aproximações que eu escolhi e que não são o desenho certo: **Cardume no
+	## lobo** (nada do acervo nada), **Fungos e Mãe-Esporo no pedregulho** (uma
+	## pedra não tem chapéu), **Boca da Enseada no lobo** (é um leviatã) e
+	## **Cantor de Pedra no golem** (o Cantor deveria ser mais alto e mais fino
+	## que um golem). Estão pedidas em `docs/PEDIDO_ARTE.md`.
+	"Vespario": "mons_vespa",
+	"Rei Vespa": "mons_vespa",
+	"Alcateia da Nevoa": "mons_lobo",
+	"Alcateia de Grahl": "mons_lobo",
+	"Cardume": "mons_lobo",
+	"Boca da Enseada": "mons_lobo",
+	"Asas da Falesia": "mons_morcego",
+	"Wyrm Branca": "mons_morcego",
+	"Afogados": "mons_encapuzado",
+	"Coroa Afogada": "mons_encapuzado",
+	"Ossada": "mons_assassino",
+	"Salteadores da Enseada": "mons_assassino",
+	"Contramestre": "mons_assassino",
+	"Fungos da Mata": "mons_pedregulho",
+	"Mae Esporo": "mons_pedregulho",
+	"Cantor de Pedra": "mons_golem",
 }
 
 ## --- As colunas da folha ------------------------------------------------------
@@ -624,6 +653,16 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	var derivada := String(escolha.get("derivada", ""))
 	var celula := "%s_%d" % [arq, coluna]
 	var chave := celula if derivada == "" else "%s@%s" % [celula, derivada]
+	## A TINTA entra na chave do cache.
+	##
+	## Sem isto, a primeira família a pedir a folha grava a versão dela e todas
+	## as outras recebem aquela — o Cardume sairia cinza-lobo porque a Alcateia
+	## chegou primeiro, e não haveria erro nenhum, só a cor errada calada. É o
+	## mesmo acidente que o cache do `SpriteFactory` já sofreu com a arma.
+	var tinta := tinta_de(u)
+	if not tinta.is_empty():
+		chave = "%s@t%s_%d" % [chave, (tinta["cor"] as Color).to_html(false),
+			int(round(float(tinta["claro"]) * 100.0))]
 	if _cache.has(chave):
 		return _cache[chave]
 	var caminho := PASTA + celula + ".png"
@@ -658,10 +697,129 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 		img = _comprimir(img, (QUEDA_ALTURA + 1.0) * 0.5, (QUEDA_LARGURA + 1.0) * 0.5)
 	elif derivada == "colapso":
 		img = _comprimir(img, _fator_de_queda(img), MORTE_LARGURA)
+	## Retinta DEPOIS da derivada: as derivadas mexem em geometria (passo,
+	## respiro, colapso) e nenhuma delas lê cor, então a ordem só muda quantos
+	## pixels são percorridos. Antes seria retintar quadros que serão cortados.
+	if not tinta.is_empty():
+		img = _retintar(img, tinta["cor"], float(tinta["claro"]))
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
 	_cache[chave] = tex
 	return tex
+
+
+## --- A folha emprestada não pode servir seis bichos iguais ---------------------
+##
+## ## O defeito que só a folha de contato pegou
+##
+## Vinte e quatro famílias e oito folhas desenhadas. As suítes ficaram verdes, o
+## teste de registro passou, e a folha de contato mostrou o que nenhum número
+## dizia: **seis linhas seguidas com exatamente o mesmo lobo**. A Alcateia e o
+## Cardume caem os dois em `mons_lobo`, três fichas cada, e a arte desenhada não
+## varia por bicho nenhum — mesma folha, mesmo pixel, seis vezes.
+##
+## É o mesmo defeito que `PALETAS_INIMIGO` já tinha consertado do lado do
+## gerador ("dez inimigos chegavam ao campo com o MESMO contorno"), reaparecendo
+## pelo lado da arte importada, onde ninguém estava olhando.
+##
+## ## O que isto conserta e o que NÃO conserta
+##
+## Conserta a COR: cada família emprestada recebe o matiz da paleta dela, e
+## dentro da família o nível clareia ou escurece. Seis lobos idênticos viram um
+## lobo cinza-névoa, um lobo prateado de raso, e cada um mais claro ou mais
+## escuro que os irmãos.
+##
+## **Não conserta o contorno.** Continuam sendo oito silhuetas desenhadas, e
+## quando a câmera afasta o suficiente para a cor morrer, a Alcateia e o Cardume
+## voltam a ser o mesmo bicho. Isso é arte que precisa ser desenhada, está
+## pedido em `docs/PEDIDO_ARTE.md`, e não adianta nenhum número aqui dizer o
+## contrário.
+##
+## ## Por que a cor sai da paleta do gerador
+##
+## Porque uma segunda tabela de cor divergiria da primeira em silêncio — o bicho
+## sairia de um tom no sprite gerado e de outro na arte desenhada, conforme o
+## jogador estivesse ou não com a arma de identidade. Uma fonte só.
+
+## As oito famílias para quem a folha foi desenhada. Estas NÃO são retintadas:
+## mexer nelas seria estragar arte que já está certa para consertar arte que
+## está emprestada.
+const FAMILIAS_COM_FOLHA_PROPRIA := [
+	"inimigo_geleiformes", "inimigo_espiritos_elementais", "inimigo_feras_da_mare",
+	"inimigo_wyrms", "inimigo_ecos", "inimigo_guardioes_de_pedra",
+	"inimigo_trapaceiros_das_sombras", "inimigo_chefes",
+]
+
+## Quanto do matiz da família entra. Em 1.0 a folha vira uma silhueta chapada de
+## uma cor só; em 0.0 nada muda. 0.72 foi escolhido para o desenho continuar
+## legível — o sombreado mora no VALOR, e o valor não é tocado.
+const FORCA_DA_TINTA := 0.72
+
+## O nível clareia ou escurece dentro da família, e é o que separa a Larva da
+## Rainha sem folha nova. Preso numa faixa estreita de propósito: passar disso
+## e o bicho de nível baixo vira um borrão branco.
+const NIVEL_NEUTRO := 8.0
+const PASSO_DO_NIVEL := 0.016
+const CLARO_MIN := 0.86
+const CLARO_MAX := 1.14
+
+## Abaixo desta saturação o pixel é considerado cinza e passa intacto. Ver
+## `_retintar` — foi o número que a folha de contato cobrou.
+const CINZA_MAXIMO := 0.14
+
+
+## O tom desta unidade, ou vazio quando a folha já é dela.
+static func tinta_de(u: TacticalUnit) -> Dictionary:
+	if u == null or u.is_ally:
+		return {}
+	var chave := String(u.palette_key)
+	if not chave.begins_with("inimigo_"):
+		return {}
+	if chave in FAMILIAS_COM_FOLHA_PROPRIA:
+		return {}
+	if not SpriteFactory.PALETAS_INIMIGO.has(chave):
+		return {}
+	var claro := clampf(1.0 - (float(u.level) - NIVEL_NEUTRO) * PASSO_DO_NIVEL,
+		CLARO_MIN, CLARO_MAX)
+	return {"cor": SpriteFactory.PALETAS_INIMIGO[chave]["corpo"] as Color,
+		"claro": claro}
+
+
+## Puxa a imagem para o matiz alvo PRESERVANDO O VALOR de cada pixel.
+##
+## O sombreado de uma folha desenhada mora inteiro no valor: as dobras, o
+## volume, o contorno escuro. Trocar matiz e saturação e deixar o valor em paz é
+## o que faz um lobo cinza virar um lobo azulado em vez de virar uma mancha.
+##
+## Trocar o valor junto foi a primeira versão, e ela apagava o desenho.
+static func _retintar(origem: Image, cor: Color, claro: float) -> Image:
+	var img := Image.create(origem.get_width(), origem.get_height(), false,
+		origem.get_format())
+	for y in range(origem.get_height()):
+		for x in range(origem.get_width()):
+			var c := origem.get_pixel(x, y)
+			if c.a <= 0.004:
+				continue
+			## Pixel quase cinza fica INTEIRO como está — nem matiz nem
+			## saturação.
+			##
+			## A primeira versão preservava só o matiz e ainda empurrava a
+			## saturação para a da família. O resultado apareceu na folha de
+			## contato: a sombra no chão, que é cinza com um fio de ruído de
+			## matiz, virou uma mancha vermelha saturada debaixo de cada bicho.
+			## Saturar um cinza não o aproxima da cor da família — ele revela o
+			## matiz de ruído que estava invisível, e cada pixel revela um
+			## diferente.
+			##
+			## O contorno preto, o branco do dente e a sombra são os três casos,
+			## e nenhum deles é cor da família.
+			var cinza := c.s <= CINZA_MAXIMO
+			var s_novo: float = c.s if cinza else lerpf(c.s, cor.s, FORCA_DA_TINTA)
+			var h_novo: float = c.h if cinza else cor.h
+			var v_novo := clampf(c.v * claro, 0.0, 1.0)
+			var novo := Color.from_hsv(h_novo, s_novo, v_novo, c.a)
+			img.set_pixel(x, y, novo)
+	return img
 
 
 ## O quadro de PASSO: o tronco onde estava, as pernas um pixel abaixo.
@@ -1081,6 +1239,16 @@ static func retrato(u: TacticalUnit, lado: int) -> Texture2D:
 	if arq == "":
 		return null
 	var chave := "ret_%s_%d" % [arq, lado]
+	## O retrato leva a MESMA tinta do corpo.
+	##
+	## Sem isto o painel mostrava um lobo verde-mata ao lado de um lobo
+	## cinza-névoa em campo — o mesmo bicho, duas cores, porque só o caminho do
+	## corpo tinha sido retintado. Um retrato que não bate com quem está no
+	## tabuleiro é pior que retrato nenhum: ele ensina o bicho errado.
+	var tinta := tinta_de(u)
+	if not tinta.is_empty():
+		chave = "%s@t%s_%d" % [chave, (tinta["cor"] as Color).to_html(false),
+			int(round(float(tinta["claro"]) * 100.0))]
 	if _cache.has(chave):
 		return _cache[chave]
 	var caminho := PASTA + "%s_%d.png" % [arq, FRENTE]
@@ -1093,6 +1261,8 @@ static func retrato(u: TacticalUnit, lado: int) -> Texture2D:
 		return null
 
 	var img := origem.get_image()
+	if not tinta.is_empty():
+		img = _retintar(img, tinta["cor"], float(tinta["claro"]))
 	## Acha o CORPO antes de recortar a cabeça.
 	##
 	## A célula é 64×80 com os PÉS fixos no chão, então o alto dela é vazio e a

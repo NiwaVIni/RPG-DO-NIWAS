@@ -47,6 +47,51 @@ defeito: a arte antiga deles tem magia FORTE (clarão dourado, meia-lua roxa,
 redemoinho verde) que as linhas HD não trazem. Só vale pedir se você quiser o
 elenco todo no mesmo acabamento.
 
+## O bestiário: dezesseis silhuetas, o item mais caro do pedido
+
+O bestiário saiu de 27 fichas para **60** — 50 criaturas e 10 chefes, em 24
+famílias (`docs/BESTIARIO.md` traz a lista inteira). O desenho, os números, as
+habilidades e o balanço estão prontos e conferidos por teste. **A arte não.**
+
+Existem **oito folhas de criatura desenhadas** para vinte e quatro famílias. Nas
+dezesseis que sobraram eu fiz o que dá para fazer sem desenhar:
+
+- duas silhuetas procedurais novas (`alcateia`, quadrúpede de perfil; `ossada`,
+  esqueleto com vão entre as costelas), para nenhum contorno servir a mais de
+  três famílias — há um teste que cobra esse teto;
+- **retinta** de cada família emprestada pelo tom próprio dela, preservando o
+  valor de cada pixel, mais um degrau de claro/escuro por nível. Foi isso que
+  separou seis lobos idênticos em três lobos cinza-névoa e três teal de raso.
+
+O que **não** dá para resolver assim é o contorno. Quando a câmera afasta e a
+cor morre, a Alcateia e o Cardume voltam a ser o mesmo bicho, porque são o mesmo
+desenho. É por isso que este item existe.
+
+### As dezesseis folhas, em ordem de valor
+
+Cada folha é **uma criatura, nove poses**, no mesmo formato dos dezesseis (ver
+abaixo). Em ordem — as primeiras rendem mais porque hoje três famílias dividem
+o desenho delas:
+
+| # | folha | hoje empresta de | por que dói |
+|---:|---|---|---|
+| 1 | Cardume (cardume de peixe) | `mons_lobo` | um cardume desenhado como lobo |
+| 2 | Fungos da Mata (chapéu e pé) | `mons_pedregulho` | pedra não tem chapéu |
+| 3 | Boca da Enseada (leviatã) | `mons_lobo` | é um chefe, e é um lobo |
+| 4 | Cantor de Pedra (monólito alto e fino) | `mons_golem` | chefe com corpo de comum |
+| 5 | Salteadores (gente com faca e besta) | `mons_assassino` | divide com Ossada e Contramestre |
+| 6 | Afogados (afogado de coral) | `mons_encapuzado` | divide com a Coroa |
+| 7–16 | os dez chefes, um a um | vários | **nenhum chefe tem corpo próprio** |
+
+O item 7–16 é o que mais muda o jogo. Um chefe hoje entra em campo com o mesmo
+desenho de um bicho comum e outra cor: o encontro é a última coisa de um trecho
+inteiro, e a tela não diz isso de nenhuma maneira.
+
+### Se só der para desenhar uma coisa
+
+**Os dez chefes.** As criaturas comuns aparecem em bando e de longe, e a
+retinta segura o tipo; o chefe aparece sozinho, no meio da tela, e é olhado.
+
 ## Formato, medido nas folhas que já existem
 
 | | valor |

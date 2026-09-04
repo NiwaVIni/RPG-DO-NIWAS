@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Rapina"
+family = "Salteadores da Enseada"
+level = 5
+mhp = 105.0
+mmp = 21.0
+atk = 34.0
+def = 14.0
+mat = 8.0
+mdf = 10.0
+agi = 13.0
+luk = 7.0
+exp_reward = 9

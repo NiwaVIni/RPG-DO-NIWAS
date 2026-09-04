@@ -22,9 +22,22 @@ const PASTA := "res://data/enemies/"
 ## Ordem das famílias na folha. Fixa e escrita à mão para as três variantes de
 ## uma família caírem sempre em linhas vizinhas — comparar Comum com Ancestral
 ## é metade do que esta folha serve para conferir.
+## Vinte e quatro famílias. Quem NÃO estiver aqui cai em -1 no `find` e sobe
+## para o topo da folha misturado com os outros de -1 — o agrupamento por
+## família some sem nenhum aviso. É o mesmo tipo de silêncio dos outros
+## dicionários do bestiário, e por isso a lista é conferida por teste.
 const ORDEM_FAMILIA := [
+	## As oito antigas.
 	"Chefes", "Guardioes de Pedra", "Geleiformes", "Wyrms",
 	"Feras da Mare", "Trapaceiros das Sombras", "Espiritos Elementais", "Ecos",
+	## As oito de criatura nova. Vizinhas de quem divide o contorno delas, de
+	## propósito: é ao lado do vizinho que a coluna de silhueta cobra a
+	## diferença, e a folha existe para essa cobrança ser fácil de fazer.
+	"Alcateia da Nevoa", "Cardume", "Vespario", "Asas da Falesia",
+	"Afogados", "Ossada", "Fungos da Mata", "Salteadores da Enseada",
+	## Os oito chefes, na ordem em que o jogo os apresenta.
+	"Alcateia de Grahl", "Contramestre", "Rei Vespa", "Boca da Enseada",
+	"Mae Esporo", "Coroa Afogada", "Cantor de Pedra", "Wyrm Branca",
 ]
 
 const COLUNAS_POSE := [

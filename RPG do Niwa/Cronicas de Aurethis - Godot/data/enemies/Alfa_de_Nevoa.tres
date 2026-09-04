@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Alfa de Nevoa"
+family = "Alcateia da Nevoa"
+level = 12
+mhp = 400.0
+mmp = 27.0
+atk = 88.0
+def = 36.0
+mat = 20.0
+mdf = 30.0
+agi = 26.0
+luk = 14.0
+exp_reward = 43
+papel = "mini_chefe"

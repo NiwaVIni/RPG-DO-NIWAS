@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "A Coroa Afogada"
+family = "Coroa Afogada"
+level = 16
+mhp = 800.0
+mmp = 48.0
+atk = 96.0
+def = 66.0
+mat = 96.0
+mdf = 70.0
+agi = 17.0
+luk = 16.0
+exp_reward = 183
+is_boss = true
+papel = "chefe"

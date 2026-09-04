@@ -62,6 +62,41 @@ const POR_FAMILIA := {
 	"Trapaceiros das Sombras": {SOMBRA: FORTE, LUZ: FRACO},
 	"Wyrms":              {BRASA: IMUNE, GELO: FRACO},
 	"Feras da Mare":      {GELO: FORTE, BRASA: FORTE, ECO: FRACO},
+
+	## --- As dezesseis famílias novas ------------------------------------------
+	##
+	## Toda família TEM de estar aqui. Ausência não dá erro — `tabela_de_familia`
+	## devolve um dicionário vazio, e vazio quer dizer "neutro a tudo", que é
+	## exatamente o que um bicho sem identidade elemental parece. O bestiário
+	## inteiro passaria a ter resistência e o bicho novo, não, sem uma linha de
+	## aviso em lugar nenhum.
+	##
+	## Nenhuma família nova é imune a mais de um elemento, e toda uma tem pelo
+	## menos uma fraqueza. Imunidade dupla sem fraqueza é o desenho que produz o
+	## inimigo que o grupo errado simplesmente não consegue vencer.
+	"Vespario":           {BRASA: FORTE, GELO: FRACO},
+	"Alcateia da Nevoa":  {GELO: FORTE, LUZ: FRACO},
+	"Asas da Falesia":    {FISICO: FORTE, ECO: FRACO},
+	"Afogados":           {GELO: IMUNE, SOMBRA: FORTE, LUZ: FRACO},
+	"Ossada":             {SOMBRA: FORTE, FISICO: FORTE, LUZ: FRACO, TERRA: FRACO},
+	"Fungos da Mata":     {TERRA: FORTE, SOMBRA: FORTE, BRASA: FRACO},
+	"Cardume":            {GELO: IMUNE, BRASA: FRACO},
+	"Salteadores da Enseada": {FISICO: FORTE, ECO: FRACO},
+
+	## Os chefes. Cada um herda a identidade da parentela e acrescenta UMA
+	## coisa que a parentela não tem — é o que faz a luta contra o chefe cobrar
+	## um ajuste em vez de repetir o que já funcionava contra os comuns.
+	"Alcateia de Grahl":  {GELO: FORTE, FISICO: FORTE, LUZ: FRACO},
+	"Contramestre":       {FISICO: FORTE, SOMBRA: FORTE, ECO: FRACO},
+	"Rei Vespa":          {BRASA: FORTE, SOMBRA: FORTE, GELO: FRACO},
+	"Boca da Enseada":    {GELO: IMUNE, FISICO: FORTE, BRASA: FRACO},
+	"Mae Esporo":         {TERRA: IMUNE, SOMBRA: FORTE, BRASA: FRACO},
+	"Coroa Afogada":      {GELO: IMUNE, SOMBRA: FORTE, LUZ: FRACO},
+	"Cantor de Pedra":    {TERRA: IMUNE, FISICO: FORTE, ECO: FRACO},
+	## Ysbra é a única do jogo forte contra gelo E brasa. O jogador chega nela
+	## com o bestiário todo aprendido e descobre que as duas respostas de sempre
+	## não servem — a fraqueza dela é Eco, que quase nada do grupo carrega.
+	"Wyrm Branca":        {GELO: FORTE, BRASA: FORTE, ECO: FRACO},
 }
 
 

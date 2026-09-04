@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Morcego Sanguineo"
+family = "Asas da Falesia"
+level = 4
+mhp = 70.0
+mmp = 24.0
+atk = 30.0
+def = 8.0
+mat = 8.0
+mdf = 10.0
+agi = 18.0
+luk = 6.0
+exp_reward = 9
+papel = "rapido"

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Afogado de Coral"
+family = "Afogados"
+level = 11
+mhp = 460.0
+mmp = 30.0
+atk = 56.0
+def = 82.0
+mat = 14.0
+mdf = 44.0
+agi = 7.0
+luk = 6.0
+exp_reward = 50
+papel = "tanque"
