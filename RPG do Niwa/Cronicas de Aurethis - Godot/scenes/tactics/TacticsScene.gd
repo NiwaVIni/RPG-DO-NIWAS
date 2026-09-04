@@ -1010,26 +1010,62 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				## captura caia numa habilidade de alvo unico e saia sem contorno
 				## nenhum, e a conferencia dava "nao mudou nada" com a mudanca
 				## inteira no lugar.
-				## Procura no ELENCO inteiro, e nao so em quem esta jogando o
-				## turno: quem calha de comecar pode nao ter magia de area
-				## nenhuma — foi o que aconteceu na primeira tentativa, e a
-				## captura saiu com o menu aberto fingindo que nada mudara.
-				## O que esta captura confere e a CAMADA de mira, e a camada nao
-				## depende de quem conjura.
+				## Procura em TODO MUNDO em campo — meu lado e o do bicho — e
+				## fica com a MAIOR area, nao com a primeira.
+				##
+				## Duas licoes, cada uma de um tropeco. Olhar so quem joga o
+				## turno: quem calhou de comecar nao tinha magia de area nenhuma,
+				## e a captura saiu com o menu aberto fingindo que nada mudara.
+				## Ficar com a primeira: a primeira e quase sempre a menor, e
+				## contorno num tile so nao responde a pergunta que esta captura
+				## existe para responder, que e se o contorno branco AGUENTA um
+				## anel grande. A sessao do bestiario avisou que agora ha losango
+				## de tamanho dois — treze tiles, contra cinco do maior de antes.
+				##
+				## `--demo-hab <nome>` manda por cima, para conferir uma forma
+				## nomeada sem depender de quem entrou na partida.
+				var pedida := Snapshot.arg("--demo-hab", "")
 				var com_area: TacticalSkill = null
-				for quem: TacticalUnit in batalha.aliados:
+				var maior := -1
+				for quem: TacticalUnit in batalha.aliados + batalha.inimigos:
 					for h: TacticalSkill in quem.skills:
-						if h.area_ativa():
-							com_area = h
+						if not h.area_ativa():
+							continue
+						if pedida != "":
+							if h.nome == pedida:
+								com_area = h
+						else:
+							var q := GridPathfinder.area(batalha.grid, u.cell,
+								h.forma, h.tamanho).size()
+							if q > maior:
+								maior = q
+								com_area = h
+				## Se ninguem em campo tiver a habilidade PEDIDA, monta ela do
+				## catalogo.
+				##
+				## Sem isto, conferir uma forma dependia de sortear uma partida
+				## em que alguem a trouxesse — e as formas que mais precisam ser
+				## conferidas sao justamente as raras, porque sao as que ninguem
+				## viu desenhadas. A camada de mira nao pergunta de quem e a
+				## habilidade: ela desenha uma forma num tabuleiro.
+				if com_area == null and pedida != "":
+					for tabela: Dictionary in [NodeCatalog.HABILIDADES, TacticalSkillbook.POR_FAMILIA]:
+						for chave: String in tabela:
+							var d: Dictionary = tabela[chave]
+							if String(d.get("nome", "")) == pedida:
+								com_area = TacticalSkill.criar(d)
+								break
+						if com_area != null:
 							break
-					if com_area != null:
-						break
 				if com_area == null:
-					push_warning("ninguem em campo tem habilidade de area")
+					push_warning("nenhuma habilidade de area em campo%s" % (
+						" nem no catalogo com o nome '%s'" % pedida if pedida != "" else ""))
 					return
 				_entrar_mira(com_area)
-				print("[mira] %s mirando %s (%s %d)" % [
-					u.unit_name, com_area.nome, com_area.forma, com_area.tamanho])
+				print("[mira] %s mirando %s (%s %d, %d tiles)" % [
+					u.unit_name, com_area.nome, com_area.forma, com_area.tamanho,
+					GridPathfinder.area(batalha.grid, _cursor,
+						com_area.forma, com_area.tamanho).size()])
 			"rede":
 				_abrir_rede()
 			"poses":
