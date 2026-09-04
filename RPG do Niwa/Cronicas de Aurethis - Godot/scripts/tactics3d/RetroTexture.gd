@@ -425,6 +425,62 @@ static func folhagem(semente: int = 22, base := Color(0.24, 0.38, 0.22)) -> Imag
 	return _finalizar(img, chave)
 
 
+## NUVEM: mancha branca com borda desfiada e ALFA — a unica textura daqui que
+## nao e opaca.
+##
+## Cinco discos sobrepostos, e nao um. Um disco unico da uma bola, e bola lida de
+## cima nao e nuvem: e uma pastilha. O que faz a silhueta ser de nuvem e o
+## contorno IRREGULAR, e cinco circulos desencontrados dao isso de graca.
+##
+## A borda desfia por ruido e nao por degrade liso. Um degrade limpo num alfa de
+## trinta e dois pixels denuncia o tamanho da textura — aparece o anel — e aqui a
+## granulacao esconde a resolucao, que e o mesmo servico que o grao presta ao
+## resto do arquivo.
+static func nuvem(semente: int = 70) -> ImageTexture:
+	var chave := "nuvem_%d" % semente
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGBA8)
+	## Os cinco centros, em fracao do lado. O de baixo e o maior: nuvem vista de
+	## cima tem a barriga larga e o topo esfarrapado.
+	var bolas := [
+		Vector3(0.42, 0.56, 0.26), Vector3(0.62, 0.50, 0.21),
+		Vector3(0.30, 0.44, 0.17), Vector3(0.54, 0.36, 0.15),
+		Vector3(0.72, 0.60, 0.14)]
+	for y in range(TAM):
+		for x in range(TAM):
+			var u := float(x) / float(TAM)
+			var w := float(y) / float(TAM)
+			## `dentro` = o quanto o ponto entra na bola mais generosa dali.
+			var dentro := 0.0
+			for b: Vector3 in bolas:
+				dentro = maxf(dentro, 1.0 - Vector2(u - b.x, w - b.y).length() / b.z)
+			## O ruido come a borda: some onde a nuvem ja e fraca, e nao no meio.
+			##
+			## Comia demais na primeira versao (0,30 de grao fino), e o resultado
+			## na tela foi um respingo de tinta branca de beirada dura: a textura
+			## tem trinta e dois pixels esticados por tres unidades e meia, entao
+			## cada texel sai GRANDE, e ruido por texel vira serrilha visivel em
+			## vez de desfiado. O grao fino caiu para um terco e a mancha larga
+			## ficou, que e a que da silhueta.
+			dentro -= _grao(x, y, semente) * 0.10 + _mancha(x, y, semente + 5, 5) * 0.26
+			## Rampa LARGA de alfa: a nuvem nao tem borda, tem beirada que se
+			## desfaz por meio corpo. A rampa curta de antes desenhava um
+			## contorno, e nuvem com contorno e adesivo.
+			##
+			## E o teto de opacidade e 0,62, nao 1: no video a terra se ve por
+			## baixo da nuvem. Nuvem opaca nao passa por cima do mapa — ela FURA
+			## o mapa, e um buraco branco chama mais atencao que o personagem.
+			var a := clampf(dentro * 1.35, 0.0, 1.0) * 0.62
+			## Sombra propria: a metade de baixo puxa para o cinza-azulado. Sem
+			## ela a nuvem e um recorte de papel — e ela ja e chapada por ser
+			## desenho de PS1, entao um so tom de sombra basta.
+			var t := 1.0 - clampf((w - 0.46) * 1.6, 0.0, 0.30)
+			img.set_pixel(x, y, Color(t, t * 0.995, minf(1.0, t * 1.02), a))
+	return _finalizar(img, chave)
+
+
 ## Material padrão de cenário: sem brilho especular e com filtro nearest, que é
 ## o que segura a leitura retrô. Sem isso a textura de 32px vira borrão.
 ## O cenário usa o MESMO shader dos personagens (ver PSXMaterial). Deixar o

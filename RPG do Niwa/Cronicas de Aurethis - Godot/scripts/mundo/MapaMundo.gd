@@ -107,5 +107,16 @@ static func regiao_em(c: Vector2i) -> String:
 
 
 ## Onde o grupo aparece ao chegar de uma regiao — a praca dela.
+## Onde o grupo APARECE ao chegar numa regiao: a celula a oeste do marco.
+##
+## Era a celula do marco, e o grupo nascia DENTRO da casa que representa o
+## povoado — com a lente do mapa olhando de cima, a casa e desenhada depois e o
+## lider some atras dela. Quem chegava numa vila via uma casa e nenhum
+## personagem, e nao havia como saber que o boneco estava ali.
+##
+## Oeste, e nao leste ou norte: o gerador da ilha (`tools/gera_ilha.py`) escreve
+## trilha em `(cx-1, cy)` e `(cx+1, cy)` junto com a praca, entao os dois lados
+## sao pisaveis por construcao — mas o marco fica meio tile ao NORTE, e vir pela
+## esquerda deixa a casa inteira a vista em vez de atras do boneco.
 static func entrada_de(regiao: String) -> Vector2i:
-	return Vector2i(CELULA_DA_REGIAO.get(regiao, Vector2i(1, 1)))
+	return Vector2i(CELULA_DA_REGIAO.get(regiao, Vector2i(1, 1))) + Vector2i(-1, 0)

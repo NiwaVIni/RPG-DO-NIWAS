@@ -261,19 +261,52 @@ const BIOMAS := {
 	## trinta e seis por vinte e quatro a repeticao por tile seria devastadora:
 	## a mesma moita de grama aparecendo oitocentas vezes no mesmo lugar de cada
 	## quadrado.
+	## O MUNDO. Paleta reescrita contra o video, e a mudanca e uma so: **claro**.
+	##
+	## Medi as duas imagens do mesmo jeito (agrupamento de cor, com o branco da
+	## nuvem servindo de referencia porque o video e foto de monitor):
+	##
+	##   |            | referencia | o que estava aqui |
+	##   | mar        | luma 0,55  | luma 0,15         |
+	##   | mata       | luma 0,38  | luma 0,07         |
+	##   | campo      | luma 0,71  | luma 0,24         |
+	##
+	## Uma mata a sete centesimos nao e mata escura: e preto. A ilha lia como
+	## uma crosta sobre agua preta, e nenhum detalhe que eu acrescentasse ia
+	## aparecer ali dentro — porque o problema nao era falta de detalhe, era que
+	## nao havia luz para ele existir. Um mapa-mundi de JRPG e um MAPA PINTADO:
+	## claro, de contraste baixo, lido de longe.
+	##
+	## Os numeros aqui sao os CALIBRADOS contra a captura, nao os medidos: o
+	## shader de PS1 do projeto nao devolve o albedo na tela. Mesma advertencia
+	## das paletas de povoado logo abaixo.
 	"mundo": {
 		"piso": "campo",
-		"laje": Color(0.26, 0.21, 0.14),
-		"musgo_a": Color(0.115, 0.155, 0.085), "musgo_b": Color(0.150, 0.205, 0.100),
-		"escombro": Color(0.36, 0.32, 0.23),
-		"agua_a": Color(0.055, 0.115, 0.145), "agua_b": Color(0.145, 0.290, 0.310),
-		"parede": Color(0.30, 0.27, 0.21), "coluna": Color(0.13, 0.11, 0.08),
+		## Segunda volta da calibragem. A primeira, claro demais, saiu num azul
+		## de desenho animado — mar em luma 0,78 contra 0,55 da referencia — e o
+		## verde virou limao. O corte e de trinta por cento no valor e um tanto
+		## na saturacao: um mapa pintado e CLARO e SEM COR FORTE, e as duas
+		## coisas andam juntas. Sem o corte de saturacao, so escurecer teria
+		## trocado o desenho animado por um desenho animado sombrio.
+		"laje": Color(0.44, 0.38, 0.28),
+		"musgo_a": Color(0.25, 0.30, 0.19), "musgo_b": Color(0.32, 0.38, 0.24),
+		"escombro": Color(0.47, 0.44, 0.35),
+		"agua_a": Color(0.21, 0.30, 0.35), "agua_b": Color(0.30, 0.40, 0.45),
+		"parede": Color(0.44, 0.42, 0.35), "coluna": Color(0.23, 0.26, 0.17),
 		"bloqueio": "arvore", "tapete": "samambaia", "entorno": "oceano",
-		"macico": false, "alto_bloqueio": 1.10, "largo_bloqueio": 1.55,
-		"ceu": [Color(0.14, 0.20, 0.30), Color(0.30, 0.34, 0.34),
-			Color(0.10, 0.14, 0.16), Color(0.05, 0.07, 0.09)],
-		"nevoa": Color(0.24, 0.30, 0.32), "nevoa_forca": 0.006, "ambiente": 0.70,
-		"anel": Color(0.13, 0.19, 0.22),
+		## A copa VOLTOU a caber na propria celula.
+		##
+		## O 1,55 foi acertado contra uma lente a quarenta e dois, onde a arvore
+		## tinha meia duzia de pixels e a mata so existia se as copas se
+		## tocassem. Com a lente a vinte e um a mesma copa virou um brocolis do
+		## tamanho de uma casa, e no video as arvores sao MUITAS e PEQUENAS, com
+		## grama aparecendo entre elas. O 1,15 e o que fecha a massa de longe
+		## sem virar bola de perto.
+		"macico": false, "alto_bloqueio": 0.92, "largo_bloqueio": 1.15,
+		"ceu": [Color(0.42, 0.58, 0.80), Color(0.78, 0.84, 0.86),
+			Color(0.52, 0.58, 0.58), Color(0.30, 0.36, 0.38)],
+		"nevoa": Color(0.66, 0.74, 0.78), "nevoa_forca": 0.004, "ambiente": 1.32,
+		"anel": Color(0.44, 0.54, 0.58),
 	},
 
 	## --- OS POVOADOS -------------------------------------------------------
@@ -1569,7 +1602,14 @@ func _montar_oceano(mat: Material) -> void:
 		Vector2(meio.x + r, meio.z + r), Vector2(meio.x - r, meio.z + r)]
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		var p: Vector2 = cantos[i]
-		st.set_uv(p / 2.6)
+		## Uma volta da textura a cada 1,1 unidade, e nao a cada 2,6.
+		##
+		## A textura da agua tem trinta e dois pixels e um zigue-zague dentro. A
+		## 2,6 o zigue-zague media dois metros e meio na tela e o oceano lia como
+		## papel de parede; a 1,1 o mesmo desenho vira granulado, que e o que o
+		## olho aceita como agua vista de cima. E a mesma correcao que a espuma
+		## levou, e pelo mesmo motivo.
+		st.set_uv(p / 1.1)
 		st.set_color(Color.WHITE)
 		st.add_vertex(Vector3(p.x, -0.06, p.y))
 	st.generate_normals()

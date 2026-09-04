@@ -62,6 +62,8 @@ func _ready() -> void:
 	_teste_os_moradores_passeiam()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
+	_teste_a_chegada_nao_cai_dentro_do_marco()
+	_teste_o_ceu_do_mundo_se_mexe()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1195,6 +1197,101 @@ func _teste_a_ilha_liga_as_regioes() -> void:
 			becos.append("%s: %d saidas" % [id3, vizinhos])
 	_ok(becos.is_empty(), "e nenhuma praca e um beco de uma saida so%s" % (
 		_poucos(becos)))
+
+
+## Quem chega numa regiao chega AO LADO do marco, e num chao que se pisa.
+##
+## Sao duas cobrancas, e a segunda so existe porque a primeira foi paga com uma
+## conta: `entrada_de` passou a devolver a celula a oeste da praca, e "a oeste"
+## e uma aposta sobre o que o gerador da ilha escreveu ali. Se o desenho da ilha
+## mudar e aquela celula virar mata ou mar, o grupo nasce dentro de uma arvore
+## ou dentro da agua — e nada quebra: ele so nao consegue andar, e quem estiver
+## jogando vai achar que o teclado parou.
+func _teste_a_chegada_nao_cai_dentro_do_marco() -> void:
+	print("
+[a chegada ao mapa-mundi]")
+	var g := MapaMundo.grade()
+	var em_cima: Array[String] = []
+	var no_impossivel: Array[String] = []
+	var longe: Array[String] = []
+	for id: String in MapaMundo.CELULA_DA_REGIAO:
+		var praca: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
+		var onde := MapaMundo.entrada_de(id)
+		if onde == praca:
+			em_cima.append(id)
+		if not g.pisavel(onde):
+			no_impossivel.append("%s em %s (%s)" % [id, onde, g.terreno(onde)])
+		## Vizinha de lado da praca: perto o bastante para o marco ficar a vista
+		## e para `_entrar_aqui` ser um passo, e nao uma caminhada.
+		if praca.distance_squared_to(onde) != 1:
+			longe.append("%s: %s -> %s" % [id, onde, praca])
+		## E o degrau ate a praca tem de ser vencivel, senao ha marco que se ve
+		## e nao se alcanca.
+		if g.pisavel(onde) and absi(g.altura(onde) - g.altura(praca)) > BattleGrid.DEGRAU_MAXIMO:
+			longe.append("%s: degrau %d" % [id, absi(g.altura(onde) - g.altura(praca))])
+	_ok(em_cima.is_empty(), "ninguem nasce dentro do proprio marco%s" % _poucos(em_cima))
+	_ok(no_impossivel.is_empty(), "e toda chegada cai em chao que se pisa%s" % (
+		_poucos(no_impossivel)))
+	_ok(longe.is_empty(), "e a praca fica a um passo dali%s" % _poucos(longe))
+
+
+## O ceu do mapa-mundi tem nuvens, elas estao SOBRE a ilha, e elas ANDAM.
+##
+## As tres cobrancas sao a mesma historia contada em ordem, e nenhuma das duas
+## primeiras vale sozinha. Nuvem que existe mas nasce toda fora do quadro e
+## nuvem que ninguem ve; nuvem que esta no lugar mas nao se move e uma mancha
+## pintada no mapa — e as duas passariam num teste que so contasse nos.
+##
+## O movimento e medido chamando `_process` a mao com um passo grande de tempo,
+## e nao esperando o relogio: um teste que espera segundos custa segundos toda
+## vez que a suite roda, e a deriva medida no video e de dezesseis centesimos
+## por segundo — esperar de verdade por um deslocamento visivel levaria mais
+## tempo do que a suite inteira leva hoje.
+func _teste_o_ceu_do_mundo_se_mexe() -> void:
+	print("
+[o ceu do mapa-mundi]")
+	var cena := MundoCena.new()
+	add_child(cena)
+	cena.montar("ravena", UnitFactory.do_personagem("Lu", "vanguarda", 8))
+
+	var ceu := cena.ceu
+	_ok(ceu != null, "o mapa-mundi monta um ceu")
+	if ceu == null:
+		cena.queue_free()
+		return
+
+	var antes := ceu.posicoes_das_nuvens()
+	_ok(antes.size() == CeuDoMundo.QUANTAS_NUVENS,
+		"com as %d nuvens que declara (%d)" % [CeuDoMundo.QUANTAS_NUVENS, antes.size()])
+
+	## Sobre a ILHA, e nao so dentro da caixa: a caixa tem dez unidades de folga
+	## por lado de proposito, e uma distribuicao que caisse toda na folga
+	## deixaria o mapa limpo com dezoito nuvens montadas.
+	var ilha := Rect2(0.0, 0.0,
+		float(MapaMundo.LARGURA) * TerrainBuilder.TILE,
+		float(MapaMundo.ALTURA) * TerrainBuilder.TILE)
+	_ok(ceu.nuvens_dentro(ilha) >= 3,
+		"e ao menos tres delas sobre a ilha (%d)" % ceu.nuvens_dentro(ilha))
+
+	## Alto o bastante para nao encostar em copa de arvore. A copa mais alta do
+	## bioma `mundo` e `alto_bloqueio`, e uma nuvem abaixo dela atravessaria a
+	## mata em vez de passar por cima.
+	var copa := float(TerrainBuilder.BIOMAS["mundo"]["alto_bloqueio"])
+	var baixas := 0
+	for p: Vector3 in antes:
+		if p.y <= copa:
+			baixas += 1
+	_ok(baixas == 0, "e nenhuma voa abaixo da copa (%d abaixo de %.2f)" % [baixas, copa])
+
+	ceu._process(3.0)
+	var depois := ceu.posicoes_das_nuvens()
+	var andou := 0
+	for i: int in range(mini(antes.size(), depois.size())):
+		if not antes[i].is_equal_approx(depois[i]):
+			andou += 1
+	_ok(andou == antes.size(), "e todas derivam com o tempo (%d de %d)" % [
+		andou, antes.size()])
+	cena.queue_free()
 
 
 ## Uma lista de defeitos, cortada no que cabe numa linha de terminal.

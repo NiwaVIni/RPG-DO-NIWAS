@@ -36,17 +36,29 @@ signal saiu
 
 const ALTURA_RETRO := 540.0
 
-## O boneco no mundo é MENOR que na vila.
+## O boneco no mundo é MAIOR que na vila — e isso não é engano.
 ##
-## Na imagem que o cliente mandou, o personagem ocupa cerca de um doze avos da
-## altura da tela contra um oitavo na cidade. Não é capricho de escala: é o que
-## diz que ali se atravessa um país e não uma praça. O número sai da razão entre
-## os dois — 0,0182 da vila vezes dois terços.
-const PIXEL_MUNDO := 0.0122
+## A primeira versão o encolheu para dois terços, com o raciocínio de que um
+## país é grande e quem o atravessa é pequeno. A captura provou o contrário do
+## que eu escrevi: o líder saía com dez pixels de altura, indistinguível de um
+## arbusto, e o jogador não achava o próprio personagem na tela.
+##
+## Medi o vídeo. Lá o personagem ocupa **um décimo da altura da tela** — e ele é
+## visivelmente FORA DE ESCALA com o cenário: tão alto quanto uma árvore e mais
+## alto que as casas do povoado ao lado dele. É a convenção do mapa-múndi, e ela
+## existe porque o mapa tem dois assuntos que brigam. O cenário quer ser
+## pequeno, para caber país; a pessoa quer ser grande, para ser achada. Desenhar
+## os dois na mesma escala perde os dois.
+##
+## Então o número não sai de proporção nenhuma: sai da tela. Um décimo da altura
+## a vinte e uma unidades de lente (`TacticsCamera.DIST_MUNDO`) pede 0,025 —
+## acima dos 0,0182 da vila, e é assim mesmo.
+const PIXEL_MUNDO := 0.025
 
 var grade: BattleGrid = null
 var terreno: TerrainBuilder = null
 var cam: TacticsCamera = null
+var ceu: CeuDoMundo = null
 
 var _retro: SubViewportContainer = null
 var _mundo: SubViewport = null
@@ -71,6 +83,7 @@ func montar(regiao: String, quem: TacticalUnit) -> void:
 	_montar_render()
 	_montar_mundo()
 	_montar_marcos()
+	_montar_ceu()
 	_montar_lider(regiao)
 	get_viewport().size_changed.connect(_ajustar_render)
 	_ajustar_render()
@@ -109,21 +122,45 @@ func _montar_mundo() -> void:
 
 	var sol := DirectionalLight3D.new()
 	sol.rotation_degrees = Vector3(-52.0, -34.0, 0.0)
-	sol.light_energy = 0.92
-	sol.light_color = Color(1.0, 0.96, 0.88)
+	sol.light_energy = 1.24
+	sol.light_color = Color(1.0, 0.97, 0.90)
 	sol.shadow_enabled = true
 	sol.directional_shadow_max_distance = 70.0
 	_mundo.add_child(sol)
 
+	## A contraluz fria, a mesma da batalha: sem ela o boneco de roupa escura
+	## vira mancha sem forma contra a mata, e no mapa-mundi ele e a unica coisa
+	## que o jogador procura na tela.
+	var frio := DirectionalLight3D.new()
+	frio.rotation_degrees = Vector3(-30.0, 148.0, 0.0)
+	frio.light_energy = 0.44
+	frio.light_color = Color(0.70, 0.80, 1.0)
+	frio.shadow_enabled = false
+	_mundo.add_child(frio)
+
+	## O CLIMA sai do bioma, e antes NAO SAIA.
+	##
+	## Este bloco montava um Environment proprio — cor de fundo escura, ambiente
+	## por cor a 0,34 — e o bioma `mundo` declarava ceu, nevoa e ambiente que
+	## ninguem lia. Nao dava erro e nenhum teste ficava vermelho: a tabela
+	## estava certa, e o mundo simplesmente nao a consultava. E o mesmo defeito
+	## que ja apareceu tres vezes neste cenario com outro nome — o valor padrao
+	## silencioso —, e a terceira licao dele e que declarar nao e aplicar.
+	##
+	## Agora ha um CEU de verdade (e nao um fundo chapado) e o ambiente vem
+	## DELE, como na batalha. Isso importa alem da luz: o oceano do mapa e
+	## grande e ocupa a borda inteira do quadro, e um fundo chapado atras dele
+	## faz a agua terminar num corte reto onde deveria haver horizonte.
 	var amb := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.07, 0.10, 0.13)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.36, 0.44, 0.52)
-	env.ambient_light_energy = 0.34
+	env.background_mode = Environment.BG_SKY
+	var ceu := Sky.new()
+	ceu.sky_material = ProceduralSkyMaterial.new()
+	env.sky = ceu
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	amb.environment = env
 	_mundo.add_child(amb)
+	terreno.aplicar_ambiente(env)
 
 
 ## O MARCO de cada região: o que se vê no mapa antes de saber o nome.
@@ -143,15 +180,32 @@ func _montar_mundo() -> void:
 ## dentro do grupo; dois terços porque no mapa-múndi um povoado inteiro cabe num
 ## tile — e porque a primeira tentativa, a um terço, saiu do tamanho de um grão
 ## escuro que não se lia como nada.
+## A paleta do MARCO, escrita aqui e nao emprestada de bioma nenhum.
+##
+## Duas tentativas antes desta: a paleta do MUNDO deu doze borroes pretos no
+## verde, e a paleta da VILA — que na rua sai clara — deu casas pretas do mesmo
+## jeito. O motivo da segunda e que aquelas cores sao CALIBRADAS contra a luz da
+## rua, que tem ambiente proprio e a lente a dez unidades; trazidas para uma
+## peca a sessenta por cento de escala, vista de cima e de longe, elas devolvem
+## outra coisa. Cor calibrada nao viaja entre cenas — e esta e a terceira vez
+## que este projeto aprende isso.
+##
+## Na referencia o casario e a coisa mais CLARA da ilha depois da praia, e e por
+## isso que se acha um povoado no mapa sem procurar por ele. Parede quase branca
+## e telha vermelha contra copa escura: e o unico contraste desse tipo no quadro,
+## e por isso o olho vai nele sozinho.
+const PALETA_DO_MARCO := {
+	"parede": Color(0.86, 0.82, 0.72),
+	"coluna": Color(0.78, 0.74, 0.66),
+	"telhado": Color(0.66, 0.26, 0.19),
+	"laje": Color(0.52, 0.47, 0.40),
+	"musgo_a": Color(0.30, 0.36, 0.22), "musgo_b": Color(0.38, 0.45, 0.26),
+	"escombro": Color(0.60, 0.55, 0.46),
+}
+
+
 func _montar_marcos() -> void:
-	## O marco usa a paleta da VILA, e nao a do mundo.
-	##
-	## A do mundo e escura de proposito — mata e rocha —, e uma casa pintada com
-	## ela vira uma mancha preta no verde: foi o que a captura mostrou, doze
-	## borroes que nao se liam como nada. Na referencia o casario e a coisa mais
-	## CLARA da ilha depois da praia, e e por isso que se acha uma vila no mapa
-	## sem procurar. Parede clara e telha vermelha contra copa escura.
-	var b: Dictionary = TerrainBuilder.BIOMAS["vila"]
+	var b := PALETA_DO_MARCO
 	for id: String in MapaMundo.CELULA_DA_REGIAO:
 		var c: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
 		var tem_vila := not MundoMapa.vila_de(id).is_empty()
@@ -168,6 +222,14 @@ func _montar_marcos() -> void:
 		_mundo.add_child(no)
 
 
+## As nuvens e o bando. Ver `CeuDoMundo` — o porquê está lá inteiro.
+func _montar_ceu() -> void:
+	ceu = CeuDoMundo.new()
+	ceu.name = "Ceu"
+	_mundo.add_child(ceu)
+	ceu.montar(grade.width, grade.height)
+
+
 func _montar_lider(regiao: String) -> void:
 	_unidade.cell = MapaMundo.entrada_de(regiao)
 	_unidade.facing = Vector2i(0, 1)
@@ -178,7 +240,13 @@ func _montar_lider(regiao: String) -> void:
 	_lider.pixel = PIXEL_MUNDO
 	_mundo.add_child(_lider)
 	_lider.montar(_unidade, terreno)
-	_lider.marcar_ativo(true)
+	## SEM a seta de turno.
+	##
+	## Ela diz "e a vez desta unidade", e no mapa-mundi nao ha vez de ninguem:
+	## ha uma pessoa andando. Na captura era a coisa mais clara da tela — um
+	## triangulo branco maior que a cabeca do proprio boneco, apontando para ele
+	## num mapa onde ele e o unico que se mexe.
+	_lider.marcar_ativo(false)
 	grade.colocar(_unidade, _unidade.cell)
 	cam.focar_unidade(terreno.topo(_unidade.cell))
 

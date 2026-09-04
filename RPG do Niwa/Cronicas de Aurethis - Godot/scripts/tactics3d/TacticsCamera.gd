@@ -344,23 +344,38 @@ func enquadrar_sala() -> void:
 	_vies = VIES_SALA
 	_dist_jogo = DIST_SALA
 	_alto = 0.0
+	_sem_teto = false
 
 
 ## O enquadramento de MUNDO.
 ##
-## Trinta unidades, contra nove e meia do combate. Nao e exagero: a ilha tem
-## trinta e seis por vinte e quatro celulas e o que o jogador precisa ver e a
-## COSTA — onde a terra acaba e para onde a trilha vai. Com a distancia de
-## batalha ele via tres tiles de grama e nao sabia se estava numa ilha ou num
-## campo, que foi exatamente o que a primeira captura mostrou.
-##
 ## O vies fica em zero: aqui a camera segue a PESSOA de novo, como no combate e
-## ao contrario da sala. Um mapa que cabe inteiro na tela seria um mapa pequeno
-## demais para valer a viagem.
-const DIST_MUNDO := 42.0
+## ao contrario da sala.
+##
+## ## Vinte e uma unidades, e nao quarenta e duas
+##
+## A primeira versao punha a lente a quarenta e dois para caber a ilha inteira, e
+## isso era ler o pedido ao contrario. Medi o video que o cliente mandou: a tela
+## de la mostra cerca de DEZESSEIS celulas de profundidade, nunca a ilha toda —
+## o jogador ve o pedaco de costa em que esta e a trilha saindo dele, e a forma
+## do pais ele monta andando. Um mapa que cabe inteiro na tela nao pede viagem,
+## pede um clique.
+##
+## Vinte e um sai da conta: com FOV de trinta e seis graus, a faixa de mundo que
+## a tela cobre e `2 * dist * tan(18°)`, e projetada no chao por `sin(58°)` da
+## dezesseis celulas. Quem mexer neste numero refaz a conta ou mede de novo.
+const DIST_MUNDO := 21.0
 const PITCH_MUNDO := -58.0
 
 var _pitch_jogo := PITCH_JOGO
+
+## O mapa-mundi dispensa o TETO de distancia. Ver `focar_unidade`.
+##
+## Era uma comparacao com `DIST_MUNDO`, e comparacao de numero com numero quebra
+## calada: baixar a distancia do mundo de quarenta e dois para vinte e um teria
+## religado o teto sem aviso, e a ilha voltaria ao tamanho de tres tiles com o
+## codigo do teto intacto e nenhum teste vermelho.
+var _sem_teto := false
 
 
 ## Passa a enquadrar como MUNDO: lente longe e olhar mais de cima.
@@ -375,6 +390,7 @@ func enquadrar_mundo() -> void:
 	_pitch_jogo = PITCH_MUNDO
 	_vies = 0.0
 	_alto = 0.0
+	_sem_teto = true
 
 
 ## Passa a enquadrar como POVOADO: lente um pouco mais longe e mira mais alta,
@@ -382,6 +398,7 @@ func enquadrar_mundo() -> void:
 func enquadrar_povoado() -> void:
 	_dist_jogo = DIST_POVOADO
 	_alto = ALTO_POVOADO
+	_sem_teto = false
 
 
 func focar_unidade(pos: Vector3) -> void:
@@ -407,7 +424,7 @@ func focar_unidade(pos: Vector3) -> void:
 	## anel: tem oceano, e o oceano e para ser visto. Com o teto ligado, os
 	## cinquenta e dois de distancia eram cortados para os nove e meio do combate
 	## e a ilha continuava do tamanho de tres tiles.
-	if terreno != null and _dist_jogo < DIST_MUNDO:
+	if terreno != null and not _sem_teto:
 		var r := terreno.raio()
 		recuo = minf(recuo, dist_que_cabe(r,
 			TerrainBuilder.distancia_do_cenario_alto(r)))
