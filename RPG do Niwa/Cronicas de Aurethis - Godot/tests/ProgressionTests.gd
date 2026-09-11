@@ -44,9 +44,10 @@ func _ready() -> void:
 	_teste_toda_habilidade_e_jogavel()
 	_teste_custo_de_bp_e_coerente()
 	_teste_todo_no_rende_numero_medido()
-	_teste_os_dezesseis_tem_arvore_funcional()
+	_teste_os_quatorze_tem_arvore_funcional()
 	_teste_fluxo_dos_dois_slots_ponta_a_ponta()
-	_teste_as_dezesseis_arvores_pessoais()
+	_teste_as_quatorze_arvores_pessoais()
+	_teste_tico_e_niwa_ficam_para_depois()
 	_teste_a_arvore_sai_da_arma()
 	_teste_arvore_cabe_no_bp()
 	_teste_arma_e_no_nao_repetem_o_bonus()
@@ -133,6 +134,13 @@ func _teste_rede_monta() -> void:
 			var e: Dictionary = roda.no(id).get("efeito", {})
 			if e.has("skill"):
 				achadas[String(e["skill"])] = true
+	## Tico e Niwa ainda nao possuem roda ativa, mas o rascunho preservado no
+	## catalogo tambem nao pode conter referencias quebradas ou ficar orfao.
+	for quem: String in NodeCatalog.PERSONAGENS_ADIADOS:
+		for anel: Array in NodeCatalog.ARVORES[quem]:
+			for spec: Array in anel:
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					achadas[String(spec[1])] = true
 	var orfas: Array[String] = []
 	for sid: String in NodeCatalog.HABILIDADES:
 		if not achadas.has(sid):
@@ -455,37 +463,49 @@ func _teste_habilidade_chega_no_combate() -> void:
 ## alguem a acrescenta. Uma lista fixa aqui envelheceria em silencio.
 func _teste_passivas_mudam_numero() -> void:
 	print("\n[passiva não é enfeite: muda um número conferível]")
-	var g := _grafo()
-	var limpo := UnitFactory.do_personagem("Cobaia", "cinza", 8, null)
 
 	for pid in NodeCatalog.PASSIVAS.keys():
 		## Monta um progresso com o nó da passiva plantado direto — o caminho
 		## até ele já é coberto pelos outros testes.
-		var p := _novo()
 		var no_id := ""
-		for id in g.ordem:
-			var e: Dictionary = g.no(id).get("efeito", {})
-			if e.has("passiva") and String(e["passiva"]) == pid:
-				no_id = id
+		var dono := "Cobaia"
+		var g := _grafo()
+		var nomes: Array = ["Cobaia"] + NodeCatalog.PERSONAGENS_COM_GRID
+		for candidato: String in nomes:
+			var candidato_g := _grafo("" if candidato == "Cobaia" else candidato)
+			for id in candidato_g.ordem:
+				var e: Dictionary = candidato_g.no(id).get("efeito", {})
+				if e.has("passiva") and String(e["passiva"]) == pid:
+					no_id = id
+					dono = candidato
+					g = candidato_g
+					break
+			if no_id != "":
 				break
 		_ok(no_id != "", "%s tem nó na rede" % pid)
 		if no_id == "":
 			continue
+		var p := CharacterProgress.inicial(dono, NodeCatalog.TRILHA_PADRAO, 8)
 		p.adquiridos.append(no_id)
 
-		var com := UnitFactory.do_personagem("Cobaia", "cinza", 8, p)
+		var limpo := UnitFactory.do_personagem(dono, "cinza", 8, null)
+		var com := UnitFactory.do_personagem(dono, "cinza", 8, p)
 		## O que a passiva promete tem de aparecer em ALGUM número. Comparar
 		## a ficha inteira contra a cobaia limpa pega qualquer passiva que
 		## tenha entrado na tabela sem um ramo em `UnitFactory`.
+		var habilidade_mudou := false
+		for i in range(mini(com.skills.size(), limpo.skills.size())):
+			if com.skills[i].custo_mp != limpo.skills[i].custo_mp \
+					or com.skills[i].alcance_max != limpo.skills[i].alcance_max \
+					or com.skills[i].recarga != limpo.skills[i].recarga:
+				habilidade_mudou = true
 		var mudou := (
 			com.max_hp != limpo.max_hp
 			or com.max_mp != limpo.max_mp
 			or com.def != limpo.def
 			or com.mat != limpo.mat
 			or com.luk != limpo.luk
-			or com.skills[0].custo_mp != limpo.skills[0].custo_mp
-			or com.skills[0].alcance_max != limpo.skills[0].alcance_max
-			or com.skills[0].recarga != limpo.skills[0].recarga)
+			or habilidade_mudou)
 		_ok(mudou, "%s muda um número da ficha" % String(NodeCatalog.PASSIVAS[pid]["nome"]))
 
 		## E as duas mais antigas continuam com o efeito exato de sempre.
@@ -614,9 +634,9 @@ func _teste_save_antigo_vira_slot_1() -> void:
 	## Escreve à mão um arquivo no formato velho: build fora da progressão e uma
 	## rede só. É exatamente o que existia no disco do jogador antes.
 	var velho := {
-		"ordem": ["Lu", "Hanz"],
+		"ordem": ["Lu", "Thauan"],
 		"nivel": 8,
-		"builds": {"Lu": "cinza", "Hanz": "baluarte"},
+		"builds": {"Lu": "cinza", "Thauan": "baluarte"},
 		"progressao": {
 			"Lu": {"trilha": "errante", "nos": [NodeCatalog.NUCLEO]},
 		},
@@ -632,7 +652,7 @@ func _teste_save_antigo_vira_slot_1() -> void:
 	_ok(l.slot_ativo("Lu") == 0, "o que existia virou o slot 1")
 	_ok(l.slot_de("Lu", 1).build == "cinza",
 		"e o slot 2 nasceu como cópia, não vazio")
-	_ok(l.build_de("Hanz") == "baluarte",
+	_ok(l.build_de("Thauan") == "baluarte",
 		"quem não tinha progressão salva também manteve a build")
 
 
@@ -758,7 +778,7 @@ func _comprar_tudo(p: CharacterProgress) -> int:
 ## Percorre `Identidades.HEROIS` e não uma lista escrita aqui: personagem novo
 ## no elenco entra no teste sozinho, que é o único jeito de este teste não
 ## envelhecer em silêncio.
-func _teste_os_dezesseis_tem_arvore_funcional() -> void:
+func _teste_os_quatorze_tem_arvore_funcional() -> void:
 	print("\n[os dezesseis percorrem a rede inteira e a ficha sobe]")
 	## Cada um na roda DELE.
 	##
@@ -769,8 +789,8 @@ func _teste_os_dezesseis_tem_arvore_funcional() -> void:
 	## falso — "62 de 61" — que nao era defeito de ninguem, so o teste olhando
 	## para a roda errada.
 	var trilhas := NodeCatalog.trilhas()
-	var nomes: Array = Identidades.HEROIS.keys()
-	_ok(nomes.size() == 16, "o elenco tem %d nomes" % nomes.size())
+	var nomes: Array = NodeCatalog.PERSONAGENS_COM_GRID
+	_ok(nomes.size() == 16, "o elenco tem %d grids individuais" % nomes.size())
 
 	var falharam: Array[String] = []
 	var sem_ganho: Array[String] = []
@@ -874,7 +894,7 @@ func _teste_todo_no_rende_numero_medido() -> void:
 				mudos.append("%s: %s mudou %d, devia mudar %d" % [
 					id, String(e["stat"]), delta, int(e["valor"])])
 		elif e.has("skill"):
-			var hab: Dictionary = NodeCatalog.HABILIDADES[String(e["skill"])]
+			var hab: Dictionary = NodeCatalog.habilidade_do_grid(String(e["skill"]))
 			if com.skills.size() != limpo.skills.size() + 1:
 				mudos.append("%s: a habilidade não entrou na lista" % id)
 			elif String(hab["tipo"]) != "cura" \
@@ -1071,7 +1091,7 @@ func _teste_fluxo_dos_dois_slots_ponta_a_ponta() -> void:
 ## habilidades, que todas as cinco levem o nome do dono no id, e que a cura de
 ## forca cheia esteja exatamente com os dois que o desenho marca.
 ##
-## A metade que mais importa e a NEGATIVA. Que Lu e Mirin curem, qualquer olhada
+## A metade que mais importa e a NEGATIVA. Que Lu e Tico curem, qualquer olhada
 ## na tela mostra; que mais ninguem cure e o que faz as duas serem uma escolha
 ## de formacao, e isso nao aparece olhando — aparece quando o decimo primeiro
 ## personagem ganha uma cura "so para arredondar a arvore dele" e ninguem nota.
@@ -1105,13 +1125,13 @@ func _teste_a_arvore_sai_da_arma() -> void:
 	## E a cura de forca cheia esta com quem o desenho marca, e so com eles.
 	var sem_cura: Array[String] = []
 	var cura_demais: Array[String] = []
-	for quem2: String in NodeCatalog.ARVORES:
+	for quem2: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var curas := 0
 		for aneis2: Array in NodeCatalog.ARVORES[quem2]:
 			for spec2: Array in aneis2:
 				if spec2.size() < 2 or String(spec2[0]) != "skill":
 					continue
-				var h: Dictionary = NodeCatalog.HABILIDADES[String(spec2[1])]
+				var h: Dictionary = NodeCatalog.habilidade_do_grid(String(spec2[1]))
 				if String(h.get("tipo", "")) != "cura":
 					continue
 				if float(h.get("poder", 0.0)) >= Identidades.CURA_DE_VERDADE:
@@ -1139,6 +1159,10 @@ func _teste_a_arvore_sai_da_arma() -> void:
 
 ## O prefixo de id que a roda de alguem usa: o nome em minusculas, sem acento.
 func _prefixo_de(quem: String) -> String:
+	## O nome exibido e Bradesko, mas os ids antigos usam `bradesco_`; manter o
+	## prefixo evita quebrar saves que ja compraram essas habilidades.
+	if quem == "Bradesko":
+		return "bradesco"
 	var saida := ""
 	for i in range(quem.length()):
 		var c := quem[i].to_lower()
@@ -1152,22 +1176,58 @@ const _SEM_ACENTO := {
 }
 
 
-func _teste_as_dezesseis_arvores_pessoais() -> void:
-	print("\n[as dezesseis arvores pessoais]")
+func _teste_as_quatorze_arvores_pessoais() -> void:
+	print("\n[as dezesseis arvores pessoais ativas]")
 
 	var faltando: Array[String] = []
-	for quem: String in Identidades.nomes():
-		if not NodeCatalog.ARVORES.has(quem):
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		if not NodeCatalog.tem_grid_pessoal(quem):
 			faltando.append(quem)
 	_ok(faltando.is_empty(), "os dezesseis tem arvore propria%s" % (
 		"" if faltando.is_empty() else " — faltam: " + ", ".join(faltando)))
+
+	var papeis_oficiais := {
+		"Alan": ["DPS Ranged", "Machinista"], "Bill": ["Healer", "Sage"],
+		"Bradesko": ["DPS Mágico", "Aritmético"],
+		"Gabideus": ["Tank", "Marauder de Retalhação"],
+		"Juka": ["DPS Ranged", "Ranger"], "Kobbin": ["DPS Ranged", "Orador"],
+		"Léo": ["Tank", "Paladino Muralha"], "Lu": ["DPS Físico", "Ladino"],
+		"Lucca": ["DPS Mágico", "Invocador"],
+		"MV": ["DPS Físico", "Cavaleiro Sagrado"],
+		"Niwa": ["DPS Físico", "Samurai"], "Reger": ["Healer", "White Mage"],
+		"Ronin": ["DPS Físico", "Lancer"],
+		"Thauan": ["Healer", "Bardo de Suporte"],
+		"Tico": ["DPS Físico", "Monge"],
+		"Vicent": ["Tank", "Dark Knight Ofensivo"],
+	}
+	var papel_errado: Array[String] = []
+	for quem: String in papeis_oficiais:
+		var esperado: Array = papeis_oficiais[quem]
+		if NodeCatalog.categoria_do_grid(quem) != String(esperado[0]) \
+				or NodeCatalog.classe_do_grid(quem) != String(esperado[1]):
+			papel_errado.append(quem)
+	_ok(papel_errado.is_empty(), "os 16 papeis oficiais estao no grid%s" % (
+		"" if papel_errado.is_empty() else " — errados: " + ", ".join(papel_errado)))
+
+	var sem_ajuste: Array[String] = []
+	for quem: String in NodeCatalog.ARVORES:
+		for antigo_anel: Array in NodeCatalog.ARVORES[quem]:
+			for spec: Array in antigo_anel:
+				if spec.size() >= 2 and String(spec[0]) == "skill" \
+						and not NodeCatalog.AJUSTES_DE_IDENTIDADE.has(String(spec[1])):
+					sem_ajuste.append("%s:%s" % [quem, String(spec[1])])
+	_ok(sem_ajuste.is_empty(), "as 80 tecnicas pessoais seguem a identidade oficial%s" % (
+		"" if sem_ajuste.is_empty() else " — faltam: " + ", ".join(sem_ajuste)))
 
 	## Assinatura da arvore: o conteudo inteiro, em texto. Duas iguais sao a
 	## mesma arvore com outro nome na porta.
 	var vistas := {}
 	var repetidas: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
-		var chave := str(NodeCatalog.ARVORES[quem])
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		var arvore_gerada: Array = []
+		for a in range(1, NodeCatalog.ARVORE_ANEIS.size()):
+			arvore_gerada.append(NodeCatalog.conteudo_pessoal(quem, a))
+		var chave := str(arvore_gerada)
 		if vistas.has(chave):
 			repetidas.append("%s=%s" % [quem, vistas[chave]])
 		vistas[chave] = quem
@@ -1175,11 +1235,13 @@ func _teste_as_dezesseis_arvores_pessoais() -> void:
 		"" if repetidas.is_empty() else " — " + ", ".join(repetidas)))
 
 	var anel_sujo: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
-		var aneis: Array = NodeCatalog.ARVORES[quem]
-		for a in range(aneis.size()):
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		for a in range(1, NodeCatalog.ARVORE_ANEIS.size()):
 			var stats := {}
-			for spec: Array in aneis[a]:
+			var conteudo := NodeCatalog.conteudo_pessoal(quem, a)
+			if conteudo.size() != int(NodeCatalog.ARVORE_ANEIS[a]):
+				anel_sujo.append("%s anel %d: tamanho %d" % [quem, a, conteudo.size()])
+			for spec: Array in conteudo:
 				if spec.size() < 2 or String(spec[0]) == "skill" \
 						or String(spec[0]) == "passiva":
 					continue
@@ -1190,12 +1252,27 @@ func _teste_as_dezesseis_arvores_pessoais() -> void:
 	_ok(anel_sujo.is_empty(), "nenhum anel repete o mesmo atributo%s" % (
 		"" if anel_sujo.is_empty() else " — " + ", ".join(anel_sujo)))
 
+	var geometrias := {}
+	var formatos_repetidos: Array[String] = []
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		var assinatura: Array = []
+		for a in range(1, NodeCatalog.ARVORE_ANEIS.size()):
+			for i in range(int(NodeCatalog.ARVORE_ANEIS[a])):
+				var p := NodeCatalog.posicao_pessoal(quem, a, i, int(NodeCatalog.ARVORE_ANEIS[a]))
+				assinatura.append(Vector2(roundf(p.x * 10.0) / 10.0, roundf(p.y * 10.0) / 10.0))
+		var chave := str(assinatura)
+		if geometrias.has(chave):
+			formatos_repetidos.append("%s=%s" % [quem, geometrias[chave]])
+		geometrias[chave] = quem
+	_ok(formatos_repetidos.is_empty(), "os dezesseis formatos sao diferentes%s" % (
+		"" if formatos_repetidos.is_empty() else " — " + ", ".join(formatos_repetidos)))
+
 	## Habilidade pessoal e de UMA pessoa so.
 	var dono := {}
 	var compartilhadas: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
-		for aneis: Array in NodeCatalog.ARVORES[quem]:
-			for spec: Array in aneis:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		for a in range(1, NodeCatalog.ARVORE_ANEIS.size()):
+			for spec: Array in NodeCatalog.conteudo_pessoal(quem, a):
 				if spec.size() >= 2 and String(spec[0]) == "skill":
 					var sid := String(spec[1])
 					if dono.has(sid):
@@ -1206,7 +1283,7 @@ func _teste_as_dezesseis_arvores_pessoais() -> void:
 
 	## E a roda monta e e CONEXA: da para andar do nucleo a qualquer no.
 	var quebradas: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var g := ProgressionGraph.obter(quem)
 		var vistos := {NodeCatalog.NUCLEO: true}
 		var fila: Array[String] = [NodeCatalog.NUCLEO]
@@ -1219,6 +1296,14 @@ func _teste_as_dezesseis_arvores_pessoais() -> void:
 			quebradas.append("%s (%d de %d)" % [quem, vistos.size(), g.nos.size()])
 	_ok(quebradas.is_empty(), "toda arvore e conexa a partir do nucleo%s" % (
 		"" if quebradas.is_empty() else " — " + ", ".join(quebradas)))
+
+
+func _teste_tico_e_niwa_ficam_para_depois() -> void:
+	print("\n[Tico e Niwa tambem usam grids individuais]")
+	for quem: String in ["Tico", "Niwa"]:
+		_ok(NodeCatalog.tem_grid_pessoal(quem), "%s tem grid proprio" % quem)
+		_ok(ProgressionGraph.obter(quem) != ProgressionGraph.obter(),
+			"%s nao cai na rede generica" % quem)
 
 
 ## Toda arvore e ALCANCAVEL com o BP que o jogo entrega.
@@ -1237,7 +1322,7 @@ func _teste_arvore_cabe_no_bp() -> void:
 	var teto := NodeCatalog.pontos_totais(8)
 	var caros: Array[String] = []
 	var pior := 0
-	for quem: String in NodeCatalog.ARVORES:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var g := ProgressionGraph.obter(quem)
 		var custo := _custo_ate_anel(g, NodeCatalog.ARVORE_ANEIS.size() - 1)
 		pior = maxi(pior, custo)
@@ -1249,7 +1334,7 @@ func _teste_arvore_cabe_no_bp() -> void:
 
 	## E a arvore INTEIRA nao pode caber: se couber, nao ha escolha nenhuma.
 	var baratas: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var g := ProgressionGraph.obter(quem)
 		var total := 0
 		for id: String in g.nos:
@@ -1303,9 +1388,8 @@ func _teste_arma_e_no_nao_repetem_o_bonus() -> void:
 				de_arma["%s=%d" % [st, int(info[st])]] = String(info.get("nome", id))
 
 	var colisoes: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
-		var aneis: Array = NodeCatalog.ARVORES[quem]
-		for spec: Array in aneis[1]:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		for spec: Array in NodeCatalog.conteudo_pessoal(quem, 1):
 			if spec.size() < 3 or String(spec[0]) == "skill" \
 					or String(spec[0]) == "passiva":
 				continue
@@ -1332,12 +1416,12 @@ func _teste_toda_habilidade_pessoal_tem_mp() -> void:
 	print("\n[toda habilidade pessoal tem MP, e o dono paga]")
 
 	var sem_mp: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		for aneis: Array in NodeCatalog.ARVORES[quem]:
 			for spec: Array in aneis:
 				if spec.size() < 2 or String(spec[0]) != "skill":
 					continue
-				var h: Dictionary = NodeCatalog.HABILIDADES[String(spec[1])]
+				var h: Dictionary = NodeCatalog.habilidade_do_grid(String(spec[1]))
 				if float(h.get("custo_mp", 0.0)) <= 0.0:
 					sem_mp.append(String(spec[1]))
 	_ok(sem_mp.is_empty(), "nenhuma habilidade pessoal e de graca%s" % (
@@ -1345,7 +1429,7 @@ func _teste_toda_habilidade_pessoal_tem_mp() -> void:
 
 	var l := PartyLoadout.sugestao()
 	var pobres: Array[String] = []
-	for quem: String in NodeCatalog.ARVORES:
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
 			l.progresso_de(quem))
 		var caro := 0.0
@@ -1353,7 +1437,7 @@ func _teste_toda_habilidade_pessoal_tem_mp() -> void:
 		for aneis: Array in NodeCatalog.ARVORES[quem]:
 			for spec: Array in aneis:
 				if spec.size() >= 2 and String(spec[0]) == "skill":
-					var h: Dictionary = NodeCatalog.HABILIDADES[String(spec[1])]
+					var h: Dictionary = NodeCatalog.habilidade_do_grid(String(spec[1]))
 					if float(h.get("custo_mp", 0.0)) > caro:
 						caro = float(h["custo_mp"])
 						nome_caro = String(h["nome"])

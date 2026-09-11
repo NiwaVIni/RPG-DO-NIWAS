@@ -32,7 +32,7 @@ const TEXTO := Color(0.94, 0.95, 0.99)
 const TEXTO_FRACO := Color(0.60, 0.64, 0.76)
 
 ## Raio do nó em unidades de rede (antes da escala de tela).
-const RAIO_NO := 17.0
+const RAIO_NO := 22.0
 
 var grafo: ProgressionGraph = null
 var adquiridos: Array = []

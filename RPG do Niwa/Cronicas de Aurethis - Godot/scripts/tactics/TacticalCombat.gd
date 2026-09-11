@@ -219,7 +219,7 @@ static func _multiplicador_de_traco(grid: BattleGrid, atacante: TacticalUnit,
 	if atacante.tem_traco(Identidades.PRIMEIRO_SANGUE) and alvo.hp >= alvo.max_hp:
 		m *= 1.25
 
-	## Caçador (Hanz): 30% a mais em quem já está abaixo da metade. O
+	## Caçador (Thauan): 30% a mais em quem já está abaixo da metade. O
 	## contrário exato da Lu, de propósito — os dois no mesmo grupo
 	## cobrem a troca inteira, um no começo e outro no fim.
 	if atacante.tem_traco(Identidades.CACADOR) and alvo.hp_ratio() < 0.5:

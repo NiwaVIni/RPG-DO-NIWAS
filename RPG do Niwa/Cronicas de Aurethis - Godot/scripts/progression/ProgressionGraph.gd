@@ -7,9 +7,9 @@ extends RefCounted
 ## impede de pegar um nó agora. Não sabe desenhar nem guardar save — isso é do
 ## `ProgressionScreen` e do `CharacterProgress`.
 ##
-## Fica em RefCounted e é construída uma vez só (`obter()`), porque a rede é a
-## mesma para todo personagem: o que muda de um para outro é a lista do que já
-## foi adquirido.
+## Fica em RefCounted e é construída uma vez por personagem (`obter(nome)`).
+## As rodas pessoais são isoladas: nenhum nó ou aresta é compartilhado entre
+## personagens. A roda sem nome existe só para compatibilidade com ferramentas.
 
 ## Um nó: id, tipo, anel, setor, posição, custo, efeito, rótulo, descrição.
 var nos: Dictionary = {}
@@ -21,7 +21,7 @@ var _vizinhos: Dictionary = {}
 ## Pares [a, b] sem repetição, para desenhar cada linha uma vez.
 var _arestas: Array = []
 
-## De quem e esta roda. Vazio = a roda generica das tres trilhas.
+## De quem e esta roda. Vazio = a roda generica de compatibilidade.
 var personagem := ""
 
 ## Um grafo por chave: "" para a roda generica, o nome para cada roda pessoal.
@@ -32,11 +32,11 @@ static var _cache: Dictionary = {}
 ## do projeto sempre pediu — por isso o parametro e opcional, e por isso nenhum
 ## arquivo compartilhado precisou mudar para as arvores pessoais existirem.
 ##
-## Com um nome que tenha arvore propria (`NodeCatalog.ARVORES`), devolve a roda
+## Com um nome que tenha uma arvore ativa, devolve a roda
 ## daquela pessoa: um setor unico ocupando os 360 graus, com os aneis dela.
-## Nome sem arvore cai na generica, e isso e o caminho normal — nao um erro.
+## Nome sem arvore cai na generica apenas para ferramentas/saves antigos.
 static func obter(quem := "") -> ProgressionGraph:
-	var chave := quem if NodeCatalog.ARVORES.has(quem) else ""
+	var chave := quem if NodeCatalog.tem_grid_pessoal(quem) else ""
 	if not _cache.has(chave):
 		var g := ProgressionGraph.new()
 		g.personagem = chave
@@ -48,7 +48,7 @@ static func obter(quem := "") -> ProgressionGraph:
 ## Quantos aneis esta roda tem. A pessoal e menor que a generica.
 func _aneis() -> Array:
 	if personagem != "":
-		return NodeCatalog.ARVORE_ANEIS
+		return NodeCatalog.aneis_do_grid(personagem)
 	return NodeCatalog.NOS_POR_SETOR
 
 
@@ -98,7 +98,7 @@ func _criar_aneis() -> void:
 
 func _conteudo(setor: String, anel: int) -> Array:
 	if personagem != "":
-		return NodeCatalog.ARVORES[personagem][anel]
+		return NodeCatalog.conteudo_pessoal(personagem, anel)
 	return NodeCatalog.SETORES[setor][anel]
 
 
@@ -121,8 +121,9 @@ func _criar_no(setor: String, anel: int, i: int, n: int, spec: Array,
 	d["setor"] = setor
 	d["indice"] = i
 	d["angulo"] = graus
-	d["pos"] = Vector2(sin(rad), -cos(rad)) * raio
-	d["custo"] = int(NodeCatalog.CUSTO_POR_ANEL[anel])
+	d["pos"] = (NodeCatalog.posicao_pessoal(personagem, anel, i, n)
+		if personagem != "" else Vector2(sin(rad), -cos(rad)) * raio)
+	d["custo"] = NodeCatalog.custo_do_anel(personagem, anel)
 	_registrar(d)
 
 
@@ -136,7 +137,7 @@ func _interpretar(spec: Array) -> Dictionary:
 
 	if cabeca == "skill":
 		var sid := String(spec[1])
-		var h: Dictionary = NodeCatalog.HABILIDADES[sid]
+		var h: Dictionary = NodeCatalog.habilidade_do_grid(sid)
 		return {
 			"tipo": String(h.get("tipo_no", NodeCatalog.ESPECIAL)),
 			"efeito": {"skill": sid},
@@ -150,8 +151,8 @@ func _interpretar(spec: Array) -> Dictionary:
 		return {
 			"tipo": NodeCatalog.ESPECIAL,
 			"efeito": {"passiva": pid},
-			"rotulo": String(p["nome"]),
-			"descricao": String(p["descricao"]),
+			"rotulo": String(spec[2]) if spec.size() >= 3 else String(p["nome"]),
+			"descricao": String(spec[3]) if spec.size() >= 4 else String(p["descricao"]),
 		}
 
 	var stat := String(spec[1])
@@ -174,7 +175,15 @@ func _registrar(d: Dictionary) -> void:
 ## --- Ligações ----------------------------------------------------------------
 
 func _ligar_nucleo() -> void:
-	for id in _do_anel(1):
+	var primeiro := _do_anel(1)
+	if primeiro.is_empty():
+		return
+	if personagem != "":
+		## No FFX o marcador começa em um ponto definido da roda. Só esse ponto
+		## nasce ligado ao nucleo; os outros nos iniciais ficam para a caminhada.
+		_ligar(NodeCatalog.NUCLEO, primeiro[0])
+		return
+	for id in primeiro:
 		_ligar(NodeCatalog.NUCLEO, id)
 
 

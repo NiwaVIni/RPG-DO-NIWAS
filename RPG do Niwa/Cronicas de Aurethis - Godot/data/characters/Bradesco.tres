@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1")
-character_name = "Bradesco"
+character_name = "Bradesko"
 role_name = "Mago"
 weapon = "Grimório"
 element = "Fogo"

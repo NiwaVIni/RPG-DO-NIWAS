@@ -354,7 +354,7 @@ func _grafo() -> ProgressionGraph:
 ## captura mostrava "Trilha: Fio Runico" em cima da roda do Kobbin, que nao tem
 ## nada de runico.
 func _tem_arvore() -> bool:
-	return NodeCatalog.ARVORES.has(_nome())
+	return NodeCatalog.tem_grid_pessoal(_nome())
 
 
 ## A cor que representa esta roda.
@@ -514,12 +514,15 @@ func _montar_detalhe() -> void:
 	cab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(cab)
 	cab.add_child(_rotulo(_nome(), int(19.0 * _escala), TEXTO))
-	cab.add_child(_rotulo("%s · nível %d" % [build.nome, _loadout.nivel],
+	cab.add_child(_rotulo(
+		("%s · %s · nível %d" % [NodeCatalog.categoria_do_grid(_nome()),
+			NodeCatalog.classe_do_grid(_nome()), _loadout.nivel]) if _tem_arvore()
+		else ("%s · nível %d" % [build.nome, _loadout.nivel]),
 		int(12.0 * _escala), TEXTO_FRACO))
 	## Quem tem arvore propria le o proprio nome, e nao uma trilha que ele nao
 	## segue. "Árvore de Kobbin" é verdade; "Trilha: Fio Rúnico" era herança.
 	cab.add_child(_rotulo(
-		("Árvore de " + _nome()) if _tem_arvore()
+		("Grid %s · 33 nós" % NodeCatalog.nome_do_formato(_nome())) if _tem_arvore()
 		else ("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha)),
 		int(12.0 * _escala), _cor_da_roda(p)))
 	## Editar um slot que não entra em campo é fácil de fazer sem perceber.

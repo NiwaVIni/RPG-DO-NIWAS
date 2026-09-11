@@ -146,7 +146,7 @@ static func sugestao() -> PartyLoadout:
 	l.arsenal = Armory.inicial()
 	var padrao := {
 		"Lu": ["vanguarda", "guerreiro_arcano"],
-		"Hanz": ["baluarte", "guardiao"],
+		"Thauan": ["baluarte", "guardiao"],
 		"Alan": ["lamina", "errante"],
 		"Vicent": ["cinza", "guerreiro_arcano"],
 		"Lucca": ["vigilia", "guardiao"],
@@ -154,9 +154,9 @@ static func sugestao() -> PartyLoadout:
 		"Kobbin": ["baluarte", "guardiao"],
 		"Ronin": ["vanguarda", "guardiao"],
 		"Reger": ["lamina", "errante"],
-		"Mirin": ["vigilia", "guerreiro_arcano"],
+		"Tico": ["vigilia", "guerreiro_arcano"],
 		"Juka": ["baluarte", "guardiao"],
-		"Bradesco": ["vanguarda", "errante"],
+		"Bradesko": ["vanguarda", "errante"],
 		"MV": ["cantico", "guerreiro_arcano"],
 		"Léo": ["lamina", "guerreiro_arcano"],
 		"Gabideus": ["punho", "errante"],
@@ -171,7 +171,7 @@ static func sugestao() -> PartyLoadout:
 	## O grupo inicial de campo é ESCRITO, e não fatiado do elenco: `nomes()`
 	## vem em ordem alfabética, e fatiar dali daria os cinco primeiros do
 	## alfabeto em vez de cinco funções que se completam.
-	for nome in ["Lu", "Hanz", "Alan", "Vicent", "Lucca"]:
+	for nome in ["Lu", "Thauan", "Alan", "Vicent", "Lucca"]:
 		if l.elenco.has(nome) and l.ordem.size() < EM_CAMPO:
 			l.ordem.append(nome)
 	for nome in l.elenco:

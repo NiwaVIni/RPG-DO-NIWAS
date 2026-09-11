@@ -59,8 +59,8 @@ func semear() -> void:
 ## `obter()` por `obter(nome)` nestes cinco lugares e o que faz a arvore da
 ## pessoa deixar de ser tabela e virar ficha.
 ##
-## Nome sem arvore propria cai na roda generica, que continua existindo. Nao e
-## erro: e o caminho de quem nao esta no elenco dos dezesseis.
+## Todo personagem do elenco possui uma roda propria. O fallback generico so e
+## usado por ferramentas antigas que nao informam um nome.
 func _grafo() -> ProgressionGraph:
 	return ProgressionGraph.obter(nome)
 
@@ -113,10 +113,10 @@ func pontos() -> int:
 ## O SETOR desta pessoa na roda dela.
 ##
 ## Na roda pessoal o setor e o proprio nome — ela tem um so, dando a volta
-## inteira. Na generica continua sendo a trilha escolhida. E o unico lugar em
-## que as duas rodas precisam ser distinguidas.
+## inteira. A forma generica continua usando a trilha escolhida apenas para
+## dados antigos; personagens atuais nunca atravessam para ela.
 func _setor() -> String:
-	return nome if NodeCatalog.ARVORES.has(nome) else trilha
+	return nome if NodeCatalog.tem_grid_pessoal(nome) else trilha
 
 
 func _entrada() -> String:
@@ -239,7 +239,13 @@ func passivas() -> Array[String]:
 
 
 func tem_passiva(id: String) -> bool:
-	return passivas().has(id)
+	for atual: String in passivas():
+		if atual == id:
+			return true
+		var info: Dictionary = NodeCatalog.PASSIVAS.get(atual, {})
+		if String(info.get("efeito_base", "")) == id:
+			return true
+	return false
 
 
 ## --- Persistência ------------------------------------------------------------

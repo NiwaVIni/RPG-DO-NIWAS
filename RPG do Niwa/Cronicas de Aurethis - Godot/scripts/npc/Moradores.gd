@@ -15,7 +15,7 @@ extends RefCounted
 ## boneco gerado e onze na arte desenhada (ver `ArteImportada`). Aqui ela é
 ## aceita de propósito e por prazo: a vila precisa de gente para o cenário andar
 ## enquanto a folha desenhada não chega. O pedido dessa folha está em
-## `docs/PEDIDO_ARTE.md`.
+## `Processo-Estilo-Visual/Pedido-de-Arte.md`.
 ##
 ## Quando a arte chegar: corta-se a folha com o prefixo `npc_`, aponta-se cada
 ## morador para o arquétipo dela e apaga-se `PROVISORIO` — as descrições, a

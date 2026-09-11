@@ -435,11 +435,15 @@ func _montar_hud() -> void:
 ## diferentes: onde o loadout é gravado, se a preparação aparece e se a
 ## captura por cronômetro dispara.
 func _modo_conferencia() -> bool:
+	if OS.get_cmdline_user_args().has("--test-lucca"):
+		return true
 	return _demo_auto or _demo_ocioso or _demo_menu or _demo_magia or _demo_critico or _demo_tela != "" or Snapshot.pedido() or Snapshot.tira_pedida()
 
 
 func _iniciar_batalha() -> void:
 	_loadout = PartyLoadout.carregar()
+	if OS.get_cmdline_user_args().has("--test-lucca"):
+		_loadout.ordem.assign(["Lucca", "Alan", "Ronin"])
 	## Captura e demo entram direto no combate: a preparação é decisão do
 	## jogador, e não há jogador nesses modos. A exceção é a captura da
 	## própria tela de preparação.
@@ -451,7 +455,7 @@ func _iniciar_batalha() -> void:
 	## esconde justamente os problemas de sobreposição.
 	if _demo_tela == "bau":
 		acampamento.abrir(_loadout)
-		var quem := Snapshot.arg("--quem", "Hanz")
+		var quem := Snapshot.arg("--quem", "Thauan")
 		if not _loadout.elenco.has(quem):
 			push_warning("--quem %s não está no elenco; usando o primeiro." % quem)
 			quem = String(_loadout.elenco[0])
@@ -679,7 +683,7 @@ func _conferir_fluxo_de_preparacao() -> void:
 	await get_tree().process_frame
 	var p := _loadout.slot_de(quem, 1)
 	var antes := p.pontos()
-	var g := ProgressionGraph.obter()
+	var g := ProgressionGraph.obter(quem)
 	for id in g.ordem:
 		if g.pode_adquirir(id, p.adquiridos, p.pontos()):
 			rede._sel = id
@@ -1124,8 +1128,9 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				var bp_antes := pc.pontos()
 				var nos_antes := pc.adquiridos.size()
 				_abrir_rede()
-				for id in ProgressionGraph.obter().ordem:
-					if ProgressionGraph.obter().pode_adquirir(id, pc.adquiridos, pc.pontos()):
+				var g_consulta := ProgressionGraph.obter(quem)
+				for id in g_consulta.ordem:
+					if g_consulta.pode_adquirir(id, pc.adquiridos, pc.pontos()):
 						rede._sel = id
 						break
 				rede._tentar_adquirir()
@@ -1148,8 +1153,9 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 				## num nó bloqueado e a captura saía sem a caixa que ela existe para
 				## mostrar.
 				var pr := _loadout.progresso_de(batalha.atual.unit_name)
-				for id in ProgressionGraph.obter().ordem:
-					if ProgressionGraph.obter().pode_adquirir(id, pr.adquiridos, pr.pontos()):
+				var g_confirma := ProgressionGraph.obter(batalha.atual.unit_name)
+				for id in g_confirma.ordem:
+					if g_confirma.pode_adquirir(id, pr.adquiridos, pr.pontos()):
 						rede._sel = id
 						rede._atualizar()
 						break
@@ -1727,7 +1733,7 @@ func _cancelar() -> void:
 ## Qual GESTO o lançador faz, pela natureza da habilidade.
 ##
 ## Isto era `conjurar()` para tudo, e metade das habilidades é física: a Ceifa
-## do Léo, a Chuva de Flechas do Hanz, a Dança Curva do Bill. Todas se
+## do Léo, a Chuva de Flechas do Thauan, a Dança Curva do Bill. Todas se
 ## recolhiam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
 ## conjura. Um ladino ceifando com pose de mago, e ninguém tinha reparado
 ## porque nenhum teste olha para qual animação toca.

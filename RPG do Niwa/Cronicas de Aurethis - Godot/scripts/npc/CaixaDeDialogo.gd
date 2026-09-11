@@ -11,7 +11,8 @@ extends Control
 ##
 ## ## As convenções que este desenho respeita, e por quê
 ##
-## São as do gênero em PS1, fixadas em `docs/EQUIPE.md`, e cada uma existe por
+## São as do gênero em PS1, fixadas em `06-Logs/Log-Sessoes-IA.md`, e cada
+## uma existe por
 ## um defeito concreto:
 ##
 ## - **Moldura visível e fundo opaco.** A caixa passa por cima de cenário 3D.

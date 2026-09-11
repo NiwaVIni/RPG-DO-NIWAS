@@ -1,0 +1,2402 @@
+{
+  "niwa_final": {
+    "scale": 1.1428571428571428,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_idle_front_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          77,
+          112
+        ],
+        "paste": [
+          25,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_idle_back_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          77,
+          111
+        ],
+        "paste": [
+          25,
+          41
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_idle_side_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          71,
+          110
+        ],
+        "paste": [
+          28,
+          42
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_walk_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          95,
+          109
+        ],
+        "paste": [
+          16,
+          43
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_ready_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          93,
+          106
+        ],
+        "paste": [
+          17,
+          46
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_attack_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          91,
+          98
+        ],
+        "paste": [
+          18,
+          54
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_damage_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          95,
+          104
+        ],
+        "paste": [
+          16,
+          48
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_death_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          97,
+          70
+        ],
+        "paste": [
+          15,
+          82
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\niwa_samurai_aprovacao_v1\\niwa_skill_samurai_v1_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\niwa_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          93,
+          114
+        ],
+        "paste": [
+          17,
+          38
+        ]
+      }
+    }
+  },
+  "tico_final": {
+    "scale": 1.12,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_idle_front_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          63,
+          112
+        ],
+        "paste": [
+          32,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_idle_back_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          62,
+          111
+        ],
+        "paste": [
+          33,
+          41
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_idle_side_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          58,
+          111
+        ],
+        "paste": [
+          35,
+          41
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_walk_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          80,
+          108
+        ],
+        "paste": [
+          24,
+          44
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_ready_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          80,
+          99
+        ],
+        "paste": [
+          24,
+          53
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_attack_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          101,
+          99
+        ],
+        "paste": [
+          13,
+          53
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_damage_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          105,
+          101
+        ],
+        "paste": [
+          11,
+          51
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_death_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          43
+        ],
+        "paste": [
+          13,
+          109
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\tico_chapeu_palha_aprovacao_v3\\tico_skill_chapeu_palha_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\tico_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          80,
+          111
+        ],
+        "paste": [
+          24,
+          41
+        ]
+      }
+    }
+  },
+  "kobbin_final": {
+    "scale": 1.1428571428571428,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_idle_front_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          87,
+          112
+        ],
+        "paste": [
+          20,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_idle_back_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          85,
+          113
+        ],
+        "paste": [
+          21,
+          39
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_idle_side_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          80,
+          111
+        ],
+        "paste": [
+          24,
+          41
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_walk_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          98,
+          106
+        ],
+        "paste": [
+          15,
+          46
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_ready_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          105,
+          111
+        ],
+        "paste": [
+          11,
+          41
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_attack_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          110,
+          105
+        ],
+        "paste": [
+          9,
+          47
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_damage_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          98,
+          106
+        ],
+        "paste": [
+          15,
+          46
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_death_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          109,
+          57
+        ],
+        "paste": [
+          9,
+          95
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\kobbin_cabelo_aprovacao_v3\\kobbin_skill_cabelo_v3_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\kobbin_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          119,
+          114
+        ],
+        "paste": [
+          4,
+          38
+        ]
+      }
+    }
+  },
+  "ronin_final": {
+    "scale": 1.4,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_idle_front_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          95,
+          112
+        ],
+        "paste": [
+          16,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_idle_back_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          87,
+          112
+        ],
+        "paste": [
+          20,
+          40
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_idle_side_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          83,
+          109
+        ],
+        "paste": [
+          22,
+          43
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_walk_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          90,
+          88
+        ],
+        "paste": [
+          19,
+          64
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_ready_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          113,
+          87
+        ],
+        "paste": [
+          7,
+          65
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_attack_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_5.png",
+        "size": [
+          140,
+          160
+        ],
+        "painted": [
+          132,
+          77
+        ],
+        "paste": [
+          4,
+          75
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_damage_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          101,
+          92
+        ],
+        "paste": [
+          13,
+          60
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_death_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_7.png",
+        "size": [
+          144,
+          160
+        ],
+        "painted": [
+          136,
+          41
+        ],
+        "paste": [
+          4,
+          111
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\ronin_rosto_aprovacao_v5\\ronin_skill_rosto_v5_aprovacao.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          97
+        ],
+        "paste": [
+          13,
+          55
+        ]
+      }
+    }
+  },
+  "alan_final": {
+    "scale": 1.2173913043478262,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_idle_front_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          71,
+          112
+        ],
+        "paste": [
+          28,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_idle_back_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          68,
+          110
+        ],
+        "paste": [
+          30,
+          42
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_idle_side_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          61,
+          110
+        ],
+        "paste": [
+          33,
+          42
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_walk_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          72,
+          107
+        ],
+        "paste": [
+          28,
+          45
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_aim_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          86,
+          106
+        ],
+        "paste": [
+          21,
+          46
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_fire_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          107,
+          106
+        ],
+        "paste": [
+          10,
+          46
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_damage_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          107,
+          106
+        ],
+        "paste": [
+          10,
+          46
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_death_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          101,
+          63
+        ],
+        "paste": [
+          13,
+          89
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\alan\\alan_skill_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          78,
+          108
+        ],
+        "paste": [
+          25,
+          44
+        ]
+      }
+    }
+  },
+  "thauan_final": {
+    "scale": 1.2444444444444445,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_idle_front_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          82,
+          112
+        ],
+        "paste": [
+          23,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_idle_back_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          85,
+          113
+        ],
+        "paste": [
+          21,
+          39
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_idle_side_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          77,
+          110
+        ],
+        "paste": [
+          25,
+          42
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_walk_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          85,
+          111
+        ],
+        "paste": [
+          21,
+          41
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_guard_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          92,
+          106
+        ],
+        "paste": [
+          18,
+          46
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_attack_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          108,
+          105
+        ],
+        "paste": [
+          10,
+          47
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_damage_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          90,
+          108
+        ],
+        "paste": [
+          19,
+          44
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_death_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_7.png",
+        "size": [
+          334,
+          160
+        ],
+        "painted": [
+          326,
+          153
+        ],
+        "paste": [
+          4,
+          0
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\thauan\\thauan_skill_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\thauan_final_8.png",
+        "size": [
+          150,
+          160
+        ],
+        "painted": [
+          142,
+          106
+        ],
+        "paste": [
+          4,
+          46
+        ]
+      }
+    }
+  },
+  "bill_final": {
+    "scale": 1.2553191489361701,
+    "target_painted": 118,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_idle_front_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          117,
+          118
+        ],
+        "paste": [
+          5,
+          34
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_idle_back_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_1.png",
+        "size": [
+          151,
+          160
+        ],
+        "painted": [
+          143,
+          117
+        ],
+        "paste": [
+          4,
+          35
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_idle_side_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_2.png",
+        "size": [
+          136,
+          160
+        ],
+        "painted": [
+          128,
+          114
+        ],
+        "paste": [
+          4,
+          38
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_walk_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          114
+        ],
+        "paste": [
+          13,
+          38
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_guard_barrier_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          114,
+          118
+        ],
+        "paste": [
+          7,
+          34
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_focus_laser_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          110,
+          113
+        ],
+        "paste": [
+          9,
+          39
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_damage_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_6.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          114
+        ],
+        "paste": [
+          4,
+          38
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_death_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_7.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          118
+        ],
+        "paste": [
+          4,
+          34
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\bill\\bill_skill_barrier_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bill_final_8.png",
+        "size": [
+          145,
+          160
+        ],
+        "painted": [
+          137,
+          142
+        ],
+        "paste": [
+          4,
+          10
+        ]
+      }
+    }
+  },
+  "lucca_final": {
+    "scale": 1.2584269662921348,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_idle_front_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          76,
+          112
+        ],
+        "paste": [
+          26,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_idle_back_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          101,
+          112
+        ],
+        "paste": [
+          13,
+          40
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_idle_side_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          62,
+          99
+        ],
+        "paste": [
+          33,
+          53
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_walk_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          87,
+          96
+        ],
+        "paste": [
+          20,
+          56
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_guard_read_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          92,
+          107
+        ],
+        "paste": [
+          18,
+          45
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_fire_spell_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          92,
+          93
+        ],
+        "paste": [
+          18,
+          59
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_damage_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          94
+        ],
+        "paste": [
+          13,
+          58
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_death_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          120
+        ],
+        "paste": [
+          13,
+          32
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\lucca\\lucca_skill_summon_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          93,
+          137
+        ],
+        "paste": [
+          17,
+          15
+        ]
+      }
+    }
+  },
+  "mv_final": {
+    "scale": 1.2473118279569892,
+    "target_painted": 116,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_idle_front_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          99,
+          116
+        ],
+        "paste": [
+          14,
+          36
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_idle_back_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          84,
+          112
+        ],
+        "paste": [
+          22,
+          40
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_idle_side_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_2.png",
+        "size": [
+          131,
+          160
+        ],
+        "painted": [
+          123,
+          114
+        ],
+        "paste": [
+          4,
+          38
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_walk_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          81,
+          109
+        ],
+        "paste": [
+          23,
+          43
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_guard_ready_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          81,
+          146
+        ],
+        "paste": [
+          23,
+          6
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_holy_slash_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          101
+        ],
+        "paste": [
+          13,
+          51
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_damage_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          120,
+          106
+        ],
+        "paste": [
+          4,
+          46
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_death_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          106,
+          47
+        ],
+        "paste": [
+          11,
+          105
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_proporcao_juka120_arc_lad3_v3_consistente\\mv\\mv_skill_holy_blade_juka120_proportion_v3.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mv_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          106,
+          136
+        ],
+        "paste": [
+          11,
+          16
+        ]
+      }
+    }
+  },
+  "juka_final": {
+    "scale": 0.35331230283911674,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_idle_front.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_0.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          112
+        ],
+        "paste": [
+          4,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_idle_back.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_1.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          147
+        ],
+        "paste": [
+          4,
+          5
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_idle_side.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_2.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          148
+        ],
+        "paste": [
+          4,
+          4
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_walk.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_3.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          146
+        ],
+        "paste": [
+          4,
+          6
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_guard.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_4.png",
+        "size": [
+          141,
+          160
+        ],
+        "painted": [
+          133,
+          108
+        ],
+        "paste": [
+          4,
+          44
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_fire.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          113,
+          91
+        ],
+        "paste": [
+          7,
+          61
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_damage.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          104,
+          147
+        ],
+        "paste": [
+          12,
+          5
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_death.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_7.png",
+        "size": [
+          137,
+          160
+        ],
+        "painted": [
+          129,
+          143
+        ],
+        "paste": [
+          4,
+          9
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\testes_juka_v5_militar\\juka_v5_militar_skill.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\juka_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          120,
+          148
+        ],
+        "paste": [
+          4,
+          4
+        ]
+      }
+    }
+  },
+  "lu_final": {
+    "scale": 1.2727272727272727,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          79,
+          112
+        ],
+        "paste": [
+          24,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          64,
+          107
+        ],
+        "paste": [
+          32,
+          45
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          88,
+          106
+        ],
+        "paste": [
+          20,
+          46
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          111,
+          101
+        ],
+        "paste": [
+          8,
+          51
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          80,
+          94
+        ],
+        "paste": [
+          24,
+          58
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          99,
+          93
+        ],
+        "paste": [
+          14,
+          59
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          101,
+          98
+        ],
+        "paste": [
+          13,
+          54
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          99,
+          45
+        ],
+        "paste": [
+          14,
+          107
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\lu\\lu_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lu_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          92,
+          108
+        ],
+        "paste": [
+          18,
+          44
+        ]
+      }
+    }
+  },
+  "reger_final": {
+    "scale": 1.2173913043478262,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          82,
+          112
+        ],
+        "paste": [
+          23,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          79,
+          112
+        ],
+        "paste": [
+          24,
+          40
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          65,
+          114
+        ],
+        "paste": [
+          31,
+          38
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          86,
+          111
+        ],
+        "paste": [
+          21,
+          41
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          95,
+          139
+        ],
+        "paste": [
+          16,
+          13
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          95,
+          110
+        ],
+        "paste": [
+          16,
+          42
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          106,
+          130
+        ],
+        "paste": [
+          11,
+          22
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          116,
+          108
+        ],
+        "paste": [
+          6,
+          44
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\reger\\reger_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\reger_final_8.png",
+        "size": [
+          139,
+          160
+        ],
+        "painted": [
+          131,
+          97
+        ],
+        "paste": [
+          4,
+          55
+        ]
+      }
+    }
+  },
+  "bradesko_final": {
+    "scale": 1.2444444444444445,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          88,
+          112
+        ],
+        "paste": [
+          20,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          86,
+          111
+        ],
+        "paste": [
+          21,
+          41
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          70,
+          111
+        ],
+        "paste": [
+          29,
+          41
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          110,
+          111
+        ],
+        "paste": [
+          9,
+          41
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          96,
+          107
+        ],
+        "paste": [
+          16,
+          45
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          98,
+          108
+        ],
+        "paste": [
+          15,
+          44
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          87,
+          111
+        ],
+        "paste": [
+          20,
+          41
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          100,
+          46
+        ],
+        "paste": [
+          14,
+          106
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\bradesko\\bradesko_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\bradesko_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          97,
+          113
+        ],
+        "paste": [
+          15,
+          39
+        ]
+      }
+    }
+  },
+  "leo_final": {
+    "scale": 1.1666666666666667,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          98,
+          112
+        ],
+        "paste": [
+          15,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          77,
+          112
+        ],
+        "paste": [
+          25,
+          40
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          74,
+          112
+        ],
+        "paste": [
+          27,
+          40
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          105,
+          114
+        ],
+        "paste": [
+          11,
+          38
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          85,
+          135
+        ],
+        "paste": [
+          21,
+          17
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_5.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          111,
+          105
+        ],
+        "paste": [
+          8,
+          47
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          111,
+          123
+        ],
+        "paste": [
+          8,
+          29
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          102,
+          48
+        ],
+        "paste": [
+          13,
+          104
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\leo\\leo_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\leo_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          119,
+          108
+        ],
+        "paste": [
+          4,
+          44
+        ]
+      }
+    }
+  },
+  "gabideus_final": {
+    "scale": 1.1666666666666667,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_0.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          106,
+          112
+        ],
+        "paste": [
+          11,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          99,
+          117
+        ],
+        "paste": [
+          14,
+          35
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_2.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          99,
+          107
+        ],
+        "paste": [
+          14,
+          45
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          92,
+          107
+        ],
+        "paste": [
+          18,
+          45
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          111,
+          106
+        ],
+        "paste": [
+          8,
+          46
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_5.png",
+        "size": [
+          143,
+          160
+        ],
+        "painted": [
+          135,
+          127
+        ],
+        "paste": [
+          4,
+          25
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_6.png",
+        "size": [
+          135,
+          160
+        ],
+        "painted": [
+          127,
+          110
+        ],
+        "paste": [
+          4,
+          42
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_7.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          120,
+          49
+        ],
+        "paste": [
+          4,
+          103
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\gabideus\\gabideus_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\gabideus_final_8.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          118,
+          119
+        ],
+        "paste": [
+          5,
+          33
+        ]
+      }
+    }
+  },
+  "vicent_final": {
+    "scale": 1.1666666666666667,
+    "target_painted": 112,
+    "cells": {
+      "0": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_idle_front_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_0.png",
+        "size": [
+          131,
+          160
+        ],
+        "painted": [
+          123,
+          112
+        ],
+        "paste": [
+          4,
+          40
+        ]
+      },
+      "1": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_idle_back_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_1.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          114,
+          111
+        ],
+        "paste": [
+          7,
+          41
+        ]
+      },
+      "2": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_idle_side_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_2.png",
+        "size": [
+          147,
+          160
+        ],
+        "painted": [
+          139,
+          111
+        ],
+        "paste": [
+          4,
+          41
+        ]
+      },
+      "3": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_walk_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_3.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          100,
+          103
+        ],
+        "paste": [
+          14,
+          49
+        ]
+      },
+      "4": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_ready_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_4.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          98,
+          125
+        ],
+        "paste": [
+          15,
+          27
+        ]
+      },
+      "5": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_attack_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_5.png",
+        "size": [
+          138,
+          160
+        ],
+        "painted": [
+          130,
+          104
+        ],
+        "paste": [
+          4,
+          48
+        ]
+      },
+      "6": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_damage_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_6.png",
+        "size": [
+          128,
+          160
+        ],
+        "painted": [
+          113,
+          104
+        ],
+        "paste": [
+          7,
+          48
+        ]
+      },
+      "7": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_death_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_7.png",
+        "size": [
+          148,
+          160
+        ],
+        "painted": [
+          140,
+          94
+        ],
+        "paste": [
+          4,
+          58
+        ]
+      },
+      "8": {
+        "source": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-08-22\\https-www-youtube-com-watch-v\\outputs\\personagens_faltantes_juka120_arc_lad3\\vicent\\vicent_skill_juka120.png",
+        "dest": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\vicent_final_8.png",
+        "size": [
+          144,
+          160
+        ],
+        "painted": [
+          136,
+          136
+        ],
+        "paste": [
+          4,
+          16
+        ]
+      }
+    }
+  }
+}

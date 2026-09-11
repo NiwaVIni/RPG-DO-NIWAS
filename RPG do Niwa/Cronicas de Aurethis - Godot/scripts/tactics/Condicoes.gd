@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## Não existia nada disso. O combate sabia tirar vida, curar vida e gastar MP, e
 ## acabava aí — então metade das habilidades desenhadas em
-## `docs/Arvores_BP_Completas.md` não tinha onde encostar: veneno, queimadura,
+## `Processo-Grid-de-Habilidades/Arvores-BP-Completas.md` não tinha onde
+## encostar: veneno, queimadura,
 ## buff de ataque, debuff de defesa, marca. A ordem de trabalho registrada era
 ## **primeiro as mecânicas que faltam no combate, depois os nós que dependem
 ## delas**, e esta é a mecânica que faltava.

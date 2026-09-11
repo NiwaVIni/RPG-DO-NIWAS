@@ -22,10 +22,8 @@ BattleManager="*res://scripts/core/BattleManager.gd"
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
-## canvas_items + expand: a HUD acompanha o tamanho da janela sem esticar o
-## texto, que e o que faz a mesma tela servir monitor e celular.
-window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+##canvas_items+expand:aHUDacompanhaotamanhodajanelasemesticaro##texto,queeoquefazamesmatelaservirmonitorecelular.window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
@@ -33,8 +31,6 @@ enabled=PackedStringArray("res://addons/ps1_shader_mixer/plugin.cfg")
 
 [shader_globals]
 
-; Usado pelos shaders de addons/psx_style. 1.0 = grade de snap 160x120, que e a
-; resolucao de vertice do console original. Baixar o valor engrossa o tremor.
 precision_multiplier={
 "type": "float",
 "value": 1.0

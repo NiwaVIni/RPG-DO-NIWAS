@@ -604,7 +604,7 @@ const TEMPOS_DA_MAGIA: Array[Dictionary] = [
 ##
 ## Existia um buraco aqui, e ele valia oito das dezesseis pessoas. `conjurar()`
 ## era chamada para TODA habilidade, e metade delas é física: a Ceifa do Léo, a
-## Chuva de Flechas do Hanz, a Dança Curva do Bill. Todas se recolhiam, se
+## Chuva de Flechas do Thauan, a Dança Curva do Bill. Todas se recolhiam, se
 ## fechavam sobre a arma baixa e ABRIAM os braços no alto — o gesto de quem
 ## conjura. Um ladino ceifando com pose de mago.
 ##
@@ -1179,9 +1179,23 @@ static func escala_da_placa(tex: Texture2D, px := PIXEL) -> Dictionary:
 	var k := float(tex.get_height()) / float(SpriteFactory.A)
 	if k <= 0.0:
 		return {}
+	## O recorte inteiro tem uma linha de base comum, mas nem todo desenho usa
+	## exatamente a mesma última linha: chapéus, capas e efeitos podem terminar
+	## dois ou três pixels antes do limite da célula. Ancorar só pelo tamanho da
+	## imagem deixa esses personagens suspensos. Corrigimos pela última linha
+	## realmente visível, mantendo o gerador de 80 px e a arte HD na mesma altura.
+	var usada := tex.get_image().get_used_rect()
+	var base_alvo := float(SpriteFactory.CHAO) * k
+	var base_real := float(usada.position.y + usada.size.y) if usada.size != Vector2i.ZERO else base_alvo
+	## A borda visual precisa manter a mesma posição relativa ao centro da placa
+	## nos dois tamanhos de célula. Para a célula de referência isso equivale a
+	## duas vezes o deslocamento da linha do chão; a diferença é compensada aqui
+	## sem esticar nem cortar a arte.
+	var relacao_pe := 2.0 * (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k
+	var offset_pe := relacao_pe - base_real + float(tex.get_height()) * 0.5
 	return {
 		"pixel_size": px / k,
-		"offset_y": (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k,
+		"offset_y": offset_pe,
 	}
 
 

@@ -59,8 +59,8 @@ const GELO_ETERNO := "gelo_eterno"
 
 ## --- Quem se LE como curandeiro --------------------------------------------
 
-## Os dois do elenco cuja ARTE diz "esta pessoa cura", e que por isso tem cura
-## de verdade na arvore.
+## Quem possui cura direta forte. Thauan e Healer de suporte, mas foi definido
+## sem cura direta; por isso nao entra nesta lista apesar da categoria.
 ##
 ## A lista existe porque o criterio nao esta em numero nenhum da ficha: esta no
 ## desenho. Aberta a folha dos dezesseis lado a lado, dois saltam — `heroi_03`,
@@ -80,7 +80,7 @@ const GELO_ETERNO := "gelo_eterno"
 ## e ANTEPARO, e nao remendo, e a diferenca esta no numero.
 ##
 ## Nomes, e nao classes: quem muda de build continua sendo quem e.
-const CURANDEIROS := ["Lu", "Mirin"]
+const CURANDEIROS := ["Reger"]
 
 ## Forca a partir da qual um `tipo: "cura"` conta como cura de verdade, e nao
 ## como guarda. Todo anteparo do jogo fica em 0,95 ou menos; toda cura, em 1,0
@@ -149,7 +149,7 @@ const HEROIS := {
 			"poder": 1.40, "fx": "corte", "cor": Color(0.62, 0.48, 0.86),
 		},
 	},
-	"Mirin": {
+	"Tico": {
 		"arma": "cajado_luz", "adereco": "diadema",
 		"traco": LONGO_ALCANCE, "traco_nome": "Longo Alcance",
 		"traco_texto": "Toda habilidade dela alcança uma casa a mais.",
@@ -174,18 +174,18 @@ const HEROIS := {
 		},
 	},
 	"Juka": {
-		"arma": "escudo", "adereco": "elmo_de_barra",
+		"arma": "rifle", "adereco": "elmo_de_barra",
 		"traco": ROCHA, "traco_nome": "Rocha",
 		"traco_texto": "Sofre 20% menos de todo dano físico.",
 		"assinatura": {
-			"id": "parede_viva", "nome": "Parede Viva", "elemento": Elements.TERRA,
-			"descricao": "Planta o escudo no chão e o baque corre pela pedra.",
-			"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 1, "recarga": 2,
+			"id": "tiro_de_ruptura", "nome": "Tiro de Ruptura", "elemento": Elements.FISICO,
+			"descricao": "Apoia o rifle no ombro e dispara contra a junta da armadura.",
+			"custo_mp": 8.0, "alcance_min": 2, "alcance_max": 4, "recarga": 2,
 			"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 			"poder": 1.20, "fx": "impacto", "cor": Color(0.72, 0.74, 0.78),
 		},
 	},
-	"Bradesco": {
+	"Bradesko": {
 		"arma": "rapieira", "adereco": "chifres",
 		"traco": BRASA_VIVA, "traco_nome": "Brasa Viva",
 		"traco_texto": "O ataque comum dele conta como Brasa, e não como físico.",
@@ -197,27 +197,27 @@ const HEROIS := {
 			"poder": 1.25, "fx": "chama", "cor": Color(1.00, 0.52, 0.22),
 		},
 	},
-	"Hanz": {
-		"arma": "arco", "adereco": "chapeu_pena",
-		"traco": CACADOR, "traco_nome": "Caçador",
-		"traco_texto": "Bate 30% mais forte em quem já está abaixo de metade da vida.",
+	"Thauan": {
+		"arma": "violao", "adereco": "chapeu_pena",
+		"traco": CACADOR, "traco_nome": "Caçador de Ecos",
+		"traco_texto": "Bate 30% mais forte em quem já está abaixo de metade da vida, como um refrão final.",
 		"assinatura": {
-			"id": "tiro_medido", "nome": "Tiro Medido", "elemento": Elements.FISICO,
-			"descricao": "Um só, no lugar certo, de onde ninguém esperava.",
-			"custo_mp": 6.0, "alcance_min": 2, "alcance_max": 5, "recarga": 1,
-			"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
-			"poder": 1.20, "fx": "corte", "cor": Color(0.84, 0.78, 0.56),
+			"id": "acorde_medido", "nome": "Acorde Medido", "elemento": Elements.ECO,
+			"descricao": "Dedilha uma nota seca que atravessa o campo e quebra a concentração do alvo.",
+			"custo_mp": 6.0, "alcance_min": 2, "alcance_max": 4, "recarga": 1,
+			"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+			"poder": 1.15, "fx": "eco", "cor": Color(0.88, 0.78, 0.54),
 		},
 	},
 	"Alan": {
-		"arma": "cajado_brasa", "adereco": "chapeu_aba",
+		"arma": "pistola", "adereco": "chapeu_aba",
 		"traco": RAPINA, "traco_nome": "Rapina",
 		"traco_texto": "Recupera 12% do dano causado em MP.",
 		"assinatura": {
-			"id": "faisca_roubada", "nome": "Faísca Roubada", "elemento": Elements.BRASA,
-			"descricao": "Puxa o calor de quem está na frente e guarda para si.",
-			"custo_mp": 9.0, "alcance_min": 1, "alcance_max": 3, "recarga": 1,
-			"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+			"id": "disparo_rapina", "nome": "Disparo Rapina", "elemento": Elements.BRASA,
+			"descricao": "Um tiro curto que rouba calor do alvo e devolve fôlego ao atirador.",
+			"custo_mp": 9.0, "alcance_min": 2, "alcance_max": 4, "recarga": 1,
+			"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 			"poder": 1.10, "fx": "chama", "cor": Color(1.00, 0.62, 0.28),
 		},
 	},
@@ -295,7 +295,7 @@ static func de(nome: String) -> Dictionary:
 ## A arma de identidade de CINCO personagens mudou em 25/08/2026, e vale saber
 ## por quê antes de mexer nela de novo.
 ##
-## Kobbin carregava martelo, Bradesco machado, Vicent tridente, Léo foice e MV
+## Kobbin carregava martelo, Bradesko machado, Vicent tridente, Léo foice e MV
 ## harpa. A folha de dezesseis heróis que o cliente entregou é toda de
 ## espadachins e não desenha nenhuma dessas cinco armas. A escolha foi entre
 ## deixar cinco de dezesseis como bonecos gerados ao lado de onze desenhados, ou

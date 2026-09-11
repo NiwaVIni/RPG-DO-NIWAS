@@ -30,7 +30,7 @@ const PASTA := "res://art/importado/"
 ## Seis arquétipos de pessoa e oito de bicho. Os oito bichos cobrem as OITO
 ## famílias do bestiário — nenhuma fica de fora. Os seis arquétipos cobrem seis
 ## dos dezesseis do elenco, e os outros dez continuam gerados; é a lacuna mais
-## visível deste sistema e está registrada em `docs/EQUIPE.md`.
+## visível deste sistema e está registrada em `06-Logs/Log-Sessoes-IA.md`.
 
 ## Personagem -> arquétipo da folha.
 ##
@@ -53,7 +53,7 @@ const PASTA := "res://art/importado/"
 ## DOZE dos dezesseis vestem corpos das folhas `art/codex_hd_sprites` (prefixo
 ## `heroi_hd_`), e nao das duas folhas originais.
 ##
-## Os cinco primeiros — Juka, Lu, Hanz, Vicent e Mirin — trocaram por pedido do
+## Os cinco primeiros — Juka, Lu, Thauan, Vicent e Tico — trocaram por pedido do
 ## cliente: quatro precisavam parecer homens e um precisava de outro visual.
 ## Editar os pixels da arte antiga foi tentado e reprovado; ela e
 ## anti-serrilhada, sem contorno separado do preenchimento, e todo corte de
@@ -80,16 +80,16 @@ const PASTA := "res://art/importado/"
 ## que uma queda que alguem tenha desenhado. O `SOCORRO` continua existindo para
 ## quem nao tiver celula, mas hoje nao sobra ninguem.
 const ARQUETIPO_DE_HEROI := {
-	## --- A arma desenhada bate com a de identidade ----------------------------
-	"Kobbin": "heroi_00",   ## Herói da Luz — espada e escudo azul (o corpo HD dele não tem magia)
-	"Bill": "heroi_01",     ## Cavaleiro Sombrio — lâmina curva, capa vermelha
-	"Lucca": "heroi_04",   ## Sábio Errante — o único que carrega um LIVRO (sem par HD livre)
-	"Ronin": "heroi_06",     ## Mercenário Solar — espada larga, brasa
-	"Bradesco": "heroi_hd_08",  ## estoque fino e azul — corpo HD
-	"Reger": "heroi_hd_09",     ## adagas — corpo HD
-	"MV": "heroi_hd_12",     ## Corsário Nobre — florete, corpo HD
-	"Juka": "heroi_hd_15",     ## armadura fechada e escudo maior — corpo HD
-	"Léo": "heroi_hd_16",      ## Cavaleiro da Vingança — lâmina escura, corpo HD
+	## --- Folhas finais aprovadas/importadas em 06/09/2026 ---------------------
+	"Kobbin": "kobbin_final",
+	"Bill": "bill_final",
+	"Lucca": "lucca_invocador_v2",
+	"Ronin": "ronin_lancer_hd",
+	"Bradesko": "bradesko_final",
+	"Reger": "reger_final",
+	"MV": "mv_final",
+	"Juka": "juka_final",
+	"Léo": "leo_final",
 
 	## --- O corpo bate; a arma de identidade continua sendo outra --------------
 	##
@@ -102,13 +102,13 @@ const ARQUETIPO_DE_HEROI := {
 	## O cliente viu e mandou trocar: **os dezesseis usam esta folha.** O par foi
 	## escolhido pelo que se lê de longe, que é o elemento e a silhueta, e não
 	## pelo objeto na mão:
-	"Lu": "heroi_hd_04",        ## a lança dela virou espada e escudo no corpo HD
-	"Vicent": "heroi_hd_03",    ## o sabre dele virou par de lâminas curtas
-	"Gabideus": "heroi_02",     ## braços nus e rajada de vento — a bruta do elenco
-	"Alan": "heroi_hd_06",    ## óculos e faísca — o cajado dele é de brasa, corpo HD
-	"Hanz": "heroi_hd_05",     ## casaco verde comprido — o verde de mata, corpo HD
-	"Mirin": "heroi_hd_07",     ## manto claro e dourado — a luz é dele, corpo HD
-	"Niwa": "heroi_hd_14",    ## lâmina de GELO — casa com o cajado torto, corpo HD
+	"Lu": "lu_final",
+	"Vicent": "vicent_final",
+	"Gabideus": "gabideus_final",
+	"Alan": "alan_final",
+	"Thauan": "thauan_final",
+	"Tico": "tico_final",
+	"Niwa": "niwa_final",
 	##
 	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha
 	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
@@ -143,10 +143,32 @@ const ARMA_DESENHADA := {
 	"heroi_hd_08": "rapieira", "heroi_hd_09": "adagas",
 	"heroi_hd_12": "florete", "heroi_hd_14": "lamina_negra",
 	"heroi_hd_15": "escudo", "heroi_hd_16": "lamina_negra",
+	"juka_v3": "rifle",
+	"juka_v4": "rifle",
+	"niwa_final": "espada_longa",
+	"alan_final": "pistola",
+	"juka_final": "rifle",
+	"thauan_final": "violao",
+	"bill_final": "cajado_luz",
+	"lucca_final": "livro",
+	"lucca_visivel": "livro",
+	"lucca_invocador_v2": "livro",
+	"mv_final": "florete",
+	"tico_final": "punhos",
+	"kobbin_final": "megafone",
+	"lu_final": "espada_ferro",
+	"reger_final": "cajado_luz",
+	"bradesko_final": "adagas",
+	"leo_final": "espada_longa",
+	"gabideus_final": "machado",
+	"vicent_final": "lamina_negra",
+	"ronin_final": "espada_longa",
+	"ronin_alan_style": "espada_longa",
+	"ronin_lancer_hd": "lanca",
 }
 
 ## Quem carrega na ficha uma arma que o desenho não mostra, e o que se ganhou
-## em troca. Sete dos dezesseis.
+## em troca.
 ##
 ## Nenhuma destas custa em tela: o desenho da arma de identidade só chega a ser
 ## gerado quando NÃO há arte importada, e há para os dezesseis. O que custa é a
@@ -155,17 +177,28 @@ const ARMA_DESENHADA := {
 ## A alternativa seria trocar a arma de identidade destes sete para casar com o
 ## desenho. Sairia de graça em balanço, porque a etiqueta é chave de DESENHO e
 ## as estatísticas vêm do arsenal equipável. Mas sairia caro em coerência: o
-## Hanz tem três habilidades de arco com alcance de 2 a 5 casas, e chamá-lo de
-## espadachim poria o texto a brigar com a regra.
+## Thauan agora carrega violão; enquanto a folha final dele não existe, o
+## gerador assume o corpo para a tela não mostrar uma arma antiga.
 const DIVERGENCIA_ACEITA := {
-	"Gabideus": "chicote — a folha não desenha chicote; veio pelo vento e pelos braços nus",
-	"Alan": "cajado de brasa — veio pelos óculos e pelo fogo alaranjado",
-	"Niwa": "cajado torto — veio pela lâmina de gelo, que casa com o frio",
-	"Hanz": "arco — veio pelo verde de mata do casaco",
-	"Mirin": "cajado de luz — veio pelo dourado claro",
-	"Lu": "lança — perdida na troca para corpo masculino; o HD 4 traz espada e escudo",
-	"Vicent": "sabre — perdido na troca; o HD 3 traz um par de lâminas curtas",
+	"Kobbin": "espada de ficha — a arte final mostra megafone/artefato vocal de orador",
+	"Bill": "espada curva de ficha — a arte final mostra foco de sage/curandeiro tanque",
+	"Tico": "cajado de luz de ficha — a arte final mostra monge de punhos com chapéu de palha",
+	"Niwa": "cajado torto de ficha — a arte final mostra samurai com katana e dreads",
+	"Lu": "lança de ficha — a arte final atual mostra espada curta",
+	"Reger": "adagas de ficha — a arte final atual mostra cajado/haste de suporte",
+	"Bradesko": "rapieira de ficha — a arte final atual mostra adagas/arma dupla",
+	"Gabideus": "chicote de ficha — a arte final atual mostra arma pesada",
+	"Vicent": "sabre de ficha — a arte final atual mostra lâmina escura",
+	"Léo": "lâmina negra de ficha — a arte final atual mostra espada clara",
 }
+
+## Estes personagens já mudaram de identidade mecânica, mas a folha importada
+## antiga ainda pinta a arma velha no corpo. Até a arte final nova entrar, eles
+## usam o gerador 2D, que desenha pistola/rifle de verdade.
+## Lista reservada para personagens que precisem cair no gerador 2D mesmo tendo
+## arte importada. Fica vazia porque Lucca ganhou uma folha HD limpa e volta a
+## usar o mesmo caminho visual do restante do elenco.
+const FORCAR_GERADOR: Array[String] = []
 
 ## Família do bestiário -> arquétipo da folha.
 ##
@@ -194,7 +227,7 @@ const ARQUETIPO_DE_FAMILIA := {
 	## lobo** (nada do acervo nada), **Fungos e Mãe-Esporo no pedregulho** (uma
 	## pedra não tem chapéu), **Boca da Enseada no lobo** (é um leviatã) e
 	## **Cantor de Pedra no golem** (o Cantor deveria ser mais alto e mais fino
-	## que um golem). Estão pedidas em `docs/PEDIDO_ARTE.md`.
+	## que um golem). Estão pedidas em `Processo-Estilo-Visual/Pedido-de-Arte.md`.
 	"Vespario": "mons_vespa",
 	"Rei Vespa": "mons_vespa",
 	"Alcateia da Nevoa": "mons_lobo",
@@ -573,6 +606,8 @@ static func arquetipo_de(u: TacticalUnit) -> String:
 	if u == null:
 		return ""
 	if u.is_ally:
+		if FORCAR_GERADOR.has(u.unit_name):
+			return ""
 		return String(ARQUETIPO_DE_HEROI.get(u.unit_name, ""))
 	## O inimigo guarda a família em `role_name`, mas agora com o papel colado
 	## ("Ecos · Suporte"). A ficha de origem é a fonte confiável.
@@ -608,6 +643,12 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 	if mapa == null:
 		return vazio
 	var desejada := int((mapa as Dictionary).get(vista, -1))
+	# Lucca's sheet includes a second drawn walking pose in cell 9.
+	if arquetipo == "lucca_invocador_v2" and vista == "perfil":
+		if pose in ["andar_a", "andar_a2", "correr_a"]:
+			desejada = 3
+		elif pose in ["andar_b", "andar_b2", "correr_b"]:
+			desejada = 9
 	if desejada < 0:
 		return vazio
 	var coluna := _coluna_existente(arquetipo, desejada, vista)
@@ -749,7 +790,8 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 ## **Não conserta o contorno.** Continuam sendo oito silhuetas desenhadas, e
 ## quando a câmera afasta o suficiente para a cor morrer, a Alcateia e o Cardume
 ## voltam a ser o mesmo bicho. Isso é arte que precisa ser desenhada, está
-## pedido em `docs/PEDIDO_ARTE.md`, e não adianta nenhum número aqui dizer o
+## pedido em `Processo-Estilo-Visual/Pedido-de-Arte.md`, e não adianta nenhum
+## número aqui dizer o
 ## contrário.
 ##
 ## ## Por que a cor sai da paleta do gerador

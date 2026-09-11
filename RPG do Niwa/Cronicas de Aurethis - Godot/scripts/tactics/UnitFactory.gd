@@ -118,6 +118,7 @@ static func do_personagem(nome: String, build_id: String, nivel: int,
 	u.arma = Identidades.arma(nome, "")
 	u.adereco = Identidades.adereco(nome, "")
 	u.traco = Identidades.traco(nome)
+	_aplicar_arma_de_identidade(u)
 	## A arma equipada entra por cima da de identidade, e só se houver uma.
 	## Vem ANTES da rede de propósito: os nós somam valor fixo e as passivas
 	## multiplicam o resultado, então a arma precisa já estar na conta quando
@@ -176,6 +177,19 @@ static func _equipar(u: TacticalUnit, arma_id: String) -> void:
 	## como dizer que a culpa é da espada.
 	u.attack_range = maxi(1, u.attack_range)
 	u.move_range = maxi(1, u.move_range)
+
+
+## Armas pessoais não passam pelo `Armory`, porque não ocupam baú. Ainda assim,
+## quando a identidade é claramente de distância, o ataque básico precisa ler
+## como distância no tabuleiro.
+static func _aplicar_arma_de_identidade(u: TacticalUnit) -> void:
+	match u.arma:
+		"pistola":
+			u.attack_range = maxi(u.attack_range, 3)
+		"rifle":
+			u.attack_range = maxi(u.attack_range, 4)
+		"violao":
+			u.attack_range = maxi(u.attack_range, 3)
 
 
 ## Soma os nos de atributo da rede. Valores fixos, nunca percentuais: o jogador
@@ -247,8 +261,8 @@ static func _habilidades(build: TacticalBuild,
 
 	if progresso != null:
 		for sid in progresso.habilidades():
-			var d: Variant = NodeCatalog.HABILIDADES.get(sid, null)
-			if d != null:
+			var d: Dictionary = NodeCatalog.habilidade_do_grid(sid)
+			if not d.is_empty():
 				lista.append(TacticalSkill.criar(d))
 
 		## As passivas so existem se mudarem um numero visivel na ficha. Sao

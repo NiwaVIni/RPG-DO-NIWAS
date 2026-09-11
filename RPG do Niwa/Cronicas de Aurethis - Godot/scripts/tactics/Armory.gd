@@ -84,6 +84,12 @@ const CATALOGO := {
 		"descricao": "Vara curvada e corda de tripa. Alcança longe, fere pouco.",
 		"atk": -4, "alcance": 2,
 	},
+	"pistola_sucata": {
+		"nome": "Pistola de Sucata", "grau": 1, "tipo": "distancia",
+		"visual": "pistola_sucata", "elemento": Elements.FISICO,
+		"descricao": "Cano curto, cabo remendado e estampido seco. Alcança mais que lâmina, mas exige mira.",
+		"atk": 1, "alcance": 1,
+	},
 	"cajado_aprendiz": {
 		"nome": "Cajado de Aprendiz", "grau": 1, "tipo": "foco",
 		"visual": "cajado_aprendiz", "elemento": Elements.ECO,
@@ -121,6 +127,12 @@ const CATALOGO := {
 		"visual": "arco_reforcado", "elemento": Elements.FISICO,
 		"descricao": "Lâminas de chifre coladas na madeira. O mesmo alcance, com peso.",
 		"atk": 2, "alcance": 2,
+	},
+	"carabina_ferro": {
+		"nome": "Carabina de Ferro", "grau": 2, "tipo": "distancia",
+		"visual": "carabina_ferro", "elemento": Elements.FISICO,
+		"descricao": "Arma longa de ferreiro, precisa das duas mãos e recompensa distância.",
+		"atk": 5, "luk": 2, "alcance": 1,
 	},
 	"cajado_runico": {
 		"nome": "Cajado Rúnico", "grau": 2, "tipo": "foco",
@@ -250,7 +262,8 @@ const NOMES_PESSOAIS := {
 	"espada_longa": "Espada Longa", "adagas": "Par de Adagas",
 	"cajado_luz": "Cajado de Luz", "tridente": "Tridente", "escudo": "Escudo",
 	"machado": "Machado de Guerra", "arco": "Arco", "cajado_brasa": "Cajado de Brasa",
-	"harpa": "Harpa", "livro": "Grimório", "foice": "Foice",
+	"pistola": "Pistola", "rifle": "Rifle",
+	"harpa": "Harpa", "violao": "Violão", "livro": "Grimório", "foice": "Foice",
 	"chicote": "Chicote", "cajado_torto": "Cajado Torto", "punhos": "Punhos",
 	"sabre": "Sabre", "rapieira": "Rapieira", "florete": "Florete",
 	"lamina_negra": "Lâmina Negra", "espada_ferro": "Espada de Ferro",
@@ -275,9 +288,11 @@ static func nome_do_desenho(desenho: String) -> String:
 ## e a escolha desapareceria antes de acontecer.
 static func inicial() -> Dictionary:
 	return {
-		"espada_madeira": 3, "adaga": 2, "arco_simples": 2, "cajado_aprendiz": 2,
+		"espada_madeira": 3, "adaga": 2, "arco_simples": 2,
+		"pistola_sucata": 2, "cajado_aprendiz": 2,
 		"espada_ferro": 2, "lanca_curta": 1, "machado_leve": 1,
-		"martelo_simples": 1, "arco_reforcado": 1, "cajado_runico": 1,
+		"martelo_simples": 1, "arco_reforcado": 1, "carabina_ferro": 1,
+		"cajado_runico": 1,
 		"espada_longa": 1,
 		"fio_de_aurethis": 1,
 	}

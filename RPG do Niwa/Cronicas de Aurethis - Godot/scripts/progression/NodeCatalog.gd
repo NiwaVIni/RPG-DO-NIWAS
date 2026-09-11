@@ -233,7 +233,7 @@ const HABILIDADES := {
 	## defeito que a arma desenhada que nao bate com a etiqueta.
 	##
 	## O MP foi escolhido contra o MP REAL do elenco no nivel 8, medido: vai de
-	## 45 (Kobbin, Juka, Ronin, Lu, Bradesco, Hanz) a 124 (Vicent). O remate
+	## 45 (Kobbin, Juka, Ronin, Lu, Bradesko, Thauan) a 124 (Vicent). O remate
 	## mais caro custa 26 e cabe no menor bolso do grupo com folga. Habilidade
 	## que o dono nao pode pagar e no comprado que nunca vira jogada — foi
 	## assim que `mmp = 0` passou despercebido em oito familias de inimigo.
@@ -280,16 +280,16 @@ const HABILIDADES := {
 
 	## Juka
 	"juka_encontrao": {
-		"id": "juka_encontrao", "nome": "Encontrao", "tipo_no": FISICO,
-		"descricao": "Todo o peso do corpo atras de uma placa de aco.",
-		"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 1,
+		"id": "juka_encontrao", "nome": "Chamado: Basilisco", "tipo_no": FISICO,
+		"descricao": "O rifle marca a presa e um basilisco espectral rompe sua armadura.",
+		"custo_mp": 8.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.25, "recarga": 1, "elemento": Elements.TERRA,
 		"fx": "terra", "cor": Color(0.72, 0.66, 0.52),
 	},
 	"juka_muro_vivo": {
-		"id": "juka_muro_vivo", "nome": "Muro Vivo", "tipo_no": DEFESA,
-		"descricao": "Ele fecha a passagem, e a passagem fica fechada.",
+		"id": "juka_muro_vivo", "nome": "Eidolon Guardião", "tipo_no": DEFESA,
+		"descricao": "Invoca um guardião de pedra para receber o próximo impacto.",
 		"custo_mp": 14.0, "alcance_min": 0, "alcance_max": 0,
 		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
 		"poder": 0.50, "recarga": 2, "elemento": Elements.TERRA,
@@ -297,9 +297,9 @@ const HABILIDADES := {
 		"condicao": "guarda",
 	},
 	"juka_pedra_angular": {
-		"id": "juka_pedra_angular", "nome": "Pedra Angular", "tipo_no": ESPECIAL,
-		"descricao": "A pedra que segura o arco inteiro. Tirem ela e o resto desce.",
-		"custo_mp": 23.0, "alcance_min": 1, "alcance_max": 2,
+		"id": "juka_pedra_angular", "nome": "Queda do Titã", "tipo_no": ESPECIAL,
+		"descricao": "Materializa o punho de um titã sobre a formação inimiga.",
+		"custo_mp": 23.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
 		"poder": 1.55, "recarga": 4, "elemento": Elements.TERRA,
 		"fx": "terra", "cor": Color(0.62, 0.58, 0.48),
@@ -383,7 +383,7 @@ const HABILIDADES := {
 		"fx": "arco", "cor": Color(0.96, 0.38, 0.44),
 	},
 
-	## Bradesco
+	## Bradesko
 	"bradesco_estocada_quente": {
 		"id": "bradesco_estocada_quente", "nome": "Estocada Quente", "tipo_no": FISICO,
 		"descricao": "A ponta da rapieira sai da guarda ja acesa.",
@@ -414,16 +414,16 @@ const HABILIDADES := {
 
 	## Léo
 	"leo_corte_faminto": {
-		"id": "leo_corte_faminto", "nome": "Corte Faminto", "tipo_no": FISICO,
-		"descricao": "A lamina negra pede, e ele deixa.",
+		"id": "leo_corte_faminto", "nome": "Réquiem Faminto", "tipo_no": FISICO,
+		"descricao": "Uma nota grave acompanha a lâmina e cobra o primeiro compasso.",
 		"custo_mp": 9.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.32, "recarga": 1, "elemento": Elements.SOMBRA,
 		"fx": "eco", "cor": Color(0.62, 0.34, 0.62),
 	},
 	"leo_sangria": {
-		"id": "leo_sangria", "nome": "Sangria", "tipo_no": FISICO,
-		"descricao": "O corte nao fecha enquanto ele estiver olhando.",
+		"id": "leo_sangria", "nome": "Lamento Rubro", "tipo_no": FISICO,
+		"descricao": "O refrão permanece na ferida e prolonga sua dor.",
 		"custo_mp": 15.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.42, "recarga": 2, "elemento": Elements.SOMBRA,
@@ -431,8 +431,8 @@ const HABILIDADES := {
 		"condicao": "veneno",
 	},
 	"leo_ceifa": {
-		"id": "leo_ceifa", "nome": "Ceifa", "tipo_no": ESPECIAL,
-		"descricao": "Um arco so, e o que estava em pe deixa de estar.",
+		"id": "leo_ceifa", "nome": "Concerto da Ceifa", "tipo_no": ESPECIAL,
+		"descricao": "O acorde final varre todos que cercam o palco.",
 		"custo_mp": 26.0, "alcance_min": 1, "alcance_max": 2,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
 		"poder": 1.62, "recarga": 4, "elemento": Elements.SOMBRA,
@@ -468,16 +468,16 @@ const HABILIDADES := {
 
 	## Gabideus
 	"gabideus_estalo": {
-		"id": "gabideus_estalo", "nome": "Estalo", "tipo_no": FISICO,
-		"descricao": "O chicote chega antes do som que ele faz.",
+		"id": "gabideus_estalo", "nome": "Estalo Exorcista", "tipo_no": FISICO,
+		"descricao": "O açoite consagrado rompe a presença que se agarra ao alvo.",
 		"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 2,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.26, "recarga": 1, "elemento": Elements.FISICO,
 		"fx": "arco", "cor": Color(0.72, 0.86, 0.66),
 	},
 	"gabideus_laco": {
-		"id": "gabideus_laco", "nome": "Laco", "tipo_no": FISICO,
-		"descricao": "Prende o pe de quem ia sair andando.",
+		"id": "gabideus_laco", "nome": "Laço de Penitência", "tipo_no": FISICO,
+		"descricao": "O círculo do chicote prende quem tenta escapar do julgamento.",
 		"custo_mp": 14.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.35, "recarga": 2, "elemento": Elements.FISICO,
@@ -485,38 +485,38 @@ const HABILIDADES := {
 		"condicao": "lentidao",
 	},
 	"gabideus_vendaval": {
-		"id": "gabideus_vendaval", "nome": "Vendaval", "tipo_no": ESPECIAL,
-		"descricao": "O couro corta o ar em volta dela inteira.",
+		"id": "gabideus_vendaval", "nome": "Círculo Exorcista", "tipo_no": ESPECIAL,
+		"descricao": "Desenha no chão um rito que expulsa tudo ao redor.",
 		"custo_mp": 23.0, "alcance_min": 1, "alcance_max": 2,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
 		"poder": 1.48, "recarga": 4, "elemento": Elements.FISICO,
 		"fx": "arco", "cor": Color(0.52, 0.90, 0.62),
 	},
 
-	## Hanz
-	"hanz_tiro_medido": {
-		"id": "hanz_tiro_medido", "nome": "Tiro Medido", "tipo_no": FISICO,
-		"descricao": "Ela espera o vento parar. O vento sempre para.",
+	## Thauan
+	"thauan_tiro_medido": {
+		"id": "thauan_tiro_medido", "nome": "Isca Sonora", "tipo_no": MAGIA,
+		"descricao": "Uma nota curta desvia a atenção e abre o flanco do alvo.",
 		"custo_mp": 9.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
-		"poder": 1.34, "recarga": 1, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.74, 0.68, 0.44),
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 1.24, "recarga": 1, "elemento": Elements.ECO,
+		"fx": "eco", "cor": Color(0.74, 0.68, 0.44),
 	},
-	"hanz_flecha_dupla": {
-		"id": "hanz_flecha_dupla", "nome": "Flecha Dupla", "tipo_no": FISICO,
-		"descricao": "Duas hastes na mesma corda, e as duas acertam.",
+	"thauan_flecha_dupla": {
+		"id": "thauan_flecha_dupla", "nome": "Compasso Falso", "tipo_no": MAGIA,
+		"descricao": "Finge a primeira batida para acertar pela direção oposta.",
 		"custo_mp": 15.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
-		"poder": 1.52, "recarga": 2, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.66, 0.62, 0.38),
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 1.38, "recarga": 2, "elemento": Elements.ECO,
+		"fx": "eco", "cor": Color(0.66, 0.62, 0.38),
 	},
-	"hanz_chuva_de_flechas": {
-		"id": "hanz_chuva_de_flechas", "nome": "Chuva de Flechas", "tipo_no": ESPECIAL,
-		"descricao": "Ela mira o chao, e o chao e maior que qualquer um.",
+	"thauan_chuva_de_flechas": {
+		"id": "thauan_chuva_de_flechas", "nome": "Cortina de Ruído", "tipo_no": ESPECIAL,
+		"descricao": "Cobre uma área com som para atacar sem revelar a posição.",
 		"custo_mp": 24.0, "alcance_min": 2, "alcance_max": 5,
-		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
-		"poder": 1.40, "recarga": 4, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.58, 0.72, 0.44),
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 1.22, "recarga": 4, "elemento": Elements.ECO,
+		"fx": "eco", "cor": Color(0.58, 0.72, 0.44),
 	},
 
 	## Vicent
@@ -577,8 +577,8 @@ const HABILIDADES := {
 
 	## Alan
 	"alan_labareda": {
-		"id": "alan_labareda", "nome": "Labareda", "tipo_no": MAGIA,
-		"descricao": "O cajado abre, e a brasa sai em lingua.",
+		"id": "alan_labareda", "nome": "Disparo de Brasa", "tipo_no": MAGIA,
+		"descricao": "A pistola cospe uma brasa curta que gruda no alvo.",
 		"custo_mp": 10.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.36, "recarga": 1, "elemento": Elements.BRASA,
@@ -586,8 +586,8 @@ const HABILIDADES := {
 		"condicao": "queimadura",
 	},
 	"alan_asa_de_brasa": {
-		"id": "alan_asa_de_brasa", "nome": "Asa de Brasa", "tipo_no": MAGIA,
-		"descricao": "Ela nao voa. O que voa e o fogo que ela solta.",
+		"id": "alan_asa_de_brasa", "nome": "Linha Incendiária", "tipo_no": MAGIA,
+		"descricao": "Dispara baixo e deixa a trilha quente riscar o campo.",
 		"custo_mp": 16.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "linha", "tamanho": 2, "alvo": "tile", "tipo": "magico",
 		"poder": 1.44, "recarga": 2, "elemento": Elements.BRASA,
@@ -595,8 +595,8 @@ const HABILIDADES := {
 		"condicao": "queimadura",
 	},
 	"alan_forno": {
-		"id": "alan_forno", "nome": "Forno", "tipo_no": ESPECIAL,
-		"descricao": "O ar em volta fica quente demais para se respirar.",
+		"id": "alan_forno", "nome": "Barragem de Calor", "tipo_no": ESPECIAL,
+		"descricao": "Trava a mira e descarrega munição quente até o ar ondular.",
 		"custo_mp": 26.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.62, "recarga": 4, "elemento": Elements.BRASA,
@@ -604,26 +604,26 @@ const HABILIDADES := {
 		"condicao": "queimadura",
 	},
 
-	## Mirin
-	"mirin_lanca_de_luz": {
-		"id": "mirin_lanca_de_luz", "nome": "Lanca de Luz", "tipo_no": MAGIA,
-		"descricao": "Reta e longa. Chega antes de a sombra decidir.",
+	## Tico
+	"tico_lanca_de_luz": {
+		"id": "tico_lanca_de_luz", "nome": "Nota de Luz", "tipo_no": MAGIA,
+		"descricao": "Uma nota clara atravessa a distância antes que a sombra responda.",
 		"custo_mp": 10.0, "alcance_min": 2, "alcance_max": 5,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.36, "recarga": 1, "elemento": Elements.LUZ,
 		"fx": "cura", "cor": Color(0.98, 0.94, 0.68),
 	},
-	"mirin_aurora": {
-		"id": "mirin_aurora", "nome": "Aurora", "tipo_no": SUPORTE,
-		"descricao": "A luz dela cura porque queima o que nao devia estar ali.",
+	"tico_aurora": {
+		"id": "tico_aurora", "nome": "Coro da Aurora", "tipo_no": SUPORTE,
+		"descricao": "O coro restaura quem o ouve e dissipa a noite ao redor.",
 		"custo_mp": 16.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "cura",
 		"poder": 0.75, "recarga": 2, "elemento": Elements.LUZ,
 		"fx": "cura", "cor": Color(0.96, 0.92, 0.74),
 	},
-	"mirin_julgamento_claro": {
-		"id": "mirin_julgamento_claro", "nome": "Julgamento Claro", "tipo_no": ESPECIAL,
-		"descricao": "Nada fica escondido, e o que aparece paga.",
+	"tico_julgamento_claro": {
+		"id": "tico_julgamento_claro", "nome": "Julgamento em Clave", "tipo_no": ESPECIAL,
+		"descricao": "A nota sustentada revela tudo e pune o que estava oculto.",
 		"custo_mp": 26.0, "alcance_min": 2, "alcance_max": 5,
 		"forma": "linha", "tamanho": 3, "alvo": "tile", "tipo": "magico",
 		"poder": 1.58, "recarga": 4, "elemento": Elements.LUZ,
@@ -632,16 +632,16 @@ const HABILIDADES := {
 
 	## MV
 	"mv_estribilho": {
-		"id": "mv_estribilho", "nome": "Estribilho", "tipo_no": MAGIA,
-		"descricao": "A mesma frase, repetida ate virar ordem.",
+		"id": "mv_estribilho", "nome": "Chamado do Estribilho", "tipo_no": MAGIA,
+		"descricao": "Repete a frase até um espírito de eco responder ao chamado.",
 		"custo_mp": 9.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.30, "recarga": 1, "elemento": Elements.ECO,
 		"fx": "eco", "cor": Color(0.82, 0.72, 0.94),
 	},
 	"mv_contracanto": {
-		"id": "mv_contracanto", "nome": "Contracanto", "tipo_no": SUPORTE,
-		"descricao": "Ela canta por cima do medo, e quem ouve conjura melhor.",
+		"id": "mv_contracanto", "nome": "Pacto do Contracanto", "tipo_no": SUPORTE,
+		"descricao": "Um segundo espírito canta por cima do medo e fortalece a conjuração.",
 		"custo_mp": 15.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "cura",
 		"poder": 0.68, "recarga": 2, "elemento": Elements.ECO,
@@ -649,8 +649,8 @@ const HABILIDADES := {
 		"condicao": "foco",
 	},
 	"mv_coro_final": {
-		"id": "mv_coro_final", "nome": "Coro Final", "tipo_no": ESPECIAL,
-		"descricao": "Todo mundo que sobrou canta junto, e isso basta.",
+		"id": "mv_coro_final", "nome": "Coro de Eidolons", "tipo_no": ESPECIAL,
+		"descricao": "Todos os espíritos pactuados respondem ao mesmo tempo.",
 		"custo_mp": 25.0, "alcance_min": 1, "alcance_max": 4,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.52, "recarga": 4, "elemento": Elements.ECO,
@@ -659,24 +659,24 @@ const HABILIDADES := {
 
 	## Lucca
 	"lucca_pagina_marcada": {
-		"id": "lucca_pagina_marcada", "nome": "Pagina Marcada", "tipo_no": MAGIA,
-		"descricao": "Ele ja tinha lido isto. So nao lembrava onde.",
+		"id": "lucca_pagina_marcada", "nome": "Versículo Marcado", "tipo_no": MAGIA,
+		"descricao": "Recita a passagem que condena a fraqueza do inimigo.",
 		"custo_mp": 9.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.32, "recarga": 1, "elemento": Elements.ECO,
 		"fx": "eco", "cor": Color(0.78, 0.84, 0.72),
 	},
 	"lucca_erro_util": {
-		"id": "lucca_erro_util", "nome": "Erro Util", "tipo_no": MAGIA,
-		"descricao": "Saiu errado, e saiu melhor. De novo.",
-		"custo_mp": 15.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
-		"poder": 1.40, "recarga": 2, "elemento": Elements.ECO,
-		"fx": "eco", "cor": Color(0.70, 0.88, 0.66),
+		"id": "lucca_erro_util", "nome": "Salmo Reparador", "tipo_no": SUPORTE,
+		"descricao": "A leitura recompõe a carne como quem corrige uma linha do texto.",
+		"custo_mp": 15.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "cura",
+		"poder": 1.05, "recarga": 2, "elemento": Elements.LUZ,
+		"fx": "cura", "cor": Color(0.78, 0.92, 0.72),
 	},
 	"lucca_ultimo_capitulo": {
-		"id": "lucca_ultimo_capitulo", "nome": "Ultimo Capitulo", "tipo_no": ESPECIAL,
-		"descricao": "Ele fecha o livro, e a frase do outro nao chega ao fim.",
+		"id": "lucca_ultimo_capitulo", "nome": "Último Rito", "tipo_no": ESPECIAL,
+		"descricao": "Fecha o livro sagrado e encerra a conjuração do inimigo.",
 		"custo_mp": 26.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.56, "recarga": 4, "elemento": Elements.ECO,
@@ -691,10 +691,10 @@ const HABILIDADES := {
 	## disse com todas as letras: **a habilidade tem de sair da arma que a pessoa
 	## carrega.** Quem tem escudo ganha coisa de escudo; quem tem arco, de arco.
 	##
-	## E onde o DESENHO manda mais que a etiqueta, manda o desenho. Lu e Mirin
+	## E onde o DESENHO manda mais que a etiqueta, manda o desenho. Lu e Tico
 	## sao as duas do elenco que se leem como curandeiras a olho — armadura
 	## branca e dourada, haste de cabeca alada, mao aberta — e as duas ganharam
-	## cura propria aqui. Mirin ja curava; Lu nao curava nada, e a arvore dela
+	## cura propria aqui. Tico ja curava; Lu nao curava nada, e a arvore dela
 	## era so haste. Continua sendo haste tambem: ela e paladina, nao clériga, e
 	## as duas metades convivem na mesma roda de proposito.
 	##
@@ -722,18 +722,18 @@ const HABILIDADES := {
 		"condicao": "fragilidade",
 	},
 
-	## Juka — escudo redondo, e nada alem dele
+	## Juka — arma de fogo pesada e cobertura
 	"juka_escudo_lancado": {
-		"id": "juka_escudo_lancado", "nome": "Escudo Lancado", "tipo_no": FISICO,
-		"descricao": "Solta o escudo rente ao chao e espera ele voltar.",
+		"id": "juka_escudo_lancado", "nome": "Pacto Bélico", "tipo_no": FISICO,
+		"descricao": "Dois disparos selam o alvo para a criatura invocada.",
 		"custo_mp": 14.0, "alcance_min": 2, "alcance_max": 3,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.25, "recarga": 2, "elemento": Elements.TERRA,
 		"fx": "terra", "cor": Color(0.74, 0.78, 0.84),
 	},
 	"juka_baluarte": {
-		"id": "juka_baluarte", "nome": "Baluarte", "tipo_no": DEFESA,
-		"descricao": "Planta os pes, e o chao em volta endurece junto.",
+		"id": "juka_baluarte", "nome": "Círculo de Invocação", "tipo_no": DEFESA,
+		"descricao": "Abre um círculo de pedra onde o eidolon protege os aliados.",
 		"custo_mp": 20.0, "alcance_min": 0, "alcance_max": 1,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "cura",
 		"poder": 0.40, "recarga": 3, "elemento": Elements.TERRA,
@@ -798,7 +798,7 @@ const HABILIDADES := {
 		"fx": "arco", "cor": Color(0.66, 0.50, 0.88),
 	},
 
-	## Bradesco — o estoque, que so sabe ir reto
+	## Bradesko — o estoque, que so sabe ir reto
 	"bradesco_bote_reto": {
 		"id": "bradesco_bote_reto", "nome": "Bote Reto", "tipo_no": FISICO,
 		"descricao": "Uma linha so, e ela atravessa os dois.",
@@ -819,8 +819,8 @@ const HABILIDADES := {
 
 	## Léo — a lamina negra
 	"leo_fio_de_luto": {
-		"id": "leo_fio_de_luto", "nome": "Fio de Luto", "tipo_no": FISICO,
-		"descricao": "Corta a placa antes de cortar quem esta dentro dela.",
+		"id": "leo_fio_de_luto", "nome": "Acorde de Luto", "tipo_no": FISICO,
+		"descricao": "A vibração grave encontra a falha da armadura antes da lâmina.",
 		"custo_mp": 15.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.40, "recarga": 2, "elemento": Elements.SOMBRA,
@@ -828,8 +828,8 @@ const HABILIDADES := {
 		"condicao": "fragilidade",
 	},
 	"leo_lamina_muda": {
-		"id": "leo_lamina_muda", "nome": "Lamina Muda", "tipo_no": FISICO,
-		"descricao": "Nao faz som nenhum, e por um tempo quem levou tambem nao.",
+		"id": "leo_lamina_muda", "nome": "Silêncio entre Notas", "tipo_no": FISICO,
+		"descricao": "Interrompe o compasso e deixa o alvo sem voz para responder.",
 		"custo_mp": 20.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.50, "recarga": 3, "elemento": Elements.SOMBRA,
@@ -858,40 +858,39 @@ const HABILIDADES := {
 
 	## Gabideus — o chicote
 	"gabideus_chibata": {
-		"id": "gabideus_chibata", "nome": "Chibata", "tipo_no": FISICO,
-		"descricao": "A ponta estala no mesmo ponto da armadura duas vezes seguidas.",
-		"custo_mp": 12.0, "alcance_min": 2, "alcance_max": 3,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
-		"poder": 1.25, "recarga": 1, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.86, 0.90, 0.66),
-		"condicao": "fragilidade",
+		"id": "gabideus_chibata", "nome": "Flagelo Purificador", "tipo_no": SUPORTE,
+		"descricao": "A ponta consagrada alcança um aliado e arranca dele a dor.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 1.10, "recarga": 1, "elemento": Elements.LUZ,
+		"fx": "cura", "cor": Color(0.86, 0.94, 0.66),
 	},
 	"gabideus_rodopio": {
-		"id": "gabideus_rodopio", "nome": "Rodopio", "tipo_no": FISICO,
-		"descricao": "Gira o acoite inteiro em volta do corpo e limpa o circulo.",
+		"id": "gabideus_rodopio", "nome": "Liturgia do Círculo", "tipo_no": SUPORTE,
+		"descricao": "O açoite fecha um círculo sagrado que ampara quem está dentro.",
 		"custo_mp": 19.0, "alcance_min": 0, "alcance_max": 0,
-		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
-		"poder": 1.10, "recarga": 3, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.78, 0.88, 0.58),
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "cura",
+		"poder": 0.82, "recarga": 3, "elemento": Elements.LUZ,
+		"fx": "cura", "cor": Color(0.78, 0.92, 0.64), "condicao": "bencao",
 	},
 
-	## Hanz — o arco
-	"hanz_flecha_farpada": {
-		"id": "hanz_flecha_farpada", "nome": "Flecha Farpada", "tipo_no": FISICO,
-		"descricao": "Entra facil. Sair e que e o problema.",
+	## Thauan — o violão
+	"thauan_flecha_farpada": {
+		"id": "thauan_flecha_farpada", "nome": "Nota Envenenada", "tipo_no": MAGIA,
+		"descricao": "A nota entra no ouvido e fica ecoando onde machuca.",
 		"custo_mp": 13.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
-		"poder": 1.30, "recarga": 2, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.80, 0.84, 0.54),
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 1.12, "recarga": 2, "elemento": Elements.ECO,
+		"fx": "eco", "cor": Color(0.80, 0.84, 0.54),
 		"condicao": "veneno",
 	},
-	"hanz_tiro_de_cobertura": {
-		"id": "hanz_tiro_de_cobertura", "nome": "Tiro de Cobertura", "tipo_no": FISICO,
-		"descricao": "Nao mira em ninguem: mira no caminho por onde eles vem.",
+	"thauan_tiro_de_cobertura": {
+		"id": "thauan_tiro_de_cobertura", "nome": "Ritmo de Fuga", "tipo_no": SUPORTE,
+		"descricao": "Marca uma rota falsa com batidas secas e desaparece pela outra.",
 		"custo_mp": 18.0, "alcance_min": 3, "alcance_max": 5,
-		"forma": "linha", "tamanho": 2, "alvo": "tile", "tipo": "fisico",
-		"poder": 1.05, "recarga": 3, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.88, 0.82, 0.60),
+		"forma": "linha", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.95, "recarga": 3, "elemento": Elements.ECO,
+		"fx": "eco", "cor": Color(0.88, 0.82, 0.60),
 	},
 
 	## Vicent — o sabre, que a arvore dela tinha esquecido
@@ -915,55 +914,54 @@ const HABILIDADES := {
 
 	## Niwa — o cajado torto
 	"niwa_estilhaco": {
-		"id": "niwa_estilhaco", "nome": "Estilhaco", "tipo_no": MAGIA,
-		"descricao": "Uma lasca so, atirada do outro lado do campo.",
+		"id": "niwa_estilhaco", "nome": "Armadura de Estilhaços", "tipo_no": DEFESA,
+		"descricao": "Reveste o corpo de gelo e faz o próximo golpe quebrar na superfície.",
 		"custo_mp": 18.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
-		"poder": 1.40, "recarga": 2, "elemento": Elements.GELO,
-		"fx": "gelo", "cor": Color(0.74, 0.92, 1.00),
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 0.42, "recarga": 2, "elemento": Elements.GELO,
+		"fx": "gelo", "cor": Color(0.74, 0.92, 1.00), "condicao": "guarda",
 	},
 	"niwa_mudez_branca": {
-		"id": "niwa_mudez_branca", "nome": "Mudez Branca", "tipo_no": MAGIA,
-		"descricao": "O frio chega antes do som, e o som nao chega mais.",
+		"id": "niwa_mudez_branca", "nome": "Bastião Branco", "tipo_no": DEFESA,
+		"descricao": "Ergue uma muralha de neve compacta para segurar a linha.",
 		"custo_mp": 26.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
-		"poder": 1.05, "recarga": 3, "elemento": Elements.GELO,
-		"fx": "gelo", "cor": Color(0.82, 0.94, 1.00),
-		"condicao": "silencio",
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "cura",
+		"poder": 0.55, "recarga": 3, "elemento": Elements.GELO,
+		"fx": "gelo", "cor": Color(0.82, 0.94, 1.00), "condicao": "guarda",
 	},
 
-	## Alan — o cajado de brasa
+	## Alan — pistola de brasa
 	"alan_bafo": {
-		"id": "alan_bafo", "nome": "Bafo", "tipo_no": MAGIA,
-		"descricao": "Nao e chama: e o ar quente que vem antes dela.",
-		"custo_mp": 17.0, "alcance_min": 1, "alcance_max": 2,
+		"id": "alan_bafo", "nome": "Estouro de Pólvora", "tipo_no": MAGIA,
+		"descricao": "O tiro abre curto, quente e largo, como uma lufada de forja.",
+		"custo_mp": 17.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.10, "recarga": 2, "elemento": Elements.BRASA,
 		"fx": "chama", "cor": Color(1.00, 0.72, 0.40),
 		"condicao": "queimadura",
 	},
 	"alan_ferro_em_brasa": {
-		"id": "alan_ferro_em_brasa", "nome": "Ferro em Brasa", "tipo_no": MAGIA,
-		"descricao": "Esquenta a propria armadura de quem esta usando.",
-		"custo_mp": 24.0, "alcance_min": 1, "alcance_max": 3,
+		"id": "alan_ferro_em_brasa", "nome": "Projétil Incandescente", "tipo_no": MAGIA,
+		"descricao": "A bala sai branca de calor e enfraquece a guarda do alvo.",
+		"custo_mp": 24.0, "alcance_min": 2, "alcance_max": 4,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
 		"poder": 1.55, "recarga": 3, "elemento": Elements.BRASA,
 		"fx": "chama", "cor": Color(1.00, 0.50, 0.22),
 		"condicao": "fragilidade",
 	},
 
-	## Mirin — o cajado de luz. A curandeira do elenco, agora com o kit inteiro.
-	"mirin_mao_que_fecha": {
-		"id": "mirin_mao_que_fecha", "nome": "Mao que Fecha", "tipo_no": SUPORTE,
-		"descricao": "Poe a mao por cima, e a ferida decide obedecer.",
+	## Tico — o cajado de luz. A curandeira do elenco, agora com o kit inteiro.
+	"tico_mao_que_fecha": {
+		"id": "tico_mao_que_fecha", "nome": "Cadência que Fecha", "tipo_no": SUPORTE,
+		"descricao": "A canção encontra o ritmo da respiração e fecha a ferida.",
 		"custo_mp": 18.0, "alcance_min": 0, "alcance_max": 3,
 		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
 		"poder": 1.45, "recarga": 1, "elemento": Elements.LUZ,
 		"fx": "cura", "cor": Color(0.92, 0.98, 0.78),
 	},
-	"mirin_manto_de_manha": {
-		"id": "mirin_manto_de_manha", "nome": "Manto de Manha", "tipo_no": SUPORTE,
-		"descricao": "A luz cai em volta como pano, e o que estiver embaixo aguenta mais.",
+	"tico_manto_de_manha": {
+		"id": "tico_manto_de_manha", "nome": "Manto de Manha", "tipo_no": SUPORTE,
+		"descricao": "O coro cai em volta como um manto, e quem ouve aguenta mais.",
 		"custo_mp": 28.0, "alcance_min": 0, "alcance_max": 3,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "cura",
 		"poder": 1.00, "recarga": 3, "elemento": Elements.LUZ,
@@ -973,16 +971,16 @@ const HABILIDADES := {
 
 	## MV — o florete, que a arvore dela tambem tinha esquecido
 	"mv_floreio": {
-		"id": "mv_floreio", "nome": "Floreio", "tipo_no": FISICO,
-		"descricao": "Tres toques na mesma frase, e o terceiro e o que conta.",
+		"id": "mv_floreio", "nome": "Floreio do Familiar", "tipo_no": FISICO,
+		"descricao": "O familiar acompanha os três toques da rapieira e conclui o pacto.",
 		"custo_mp": 13.0, "alcance_min": 1, "alcance_max": 1,
 		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
 		"poder": 1.25, "recarga": 1, "elemento": Elements.ECO,
 		"fx": "eco", "cor": Color(0.86, 0.92, 1.00),
 	},
 	"mv_desafinada": {
-		"id": "mv_desafinada", "nome": "Desafinada", "tipo_no": MAGIA,
-		"descricao": "Erra a nota de proposito, e quem ouve perde a conta do compasso.",
+		"id": "mv_desafinada", "nome": "Avatar Dissonante", "tipo_no": MAGIA,
+		"descricao": "Invoca um espírito dissonante que embaralha os sentidos ao redor.",
 		"custo_mp": 22.0, "alcance_min": 1, "alcance_max": 3,
 		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
 		"poder": 1.10, "recarga": 3, "elemento": Elements.ECO,
@@ -992,24 +990,212 @@ const HABILIDADES := {
 
 	## Lucca — o grimorio
 	"lucca_nota_de_rodape": {
-		"id": "lucca_nota_de_rodape", "nome": "Nota de Rodape", "tipo_no": MAGIA,
-		"descricao": "O trecho pequeno do pe da pagina, que ninguem le e todos deviam.",
+		"id": "lucca_nota_de_rodape", "nome": "Oração Marginal", "tipo_no": SUPORTE,
+		"descricao": "Uma prece curta escrita à margem restaura quem foi esquecido.",
 		"custo_mp": 17.0, "alcance_min": 2, "alcance_max": 4,
-		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
-		"poder": 1.35, "recarga": 2, "elemento": Elements.ECO,
-		"fx": "eco", "cor": Color(0.78, 0.80, 0.98),
-		"condicao": "silencio",
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 1.25, "recarga": 2, "elemento": Elements.LUZ,
+		"fx": "cura", "cor": Color(0.82, 0.92, 0.98),
 	},
 	"lucca_indice_remissivo": {
-		"id": "lucca_indice_remissivo", "nome": "Indice Remissivo", "tipo_no": MAGIA,
-		"descricao": "Uma entrada leva a outra, e a outra leva a todas as que faltam.",
+		"id": "lucca_indice_remissivo", "nome": "Cânone de Luz", "tipo_no": SUPORTE,
+		"descricao": "Uma passagem leva à outra até que toda a formação seja abençoada.",
 		"custo_mp": 26.0, "alcance_min": 1, "alcance_max": 4,
-		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
-		"poder": 1.15, "recarga": 3, "elemento": Elements.ECO,
-		"fx": "eco", "cor": Color(0.68, 0.72, 0.96),
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "cura",
+		"poder": 0.90, "recarga": 3, "elemento": Elements.LUZ,
+		"fx": "cura", "cor": Color(0.78, 0.86, 1.00), "condicao": "bencao",
 	},
 
 }
+
+
+## Nomes e funcoes definitivos das tecnicas pessoais. Os ids antigos ficam
+## intactos para saves; este bloco corrige o que o jogador ve e o que a tecnica
+## faz em combate conforme a identidade oficial dos dezesseis.
+const AJUSTES_DE_IDENTIDADE := {
+	## Alan — Machinista
+	"alan_labareda": {"nome": "Disparo de Brasa", "descricao": "Munição elemental calibrada para um único alvo."},
+	"alan_asa_de_brasa": {"nome": "Mina Incendiária", "descricao": "Planta uma carga que risca uma linha de fogo no campo."},
+	"alan_bafo": {"nome": "Estouro de Pólvora", "descricao": "Uma ferramenta de dispersão abre fogo em área curta."},
+	"alan_forno": {"nome": "Barragem de Calor", "descricao": "Descarrega toda a câmara sobre a área marcada."},
+	"alan_ferro_em_brasa": {"nome": "Projétil Perfurante", "descricao": "A bala superaquecida quebra a proteção do alvo."},
+
+	## Bill — Sage de barreiras
+	"bill_meia_lua": {"nome": "Kardia", "descricao": "Vincula Bill a um aliado; seus ataques passam a sustentar o alvo marcado.", "tipo_no": SUPORTE, "alvo": "aliado", "tipo": "cura", "poder": 0.15, "elemento": Elements.LUZ, "fx": "cura", "condicao": "bencao"},
+	"bill_repique": {"nome": "Dosis", "descricao": "Disparo mágico dos nouliths que também ativa o vínculo de Kardia.", "tipo_no": MAGIA, "tipo": "magico", "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"bill_fio_torto": {"nome": "Eukrasian Diagnosis", "descricao": "Restaura pouco Vigor e ergue uma barreira forte sobre um aliado.", "tipo_no": DEFESA, "alvo": "aliado", "tipo": "cura", "poder": 0.30, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+	"bill_danca_curva": {"nome": "Haima", "descricao": "Aplica camadas sucessivas de barreira que se renovam ao serem rompidas.", "tipo_no": DEFESA, "forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura", "poder": 0.35, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+	"bill_lua_cheia": {"nome": "Panhaima", "descricao": "Distribui barreiras em camadas por toda a formação aliada.", "tipo_no": DEFESA, "alvo": "tile", "tipo": "cura", "poder": 0.40, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+
+	## Bradesko — Aritmetico
+	"bradesco_estocada_quente": {"nome": "Divisor de Fogo", "descricao": "Aplica uma fórmula ígnea ao alvo divisível.", "tipo_no": MAGIA, "tipo": "magico"},
+	"bradesco_faisca": {"nome": "Múltiplo Arcano", "descricao": "Multiplica a centelha pelo valor mágico do alvo."},
+	"bradesco_bote_reto": {"nome": "Fórmula Prima", "descricao": "Uma progressão numérica atravessa a linha inimiga.", "tipo_no": MAGIA, "tipo": "magico"},
+	"bradesco_incendio_curto": {"nome": "Teorema do Cataclismo", "descricao": "Resolve a equação e incendeia toda a área."},
+	"bradesco_gume_branco": {"nome": "Resto Zero", "descricao": "Encerra o cálculo com dano mágico concentrado.", "tipo_no": MAGIA, "tipo": "magico"},
+
+	## Gabideus — Marauder Tank de Retalhacao
+	"gabideus_estalo": {"nome": "Golpe Retaliador", "descricao": "Marca quem atacou para receber o revide do marauder.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "condicao": "fragilidade"},
+	"gabideus_laco": {"nome": "Provocação do Marauder", "descricao": "Prende a atenção do inimigo e sustenta a linha.", "tipo_no": DEFESA, "tipo": "cura", "alvo": "aliado", "poder": 0.35, "condicao": "guarda"},
+	"gabideus_chibata": {"nome": "Machado Vingativo", "descricao": "Um ataque pesado reservado para quem feriu o grupo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "poder": 1.55, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"gabideus_vendaval": {"nome": "Frenesi de Retalhação", "descricao": "Gira a arma e retalia contra todos ao redor.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "condicao": ""},
+	"gabideus_rodopio": {"nome": "Sangue por Sangue", "descricao": "Transforma a dor recebida em guarda e força para revidar.", "tipo_no": DEFESA, "tipo": "cura", "alvo": "aliado", "poder": 0.45, "condicao": "guarda"},
+
+	## Juka — Ranger
+	"juka_encontrao": {"nome": "Flecha de Ruptura", "descricao": "Um disparo preciso encontra a junta da armadura.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": "fragilidade"},
+	"juka_muro_vivo": {"nome": "Armadilha Entrincheirada", "descricao": "Prepara o terreno e dificulta o avanço inimigo.", "tipo_no": MOBILIDADE, "tipo": "fisico", "alvo": "tile", "condicao": "lentidao"},
+	"juka_escudo_lancado": {"nome": "Disparo Duplo", "descricao": "Duas flechas alcançam o mesmo ponto fraco.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco"},
+	"juka_pedra_angular": {"nome": "Chuva do Caçador", "descricao": "Satura a área marcada com projéteis do ranger.", "tipo_no": ESPECIAL, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"juka_baluarte": {"nome": "Cobertura do Ranger", "descricao": "Mantém fogo de cobertura para proteger a formação.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.30, "condicao": "guarda"},
+
+	## Kobbin — Orador
+	"kobbin_escudo_de_aurethis": {"nome": "Voz de Comando", "descricao": "Uma ordem firme fortalece a guarda do aliado.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "aliado", "condicao": "guarda"},
+	"kobbin_investida_de_ferro": {"nome": "Discurso Incisivo", "descricao": "Palavras afiadas quebram a confiança do inimigo.", "tipo_no": SUPORTE, "tipo": "magico", "alvo": "inimigo", "condicao": "fragilidade"},
+	"kobbin_broquel_erguido": {"nome": "Debate Irrefutável", "descricao": "Controla o centro do campo com uma afirmação impossível de ignorar.", "tipo_no": SUPORTE, "tipo": "magico", "alvo": "tile", "condicao": "lentidao"},
+	"kobbin_juramento_de_pedra": {"nome": "Palavra de União", "descricao": "Reúne os aliados sob uma única convicção.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.45, "condicao": "bencao"},
+	"kobbin_ferro_batido": {"nome": "Argumento Final", "descricao": "A conclusão atinge a fraqueza do alvo à distância.", "tipo_no": ESPECIAL, "tipo": "magico", "alvo": "inimigo", "elemento": Elements.ECO, "fx": "eco", "condicao": ""},
+
+	## Leo — Paladino Tank Muralha
+	"leo_corte_faminto": {"nome": "Escudo Sagrado", "descricao": "Luz e aço reduzem o próximo impacto sobre um aliado.", "tipo_no": DEFESA, "tipo": "cura", "alvo": "aliado", "poder": 0.35, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+	"leo_sangria": {"nome": "Provocação Radiante", "descricao": "O brilho obriga o inimigo a encarar a muralha.", "tipo_no": DEFESA, "tipo": "magico", "condicao": "fragilidade"},
+	"leo_fio_de_luto": {"nome": "Golpe do Juramento", "descricao": "Um ataque sagrado que pune quem ameaça a formação.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"leo_ceifa": {"nome": "Bastião de Luz", "descricao": "Ergue proteção sagrada em torno da linha de frente.", "tipo_no": DEFESA, "tipo": "cura", "alvo": "tile", "poder": 0.45, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+	"leo_lamina_muda": {"nome": "Sentinela Absoluta", "descricao": "O paladino se torna a muralha que ninguém atravessa.", "tipo_no": ESPECIAL, "tipo": "cura", "alvo": "aliado", "poder": 0.60, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
+
+	## Lu — Ladino
+	"lu_estocada_longa": {"nome": "Punhalada Oportuna", "descricao": "Ataca no instante em que o alvo expõe o flanco."},
+	"lu_varredura": {"nome": "Varredura Baixa", "descricao": "Corta os pés da formação e dificulta a perseguição.", "condicao": "lentidao"},
+	"lu_bencao_do_alvorecer": {"nome": "Passo Furtivo", "descricao": "Some do campo de visão e reaparece na abertura.", "tipo_no": MOBILIDADE, "tipo": "fisico", "alvo": "inimigo", "poder": 1.25, "elemento": Elements.SOMBRA, "fx": "eco", "condicao": ""},
+	"lu_lanca_do_alvorecer": {"nome": "Golpe pelas Costas", "descricao": "Concentra todo o dano no ponto cego do inimigo.", "elemento": Elements.SOMBRA, "fx": "eco"},
+	"lu_estandarte": {"nome": "Fumaça de Retirada", "descricao": "Cobre a área e quebra a mira de quem tenta seguir.", "tipo_no": MOBILIDADE, "tipo": "magico", "alvo": "tile", "elemento": Elements.SOMBRA, "fx": "eco", "condicao": "cegueira"},
+
+	## Lucca — Invocador
+	"lucca_pagina_marcada": {"nome": "Chamado de Ifrit", "descricao": "Abre o grimório e materializa uma chama ancestral.", "elemento": Elements.BRASA, "fx": "chama"},
+	"lucca_erro_util": {"nome": "Fada Restauradora", "descricao": "Invoca uma fada que oferece recuperação auxiliar aos aliados.", "poder": 0.75},
+	"lucca_nota_de_rodape": {"nome": "Chamado de Garuda", "descricao": "A entidade do vento alcança o alvo distante.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "elemento": Elements.ECO, "fx": "eco"},
+	"lucca_ultimo_capitulo": {"nome": "Último Chamado", "descricao": "Uma invocação colossal encerra o pacto sobre a área."},
+	"lucca_indice_remissivo": {"nome": "Círculo dos Eidolons", "descricao": "Todos os pactos respondem à mesma página do grimório.", "tipo_no": ESPECIAL, "tipo": "magico", "alvo": "tile", "elemento": Elements.ECO, "fx": "eco", "condicao": ""},
+
+	## MV — Cavaleiro Sagrado
+	"mv_estribilho": {"nome": "Estocada Consagrada", "descricao": "A lâmina canaliza luz contra um único inimigo.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.LUZ, "fx": "cura"},
+	"mv_contracanto": {"nome": "Guarda da Fé", "descricao": "O juramento fortalece quem luta ao seu lado.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.35, "elemento": Elements.LUZ, "fx": "cura", "condicao": "bencao"},
+	"mv_floreio": {"nome": "Floreio Sagrado", "descricao": "Três golpes rápidos traçam um selo de luz.", "elemento": Elements.LUZ, "fx": "cura"},
+	"mv_coro_final": {"nome": "Julgamento Solar", "descricao": "A sentença sagrada cai sobre toda a área.", "elemento": Elements.LUZ, "fx": "cura"},
+	"mv_desafinada": {"nome": "Sentença Profana", "descricao": "A cavaleira condena o inimigo que rompeu seu voto.", "elemento": Elements.LUZ, "fx": "cura", "condicao": "fragilidade"},
+
+	## Niwa — Samurai
+	"niwa_lasca": {"nome": "Corte Iaijutsu", "descricao": "A katana sai da bainha e atinge antes do primeiro passo.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"niwa_geada": {"nome": "Postura Hissatsu", "descricao": "Um corte controlado domina o espaço em volta do samurai.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": "lentidao"},
+	"niwa_estilhaco": {"nome": "Estilhaço de Katana", "descricao": "Uma sequência curta quebra a guarda do alvo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "poder": 1.45, "elemento": Elements.FISICO, "fx": "arco", "condicao": "fragilidade"},
+	"niwa_inverno": {"nome": "Setsugekka", "descricao": "Três formas do samurai convergem em um único remate.", "tipo_no": ESPECIAL, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"niwa_mudez_branca": {"nome": "Muga do Vazio", "descricao": "Silencia a intenção antes de executar o corte final.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "poder": 1.65, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+
+	## Reger — White Mage de cura massiva
+	"reger_punhalada": {"nome": "Cure", "descricao": "Restaura intensamente um aliado.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "aliado", "poder": 1.30, "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"reger_passo_de_sombra": {"nome": "Regen", "descricao": "Uma bênção contínua sustenta o aliado ferido.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "aliado", "poder": 1.00, "elemento": Elements.LUZ, "fx": "cura", "condicao": "bencao"},
+	"reger_gume_duplo": {"nome": "Holy", "descricao": "Concentra luz branca contra o inimigo.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"reger_noite_curta": {"nome": "Medica", "descricao": "Uma onda de magia branca cura toda a área.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 1.25, "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"reger_carteada": {"nome": "Benediction", "descricao": "A maior cura do White Mage devolve um aliado à luta.", "tipo_no": ESPECIAL, "tipo": "cura", "alvo": "aliado", "poder": 1.85, "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+
+	## Ronin — Lancer
+	"ronin_guarda_aberta": {"nome": "Guarda do Dragão", "descricao": "Firma a haste antes de preparar o salto.", "condicao": "guarda"},
+	"ronin_revide": {"nome": "Salto", "descricao": "Avança pelo alto e cai sobre o alvo."},
+	"ronin_talho_largo": {"nome": "Varredura de Lança", "descricao": "A haste longa atravessa uma linha de inimigos."},
+	"ronin_golpe_de_misericordia": {"nome": "Mergulho Dracônico", "descricao": "O lancer desce com todo o peso da investida."},
+	"ronin_lamina_erguida": {"nome": "Estocada Celeste", "descricao": "Um impulso vertical rompe a defesa do inimigo.", "condicao": "fragilidade"},
+
+	## Thauan — Bardo Healer de buffs e debuffs
+	"thauan_tiro_medido": {"nome": "Acorde de Coragem", "descricao": "A canção fortalece um aliado sem restaurar vida.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "aliado", "poder": 0.10, "condicao": "bencao"},
+	"thauan_flecha_dupla": {"nome": "Balada Lenta", "descricao": "O compasso pesado reduz o avanço inimigo.", "tipo_no": SUPORTE, "tipo": "magico", "condicao": "lentidao"},
+	"thauan_flecha_farpada": {"nome": "Réquiem Debilitante", "descricao": "A melodia expõe a defesa de quem a escuta.", "tipo_no": SUPORTE, "tipo": "magico", "condicao": "fragilidade"},
+	"thauan_chuva_de_flechas": {"nome": "Hino da Formação", "descricao": "Um refrão coletivo concede foco aos aliados na área.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.10, "condicao": "foco"},
+	"thauan_tiro_de_cobertura": {"nome": "Marcha de Proteção", "descricao": "O ritmo defensivo concede guarda sem curar ferimentos.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.10, "condicao": "guarda"},
+
+	## Tico — Monge
+	"tico_lanca_de_luz": {"nome": "Palma Radiante", "descricao": "Um golpe de palma descarrega o chakra no inimigo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "alcance_min": 1, "alcance_max": 1, "elemento": Elements.LUZ, "fx": "cura"},
+	"tico_aurora": {"nome": "Mantra do Chakra", "descricao": "Centraliza a respiração e fortalece quem luta perto.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "poder": 0.25, "condicao": "bencao"},
+	"tico_mao_que_fecha": {"nome": "Punho Demolidor", "descricao": "O impacto concentrado quebra a guarda do alvo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "poder": 1.55, "elemento": Elements.FISICO, "fx": "arco", "condicao": "fragilidade"},
+	"tico_julgamento_claro": {"nome": "Chakra Explosivo", "descricao": "Libera o chakra acumulado em uma sequência de golpes.", "tipo_no": ESPECIAL, "tipo": "fisico", "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"tico_manto_de_manha": {"nome": "Sete Formas", "descricao": "Encadeia posturas e atinge todos ao redor.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "poder": 1.35, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+
+	## Vicent — Dark Knight Tank ofensivo
+	"vicent_corte_de_mare": {"nome": "Corte Sombrio", "descricao": "A espada negra troca segurança por pressão ofensiva.", "tipo_no": FISICO, "tipo": "fisico", "elemento": Elements.SOMBRA, "fx": "eco"},
+	"vicent_ressaca": {"nome": "Dreno Abissal", "descricao": "Uma onda sombria enfraquece a linha inimiga.", "elemento": Elements.SOMBRA, "fx": "eco", "condicao": "fragilidade"},
+	"vicent_sabre_de_espuma": {"nome": "Lâmina Negra", "descricao": "Um golpe pesado alimentado pela própria escuridão.", "elemento": Elements.SOMBRA, "fx": "eco"},
+	"vicent_mare_alta": {"nome": "Noite Viva", "descricao": "A sombra cobre a área e fortalece a guarda do Dark Knight.", "tipo_no": DEFESA, "tipo": "cura", "alvo": "tile", "poder": 0.35, "elemento": Elements.SOMBRA, "fx": "eco", "condicao": "guarda"},
+	"vicent_vaga_que_leva": {"nome": "Onda das Trevas", "descricao": "Converte a defesa acumulada em um ataque de linha.", "tipo_no": ESPECIAL, "tipo": "magico", "elemento": Elements.SOMBRA, "fx": "eco", "condicao": ""},
+}
+
+
+static func habilidade_do_grid(id: String) -> Dictionary:
+	if id.begins_with("bill_sage_"):
+		var chave := id.trim_prefix("bill_sage_")
+		for item: Array in SAGE_HABILIDADES_BILL:
+			if String(item[0]) == chave:
+				var nome := String(item[1])
+				var passiva := nome in ["Maim and Mend", "Maim and Mend II", "Addersgall", "Somnatic Oath", "Physis Mastery", "Addersting", "Offensive Magic Mastery", "Offensive Magic Mastery II", "Enhanced Healing Magic", "Enhanced Zoe", "Enhanced Soteria", "Enhanced Swiftcast", "Magick Mastery", "Eukrasian Prognosis Mastery", "Enhanced Physis II"]
+				if passiva:
+					var efeitos := {
+						"Maim and Mend": "Aumenta em 10% o dano e a restauração das ações.",
+						"Maim and Mend II": "Aumenta em 30% o dano e a restauração das ações.",
+						"Addersgall": "Gera 1 carga de Addersgall automaticamente a cada 20 segundos.",
+						"Somnatic Oath": "Aumenta a potência de Dosis, Phlegma e Eukrasian Diagnosis.",
+						"Physis Mastery": "Melhora Physis para Physis II.",
+						"Addersting": "Concede carga de Addersting quando uma barreira é absorvida.",
+						"Offensive Magic Mastery": "Melhora Dosis, Phlegma e Eukrasian Diagnosis.",
+						"Offensive Magic Mastery II": "Melhora as versões II e Dyskrasia.",
+						"Enhanced Healing Magic": "Aumenta curas e a força das barreiras.",
+						"Enhanced Zoe": "Reduz o tempo de recarga de Zoe.",
+						"Enhanced Soteria": "Reduz o tempo de recarga de Soteria.",
+						"Enhanced Swiftcast": "Reduz o tempo de recarga de Swiftcast.",
+						"Magick Mastery": "Aumenta a potência das magias ofensivas e de barreira.",
+						"Eukrasian Prognosis Mastery": "Melhora Eukrasian Prognosis.",
+						"Enhanced Physis II": "Estende a duração do bônus de recuperação de vida."
+					}
+					return {"nome": nome, "descricao": "PASSIVA — %s" % String(efeitos.get(nome, "Aprimora a especialidade Sage.")), "categoria": "Passiva", "tipo_no": SUPORTE, "tipo": "passiva", "condicao": ""}
+				var suporte := nome in ["Diagnosis", "Kardia", "Prognosis", "Egeiro", "Physis", "Eukrasian Diagnosis", "Eukrasian Prognosis", "Soteria", "Druochole", "Kerachole", "Ixochole", "Zoe", "Pepsis", "Physis II", "Taurochole", "Haima", "Rhizomata", "Holos", "Panhaima", "Krasis", "Pneuma", "Psyche", "Eukrasian Prognosis II", "Philosophia", "Esuna", "Rescue"]
+				var descricoes := {
+					"Dosis": "Dispara magia contra um inimigo. Se Kardia estiver ativo, também restaura a vida do aliado vinculado.",
+					"Diagnosis": "Cura a vida de um aliado; é a cura direta básica do Sage.",
+					"Kardia": "Vincula Bill a um aliado. As magias ofensivas de Bill passam a restaurar a vida desse alvo.",
+					"Prognosis": "Cura Bill e os aliados próximos ao mesmo tempo.",
+					"Egeiro": "Revive um aliado derrotado com uma pequena quantidade de vida.",
+					"Physis": "Recupera vida gradualmente de Bill e dos aliados próximos por alguns turnos.",
+					"Phlegma": "Explosão mágica contra um alvo e inimigos próximos; pode curar o alvo de Kardia.",
+					"Eukrasia": "Prepara a próxima magia para receber o efeito Eukrasian, transformando-a em uma versão aprimorada.",
+					"Eukrasian Diagnosis": "Cura um aliado e cria uma barreira que absorve dano por alguns turnos.",
+					"Eukrasian Prognosis": "Cura a formação e coloca uma barreira mágica em todos os aliados próximos.",
+					"Eukrasian Dosis": "Aplica dano mágico contínuo ao inimigo; a duração é renovada com ataques compatíveis.",
+					"Soteria": "Aumenta bastante a cura recebida pelo alvo de Kardia durante a duração.",
+					"Icarus": "Move Bill rapidamente até um inimigo ou aliado selecionado.",
+					"Druochole": "Cura um aliado e recupera parte do MP de Bill usando uma carga de Addersgall.",
+					"Dyskrasia": "Libera dano mágico em área ao redor de Bill.",
+					"Kerachole": "Reduz o dano sofrido pela equipe e recupera vida gradualmente.",
+					"Ixochole": "Cura Bill e todos os aliados próximos, recuperando também parte do MP.",
+					"Zoe": "Aumenta em 50% a potência da próxima cura de Bill.",
+					"Pepsis": "Remove barreiras Eukrasian dos aliados e converte seus efeitos em cura imediata.",
+					"Physis II": "Recupera vida continuamente e aumenta a quantidade restaurada pelas curas.",
+					"Taurochole": "Cura um aliado e reduz o dano que ele recebe por alguns turnos.",
+					"Toxikon": "Dispara dano em linha e pode recuperar a vida dos alvos sob Kardia.",
+					"Haima": "Cria uma barreira forte em um aliado; cada camada absorvida gera uma nova proteção.",
+					"Rhizomata": "Concede imediatamente uma carga de Addersgall.",
+					"Holos": "Cura a equipe, cria barreira e reduz o dano recebido por alguns turnos.",
+					"Panhaima": "Protege toda a equipe com várias camadas de barreira que se renovam quando quebradas.",
+					"Krasis": "Aumenta em 20% a vida recuperada por curas no alvo.",
+					"Pneuma": "Ataque mágico em linha que causa dano e cura Bill e os aliados atingidos.",
+					"Psyche": "Dano mágico em área contra os inimigos próximos.",
+					"Philosophia": "Aumenta a potência das curas e restaura vida após as magias de Bill atingirem a equipe.",
+					"Repose": "Coloca um inimigo para dormir; o efeito termina quando ele sofre dano.",
+					"Esuna": "Remove um efeito negativo de um aliado.",
+					"Lucid Dreaming": "Recupera MP gradualmente para que Bill continue usando suas proteções.",
+					"Swiftcast": "Torna a próxima magia instantânea.",
+					"Surecast": "Permite conjurar sem ser interrompido por empurrões ou efeitos semelhantes.",
+					"Rescue": "Puxa um aliado para perto de Bill, útil para salvar alguém fora de posição."
+				}
+				return {"nome": nome, "descricao": "ATIVA — %s" % String(descricoes.get(nome, "Usa o poder dos nouliths para apoiar a equipe ou atacar inimigos.")), "categoria": "Ativa", "tipo_no": DEFESA if suporte else MAGIA, "tipo": "cura" if suporte else "magico", "alvo": "aliado" if suporte else "inimigo", "poder": 0.35, "elemento": Elements.LUZ, "fx": "cura" if suporte else "brilho", "condicao": "guarda" if suporte else ""}
+	var base: Dictionary = HABILIDADES.get(id, {}).duplicate(true)
+	base.merge(AJUSTES_DE_IDENTIDADE.get(id, {}), true)
+	return base
 
 
 ## --- Arquétipos --------------------------------------------------------------
@@ -1087,7 +1273,7 @@ const PASSIVAS := {
 ## --- A rede ------------------------------------------------------------------
 
 ## Custo em pontos por anel.
-const CUSTO_POR_ANEL := [0, 1, 1, 2, 2, 3]
+const CUSTO_POR_ANEL := [0, 1, 1, 1, 2, 2, 3]
 
 ## Distância entre anéis, em unidades de desenho. A tela normaliza depois.
 const RAIO_ANEL := 92.0
@@ -1141,33 +1327,35 @@ const SETORES := {
 }
 
 
-## --- As DEZESSEIS arvores pessoais ------------------------------------------
+## --- As arvores pessoais -----------------------------------------------------
 ##
 ## Ate aqui havia tres trilhas genericas e todo mundo escolhia uma delas: tres
 ## jeitos de jogar para dezesseis pessoas, e a identidade de cada uma
 ## (`Identidades.gd`) nao encostava na progressao dela.
 ##
 ## Agora cada pessoa tem a propria roda. As tres trilhas genericas continuam
-## existindo e continuam sendo o caminho de quem NAO tem arvore propria — nada
-## do que ja estava salvo se perde.
+## existindo apenas para compatibilidade com saves antigos e ferramentas; nenhum
+## personagem do elenco usa a roda generica.
 ##
 ## ## O formato
 ##
 ## Mesma gramatica de `SETORES`, com uma diferenca: aqui o setor e UM so e ele
-## ocupa os 360 graus em vez de 120. Por isso `ARVORE_ANEIS` e proprio — a roda
-## pessoal e menor (21 nos contra 61) porque nao precisa caber tres estilos.
+## ocupa os 360 graus em vez de 120. Por isso `ARVORE_ANEIS` e proprio: cada
+## pessoa tem 32 nos compraveis mais a Semente central.
 ##
 ## ## A segunda passada: a roda cresceu, e cresceu em HABILIDADE
 ##
-## Eram 16 nos e TRES habilidades por pessoa. Sao 21 nos e CINCO. O pedido do
-## cliente foi de tamanho, mas o que faltava nao era no de atributo: com tres
+## Eram 16 nos e TRES habilidades por pessoa. Agora sao 32 nos compraveis e
+## CINCO tecnicas. O pedido do cliente foi de tamanho, mas o que faltava nao era
+## so no de atributo: com tres
 ## habilidades, duas delas chegavam tarde e a terceira era o remate, entao a
 ## roda inteira se resumia a "compre atributo ate poder comprar o remate". Os
 ## dois nos novos sao os dois que dao jogada: um no anel 4 e outro dividindo o
 ## anel 5 com o remate — ou seja, o anel 5 passou a ser uma ESCOLHA entre dois
 ## fechos, e nao uma fila de um item so.
 ##
-## O anel a anel ficou: 4 atributos; 4 + 1 habilidade; 4 + 1; 3 + 1; 1 + 2.
+## O anel a anel ficou: 5; 6; 6; 6; 5; 4, com tecnicas pessoais nos aneis 2 a
+## 6 e passivas da classe nos tres aneis finais.
 ##
 ## ## Tres regras que o teste cobra, e por que elas existem
 ##
@@ -1187,13 +1375,52 @@ const SETORES := {
 ## ## O orcamento
 ##
 ## `pontos_totais` da `4 + nivel` BP. O caminho mais curto do nucleo ao remate
-## atravessa um no por anel: 1 + 1 + 2 + 2 + 3 = 9 BP, alcancavel no nivel 5 —
-## e ele nao mudou com o crescimento, de proposito: a roda ficou mais LARGA, e
-## nao mais funda, entao ninguem espera mais para ter a primeira jogada. A
-## arvore inteira passou de 28 para 36, que so se paga la pelo nivel 32 —
-## tambem de proposito: arvore que se completa deixa de ser escolha e vira
-## lista de compras.
-const ARVORE_ANEIS := [0, 4, 5, 5, 4, 3]
+## atravessa um no por anel: 1 + 1 + 1 + 2 + 2 + 3 = 10 BP, alcancavel no
+## nivel 6. A arvore inteira custa muito mais do que o BP normal de campanha:
+## completar tudo nao e o objetivo, montar uma identidade de combate e.
+const ARVORE_ANEIS := [0, 5, 6, 6, 6, 5, 4]
+## Bill recebe a lista completa de ações do Sage. Os anéis extras mantêm cada
+## ação visível como um nó próprio; o requisito de nível do jogo original não
+## é aplicado ao grid.
+const ARVORE_ANEIS_BILL := [0, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]
+const CUSTO_POR_ANEL_BILL := [0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5]
+const SAGE_HABILIDADES_BILL := [
+	["dosis", "Dosis"], ["diagnosis", "Diagnosis"], ["kardia", "Kardia"],
+	["prognosis", "Prognosis"], ["egeiro", "Egeiro"], ["physis", "Physis"],
+	["phlegma", "Phlegma"], ["eukrasia", "Eukrasia"], ["eukrasian_diagnosis", "Eukrasian Diagnosis"],
+	["eukrasian_prognosis", "Eukrasian Prognosis"], ["eukrasian_dosis", "Eukrasian Dosis"],
+	["soteria", "Soteria"], ["icarus", "Icarus"], ["druochole", "Druochole"],
+	["dyskrasia", "Dyskrasia"], ["kerachole", "Kerachole"], ["ixochole", "Ixochole"],
+	["zoe", "Zoe"], ["pepsis", "Pepsis"], ["physis_ii", "Physis II"],
+	["taurochole", "Taurochole"], ["toxikon", "Toxikon"], ["haima", "Haima"],
+	["dosis_ii", "Dosis II"], ["phlegma_ii", "Phlegma II"], ["eukrasian_dosis_ii", "Eukrasian Dosis II"],
+	["rhizomata", "Rhizomata"], ["holos", "Holos"], ["panhaima", "Panhaima"],
+	["dosis_iii", "Dosis III"], ["phlegma_iii", "Phlegma III"], ["eukrasian_dosis_iii", "Eukrasian Dosis III"],
+	["dyskrasia_ii", "Dyskrasia II"], ["eukrasian_dyskrasia", "Eukrasian Dyskrasia"],
+	["toxikon_ii", "Toxikon II"], ["krasis", "Krasis"], ["pneuma", "Pneuma"],
+	["psyche", "Psyche"], ["eukrasian_prognosis_ii", "Eukrasian Prognosis II"],
+	["philosophia", "Philosophia"], ["repose", "Repose"], ["esuna", "Esuna"],
+	["lucid_dreaming", "Lucid Dreaming"], ["swiftcast", "Swiftcast"], ["surecast", "Surecast"],
+	["rescue", "Rescue"], ["main_mend", "Maim and Mend"], ["main_mend_ii", "Maim and Mend II"],
+	["addersgall", "Addersgall"], ["somat_oath", "Somnatic Oath"], ["physis_mastery", "Physis Mastery"],
+	["addersting", "Addersting"], ["offensive_magic_mastery", "Offensive Magic Mastery"],
+	["offensive_magic_mastery_ii", "Offensive Magic Mastery II"], ["enhanced_healing_magic", "Enhanced Healing Magic"],
+	["enhanced_zoe", "Enhanced Zoe"], ["enhanced_soteria", "Enhanced Soteria"], ["enhanced_swiftcast", "Enhanced Swiftcast"],
+	["magick_mastery", "Magick Mastery"], ["eukrasian_prognosis_mastery", "Eukrasian Prognosis Mastery"],
+	["enhanced_physis_ii", "Enhanced Physis II"]
+]
+
+## Os dezesseis personagens jogaveis tem uma roda privada. As rodas nunca
+## compartilham nos, arestas, BP ou habilidades.
+const PERSONAGENS_COM_GRID := [
+	"Kobbin", "Juka", "Ronin", "Lu", "Bill", "Bradesko", "Léo",
+	"Reger", "Gabideus", "Thauan", "Vicent", "Alan", "MV", "Lucca",
+	"Tico", "Niwa",
+]
+
+## Compatibilidade com ferramentas que ainda exibem a antiga separacao em duas
+## levas. O elenco atual nao tem personagens adiados.
+const PERSONAGENS_ADIADOS := []
 
 const ARVORES := {
 	"Kobbin": [
@@ -1256,7 +1483,7 @@ const ARVORES := {
 			[FISICO, "atk", 6], [ESPECIAL, "luk", 6]],
 		[["skill", "bill_danca_curva"], ["skill", "bill_lua_cheia"], [MOBILIDADE, "agi", 8]],
 	],
-	"Bradesco": [
+	"Bradesko": [
 		[],
 		[[FISICO, "atk", 3], [MAGIA, "mat", 3], [MOBILIDADE, "agi", 3], [DEFESA, "mhp", 18]],
 		[[FISICO, "atk", 4], ["skill", "bradesco_estocada_quente"], [MAGIA, "mat", 4],
@@ -1303,17 +1530,17 @@ const ARVORES := {
 			[FISICO, "atk", 6], [DEFESA, "mhp", 30]],
 		[["skill", "gabideus_vendaval"], ["skill", "gabideus_rodopio"], [MOBILIDADE, "agi", 8]],
 	],
-	"Hanz": [
+	"Thauan": [
 		[],
 		[[FISICO, "atk", 3], [ESPECIAL, "luk", 3],
 			[MOBILIDADE, "agi", 3], [SUPORTE, "mdf", 3]],
-		[[FISICO, "atk", 4], ["skill", "hanz_tiro_medido"], [ESPECIAL, "luk", 4],
+		[[FISICO, "atk", 4], ["skill", "thauan_tiro_medido"], [ESPECIAL, "luk", 4],
 			[MOBILIDADE, "agi", 4], [SUPORTE, "mdf", 4]],
-		[[FISICO, "atk", 5], ["skill", "hanz_flecha_dupla"], [ESPECIAL, "luk", 5],
+		[[FISICO, "atk", 5], ["skill", "thauan_flecha_dupla"], [ESPECIAL, "luk", 5],
 			[MOBILIDADE, "agi", 5], [SUPORTE, "mdf", 5]],
-		[[FISICO, "atk", 6], ["skill", "hanz_flecha_farpada"],
+		[[FISICO, "atk", 6], ["skill", "thauan_flecha_farpada"],
 			[ESPECIAL, "luk", 6], [MOBILIDADE, "agi", 6]],
-		[["skill", "hanz_chuva_de_flechas"], ["skill", "hanz_tiro_de_cobertura"],
+		[["skill", "thauan_chuva_de_flechas"], ["skill", "thauan_tiro_de_cobertura"],
 			[FISICO, "atk", 8]],
 	],
 	"Vicent": [
@@ -1348,16 +1575,16 @@ const ARVORES := {
 		[[MAGIA, "mat", 6], ["skill", "alan_bafo"], [MAGIA, "mmp", 14], [FISICO, "atk", 6]],
 		[["skill", "alan_forno"], ["skill", "alan_ferro_em_brasa"], [MAGIA, "mat", 8]],
 	],
-	"Mirin": [
+	"Tico": [
 		[],
 		[[MAGIA, "mat", 3], [SUPORTE, "mdf", 3], [MAGIA, "mmp", 8], [DEFESA, "mhp", 18]],
-		[[MAGIA, "mat", 4], ["skill", "mirin_lanca_de_luz"], [SUPORTE, "mdf", 4],
+		[[MAGIA, "mat", 4], ["skill", "tico_lanca_de_luz"], [SUPORTE, "mdf", 4],
 			[MAGIA, "mmp", 10], [DEFESA, "mhp", 22]],
-		[[MAGIA, "mat", 5], ["skill", "mirin_aurora"], [SUPORTE, "mdf", 5],
+		[[MAGIA, "mat", 5], ["skill", "tico_aurora"], [SUPORTE, "mdf", 5],
 			[MAGIA, "mmp", 12], [DEFESA, "mhp", 26]],
-		[[MAGIA, "mat", 6], ["skill", "mirin_mao_que_fecha"],
+		[[MAGIA, "mat", 6], ["skill", "tico_mao_que_fecha"],
 			[SUPORTE, "mdf", 6], [MAGIA, "mmp", 14]],
-		[["skill", "mirin_julgamento_claro"], ["skill", "mirin_manto_de_manha"],
+		[["skill", "tico_julgamento_claro"], ["skill", "tico_manto_de_manha"],
 			[MAGIA, "mat", 8]],
 	],
 	"MV": [
@@ -1384,6 +1611,192 @@ const ARVORES := {
 			[MAGIA, "mat", 8]],
 	],
 }
+
+
+## A classe vem dos recursos em `data/characters`. Ela manda nos atributos e
+## nas passivas da roda; as cinco tecnicas pessoais continuam contando a arma,
+## o elemento e a personalidade de cada heroi.
+const CLASSE_DO_GRID := {
+	"Alan": "Machinista", "Bill": "Sage", "Bradesko": "Aritmético",
+	"Gabideus": "Marauder de Retalhação", "Juka": "Ranger", "Kobbin": "Orador",
+	"Léo": "Paladino Muralha", "Lu": "Ladino", "Lucca": "Invocador",
+	"MV": "Cavaleiro Sagrado", "Niwa": "Samurai", "Reger": "White Mage",
+	"Ronin": "Lancer", "Thauan": "Bardo de Suporte", "Tico": "Monge",
+	"Vicent": "Dark Knight Ofensivo",
+}
+
+const CATEGORIA_DO_GRID := {
+	"Alan": "DPS Ranged", "Bill": "Healer", "Bradesko": "DPS Mágico",
+	"Gabideus": "Tank", "Juka": "DPS Ranged", "Kobbin": "DPS Ranged",
+	"Léo": "Tank", "Lu": "DPS Físico", "Lucca": "DPS Mágico",
+	"MV": "DPS Físico", "Niwa": "DPS Físico", "Reger": "Healer",
+	"Ronin": "DPS Físico", "Thauan": "Healer", "Tico": "DPS Físico",
+	"Vicent": "Tank",
+}
+
+## Cada perfil e individual. A passiva e `[efeito real, nome, descricao]`:
+## assim o efeito continua testado e a identidade mostrada nao e generica.
+const PERFIS_DE_IDENTIDADE := {
+	"Alan": {"stats": ["atk", "agi", "luk", "alcance", "mobilidade", "mhp", "def", "mdf"], "passivas": [["projecao", "Mira Calibrada", "Tiros alcançam um passo a mais."], ["cadencia", "Recarga Rápida", "Ferramentas ficam prontas um turno antes."], ["sangue_frio", "Engrenagem Crítica", "Sorte e crítico 15% maiores."]]},
+	"Bill": {"stats": ["mdf", "mmp", "mat", "def", "mhp", "alcance", "agi", "luk"], "passivas": [["couraca_batida", "Barreira Noulith", "Guarda 12% maior."], ["reserva_funda", "Éter Preventivo", "Ânima máxima 15% maior."], ["economia", "Diagnóstico Preciso", "Proteções custam 20% menos MP."]]},
+	"Bradesko": {"stats": ["mat", "mmp", "luk", "mdf", "alcance", "agi", "mhp", "def"], "passivas": [["foco_aceso", "Fórmula Exata", "Arcano 12% maior."], ["economia", "MP Divisível", "Cálculos custam 20% menos MP."], ["projecao", "Alcance Calculado", "Fórmulas alcançam um passo a mais."]]},
+	"Gabideus": {"stats": ["def", "mhp", "atk", "mdf", "luk", "agi", "mmp", "mobilidade"], "passivas": [["couraca_batida", "Retalhação", "Guarda 12% maior para sobreviver ao revide."], ["folego_longo", "Carne de Aço", "Vigor máximo 12% maior."], ["cadencia", "Contra-ataque Pronto", "Retaliações ficam prontas um turno antes."]]},
+	"Juka": {"stats": ["atk", "agi", "luk", "alcance", "mobilidade", "mhp", "def", "mdf"], "passivas": [["projecao", "Olho de Águia", "Disparos alcançam um passo a mais."], ["sangue_frio", "Ponto Fraco", "Sorte e crítico 15% maiores."], ["cadencia", "Passo do Caçador", "Técnicas ficam prontas um turno antes."]]},
+	"Kobbin": {"stats": ["luk", "agi", "mdf", "alcance", "mmp", "mat", "mhp", "def"], "passivas": [["projecao", "Voz que Alcança", "Discursos alcançam um passo a mais."], ["economia", "Fôlego de Tribuna", "Falas custam 20% menos MP."], ["sangue_frio", "Palavra Certeira", "Sorte e crítico 15% maiores."]]},
+	"Léo": {"stats": ["def", "mhp", "mdf", "mat", "atk", "mmp", "luk", "agi"], "passivas": [["couraca_batida", "Muralha Sagrada", "Guarda 12% maior."], ["folego_longo", "Juramento Inabalável", "Vigor máximo 12% maior."], ["reserva_funda", "Graça de Reserva", "Ânima máxima 15% maior."]]},
+	"Lu": {"stats": ["agi", "luk", "atk", "mobilidade", "alcance", "mhp", "def", "mdf"], "passivas": [["sangue_frio", "Ataque Furtivo", "Sorte e crítico 15% maiores."], ["cadencia", "Mãos Ligeiras", "Técnicas ficam prontas um turno antes."], ["projecao", "Alcance de Ladino", "Truques alcançam um passo a mais."]]},
+	"Lucca": {"stats": ["mat", "mmp", "mdf", "alcance", "luk", "mhp", "agi", "def"], "passivas": [["reserva_funda", "Pacto Profundo", "Ânima máxima 15% maior."], ["projecao", "Vínculo Distante", "Invocações alcançam um passo a mais."], ["foco_aceso", "Avatar Desperto", "Arcano 12% maior."]]},
+	"MV": {"stats": ["atk", "mdf", "mhp", "mat", "def", "luk", "agi", "mmp"], "passivas": [["folego_longo", "Voto Sagrado", "Vigor máximo 12% maior."], ["couraca_batida", "Armadura Consagrada", "Guarda 12% maior."], ["cadencia", "Sentença Rápida", "Golpes sagrados ficam prontos um turno antes."]]},
+	"Niwa": {"stats": ["atk", "luk", "agi", "def", "mhp", "mdf", "mobilidade", "mmp"], "passivas": [["sangue_frio", "Iaijutsu", "Sorte e crítico 15% maiores."], ["cadencia", "Zanshin", "Técnicas ficam prontas um turno antes."], ["folego_longo", "Espírito Bushido", "Vigor máximo 12% maior."]]},
+	"Reger": {"stats": ["mat", "mmp", "mdf", "alcance", "mhp", "luk", "agi", "def"], "passivas": [["reserva_funda", "Fonte Branca", "Ânima máxima 15% maior."], ["economia", "Cura Eficiente", "Curas custam 20% menos MP."], ["projecao", "Milagre Distante", "Curas alcançam um passo a mais."]]},
+	"Ronin": {"stats": ["atk", "mhp", "agi", "alcance", "def", "luk", "mobilidade", "mdf"], "passivas": [["projecao", "Haste Longa", "Saltos e estocadas alcançam um passo a mais."], ["cadencia", "Impulso Dracônico", "Técnicas ficam prontas um turno antes."], ["folego_longo", "Pernas de Aço", "Vigor máximo 12% maior."]]},
+	"Thauan": {"stats": ["mdf", "luk", "agi", "mmp", "alcance", "mat", "mhp", "mobilidade"], "passivas": [["projecao", "Palco Amplo", "Canções alcançam um passo a mais."], ["cadencia", "Ritmo Acelerado", "Canções ficam prontas um turno antes."], ["economia", "Refrão Econômico", "Canções custam 20% menos MP."]]},
+	"Tico": {"stats": ["atk", "agi", "mhp", "luk", "def", "mobilidade", "mdf", "mmp"], "passivas": [["cadencia", "Formas Encadeadas", "Técnicas ficam prontas um turno antes."], ["sangue_frio", "Chakra Preciso", "Sorte e crítico 15% maiores."], ["folego_longo", "Corpo Temperado", "Vigor máximo 12% maior."]]},
+	"Vicent": {"stats": ["def", "mhp", "atk", "mdf", "mat", "mmp", "luk", "agi"], "passivas": [["couraca_batida", "Armadura Abissal", "Guarda 12% maior."], ["folego_longo", "Sangue Sombrio", "Vigor máximo 12% maior."], ["foco_aceso", "Poder das Trevas", "Arcano 12% maior."]]},
+}
+
+## Dezesseis assinaturas geometricas. Nao sao skins da mesma circunferencia:
+## numero de lobos, torcao por anel, proporcao e cisalhamento mudam o contorno
+## e tambem o caminho visual das arestas.
+const FORMATOS_DE_GRID := {
+	"Kobbin": {"nome": "Bastiao", "lobos": 3, "amp": 0.10, "torcao": 0.02,
+		"rot": 0.00, "sx": 0.92, "sy": 1.12, "cis": 0.00, "fase": 0.0},
+	"Juka": {"nome": "Mira de Cerco", "lobos": 4, "amp": 0.13, "torcao": 0.16,
+		"rot": 0.35, "sx": 1.08, "sy": 0.94, "cis": 0.00, "fase": 0.4},
+	"Ronin": {"nome": "Lamina Vertical", "lobos": 2, "amp": 0.08, "torcao": 0.05,
+		"rot": 0.00, "sx": 0.72, "sy": 1.28, "cis": 0.08, "fase": 1.2},
+	"Lu": {"nome": "Ponta de Lanca", "lobos": 3, "amp": 0.17, "torcao": -0.08,
+		"rot": 0.00, "sx": 0.82, "sy": 1.20, "cis": -0.12, "fase": 1.57},
+	"Bill": {"nome": "Meia-Lua", "lobos": 1, "amp": 0.16, "torcao": 0.13,
+		"rot": 0.85, "sx": 1.04, "sy": 0.94, "cis": 0.18, "fase": 0.0},
+	"Bradesko": {"nome": "Labareda", "lobos": 5, "amp": 0.15, "torcao": 0.20,
+		"rot": 0.15, "sx": 0.92, "sy": 1.08, "cis": 0.10, "fase": 0.7},
+	"Léo": {"nome": "Foice Sombria", "lobos": 1, "amp": 0.20, "torcao": -0.18,
+		"rot": -0.65, "sx": 1.12, "sy": 0.90, "cis": -0.22, "fase": 1.8},
+	"Reger": {"nome": "Adagas Gemeas", "lobos": 2, "amp": 0.18, "torcao": 0.24,
+		"rot": 0.75, "sx": 0.82, "sy": 1.14, "cis": 0.00, "fase": 0.2},
+	"Gabideus": {"nome": "Espiral do Chicote", "lobos": 3, "amp": 0.12, "torcao": 0.34,
+		"rot": -0.20, "sx": 1.05, "sy": 0.98, "cis": 0.14, "fase": 2.1},
+	"Thauan": {"nome": "Acorde", "lobos": 6, "amp": 0.10, "torcao": -0.11,
+		"rot": 0.52, "sx": 1.16, "sy": 0.86, "cis": 0.00, "fase": 0.3},
+	"Vicent": {"nome": "Mare", "lobos": 3, "amp": 0.14, "torcao": -0.27,
+		"rot": 1.05, "sx": 1.18, "sy": 0.86, "cis": -0.10, "fase": 1.0},
+	"Alan": {"nome": "Tambor de Revolver", "lobos": 6, "amp": 0.15, "torcao": 0.10,
+		"rot": 0.00, "sx": 1.00, "sy": 1.00, "cis": 0.00, "fase": 0.0},
+	"Tico": {"nome": "Aurora", "lobos": 7, "amp": 0.10, "torcao": 0.19,
+		"rot": -0.25, "sx": 1.02, "sy": 1.06, "cis": 0.00, "fase": 1.4},
+	"MV": {"nome": "Constelacao", "lobos": 5, "amp": 0.12, "torcao": -0.31,
+		"rot": 0.42, "sx": 0.95, "sy": 1.08, "cis": 0.16, "fase": 2.4},
+	"Niwa": {"nome": "Floco de Gelo", "lobos": 6, "amp": 0.18, "torcao": 0.00,
+		"rot": 0.00, "sx": 1.00, "sy": 1.00, "cis": 0.00, "fase": 1.57},
+	"Lucca": {"nome": "Grimorio", "lobos": 4, "amp": 0.08, "torcao": -0.05,
+		"rot": 0.78, "sx": 1.16, "sy": 0.90, "cis": 0.00, "fase": 0.0},
+}
+
+
+static func classe_do_grid(quem: String) -> String:
+	return String(CLASSE_DO_GRID.get(quem, "Aventureiro"))
+
+
+static func categoria_do_grid(quem: String) -> String:
+	return String(CATEGORIA_DO_GRID.get(quem, ""))
+
+
+static func nome_do_formato(quem: String) -> String:
+	var perfil: Dictionary = FORMATOS_DE_GRID.get(quem, {})
+	return String(perfil.get("nome", "Roda"))
+
+static func aneis_do_grid(quem: String) -> Array:
+	return ARVORE_ANEIS_BILL if quem == "Bill" else ARVORE_ANEIS
+
+static func custo_do_anel(quem: String, anel: int) -> int:
+	var tabela: Array = CUSTO_POR_ANEL_BILL if quem == "Bill" else CUSTO_POR_ANEL
+	return int(tabela[anel]) if anel >= 0 and anel < tabela.size() else int(tabela[-1])
+
+
+static func posicao_pessoal(quem: String, anel: int, indice: int, quantidade: int) -> Vector2:
+	var perfil: Dictionary = FORMATOS_DE_GRID.get(quem, {})
+	var a := TAU * float(indice) / float(quantidade)
+	a += float(perfil.get("rot", 0.0)) + float(perfil.get("torcao", 0.0)) * float(anel)
+	var onda := sin(float(perfil.get("lobos", 0)) * a + float(perfil.get("fase", 0.0)))
+	var raio := RAIO_ANEL * float(anel) * (1.0 + float(perfil.get("amp", 0.0)) * onda)
+	var p := Vector2(sin(a) * float(perfil.get("sx", 1.0)),
+		-cos(a) * float(perfil.get("sy", 1.0))) * raio
+	p.x += p.y * float(perfil.get("cis", 0.0))
+	return p
+
+
+## Monta os 32 nos ao redor da Semente. As cinco tecnicas pessoais sao
+## reaproveitadas em aneis progressivamente mais fundos; todo o restante vem
+## do perfil da classe, sem repetir o mesmo atributo dentro de um anel.
+static func conteudo_pessoal(quem: String, anel: int) -> Array:
+	var aneis: Array = aneis_do_grid(quem)
+	if not ARVORES.has(quem) or anel <= 0 or anel >= aneis.size():
+		return []
+	if quem == "Bill":
+		var lista: Array = []
+		var inicio := (anel - 1) * 12
+		for i in range(12):
+			var k := inicio + i
+			if k < SAGE_HABILIDADES_BILL.size() and i % 2 == 0:
+				lista.append(["skill", "bill_sage_%s" % String(SAGE_HABILIDADES_BILL[k][0])])
+			else:
+				var stat: String = String(["mdf", "mmp", "def", "mhp", "mat", "luk"][i % 6])
+				lista.append([_tipo_do_atributo(stat), stat, _valor_do_atributo(stat, anel)])
+		return lista
+	var perfil: Dictionary = PERFIS_DE_IDENTIDADE[quem]
+	var habilidades: Array = []
+	for antigo_anel: Array in ARVORES[quem]:
+		for spec: Array in antigo_anel:
+			if spec.size() >= 2 and String(spec[0]) == "skill":
+				habilidades.append(spec.duplicate(true))
+
+	var saida: Array = []
+	var indice_habilidade := anel - 2
+	if indice_habilidade >= 0 and indice_habilidade < habilidades.size():
+		saida.append(habilidades[indice_habilidade])
+	if anel >= 4:
+		var passivas: Array = perfil["passivas"]
+		var passiva: Array = passivas[anel - 4]
+		saida.append(["passiva", passiva[0], passiva[1], passiva[2]])
+
+	var usados := {}
+	var prioridades: Array = perfil["stats"]
+	var cursor := (anel - 1) * 2
+	while saida.size() < int(ARVORE_ANEIS[anel]):
+		var stat := String(prioridades[cursor % prioridades.size()])
+		cursor += 1
+		if usados.has(stat):
+			continue
+		usados[stat] = true
+		saida.append([_tipo_do_atributo(stat), stat, _valor_do_atributo(stat, anel)])
+	return saida
+
+
+static func _tipo_do_atributo(stat: String) -> String:
+	if stat in ["atk", "luk"]:
+		return FISICO if stat == "atk" else ESPECIAL
+	if stat in ["mat", "mmp"]:
+		return MAGIA
+	if stat in ["mhp", "def"]:
+		return DEFESA
+	if stat in ["agi", "mobilidade", "alcance"]:
+		return MOBILIDADE
+	return SUPORTE
+
+
+static func _valor_do_atributo(stat: String, anel: int) -> int:
+	if stat == "mhp":
+		return 14 + anel * 6
+	if stat == "mmp":
+		return 5 + anel * 3
+	if stat in ["mobilidade", "alcance"]:
+		return 1
+	return 2 + anel
+
+
+static func tem_grid_pessoal(quem: String) -> bool:
+	return PERSONAGENS_COM_GRID.has(quem) and ARVORES.has(quem)
 
 ## Nó do centro. Já vem adquirido para todo mundo: sem um ponto de partida
 ## comum, o primeiro nó de cada trilha não teria vizinho e nada seria

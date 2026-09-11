@@ -300,11 +300,12 @@ const POSES := {
 ## dentro do contorno — de longe sumia, e o personagem virava um bloco de
 ## cor sem profissão nenhuma.
 ##
-## Cajado e harpa ficam de pé: bastão apontado para o chão não lê como
+## Cajado, harpa e violão ficam de pé: bastão apontado para o chão não lê como
 ## conjurador, lê como bengala.
 const INCLINACAO_ARMA := {
 	"machado": 196.0, "adagas": 204.0, "escudo": 0.0, "punhos": 0.0,
-	"cajado_brasa": 6.0, "cajado_luz": 6.0, "cajado_torto": 6.0, "harpa": 0.0,
+	"cajado_brasa": 6.0, "cajado_luz": 6.0, "cajado_torto": 6.0,
+	"harpa": 0.0, "violao": 0.0,
 	## As equipáveis (ver `Armory`). O machado leve inclina como o pesado e
 	## a adaga como o par de adagas, porque o que decide a inclinação é como
 	## a arma é CARREGADA, e não quanto ela pesa.
@@ -314,6 +315,8 @@ const INCLINACAO_ARMA := {
 	## solto no ar. O desenho deles ignora o ângulo, mas a entrada existe
 	## para ficar escrito que é escolha, e não esquecimento.
 	"arco": 0.0, "arco_simples": 0.0, "arco_reforcado": 0.0,
+	"pistola": 90.0, "pistola_sucata": 90.0,
+	"rifle": 90.0, "carabina_ferro": 90.0,
 	## As quatro da folha dos heróis: todas de lâmina, todas atravessando a
 	## frente do corpo como as outras espadas.
 	"sabre": 0.0, "rapieira": 0.0, "florete": 0.0, "lamina_negra": 0.0,
@@ -384,7 +387,8 @@ const PALETAS := {
 ## Dez paletas de gente comum, para os NPCs das cinco vilas. São PROVISÓRIAS:
 ## o boneco gerado sai em 64x80, metade da resolução da arte desenhada dos
 ## dezesseis, e o cliente já rejeitou essa mistura uma vez. Ver `PROVISORIO` em
-## `scripts/npc/Moradores.gd` e o pedido de folha em `docs/PEDIDO_ARTE.md`.
+## `scripts/npc/Moradores.gd` e o pedido de folha em
+## `Processo-Estilo-Visual/Pedido-de-Arte.md`.
 ##
 ## A COR DO PEITO É O REQUISITO, e veio medido do cenário: a rua da vila ficou
 ## escura (calçamento em 0,235 na tela) e os prédios claros. Roupa de valor
@@ -601,7 +605,7 @@ const PALETAS_INIMIGO := {
 	## e não adianta escrever o contrário aqui: quando a câmera afasta, a
 	## pintura some antes do contorno. **A silhueta própria de cada família nova
 	## é trabalho que ainda não foi feito**, e está pedida em
-	## `docs/PEDIDO_ARTE.md` junto com as folhas.
+	## `Processo-Estilo-Visual/Pedido-de-Arte.md` junto com as folhas.
 	##
 	## O que dá para fazer sem desenhar nada é escolher BEM o empréstimo, e a
 	## regra usada foi: quem divide contorno não divide região nem faixa de
@@ -1562,7 +1566,7 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.chapa(img, punho.x - dir.x * 5.0, punho.y - dir.y * 5.0, 2.6, 2.6,
 				acento, 0.0)
 		"adaga":
-			## UMA lâmina, e aí está a diferença para o par de adagas do Alan:
+			## UMA lâmina, e aí está a diferença para o par de adagas do Reger:
 			## mão vazia do outro lado. Curta (14), fina e com o gume mais claro
 			## do arsenal — é uma arma que se lê pelo brilho, não pelo tamanho.
 			var lado_ad := Vector2(dir.y, -dir.x)
@@ -1575,9 +1579,8 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 			Pixel.esfera(img, punho.x - dir.x * 4.0, punho.y - dir.y * 4.0, 1.8, 1.8,
 				acento.darkened(0.15))
 		"arco", "arco_simples", "arco_reforcado":
-			## Como o arco pessoal do Hanz: NÃO gira com a pose, fica de pé ao
-			## lado do corpo. A corda vertical é o que fecha a leitura — sem ela
-			## o desenho vira foice.
+			## Arco NÃO gira com a pose, fica de pé ao lado do corpo. A corda
+			## vertical é o que fecha a leitura — sem ela o desenho vira foice.
 			##
 			## O reforçado se separa do simples por TRÊS coisas somadas, porque uma
 			## só não basta em quarenta pixels: barriga mais funda, pontas recurvas
@@ -1632,6 +1635,73 @@ static func _arma(img: Image, tipo: String, x: float, y: float, ang: float,
 				Pixel.linha(img, Vector2(corda + 9.0, y + 3.0),
 					Vector2(corda + 14.0, y), 1.6, aco)
 			Pixel.esfera(img, corda - barriga + 0.5, y, 1.8, 2.4, acento)
+		"violao":
+			## Thauan: violão pequeno de sprite, com caixa em oito, braço comprido
+			## e cordas claras. Precisa ler como instrumento, não como escudo.
+			var centro_v := punho + Vector2(-3.0, 7.0)
+			var braco_v := centro_v + Vector2(5.0, -29.0)
+			var boca_v := centro_v + Vector2(0.5, -1.0)
+			Pixel.esfera(img, centro_v.x - 2.5, centro_v.y + 4.0, 7.0, 8.0,
+				couro.lightened(0.14))
+			Pixel.esfera(img, centro_v.x + 1.5, centro_v.y - 5.0, 5.8, 6.4,
+				couro.lightened(0.22))
+			Pixel.esfera(img, boca_v.x, boca_v.y, 2.5, 2.5, couro.darkened(0.42))
+			Pixel.linha(img, centro_v + Vector2(2.0, -8.0), braco_v, 3.2,
+				couro.darkened(0.08))
+			Pixel.linha(img, braco_v + Vector2(-5.0, -1.0), braco_v + Vector2(5.0, 1.0),
+				2.4, couro.darkened(0.18))
+			for s in range(3):
+				var off := -1.5 + float(s) * 1.5
+				Pixel.linha(img, centro_v + Vector2(off, 7.0), braco_v + Vector2(off * 0.4, 0.0),
+					0.8, gume.lightened(0.12))
+			Pixel.chapa(img, centro_v.x - 0.5, centro_v.y + 9.0, 6.0, 2.0,
+				acento.darkened(0.08), 0.0)
+		"pistola", "pistola_sucata":
+			## Arma de fogo curta: cano reto, cabo escuro e um ponto de brilho
+			## quente na boca. Precisa ler diferente da adaga em tamanho pequeno.
+			var lado_p := Vector2(dir.y, -dir.x)
+			var cano_p := punho + dir * 19.0
+			var sucata := tipo == "pistola_sucata"
+			var metal_p := aco.darkened(0.18) if sucata else aco.lightened(0.06)
+			var cabo_p := punho - dir * 5.0 + lado_p * 6.0
+			var boca_p := cano_p + dir * 2.0
+			Pixel.linha(img, punho - lado_p * 1.5, cano_p - lado_p * 1.5, 4.2,
+				metal_p.darkened(0.30))
+			Pixel.linha(img, punho, cano_p, 3.0, metal_p)
+			Pixel.linha(img, punho + lado_p * 1.8, cano_p + lado_p * 1.8, 1.0,
+				gume.lightened(0.12))
+			Pixel.linha(img, punho - dir * 2.0, cabo_p, 4.0, couro.darkened(0.20))
+			Pixel.linha(img, punho - dir * 1.0 + lado_p * 2.4,
+				punho - dir * 4.0 + lado_p * 5.2, 1.0, gume.darkened(0.22))
+			Pixel.chapa(img, punho.x - dir.x * 1.0, punho.y - dir.y * 1.0,
+				4.4, 2.8, acento.darkened(0.20), 0.0)
+			Pixel.esfera(img, boca_p.x, boca_p.y, 2.2, 1.8,
+				acento.lightened(0.25) if sucata else Color(1.0, 0.78, 0.28))
+		"rifle", "carabina_ferro":
+			## Rifle/carabina: a silhueta longa é a leitura. Cano claro para a
+			## frente, coronha marrom para trás e uma mira de um pixel por cima.
+			var lado_r := Vector2(dir.y, -dir.x)
+			var longo := tipo == "rifle"
+			var cano_r := punho + dir * (34.0 if longo else 27.0)
+			var coronha := punho - dir * (12.0 if longo else 9.0) - lado_r * 3.5
+			var metal_r := aco.lightened(0.03) if longo else aco.darkened(0.10)
+			Pixel.linha(img, punho - dir * 4.0 - lado_r * 1.4,
+				cano_r - lado_r * 1.4, 4.2, metal_r.darkened(0.32))
+			Pixel.linha(img, punho - dir * 3.0, cano_r, 3.0, metal_r)
+			Pixel.linha(img, punho + lado_r * 1.8, cano_r + lado_r * 1.8, 1.0,
+				gume.lightened(0.10))
+			Pixel.linha(img, punho - dir * 2.0, coronha, 5.0, couro.lightened(0.08))
+			Pixel.chapa(img, coronha.x - lado_r.x * 1.0, coronha.y - lado_r.y * 1.0,
+				5.4, 3.4, couro.darkened(0.16), 0.0)
+			Pixel.chapa(img, punho.x + lado_r.x * 2.5, punho.y + lado_r.y * 2.5,
+				5.2, 2.8, acento.darkened(0.18), 0.0)
+			Pixel.esfera(img, cano_r.x + dir.x * 1.4, cano_r.y + dir.y * 1.4,
+				2.0, 1.8, Color(1.0, 0.72, 0.22))
+			Pixel.linha(img, punho + dir * 10.0 - lado_r * 1.6,
+				punho + dir * 10.0 - lado_r * 6.0, 1.2, gume)
+			if longo:
+				Pixel.linha(img, punho + dir * 19.0 - lado_r * 1.6,
+					punho + dir * 19.0 - lado_r * 5.4, 1.0, gume.darkened(0.08))
 		"cajado_aprendiz":
 			## Bastão NU: sem pedra, sem anéis, com a ponta só lascada em dois.
 			## A ausência é a leitura — quem olha o tabuleiro e não vê luz na
