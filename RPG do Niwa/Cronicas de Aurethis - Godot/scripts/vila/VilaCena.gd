@@ -307,28 +307,17 @@ func _montar_gente() -> void:
 ## impede o jogador de atravessar uma pessoa, sem uma segunda regra de colisão
 ## escrita só para a vila.
 func _morador(n: Dictionary) -> TacticalUnit:
-	## Quem tem ARQUÉTIPO de morador sai de `Moradores`, e não de uma paleta
-	## solta: o arquétipo carrega roupa, adereço e a regra de não ter arma na
-	## mão. Antes, um morador era um herói repintado, e o taberneiro da praça
-	## aparecia de escudo.
-	##
-	## O `paleta` continua na tabela e continua servindo de recuo, porque estes
-	## dez são PROVISÓRIOS (ver `Moradores.PROVISORIO`) — o dia em que um id de
-	## arquétipo sumir, a vila tem de continuar montando gente em vez de abrir
-	## um buraco onde estava alguém.
-	var arquetipo := String(n.get("morador", ""))
-	if arquetipo != "":
-		var pronto := Moradores.unidade(arquetipo)
-		if pronto != null:
-			pronto.unit_name = String(n["nome"])
-			pronto.visual_seed = abs(String(n["id"]).hash()) % 1000
-			pronto.cell = Vector2i(n["cell"])
-			pronto.facing = _rumo(pronto.cell, Vector2i(Vilas.obter(id)["entrada"]))
-			return pronto
-	var u := TacticalUnit.new()
+	## Todo morador sai de `Moradores`, que é arte DESENHADA. Não há mais
+	## boneco gerado de recuo: o cliente decidiu em 13/09/2026 que gente só
+	## aparece desenhada. Um `morador` que não existe é erro, e é cobrado por
+	## `CenariosTests` — aqui ele só avisa, para a vila não travar.
+	var u := Moradores.unidade(String(n.get("morador", "")))
+	if u == null:
+		push_error("VilaCena: '%s' aponta para um morador que não existe ('%s')" % [
+			String(n["id"]), String(n.get("morador", ""))])
+		u = TacticalUnit.new()
+		u.is_ally = true
 	u.unit_name = String(n["nome"])
-	u.palette_key = String(n["paleta"])
-	u.is_ally = true  ## "não é inimigo": o desenho vem de `PALETAS`, e não de `PALETAS_INIMIGO`
 	u.cell = Vector2i(n["cell"])
 	## Cada morador olha para a entrada. Uma praça em que todos encaram o mesmo
 	## rumo lê como fila; encarando quem chega, lê como gente parada de frente.

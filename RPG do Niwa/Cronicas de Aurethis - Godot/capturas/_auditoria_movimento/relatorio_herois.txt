@@ -1,0 +1,21 @@
+
+== HEROIS ==
+  [OK ] Alan                               folha:alan_final           alt 1.00  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Bill                               folha:bill_final           alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Bradesko                           folha:bradesko_final       alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Gabideus                           folha:gabideus_final       alt 1.00  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Juka                               folha:juka_final           alt 1.06  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Kobbin                             folha:kobbin_final         alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Lu                                 folha:lu_final             alt 0.96  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Lucca                              folha:lucca_invocador_v2   alt 1.08  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Léo                                folha:leo_final            alt 1.00  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] MV                                 folha:mv_final             alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Niwa                               folha:niwa_final           alt 1.00  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Reger                              folha:reger_final          alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Ronin                              folha:ronin_lancer_hd      alt 1.22  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Thauan                             folha:thauan_final         alt 1.00  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Tico                               folha:tico_final           alt 1.02  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+  [OK ] Vicent                             folha:vicent_final         alt 0.90  andar[fre 4, cos 4, dir 5, esq 5]  correr[fre 3, cos 3, dir 3, esq 3]
+folha -> C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/capturas/_auditoria_movimento/folha_herois.png
+
+== RESUMO: 0 falha(s) ==

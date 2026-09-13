@@ -59,11 +59,12 @@ const ROTULOS := {
 
 ## --- Catálogo ----------------------------------------------------------------
 ##
-## `visual` é o nome do desenho em `SpriteFactory._arma`, e é o que faz a troca
-## aparecer. Duas armas NUNCA compartilham visual: espada de madeira e espada de
-## ferro têm desenhos separados, senão trocar de equipamento melhoraria os
-## números sem mudar nada na tela — que é exatamente o problema que este arsenal
-## existe para resolver.
+## `visual` é a etiqueta da arma na mão (`u.arma`). Até 13/09/2026 ela era o
+## nome de um desenho em `SpriteFactory._arma`, e trocar de arma trocava o corpo
+## por um boneco gerado. O cliente mandou eliminar os bonecos gerados de gente:
+## herói só aparece com a arte desenhada, e a arma equipada muda a ficha e os
+## números. Duas armas continuam sem compartilhar visual, porque a etiqueta é o
+## que a ficha mostra.
 const CATALOGO := {
 	## --- Grau 1: o começo -----------------------------------------------------
 	"espada_madeira": {

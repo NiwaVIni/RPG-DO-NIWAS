@@ -104,7 +104,6 @@ geram as folhas:
 | `FolhaGolpe` | as poses de ataque |
 | `FolhaBestiario` / `FolhaFamiliasNovas` / `FolhaFormas` | os 60 e suas famílias |
 | `FolhaMoradores` | os NPCs de vila |
-| `FolhaArmas` | as armas alinhadas |
 | `FolhaEventos` | poses de evento |
 | `FolhaMundo` | os campos |
 

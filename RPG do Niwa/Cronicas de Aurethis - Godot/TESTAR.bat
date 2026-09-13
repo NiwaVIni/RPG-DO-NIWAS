@@ -176,10 +176,6 @@ rem ---------------------------------------------------------------------------
 :OUTRAS
 cls
 echo.
-echo   As doze armas equipaveis...
-"%GODOT%" --headless --path . res://tools/FolhaArmas.tscn
-if exist "capturas\folha_armas.png" start "" "capturas\folha_armas.png"
-echo.
 echo   As poses de evento - erra, corre, sobe, cai...
 "%GODOT%" --headless --path . res://tools/FolhaEventos.tscn
 if exist "capturas\folha_eventos.png" start "" "capturas\folha_eventos.png"

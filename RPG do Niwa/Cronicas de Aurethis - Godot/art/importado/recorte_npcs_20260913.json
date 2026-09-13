@@ -1,0 +1,3562 @@
+{
+  "npc_mercador": {
+    "folha": "art\\npcs_generated\\npc-01-mercador-caminhada.png",
+    "escala": 0.3018867924528302,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          380,
+          32,
+          574,
+          402
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          379,
+          1178,
+          574,
+          1564
+        ],
+        "colado": [
+          32,
+          35
+        ],
+        "largura": 128,
+        "corpo": 117,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          398,
+          806,
+          548,
+          1163
+        ],
+        "colado": [
+          40,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          95,
+          805,
+          298,
+          1164
+        ],
+        "colado": [
+          34,
+          43
+        ],
+        "largura": 128,
+        "corpo": 109,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          653,
+          806,
+          870,
+          1163
+        ],
+        "colado": [
+          31,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          99,
+          32,
+          299,
+          406
+        ],
+        "colado": [
+          37,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          652,
+          32,
+          858,
+          406
+        ],
+        "colado": [
+          30,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          86,
+          1178,
+          296,
+          1571
+        ],
+        "colado": [
+          39,
+          33
+        ],
+        "largura": 128,
+        "corpo": 119,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          674,
+          1178,
+          880,
+          1571
+        ],
+        "colado": [
+          35,
+          33
+        ],
+        "largura": 128,
+        "corpo": 119,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_ferreiro": {
+    "folha": "art\\npcs_generated\\npc-02-ferreiro-caminhada.png",
+    "escala": 0.2962962962962963,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          374,
+          27,
+          581,
+          404
+        ],
+        "colado": [
+          34,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          374,
+          1180,
+          581,
+          1559
+        ],
+        "colado": [
+          32,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          396,
+          806,
+          553,
+          1167
+        ],
+        "colado": [
+          39,
+          45
+        ],
+        "largura": 128,
+        "corpo": 107,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          806,
+          304,
+          1168
+        ],
+        "colado": [
+          33,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          653,
+          806,
+          876,
+          1168
+        ],
+        "colado": [
+          31,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          27,
+          304,
+          406
+        ],
+        "colado": [
+          35,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          655,
+          27,
+          865,
+          406
+        ],
+        "colado": [
+          31,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          83,
+          1180,
+          301,
+          1570
+        ],
+        "colado": [
+          40,
+          36
+        ],
+        "largura": 128,
+        "corpo": 116,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          666,
+          1180,
+          884,
+          1570
+        ],
+        "colado": [
+          26,
+          36
+        ],
+        "largura": 128,
+        "corpo": 116,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_moradora": {
+    "folha": "art\\npcs_generated\\npc-03-moradora-caminhada.png",
+    "escala": 0.3708609271523179,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          414,
+          80,
+          549,
+          381
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          416,
+          1234,
+          545,
+          1529
+        ],
+        "colado": [
+          41,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          412,
+          854,
+          548,
+          1150
+        ],
+        "colado": [
+          36,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          94,
+          854,
+          254,
+          1150
+        ],
+        "colado": [
+          33,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          854,
+          879,
+          1150
+        ],
+        "colado": [
+          32,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          80,
+          244,
+          381
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          725,
+          80,
+          863,
+          381
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          1234,
+          243,
+          1535
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          722,
+          1234,
+          862,
+          1535
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_menina_aldeia": {
+    "folha": "art\\npcs_generated\\npc-04-menina-aldeia-caminhada.png",
+    "escala": 0.3191489361702128,
+    "alvo": 90,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          400,
+          118,
+          564,
+          399
+        ],
+        "colado": [
+          39,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          396,
+          1236,
+          561,
+          1532
+        ],
+        "colado": [
+          38,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          406,
+          855,
+          547,
+          1149
+        ],
+        "colado": [
+          37,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          93,
+          855,
+          255,
+          1149
+        ],
+        "colado": [
+          36,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          719,
+          854,
+          884,
+          1149
+        ],
+        "colado": [
+          36,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          85,
+          118,
+          250,
+          401
+        ],
+        "colado": [
+          40,
+          61
+        ],
+        "largura": 128,
+        "corpo": 91,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          715,
+          117,
+          878,
+          400
+        ],
+        "colado": [
+          37,
+          61
+        ],
+        "largura": 128,
+        "corpo": 91,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          84,
+          1237,
+          249,
+          1534
+        ],
+        "colado": [
+          39,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          1236,
+          877,
+          1534
+        ],
+        "colado": [
+          38,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_herborista": {
+    "folha": "art\\npcs_generated\\npc-05-herborista-caminhada.png",
+    "escala": 0.36245954692556637,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          414,
+          73,
+          553,
+          381
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          1224,
+          549,
+          1532
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          414,
+          848,
+          551,
+          1151
+        ],
+        "colado": [
+          37,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          848,
+          260,
+          1151
+        ],
+        "colado": [
+          32,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          712,
+          848,
+          887,
+          1151
+        ],
+        "colado": [
+          31,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          99,
+          73,
+          246,
+          381
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          73,
+          869,
+          381
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          100,
+          1224,
+          247,
+          1532
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          720,
+          1224,
+          865,
+          1532
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_menino_aldeia": {
+    "folha": "art\\npcs_generated\\npc-06-menino-aldeia-caminhada.png",
+    "escala": 0.32142857142857145,
+    "alvo": 90,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          421,
+          94,
+          545,
+          373
+        ],
+        "colado": [
+          45,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          421,
+          1233,
+          546,
+          1519
+        ],
+        "colado": [
+          45,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          422,
+          855,
+          549,
+          1148
+        ],
+        "colado": [
+          42,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          855,
+          251,
+          1148
+        ],
+        "colado": [
+          36,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          720,
+          855,
+          881,
+          1148
+        ],
+        "colado": [
+          37,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          104,
+          94,
+          232,
+          373
+        ],
+        "colado": [
+          42,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          735,
+          94,
+          860,
+          373
+        ],
+        "colado": [
+          42,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          103,
+          1233,
+          235,
+          1519
+        ],
+        "colado": [
+          42,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          731,
+          1233,
+          861,
+          1519
+        ],
+        "colado": [
+          41,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_guarda": {
+    "folha": "art\\npcs_generated\\npc-07-guarda-caminhada.png",
+    "escala": 0.358974358974359,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          407,
+          75,
+          558,
+          386
+        ],
+        "colado": [
+          38,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          403,
+          1228,
+          554,
+          1540
+        ],
+        "colado": [
+          38,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          407,
+          847,
+          549,
+          1153
+        ],
+        "colado": [
+          37,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          87,
+          847,
+          259,
+          1154
+        ],
+        "colado": [
+          31,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          703,
+          847,
+          884,
+          1155
+        ],
+        "colado": [
+          30,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          75,
+          245,
+          386
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          722,
+          75,
+          876,
+          386
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          1228,
+          249,
+          1540
+        ],
+        "colado": [
+          35,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          717,
+          1228,
+          873,
+          1540
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_padeiro": {
+    "folha": "art\\npcs_generated\\npc-08-padeiro-caminhada.png",
+    "escala": 0.35555555555555557,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          400,
+          71,
+          567,
+          385
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          400,
+          1232,
+          567,
+          1543
+        ],
+        "colado": [
+          36,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          408,
+          849,
+          557,
+          1160
+        ],
+        "colado": [
+          35,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          80,
+          844,
+          259,
+          1163
+        ],
+        "colado": [
+          33,
+          38
+        ],
+        "largura": 128,
+        "corpo": 114,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          707,
+          848,
+          889,
+          1163
+        ],
+        "colado": [
+          32,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          85,
+          76,
+          254,
+          388
+        ],
+        "colado": [
+          33,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          711,
+          71,
+          881,
+          385
+        ],
+        "colado": [
+          35,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          85,
+          1228,
+          255,
+          1544
+        ],
+        "colado": [
+          38,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          707,
+          1228,
+          881,
+          1543
+        ],
+        "colado": [
+          29,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_ancia": {
+    "folha": "art\\npcs_generated\\npc-09-ancia-caminhada.png",
+    "escala": 0.36363636363636365,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          412,
+          74,
+          552,
+          381
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          1232,
+          553,
+          1530
+        ],
+        "colado": [
+          39,
+          43
+        ],
+        "largura": 128,
+        "corpo": 109,
+        "magenta": 1
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          399,
+          853,
+          550,
+          1150
+        ],
+        "colado": [
+          33,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          80,
+          854,
+          253,
+          1150
+        ],
+        "colado": [
+          29,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          711,
+          853,
+          879,
+          1150
+        ],
+        "colado": [
+          32,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          98,
+          74,
+          248,
+          381
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          717,
+          74,
+          867,
+          381
+        ],
+        "colado": [
+          35,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 1
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          97,
+          1232,
+          248,
+          1535
+        ],
+        "colado": [
+          39,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          714,
+          1231,
+          864,
+          1535
+        ],
+        "colado": [
+          33,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_pescador": {
+    "folha": "art\\npcs_generated\\npc-10-pescador-caminhada.png",
+    "escala": 0.36012861736334406,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          408,
+          75,
+          558,
+          385
+        ],
+        "colado": [
+          38,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          407,
+          1229,
+          560,
+          1537
+        ],
+        "colado": [
+          39,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          422,
+          840,
+          548,
+          1154
+        ],
+        "colado": [
+          39,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          90,
+          840,
+          255,
+          1154
+        ],
+        "colado": [
+          31,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          840,
+          888,
+          1154
+        ],
+        "colado": [
+          31,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          95,
+          75,
+          246,
+          385
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          75,
+          874,
+          385
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          1229,
+          246,
+          1537
+        ],
+        "colado": [
+          37,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          723,
+          1229,
+          876,
+          1537
+        ],
+        "colado": [
+          35,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_menina_viajante": {
+    "folha": "art\\npcs_generated\\npc-11-menina-viajante-caminhada.png",
+    "escala": 0.3249097472924188,
+    "alvo": 90,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          421,
+          105,
+          547,
+          381
+        ],
+        "colado": [
+          44,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          421,
+          1235,
+          549,
+          1526
+        ],
+        "colado": [
+          44,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          419,
+          856,
+          552,
+          1149
+        ],
+        "colado": [
+          40,
+          56
+        ],
+        "largura": 128,
+        "corpo": 96,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          856,
+          255,
+          1149
+        ],
+        "colado": [
+          37,
+          56
+        ],
+        "largura": 128,
+        "corpo": 96,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          715,
+          856,
+          883,
+          1149
+        ],
+        "colado": [
+          36,
+          56
+        ],
+        "largura": 128,
+        "corpo": 96,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          105,
+          105,
+          231,
+          381
+        ],
+        "colado": [
+          43,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          735,
+          105,
+          862,
+          381
+        ],
+        "colado": [
+          44,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          1235,
+          242,
+          1526
+        ],
+        "colado": [
+          42,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          723,
+          1235,
+          862,
+          1526
+        ],
+        "colado": [
+          40,
+          57
+        ],
+        "largura": 128,
+        "corpo": 95,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_estalajadeira": {
+    "folha": "art\\npcs_generated\\npc-12-estalajadeira-caminhada.png",
+    "escala": 0.35443037974683544,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          403,
+          67,
+          561,
+          382
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          408,
+          1230,
+          555,
+          1539
+        ],
+        "colado": [
+          39,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          408,
+          847,
+          555,
+          1156
+        ],
+        "colado": [
+          36,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          83,
+          848,
+          267,
+          1156
+        ],
+        "colado": [
+          29,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          712,
+          848,
+          891,
+          1156
+        ],
+        "colado": [
+          31,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          86,
+          67,
+          252,
+          383
+        ],
+        "colado": [
+          35,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          714,
+          67,
+          879,
+          387
+        ],
+        "colado": [
+          34,
+          38
+        ],
+        "largura": 128,
+        "corpo": 114,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          89,
+          1230,
+          253,
+          1540
+        ],
+        "colado": [
+          36,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          1230,
+          879,
+          1540
+        ],
+        "colado": [
+          33,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_agricultor": {
+    "folha": "art\\npcs_generated\\npc-13-agricultor-caminhada.png",
+    "escala": 0.36482084690553745,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          75,
+          553,
+          381
+        ],
+        "colado": [
+          38,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          412,
+          1230,
+          553,
+          1532
+        ],
+        "colado": [
+          38,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          420,
+          846,
+          557,
+          1153
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          89,
+          847,
+          254,
+          1152
+        ],
+        "colado": [
+          31,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          710,
+          847,
+          878,
+          1153
+        ],
+        "colado": [
+          32,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          99,
+          76,
+          245,
+          388
+        ],
+        "colado": [
+          37,
+          38
+        ],
+        "largura": 128,
+        "corpo": 114,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          722,
+          79,
+          862,
+          388
+        ],
+        "colado": [
+          38,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          99,
+          1232,
+          246,
+          1537
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          717,
+          1232,
+          864,
+          1537
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_arquivista": {
+    "folha": "art\\npcs_generated\\npc-14-arquivista-caminhada.png",
+    "escala": 0.3696369636963696,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          412,
+          81,
+          549,
+          383
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          415,
+          1232,
+          546,
+          1532
+        ],
+        "colado": [
+          41,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          412,
+          854,
+          546,
+          1151
+        ],
+        "colado": [
+          36,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          93,
+          854,
+          256,
+          1152
+        ],
+        "colado": [
+          32,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          854,
+          879,
+          1152
+        ],
+        "colado": [
+          32,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          100,
+          81,
+          246,
+          383
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          81,
+          866,
+          383
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          1232,
+          245,
+          1535
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          720,
+          1232,
+          862,
+          1536
+        ],
+        "colado": [
+          35,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_menino_mensageiro": {
+    "folha": "art\\npcs_generated\\npc-15-menino-mensageiro-caminhada.png",
+    "escala": 0.3082191780821918,
+    "alvo": 90,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          414,
+          86,
+          553,
+          377
+        ],
+        "colado": [
+          43,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          413,
+          1232,
+          549,
+          1530
+        ],
+        "colado": [
+          43,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          424,
+          851,
+          547,
+          1149
+        ],
+        "colado": [
+          44,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          90,
+          849,
+          252,
+          1147
+        ],
+        "colado": [
+          37,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          718,
+          851,
+          880,
+          1149
+        ],
+        "colado": [
+          37,
+          60
+        ],
+        "largura": 128,
+        "corpo": 92,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          97,
+          86,
+          245,
+          376
+        ],
+        "colado": [
+          43,
+          62
+        ],
+        "largura": 128,
+        "corpo": 90,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          86,
+          868,
+          379
+        ],
+        "colado": [
+          39,
+          61
+        ],
+        "largura": 128,
+        "corpo": 91,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          94,
+          1232,
+          244,
+          1535
+        ],
+        "colado": [
+          43,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          1232,
+          869,
+          1535
+        ],
+        "colado": [
+          40,
+          58
+        ],
+        "largura": 128,
+        "corpo": 94,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_anciao": {
+    "folha": "art\\npcs_generated\\npc-16-anciao-caminhada.png",
+    "escala": 0.37583892617449666,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          413,
+          83,
+          550,
+          380
+        ],
+        "colado": [
+          41,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          1232,
+          550,
+          1532
+        ],
+        "colado": [
+          41,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          401,
+          851,
+          552,
+          1148
+        ],
+        "colado": [
+          34,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          78,
+          851,
+          251,
+          1148
+        ],
+        "colado": [
+          30,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 1
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          699,
+          851,
+          876,
+          1149
+        ],
+        "colado": [
+          30,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 1
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          83,
+          241,
+          380
+        ],
+        "colado": [
+          34,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          723,
+          83,
+          876,
+          380
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          91,
+          1232,
+          241,
+          1532
+        ],
+        "colado": [
+          34,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          719,
+          1232,
+          869,
+          1532
+        ],
+        "colado": [
+          33,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_costureira": {
+    "folha": "art\\npcs_generated\\npc-17-costureira-caminhada.png",
+    "escala": 0.35,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          64,
+          552,
+          383
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          414,
+          1222,
+          550,
+          1530
+        ],
+        "colado": [
+          41,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          841,
+          549,
+          1150
+        ],
+        "colado": [
+          37,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          93,
+          841,
+          254,
+          1150
+        ],
+        "colado": [
+          35,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          713,
+          841,
+          879,
+          1150
+        ],
+        "colado": [
+          34,
+          44
+        ],
+        "largura": 128,
+        "corpo": 108,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          98,
+          64,
+          244,
+          383
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          724,
+          64,
+          869,
+          383
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          1222,
+          244,
+          1535
+        ],
+        "colado": [
+          42,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          721,
+          1222,
+          863,
+          1535
+        ],
+        "colado": [
+          37,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_mineiro": {
+    "folha": "art\\npcs_generated\\npc-18-mineiro-caminhada.png",
+    "escala": 0.358974358974359,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          399,
+          74,
+          566,
+          385
+        ],
+        "colado": [
+          37,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          396,
+          1222,
+          567,
+          1532
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          399,
+          838,
+          547,
+          1147
+        ],
+        "colado": [
+          34,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          82,
+          838,
+          257,
+          1147
+        ],
+        "colado": [
+          30,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          701,
+          838,
+          890,
+          1147
+        ],
+        "colado": [
+          27,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          86,
+          74,
+          253,
+          385
+        ],
+        "colado": [
+          33,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          708,
+          74,
+          887,
+          385
+        ],
+        "colado": [
+          29,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          78,
+          1222,
+          251,
+          1532
+        ],
+        "colado": [
+          29,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          701,
+          1222,
+          885,
+          1536
+        ],
+        "colado": [
+          26,
+          39
+        ],
+        "largura": 128,
+        "corpo": 113,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_oleira": {
+    "folha": "art\\npcs_generated\\npc-19-oleira-caminhada.png",
+    "escala": 0.3660130718954248,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          415,
+          79,
+          549,
+          384
+        ],
+        "colado": [
+          41,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          415,
+          1230,
+          545,
+          1530
+        ],
+        "colado": [
+          41,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          411,
+          850,
+          548,
+          1152
+        ],
+        "colado": [
+          35,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          93,
+          851,
+          253,
+          1152
+        ],
+        "colado": [
+          33,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          712,
+          851,
+          875,
+          1152
+        ],
+        "colado": [
+          32,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          101,
+          79,
+          244,
+          384
+        ],
+        "colado": [
+          41,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          722,
+          79,
+          860,
+          384
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          100,
+          1232,
+          242,
+          1537
+        ],
+        "colado": [
+          40,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          720,
+          1232,
+          860,
+          1538
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      }
+    }
+  },
+  "npc_carpinteiro": {
+    "folha": "art\\npcs_generated\\npc-20-carpinteiro-caminhada.png",
+    "escala": 0.35331230283911674,
+    "alvo": 112,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          405,
+          75,
+          556,
+          391
+        ],
+        "colado": [
+          39,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "1": {
+        "casa": [
+          3,
+          1
+        ],
+        "caixa_folha": [
+          403,
+          1228,
+          556,
+          1535
+        ],
+        "colado": [
+          37,
+          43
+        ],
+        "largura": 128,
+        "corpo": 109,
+        "magenta": 0
+      },
+      "2": {
+        "casa": [
+          2,
+          1
+        ],
+        "caixa_folha": [
+          410,
+          844,
+          546,
+          1155
+        ],
+        "colado": [
+          39,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "3": {
+        "casa": [
+          2,
+          0
+        ],
+        "caixa_folha": [
+          81,
+          844,
+          262,
+          1155
+        ],
+        "colado": [
+          30,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "9": {
+        "casa": [
+          2,
+          2
+        ],
+        "caixa_folha": [
+          696,
+          844,
+          881,
+          1155
+        ],
+        "colado": [
+          30,
+          42
+        ],
+        "largura": 128,
+        "corpo": 110,
+        "magenta": 0
+      },
+      "10": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          75,
+          248,
+          391
+        ],
+        "colado": [
+          36,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "11": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          718,
+          75,
+          873,
+          391
+        ],
+        "colado": [
+          32,
+          40
+        ],
+        "largura": 128,
+        "corpo": 112,
+        "magenta": 0
+      },
+      "12": {
+        "casa": [
+          3,
+          0
+        ],
+        "caixa_folha": [
+          92,
+          1228,
+          247,
+          1542
+        ],
+        "colado": [
+          34,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      },
+      "13": {
+        "casa": [
+          3,
+          2
+        ],
+        "caixa_folha": [
+          714,
+          1228,
+          872,
+          1542
+        ],
+        "colado": [
+          33,
+          41
+        ],
+        "largura": 128,
+        "corpo": 111,
+        "magenta": 0
+      }
+    }
+  }
+}

@@ -33,7 +33,8 @@ destoa — mesma altura, mesmo contorno, mesmo peso de sombra, pés no chão.
   - prova: `tools/FolhaEventos.tscn`
 - `[x]` **9.** Arma alinhada e legível; a etiqueta da arma virou **dado**, e não
   comentário.
-  - prova: `tools/FolhaArmas.tscn`, `tools/VerificaArmasAlanJuka.tscn`
+  - prova: `tools/VerificaArmasAlanJuka.tscn` (a `FolhaArmas` saiu em 13/09/2026
+    junto com o boneco gerado de gente: a arma equipada não troca mais o desenho)
 - `[~]` **10.** Polimento da arte importada: pés no chão, altura consistente,
   contorno limpo, ruído de compressão removido. **Polir, não refazer.**
 - `[ ]` **11.** Animação das habilidades que as 16 árvores criaram.

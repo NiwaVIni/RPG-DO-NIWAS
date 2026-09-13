@@ -1749,17 +1749,34 @@ func _teste_a_vila_e_o_mesmo_mundo() -> void:
 	_ok(fora.is_empty(), "todo símbolo de mapa de vila está na legenda%s" % (
 		"" if fora.is_empty() else " — " + ", ".join(fora)))
 
-	## Paleta inventada não dá erro: `SpriteFactory` cai no padrão e o morador
-	## sai vestido de outra pessoa. Um teste é a única forma de ver isso, porque
-	## a tela mostra um boneco perfeitamente desenhado.
-	var paleta_ruim: Array[String] = []
-	for id2: String in Vilas.ordem():
+	## Todo morador aponta para um DESENHO que existe. Desde 13/09/2026 não há
+	## boneco gerado de recuo: um `morador` errado seria um buraco na praça.
+	var sem_desenho: Array[String] = []
+	for id2: String in Vilas.ordem() + Vilas.interiores():
 		for n: Dictionary in Vilas.obter(id2).get("npcs", []):
-			var qual := String(n.get("paleta", ""))
-			if not SpriteFactory.PALETAS.has(qual):
-				paleta_ruim.append("%s/%s: '%s'" % [id2, String(n["id"]), qual])
-	_ok(paleta_ruim.is_empty(), "todo morador veste uma paleta que existe%s" % (
-		"" if paleta_ruim.is_empty() else " — " + ", ".join(paleta_ruim)))
+			var qual := String(n.get("morador", ""))
+			var gente := Moradores.unidade(qual)
+			if gente == null or ArteImportada.textura(gente, "parado", SpriteFactory.FRENTE) == null:
+				sem_desenho.append("%s/%s: '%s'" % [id2, String(n["id"]), qual])
+	_ok(sem_desenho.is_empty(), "todo morador tem desenho%s" % (
+		"" if sem_desenho.is_empty() else " — " + ", ".join(sem_desenho)))
+
+	## E cada um dos vinte ANDA com a folha dele: três quadros distintos por
+	## direção. Contado em bytes, porque ter pose na tabela não é ter imagem.
+	var parados: Array[String] = []
+	for i in range(Moradores.quantos()):
+		var mid := String(Moradores.de(i)["id"])
+		var quem := Moradores.unidade(mid)
+		for vista: String in [SpriteFactory.FRENTE, SpriteFactory.COSTAS, SpriteFactory.PERFIL]:
+			var vistos := {}
+			for pose: String in UnitSprite3D.CICLO_PAR + UnitSprite3D.CICLO_IMPAR:
+				var t := SpriteFactory.sprite(quem, pose, vista)
+				if t != null:
+					vistos[hash(t.get_image().get_data())] = true
+			if vistos.size() < 3:
+				parados.append("%s/%s: %d" % [mid, vista, vistos.size()])
+	_ok(parados.is_empty(), "e os vinte andam com três quadros desenhados por direção%s" % (
+		"" if parados.is_empty() else " — " + ", ".join(parados.slice(0, 6))))
 
 	## E o rumo de um morador para quem chega é sempre um CARDEAL. Diagonal cai
 	## fora de `UnitSprite3D.VISTA_DO_FACING` e o morador congela na vista que

@@ -192,14 +192,6 @@ const DIVERGENCIA_ACEITA := {
 	"Léo": "lâmina negra de ficha — a arte final atual mostra espada clara",
 }
 
-## Estes personagens já mudaram de identidade mecânica, mas a folha importada
-## antiga ainda pinta a arma velha no corpo. Até a arte final nova entrar, eles
-## usam o gerador 2D, que desenha pistola/rifle de verdade.
-## Lista reservada para personagens que precisem cair no gerador 2D mesmo tendo
-## arte importada. Fica vazia porque Lucca ganhou uma folha HD limpa e volta a
-## usar o mesmo caminho visual do restante do elenco.
-const FORCAR_GERADOR: Array[String] = []
-
 ## Família do bestiário -> arquétipo da folha.
 ##
 ## Seis casam de primeira. Dois são aproximações que eu escolhi e vale dizer
@@ -414,6 +406,38 @@ const POSE_PARA_COLUNA := {
 	"escalar": {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL_B},
 }
 
+## A caminhada dos MORADORES, que é desenhada de verdade.
+##
+## A folha dos heróis tem um desenho por direção de frente e de costas, e o
+## passo é DERIVADO (ver `DERIVADA_CHAPADA`). A dos moradores tem três quadros
+## por direção — contato, passagem, contato —, e derivar em cima deles seria
+## deformar arte que já anda. Então para eles cada pose do ciclo aponta para o
+## quadro próprio, sem derivada nenhuma.
+##
+## Os índices 0, 1, 2 e 3 são os de sempre (passagem de frente, de costas, de
+## perfil e o primeiro contato de perfil). Os contatos que a folha dos heróis não
+## tem ganharam 9 a 13; ver `tools/recorta_npcs.py`.
+##
+## O ciclo par do `UnitSprite3D` é `andar_a, salto, andar_a2, andar_b` e o ímpar
+## `andar_b, salto2, andar_b2, andar_a`. A tabela faz os dois lerem
+## contato A, passagem, contato B, passagem — e passagem, contato B, passagem,
+## contato A —, que é a caminhada inteira da folha em cada casa andada.
+const PREFIXO_MORADOR := "npc_"
+const MORADOR_PERFIL_B := 9
+const MORADOR_FRENTE_A := 10
+const MORADOR_FRENTE_B := 11
+const MORADOR_COSTAS_A := 12
+const MORADOR_COSTAS_B := 13
+const _CONTATO_A := {"frente": MORADOR_FRENTE_A, "costas": MORADOR_COSTAS_A, "perfil": PERFIL_B}
+const _PASSAGEM := {"frente": FRENTE, "costas": COSTAS, "perfil": PERFIL}
+const _CONTATO_B := {"frente": MORADOR_FRENTE_B, "costas": MORADOR_COSTAS_B, "perfil": MORADOR_PERFIL_B}
+const CAMINHADA_DE_MORADOR := {
+	"andar_a": _CONTATO_A, "salto": _PASSAGEM, "andar_a2": _CONTATO_B, "andar_b": _PASSAGEM,
+	"salto2": _CONTATO_B, "andar_b2": _PASSAGEM,
+	"correr_a": _CONTATO_A, "correr_ar": _PASSAGEM, "correr_b": _CONTATO_B,
+	"escalar": _PASSAGEM,
+}
+
 ## Poses que NÃO têm célula própria e são DERIVADAS de outra.
 ##
 ## A folha dá uma imagem por direção, e o jogo pede duas: parado e `parado2`,
@@ -606,8 +630,10 @@ static func arquetipo_de(u: TacticalUnit) -> String:
 	if u == null:
 		return ""
 	if u.is_ally:
-		if FORCAR_GERADOR.has(u.unit_name):
-			return ""
+		## Morador: o arquétipo é o próprio id dele em `Moradores`, que vai em
+		## `palette_key` porque a vila troca o `unit_name` pelo nome da pessoa.
+		if not Moradores.por_id(u.palette_key).is_empty():
+			return u.palette_key
 		return String(ARQUETIPO_DE_HEROI.get(u.unit_name, ""))
 	## O inimigo guarda a família em `role_name`, mas agora com o papel colado
 	## ("Ecos · Suporte"). A ficha de origem é a fonte confiável.
@@ -649,6 +675,11 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 			desejada = 3
 		elif pose in ["andar_b", "andar_b2", "correr_b"]:
 			desejada = 9
+	## Morador andando: o quadro desenhado da folha dele, sem derivada.
+	if arquetipo.begins_with(PREFIXO_MORADOR) and CAMINHADA_DE_MORADOR.has(pose):
+		var quadro := int((CAMINHADA_DE_MORADOR[pose] as Dictionary).get(vista, -1))
+		if quadro >= 0 and ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quadro]):
+			return {"coluna": quadro, "derivada": ""}
 	if desejada < 0:
 		return vazio
 	var coluna := _coluna_existente(arquetipo, desejada, vista)
@@ -688,22 +719,14 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	if arq == "":
 		return null
 
-	## A ARMA EQUIPADA vence a arte desenhada.
+	## A ARMA EQUIPADA NÃO troca o desenho. Decisão do cliente em 13/09/2026.
 	##
-	## Este é o preço do sistema, e é melhor pagá-lo à vista. A folha traz a arma
-	## PINTADA no corpo: o besteiro tem uma besta, o mago tem um cajado roxo. Se
-	## o jogador puser um martelo na mão do besteiro, a arte desenhada mostraria
-	## a besta — e o cliente pediu, com todas as letras, que trocar de arma
-	## apareça no personagem.
-	##
-	## Então quem equipa alguma coisa volta para o boneco gerado, que sabe
-	## desenhar as doze armas. Quem está com a arma de identidade fica com a arte
-	## desenhada, que é o caso padrão e o que se vê na maior parte do tempo.
-	##
-	## Feio? É um degrau visível. Mas a alternativa é a tela mentir sobre o que a
-	## pessoa está segurando, e isso não é negociável.
-	if u.arma_id != "":
-		return null
+	## Até ali, quem equipava uma arma do arsenal voltava para o boneco gerado,
+	## que sabia desenhar as doze armas — e o personagem trocava de estilo e de
+	## resolução ao abrir o baú. O cliente mandou eliminar os bonecos gerados de
+	## gente: herói e morador só aparecem desenhados. O preço é dito: a arma
+	## equipada aparece na ficha e nos números, e o corpo continua com a arma
+	## pintada na folha.
 	var escolha := resolver(arq, pose, vista)
 	var coluna := int(escolha.get("coluna", -1))
 	if coluna < 0:

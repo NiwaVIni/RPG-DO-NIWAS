@@ -149,13 +149,11 @@ func _teste_a_caminhada_tem_quatro_imagens() -> void:
 	for nome: String in Identidades.nomes():
 		var u := UnitFactory.do_personagem(nome, "vanguarda", 8)
 		if not ArteImportada.cobre(u):
-			if not ArteImportada.FORCAR_GERADOR.has(nome):
-				sem_arte.append(nome)
+			sem_arte.append(nome)
 		for vista: String in ["frente", "costas", "perfil"]:
 			var vistos: Array[String] = []
 			for pose: String in UnitSprite3D.CICLO_PAR:
-				var tex := ArteImportada.textura(u, pose, vista) \
-					if ArteImportada.cobre(u) else SpriteFactory.sprite(u, pose, vista)
+				var tex := ArteImportada.textura(u, pose, vista)
 				if tex == null:
 					continue
 				## A ASSINATURA da imagem, e nao a textura: duas texturas
@@ -167,7 +165,7 @@ func _teste_a_caminhada_tem_quatro_imagens() -> void:
 					vistos.append(chave)
 			if vistos.size() < 4:
 				pobres.append("%s/%s: %d" % [nome, vista, vistos.size()])
-	_ok(sem_arte.is_empty(), "a arte desenhada cobre todos, menos os gerados de propósito%s" % (
+	_ok(sem_arte.is_empty(), "a arte desenhada cobre todos%s" % (
 		"" if sem_arte.is_empty() else " — sem: " + ", ".join(sem_arte)))
 	_ok(pobres.is_empty(),
 		"e o ciclo de caminhada tem quatro imagens distintas em toda vista%s" % (
@@ -1211,16 +1209,16 @@ func _teste_orcamento_das_armas() -> void:
 			"" if intrusas.is_empty() else " — " + ", ".join(intrusas)))
 
 
-## O pedido do cliente, medido: equipar espada em quem usava arco muda o
-## PERSONAGEM, e trocar madeira por ferro muda de novo.
+## Equipar muda a FICHA — Golpe, alcance, passo —, e o desenho continua o da
+## folha.
 ##
-## Este teste desenha os sprites de verdade e compara os bytes. É mais caro
-## que conferir a string `u.arma`, e existe assim de propósito: conferir a
-## string só prova que a etiqueta mudou. Comparar a imagem prova que a TELA
-## mudou, que é o que foi pedido — e pega o caso em que alguém acrescenta a
-## arma ao catálogo e esquece de desenhar, deixando o `match` cair no `_`.
+## Até 13/09/2026 este teste cobrava o contrário: cada arma trocava o corpo por
+## um boneco gerado com a arma na mão. O cliente decidiu que gente só aparece
+## desenhada e mandou eliminar os bonecos gerados. O teste continua desenhando
+## os sprites de verdade e comparando bytes, porque é a imagem que prova o que
+## a TELA mostra — agora para cobrar que nenhuma arma tire alguém da arte.
 func _teste_equipar_muda_ficha_e_desenho() -> void:
-	print("\n[equipar muda a ficha E o desenho]")
+	print("\n[equipar muda a ficha, e o desenho continua o da folha]")
 	var l := PartyLoadout.sugestao()
 
 	var alan := UnitFactory.do_personagem("Alan", l.build_de("Alan"), l.nivel,
@@ -1278,38 +1276,26 @@ func _teste_equipar_muda_ficha_e_desenho() -> void:
 	_ok(longa.move_range == descalco.move_range - 1,
 		"quem carrega a longa anda uma casa a menos")
 
-	## --- A prova de que a TELA muda ---
+	## --- E a TELA continua sendo a arte desenhada ---
 	##
-	## Um desenho por arma, todos do mesmo personagem na mesma pose. Dois
-	## iguais significam duas armas indistinguíveis no tabuleiro.
-	var vistos := {}
-	var iguais: Array[String] = []
-	var sem_desenho: Array[String] = []
-	## O corpo da prova é neutro: o que se mede aqui é a troca real de desenho,
-	## não o gosto visual de uma pessoa específica.
-	##
-	## MV carrega uma harpa, que não é equipável por ninguém: qualquer arma
-	## do catálogo na mão dela TEM de mudar a imagem, sem exceção defensável.
+	## Até 13/09/2026 cada arma trocava o corpo por um boneco gerado com a arma
+	## na mão. O cliente decidiu que gente só aparece desenhada: a arma equipada
+	## muda a ficha (acima), e o corpo continua o da folha. Este bloco cobra
+	## isso — nenhuma arma do baú pode tirar o personagem da arte desenhada.
 	var corpo := "MV"
 	var base := UnitFactory.do_personagem(corpo, l.build_de(corpo), l.nivel,
 		l.progresso_de(corpo))
 	var nu := _assinatura_do_sprite(base)
+	var trocou: Array[String] = []
 	for id in Armory.ids():
 		var u := UnitFactory.do_personagem(corpo, l.build_de(corpo), l.nivel,
 			l.progresso_de(corpo), id)
-		var chave := _assinatura_do_sprite(u)
-		if chave == nu:
-			sem_desenho.append(id)
-		elif vistos.has(chave):
-			iguais.append("%s == %s" % [id, vistos[chave]])
-		else:
-			vistos[chave] = id
-	_ok(sem_desenho.is_empty(),
-		"toda arma equipada muda o sprite%s" % (
-			"" if sem_desenho.is_empty() else " — sem desenho: " + ", ".join(sem_desenho)))
-	_ok(iguais.is_empty(),
-		"e nenhuma dupla sai igual no tabuleiro%s" % (
-			"" if iguais.is_empty() else " — " + ", ".join(iguais)))
+		if _assinatura_do_sprite(u) != nu:
+			trocou.append(id)
+	_ok(nu != 0 and ArteImportada.cobre(base), "%s sai com a arte desenhada" % corpo)
+	_ok(trocou.is_empty(),
+		"e nenhuma arma equipada troca o desenho dela%s" % (
+			"" if trocou.is_empty() else " — trocam: " + ", ".join(trocou)))
 
 
 ## Os bytes do sprite parado, de frente. Serve só para comparar desenhos
@@ -1555,20 +1541,31 @@ func _teste_arte_importada() -> void:
 	_ok(ArteImportada.textura(ronin, "parado", SpriteFactory.FRENTE) != null,
 		"e com a arma de identidade sai a arte desenhada")
 
-	## Com uma arma equipada, cede a vez para o gerador — senão a folha mostraria
-	## a espada longa dele enquanto a ficha declara um martelo.
+	## Com uma arma equipada, CONTINUA desenhado. Decisão do cliente em
+	## 13/09/2026: gente só aparece com arte desenhada. A arma equipada muda a
+	## ficha, e o corpo segue com a arma pintada na folha.
 	var armado := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
 		l.progresso_de("Ronin"), "martelo_simples")
-	_ok(ArteImportada.textura(armado, "parado", SpriteFactory.FRENTE) == null,
-		"com martelo equipado, a arte desenhada sai de cena")
-	_ok(SpriteFactory.sprite(armado, "parado", SpriteFactory.FRENTE) != null,
-		"e o gerador responde, com o martelo na mão")
-
-	## O retrato NÃO cede: a cara da pessoa não muda quando ela troca de espada.
+	var desarmado := ArteImportada.textura(ronin, "parado", SpriteFactory.FRENTE)
+	var com_martelo := ArteImportada.textura(armado, "parado", SpriteFactory.FRENTE)
+	_ok(com_martelo != null and desarmado != null
+			and com_martelo.get_image().get_data() == desarmado.get_image().get_data(),
+		"com martelo equipado, a arte desenhada continua em cena")
+	var no_campo := SpriteFactory.sprite(armado, "parado", SpriteFactory.FRENTE)
+	_ok(no_campo != null and com_martelo != null
+			and no_campo.get_image().get_data() == com_martelo.get_image().get_data(),
+		"e o campo mostra essa mesma arte, e não um boneco gerado")
 	_ok(ArteImportada.retrato(armado, 48) != null,
-		"mas o retrato continua sendo o dela — cara não muda com a arma")
+		"e o retrato continua sendo o dela")
 
-	## Quem não está na folha continua gerado, e isso é caso normal.
+	## O gerador NÃO desenha gente. É o que torna a arte desenhada obrigatória:
+	## quem é gente e não tem folha fica sem imagem, em vez de ganhar um boneco.
+	var sem_folha := TacticalUnit.new()
+	sem_folha.unit_name = "Ninguém do elenco"
+	sem_folha.is_ally = true
+	_ok(SpriteFactory.gerar(sem_folha, "parado", SpriteFactory.FRENTE) == null,
+		"o gerador se recusa a desenhar gente")
+
 	## A cadeia de recuo: um herói de quatro células atacando NÃO pode voltar a
 	## ser gerado no meio do golpe. Se voltasse, o personagem trocaria de estilo
 	## dentro do próprio ataque, que é mais feio que o boneco gerado.
@@ -1628,12 +1625,11 @@ func _teste_resolucao_da_arte() -> void:
 		"todas as células desenhadas têm a mesma altura — %s" % str(alturas.keys()))
 
 	## A conta do tamanho em mundo, refeita: pixel_size × altura da textura.
-	var gerado := SpriteFactory.sprite(
-		UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
-			l.progresso_de("Ronin"), "martelo_simples"),
-		"parado", SpriteFactory.FRENTE)
+	## O corpo de prova de 80 linhas é uma CRIATURA: desde 13/09/2026 o gerador
+	## não desenha gente, e bicho é o único caminho que ainda sai dele.
+	var gerado := SpriteFactory.gerar(_bicho_de_prova(), "parado", SpriteFactory.FRENTE)
 	_ok(gerado != null and gerado.get_height() == SpriteFactory.A,
-		"o gerador continua desenhando em %d linhas" % SpriteFactory.A)
+		"o gerador continua desenhando bicho em %d linhas" % SpriteFactory.A)
 	var mundo_desenhado := _altura_em_mundo(desenhado)
 	var mundo_gerado := _altura_em_mundo(gerado)
 	_ok(absf(mundo_desenhado - mundo_gerado) < 0.0001,
@@ -1736,6 +1732,15 @@ func _dono_de(arquetipo: String) -> String:
 	return "Ronin"
 
 
+## Um bicho sem folha, para exercitar o gerador — que só desenha criatura.
+func _bicho_de_prova() -> TacticalUnit:
+	var u := TacticalUnit.new()
+	u.unit_name = "Eco de prova"
+	u.palette_key = "inimigo_ecos"
+	u.is_ally = false
+	return u
+
+
 ## As poses dos eventos que o combate já resolvia e não desenhava.
 ##
 ## Errar, segurar posição, usar item, morrer, correr e subir degrau. O defeito
@@ -1764,12 +1769,12 @@ func _teste_poses_de_evento() -> void:
 	## Nenhuma pose nova pode ser IGUAL à parada: pose que não muda o desenho é
 	## animação que não acontece.
 	var l := PartyLoadout.sugestao()
-	var armado := UnitFactory.do_personagem("Ronin", l.build_de("Ronin"), l.nivel,
-		l.progresso_de("Ronin"), "martelo_simples")
-	var parado := SpriteFactory.sprite(armado, "parado", SpriteFactory.PERFIL)
+	## Pelo gerador, que desde 13/09/2026 só desenha bicho.
+	var bicho := _bicho_de_prova()
+	var parado := SpriteFactory.gerar(bicho, "parado", SpriteFactory.PERFIL)
 	var iguais: Array[String] = []
 	for pose in novas:
-		var t := SpriteFactory.sprite(armado, pose, SpriteFactory.PERFIL)
+		var t := SpriteFactory.gerar(bicho, pose, SpriteFactory.PERFIL)
 		if t == null or t.get_image().get_data() == parado.get_image().get_data():
 			iguais.append(pose)
 	_ok(iguais.is_empty(), "e nenhuma delas sai igual ao parado%s" % (
@@ -1805,8 +1810,6 @@ func _teste_poses_de_evento() -> void:
 	var morte_igual: Array[String] = []
 	var morte_em_pe: Array[String] = []
 	for quem: String in Identidades.nomes():
-		if ArteImportada.FORCAR_GERADOR.has(quem):
-			continue
 		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
 			l.progresso_de(quem))
 		var em_pe := ArteImportada.textura(u, "parado", SpriteFactory.FRENTE)

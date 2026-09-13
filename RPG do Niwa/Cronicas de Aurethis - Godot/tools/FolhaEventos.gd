@@ -21,11 +21,10 @@ extends Node
 ## alguém saindo da linha do golpe e não alguém tropeçando. Isso é olho, e é
 ## para isso que esta folha existe.
 ##
-## Cada linha traz o mesmo personagem nas duas fontes: **em cima a arte
-## desenhada, embaixo o boneco gerado**. É de propósito que os dois fiquem
-## colados, porque as poses novas são justamente onde os dois mais divergem —
-## a folha desenhada não tem quadro de corrida nem de esquiva, então lá elas
-## caem em aproximações, e aqui dá para ver o tamanho da aproximação.
+## Cada linha traz um personagem com a arte desenhada. A folha desenhada não tem
+## quadro de corrida nem de esquiva, então lá elas caem em aproximações, e aqui
+## dá para ver o tamanho da aproximação. (Até 13/09/2026 havia uma segunda linha
+## com o boneco gerado; o cliente mandou eliminar os bonecos gerados de gente.)
 ##
 ##   godot --headless --path . res://tools/FolhaEventos.tscn
 
@@ -58,11 +57,6 @@ func _ready() -> void:
 		var u := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
 			l.progresso_de(nome))
 		linhas.append([nome + " (desenhado)", u])
-		## O MESMO personagem com arma equipada: aí a arte desenhada cede a vez
-		## e quem responde é o gerador. É o par que interessa comparar.
-		linhas.append([nome + " (gerado)", UnitFactory.do_personagem(
-			nome, l.build_de(nome), l.nivel, l.progresso_de(nome),
-			"martelo_simples")])
 	for ed: EnemyData in _bichos():
 		linhas.append([ed.enemy_name + " (bicho)", UnitFactory.do_inimigo(ed)])
 

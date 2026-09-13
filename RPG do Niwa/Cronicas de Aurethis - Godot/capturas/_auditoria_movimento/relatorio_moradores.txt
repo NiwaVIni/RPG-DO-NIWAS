@@ -1,0 +1,105 @@
+
+== MORADORES (arquetipos) ==
+  [OK ] npc_mercador                       folha:npc_mercador         alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_ferreiro                       folha:npc_ferreiro         alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_moradora                       folha:npc_moradora         alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_menina_aldeia                  folha:npc_menina_aldeia    alt 0.82  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_herborista                     folha:npc_herborista       alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_menino_aldeia                  folha:npc_menino_aldeia    alt 0.82  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_guarda                         folha:npc_guarda           alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_padeiro                        folha:npc_padeiro          alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_ancia                          folha:npc_ancia            alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_pescador                       folha:npc_pescador         alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_menina_viajante                folha:npc_menina_viajante  alt 0.82  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_estalajadeira                  folha:npc_estalajadeira    alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_agricultor                     folha:npc_agricultor       alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_arquivista                     folha:npc_arquivista       alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_menino_mensageiro              folha:npc_menino_mensageiro alt 0.82  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_anciao                         folha:npc_anciao           alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_costureira                     folha:npc_costureira       alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_mineiro                        folha:npc_mineiro          alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_oleira                         folha:npc_oleira           alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+  [OK ] npc_carpinteiro                    folha:npc_carpinteiro      alt 1.02  andar[fre 3, cos 3, dir 3, esq 3]  correr[fre 3, cos 3, dir 3, esq 3]
+         aviso: andar e correr mostram os MESMOS desenhos em frente
+         aviso: andar e correr mostram os MESMOS desenhos em costas
+         aviso: andar e correr mostram os MESMOS desenhos em direita
+         aviso: andar e correr mostram os MESMOS desenhos em esquerda
+folha -> C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/capturas/_auditoria_movimento/folha_moradores.png
+
+== RESUMO: 0 falha(s) ==

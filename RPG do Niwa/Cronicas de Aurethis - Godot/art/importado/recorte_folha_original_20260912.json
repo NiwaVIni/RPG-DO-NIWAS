@@ -1,0 +1,386 @@
+{
+  "bill_final": {
+    "folha": "C:/Users/Jennifer/Documents/Codex/2026-08-22/https-www-youtube-com-watch-v/outputs\\testes_bill_v3_sage_ref/bill_v3_sage_ref_sheet_original.png",
+    "fundo": [
+      18,
+      21,
+      28
+    ],
+    "tol": 9,
+    "escala": 0.38513513513513514,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          62,
+          118,
+          367,
+          413
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          7,
+          38
+        ]
+      },
+      "1": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          433,
+          118,
+          702,
+          413
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          14,
+          38
+        ]
+      },
+      "2": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          767,
+          124,
+          994,
+          413
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          28,
+          40
+        ]
+      },
+      "3": {
+        "casa": [
+          0,
+          3
+        ],
+        "caixa_folha": [
+          1054,
+          116,
+          1308,
+          414
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          6,
+          37
+        ]
+      },
+      "4": {
+        "casa": [
+          0,
+          4
+        ],
+        "caixa_folha": [
+          1381,
+          114,
+          1655,
+          411
+        ],
+        "tamanho": [
+          130,
+          160
+        ],
+        "colado": [
+          21,
+          37
+        ]
+      },
+      "5": {
+        "casa": [
+          1,
+          0
+        ],
+        "caixa_folha": [
+          76,
+          503,
+          399,
+          791
+        ],
+        "tamanho": [
+          166,
+          160
+        ],
+        "colado": [
+          39,
+          41
+        ]
+      },
+      "6": {
+        "casa": [
+          1,
+          1
+        ],
+        "caixa_folha": [
+          425,
+          509,
+          660,
+          793
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          18,
+          42
+        ]
+      },
+      "7": {
+        "casa": [
+          1,
+          3
+        ],
+        "caixa_folha": [
+          1097,
+          650,
+          1352,
+          803
+        ],
+        "tamanho": [
+          156,
+          160
+        ],
+        "colado": [
+          2,
+          93
+        ]
+      },
+      "8": {
+        "casa": [
+          1,
+          2
+        ],
+        "caixa_folha": [
+          702,
+          462,
+          1074,
+          803
+        ],
+        "tamanho": [
+          150,
+          160
+        ],
+        "colado": [
+          3,
+          20
+        ]
+      }
+    }
+  },
+  "mv_final": {
+    "folha": "C:/Users/Jennifer/Documents/Codex/2026-08-22/https-www-youtube-com-watch-v/outputs\\testes_mv_v2_holy_knight_tactics/mv_v2_holy_knight_tactics_sheet_original.png",
+    "fundo": [
+      31,
+      33,
+      41
+    ],
+    "tol": 9,
+    "escala": 0.35625,
+    "celulas": {
+      "0": {
+        "casa": [
+          0,
+          0
+        ],
+        "caixa_folha": [
+          49,
+          109,
+          318,
+          428
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          9,
+          38
+        ]
+      },
+      "1": {
+        "casa": [
+          0,
+          1
+        ],
+        "caixa_folha": [
+          438,
+          111,
+          690,
+          428
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          26,
+          39
+        ]
+      },
+      "2": {
+        "casa": [
+          0,
+          2
+        ],
+        "caixa_folha": [
+          726,
+          113,
+          902,
+          428
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          30,
+          39
+        ]
+      },
+      "3": {
+        "casa": [
+          0,
+          3
+        ],
+        "caixa_folha": [
+          963,
+          126,
+          1223,
+          428
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          22,
+          44
+        ]
+      },
+      "4": {
+        "casa": [
+          0,
+          4
+        ],
+        "caixa_folha": [
+          1336,
+          73,
+          1563,
+          428
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          26,
+          25
+        ]
+      },
+      "5": {
+        "casa": [
+          1,
+          0
+        ],
+        "caixa_folha": [
+          56,
+          546,
+          451,
+          831
+        ],
+        "tamanho": [
+          166,
+          160
+        ],
+        "colado": [
+          22,
+          50
+        ]
+      },
+      "6": {
+        "casa": [
+          1,
+          1
+        ],
+        "caixa_folha": [
+          424,
+          541,
+          662,
+          831
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          18,
+          48
+        ]
+      },
+      "7": {
+        "casa": [
+          1,
+          3
+        ],
+        "caixa_folha": [
+          1012,
+          699,
+          1312,
+          829
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          3,
+          105
+        ]
+      },
+      "8": {
+        "casa": [
+          1,
+          2
+        ],
+        "caixa_folha": [
+          692,
+          470,
+          994,
+          843
+        ],
+        "tamanho": [
+          128,
+          160
+        ],
+        "colado": [
+          10,
+          19
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+
+== VILAS (moradores passeando pelo relogio do jogo) ==
+  [OK ] selane_docas/selane_mestra               folha    passos  6  casas 3  min imagens/passo 3
+  [OK ] selane_docas/selane_barqueiro            folha    passos  7  casas 4  min imagens/passo 3
+  [OK ] selane_docas/selane_menina               folha    passos  6  casas 4  min imagens/passo 3
+  [OK ] selane_docas/selane_velho                folha    passos  6  casas 4  min imagens/passo 3
+  [OK ] ravena_praca/ravena_ferreira             folha    passos  6  casas 5  min imagens/passo 3
+  [OK ] ravena_praca/ravena_taberneiro           folha    passos  6  casas 4  min imagens/passo 3
+  [OK ] ravena_praca/ravena_guarda               folha    passos  6  casas 6  min imagens/passo 3
+  [OK ] marcos_posto/marcos_cartografo           folha    passos  5  casas 5  min imagens/passo 3
+  [OK ] marcos_posto/marcos_carroceira           folha    passos  7  casas 5  min imagens/passo 3
+  [OK ] kernvalt_guarda/kernvalt_sargento        folha    passos  7  casas 4  min imagens/passo 3
+  [OK ] kernvalt_guarda/kernvalt_recruta         folha    passos  6  casas 4  min imagens/passo 3
+  [OK ] corvan_bocamina/corvan_capataz           folha    passos  6  casas 5  min imagens/passo 3
+  [OK ] corvan_bocamina/corvan_lanterneira       folha    passos  5  casas 5  min imagens/passo 3
+  [OK ] corvan_bocamina/corvan_garoto            folha    passos  7  casas 6  min imagens/passo 3
+  [OK ] selane_armazem/selane_armazenista        folha    passos  7  casas 6  min imagens/passo 3
+  [OK ] ravena_taberna/ravena_serva              folha    passos  6  casas 3  min imagens/passo 3
+  [OK ] ravena_taberna/ravena_hospede            folha    passos  6  casas 4  min imagens/passo 3
+  [OK ] marcos_abrigo/marcos_viajante            folha    passos  6  casas 5  min imagens/passo 3
+  [OK ] kernvalt_corpo/kernvalt_armeiro          folha    passos  7  casas 6  min imagens/passo 3
+  [OK ] corvan_casa/corvan_mae                   folha    passos  6  casas 5  min imagens/passo 3
+
+== RESUMO: 0 falha(s) ==
