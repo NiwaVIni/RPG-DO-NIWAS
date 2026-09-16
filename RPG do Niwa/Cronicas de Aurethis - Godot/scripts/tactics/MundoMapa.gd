@@ -35,12 +35,41 @@ extends RefCounted
 ## porque as regras de alcance precisam ser testáveis sem abrir janela — e é o
 ## teste de TRAVA que justifica isso sozinho (ver `alcancaveis`).
 
+## --- Macrobiomas ----------------------------------------------------------
+##
+## O mundo é o que o Codex pintou (art/world_maps_conceitos/v1): quatro regiões,
+## cada uma com quatro vilas e uma construção principal, e cinco dungeons.
+## Decisão do cliente de 16/09/2026 (ADR-020): os nomes são os do Codex e os
+## antigos (Selane, Ravena, Kernvalt...) saíram do jogo.
+##
+## A ORDEM do array é a ordem da campanha. Cada macrobioma abre quando o
+## castelo do anterior cai — regra escolhida pelo cliente (ADR-008 deixava a
+## trava para ele). "Cair" é vencer o campo `trono` do castelo; o meio de
+## travessia que abre a fronteira é ganho ali (ver MEIOS).
+const MACROBIOMAS := [
+	{"id": "valeclaro", "nome": "Costa de Valeclaro",
+		"arte": "res://art/world_maps_conceitos/v1/01-costa-de-valeclaro.png",
+		"castelo": "vigilia_verde"},
+	{"id": "ambar", "nome": "Escarpas de Âmbar",
+		"arte": "res://art/world_maps_conceitos/v1/02-escarpas-de-ambar.png",
+		"castelo": "sol_de_bronze"},
+	{"id": "fiordes", "nome": "Coroa dos Fiordes",
+		"arte": "res://art/world_maps_conceitos/v1/03-coroa-dos-fiordes.png",
+		"castelo": "mosteiro_aurora"},
+	{"id": "veu_rubro", "nome": "Caldeiras do Véu Rubro",
+		"arte": "res://art/world_maps_conceitos/v1/04-caldeiras-do-veu-rubro.png",
+		"castelo": "bastiao_fornalhas"},
+]
+
 ## --- Meios de travessia -------------------------------------------------
 ##
-## `a_pe` é o único que ninguém precisa ganhar. Os outros três são destravados
+## `a_pe` é o único que ninguém precisa ganhar. Os outros são destravados
 ## VENCENDO um campo, e a escolha de qual campo é o coração do desenho: se o
 ## meio que abre uma região só puder ser ganho DENTRO dela, o mundo tranca.
 ## `CenariosTests` cobra isso — ver o teste da trava.
+##
+## As três passagens são as fronteiras entre macrobiomas: cada uma se ganha no
+## trono do castelo da região anterior.
 const MEIOS := {
 	"a_pe": {
 		"nome": "A pé",
@@ -50,159 +79,287 @@ const MEIOS := {
 	"barca": {
 		"nome": "Barca",
 		"ganha_em": "porto",
-		"descricao": "Casco raso, para água parada e canal de maré.",
+		"descricao": "Casco raso, para costa e caverna de maré.",
 	},
-	"corda": {
-		"nome": "Corda e cravo",
-		"ganha_em": "escarpa",
-		"descricao": "O que separa uma encosta de um paredão.",
+	"passagem_ambar": {
+		"nome": "Salvo-conduto da Vigília Verde",
+		"ganha_em": "patio",
+		"descricao": "Com o castelo caído, a estrada para o deserto abre.",
 	},
-	"tunel": {
-		"nome": "Lanterna de mina",
-		"ganha_em": "cripta",
-		"descricao": "Sem ela, um túnel é um buraco.",
+	"passagem_fiordes": {
+		"nome": "Selo do Sol de Bronze",
+		"ganha_em": "salao",
+		"descricao": "O palácio vencido libera a rota das caravanas para o norte.",
+	},
+	"passagem_caldeiras": {
+		"nome": "Chave do Mosteiro da Aurora",
+		"ganha_em": "geleira",
+		"descricao": "O mosteiro guardava a única descida para as caldeiras.",
 	},
 }
 
 ## --- Regiões ------------------------------------------------------------
 ##
-## `pos` é a coordenada no desenho do mapa-múndi, em casas de uma grade de
-## 12×8. Fica aqui, e não na tela, pelo mesmo motivo que o bioma fica no mapa e
-## não no construtor: quem sabe que Kernvalt é ao norte é a geografia, e a tela
-## só sabe desenhar pontos e linhas.
+## Cada lugar marcado numa das quatro pinturas. `bioma` diz em qual; `pos` é a
+## posição na PINTURA, de 0 a 1 em cada eixo (a arte é 1448×1086), medida
+## olhando o desenho: o ponto cai em cima da vila, do castelo ou da entrada.
+## `tipo` é "vila", "castelo" ou "dungeon" e só muda o marcador.
 ##
-## `campos` são os ids de `TerrainMaps` que acontecem ali. Uma região com mais
-## de um campo é uma região com mais de uma batalha — é assim que o castelo tem
-## cinco e a estrada tem um.
+## `campos` são os ids de `TerrainMaps` que acontecem ali. Os vinte campos que
+## já existiam foram distribuídos pelo que cada um é: o porto no porto, a
+## cripta na necrópole, a mina na forja sob a geleira.
 ##
-## `vila` é opcional, e **a maior parte das regiões não tem uma**. Isso é
-## desenho e não pendência: um povoado dentro da caldeira de Vurn, ou no
-## castelo que é o alvo da campanha, contaria uma história que a descrição da
-## própria região desmente. Pôr vila nas doze deixaria o mapa uniforme, e mapa
-## uniforme é mapa sem geografia — o que faz Ravena valer a parada é justamente
-## não haver outra depois dela.
+## `vila` é opcional: só existe onde há povoado com mapa por onde andar (os
+## cinco de `Vilas`). As outras vilas pintadas ainda não têm interior, e um
+## botão que abre uma vila vazia seria pior que botão nenhum.
 ##
-## Onde existe, ela é `{"id", "nome", "porte", "descricao"}`. `porte` é
-## "posto" | "vila" | "cidade", e é geografia e não interface: quantas pessoas
-## moram ali é o que decide quantos NPCs cabem, e essa conta é da Divisão 4.
-##
-## A regra dura: **a região de INICIO tem de ter vila.** Sem isso o recurso
-## existe e o jogador só descobre horas depois, que é o mesmo que não existir —
-## a lição que este projeto já pagou duas vezes.
+## A regra dura continua: **a região de INICIO tem de ter vila.**
 const REGIOES := {
-	"selane": {
-		"nome": "Porto de Selane",
-		"descricao": "Onde o grupo desembarca, e a única saída é para dentro.",
-		"pos": Vector2i(1, 6), "campos": ["porto"],
-		"vila": {"id": "selane_docas", "nome": "Docas de Selane", "porte": "cidade",
+	## Costa de Valeclaro
+	"porto_das_velas": {
+		"nome": "Porto das Velas", "bioma": "valeclaro", "tipo": "vila",
+		"descricao": "Onde o grupo desembarca: píeres, barcos e o farol no promontório.",
+		"pos": Vector2(0.20, 0.72), "campos": ["porto"],
+		"vila": {"id": "selane_docas", "nome": "Porto das Velas", "porte": "cidade",
 			"descricao": "O primeiro chão firme. Cheira a maresia e a corda molhada."},
 	},
-	"ravena": {
-		"nome": "Vila de Ravena",
-		"descricao": "A última vila com gente antes do interior.",
-		"pos": Vector2i(3, 5), "campos": ["vila"],
-		"vila": {"id": "ravena_praca", "nome": "Praça de Ravena", "porte": "vila",
+	"campina_do_sol": {
+		"nome": "Campina do Sol", "bioma": "valeclaro", "tipo": "vila",
+		"descricao": "Vila agrícola entre plantações e cercas, no meio da estrada.",
+		"pos": Vector2(0.57, 0.70), "campos": ["estrada"],
+		"vila": {"id": "ravena_praca", "nome": "Campina do Sol", "porte": "vila",
 			"descricao": "Um poço, uma forja e a última porta que se abre à noite."},
 	},
-	"marcos": {
-		"nome": "Estrada dos Marcos",
-		"descricao": "O cruzamento de tudo. Daqui se vai para os dois lados.",
-		"pos": Vector2i(5, 5), "campos": ["estrada"],
-		"vila": {"id": "marcos_posto", "nome": "Posto dos Marcos", "porte": "posto",
+	"pomar_alto": {
+		"nome": "Pomar Alto", "bioma": "valeclaro", "tipo": "vila",
+		"descricao": "Casas entre pomares, no terraço que a floresta protege.",
+		"pos": Vector2(0.30, 0.29), "campos": ["mata"],
+	},
+	"aguas_claras": {
+		"nome": "Águas Claras", "bioma": "valeclaro", "tipo": "vila",
+		"descricao": "O moinho na beira do rio, junto da ponte.",
+		"pos": Vector2(0.84, 0.48), "campos": ["clareira"],
+	},
+	"vigilia_verde": {
+		"nome": "Castelo da Vigília Verde", "bioma": "valeclaro", "tipo": "castelo",
+		"descricao": "Muralhas curvas no patamar mais alto. Cai, e o deserto abre.",
+		"pos": Vector2(0.55, 0.15), "campos": ["muralha", "patio"],
+	},
+	"santuario_raizes": {
+		"nome": "Santuário das Raízes", "bioma": "valeclaro", "tipo": "dungeon",
+		"descricao": "Ruínas abertas em volta de uma árvore e das nascentes.",
+		"pos": Vector2(0.19, 0.07), "campos": ["vaelthar"],
+	},
+	"observatorio_mares": {
+		"nome": "Observatório das Marés Afogadas", "bioma": "valeclaro", "tipo": "dungeon",
+		"descricao": "Área opcional. Só se chega de barca, pela caverna do mar.",
+		"pos": Vector2(0.90, 0.80), "campos": ["mareviva"],
+	},
+
+	## Escarpas de Âmbar
+	"oasis_tamara": {
+		"nome": "Oásis de Tamara", "bioma": "ambar", "tipo": "vila",
+		"descricao": "Casas baixas em volta da lagoa. A parada mais acolhedora da travessia.",
+		"pos": Vector2(0.14, 0.64), "campos": ["vila"],
+	},
+	"pedra_clara": {
+		"nome": "Pedra Clara", "bioma": "ambar", "tipo": "vila",
+		"descricao": "A vila da pedreira, com o guindaste e as rampas de trabalho.",
+		"pos": Vector2(0.14, 0.18), "campos": ["escarpa"],
+	},
+	"terracos_nascente": {
+		"nome": "Terraços da Nascente", "bioma": "ambar", "tipo": "vila",
+		"descricao": "Hortas em patamares; quem controla a água controla a vila.",
+		"pos": Vector2(0.54, 0.76), "campos": ["salina"],
+	},
+	"passo_caravanas": {
+		"nome": "Passo das Caravanas", "bioma": "ambar", "tipo": "vila",
+		"descricao": "Currais e comércio junto da ponte. Toda notícia passa aqui.",
+		"pos": Vector2(0.88, 0.50), "campos": ["passo"],
+		"vila": {"id": "marcos_posto", "nome": "Passo das Caravanas", "porte": "posto",
 			"descricao": "Três casas e um mapa pregado na parede. Quem passa, passa aqui."},
 	},
-	"vaelthar": {
-		"nome": "Ruínas de Vaelthar",
-		"descricao": "O santuário resistiu; o pátio, não.",
-		"pos": Vector2i(4, 3), "campos": ["vaelthar"],
+	"sol_de_bronze": {
+		"nome": "Palácio do Sol de Bronze", "bioma": "ambar", "tipo": "castelo",
+		"descricao": "Cúpulas de metal no platô. Cai, e a rota do norte abre.",
+		"pos": Vector2(0.52, 0.14), "campos": ["jardim", "salao"],
 	},
-	"elden": {
-		"nome": "Mata de Elden",
-		"descricao": "Fechada o bastante para esconder duas batalhas.",
-		"pos": Vector2i(7, 6), "campos": ["mata", "clareira"],
+	"necropole_areias": {
+		"nome": "Necrópole das Areias Cantantes", "bioma": "ambar", "tipo": "dungeon",
+		"descricao": "Criptas, arquivo e um mecanismo solar escavados no cânion.",
+		"pos": Vector2(0.89, 0.09), "campos": ["cripta"],
 	},
-	"mirelh": {
-		"nome": "Turfeira de Mirelh",
-		"descricao": "O chão respira. Atravessar custa o dobro.",
-		"pos": Vector2i(9, 5), "campos": ["turfeira"],
+
+	## Coroa dos Fiordes
+	"porto_aurora": {
+		"nome": "Porto da Aurora", "bioma": "fiordes", "tipo": "vila",
+		"descricao": "Pescadores nas margens do fiorde que o degelo abriu.",
+		"pos": Vector2(0.18, 0.70), "campos": [],
 	},
-	"mareviva": {
-		"nome": "Cisterna de Maréviva",
-		"descricao": "A maré subiu por dentro da pedra e nunca mais desceu.",
-		"pos": Vector2i(10, 7), "campos": ["mareviva"],
+	"pinho_branco": {
+		"nome": "Pinho Branco", "bioma": "fiordes", "tipo": "vila",
+		"descricao": "Casas de madeira entre coníferas e toras empilhadas.",
+		"pos": Vector2(0.15, 0.13), "campos": [],
 	},
-	"ossos": {
-		"nome": "Salina de Ossos",
-		"descricao": "Branco de horizonte a horizonte.",
-		"pos": Vector2i(2, 2), "campos": ["salina"],
+	"aguas_bruma": {
+		"nome": "Águas de Bruma", "bioma": "fiordes", "tipo": "vila",
+		"descricao": "Pavilhões de banho em volta da fonte quente.",
+		"pos": Vector2(0.60, 0.78), "campos": ["turfeira"],
 	},
-	"kernvalt": {
-		"nome": "Passo de Kernvalt",
-		"descricao": "A porta do norte, e a parede que olha para ela.",
-		"pos": Vector2i(5, 1), "campos": ["passo", "escarpa"],
-		"vila": {"id": "kernvalt_guarda", "nome": "Guarda de Kernvalt", "porte": "posto",
-			"descricao": "Quatro soldados e um fogo que não pode apagar."},
-	},
-	"corvan": {
-		"nome": "Minas de Corvan",
-		"descricao": "Cavaram atrás de metal e acharam outra coisa.",
-		"pos": Vector2i(8, 2), "campos": ["covil", "mina"],
-		"vila": {"id": "corvan_bocamina", "nome": "Boca da Mina", "porte": "vila",
+	"veio_de_ferro": {
+		"nome": "Veio de Ferro", "bioma": "fiordes", "tipo": "vila",
+		"descricao": "Vila mineira sob o paredão, com a boca da mina aberta.",
+		"pos": Vector2(0.84, 0.49), "campos": [],
+		"vila": {"id": "corvan_bocamina", "nome": "Veio de Ferro", "porte": "vila",
 			"descricao": "A vila cresceu na entrada e nunca decidiu se fica ou vai."},
 	},
-	"aurethis": {
-		"nome": "Castelo de Aurethis",
-		"descricao": "Cinco campos dentro de um muro só.",
-		"pos": Vector2i(7, 0), "campos": ["muralha", "patio", "jardim", "salao", "cripta"],
+	"mosteiro_aurora": {
+		"nome": "Mosteiro-Fortaleza da Aurora", "bioma": "fiordes", "tipo": "castelo",
+		"descricao": "Torres de pedra sobre o gelo. Cai, e a descida às caldeiras abre.",
+		"pos": Vector2(0.53, 0.18), "campos": ["geleira"],
 	},
-	"vurn": {
-		"nome": "Geleira e Caldeira de Vurn",
-		"descricao": "O gelo por cima, o fogo por baixo. O fim da estrada.",
-		"pos": Vector2i(10, 1), "campos": ["geleira", "caldeira"],
+	"forja_geleira": {
+		"nome": "Forja sob a Geleira", "bioma": "fiordes", "tipo": "dungeon",
+		"descricao": "Plataformas, roda-d'água e fornalhas escondidas na montanha.",
+		"pos": Vector2(0.92, 0.10), "campos": ["mina"],
+	},
+
+	## Caldeiras do Véu Rubro
+	"enxofre_baixo": {
+		"nome": "Enxofre Baixo", "bioma": "veu_rubro", "tipo": "vila",
+		"descricao": "Comunidade mineira entre depósitos amarelos.",
+		"pos": Vector2(0.20, 0.64), "campos": [],
+	},
+	"terracos_cinza": {
+		"nome": "Terraços da Cinza", "bioma": "veu_rubro", "tipo": "vila",
+		"descricao": "Plantações em solo vulcânico, protegidas pelos patamares.",
+		"pos": Vector2(0.51, 0.10), "campos": [],
+	},
+	"lago_de_vidro": {
+		"nome": "Lago de Vidro", "bioma": "veu_rubro", "tipo": "vila",
+		"descricao": "Vidreiros na beira da cratera de água escura.",
+		"pos": Vector2(0.57, 0.80), "campos": [],
+	},
+	"sentinela_rubra": {
+		"nome": "Sentinela Rubra", "bioma": "veu_rubro", "tipo": "vila",
+		"descricao": "A torre no cume que vigia a caldeira e os caminhos.",
+		"pos": Vector2(0.90, 0.07), "campos": [],
+		"vila": {"id": "kernvalt_guarda", "nome": "Sentinela Rubra", "porte": "posto",
+			"descricao": "Quatro soldados e um fogo que não pode apagar."},
+	},
+	"bastiao_fornalhas": {
+		"nome": "Bastião das Fornalhas", "bioma": "veu_rubro", "tipo": "castelo",
+		"descricao": "Chaminés e cobre sobre o basalto. O fim da estrada.",
+		"pos": Vector2(0.83, 0.38), "campos": ["caldeira"],
+	},
+	"cidadela_cinza": {
+		"nome": "Cidadela do Coração de Cinza", "bioma": "veu_rubro", "tipo": "dungeon",
+		"descricao": "Quartéis, prisão e sala de comando atrás do portão negro.",
+		"pos": Vector2(0.23, 0.33), "campos": ["covil"],
 	},
 }
 
 ## Onde a campanha começa.
-const INICIO := "selane"
+const INICIO := "porto_das_velas"
 
 ## --- Rotas --------------------------------------------------------------
 ##
-## Cada rota é de mão dupla: declarar `selane → ravena` já permite voltar. Foi
-## escolha, e a alternativa (rota de mão única) foi descartada porque um mundo
-## em que se anda para um lado e não se volta precisa de aviso na tela, e aviso
-## na tela é interface que este arquivo não deveria estar decidindo.
+## Cada rota é de mão dupla: declarar `a → b` já permite voltar. Dentro de um
+## macrobioma as rotas seguem as estradas pintadas; entre macrobiomas há uma
+## rota só, do castelo de um para a primeira vila do outro, e ela pede a
+## passagem ganha naquele castelo.
 ##
 ## `custo` é em PROVISÕES. Ver `ProgressoMundo` para o porquê de a provisão não
 ## morar no `Inventory`.
 const ROTAS := [
-	{"de": "selane", "para": "ravena", "meio": "a_pe", "custo": 1,
+	## Costa de Valeclaro
+	{"de": "porto_das_velas", "para": "campina_do_sol", "meio": "a_pe", "custo": 1,
 		"nome": "Caminho da enseada"},
-	{"de": "ravena", "para": "marcos", "meio": "a_pe", "custo": 1,
-		"nome": "Estrada da vila"},
-	{"de": "marcos", "para": "vaelthar", "meio": "a_pe", "custo": 2,
-		"nome": "Desvio das ruínas"},
-	{"de": "marcos", "para": "elden", "meio": "a_pe", "custo": 2,
-		"nome": "Beira da mata"},
-	{"de": "vaelthar", "para": "ossos", "meio": "a_pe", "custo": 3,
-		"nome": "Trilha do sal"},
-	{"de": "ossos", "para": "kernvalt", "meio": "a_pe", "custo": 2,
-		"nome": "Subida branca"},
-	{"de": "elden", "para": "mirelh", "meio": "a_pe", "custo": 2,
-		"nome": "Fundo da mata"},
-	## A partir daqui o mundo cobra um meio.
-	{"de": "mirelh", "para": "mareviva", "meio": "barca", "custo": 2,
-		"nome": "Canal da turfa"},
-	{"de": "selane", "para": "mareviva", "meio": "barca", "custo": 3,
+	{"de": "campina_do_sol", "para": "aguas_claras", "meio": "a_pe", "custo": 1,
+		"nome": "Ponte do moinho"},
+	{"de": "campina_do_sol", "para": "pomar_alto", "meio": "a_pe", "custo": 2,
+		"nome": "Ponte velha"},
+	{"de": "pomar_alto", "para": "santuario_raizes", "meio": "a_pe", "custo": 2,
+		"nome": "Escadaria das raízes"},
+	{"de": "pomar_alto", "para": "vigilia_verde", "meio": "a_pe", "custo": 2,
+		"nome": "Subida do castelo"},
+	{"de": "aguas_claras", "para": "vigilia_verde", "meio": "a_pe", "custo": 2,
+		"nome": "Trilha da cachoeira"},
+	{"de": "porto_das_velas", "para": "observatorio_mares", "meio": "barca", "custo": 3,
 		"nome": "Costa de maré"},
-	{"de": "kernvalt", "para": "aurethis", "meio": "corda", "custo": 3,
-		"nome": "Paredão do castelo"},
-	{"de": "aurethis", "para": "corvan", "meio": "tunel", "custo": 2,
-		"nome": "Galeria da cripta"},
-	{"de": "corvan", "para": "vurn", "meio": "tunel", "custo": 3,
-		"nome": "Veio profundo"},
-	{"de": "aurethis", "para": "vurn", "meio": "corda", "custo": 4,
-		"nome": "Crista da geleira"},
+	## Fronteira: Valeclaro → Âmbar
+	{"de": "vigilia_verde", "para": "oasis_tamara", "meio": "passagem_ambar", "custo": 3,
+		"nome": "Estrada das dunas"},
+	## Escarpas de Âmbar
+	{"de": "oasis_tamara", "para": "pedra_clara", "meio": "a_pe", "custo": 2,
+		"nome": "Trilha da pedreira"},
+	{"de": "oasis_tamara", "para": "terracos_nascente", "meio": "a_pe", "custo": 2,
+		"nome": "Descida dos canais"},
+	{"de": "pedra_clara", "para": "sol_de_bronze", "meio": "a_pe", "custo": 2,
+		"nome": "Escadaria do platô"},
+	{"de": "terracos_nascente", "para": "passo_caravanas", "meio": "a_pe", "custo": 2,
+		"nome": "Aqueduto"},
+	{"de": "passo_caravanas", "para": "sol_de_bronze", "meio": "a_pe", "custo": 2,
+		"nome": "Ponte das caravanas"},
+	{"de": "passo_caravanas", "para": "necropole_areias", "meio": "a_pe", "custo": 3,
+		"nome": "Fenda do cânion"},
+	## Fronteira: Âmbar → Fiordes
+	{"de": "sol_de_bronze", "para": "porto_aurora", "meio": "passagem_fiordes", "custo": 3,
+		"nome": "Rota do norte"},
+	## Coroa dos Fiordes
+	{"de": "porto_aurora", "para": "aguas_bruma", "meio": "a_pe", "custo": 1,
+		"nome": "Ponte do fiorde"},
+	{"de": "aguas_bruma", "para": "pinho_branco", "meio": "a_pe", "custo": 2,
+		"nome": "Estrada dos pinhos"},
+	{"de": "aguas_bruma", "para": "veio_de_ferro", "meio": "a_pe", "custo": 2,
+		"nome": "Trilha da mina"},
+	{"de": "pinho_branco", "para": "mosteiro_aurora", "meio": "a_pe", "custo": 2,
+		"nome": "Ponte de pedra"},
+	{"de": "veio_de_ferro", "para": "mosteiro_aurora", "meio": "a_pe", "custo": 2,
+		"nome": "Escadaria do mosteiro"},
+	{"de": "veio_de_ferro", "para": "forja_geleira", "meio": "a_pe", "custo": 2,
+		"nome": "Trilha do paredão"},
+	## Fronteira: Fiordes → Véu Rubro
+	{"de": "mosteiro_aurora", "para": "enxofre_baixo", "meio": "passagem_caldeiras", "custo": 3,
+		"nome": "Descida das cinzas"},
+	## Caldeiras do Véu Rubro
+	{"de": "enxofre_baixo", "para": "cidadela_cinza", "meio": "a_pe", "custo": 2,
+		"nome": "Portão negro"},
+	{"de": "enxofre_baixo", "para": "lago_de_vidro", "meio": "a_pe", "custo": 2,
+		"nome": "Ponte da lava"},
+	{"de": "cidadela_cinza", "para": "terracos_cinza", "meio": "a_pe", "custo": 2,
+		"nome": "Ponte do vulcão"},
+	{"de": "lago_de_vidro", "para": "bastiao_fornalhas", "meio": "a_pe", "custo": 2,
+		"nome": "Rampa das fornalhas"},
+	{"de": "terracos_cinza", "para": "sentinela_rubra", "meio": "a_pe", "custo": 2,
+		"nome": "Crista da torre"},
+	{"de": "sentinela_rubra", "para": "bastiao_fornalhas", "meio": "a_pe", "custo": 2,
+		"nome": "Caminho do cume"},
 ]
+
+
+## --- Macrobiomas: consultas ----------------------------------------------
+
+## O macrobioma de uma região, ou "" se ela não existir.
+static func bioma_de(regiao: String) -> String:
+	return String(REGIOES.get(regiao, {}).get("bioma", ""))
+
+
+## O dicionário do macrobioma, ou vazio.
+static func macrobioma(id: String) -> Dictionary:
+	for m: Dictionary in MACROBIOMAS:
+		if String(m["id"]) == id:
+			return m
+	return {}
+
+
+## As regiões de um macrobioma, na ordem da tabela.
+static func regioes_do_bioma(id: String) -> Array[String]:
+	var saida: Array[String] = []
+	for r: String in REGIOES:
+		if String(REGIOES[r].get("bioma", "")) == id:
+			saida.append(r)
+	return saida
 
 
 ## --- Consultas ----------------------------------------------------------

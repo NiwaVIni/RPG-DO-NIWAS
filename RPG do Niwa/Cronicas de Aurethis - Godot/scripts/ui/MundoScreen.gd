@@ -17,7 +17,7 @@ extends CanvasLayer
 ## alcançar não é um mapa, é um corredor — o jogador não tem como saber que
 ## existe um lugar do outro lado do canal, e muito menos que precisa de uma
 ## barca para chegar lá. Esconder também apagaria a única coisa que dá sentido
-## a vencer o Porto de Selane.
+## a vencer o Porto das Velas.
 ##
 ## É a mesma regra que o menu de batalha já segue ("Item desabilitado sempre diz
 ## POR QUÊ"), e ela vale mais aqui, onde a distância entre ver e poder é a
@@ -36,21 +36,31 @@ signal entrar_na_vila(id: String)
 ## O jogador fechou o mapa.
 signal fechar()
 
-## Tamanho da grade do mundo, em casas. Bate com as `pos` de `MundoMapa.REGIOES`.
-const GRADE := Vector2(12.0, 8.0)
 const RAIO_PONTO := 9.0
+
+## Proporção das pinturas do Codex (1448×1086). O mapa se encaixa nela sem
+## esticar: pintura deformada é pintura errada.
+const PROPORCAO_ARTE := 1448.0 / 1086.0
 
 ## Cor por meio de travessia. A mesma da folha de conferência, de propósito:
 ## quem olhou a folha reconhece o mapa, e quem olhou o mapa reconhece a folha.
+## As três passagens entre macrobiomas dividem a cor dourada: são a mesma
+## coisa, uma fronteira aberta por um castelo vencido.
 const COR_MEIO := {
-	"a_pe": Color(0.60, 0.66, 0.74),
-	"barca": Color(0.36, 0.72, 0.82),
-	"corda": Color(0.92, 0.72, 0.34),
-	"tunel": Color(0.82, 0.44, 0.40),
+	"a_pe": Color(0.93, 0.90, 0.80),
+	"barca": Color(0.36, 0.78, 0.90),
+	"passagem_ambar": Color(0.98, 0.78, 0.30),
+	"passagem_fiordes": Color(0.98, 0.78, 0.30),
+	"passagem_caldeiras": Color(0.98, 0.78, 0.30),
 }
 
 var _progresso: ProgressoMundo = null
 var _escala := 1.0
+
+## Qual das quatro pinturas está na tela. Abre na do lugar onde o grupo está;
+## Q e E folheiam as outras, para o jogador ver o mundo inteiro sem viajar.
+var _bioma_visto := ""
+var _texturas := {}
 
 var _raiz: Control = null
 var _coluna: VBoxContainer = null
@@ -74,6 +84,7 @@ func _ready() -> void:
 
 func abrir(p: ProgressoMundo) -> void:
 	_progresso = p
+	_bioma_visto = MundoMapa.bioma_de(p.regiao)
 	visible = true
 	_remontar()
 
@@ -145,7 +156,8 @@ func _montar() -> void:
 	_destinos.add_theme_constant_override("separation", int(4.0 * _escala))
 	lado.add_child(_destinos)
 
-	_dica = TelaEstilo.rotulo("Esc fecha o mapa.", int(12.0 * _escala),
+	_dica = TelaEstilo.rotulo("Q / E  trocam a região do mapa    ·    Esc fecha o mapa.",
+		int(12.0 * _escala),
 		TelaEstilo.TEXTO_FRACO)
 	_coluna.add_child(_dica)
 
@@ -155,7 +167,9 @@ func _remontar() -> void:
 		return
 	var r: Dictionary = MundoMapa.REGIOES.get(_progresso.regiao, {})
 	_titulo.text = String(r.get("nome", "Aurethis"))
-	_sub.text = "%s    ·    Provisões %d/%d    ·    %s" % [
+	var macro := MundoMapa.macrobioma(String(r.get("bioma", "")))
+	_sub.text = "%s    ·    %s    ·    Provisões %d/%d    ·    %s" % [
+		String(macro.get("nome", "")),
 		String(r.get("descricao", "")), _progresso.provisoes,
 		ProgressoMundo.PROVISAO_MAXIMA, _meios_escritos()]
 
@@ -241,10 +255,16 @@ func _linha_de_destino(d: Dictionary) -> Control:
 
 func _viajar(para: String) -> void:
 	if _progresso != null and _progresso.viajar(para):
+		## Viajar para outro macrobioma troca a pintura: o mapa acompanha o grupo.
+		_bioma_visto = MundoMapa.bioma_de(_progresso.regiao)
 		_remontar()
 
 
-## --- O grafo ------------------------------------------------------------------
+## --- A pintura ----------------------------------------------------------------
+##
+## O mapa é a pintura do Codex do macrobioma visto, com os lugares marcados em
+## cima dela. Até 16/09/2026 isto era um grafo de pontos sobre fundo liso, e o
+## cliente o recusou: o mapa do mundo é o que o Codex pintou (ADR-020).
 
 func _desenhar_mapa() -> void:
 	if _progresso == null:
@@ -252,70 +272,163 @@ func _desenhar_mapa() -> void:
 	var tam := _mapa.size
 	if tam.x <= 4.0 or tam.y <= 4.0:
 		return
-	var alcance := MundoMapa.alcancaveis(_progresso.vencidos)
+	if _bioma_visto == "":
+		_bioma_visto = MundoMapa.bioma_de(_progresso.regiao)
+	var area := retangulo_da_arte(tam)
+	var macro := MundoMapa.macrobioma(_bioma_visto)
+	var tex := _textura(String(macro.get("arte", "")))
+	if tex != null:
+		_mapa.draw_texture_rect(tex, area, false)
+	else:
+		_mapa.draw_rect(area, TelaEstilo.FUNDO_FORTE)
 
-	## Rotas primeiro, para os pontos ficarem por cima delas.
+	var alcance := MundoMapa.alcancaveis(_progresso.vencidos)
+	var aberto := false
+	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
+		if alcance.has(id):
+			aberto = true
+			break
+
+	## Rotas primeiro, para os marcadores ficarem por cima delas. Só as de
+	## dentro desta pintura: a que atravessa para outra região aparece na
+	## lista "Viajar para", e uma linha saindo da borda não diria para onde.
 	for rota: Dictionary in MundoMapa.ROTAS:
-		var a := _ponto(String(rota["de"]), tam)
-		var b := _ponto(String(rota["para"]), tam)
+		var de := String(rota["de"])
+		var para := String(rota["para"])
+		if MundoMapa.bioma_de(de) != _bioma_visto or MundoMapa.bioma_de(para) != _bioma_visto:
+			continue
+		var a := _ponto(de, area)
+		var b := _ponto(para, area)
 		var meio := String(rota["meio"])
 		var tem := _progresso.meios().has(meio)
-		var cor: Color = COR_MEIO.get(meio, TelaEstilo.BORDA_FRACA)
-		## Rota cujo meio o grupo ainda não tem sai fina e translúcida: dá para
-		## ver que o caminho existe sem ele parecer disponível.
-		_mapa.draw_line(a, b, cor if tem else Color(cor, 0.30),
-			(3.0 if tem else 2.0) * _escala, true)
+		var cor: Color = COR_MEIO.get(meio, TelaEstilo.TEXTO)
+		## Contorno escuro por baixo: sobre a pintura, linha clara sem contorno
+		## some nas estradas de terra.
+		_mapa.draw_line(a, b, Color(0, 0, 0, 0.55), 5.0 * _escala, true)
+		_mapa.draw_line(a, b, cor if tem else Color(cor, 0.35),
+			(2.5 if tem else 1.5) * _escala, true)
 
-	for id: String in MundoMapa.REGIOES:
-		var c := _ponto(id, tam)
-		var aqui := id == _progresso.regiao
-		var conhecida := alcance.has(id)
-		## O nome do mapa é o curto — "Kernvalt", não "Passo de Kernvalt". Doze
-		## nomes inteiros num grafo se atropelam, e o nome longo já está no
-		## título e na lista de destinos.
-		var nome_curto := _nome_curto(String(MundoMapa.REGIOES[id]["nome"]))
-		var cor := TelaEstilo.PONTO if aqui else (
-			TelaEstilo.TEXTO if conhecida else TelaEstilo.APAGADO)
-		_mapa.draw_circle(c, RAIO_PONTO * _escala, Color(cor, 0.22))
-		_mapa.draw_arc(c, RAIO_PONTO * _escala, 0.0, TAU, 24, cor,
+	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
+		_desenhar_marcador(id, area, alcance.has(id))
+
+	## Região ainda fechada: a pintura aparece, escurecida, com o motivo.
+	## Esconder o mundo que falta não ensina nada; mostrar e dizer o que abre
+	## é o que faz o jogador querer chegar lá.
+	if not aberto:
+		_mapa.draw_rect(area, Color(0, 0, 0, 0.55))
+		_texto_centrado(area.get_center(), _motivo_do_bloqueio(), int(16.0 * _escala),
+			TelaEstilo.TITULO)
+
+	## Qual das quatro é esta, no canto de BAIXO: no de cima ficam o santuário e
+	## a necrópole, e a primeira captura mostrou o rótulo em cima do marcador.
+	var i := _indice_do_bioma(_bioma_visto)
+	_rotulo_com_fundo(area.position + Vector2(10.0 * _escala, area.size.y - 32.0 * _escala),
+		"Q ◀   %s  (%d/%d)   ▶ E" % [String(macro.get("nome", "")), i + 1,
+			MundoMapa.MACROBIOMAS.size()],
+		int(14.0 * _escala), TelaEstilo.TITULO)
+
+
+func _desenhar_marcador(id: String, area: Rect2, conhecida: bool) -> void:
+	var c := _ponto(id, area)
+	var r: Dictionary = MundoMapa.REGIOES[id]
+	var aqui := id == _progresso.regiao
+	var cor := TelaEstilo.PONTO if aqui else (
+		Color(1, 1, 1) if conhecida else Color(0.70, 0.70, 0.70))
+	var raio := RAIO_PONTO * _escala
+	var tipo := String(r.get("tipo", "vila"))
+	## Vila é círculo, castelo é losango maior, dungeon é quadrado: dá para ler o
+	## mapa sem abrir nome nenhum.
+	match tipo:
+		"castelo":
+			var pts := PackedVector2Array([c + Vector2(0, -raio * 1.5),
+				c + Vector2(raio * 1.5, 0), c + Vector2(0, raio * 1.5),
+				c + Vector2(-raio * 1.5, 0)])
+			_mapa.draw_colored_polygon(pts, Color(0, 0, 0, 0.65))
+			pts.append(pts[0])
+			_mapa.draw_polyline(pts, cor, 2.5 * _escala, true)
+		"dungeon":
+			var q := Rect2(c - Vector2(raio, raio), Vector2(raio, raio) * 2.0)
+			_mapa.draw_rect(q, Color(0, 0, 0, 0.65))
+			_mapa.draw_rect(q, cor, false, 2.5 * _escala)
+		_:
+			_mapa.draw_circle(c, raio, Color(0, 0, 0, 0.65))
+			_mapa.draw_arc(c, raio, 0.0, TAU, 24, cor, 2.5 * _escala, true)
+	## Onde o grupo está ganha um anel a mais. É a única informação da tela
+	## que o jogador procura toda vez que abre o mapa.
+	if aqui:
+		_mapa.draw_arc(c, raio + 6.0 * _escala, 0.0, TAU, 32, TelaEstilo.PONTO,
 			2.0 * _escala, true)
-		## Onde o grupo está ganha um anel a mais. É a única informação da tela
-		## que o jogador procura toda vez que abre o mapa.
-		if aqui:
-			_mapa.draw_arc(c, (RAIO_PONTO + 4.0) * _escala, 0.0, TAU, 24,
-				TelaEstilo.PONTO, 1.0 * _escala, true)
-
-		## O NOME, embaixo do ponto.
-		##
-		## A primeira versão não desenhava nome nenhum, e a captura mostrou o
-		## que isso é: doze círculos idênticos. O grafo ficava bonito e não
-		## dizia nada — o jogador não tem como saber qual ponto é o castelo, e
-		## a lista ao lado só nomeia os VIZINHOS, então o resto do mundo era
-		## anônimo. Um mapa sem topônimo não é mapa.
-		var fonte := _mapa.get_theme_default_font()
-		var corpo := int(11.0 * _escala)
-		var largura := fonte.get_string_size(nome_curto,
-			HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo).x
-		_mapa.draw_string(fonte,
-			c + Vector2(-largura * 0.5, (RAIO_PONTO + 14.0) * _escala),
-			nome_curto, HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo, cor)
+	_rotulo_com_fundo(c + Vector2(0, raio * 1.6 + 4.0 * _escala),
+		String(r["nome"]), int(12.0 * _escala), cor, true)
 
 
-## "Passo de Kernvalt" -> "Kernvalt". Corta a preposição e o que vem antes
-## dela, que é a parte genérica: quase toda região do mundo se chama
-## "<acidente geográfico> de <nome>", e o que identifica é o nome.
-func _nome_curto(nome: String) -> String:
-	var i := nome.rfind(" de ")
-	return nome.substr(i + 4) if i >= 0 else nome
+## Texto com uma faixa escura por trás. Sobre a pintura, texto solto não se lê.
+func _rotulo_com_fundo(onde: Vector2, texto: String, corpo: int, cor: Color,
+		centrado := false) -> void:
+	var fonte := _mapa.get_theme_default_font()
+	var med := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo)
+	var x := onde.x - (med.x * 0.5 if centrado else 0.0)
+	var folga := 4.0 * _escala
+	_mapa.draw_rect(Rect2(Vector2(x - folga, onde.y), med + Vector2(folga * 2.0, folga)),
+		Color(0, 0, 0, 0.62))
+	_mapa.draw_string(fonte, Vector2(x, onde.y + med.y - folga * 0.5), texto,
+		HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo, cor)
 
 
-func _ponto(id: String, tam: Vector2) -> Vector2:
-	var p: Vector2i = MundoMapa.REGIOES[id]["pos"]
-	var margem := 24.0 * _escala
-	var util := tam - Vector2(margem, margem) * 2.0
-	return Vector2(margem, margem) + Vector2(
-		util.x * (float(p.x) / (GRADE.x - 1.0)),
-		util.y * (float(p.y) / (GRADE.y - 1.0)))
+func _texto_centrado(centro: Vector2, texto: String, corpo: int, cor: Color) -> void:
+	_rotulo_com_fundo(centro, texto, corpo, cor, true)
+
+
+func _motivo_do_bloqueio() -> String:
+	var i := _indice_do_bioma(_bioma_visto)
+	if i <= 0:
+		return "Região fechada"
+	var anterior: Dictionary = MundoMapa.MACROBIOMAS[i - 1]
+	var castelo := String(MundoMapa.REGIOES[String(anterior["castelo"])]["nome"])
+	return "Fechada — vença o %s" % castelo
+
+
+func _indice_do_bioma(id: String) -> int:
+	for i in MundoMapa.MACROBIOMAS.size():
+		if String(MundoMapa.MACROBIOMAS[i]["id"]) == id:
+			return i
+	return 0
+
+
+func _textura(caminho: String) -> Texture2D:
+	if caminho == "":
+		return null
+	if not _texturas.has(caminho):
+		_texturas[caminho] = load(caminho) if ResourceLoader.exists(caminho) else null
+	return _texturas[caminho]
+
+
+## Onde a pintura fica dentro do espaço do mapa: o maior retângulo 4:3 que
+## cabe, centrado. Público para o teste conferir que a arte não estica.
+func retangulo_da_arte(tam: Vector2) -> Rect2:
+	var larg := tam.x
+	var alt := larg / PROPORCAO_ARTE
+	if alt > tam.y:
+		alt = tam.y
+		larg = alt * PROPORCAO_ARTE
+	return Rect2((tam - Vector2(larg, alt)) * 0.5, Vector2(larg, alt))
+
+
+func _ponto(id: String, area: Rect2) -> Vector2:
+	var p: Vector2 = MundoMapa.REGIOES[id]["pos"]
+	return area.position + area.size * p
+
+
+## Qual pintura está na tela. Público para teste e captura.
+func bioma_visto() -> String:
+	return _bioma_visto
+
+
+func folhear(passo: int) -> void:
+	var n := MundoMapa.MACROBIOMAS.size()
+	var i := (_indice_do_bioma(_bioma_visto) + passo + n) % n
+	_bioma_visto = String(MundoMapa.MACROBIOMAS[i]["id"])
+	_mapa.queue_redraw()
 
 
 ## --- Ajuste -------------------------------------------------------------------
@@ -336,6 +449,15 @@ func _ajustar() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if not visible:
 		return
+	if evento is InputEventKey and evento.pressed and not evento.echo:
+		if evento.keycode == KEY_Q:
+			folhear(-1)
+			get_viewport().set_input_as_handled()
+			return
+		if evento.keycode == KEY_E:
+			folhear(1)
+			get_viewport().set_input_as_handled()
+			return
 	if evento.is_action_pressed("ui_cancel"):
 		visible = false
 		fechar.emit()

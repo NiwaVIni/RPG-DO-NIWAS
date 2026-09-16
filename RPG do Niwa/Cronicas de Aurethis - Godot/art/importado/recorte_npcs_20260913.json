@@ -1,8 +1,8 @@
 {
   "npc_mercador": {
     "folha": "art\\npcs_generated\\npc-01-mercador-caminhada.png",
-    "escala": 0.3018867924528302,
-    "alvo": 112,
+    "escala": 0.6037735849056604,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -16,12 +16,12 @@
           402
         ],
         "colado": [
-          37,
-          40
+          74,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 4
       },
       "1": {
         "casa": [
@@ -35,12 +35,12 @@
           1564
         ],
         "colado": [
-          32,
-          35
+          64,
+          70
         ],
-        "largura": 128,
-        "corpo": 117,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 234,
+        "magenta": 10
       },
       "2": {
         "casa": [
@@ -54,12 +54,12 @@
           1163
         ],
         "colado": [
-          40,
-          44
+          79,
+          88
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 216,
+        "magenta": 2
       },
       "3": {
         "casa": [
@@ -73,12 +73,12 @@
           1164
         ],
         "colado": [
-          34,
-          43
+          69,
+          87
         ],
-        "largura": 128,
-        "corpo": 109,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 15
       },
       "9": {
         "casa": [
@@ -92,12 +92,12 @@
           1163
         ],
         "colado": [
-          31,
-          44
+          62,
+          88
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 216,
+        "magenta": 2
       },
       "10": {
         "casa": [
@@ -111,12 +111,12 @@
           406
         ],
         "colado": [
-          37,
-          39
+          74,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 6
       },
       "11": {
         "casa": [
@@ -130,12 +130,12 @@
           406
         ],
         "colado": [
-          30,
-          39
+          61,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 3
       },
       "12": {
         "casa": [
@@ -149,12 +149,12 @@
           1571
         ],
         "colado": [
-          39,
-          33
+          78,
+          66
         ],
-        "largura": 128,
-        "corpo": 119,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 238,
+        "magenta": 6
       },
       "13": {
         "casa": [
@@ -168,19 +168,19 @@
           1571
         ],
         "colado": [
-          35,
-          33
+          70,
+          66
         ],
-        "largura": 128,
-        "corpo": 119,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 238,
+        "magenta": 4
       }
     }
   },
   "npc_ferreiro": {
     "folha": "art\\npcs_generated\\npc-02-ferreiro-caminhada.png",
-    "escala": 0.2962962962962963,
-    "alvo": 112,
+    "escala": 0.5925925925925926,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -194,12 +194,12 @@
           404
         ],
         "colado": [
-          34,
-          40
+          67,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 6
       },
       "1": {
         "casa": [
@@ -213,12 +213,12 @@
           1559
         ],
         "colado": [
-          32,
-          39
+          65,
+          79
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 11
       },
       "2": {
         "casa": [
@@ -232,12 +232,12 @@
           1167
         ],
         "colado": [
-          39,
-          45
+          78,
+          89
         ],
-        "largura": 128,
-        "corpo": 107,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 215,
+        "magenta": 2
       },
       "3": {
         "casa": [
@@ -251,12 +251,12 @@
           1168
         ],
         "colado": [
-          33,
-          44
+          67,
+          89
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 215,
+        "magenta": 2
       },
       "9": {
         "casa": [
@@ -270,12 +270,12 @@
           1168
         ],
         "colado": [
-          31,
-          44
+          63,
+          89
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 215,
+        "magenta": 3
       },
       "10": {
         "casa": [
@@ -289,12 +289,12 @@
           406
         ],
         "colado": [
-          35,
-          39
+          70,
+          79
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 9
       },
       "11": {
         "casa": [
@@ -308,12 +308,12 @@
           406
         ],
         "colado": [
-          31,
-          39
+          61,
+          79
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 1
       },
       "12": {
         "casa": [
@@ -327,12 +327,12 @@
           1570
         ],
         "colado": [
-          40,
-          36
+          80,
+          72
         ],
-        "largura": 128,
-        "corpo": 116,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 232,
+        "magenta": 6
       },
       "13": {
         "casa": [
@@ -346,19 +346,19 @@
           1570
         ],
         "colado": [
-          26,
-          36
+          53,
+          72
         ],
-        "largura": 128,
-        "corpo": 116,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 232,
+        "magenta": 2
       }
     }
   },
   "npc_moradora": {
     "folha": "art\\npcs_generated\\npc-03-moradora-caminhada.png",
-    "escala": 0.3708609271523179,
-    "alvo": 112,
+    "escala": 0.7417218543046358,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -372,12 +372,12 @@
           381
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 26
       },
       "1": {
         "casa": [
@@ -391,12 +391,12 @@
           1529
         ],
         "colado": [
-          41,
-          42
+          81,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 30
       },
       "2": {
         "casa": [
@@ -410,12 +410,12 @@
           1150
         ],
         "colado": [
-          36,
-          42
+          72,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 10
       },
       "3": {
         "casa": [
@@ -429,12 +429,12 @@
           1150
         ],
         "colado": [
-          33,
-          42
+          66,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 20
       },
       "9": {
         "casa": [
@@ -448,12 +448,12 @@
           1150
         ],
         "colado": [
-          32,
-          42
+          64,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 45
       },
       "10": {
         "casa": [
@@ -467,12 +467,12 @@
           381
         ],
         "colado": [
-          40,
-          40
+          81,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 18
       },
       "11": {
         "casa": [
@@ -486,12 +486,12 @@
           381
         ],
         "colado": [
-          37,
-          40
+          75,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 20
       },
       "12": {
         "casa": [
@@ -505,12 +505,12 @@
           1535
         ],
         "colado": [
-          40,
-          40
+          81,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 15
       },
       "13": {
         "casa": [
@@ -524,19 +524,19 @@
           1535
         ],
         "colado": [
-          36,
-          40
+          71,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 8
       }
     }
   },
   "npc_menina_aldeia": {
     "folha": "art\\npcs_generated\\npc-04-menina-aldeia-caminhada.png",
-    "escala": 0.3191489361702128,
-    "alvo": 90,
+    "escala": 0.6382978723404256,
+    "alvo": 180,
     "celulas": {
       "0": {
         "casa": [
@@ -550,12 +550,12 @@
           399
         ],
         "colado": [
-          39,
-          62
+          79,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 13
       },
       "1": {
         "casa": [
@@ -569,12 +569,12 @@
           1532
         ],
         "colado": [
-          38,
-          57
+          76,
+          114
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 190,
+        "magenta": 9
       },
       "2": {
         "casa": [
@@ -588,12 +588,12 @@
           1149
         ],
         "colado": [
-          37,
-          58
+          75,
+          116
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 188,
+        "magenta": 5
       },
       "3": {
         "casa": [
@@ -607,12 +607,12 @@
           1149
         ],
         "colado": [
-          36,
-          58
+          73,
+          116
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 188,
+        "magenta": 4
       },
       "9": {
         "casa": [
@@ -626,12 +626,12 @@
           1149
         ],
         "colado": [
-          36,
-          58
+          73,
+          115
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 189,
+        "magenta": 2
       },
       "10": {
         "casa": [
@@ -645,12 +645,12 @@
           401
         ],
         "colado": [
-          40,
-          61
+          81,
+          123
         ],
-        "largura": 128,
-        "corpo": 91,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 181,
+        "magenta": 16
       },
       "11": {
         "casa": [
@@ -664,12 +664,12 @@
           400
         ],
         "colado": [
-          37,
-          61
+          74,
+          123
         ],
-        "largura": 128,
-        "corpo": 91,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 181,
+        "magenta": 19
       },
       "12": {
         "casa": [
@@ -683,12 +683,12 @@
           1534
         ],
         "colado": [
-          39,
-          57
+          79,
+          114
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 190,
+        "magenta": 5
       },
       "13": {
         "casa": [
@@ -702,19 +702,19 @@
           1534
         ],
         "colado": [
-          38,
-          57
+          76,
+          113
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 191,
+        "magenta": 6
       }
     }
   },
   "npc_herborista": {
     "folha": "art\\npcs_generated\\npc-05-herborista-caminhada.png",
-    "escala": 0.36245954692556637,
-    "alvo": 112,
+    "escala": 0.7249190938511327,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -728,12 +728,12 @@
           381
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 26
       },
       "1": {
         "casa": [
@@ -747,12 +747,12 @@
           1532
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 14
       },
       "2": {
         "casa": [
@@ -766,12 +766,12 @@
           1151
         ],
         "colado": [
-          37,
-          42
+          75,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 20
       },
       "3": {
         "casa": [
@@ -785,12 +785,12 @@
           1151
         ],
         "colado": [
-          32,
-          42
+          64,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 11
       },
       "9": {
         "casa": [
@@ -804,12 +804,12 @@
           1151
         ],
         "colado": [
-          31,
-          42
+          62,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 13
       },
       "10": {
         "casa": [
@@ -823,12 +823,12 @@
           381
         ],
         "colado": [
-          37,
-          40
+          74,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 9
       },
       "11": {
         "casa": [
@@ -842,12 +842,12 @@
           381
         ],
         "colado": [
-          39,
-          40
+          79,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 12
       },
       "12": {
         "casa": [
@@ -861,12 +861,12 @@
           1532
         ],
         "colado": [
-          37,
-          40
+          74,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 9
       },
       "13": {
         "casa": [
@@ -880,19 +880,19 @@
           1532
         ],
         "colado": [
-          36,
-          40
+          72,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 8
       }
     }
   },
   "npc_menino_aldeia": {
     "folha": "art\\npcs_generated\\npc-06-menino-aldeia-caminhada.png",
-    "escala": 0.32142857142857145,
-    "alvo": 90,
+    "escala": 0.6428571428571429,
+    "alvo": 180,
     "celulas": {
       "0": {
         "casa": [
@@ -906,12 +906,12 @@
           373
         ],
         "colado": [
-          45,
-          62
+          90,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 11
       },
       "1": {
         "casa": [
@@ -925,12 +925,12 @@
           1519
         ],
         "colado": [
-          45,
-          60
+          90,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 2
       },
       "2": {
         "casa": [
@@ -944,12 +944,12 @@
           1148
         ],
         "colado": [
-          42,
-          58
+          83,
+          115
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 189,
+        "magenta": 5
       },
       "3": {
         "casa": [
@@ -963,12 +963,12 @@
           1148
         ],
         "colado": [
-          36,
-          58
+          73,
+          115
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 189,
+        "magenta": 13
       },
       "9": {
         "casa": [
@@ -982,12 +982,12 @@
           1148
         ],
         "colado": [
-          37,
-          58
+          75,
+          115
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 189,
+        "magenta": 10
       },
       "10": {
         "casa": [
@@ -1001,12 +1001,12 @@
           373
         ],
         "colado": [
-          42,
-          62
+          84,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 11
       },
       "11": {
         "casa": [
@@ -1020,12 +1020,12 @@
           373
         ],
         "colado": [
-          42,
-          62
+          84,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 17
       },
       "12": {
         "casa": [
@@ -1039,12 +1039,12 @@
           1519
         ],
         "colado": [
-          42,
-          60
+          83,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 9
       },
       "13": {
         "casa": [
@@ -1058,19 +1058,19 @@
           1519
         ],
         "colado": [
-          41,
-          60
+          83,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 5
       }
     }
   },
   "npc_guarda": {
     "folha": "art\\npcs_generated\\npc-07-guarda-caminhada.png",
-    "escala": 0.358974358974359,
-    "alvo": 112,
+    "escala": 0.717948717948718,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -1084,12 +1084,12 @@
           386
         ],
         "colado": [
-          38,
-          40
+          75,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 19
       },
       "1": {
         "casa": [
@@ -1103,12 +1103,12 @@
           1540
         ],
         "colado": [
-          38,
-          40
+          76,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 18
       },
       "2": {
         "casa": [
@@ -1122,12 +1122,12 @@
           1153
         ],
         "colado": [
-          37,
-          42
+          75,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 7
       },
       "3": {
         "casa": [
@@ -1141,12 +1141,12 @@
           1154
         ],
         "colado": [
-          31,
-          41
+          63,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 24
       },
       "9": {
         "casa": [
@@ -1160,12 +1160,12 @@
           1155
         ],
         "colado": [
-          30,
-          41
+          61,
+          82
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 222,
+        "magenta": 31
       },
       "10": {
         "casa": [
@@ -1179,12 +1179,12 @@
           386
         ],
         "colado": [
-          36,
-          40
+          71,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 13
       },
       "11": {
         "casa": [
@@ -1198,12 +1198,12 @@
           386
         ],
         "colado": [
-          37,
-          40
+          74,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 18
       },
       "12": {
         "casa": [
@@ -1217,12 +1217,12 @@
           1540
         ],
         "colado": [
-          35,
-          40
+          70,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 13
       },
       "13": {
         "casa": [
@@ -1236,19 +1236,19 @@
           1540
         ],
         "colado": [
-          37,
-          40
+          74,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 8
       }
     }
   },
   "npc_padeiro": {
     "folha": "art\\npcs_generated\\npc-08-padeiro-caminhada.png",
-    "escala": 0.35555555555555557,
-    "alvo": 112,
+    "escala": 0.7111111111111111,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -1262,12 +1262,12 @@
           385
         ],
         "colado": [
-          36,
-          40
+          73,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 2
       },
       "1": {
         "casa": [
@@ -1281,12 +1281,12 @@
           1543
         ],
         "colado": [
-          36,
-          41
+          71,
+          82
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 222,
+        "magenta": 19
       },
       "2": {
         "casa": [
@@ -1300,12 +1300,12 @@
           1160
         ],
         "colado": [
-          35,
-          41
+          70,
+          82
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 222,
+        "magenta": 8
       },
       "3": {
         "casa": [
@@ -1319,12 +1319,12 @@
           1163
         ],
         "colado": [
-          33,
-          38
+          66,
+          76
         ],
-        "largura": 128,
-        "corpo": 114,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 228,
+        "magenta": 16
       },
       "9": {
         "casa": [
@@ -1338,12 +1338,12 @@
           1163
         ],
         "colado": [
-          32,
-          40
+          64,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 16
       },
       "10": {
         "casa": [
@@ -1357,12 +1357,12 @@
           388
         ],
         "colado": [
-          33,
-          41
+          67,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 7
       },
       "11": {
         "casa": [
@@ -1376,12 +1376,12 @@
           385
         ],
         "colado": [
-          35,
-          40
+          71,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 7
       },
       "12": {
         "casa": [
@@ -1395,12 +1395,12 @@
           1544
         ],
         "colado": [
-          38,
-          39
+          76,
+          79
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 7
       },
       "13": {
         "casa": [
@@ -1414,19 +1414,19 @@
           1543
         ],
         "colado": [
-          29,
-          40
+          59,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 11
       }
     }
   },
   "npc_ancia": {
     "folha": "art\\npcs_generated\\npc-09-ancia-caminhada.png",
-    "escala": 0.36363636363636365,
-    "alvo": 112,
+    "escala": 0.7272727272727273,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -1440,12 +1440,12 @@
           381
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 21
       },
       "1": {
         "casa": [
@@ -1459,12 +1459,12 @@
           1530
         ],
         "colado": [
-          39,
-          43
+          78,
+          87
         ],
-        "largura": 128,
-        "corpo": 109,
-        "magenta": 1
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 6
       },
       "2": {
         "casa": [
@@ -1478,12 +1478,12 @@
           1150
         ],
         "colado": [
-          33,
-          44
+          66,
+          87
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 17
       },
       "3": {
         "casa": [
@@ -1497,12 +1497,12 @@
           1150
         ],
         "colado": [
-          29,
-          44
+          58,
+          88
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 216,
+        "magenta": 12
       },
       "9": {
         "casa": [
@@ -1516,12 +1516,12 @@
           1150
         ],
         "colado": [
-          32,
-          44
+          63,
+          87
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 11
       },
       "10": {
         "casa": [
@@ -1535,12 +1535,12 @@
           381
         ],
         "colado": [
-          39,
-          40
+          79,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 6
       },
       "11": {
         "casa": [
@@ -1554,12 +1554,12 @@
           381
         ],
         "colado": [
-          35,
-          40
+          69,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 1
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 23
       },
       "12": {
         "casa": [
@@ -1573,12 +1573,12 @@
           1535
         ],
         "colado": [
-          39,
-          41
+          79,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 17
       },
       "13": {
         "casa": [
@@ -1592,19 +1592,19 @@
           1535
         ],
         "colado": [
-          33,
-          41
+          67,
+          82
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 222,
+        "magenta": 17
       }
     }
   },
   "npc_pescador": {
     "folha": "art\\npcs_generated\\npc-10-pescador-caminhada.png",
-    "escala": 0.36012861736334406,
-    "alvo": 112,
+    "escala": 0.7202572347266881,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -1618,12 +1618,12 @@
           385
         ],
         "colado": [
-          38,
-          40
+          76,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 15
       },
       "1": {
         "casa": [
@@ -1637,12 +1637,12 @@
           1537
         ],
         "colado": [
-          39,
-          41
+          79,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 21
       },
       "2": {
         "casa": [
@@ -1656,12 +1656,12 @@
           1154
         ],
         "colado": [
-          39,
-          39
+          78,
+          77
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 227,
+        "magenta": 21
       },
       "3": {
         "casa": [
@@ -1675,12 +1675,12 @@
           1154
         ],
         "colado": [
-          31,
-          39
+          62,
+          77
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 227,
+        "magenta": 24
       },
       "9": {
         "casa": [
@@ -1694,12 +1694,12 @@
           1154
         ],
         "colado": [
-          31,
-          39
+          61,
+          77
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 227,
+        "magenta": 14
       },
       "10": {
         "casa": [
@@ -1713,12 +1713,12 @@
           385
         ],
         "colado": [
-          36,
-          40
+          72,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 13
       },
       "11": {
         "casa": [
@@ -1732,12 +1732,12 @@
           385
         ],
         "colado": [
-          39,
-          40
+          77,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 29
       },
       "12": {
         "casa": [
@@ -1751,12 +1751,12 @@
           1537
         ],
         "colado": [
-          37,
-          41
+          75,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 13
       },
       "13": {
         "casa": [
@@ -1770,19 +1770,19 @@
           1537
         ],
         "colado": [
-          35,
-          41
+          70,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 15
       }
     }
   },
   "npc_menina_viajante": {
     "folha": "art\\npcs_generated\\npc-11-menina-viajante-caminhada.png",
-    "escala": 0.3249097472924188,
-    "alvo": 90,
+    "escala": 0.6498194945848376,
+    "alvo": 180,
     "celulas": {
       "0": {
         "casa": [
@@ -1796,12 +1796,12 @@
           381
         ],
         "colado": [
-          44,
-          62
+          89,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 9
       },
       "1": {
         "casa": [
@@ -1815,12 +1815,12 @@
           1526
         ],
         "colado": [
-          44,
-          57
+          88,
+          114
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 190,
+        "magenta": 8
       },
       "2": {
         "casa": [
@@ -1834,12 +1834,12 @@
           1149
         ],
         "colado": [
-          40,
-          56
+          81,
+          113
         ],
-        "largura": 128,
-        "corpo": 96,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 191,
+        "magenta": 21
       },
       "3": {
         "casa": [
@@ -1853,12 +1853,12 @@
           1149
         ],
         "colado": [
-          37,
-          56
+          73,
+          113
         ],
-        "largura": 128,
-        "corpo": 96,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 191,
+        "magenta": 17
       },
       "9": {
         "casa": [
@@ -1872,12 +1872,12 @@
           1149
         ],
         "colado": [
-          36,
-          56
+          72,
+          113
         ],
-        "largura": 128,
-        "corpo": 96,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 191,
+        "magenta": 16
       },
       "10": {
         "casa": [
@@ -1891,12 +1891,12 @@
           381
         ],
         "colado": [
-          43,
-          62
+          86,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 12
       },
       "11": {
         "casa": [
@@ -1910,12 +1910,12 @@
           381
         ],
         "colado": [
-          44,
-          62
+          87,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 7
       },
       "12": {
         "casa": [
@@ -1929,12 +1929,12 @@
           1526
         ],
         "colado": [
-          42,
-          57
+          84,
+          114
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 190,
+        "magenta": 13
       },
       "13": {
         "casa": [
@@ -1948,19 +1948,19 @@
           1526
         ],
         "colado": [
-          40,
-          57
+          81,
+          114
         ],
-        "largura": 128,
-        "corpo": 95,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 190,
+        "magenta": 11
       }
     }
   },
   "npc_estalajadeira": {
     "folha": "art\\npcs_generated\\npc-12-estalajadeira-caminhada.png",
-    "escala": 0.35443037974683544,
-    "alvo": 112,
+    "escala": 0.7088607594936709,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -1974,12 +1974,12 @@
           382
         ],
         "colado": [
-          37,
-          40
+          73,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 20
       },
       "1": {
         "casa": [
@@ -1993,12 +1993,12 @@
           1539
         ],
         "colado": [
-          39,
-          42
+          78,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 18
       },
       "2": {
         "casa": [
@@ -2012,12 +2012,12 @@
           1156
         ],
         "colado": [
-          36,
-          42
+          72,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 27
       },
       "3": {
         "casa": [
@@ -2031,12 +2031,12 @@
           1156
         ],
         "colado": [
-          29,
-          42
+          59,
+          85
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 219,
+        "magenta": 16
       },
       "9": {
         "casa": [
@@ -2050,12 +2050,12 @@
           1156
         ],
         "colado": [
-          31,
-          42
+          61,
+          85
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 219,
+        "magenta": 11
       },
       "10": {
         "casa": [
@@ -2069,12 +2069,12 @@
           383
         ],
         "colado": [
-          35,
-          40
+          70,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 12
       },
       "11": {
         "casa": [
@@ -2088,12 +2088,12 @@
           387
         ],
         "colado": [
-          34,
-          38
+          68,
+          76
         ],
-        "largura": 128,
-        "corpo": 114,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 228,
+        "magenta": 20
       },
       "12": {
         "casa": [
@@ -2107,12 +2107,12 @@
           1540
         ],
         "colado": [
-          36,
-          42
+          72,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 24
       },
       "13": {
         "casa": [
@@ -2126,19 +2126,19 @@
           1540
         ],
         "colado": [
-          33,
-          42
+          67,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 34
       }
     }
   },
   "npc_agricultor": {
     "folha": "art\\npcs_generated\\npc-13-agricultor-caminhada.png",
-    "escala": 0.36482084690553745,
-    "alvo": 112,
+    "escala": 0.7296416938110749,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -2152,12 +2152,12 @@
           381
         ],
         "colado": [
-          38,
-          40
+          76,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 14
       },
       "1": {
         "casa": [
@@ -2171,12 +2171,12 @@
           1532
         ],
         "colado": [
-          38,
-          41
+          76,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 12
       },
       "2": {
         "casa": [
@@ -2190,12 +2190,12 @@
           1153
         ],
         "colado": [
-          39,
-          40
+          78,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 7
       },
       "3": {
         "casa": [
@@ -2209,12 +2209,12 @@
           1152
         ],
         "colado": [
-          31,
-          40
+          62,
+          81
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 11
       },
       "9": {
         "casa": [
@@ -2228,12 +2228,12 @@
           1153
         ],
         "colado": [
-          32,
-          40
+          64,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 16
       },
       "10": {
         "casa": [
@@ -2247,12 +2247,12 @@
           388
         ],
         "colado": [
-          37,
-          38
+          74,
+          76
         ],
-        "largura": 128,
-        "corpo": 114,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 228,
+        "magenta": 26
       },
       "11": {
         "casa": [
@@ -2266,12 +2266,12 @@
           388
         ],
         "colado": [
-          38,
-          39
+          75,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 28
       },
       "12": {
         "casa": [
@@ -2285,12 +2285,12 @@
           1537
         ],
         "colado": [
-          37,
-          40
+          75,
+          81
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 17
       },
       "13": {
         "casa": [
@@ -2304,19 +2304,19 @@
           1537
         ],
         "colado": [
-          36,
-          40
+          72,
+          81
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 25
       }
     }
   },
   "npc_arquivista": {
     "folha": "art\\npcs_generated\\npc-14-arquivista-caminhada.png",
-    "escala": 0.3696369636963696,
-    "alvo": 112,
+    "escala": 0.7392739273927392,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -2330,12 +2330,12 @@
           383
         ],
         "colado": [
-          40,
-          40
+          79,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 35
       },
       "1": {
         "casa": [
@@ -2349,12 +2349,12 @@
           1532
         ],
         "colado": [
-          41,
-          41
+          81,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 19
       },
       "2": {
         "casa": [
@@ -2368,12 +2368,12 @@
           1151
         ],
         "colado": [
-          36,
-          42
+          71,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 10
       },
       "3": {
         "casa": [
@@ -2387,12 +2387,12 @@
           1152
         ],
         "colado": [
-          32,
-          41
+          65,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 13
       },
       "9": {
         "casa": [
@@ -2406,12 +2406,12 @@
           1152
         ],
         "colado": [
-          32,
-          41
+          63,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 33
       },
       "10": {
         "casa": [
@@ -2425,12 +2425,12 @@
           383
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 24
       },
       "11": {
         "casa": [
@@ -2444,12 +2444,12 @@
           383
         ],
         "colado": [
-          37,
-          40
+          73,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 19
       },
       "12": {
         "casa": [
@@ -2463,12 +2463,12 @@
           1535
         ],
         "colado": [
-          40,
-          40
+          81,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 14
       },
       "13": {
         "casa": [
@@ -2482,19 +2482,19 @@
           1536
         ],
         "colado": [
-          35,
-          39
+          70,
+          79
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 19
       }
     }
   },
   "npc_menino_mensageiro": {
     "folha": "art\\npcs_generated\\npc-15-menino-mensageiro-caminhada.png",
-    "escala": 0.3082191780821918,
-    "alvo": 90,
+    "escala": 0.6164383561643836,
+    "alvo": 180,
     "celulas": {
       "0": {
         "casa": [
@@ -2508,12 +2508,12 @@
           377
         ],
         "colado": [
-          43,
-          62
+          86,
+          124
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 180,
+        "magenta": 3
       },
       "1": {
         "casa": [
@@ -2527,12 +2527,12 @@
           1530
         ],
         "colado": [
-          43,
-          60
+          86,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 4
       },
       "2": {
         "casa": [
@@ -2546,12 +2546,12 @@
           1149
         ],
         "colado": [
-          44,
-          60
+          87,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 3
       },
       "3": {
         "casa": [
@@ -2565,12 +2565,12 @@
           1147
         ],
         "colado": [
-          37,
-          60
+          74,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 6
       },
       "9": {
         "casa": [
@@ -2584,12 +2584,12 @@
           1149
         ],
         "colado": [
-          37,
-          60
+          75,
+          120
         ],
-        "largura": 128,
-        "corpo": 92,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 184,
+        "magenta": 7
       },
       "10": {
         "casa": [
@@ -2603,12 +2603,12 @@
           376
         ],
         "colado": [
-          43,
-          62
+          86,
+          125
         ],
-        "largura": 128,
-        "corpo": 90,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 179,
+        "magenta": 1
       },
       "11": {
         "casa": [
@@ -2622,12 +2622,12 @@
           379
         ],
         "colado": [
-          39,
-          61
+          78,
+          123
         ],
-        "largura": 128,
-        "corpo": 91,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 181,
+        "magenta": 4
       },
       "12": {
         "casa": [
@@ -2641,12 +2641,12 @@
           1535
         ],
         "colado": [
-          43,
-          58
+          86,
+          117
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 187,
+        "magenta": 7
       },
       "13": {
         "casa": [
@@ -2660,19 +2660,19 @@
           1535
         ],
         "colado": [
-          40,
-          58
+          81,
+          117
         ],
-        "largura": 128,
-        "corpo": 94,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 187,
+        "magenta": 5
       }
     }
   },
   "npc_anciao": {
     "folha": "art\\npcs_generated\\npc-16-anciao-caminhada.png",
-    "escala": 0.37583892617449666,
-    "alvo": 112,
+    "escala": 0.7516778523489933,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -2686,12 +2686,12 @@
           380
         ],
         "colado": [
-          41,
-          40
+          82,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 11
       },
       "1": {
         "casa": [
@@ -2705,12 +2705,12 @@
           1532
         ],
         "colado": [
-          41,
-          39
+          82,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 13
       },
       "2": {
         "casa": [
@@ -2724,12 +2724,12 @@
           1148
         ],
         "colado": [
-          34,
-          40
+          68,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 16
       },
       "3": {
         "casa": [
@@ -2743,12 +2743,12 @@
           1148
         ],
         "colado": [
-          30,
-          40
+          60,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 1
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 20
       },
       "9": {
         "casa": [
@@ -2762,12 +2762,12 @@
           1149
         ],
         "colado": [
-          30,
-          40
+          60,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 1
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 20
       },
       "10": {
         "casa": [
@@ -2781,12 +2781,12 @@
           380
         ],
         "colado": [
-          34,
-          40
+          68,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 11
       },
       "11": {
         "casa": [
@@ -2800,12 +2800,12 @@
           380
         ],
         "colado": [
-          39,
-          40
+          78,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 9
       },
       "12": {
         "casa": [
@@ -2819,12 +2819,12 @@
           1532
         ],
         "colado": [
-          34,
-          39
+          67,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 24
       },
       "13": {
         "casa": [
@@ -2838,19 +2838,19 @@
           1532
         ],
         "colado": [
-          33,
-          39
+          66,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 10
       }
     }
   },
   "npc_costureira": {
     "folha": "art\\npcs_generated\\npc-17-costureira-caminhada.png",
-    "escala": 0.35,
-    "alvo": 112,
+    "escala": 0.7,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -2864,12 +2864,12 @@
           383
         ],
         "colado": [
-          40,
-          40
+          80,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 15
       },
       "1": {
         "casa": [
@@ -2883,12 +2883,12 @@
           1530
         ],
         "colado": [
-          41,
-          44
+          83,
+          88
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 216,
+        "magenta": 18
       },
       "2": {
         "casa": [
@@ -2902,12 +2902,12 @@
           1150
         ],
         "colado": [
-          37,
-          44
+          74,
+          87
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 18
       },
       "3": {
         "casa": [
@@ -2921,12 +2921,12 @@
           1150
         ],
         "colado": [
-          35,
-          44
+          71,
+          87
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 10
       },
       "9": {
         "casa": [
@@ -2940,12 +2940,12 @@
           1150
         ],
         "colado": [
-          34,
-          44
+          69,
+          87
         ],
-        "largura": 128,
-        "corpo": 108,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 217,
+        "magenta": 12
       },
       "10": {
         "casa": [
@@ -2959,12 +2959,12 @@
           383
         ],
         "colado": [
-          40,
-          40
+          81,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 5
       },
       "11": {
         "casa": [
@@ -2978,12 +2978,12 @@
           383
         ],
         "colado": [
-          39,
-          40
+          77,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 8
       },
       "12": {
         "casa": [
@@ -2997,12 +2997,12 @@
           1535
         ],
         "colado": [
-          42,
-          42
+          83,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 19
       },
       "13": {
         "casa": [
@@ -3016,19 +3016,19 @@
           1535
         ],
         "colado": [
-          37,
-          42
+          74,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 12
       }
     }
   },
   "npc_mineiro": {
     "folha": "art\\npcs_generated\\npc-18-mineiro-caminhada.png",
-    "escala": 0.358974358974359,
-    "alvo": 112,
+    "escala": 0.717948717948718,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -3042,12 +3042,12 @@
           385
         ],
         "colado": [
-          37,
-          40
+          75,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 11
       },
       "1": {
         "casa": [
@@ -3061,12 +3061,12 @@
           1532
         ],
         "colado": [
-          36,
-          40
+          72,
+          81
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 5
       },
       "2": {
         "casa": [
@@ -3080,12 +3080,12 @@
           1147
         ],
         "colado": [
-          34,
-          41
+          69,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 20
       },
       "3": {
         "casa": [
@@ -3099,12 +3099,12 @@
           1147
         ],
         "colado": [
-          30,
-          41
+          59,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 19
       },
       "9": {
         "casa": [
@@ -3118,12 +3118,12 @@
           1147
         ],
         "colado": [
-          27,
-          41
+          55,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 13
       },
       "10": {
         "casa": [
@@ -3137,12 +3137,12 @@
           385
         ],
         "colado": [
-          33,
-          40
+          67,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 12
       },
       "11": {
         "casa": [
@@ -3156,12 +3156,12 @@
           385
         ],
         "colado": [
-          29,
-          40
+          58,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 18
       },
       "12": {
         "casa": [
@@ -3175,12 +3175,12 @@
           1532
         ],
         "colado": [
-          29,
-          40
+          58,
+          81
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 28
       },
       "13": {
         "casa": [
@@ -3194,19 +3194,19 @@
           1536
         ],
         "colado": [
-          26,
-          39
+          53,
+          78
         ],
-        "largura": 128,
-        "corpo": 113,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 226,
+        "magenta": 15
       }
     }
   },
   "npc_oleira": {
     "folha": "art\\npcs_generated\\npc-19-oleira-caminhada.png",
-    "escala": 0.3660130718954248,
-    "alvo": 112,
+    "escala": 0.7320261437908496,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -3220,12 +3220,12 @@
           384
         ],
         "colado": [
-          41,
-          40
+          83,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 15
       },
       "1": {
         "casa": [
@@ -3239,12 +3239,12 @@
           1530
         ],
         "colado": [
-          41,
-          42
+          83,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 17
       },
       "2": {
         "casa": [
@@ -3258,12 +3258,12 @@
           1152
         ],
         "colado": [
-          35,
-          41
+          70,
+          82
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 222,
+        "magenta": 30
       },
       "3": {
         "casa": [
@@ -3277,12 +3277,12 @@
           1152
         ],
         "colado": [
-          33,
-          41
+          66,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 27
       },
       "9": {
         "casa": [
@@ -3296,12 +3296,12 @@
           1152
         ],
         "colado": [
-          32,
-          41
+          65,
+          83
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 221,
+        "magenta": 26
       },
       "10": {
         "casa": [
@@ -3315,12 +3315,12 @@
           384
         ],
         "colado": [
-          41,
-          40
+          82,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 14
       },
       "11": {
         "casa": [
@@ -3334,12 +3334,12 @@
           384
         ],
         "colado": [
-          39,
-          40
+          77,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 28
       },
       "12": {
         "casa": [
@@ -3353,12 +3353,12 @@
           1537
         ],
         "colado": [
-          40,
-          40
+          81,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 12
       },
       "13": {
         "casa": [
@@ -3372,19 +3372,19 @@
           1538
         ],
         "colado": [
-          36,
-          40
+          73,
+          79
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 225,
+        "magenta": 30
       }
     }
   },
   "npc_carpinteiro": {
     "folha": "art\\npcs_generated\\npc-20-carpinteiro-caminhada.png",
-    "escala": 0.35331230283911674,
-    "alvo": 112,
+    "escala": 0.7066246056782335,
+    "alvo": 224,
     "celulas": {
       "0": {
         "casa": [
@@ -3398,12 +3398,12 @@
           391
         ],
         "colado": [
-          39,
-          40
+          78,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 18
       },
       "1": {
         "casa": [
@@ -3417,12 +3417,12 @@
           1535
         ],
         "colado": [
-          37,
-          43
+          75,
+          86
         ],
-        "largura": 128,
-        "corpo": 109,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 218,
+        "magenta": 13
       },
       "2": {
         "casa": [
@@ -3436,12 +3436,12 @@
           1155
         ],
         "colado": [
-          39,
-          42
+          77,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 13
       },
       "3": {
         "casa": [
@@ -3455,12 +3455,12 @@
           1155
         ],
         "colado": [
-          30,
-          42
+          60,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 22
       },
       "9": {
         "casa": [
@@ -3474,12 +3474,12 @@
           1155
         ],
         "colado": [
-          30,
-          42
+          60,
+          84
         ],
-        "largura": 128,
-        "corpo": 110,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 220,
+        "magenta": 13
       },
       "10": {
         "casa": [
@@ -3493,12 +3493,12 @@
           391
         ],
         "colado": [
-          36,
-          40
+          72,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 16
       },
       "11": {
         "casa": [
@@ -3512,12 +3512,12 @@
           391
         ],
         "colado": [
-          32,
-          40
+          65,
+          80
         ],
-        "largura": 128,
-        "corpo": 112,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 224,
+        "magenta": 27
       },
       "12": {
         "casa": [
@@ -3531,12 +3531,12 @@
           1542
         ],
         "colado": [
-          34,
-          41
+          68,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 11
       },
       "13": {
         "casa": [
@@ -3550,12 +3550,12 @@
           1542
         ],
         "colado": [
-          33,
-          41
+          67,
+          81
         ],
-        "largura": 128,
-        "corpo": 111,
-        "magenta": 0
+        "largura": 256,
+        "corpo": 223,
+        "magenta": 13
       }
     }
   }

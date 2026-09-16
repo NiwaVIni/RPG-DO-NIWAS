@@ -266,8 +266,10 @@ func _teste_o_pe_de_todo_heroi_fica_no_152() -> void:
 				var t := ArteImportada.textura(u, pose, vista)
 				if t == null:
 					continue
+				## Célula 1x (160 linhas) pisa no 152; HD (320) no 304.
+				var chao := 152 * t.get_height() / 160
 				var pe := t.get_image().get_used_rect().end.y
-				if absi(pe - 152) > 1 and not fora.has("%s %s/%s pé %d" % [nome, pose, vista, pe]):
+				if absi(pe - chao) > t.get_height() / 160 and not fora.has("%s %s/%s pé %d" % [nome, pose, vista, pe]):
 					fora.append("%s %s/%s pé %d" % [nome, pose, vista, pe])
 	_ok(fora.is_empty(), "parado e caminhada de todo herói pisam no 152%s" % (
 		"" if fora.is_empty() else " — fora: " + ", ".join(fora)))
@@ -498,19 +500,27 @@ func _teste_a_folha_invertida_e_endireitada() -> void:
 		var arq := ArteImportada.arquetipo_de(u)
 		if arq == "":
 			continue
-		var tex := ArteImportada.textura(u, "parado", "perfil")
-		if tex == null:
-			continue
-		var caminho := ArteImportada.PASTA + "%s_%d.png" % [
-			arq, ArteImportada.PERFIL]
-		var crua := load(caminho) as Texture2D
-		if crua == null:
-			continue
-		var espelhada: bool = _e_espelho(tex.get_image(), crua.get_image())
-		var devia: bool = ArteImportada.PERFIL_INVERTIDO.has(arq) \
-			and (ArteImportada.PERFIL_INVERTIDO[arq] as Array).has(ArteImportada.PERFIL)
-		if espelhada != devia:
-			errados.append("%s: espelhada=%s, devia=%s" % [nome, espelhada, devia])
+		## Compara com a célula que o jogo REALMENTE usa para a pose. Desde o
+		## parado HD (16/09/2026) o parado de quem tem caminhada desenhada é o
+		## quadro de passagem dela, que já olha para a direita; comparar com a
+		## célula 2 dava "devia espelhar" para Kobbin, Niwa e Reger sem nada
+		## errado. O DANO entra para o espelho continuar sendo cobrado: a
+		## célula 6 de Kobbin e Niwa segue declarada invertida.
+		for pose: String in ["parado", "dano"]:
+			var tex := ArteImportada.textura(u, pose, "perfil")
+			if tex == null:
+				continue
+			var coluna := int(ArteImportada.resolver(arq, pose, "perfil").get("coluna", -1))
+			if coluna < 0:
+				continue
+			var crua := load(ArteImportada.PASTA + "%s_%d.png" % [arq, coluna]) as Texture2D
+			if crua == null:
+				continue
+			var espelhada: bool = _e_espelho(tex.get_image(), crua.get_image())
+			var devia: bool = ArteImportada.PERFIL_INVERTIDO.has(arq) \
+				and (ArteImportada.PERFIL_INVERTIDO[arq] as Array).has(coluna)
+			if espelhada != devia:
+				errados.append("%s %s: espelhada=%s, devia=%s" % [nome, pose, espelhada, devia])
 	_ok(errados.is_empty(),
 		"e so as declaradas saem espelhadas do arquivo%s" % (
 			"" if errados.is_empty() else " — " + ", ".join(errados)))

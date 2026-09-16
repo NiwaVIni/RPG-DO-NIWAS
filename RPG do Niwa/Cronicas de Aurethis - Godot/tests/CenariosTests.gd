@@ -439,9 +439,9 @@ func _teste_mundo() -> void:
 	## --- Viajar cobra, e so cobra quando anda ---
 	var p := ProgressoMundo.inicial()
 	var antes := p.provisoes
-	_ok(not p.viajar("vurn"), "nao da para viajar para uma regiao nao vizinha")
+	_ok(not p.viajar("bastiao_fornalhas"), "nao da para viajar para uma regiao nao vizinha")
 	_ok(p.provisoes == antes, "e a tentativa falha NAO cobra provisao")
-	_ok(p.viajar("ravena"), "a primeira rota, a pe, funciona")
+	_ok(p.viajar("campina_do_sol"), "a primeira rota, a pe, funciona")
 	_ok(p.provisoes == antes - 1, "e ela cobrou o custo dela")
 
 	## Sem barca nao se atravessa; com barca, sim. E a prova de que o portao
@@ -457,7 +457,99 @@ func _teste_mundo() -> void:
 	for d: Dictionary in q.destinos():
 		if String(d["meio"]) == "barca" and bool(d["pode"]):
 			abriu = true
-	_ok(abriu, "e vencer o Porto de Selane abre ela")
+	_ok(abriu, "e vencer o Porto das Velas abre ela")
+
+	_teste_mundo_do_codex()
+
+
+## O mundo e o que o Codex pintou (ADR-020, 16/09/2026): quatro macrobiomas,
+## cada um com quatro vilas e um castelo, mais cinco dungeons. E cada
+## macrobioma so abre quando o castelo do anterior cai.
+func _teste_mundo_do_codex() -> void:
+	print("
+[o mundo do Codex]")
+	var ids_bioma: Array[String] = []
+	var sem_arte: Array[String] = []
+	for m: Dictionary in MundoMapa.MACROBIOMAS:
+		ids_bioma.append(String(m["id"]))
+		if not ResourceLoader.exists(String(m["arte"])):
+			sem_arte.append(String(m["id"]))
+	_ok(ids_bioma.size() == 4, "o mundo tem quatro macrobiomas (%d)" % ids_bioma.size())
+	_ok(sem_arte.is_empty(), "toda regiao tem a pintura do Codex no projeto%s" % _poucos(sem_arte))
+
+	var fora: Array[String] = []
+	var contagem := {}
+	for id: String in MundoMapa.REGIOES:
+		var r: Dictionary = MundoMapa.REGIOES[id]
+		var b := String(r.get("bioma", ""))
+		var pos: Vector2 = r.get("pos", Vector2(-1, -1))
+		if not ids_bioma.has(b) or pos.x < 0.0 or pos.x > 1.0 or pos.y < 0.0 or pos.y > 1.0:
+			fora.append(id)
+		var chave := "%s/%s" % [b, String(r.get("tipo", ""))]
+		contagem[chave] = int(contagem.get(chave, 0)) + 1
+	_ok(fora.is_empty(), "todo lugar esta numa pintura, dentro dela%s" % _poucos(fora))
+	var tortos: Array[String] = []
+	for b: String in ids_bioma:
+		if int(contagem.get(b + "/vila", 0)) != 4 or int(contagem.get(b + "/castelo", 0)) != 1:
+			tortos.append(b)
+	_ok(tortos.is_empty(), "cada macrobioma tem quatro vilas e um castelo, como o Codex pintou%s" % _poucos(tortos))
+	var dungeons := 0
+	for chave: String in contagem:
+		if chave.ends_with("/dungeon"):
+			dungeons += int(contagem[chave])
+	_ok(dungeons == 5, "e sao cinco dungeons (%d)" % dungeons)
+
+	## Nenhum nome antigo sobrou no mapa.
+	var antigos := ["Selane", "Ravena", "Kernvalt", "Corvan", "Vaelthar", "Elden",
+		"Mirelh", "Maréviva", "Ossos", "Vurn", "Marcos"]
+	var sobrou: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		for velho: String in antigos:
+			if String(MundoMapa.REGIOES[id]["nome"]).contains(velho):
+				sobrou.append(id)
+	for campo: String in TerrainMaps.ORDEM:
+		for velho: String in antigos:
+			if String(TerrainMaps.obter(campo)["nome"]).contains(velho):
+				sobrou.append(campo)
+	_ok(sobrou.is_empty(), "nenhum lugar nem batalha usa nome antigo%s" % _poucos(sobrou))
+
+	## A trava escolhida pelo cliente: cada fronteira abre no castelo anterior.
+	for i in range(1, MundoMapa.MACROBIOMAS.size()):
+		var anterior: Dictionary = MundoMapa.MACROBIOMAS[i - 1]
+		var proximo := String(MundoMapa.MACROBIOMAS[i]["id"])
+		## Vence tudo o que existe nos biomas anteriores, MENOS o trono do castelo.
+		var trono := ""
+		for meio: String in MundoMapa.MEIOS:
+			var ganha := String(MundoMapa.MEIOS[meio]["ganha_em"])
+			if ganha != "" and (MundoMapa.REGIOES[String(anterior["castelo"])]["campos"] as Array).has(ganha):
+				trono = ganha
+		var vencidos: Array[String] = []
+		for j in range(i):
+			for id: String in MundoMapa.regioes_do_bioma(String(MundoMapa.MACROBIOMAS[j]["id"])):
+				for c: String in MundoMapa.REGIOES[id]["campos"]:
+					if c != trono:
+						vencidos.append(c)
+		var entrou_antes := false
+		for id: String in MundoMapa.alcancaveis(vencidos):
+			if MundoMapa.bioma_de(id) == proximo:
+				entrou_antes = true
+		vencidos.append(trono)
+		var entrou_depois := false
+		for id: String in MundoMapa.alcancaveis(vencidos):
+			if MundoMapa.bioma_de(id) == proximo:
+				entrou_depois = true
+		_ok(trono != "" and not entrou_antes and entrou_depois,
+			"%s so abre quando o %s cai" % [String(MundoMapa.MACROBIOMAS[i]["nome"]),
+				String(MundoMapa.REGIOES[String(anterior["castelo"])]["nome"])])
+
+	## A pintura nao estica: o mapa encaixa a arte na proporcao dela.
+	var tela := MundoScreen.new()
+	for tam: Vector2 in [Vector2(900, 500), Vector2(500, 900), Vector2(1448, 1086)]:
+		var ret := tela.retangulo_da_arte(tam)
+		_ok(absf(ret.size.x / ret.size.y - MundoScreen.PROPORCAO_ARTE) < 0.01
+			and ret.size.x <= tam.x + 0.5 and ret.size.y <= tam.y + 0.5,
+			"a pintura cabe sem esticar em %dx%d" % [int(tam.x), int(tam.y)])
+	tela.free()
 
 
 ## --- Ferramentas ---
@@ -1162,17 +1254,18 @@ func _teste_a_ilha_liga_as_regioes() -> void:
 	_ok(g.width == MapaMundo.LARGURA and g.height == MapaMundo.ALTURA,
 		"a ilha tem o tamanho que declara — %dx%d" % [g.width, g.height])
 
-	## Toda regiao do mundo tem praca na ilha, e a praca e chao.
+	## Toda praca da ilha e um lugar que existe no mundo, e a praca e chao. A ilha e
+	## o prototipo anterior as pinturas do Codex e tem doze pracas; o mundo tem mais.
 	var sem_praca: Array[String] = []
 	var na_agua: Array[String] = []
-	for id: String in MundoMapa.REGIOES:
-		if not MapaMundo.CELULA_DA_REGIAO.has(id):
+	for id: String in MapaMundo.CELULA_DA_REGIAO:
+		if not MundoMapa.REGIOES.has(id):
 			sem_praca.append(id)
 			continue
 		var c: Vector2i = MapaMundo.CELULA_DA_REGIAO[id]
 		if not g.pisavel(c):
 			na_agua.append("%s em %s" % [id, c])
-	_ok(sem_praca.is_empty(), "toda regiao do mundo tem lugar na ilha%s" % (
+	_ok(sem_praca.is_empty(), "toda praca da ilha e um lugar do mundo%s" % (
 		_poucos(sem_praca)))
 	_ok(na_agua.is_empty(), "e nenhuma praca cai no mar%s" % _poucos(na_agua))
 
@@ -1180,12 +1273,12 @@ func _teste_a_ilha_liga_as_regioes() -> void:
 	## Ravena porque e a regiao do meio do mapa — partir de uma ponta faria a
 	## falha aparecer sempre no mesmo lugar, e o que se quer saber e se a ilha e
 	## UMA.
-	var alcance := _andar_de(g, MapaMundo.CELULA_DA_REGIAO["ravena"])
+	var alcance := _andar_de(g, MapaMundo.CELULA_DA_REGIAO["campina_do_sol"])
 	var ilhadas: Array[String] = []
 	for id2: String in MapaMundo.CELULA_DA_REGIAO:
 		if not alcance.has(Vector2i(MapaMundo.CELULA_DA_REGIAO[id2])):
 			ilhadas.append(id2)
-	_ok(ilhadas.is_empty(), "e todas se alcancam a pe a partir de Ravena%s" % (
+	_ok(ilhadas.is_empty(), "e todas se alcancam a pe a partir da Campina%s" % (
 		_poucos(ilhadas)))
 
 	## A praca tambem nao pode ser um beco: quem chega tem de poder sair dela.
@@ -1255,7 +1348,7 @@ func _teste_o_ceu_do_mundo_se_mexe() -> void:
 [o ceu do mapa-mundi]")
 	var cena := MundoCena.new()
 	add_child(cena)
-	cena.montar("ravena", UnitFactory.do_personagem("Lu", 8))
+	cena.montar("campina_do_sol", UnitFactory.do_personagem("Lu", 8))
 
 	var ceu := cena.ceu
 	_ok(ceu != null, "o mapa-mundi monta um ceu")

@@ -574,6 +574,9 @@ const CAMINHADA_DESENHADA := [
 	## O Alan foi o primeiro aprovado (folha 01-alan, xadrez pintado).
 	"alan_final",
 ]
+## O parado de quem tem caminhada desenhada: o quadro de passagem (coluna 1),
+## e o `parado2` com o respiro de sempre. Ver `resolver`.
+const PARADO_DA_CAMINHADA := {"parado": "", "parado2": "respiro"}
 const COLUNA_DA_CAMINHADA := {
 	"andar_a": 0, "salto": 1, "andar_a2": 1, "andar_b": 2,
 	"salto2": 3, "andar_b2": 3,
@@ -834,6 +837,14 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 		var passo := celula_da_caminhada(vista, int(COLUNA_DA_CAMINHADA[pose]))
 		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, passo]):
 			return {"coluna": passo, "derivada": ""}
+	## PARADO em HD (cliente, 16/09/2026): quem tem caminhada desenhada fica
+	## parado no quadro de PASSAGEM da própria folha de caminhada, nas quatro
+	## direções — mesma roupa, mesma estatura e a resolução HD dela. O parado das
+	## nove células não tinha fonte maior que a própria célula.
+	if CAMINHADA_DESENHADA.has(arquetipo) and PARADO_DA_CAMINHADA.has(pose) 			and LINHA_DA_VISTA.has(vista):
+		var quieto := celula_da_caminhada(vista, 1)
+		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quieto]):
+			return {"coluna": quieto, "derivada": String(PARADO_DA_CAMINHADA[pose])}
 	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
 	if mapa == null:
 		return vazio

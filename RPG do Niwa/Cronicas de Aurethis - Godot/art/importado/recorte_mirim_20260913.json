@@ -1,23 +1,23 @@
 {
   "origem": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\herois_movimento_aprovacao\\02-mirim",
-  "alvo": 110,
-  "chao": 152,
+  "alvo": 220,
+  "chao": 304,
   "celulas": {
     "100": {
       "folha": "01-mirim-andar",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        36,
-        42,
-        98,
-        152
+        72,
+        84,
+        195,
+        304
       ],
       "aparado": false
     },
@@ -25,17 +25,17 @@
       "folha": "01-mirim-andar",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        38,
-        42,
-        95,
-        152
+        76,
+        84,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -43,17 +43,17 @@
       "folha": "01-mirim-andar",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        42,
-        95,
-        152
+        66,
+        84,
+        189,
+        304
       ],
       "aparado": false
     },
@@ -61,17 +61,17 @@
       "folha": "01-mirim-andar",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        38,
-        42,
-        94,
-        152
+        77,
+        84,
+        188,
+        304
       ],
       "aparado": false
     },
@@ -79,17 +79,17 @@
       "folha": "01-mirim-andar",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        42,
-        101,
-        152
+        73,
+        84,
+        202,
+        304
       ],
       "aparado": false
     },
@@ -97,17 +97,17 @@
       "folha": "01-mirim-andar",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        40,
-        42,
-        100,
-        152
+        80,
+        84,
+        199,
+        304
       ],
       "aparado": false
     },
@@ -115,17 +115,17 @@
       "folha": "01-mirim-andar",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        41,
-        42,
-        99,
-        152
+        81,
+        84,
+        196,
+        304
       ],
       "aparado": false
     },
@@ -133,17 +133,17 @@
       "folha": "01-mirim-andar",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        40,
-        42,
-        99,
-        152
+        80,
+        84,
+        198,
+        304
       ],
       "aparado": false
     },
@@ -151,17 +151,17 @@
       "folha": "01-mirim-andar",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        29,
-        42,
-        91,
-        152
+        58,
+        84,
+        183,
+        304
       ],
       "aparado": false
     },
@@ -169,17 +169,17 @@
       "folha": "01-mirim-andar",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        42,
-        91,
-        152
+        56,
+        84,
+        182,
+        304
       ],
       "aparado": false
     },
@@ -187,17 +187,17 @@
       "folha": "01-mirim-andar",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        29,
-        42,
-        89,
-        152
+        59,
+        84,
+        179,
+        304
       ],
       "aparado": false
     },
@@ -205,17 +205,17 @@
       "folha": "01-mirim-andar",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        26,
-        42,
-        91,
-        152
+        51,
+        84,
+        181,
+        304
       ],
       "aparado": false
     },
@@ -223,17 +223,17 @@
       "folha": "01-mirim-andar",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        42,
-        94,
-        152
+        65,
+        84,
+        186,
+        304
       ],
       "aparado": false
     },
@@ -241,17 +241,17 @@
       "folha": "01-mirim-andar",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        43,
-        93,
-        152
+        74,
+        87,
+        185,
+        304
       ],
       "aparado": false
     },
@@ -259,17 +259,17 @@
       "folha": "01-mirim-andar",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        34,
-        42,
-        93,
-        152
+        67,
+        84,
+        185,
+        304
       ],
       "aparado": false
     },
@@ -277,17 +277,17 @@
       "folha": "01-mirim-andar",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        39,
-        42,
-        96,
-        152
+        77,
+        84,
+        191,
+        304
       ],
       "aparado": false
     },
@@ -295,17 +295,17 @@
       "folha": "02-mirim-correr",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        48,
+        74,
         96,
-        152
+        192,
+        304
       ],
       "aparado": false
     },
@@ -313,17 +313,17 @@
       "folha": "02-mirim-correr",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        54,
-        95,
-        152
+        65,
+        108,
+        189,
+        304
       ],
       "aparado": false
     },
@@ -331,17 +331,17 @@
       "folha": "02-mirim-correr",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        34,
-        48,
-        97,
-        152
+        68,
+        96,
+        194,
+        304
       ],
       "aparado": false
     },
@@ -349,17 +349,17 @@
       "folha": "02-mirim-correr",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        32,
-        47,
-        99,
-        152
+        63,
+        94,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -367,17 +367,17 @@
       "folha": "02-mirim-correr",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        17,
-        46,
-        98,
-        152
+        35,
+        92,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -385,17 +385,17 @@
       "folha": "02-mirim-correr",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        170,
-        160
+        334,
+        320
       ],
       "caixa": [
-        72,
-        51,
-        167,
-        152
+        142,
+        101,
+        332,
+        304
       ],
       "aparado": false
     },
@@ -403,17 +403,17 @@
       "folha": "02-mirim-correr",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        24,
-        47,
-        104,
-        152
+        48,
+        95,
+        207,
+        304
       ],
       "aparado": false
     },
@@ -421,17 +421,17 @@
       "folha": "02-mirim-correr",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.3723,
+      "escala": 0.7445,
       "pedacos": 1,
       "tamanho": [
-        150,
-        160
+        296,
+        320
       ],
       "caixa": [
-        63,
-        49,
-        148,
-        152
+        123,
+        98,
+        293,
+        304
       ],
       "aparado": false
     },
@@ -439,17 +439,17 @@
       "folha": "02-mirim-correr",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        47,
-        108,
-        152
+        61,
+        93,
+        218,
+        304
       ],
       "aparado": false
     },
@@ -457,17 +457,17 @@
       "folha": "02-mirim-correr",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        152,
-        160
+        298,
+        320
       ],
       "caixa": [
-        3,
-        48,
-        90,
-        152
+        2,
+        97,
+        176,
+        304
       ],
       "aparado": false
     },
@@ -475,17 +475,17 @@
       "folha": "02-mirim-correr",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        14,
-        48,
-        102,
-        152
+        27,
+        96,
+        204,
+        304
       ],
       "aparado": false
     },
@@ -493,17 +493,17 @@
       "folha": "02-mirim-correr",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        146,
-        160
+        286,
+        320
       ],
       "caixa": [
-        3,
-        47,
-        87,
-        152
+        2,
+        94,
+        170,
+        304
       ],
       "aparado": false
     },
@@ -511,17 +511,17 @@
       "folha": "02-mirim-correr",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        47,
-        95,
-        152
+        67,
+        94,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -529,17 +529,17 @@
       "folha": "02-mirim-correr",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        48,
-        95,
-        152
+        66,
+        97,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -547,17 +547,17 @@
       "folha": "02-mirim-correr",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        44,
-        90,
-        152
+        57,
+        89,
+        182,
+        304
       ],
       "aparado": false
     },
@@ -565,17 +565,17 @@
       "folha": "02-mirim-correr",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3526,
+      "escala": 0.7051,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        44,
-        90,
-        152
+        55,
+        89,
+        180,
+        304
       ],
       "aparado": false
     },
@@ -583,17 +583,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        29,
-        42,
-        101,
-        152
+        57,
+        84,
+        202,
+        304
       ],
       "aparado": false
     },
@@ -601,17 +601,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        42,
-        97,
-        152
+        66,
+        84,
+        194,
+        304
       ],
       "aparado": false
     },
@@ -619,17 +619,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        17,
-        43,
-        101,
-        152
+        34,
+        87,
+        201,
+        304
       ],
       "aparado": false
     },
@@ -637,17 +637,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        23,
-        72,
-        106,
-        152
+        45,
+        144,
+        210,
+        304
       ],
       "aparado": false
     },
@@ -655,17 +655,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        41,
-        103,
-        152
+        60,
+        82,
+        205,
+        304
       ],
       "aparado": false
     },
@@ -673,17 +673,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        31,
-        43,
-        97,
-        152
+        62,
+        86,
+        195,
+        304
       ],
       "aparado": false
     },
@@ -691,17 +691,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        21,
-        44,
-        105,
-        152
+        41,
+        89,
+        210,
+        304
       ],
       "aparado": false
     },
@@ -709,17 +709,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        20,
-        74,
-        106,
-        152
+        39,
+        149,
+        212,
+        304
       ],
       "aparado": false
     },
@@ -727,17 +727,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        27,
-        42,
-        98,
-        152
+        55,
+        85,
+        196,
+        304
       ],
       "aparado": false
     },
@@ -745,17 +745,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        42,
-        99,
-        152
+        56,
+        83,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -763,17 +763,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        18,
-        43,
-        103,
-        152
+        36,
+        86,
+        207,
+        304
       ],
       "aparado": false
     },
@@ -781,17 +781,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        18,
-        73,
-        105,
-        152
+        36,
+        146,
+        210,
+        304
       ],
       "aparado": false
     },
@@ -799,17 +799,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        26,
-        41,
-        99,
-        152
+        53,
+        83,
+        198,
+        304
       ],
       "aparado": false
     },
@@ -817,17 +817,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        43,
-        98,
-        152
+        61,
+        85,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -835,17 +835,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        45,
-        111,
-        152
+        61,
+        89,
+        223,
+        304
       ],
       "aparado": false
     },
@@ -853,17 +853,17 @@
       "folha": "03-mirim-guarda-dano-esquiva",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        15,
-        71,
-        106,
-        152
+        30,
+        142,
+        213,
+        304
       ],
       "aparado": false
     },
@@ -871,17 +871,17 @@
       "folha": "04-mirim-itens",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        32,
-        42,
-        101,
-        152
+        63,
+        84,
+        200,
+        304
       ],
       "aparado": false
     },
@@ -889,17 +889,17 @@
       "folha": "04-mirim-itens",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        27,
-        42,
-        99,
-        152
+        54,
+        84,
+        198,
+        304
       ],
       "aparado": false
     },
@@ -907,17 +907,17 @@
       "folha": "04-mirim-itens",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 5,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        31,
-        42,
-        123,
-        152
+        61,
+        84,
+        245,
+        304
       ],
       "aparado": false
     },
@@ -925,17 +925,17 @@
       "folha": "04-mirim-itens",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3806,
+      "escala": 0.7612,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        35,
-        42,
-        93,
-        152
+        69,
+        84,
+        185,
+        304
       ],
       "aparado": false
     },
@@ -943,17 +943,17 @@
       "folha": "04-mirim-itens",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.3846,
+      "escala": 0.7692,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        95,
-        152
+        60,
+        84,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -961,17 +961,17 @@
       "folha": "04-mirim-itens",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.3846,
+      "escala": 0.7692,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        34,
-        42,
-        102,
-        152
+        68,
+        84,
+        203,
+        304
       ],
       "aparado": false
     },
@@ -979,17 +979,17 @@
       "folha": "04-mirim-itens",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.3846,
+      "escala": 0.7692,
       "pedacos": 3,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        13,
-        42,
-        95,
-        152
+        27,
+        84,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -997,17 +997,17 @@
       "folha": "04-mirim-itens",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.3846,
+      "escala": 0.7692,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        31,
-        41,
-        97,
-        152
+        62,
+        82,
+        194,
+        304
       ],
       "aparado": false
     },
@@ -1015,17 +1015,17 @@
       "folha": "04-mirim-itens",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.3839,
+      "escala": 0.7679,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        42,
-        98,
-        152
+        65,
+        84,
+        195,
+        304
       ],
       "aparado": false
     },
@@ -1033,17 +1033,17 @@
       "folha": "04-mirim-itens",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.3839,
+      "escala": 0.7679,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        42,
-        94,
-        152
+        57,
+        84,
+        190,
+        304
       ],
       "aparado": false
     },
@@ -1051,17 +1051,17 @@
       "folha": "04-mirim-itens",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.3839,
+      "escala": 0.7679,
       "pedacos": 4,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        32,
-        43,
-        125,
-        152
+        63,
+        85,
+        249,
+        304
       ],
       "aparado": false
     },
@@ -1069,17 +1069,17 @@
       "folha": "04-mirim-itens",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.3839,
+      "escala": 0.7679,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        32,
-        42,
-        98,
-        152
+        64,
+        84,
+        196,
+        304
       ],
       "aparado": false
     },
@@ -1087,17 +1087,17 @@
       "folha": "04-mirim-itens",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3601,
+      "escala": 0.7201,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        43,
-        100,
-        152
+        66,
+        87,
+        199,
+        304
       ],
       "aparado": false
     },
@@ -1105,17 +1105,17 @@
       "folha": "04-mirim-itens",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3601,
+      "escala": 0.7201,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        32,
-        42,
-        101,
-        152
+        63,
+        84,
+        202,
+        304
       ],
       "aparado": false
     },
@@ -1123,17 +1123,17 @@
       "folha": "04-mirim-itens",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3601,
+      "escala": 0.7201,
       "pedacos": 5,
       "tamanho": [
-        130,
-        160
+        256,
+        320
       ],
       "caixa": [
-        27,
-        42,
-        127,
-        152
+        53,
+        84,
+        253,
+        304
       ],
       "aparado": false
     },
@@ -1141,17 +1141,17 @@
       "folha": "04-mirim-itens",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3601,
+      "escala": 0.7201,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        34,
-        42,
-        96,
-        152
+        67,
+        84,
+        192,
+        304
       ],
       "aparado": false
     },
@@ -1159,17 +1159,17 @@
       "folha": "05-mirim-pistola",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3754,
+      "escala": 0.7509,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        42,
-        94,
-        152
+        73,
+        84,
+        186,
+        304
       ],
       "aparado": false
     },
@@ -1177,17 +1177,17 @@
       "folha": "05-mirim-pistola",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3754,
+      "escala": 0.7509,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        25,
-        42,
-        91,
-        152
+        50,
+        84,
+        182,
+        304
       ],
       "aparado": false
     },
@@ -1195,17 +1195,17 @@
       "folha": "05-mirim-pistola",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3754,
+      "escala": 0.7509,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        40,
-        42,
-        92,
-        152
+        80,
+        84,
+        184,
+        304
       ],
       "aparado": false
     },
@@ -1213,17 +1213,17 @@
       "folha": "05-mirim-pistola",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3754,
+      "escala": 0.7509,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        35,
-        43,
-        92,
-        152
+        70,
+        86,
+        184,
+        304
       ],
       "aparado": false
     },
@@ -1231,17 +1231,17 @@
       "folha": "05-mirim-pistola",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.3813,
+      "escala": 0.7626,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        16,
-        42,
-        99,
-        152
+        31,
+        84,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -1249,17 +1249,17 @@
       "folha": "05-mirim-pistola",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.3813,
+      "escala": 0.7626,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        8,
-        42,
-        100,
-        152
+        16,
+        84,
+        199,
+        304
       ],
       "aparado": false
     },
@@ -1267,17 +1267,17 @@
       "folha": "05-mirim-pistola",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.3813,
+      "escala": 0.7626,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        100,
-        152
+        59,
+        84,
+        199,
+        304
       ],
       "aparado": false
     },
@@ -1285,17 +1285,17 @@
       "folha": "05-mirim-pistola",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.3813,
+      "escala": 0.7626,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        34,
-        43,
-        97,
-        152
+        68,
+        85,
+        194,
+        304
       ],
       "aparado": false
     },
@@ -1303,17 +1303,17 @@
       "folha": "05-mirim-pistola",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.378,
+      "escala": 0.756,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        112,
-        152
+        61,
+        84,
+        225,
+        304
       ],
       "aparado": false
     },
@@ -1321,17 +1321,17 @@
       "folha": "05-mirim-pistola",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.378,
+      "escala": 0.756,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        123,
-        152
+        60,
+        84,
+        246,
+        304
       ],
       "aparado": false
     },
@@ -1339,17 +1339,17 @@
       "folha": "05-mirim-pistola",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.378,
+      "escala": 0.756,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        98,
-        152
+        60,
+        83,
+        195,
+        304
       ],
       "aparado": false
     },
@@ -1357,17 +1357,17 @@
       "folha": "05-mirim-pistola",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.378,
+      "escala": 0.756,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        42,
-        94,
-        152
+        61,
+        84,
+        189,
+        304
       ],
       "aparado": false
     },
@@ -1375,17 +1375,17 @@
       "folha": "05-mirim-pistola",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3642,
+      "escala": 0.7285,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        42,
-        108,
-        152
+        73,
+        83,
+        214,
+        304
       ],
       "aparado": false
     },
@@ -1393,17 +1393,17 @@
       "folha": "05-mirim-pistola",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3642,
+      "escala": 0.7285,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        36,
-        42,
-        112,
-        152
+        72,
+        83,
+        224,
+        304
       ],
       "aparado": false
     },
@@ -1411,17 +1411,17 @@
       "folha": "05-mirim-pistola",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3642,
+      "escala": 0.7285,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        36,
-        42,
-        103,
-        152
+        73,
+        85,
+        206,
+        304
       ],
       "aparado": false
     },
@@ -1429,17 +1429,17 @@
       "folha": "05-mirim-pistola",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3642,
+      "escala": 0.7285,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        39,
-        44,
-        100,
-        152
+        78,
+        88,
+        200,
+        304
       ],
       "aparado": false
     },
@@ -1447,17 +1447,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "frente",
       "coluna": 0,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        36,
         72,
-        100,
-        152
+        143,
+        200,
+        304
       ],
       "aparado": false
     },
@@ -1465,17 +1465,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "frente",
       "coluna": 1,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        184,
-        160
+        364,
+        320
       ],
       "caixa": [
-        47,
-        113,
-        181,
-        152
+        92,
+        226,
+        361,
+        304
       ],
       "aparado": false
     },
@@ -1483,17 +1483,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "frente",
       "coluna": 2,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        24,
-        74,
-        104,
-        152
+        48,
+        149,
+        207,
+        304
       ],
       "aparado": false
     },
@@ -1501,17 +1501,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "frente",
       "coluna": 3,
-      "escala": 0.3735,
+      "escala": 0.747,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        33,
-        32,
-        94,
-        152
+        67,
+        64,
+        189,
+        304
       ],
       "aparado": false
     },
@@ -1519,17 +1519,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "esquerda",
       "coluna": 0,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        20,
-        70,
-        105,
-        152
+        40,
+        139,
+        211,
+        304
       ],
       "aparado": false
     },
@@ -1537,17 +1537,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "esquerda",
       "coluna": 1,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        180,
-        160
+        356,
+        320
       ],
       "caixa": [
-        35,
-        114,
-        178,
-        152
+        67,
+        229,
+        353,
+        304
       ],
       "aparado": false
     },
@@ -1555,17 +1555,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "esquerda",
       "coluna": 2,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        24,
-        68,
-        97,
-        152
+        49,
+        137,
+        196,
+        304
       ],
       "aparado": false
     },
@@ -1573,17 +1573,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "esquerda",
       "coluna": 3,
-      "escala": 0.38,
+      "escala": 0.7599,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        38,
-        92,
-        152
+        73,
+        77,
+        182,
+        304
       ],
       "aparado": false
     },
@@ -1591,17 +1591,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "direita",
       "coluna": 0,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        30,
-        67,
-        106,
-        152
+        61,
+        134,
+        212,
+        304
       ],
       "aparado": false
     },
@@ -1609,17 +1609,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "direita",
       "coluna": 1,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        186,
-        160
+        366,
+        320
       ],
       "caixa": [
-        40,
-        114,
-        183,
-        152
+        77,
+        228,
+        363,
+        304
       ],
       "aparado": false
     },
@@ -1627,17 +1627,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "direita",
       "coluna": 2,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        28,
-        67,
-        103,
-        152
+        56,
+        134,
+        207,
+        304
       ],
       "aparado": false
     },
@@ -1645,17 +1645,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "direita",
       "coluna": 3,
-      "escala": 0.386,
+      "escala": 0.7719,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        36,
-        38,
-        98,
-        152
+        73,
+        76,
+        197,
+        304
       ],
       "aparado": false
     },
@@ -1663,17 +1663,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "costas",
       "coluna": 0,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        35,
-        77,
-        97,
-        152
+        71,
+        154,
+        196,
+        304
       ],
       "aparado": false
     },
@@ -1681,17 +1681,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "costas",
       "coluna": 1,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        188,
-        160
+        368,
+        320
       ],
       "caixa": [
-        48,
-        113,
-        185,
-        152
+        92,
+        227,
+        365,
+        304
       ],
       "aparado": false
     },
@@ -1699,17 +1699,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "costas",
       "coluna": 2,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        31,
-        75,
-        105,
-        152
+        62,
+        151,
+        210,
+        304
       ],
       "aparado": false
     },
@@ -1717,17 +1717,17 @@
       "folha": "06-mirim-queda-vitoria",
       "linha": "costas",
       "coluna": 3,
-      "escala": 0.3741,
+      "escala": 0.7483,
       "pedacos": 1,
       "tamanho": [
-        128,
-        160
+        256,
+        320
       ],
       "caixa": [
-        37,
-        52,
-        93,
-        152
+        74,
+        103,
+        186,
+        304
       ],
       "aparado": false
     }

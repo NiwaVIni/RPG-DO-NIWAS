@@ -91,8 +91,10 @@ func _relatorio() -> void:
 
 
 func _centro(id: String) -> Vector2i:
-	var p: Vector2i = MundoMapa.REGIOES[id]["pos"]
-	return Vector2i(MARGEM + p.x * CEL, MARGEM + p.y * CEL)
+	## `pos` virou fração da pintura (0 a 1) com o mundo do Codex; a folha
+	## espalha isso numa grade de 12 por 8 casas, como antes.
+	var p: Vector2 = MundoMapa.REGIOES[id]["pos"]
+	return Vector2i(MARGEM + int(p.x * 11.0 * CEL), MARGEM + int(p.y * 7.0 * CEL))
 
 
 func _disco(img: Image, c: Vector2i, raio: int, cor: Color) -> void:

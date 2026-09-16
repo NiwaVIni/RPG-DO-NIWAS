@@ -34,7 +34,7 @@ extends RefCounted
 ## explicando pela boca de quem vive nele.
 
 const CONVERSAS := {
-	## --- Docas de Selane: onde o grupo desembarca -------------------------
+	## --- Porto das Velas: onde o grupo desembarca -------------------------
 	"selane_mestra": [
 		{"quem": "Mestra do cais", "texto":
 			"Vocês vieram pela água,{p} então já sabem o pouco que ela perdoa."},
@@ -63,7 +63,7 @@ const CONVERSAS := {
 			+ "saco pela metade."},
 	],
 
-	## --- Praça de Ravena: a última vila com gente ------------------------
+	## --- Campina do Sol: a vila da estrada ------------------------
 	"ravena_ferreira": [
 		{"quem": "Ferreira", "texto":
 			"Traga a lâmina quando ela parar de morder. Não quando quebrar."},
@@ -75,18 +75,18 @@ const CONVERSAS := {
 		{"quem": "Taberneiro", "texto":
 			"Daqui para dentro não tem mais vila. Tem gente,{p} mas vila não."},
 		{"quem": "Taberneiro", "texto":
-			"Os Marcos ainda são um posto. Depois deles é pedra e o que a "
-			+ "pedra guarda."},
+			"O Passo das Caravanas ainda é um posto. Depois dele é areia e o que a "
+			+ "areia guarda."},
 	],
 	"ravena_guarda": [
 		{"quem": "Guarda da praça", "texto":
-			"Ninguém saiu de Ravena com pressa.{p} Só não voltaram."},
+			"Ninguém saiu da Campina com pressa.{p} Só não voltaram."},
 		{"quem": "Guarda da praça", "texto":
 			"Eu fico no poço. Se a noite trouxer alguma coisa,{p} ela passa "
 			+ "por mim primeiro."},
 	],
 
-	## --- Posto dos Marcos: o cruzamento ----------------------------------
+	## --- Passo das Caravanas: o cruzamento ----------------------------------
 	"marcos_cartografo": [
 		{"quem": "Cartógrafo", "texto":
 			"O mapa na parede não está errado. Está VELHO,{p} que é pior."},
@@ -101,11 +101,11 @@ const CONVERSAS := {
 		{"quem": "Carroceira", "texto":
 			"Levo o que couber para onde der. Hoje não dá para o norte."},
 		{"quem": "Carroceira", "texto":
-			"O passo de Kernvalt está de guarda dobrada.{p} Quando um posto "
+			"A Sentinela Rubra está de guarda dobrada.{p} Quando um posto "
 			+ "dobra a guarda, não é para me impedir de passar."},
 	],
 
-	## --- Guarda de Kernvalt: a porta do norte ----------------------------
+	## --- Sentinela Rubra: a torre da caldeira ----------------------------
 	"kernvalt_sargento": [
 		{"quem": "Sargento", "texto":
 			"Quatro soldados e um fogo. É o que a coroa achou que bastava."},
@@ -121,7 +121,7 @@ const CONVERSAS := {
 			+ "desceu pelo mesmo lado."},
 	],
 
-	## --- Boca da Mina: Corvan --------------------------------------------
+	## --- Veio de Ferro: a boca da mina --------------------------------------------
 	"corvan_capataz": [
 		{"quem": "Capataz", "texto":
 			"Cavamos atrás de metal.{p} Achamos outra coisa, e continuamos "

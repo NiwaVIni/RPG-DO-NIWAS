@@ -73,22 +73,26 @@ const MAPA := [
 		"===========================xxxxxxxxx",
 ]
 
+## PROTOTIPO ANTIGO (anterior as pinturas do Codex, ADR-020): so a demo
+## `--demo-tela ilha` usa. Doze dos lugares novos ganharam praca aqui para a
+## demo continuar abrindo; o mapa do jogo e o `MundoScreen`.
+##
 ## Onde cada regiao fica na ilha. Sai de `pos * ESCALA + 1`, e esta escrito aqui
 ## em vez de calculado no ato para o teste poder cobrar que as duas contas
 ## concordam sem ter de repetir a formula.
 const CELULA_DA_REGIAO := {
-	"selane": Vector2i(4, 19),
-	"ravena": Vector2i(10, 16),
-	"marcos": Vector2i(16, 16),
-	"vaelthar": Vector2i(13, 10),
-	"elden": Vector2i(22, 19),
-	"mirelh": Vector2i(28, 16),
-	"mareviva": Vector2i(31, 22),
-	"ossos": Vector2i(7, 7),
-	"kernvalt": Vector2i(16, 4),
-	"corvan": Vector2i(25, 7),
-	"aurethis": Vector2i(22, 1),
-	"vurn": Vector2i(31, 4),
+	"porto_das_velas": Vector2i(4, 19),
+	"campina_do_sol": Vector2i(10, 16),
+	"aguas_claras": Vector2i(16, 16),
+	"santuario_raizes": Vector2i(13, 10),
+	"pomar_alto": Vector2i(22, 19),
+	"passo_caravanas": Vector2i(28, 16),
+	"observatorio_mares": Vector2i(31, 22),
+	"oasis_tamara": Vector2i(7, 7),
+	"pedra_clara": Vector2i(16, 4),
+	"veio_de_ferro": Vector2i(25, 7),
+	"vigilia_verde": Vector2i(22, 1),
+	"sol_de_bronze": Vector2i(31, 4),
 }
 
 

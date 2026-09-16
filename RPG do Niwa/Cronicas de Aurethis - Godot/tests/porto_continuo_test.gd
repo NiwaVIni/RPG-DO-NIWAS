@@ -180,11 +180,11 @@ func _um_do_elenco(m: PortoModelo, a: PortoModelo.Ator, dono: Dictionary) -> voi
 			var usado := img.get_used_rect()
 			## O desenho mais baixo do quadro, já na pintura, cai no ponto do ator.
 			var r := m.retangulo_do_boneco(a, PortoModelo.pe_da_imagem(img), Vector2(img.get_size()))
-			var k := m.escala_do_boneco(a.sala)
+			var k := m.escala_do_boneco(a.sala) * PortoModelo.CELULA.y / img.get_height()
 			var chao := a.p.y * m.tamanho(a.sala).y
 			if absf(r.position.y + usado.end.y * k - chao) > k or usado.size.y < 70:
 				problemas.append("%s/%s pé desenhado a %.1f px do chão, corpo %d" % [pose, vista, r.position.y + usado.end.y * k - chao, usado.size.y])
-			if absi(usado.end.y - int(PortoModelo.PE_NA_CELULA)) > 1:
+			if absi(usado.end.y - int(PortoModelo.PE_NA_CELULA) * img.get_height() / 160) > img.get_height() / 160:
 				_celulas_fora_do_152.append("%s %s/%s pé %d" % [a.arquetipo, pose, vista, usado.end.y])
 			var h := hash(img.get_data())
 			if dono.has(h) and dono[h] != a.arquetipo:

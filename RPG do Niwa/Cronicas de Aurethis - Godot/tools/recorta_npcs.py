@@ -62,10 +62,14 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLHAS = os.path.join(RAIZ, "art", "npcs_generated")
 DEST = os.path.join(RAIZ, "art", "importado")
 
-LARG, ALT, CHAO = 128, 160, 152
-LARG_MAX = 160
-ALVO_ADULTO = 112
-ALVO_CRIANCA = 90
+## ESCALA_HD=2 recorta em HD: celula 256x320, chao na linha 304 (cliente,
+## 16/09/2026). O motor divide o `pixel_size` pela altura da textura, entao o
+## boneco tem o mesmo tamanho na tela e o dobro de detalhe. Sem a variavel, 1x.
+E = int(os.environ.get("ESCALA_HD", "1"))
+LARG, ALT, CHAO = 128 * E, 160 * E, 152 * E
+LARG_MAX = 160 * E
+ALVO_ADULTO = 112 * E
+ALVO_CRIANCA = 90 * E
 PISO_ALFA = 80
 MIN_CACO = 20
 FAIXA_PES = 0.10

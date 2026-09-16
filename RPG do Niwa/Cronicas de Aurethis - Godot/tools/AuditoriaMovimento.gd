@@ -216,9 +216,10 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 	if fonte.begins_with("folha") and grupo in ["herois", "moradores"]:
 		var pes := {}
 		for t: Texture2D in texturas_paradas.values() + todas_andando:
-			if t != null and t.get_height() == 160:
+			## Célula 1x (160 linhas) pisa no 152; HD (320) no 304.
+			if t != null and t.get_height() in [160, 320]:
 				var pe := t.get_image().get_used_rect().end.y
-				if absi(pe - 152) > 1:
+				if absi(pe - 152 * t.get_height() / 160) > t.get_height() / 160:
 					pes[pe] = true
 		if not pes.is_empty():
 			erros.append("pé fora do chão (linha 152): quadro(s) com o pé em %s" % str(pes.keys()))

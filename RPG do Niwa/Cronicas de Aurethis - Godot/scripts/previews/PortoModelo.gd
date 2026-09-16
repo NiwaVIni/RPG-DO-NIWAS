@@ -550,7 +550,8 @@ func escala_do_boneco(sala: String) -> float:
 ## Onde a célula inteira vai na pintura: a linha `pe` da célula cai no ponto do
 ## ator. A célula vai no tamanho dela — há quadro mais largo que 128.
 func retangulo_do_boneco(ator: Ator, pe := PE_NA_CELULA, celula := CELULA) -> Rect2:
-	var k := escala_do_boneco(ator.sala)
+	## Célula HD (320 linhas) tem o dobro de pixels para a mesma altura.
+	var k := escala_do_boneco(ator.sala) * CELULA.y / celula.y
 	var p := ator.p * tamanho(ator.sala)
 	return Rect2(p.x - celula.x * 0.5 * k, p.y - pe * k, celula.x * k, celula.y * k)
 

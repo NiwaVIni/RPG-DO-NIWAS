@@ -91,13 +91,17 @@ PARADO_OLHA_ESQUERDA = {"reger_final", "kobbin_final", "niwa_final"}
 LINHAS = ["frente", "esquerda", "direita", "costas"]
 BASE = 200
 
-LARG, ALT, CHAO = 128, 160, 152
-LARG_MAX = 192
+## ESCALA_HD=2 recorta em HD: celula 256x320, chao na linha 304 (cliente,
+## 16/09/2026). O motor divide o `pixel_size` pela altura da textura, entao o
+## boneco tem o mesmo tamanho na tela e o dobro de detalhe. Sem a variavel, 1x.
+E = int(os.environ.get("ESCALA_HD", "1"))
+LARG, ALT, CHAO = 128 * E, 160 * E, 152 * E
+LARG_MAX = 192 * E
 PISO_ALFA = 128
 FIGURA_MIN = 3000
 CACO_MIN = 20
-TRECHO_CORPO = 14
-TINTA_PE = 8
+TRECHO_CORPO = 14 * E
+TINTA_PE = 8 * E
 
 
 def indice(linha, coluna):
@@ -279,7 +283,11 @@ def mascara(img):
 def estatura_no_jogo(arq):
     im = Image.open(os.path.join(DEST, "%s_0.png" % arq)).convert("RGBA")
     m = bytearray(1 if a >= PISO_ALFA else 0 for a in im.getchannel("A").tobytes())
-    med = medidas_da_mascara(m, im.width, im.height, 1.0)
+    ## A celula do jogo e 1x: a escala e E para o trecho minimo (14 px) e a
+    ## tinta do pe (8 px) valerem em pixel dela, e nao em pixel HD. Com 1.0 o
+    ## trecho virava 28 px, o topo descia ate o ombro e a caminhada HD saia
+    ## menor que o parado (o Ronin mediu 134 em vez de 178).
+    med = medidas_da_mascara(m, im.width, im.height, float(E))
     return med["altura"]
 
 
@@ -341,7 +349,7 @@ def processar(arq, nome):
     if arq in CABECA:
         for fig in figuras.values():
             reduzir_cabeca(fig, CABECA[arq])
-    alvo = estatura_no_jogo(arq)
+    alvo = estatura_no_jogo(arq) * E
     escalas, chaos, meds = {}, {}, {}
     for li in range(4):
         est = alvo / mediana([figuras[(li, c)]["altura_bruta"] for c in range(4)])
@@ -357,6 +365,15 @@ def processar(arq, nome):
         for ci in range(4):
             fig = figuras[(li, ci)]
             cel, aparado = celula(fig, meds[li][ci], escalas[li], chaos[li] - fig["caixa"][1])
+            ## Pe de CADA quadro na linha do chao. A folha alinha os pes pela
+            ## mediana da linha, e quadros soltos ficavam 2 a 4 px (1x) fora:
+            ## andando, o boneco subia e afundava. O desenho mais baixo de todo
+            ## quadro de caminhada e o pe (conferido nos quinze).
+            bb0 = mascara(cel).getbbox()
+            if bb0 and bb0[3] != CHAO:
+                assentada = Image.new("RGBA", cel.size, (0, 0, 0, 0))
+                assentada.paste(cel, (0, CHAO - bb0[3]), cel)
+                cel = assentada
             celulas[(li, ci)] = cel
             bb = mascara(cel).getbbox()
             info[indice(li, ci)] = {"linha": LINHAS[li], "coluna": ci,
@@ -365,6 +382,8 @@ def processar(arq, nome):
                                     "aparado": aparado}
     ## Qual linha de perfil olha para a direita.
     parado = Image.open(os.path.join(DEST, "%s_2.png" % arq)).convert("RGBA")
+    if E > 1:
+        parado = parado.resize((parado.width * E, parado.height * E), Image.NEAREST)
     if arq in PARADO_OLHA_ESQUERDA:
         parado = parado.transpose(Image.FLIP_LEFT_RIGHT)
     nota = {li: mediana([parecenca(celulas[(li, c)], parado) for c in range(4)]) for li in (1, 2)}

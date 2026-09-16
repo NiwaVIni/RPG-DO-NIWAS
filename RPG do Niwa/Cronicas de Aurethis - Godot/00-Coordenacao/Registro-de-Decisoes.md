@@ -437,6 +437,34 @@ outros catorze, com teste que reprova o vai-e-volta.
 - A IA inimiga continua escolhendo um destino só.
 
 ---
+## ADR-020 — O mapa do mundo é o do Codex; cada região abre no castelo anterior
+
+**Data:** 16/09/2026 · **Decidido por:** cliente · **Resolve:** Pendência D
+
+O mapa-múndi que o jogo mostrava (um grafo de 12 pontos com Selane, Ravena,
+Kernvalt...) foi recusado: o mapa tem de ser o que o Codex pintou em
+`art/world_maps_conceitos/v1`.
+
+- **Geografia:** as 4 pinturas são os 4 macrobiomas, na ordem da campanha:
+  Costa de Valeclaro → Escarpas de Âmbar → Coroa dos Fiordes → Caldeiras do
+  Véu Rubro. Cada uma tem 4 vilas e um castelo; há 5 dungeons. Os nomes são os
+  do Codex, e os antigos saíram do jogo (lugares, batalhas e falas).
+- **Trava:** cada macrobioma abre quando o castelo do anterior cai (vencer o
+  campo `patio`, `salao` ou `geleira`). A barca continua abrindo o Observatório
+  das Marés Afogadas a partir do Porto das Velas.
+- **Batalhas:** os 20 campos que já existiam foram distribuídos pelos lugares
+  pelo que cada um é. Fiordes e Véu Rubro ficaram com poucas batalhas até
+  existirem campos novos.
+- **Vilas por onde se anda:** só as 5 que já tinham mapa (Porto das Velas,
+  Campina do Sol, Passo das Caravanas, Veio de Ferro, Sentinela Rubra). As
+  outras 11 aparecem na pintura, sem botão de entrar.
+- **Tela:** `MundoScreen` desenha a pintura do macrobioma com os lugares
+  marcados; Q e E folheiam as quatro; região fechada aparece escurecida com o
+  castelo que falta vencer.
+
+Cobrado em `CenariosTests._teste_mundo_do_codex`, verificado por reversão.
+
+---
 
 # Pendências — aguardam decisão do cliente
 
@@ -507,7 +535,7 @@ Vale saber onde esse campo aparece: no jogo tático, `UnitFactory` sobrescreve
 `role_name` com o nome da **build** — então o rótulo errado só era visível nas
 cenas de batalha antigas (`scenes/battle/`). Ele passa a ser o certo nas duas.
 
-## Pendência D — os quatro macrobiomas não existem como camada
+## ~~Pendência D~~ — RESOLVIDA em 16/09/2026 pela ADR-020
 
 A ADR-008 pede 4 macrobiomas. O código tem 12 regiões, 20 campos e 4 meios de
 travessia (`a_pe`, `barca`, `corda`, `tunel`) — mais granular, e sem a camada

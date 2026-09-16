@@ -24,7 +24,7 @@ echo   -----------------------------
 echo.
 echo   [1]  Jogo completo    acampamento, quem vai, batalha, mapa, vilas
 echo   [2]  Batalha direta   Lu, Thauan, Alan, Gabideus e Lucca
-echo   [3]  Mapa do mundo    escolher regiao, batalha ou povoado
+echo   [3]  Mapa do mundo    as 4 regioes pintadas pelo Codex
 echo   [4]  Andar numa vila  escolher o povoado
 echo   [5]  Porto das Velas  sete destinos, 16 herois e 20 moradores
 echo.
@@ -68,7 +68,8 @@ cls
 echo.
 echo   Mapa do mundo
 echo   -------------
-echo   Setas escolhem a regiao, Enter entra (batalha ou povoado), Esc volta.
+echo   Q / E trocam a regiao do mapa. Clique no lado direito: vila, batalha
+echo   ou viajar. Esc volta.
 echo.
 %GODOT% --path . scenes/tactics/TacticsScene.tscn -- --demo-tela mundo
 goto DEPOIS
@@ -80,11 +81,11 @@ echo   Andar numa vila
 echo   ---------------
 echo   Setas / WASD andar, Enter falar, Esc sair da vila.
 echo.
-echo   [1]  Docas de Selane
-echo   [2]  Praca de Ravena
-echo   [3]  Posto dos Marcos
-echo   [4]  Guarda de Kernvalt
-echo   [5]  Boca da Mina
+echo   [1]  Porto das Velas
+echo   [2]  Campina do Sol
+echo   [3]  Passo das Caravanas
+echo   [4]  Sentinela Rubra
+echo   [5]  Veio de Ferro
 echo.
 echo   [0]  Voltar
 echo.

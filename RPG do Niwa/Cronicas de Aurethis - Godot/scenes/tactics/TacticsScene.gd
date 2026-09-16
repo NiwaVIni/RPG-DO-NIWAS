@@ -477,6 +477,13 @@ func _iniciar_batalha() -> void:
 		return
 	if _demo_tela == "mundo":
 		mapa_mundi.abrir(_loadout.mundo)
+		## `--demo-bioma <id>` folheia até outra pintura, para capturar uma região
+		## ainda fechada sem jogar a campanha até lá.
+		var bioma := Snapshot.arg("--demo-bioma", "")
+		for _i in MundoMapa.MACROBIOMAS.size():
+			if bioma == "" or mapa_mundi.bioma_visto() == bioma:
+				break
+			mapa_mundi.folhear(1)
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return
@@ -535,7 +542,7 @@ func _iniciar_batalha() -> void:
 		var cena := MundoCena.new()
 		cena.name = "MundoCena"
 		add_child(cena)
-		cena.montar(Snapshot.arg("--demo-onde", "ravena"),
+		cena.montar(Snapshot.arg("--demo-onde", "campina_do_sol"),
 			UnitFactory.do_personagem(Identidades.nomes()[0], 8))
 		if Snapshot.pedido():
 			await get_tree().create_timer(

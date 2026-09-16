@@ -66,12 +66,16 @@ FOLHAS = ["01-mirim-andar", "02-mirim-correr", "03-mirim-guarda-dano-esquiva",
           "04-mirim-itens", "05-mirim-pistola", "06-mirim-queda-vitoria"]
 LINHAS = ["frente", "esquerda", "direita", "costas"]
 
-LARG, ALT, CHAO = 128, 160, 152
-LARG_MAX = 192
+## ESCALA_HD=2 recorta em HD: celula 256x320, chao na linha 304 (cliente,
+## 16/09/2026). O motor divide o `pixel_size` pela altura da textura, entao o
+## boneco tem o mesmo tamanho na tela e o dobro de detalhe. Sem a variavel, 1x.
+E = int(os.environ.get("ESCALA_HD", "1"))
+LARG, ALT, CHAO = 128 * E, 160 * E, 152 * E
+LARG_MAX = 192 * E
 ## Altura do corpo em pe. O Alan mede 112 COM a sombra pintada; o Mirim nao tem
 ## sombra pintada (a do campo e desenhada pelo jogo), entao o corpo sozinho fica
 ## em 110 para os dois terem a mesma estatura.
-ALVO = 110
+ALVO = 110 * E
 PISO_ALFA = 128
 ILHA_MIN = 80
 FIGURA_MIN = 2000

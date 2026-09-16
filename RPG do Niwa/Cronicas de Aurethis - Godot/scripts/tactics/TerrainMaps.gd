@@ -58,7 +58,7 @@ extends RefCounted
 
 const VAELTHAR := {
 	"id": "vaelthar",
-	"nome": "Ruínas de Vaelthar",
+	"nome": "Santuário das Raízes",
 	"descricao": "O santuário resistiu. O pátio, não.",
 	"bioma": "ruina",
 	## Norte (y baixo) = santuário elevado e intacto, onde os inimigos esperam.
@@ -111,7 +111,7 @@ const VAELTHAR := {
 
 const MAREVIVA := {
 	"id": "mareviva",
-	"nome": "Cisterna de Maréviva",
+	"nome": "Observatório das Marés Afogadas",
 	"descricao": "A maré subiu por dentro da pedra e nunca mais desceu.",
 	"bioma": "alagado",
 	"mapa": [
@@ -163,7 +163,7 @@ const MAREVIVA := {
 
 const PASSO := {
 	"id": "passo",
-	"nome": "Passo de Kernvalt",
+	"nome": "Passo das Caravanas",
 	"descricao": "Duas paredes, um fundo, e quem estiver em cima decide.",
 	"bioma": "desfiladeiro",
 	"mapa": [
@@ -367,7 +367,7 @@ const GELEIRA := {
 ## perde o flanco; quem fica embaixo obriga o inimigo a descer para brigar.
 const MURALHA := {
 	"id": "muralha",
-	"nome": "Muralha de Aurethis",
+	"nome": "Muralha da Vigília Verde",
 	"descricao": "O adarve ainda é de quem chegar primeiro.",
 	"bioma": "castelo",
 	"mapa": [
@@ -471,7 +471,7 @@ const SALAO := {
 ## junto e chegar com o grupo partido.
 const VILA := {
 	"id": "vila",
-	"nome": "Vila de Ravena",
+	"nome": "Oásis de Tamara",
 	"descricao": "Ninguém saiu com pressa. Só não voltaram.",
 	"bioma": "vila",
 	"mapa": [
@@ -507,7 +507,7 @@ const VILA := {
 ## trocar custa atravessar água a 3 por casa.
 const PORTO := {
 	"id": "porto",
-	"nome": "Porto de Selane",
+	"nome": "Porto das Velas",
 	"descricao": "As amarras continuam atadas a barcos que não existem mais.",
 	"bioma": "litoral",
 	"mapa": [
@@ -540,7 +540,7 @@ const PORTO := {
 ## direto entre os dois lados. Contorná-las custa casas; atravessá-las custa 3.
 const SALINA := {
 	"id": "salina",
-	"nome": "Salina de Ossos",
+	"nome": "Salina da Nascente",
 	"descricao": "O sal guardou tudo o que caiu aqui.",
 	"bioma": "salina",
 	"mapa": [
@@ -574,7 +574,7 @@ const SALINA := {
 ## pergunta não é por onde atacar, é quantas rodadas custa chegar.
 const TURFEIRA := {
 	"id": "turfeira",
-	"nome": "Turfeira de Mirelh",
+	"nome": "Turfeira de Águas de Bruma",
 	"descricao": "O chão respira quando alguém pisa.",
 	"bioma": "turfeira",
 	"mapa": [
@@ -608,7 +608,7 @@ const TURFEIRA := {
 ## delas cobra 2 por casa a cada tentativa de correr.
 const MINA := {
 	"id": "mina",
-	"nome": "Mina de Corvan",
+	"nome": "Forja sob a Geleira",
 	"descricao": "Cavaram atrás de metal e acharam outra coisa.",
 	"bioma": "mina",
 	"mapa": [
@@ -675,7 +675,7 @@ const CRIPTA := {
 ## coluna para a outra é o preço de mudar de ideia.
 const CALDEIRA := {
 	"id": "caldeira",
-	"nome": "Caldeira de Vurn",
+	"nome": "Caldeira do Véu Rubro",
 	"descricao": "A montanha ainda não terminou de queimar.",
 	"bioma": "caldeira",
 	"mapa": [
@@ -746,7 +746,7 @@ const JARDIM := {
 ## que este campo existe para dar, cedo, antes dos campos difíceis.
 const ESTRADA := {
 	"id": "estrada",
-	"nome": "Estrada dos Marcos",
+	"nome": "Estrada da Campina",
 	"descricao": "Os marcos contam as léguas. Nenhum diz para onde.",
 	"bioma": "estepe",
 	"mapa": [
@@ -781,7 +781,7 @@ const ESTRADA := {
 ## caminho obrigatório.
 const ESCARPA := {
 	"id": "escarpa",
-	"nome": "Escarpa de Kernvalt",
+	"nome": "Escarpa de Pedra Clara",
 	"descricao": "O passo é embaixo. Isto aqui é o que olha para ele.",
 	"bioma": "desfiladeiro",
 	"mapa": [
@@ -820,7 +820,7 @@ const ESCARPA := {
 ## reprovou o par. Dois campos que se jogam igual não são dois campos.
 const CLAREIRA := {
 	"id": "clareira",
-	"nome": "Clareira de Elden",
+	"nome": "Clareira de Águas Claras",
 	"descricao": "As árvores fizeram uma roda e não deixam ninguém ver dentro.",
 	"bioma": "floresta",
 	"mapa": [

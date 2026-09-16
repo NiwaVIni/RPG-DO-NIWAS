@@ -37,7 +37,7 @@ extends RefCounted
 
 const VILAS := {
 	"selane_docas": {
-		"regiao": "selane",
+		"regiao": "porto_das_velas",
 		"bioma": "porto",
 		## Cais e armazéns. A água fica à vista dos dois lados porque é a
 		## primeira coisa que o jogo mostra do mundo, e o porto tem de parecer
@@ -72,7 +72,7 @@ const VILAS := {
 		],
 	},
 	"ravena_praca": {
-		"regiao": "ravena",
+		"regiao": "campina_do_sol",
 		"bioma": "vila",
 		## O traçado é de RUA, e não de praça, e essa foi a última coisa a mudar.
 		##
@@ -120,7 +120,7 @@ const VILAS := {
 		],
 	},
 	"marcos_posto": {
-		"regiao": "marcos",
+		"regiao": "passo_caravanas",
 		"bioma": "posto",
 		"mapa": [
 			",,#,,,#,,",
@@ -145,7 +145,7 @@ const VILAS := {
 		],
 	},
 	"kernvalt_guarda": {
-		"regiao": "kernvalt",
+		"regiao": "sentinela_rubra",
 		"bioma": "posto",
 		## O posto é elevado um degrau inteiro, e a rampa é a fileira de baixo.
 		## Como só se sobe um degrau por passo, isto é subida e não parede.
@@ -172,7 +172,7 @@ const VILAS := {
 		],
 	},
 	"corvan_bocamina": {
-		"regiao": "corvan",
+		"regiao": "veio_de_ferro",
 		"bioma": "mineiro",
 		"mapa": [
 			"HHH..HHH,,,",
@@ -260,7 +260,7 @@ const VILAS := {
 	"ravena_taberna": {
 		"dentro": true,
 		"bioma": "interior",
-		"nome": "Taberna de Ravena",
+		"nome": "Taberna da Campina",
 		"mapa": [
 			".#...#.",
 			".......",
@@ -295,7 +295,7 @@ const VILAS := {
 	"marcos_abrigo": {
 		"dentro": true,
 		"bioma": "interior",
-		"nome": "Abrigo dos Marcos",
+		"nome": "Abrigo das Caravanas",
 		"mapa": [
 			".#...#.",
 			".......",
