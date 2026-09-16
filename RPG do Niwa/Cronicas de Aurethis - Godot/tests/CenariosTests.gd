@@ -687,7 +687,7 @@ func _teste_vilas_por_dentro() -> void:
 	## Entao este monta a cena de verdade, uma vila de cada vez, e pergunta ao
 	## terreno construido qual bioma ele usou. Custa cinco montagens de cenario
 	## no headless e paga por si: qualquer volta atras na ligacao reprova aqui.
-	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var lider := UnitFactory.do_personagem("Lu", 8)
 	var bioma_errado: Array[String] = []
 	for id4: String in Vilas.ordem():
 		var cena := VilaCena.new()
@@ -720,7 +720,7 @@ func _teste_vilas_por_dentro() -> void:
 ## sumir, e por ali que ela some.
 func _teste_o_boneco_da_vila_gira_com_a_camera() -> void:
 	print("\n[o boneco da vila gira com a camera]")
-	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var lider := UnitFactory.do_personagem("Lu", 8)
 	var sem_camera: Array[String] = []
 	var nao_gira: Array[String] = []
 	for id5: String in Vilas.ordem():
@@ -881,7 +881,7 @@ func _teste_as_portas_levam_e_trazem() -> void:
 		"" if ilhados.is_empty() else " — " + ", ".join(ilhados)))
 
 	## (3) A travessia de verdade, cena montada.
-	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var lider := UnitFactory.do_personagem("Lu", 8)
 	var nao_entrou: Array[String] = []
 	var nao_voltou: Array[String] = []
 	var vazou: Array[String] = []
@@ -1255,7 +1255,7 @@ func _teste_o_ceu_do_mundo_se_mexe() -> void:
 [o ceu do mapa-mundi]")
 	var cena := MundoCena.new()
 	add_child(cena)
-	cena.montar("ravena", UnitFactory.do_personagem("Lu", "vanguarda", 8))
+	cena.montar("ravena", UnitFactory.do_personagem("Lu", 8))
 
 	var ceu := cena.ceu
 	_ok(ceu != null, "o mapa-mundi monta um ceu")
@@ -1516,7 +1516,7 @@ static func _poucos(lista: Array) -> String:
 ## Sessenta passos forcados em cada uma das cinco vilas cobrem os quatro.
 func _teste_os_moradores_passeiam() -> void:
 	print("\n[os moradores passeiam]")
-	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var lider := UnitFactory.do_personagem("Lu", 8)
 	var longe: Array[String] = []
 	var em_saida: Array[String] = []
 	var empilhados: Array[String] = []

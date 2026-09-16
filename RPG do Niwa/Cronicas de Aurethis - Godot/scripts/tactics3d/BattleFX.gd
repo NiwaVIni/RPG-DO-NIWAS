@@ -1,6 +1,10 @@
 class_name BattleFX
 extends Node3D
 
+## As folhas desenhadas de habilidade (f9). `preload`, e não `class_name`: ver o
+## cabeçalho de `AnimacoesHabilidade.gd`.
+const FOLHAS := preload("res://scripts/tactics3d/AnimacoesHabilidade.gd")
+
 ## Números de dano e efeitos de habilidade.
 ##
 ## Tudo desenhado com malha e Label3D, nada de arquivo de partícula. Mantém o
@@ -130,15 +134,79 @@ static func impacto(pai: Node3D, pos: Vector3, cor: Color) -> void:
 ##   1. cada família elemental ganha o seu gesto: brasa SOBE, gelo vem do CHÃO,
 ##      eco se ESPALHA em anéis;
 ##   2. dentro de um par que colide, a assinatura troca o sentido do movimento.
+## A família de efeito que a habilidade usa NA TELA.
+##
+## Em 12/09/2026 o apoio de quem não é o Reger deixou de curar e passou a
+## `tipo: "mp"` com condição, mas o `fx` continuou "cura": escudo e bênção
+## acendiam a coluna de cura, e na tela pareciam curar. O cliente pediu em
+## 13/09/2026 cura com cara de cura e escudo com cara de escudo. A regra sai do
+## que a habilidade FAZ, e não do texto do `fx`, para uma habilidade nova (ou uma
+## assinatura em `Identidades`) não repetir o erro:
+##   fx "cura" que cura de verdade  -> "cura"
+##   fx "cura" que deixa guarda     -> "escudo"
+##   fx "cura" que deixa outra coisa -> "apoio"
+##   fx "cura" num GOLPE            -> "" (o clarão padrão)
+## O último caso existe porque id reaproveitado herda `fx` da base: o Troco em
+## Dobro do Gabideus é golpe e herdava a cura da antiga Liturgia do Círculo.
+static func fx_de(s: TacticalSkill) -> String:
+	if s == null:
+		return ""
+	if s.fx != "cura" or s.tipo == "cura":
+		return s.fx
+	if not s.eh_apoio():
+		return ""
+	return "escudo" if s.condicao == "guarda" else "apoio"
+
+
 static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
-		assinatura := "") -> void:
+		assinatura := "", casas: Array = []) -> void:
+	## Folha DESENHADA da habilidade, quando a arte já chegou (f9, 13/09/2026).
+	## Vem antes de tudo: arte pintada ganha do gesto de malha. Sem folha (ou sem
+	## o PNG), segue o procedural de sempre.
+	##
+	## `casas` são as posições de chão de TODAS as casas atingidas. Folha com
+	## `por_casa` toca em cada uma: uma casa mede ~110 px na densidade dos heróis,
+	## e uma cruz inteira não cabe num quadro. Sem as casas, toca só no centro.
+	if assinatura != "" and FOLHAS.tem(assinatura):
+		var onde: Array = [pos]
+		if bool(FOLHAS.dados(assinatura).get("por_casa", false)) and not casas.is_empty():
+			onde = casas
+		var tocou := false
+		for p: Vector3 in onde:
+			if FOLHAS.tocar(pai, p, assinatura) != null:
+				tocou = true
+		if tocou:
+			return
 	if assinatura != "" and ASSINATURAS.has(assinatura):
 		(Callable(BattleFX, String(ASSINATURAS[assinatura]))).call(pai, pos, cor)
 		return
 	match fx:
 		"cura":
-			_coluna(pai, pos, cor, 2.4, 0.55, true)
-			_anel(pai, pos, cor, 2.2, 0.6)
+			## Cura SOBE EM VOLTA do corpo: dois anéis que nascem nos pés e sobem
+			## até o peito, cruzes pequenas subindo e um brilho curto no coração.
+			## Era uma coluna de 2,4 de altura e 0,42 de raio, que tapava o alvo, a
+			## criatura do Lucca e o número que sai de cima dele. Pedido do
+			## cliente em 13/09/2026: "melhore essa animação de cura".
+			_anel(pai, pos, cor, 1.9, 0.50)
+			_anel_subindo(pai, pos, cor.lightened(0.25), 1.15, 1.25, 0.60, 0.00)
+			_anel_subindo(pai, pos, cor, 0.90, 1.55, 0.60, 0.16)
+			_cruzes(pai, pos, cor.lightened(0.40), 7, 1.5)
+			## Brilho pequeno e escuro na cor: na primeira captura, a 0,75 e na
+			## cor cheia, ele virou uma bolha amarela acima da cabeça.
+			_clarao(pai, pos + Vector3(0, 0.70, 0), cor.darkened(0.55), 0.45, 0.28)
+		"escudo":
+			## Escudo FECHA de fora para dentro e PARA: um anel que encolhe até o
+			## corpo e seis placas que acendem em volta e apagam no lugar. É o
+			## contrário da cura, que sobe — o sentido do movimento separa
+			## "protegeu" de "curou" antes de a cor ser lida. Era uma cúpula; na
+			## captura ela saía como um cone de luz, que é coluna com outro nome.
+			_anel_fechando(pai, pos, cor, 2.6, 0.34)
+			_placas(pai, pos, cor, 6, 0.60)
+		"apoio":
+			## Bênção e foco: um anel largo e rápido e faíscas subindo. Sem coluna e
+			## sem casca, para não passar por cura nem por escudo.
+			_anel(pai, pos, cor, 2.4, 0.36)
+			_faiscas(pai, pos, cor.lightened(0.20), 9, 1.8)
 		"chama":
 			## Brasa SOBE. Clarão alto, faíscas longas, anel só para dizer a área.
 			_clarao(pai, pos + Vector3(0, 1.0, 0), cor, 1.6, 0.32)
@@ -192,7 +260,6 @@ static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
 const ASSINATURAS := {
 	"bradesco_incendio_curto": "_incendio_rasteiro",
 	"alan_forno": "_forno_que_sobe",
-	"vicent_mare_alta": "_mare_que_sobe",
 	"niwa_inverno": "_gelo_que_prende",
 	"mv_coro_final": "_coro_que_abre",
 	"lucca_ultimo_capitulo": "_capitulo_que_fecha",
@@ -342,6 +409,97 @@ static func _coluna(pai: Node3D, pos: Vector3, cor: Color, altura: float, tempo:
 	tw.tween_property(m, "scale", Vector3(1.0, 1.0, 1.0), tempo * 0.5).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
 	tw.tween_property(m.material_override, "albedo_color:a", 0.0, tempo).set_delay(tempo * 0.3)
 	tw.chain().tween_callback(m.queue_free)
+
+
+## Anel que nasce nos pés e SOBE, fechando um pouco. É a peça da cura: movimento
+## para cima em volta do corpo, sem sólido nenhum na frente dele.
+static func _anel_subindo(pai: Node3D, pos: Vector3, cor: Color, raio: float,
+		altura: float, tempo: float, atraso: float) -> void:
+	var m := MeshInstance3D.new()
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.44
+	toro.outer_radius = 0.50
+	toro.rings = 20
+	m.mesh = toro
+	var mat := _material(cor)
+	mat.albedo_color.a = 0.0
+	m.material_override = mat
+	m.position = pos + Vector3(0.0, 0.08, 0.0)
+	m.scale = Vector3(raio, 0.5, raio)
+	pai.add_child(m)
+
+	var tw := m.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mat, "albedo_color:a", cor.a, 0.08).set_delay(atraso)
+	tw.tween_property(m, "position:y", pos.y + altura, tempo).set_delay(atraso) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(m, "scale", Vector3(raio * 0.7, 0.5, raio * 0.7), tempo).set_delay(atraso)
+	tw.tween_property(mat, "albedo_color:a", 0.0, tempo * 0.6).set_delay(atraso + tempo * 0.4)
+	tw.chain().tween_callback(m.queue_free)
+
+
+## Cruzes "+" que sobem devagar em volta do corpo. É a leitura mais antiga de
+## cura em jogo de pixel. Label3D com billboard, e não malha: a cruz tem de estar
+## de frente para a câmera de qualquer lado do campo.
+static func _cruzes(pai: Node3D, pos: Vector3, cor: Color, quantas: int, altura: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in range(quantas):
+		var l := Label3D.new()
+		l.text = "+"
+		## 72 a 96: de 40 a 58, na distância da câmera de batalha, a cruz virava
+		## um ponto que ninguém lia como "+".
+		l.font_size = rng.randi_range(72, 96)
+		l.outline_size = 16
+		l.outline_modulate = Color(cor.darkened(0.55), 0.0)
+		l.modulate = Color(cor, 0.0)
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.pixel_size = 0.0022
+		var ang := TAU * float(i) / float(quantas) + rng.randf_range(-0.3, 0.3)
+		var raio := rng.randf_range(0.30, 0.60)
+		l.position = pos + Vector3(cos(ang) * raio, rng.randf_range(0.15, 0.55), sin(ang) * raio)
+		pai.add_child(l)
+
+		var tempo := rng.randf_range(0.70, 1.00)
+		var atraso := rng.randf_range(0.0, 0.25)
+		var tw := l.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(l, "modulate:a", 1.0, 0.10).set_delay(atraso)
+		tw.tween_property(l, "outline_modulate:a", 1.0, 0.10).set_delay(atraso)
+		tw.tween_property(l, "position:y", l.position.y + altura * rng.randf_range(0.6, 1.0), tempo) \
+			.set_delay(atraso).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(l, "modulate:a", 0.0, tempo * 0.45).set_delay(atraso + tempo * 0.55)
+		tw.tween_property(l, "outline_modulate:a", 0.0, tempo * 0.45).set_delay(atraso + tempo * 0.55)
+		tw.chain().tween_callback(l.queue_free)
+
+
+## As placas do escudo: lâminas finas em volta do corpo, voltadas para fora, que
+## chegam de um pouco mais longe, ENCOSTAM e apagam no lugar, sem subir. Placa
+## em volta lê como barreira; cúpula de luz lia como coluna.
+static func _placas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, tempo: float) -> void:
+	for i in range(quantas):
+		var ang := TAU * float(i) / float(quantas) + 0.26
+		var m := MeshInstance3D.new()
+		var caixa := BoxMesh.new()
+		caixa.size = Vector3(0.40, 0.62, 0.03)
+		m.mesh = caixa
+		var mat := _material(cor)
+		mat.albedo_color.a = 0.0
+		m.material_override = mat
+		var fora := Vector3(cos(ang), 0.0, sin(ang))
+		m.position = pos + fora * 0.95 + Vector3(0.0, 0.55, 0.0)
+		## Placa virada para fora do corpo: o lado largo encara quem vem.
+		m.rotation.y = -ang + PI * 0.5
+		pai.add_child(m)
+
+		var atraso := 0.03 * float(i)
+		var tw := m.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(mat, "albedo_color:a", 0.55, 0.10).set_delay(atraso)
+		tw.tween_property(m, "position", pos + fora * 0.58 + Vector3(0.0, 0.55, 0.0), 0.18) \
+			.set_delay(atraso).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mat, "albedo_color:a", 0.0, tempo * 0.5).set_delay(atraso + tempo * 0.5)
+		tw.chain().tween_callback(m.queue_free)
 
 
 ## Cacos que pulam do chão. Poucos e grandes, ao gosto da época.

@@ -12,12 +12,42 @@ Estado: `[ ]` não começou · `[~]` em curso · `[x]` entregue e conferido ·
 Nenhuma destas é trabalho de IA. São perguntas abertas no
 [Registro de Decisões](../00-Coordenacao/Registro-de-Decisoes.md).
 
-- `[?]` **Pendência A** — a troca em campo custa o turno, contra a ADR-005. Inverter?
-- `[?]` **Pendência B** — o sistema de builds existe no código, contra a ADR-004. Retirar?
-- `[?]` **Pendência C** — `data/characters/*.tres` contradiz a tabela dos 16 em 11 casos. Atualizar?
-- `[?]` **Pendência D** — como as 12 regiões se agrupam nos 4 macrobiomas, e o que destrava cada fronteira?
-- `[?]` **Pendência E** — nomes de classe originais, ou a tabela atual manda?
-- `[?]` **Pendência F** — `Bradesko` com k ou `Bradesco` com c nos arquivos e ids?
+- `[?]` **Pendência B** — o sistema de builds, contra a ADR-004. **A única que
+  trava trabalho.** As 8 builds dão os multiplicadores de atributo de todo o
+  elenco, e os padrões de hoje contradizem a categoria da ADR-003 em 13 dos 16.
+  Falta dizer **qual perfil de atributos cada um dos 16 tem**; sem isso, tirar
+  as builds é rebalancear o jogo sem medir.
+
+### Com o Codex
+
+- `[~]` **Pendência G** — o kit do Bill usa ~40 nomes do Sage de Final Fantasy
+  XIV. Causa as 3 falhas de teste que restam.
+- `[~]` **Pendência D** — o agrupamento das 12 regiões nos 4 macrobiomas.
+
+### Resolvidas em 11/09/2026
+
+- `[x]` **A** — a troca em campo não custa mais o turno; a janela de uma troca
+  por turno virou explícita.
+- `[x]` **C** — as 16 fichas `.tres` dizem a especialidade da ADR-003.
+- `[x]` **E** — a tabela dos 16 manda sobre a regra de nomes originais (ADR-012).
+- `[x]` **F** — o arquivo virou `Bradesko.tres`; os ids ficam com C, por save.
+- `[x]` **H** — Ronin, Lu e Kobbin destrocaram as armas.
+- `[x]` **A câmera não gira mais** (ADR-011), em cena nenhuma.
+
+---
+
+## P0.5 — as falhas de teste
+
+Estado em 11/09/2026, depois dos consertos: **1218 passam, 3 falham.**
+
+- `[~]` `ProgressionTests` (3) — as 5 técnicas do Bill órfãs; a árvore dele fecha
+  97 de 121; os anéis repetem atributo. **Depende da Pendência G, com o Codex.**
+- `[x]` `CenariosTests` — as 77 habilidades invisíveis para a busca por nome.
+  Não era a Pendência G: `CatalogoDeHabilidades` lia `NodeCatalog.HABILIDADES`
+  cru e não enxergava a camada `AJUSTES_DE_IDENTIDADE`, que é quem decide o nome
+  que o jogador lê. Passou a procurar na tabela montada, com a base crua atrás
+  para o nome antigo também achar. O índice foi de 69 para 222 nomes.
+- `[x]` `TacticsTests` — Ronin com espada na ficha e lança no desenho.
 
 ---
 
@@ -73,6 +103,7 @@ Vinham do quadro da Direção e continuam abertas:
 |---|---|---|
 | Divisão 5 | arte da Vicent 5,6% mais baixa de perfil — é a pose, não o recorte; uniformizar seria refazer | pergunta aberta |
 | Divisão 5 | `TacticsAI.gd`, `TacticsTests.gd`, `Simulacao.gd` — IA pontuando habilidade usada em si mesma | verde na árvore, aguarda autorização de commit |
+| HERÓIS GIRD | `tests/TacticsTests.gd:3095-3116` — rever o teste do respiro: a Arte trocou "97% da área intacta" por "perda zero abaixo da cintura" ao entrar o Ronin novo (15/09/2026) | pedido do cliente, aguarda revisão |
 
 ---
 

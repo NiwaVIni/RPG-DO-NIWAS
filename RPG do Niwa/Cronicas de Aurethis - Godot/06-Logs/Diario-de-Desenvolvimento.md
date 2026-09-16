@@ -1,3 +1,18 @@
+> **O que é este arquivo.** Era `docs/PLANO.md`, movido para cá em 11/09/2026.
+> É o **diário datado da Direção**: o quadro de blocos, as pausas, e o relato
+> longo de cada passada — com o porquê de cada decisão técnica e os números
+> medidos, de 25/08/2026 em diante.
+>
+> Para o resumo curto do que mudou por dia, veja o
+> [Changelog](Changelog.md). Para o que está em aberto agora, veja o
+> [Backlog](../01-Planejamento/Backlog.md) e o [STATUS](../STATUS.md).
+>
+> A ordem de trabalho vigente está em
+> [Ordem de Desenvolvimento](../01-Planejamento/Ordem-de-Desenvolvimento.md) —
+> os "blocos" citados abaixo são a nomenclatura antiga das mesmas etapas.
+
+---
+
 # Plano em curso — quadro da Direção
 
 Documento vivo. A Direção atualiza a cada passada e a cada pausa. Se este

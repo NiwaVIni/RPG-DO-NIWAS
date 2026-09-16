@@ -1,0 +1,108 @@
+{
+  "heroi": "Ronin",
+  "arma": "lanca",
+  "habilidades": {
+    "guarda_alta": {
+      "id": "guarda_alta",
+      "nome": "Guarda Alta",
+      "arquivo": "guarda_alta.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "ronin_guarda_aberta": {
+      "id": "ronin_guarda_aberta",
+      "nome": "Estocada Certeira",
+      "arquivo": "ronin_guarda_aberta.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "ronin_revide": {
+      "id": "ronin_revide",
+      "nome": "Salto",
+      "arquivo": "ronin_revide.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "ronin_talho_largo": {
+      "id": "ronin_talho_largo",
+      "nome": "Lança Perfurante",
+      "arquivo": "ronin_talho_largo.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 3",
+      "por_casa": true
+    },
+    "ronin_golpe_de_misericordia": {
+      "id": "ronin_golpe_de_misericordia",
+      "nome": "Estocada Rasgante",
+      "arquivo": "ronin_golpe_de_misericordia.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "ronin_lamina_erguida": {
+      "id": "ronin_lamina_erguida",
+      "nome": "Queda da Serpe",
+      "arquivo": "ronin_lamina_erguida.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    }
+  }
+}

@@ -12,6 +12,8 @@ extends RefCounted
 const ACERTO_BASE := 0.90
 const ACERTO_MINIMO := 0.35
 const ACERTO_MAXIMO := 0.99
+## Esquiva (Tico): a fracao dos golpes fisicos que ele desvia.
+const ESQUIVA_DESVIO := 0.15
 
 ## Cada degrau de vantagem de altura. Vale nos dois sentidos: atacar de baixo
 ## para cima é pior na mesma medida.
@@ -91,7 +93,15 @@ static func chance_acerto(grid: BattleGrid, atacante: TacticalUnit, alvo: Tactic
 			c += BONUS_COSTAS_ACERTO
 		"flanco":
 			c += BONUS_COSTAS_ACERTO * 0.5
-	return clampf(c, ACERTO_MINIMO, ACERTO_MAXIMO)
+	var chance := clampf(c, ACERTO_MINIMO, ACERTO_MAXIMO)
+	## Esquiva (Tico): quinze por cento dos golpes que entrariam, nao entram. Vem
+	## DEPOIS do teto e do piso de proposito: se viesse antes, o teto de 0,99 comia
+	## o traco inteiro contra quem ataca de cima e pelas costas, que e justamente
+	## quando desviar mais importa. So pega golpe fisico porque magia nem rola
+	## acerto (`resolver`), e a IA le esta mesma funcao para planejar.
+	if alvo.tem_traco(Identidades.ESQUIVA):
+		chance *= 1.0 - ESQUIVA_DESVIO
+	return chance
 
 
 static func chance_critico(atacante: TacticalUnit, orient: String) -> float:
@@ -104,16 +114,11 @@ static func chance_critico(atacante: TacticalUnit, orient: String) -> float:
 	## Pelas costas o crítico quase dobra. É a recompensa por manobrar.
 	if orient == "costas":
 		c *= 1.8
-		## Sombra Fiel (Reger): dobra OUTRA vez, só pelas costas. Ela não
-		## ganha nada de frente, e é essa assimetria que faz jogá-la ser
-		## manobrar em vez de bater.
-		if atacante.tem_traco(Identidades.SOMBRA_FIEL):
-			c *= 1.8
-	## O teto sobe para quem tem traço de crítico: com o teto comum, os
-	## dois traços batiam nele e viravam a mesma coisa.
+	## O teto sobe para a Sorte do Tolo: com o teto comum, os doze pontos dela
+	## batiam nele cedo e o traco deixava de crescer com a sorte. Ate 12/09/2026
+	## a Sombra Fiel do Reger dividia este teto; saiu com ele virando mago branco.
 	var teto := CRITICO_MAXIMO
-	if atacante.tem_traco(Identidades.SORTE_DO_TOLO) \
-			or atacante.tem_traco(Identidades.SOMBRA_FIEL):
+	if atacante.tem_traco(Identidades.SORTE_DO_TOLO):
 		teto = 0.55
 	return clampf(c, 0.0, teto)
 
@@ -126,21 +131,16 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	var r := rng if rng != null else _rng_padrao()
 	var g := Golpe.new()
 	g.alvo = alvo
-	## Brasa Viva (Bradesco): o golpe COMUM dele deixa de ser físico. Muda o
-	## jogo inteiro dele — passa a bater forte no Geleiforme e a não arranhar
-	## o Wyrm —, e por isso só vale quando o elemento chegou como físico; uma
-	## habilidade de gelo na mão dele continua sendo de gelo.
+	## Aqui morava Brasa Viva, que trocava o elemento do golpe comum do Bradesko.
+	## Saiu com o traco em 11/09/2026: elementos ficaram fora do jogo e o traco
+	## dele virou Conta Longa, que mexe em alcance e movimento, na ficha.
 	var elem := elemento
-	if elem == Elements.FISICO and atacante.tem_traco(Identidades.BRASA_VIVA):
-		elem = Elements.BRASA
 	g.elemento = elem
 	g.fator_elemental = alvo.resistencia_a(elem)
-	## Gelo Eterno (Niwa): corta metade da resistência de quem resiste —
-	## um fator 0,6 vira 0,8. NÃO quebra imunidade: imune continua imune, e
-	## é essa fronteira que impede o traço de apagar o sistema de elementos.
-	if atacante.tem_traco(Identidades.GELO_ETERNO) and magico \
-		and g.fator_elemental > 0.01 and g.fator_elemental < 1.0:
-		g.fator_elemental = 1.0 - (1.0 - g.fator_elemental) * 0.5
+	## Aqui morava Gelo Eterno (Niwa), que cortava metade da resistencia de quem
+	## resistia. Saiu em 12/09/2026: sem resistencia no jogo (ADR-015) ele nunca
+	## disparava, e o traco dela virou Corte Seguinte, que mora em
+	## `TacticsBattle._aplicar`, no abate - e nao aqui, na conta do golpe.
 
 	## Imunidade corta antes de qualquer conta: nao ha por que rolar acerto para
 	## um golpe que nao pode machucar. O golpe ainda "acerta" para a cena poder
@@ -154,10 +154,12 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	g.pelas_costas = orient == "costas"
 	g.pelo_flanco = orient == "flanco"
 	g.vantagem_altura = vantagem_altura(grid, atacante, alvo)
-	## Vento (Gabideus): atacar de baixo deixa de cobrar preco. O bônus de
-	## atacar de CIMA continua valendo para ela — o traço tira a punicao,
-	## nao a recompensa, e é o que a deixa jogar pelo terreno baixo que o
-	## resto do grupo evita.
+	## Vento (Ronin, desde 11/09/2026): atacar de baixo deixa de cobrar preco. O
+	## bônus de atacar de CIMA continua valendo — o traço tira a punicao, nao a
+	## recompensa, e é o que deixa o Lancer jogar pelo terreno baixo que o resto
+	## do grupo evita. Era do Gabideus, e trocou de lugar com o Contragolpe: um
+	## tanque de retaliacao com traco de mobilidade e um Lancer com traco de
+	## revide estavam, os dois, com o traco do outro.
 	if atacante.tem_traco(Identidades.VENTO):
 		g.vantagem_altura = maxi(0, g.vantagem_altura)
 
@@ -230,7 +232,7 @@ static func _multiplicador_de_traco(grid: BattleGrid, atacante: TacticalUnit,
 	if alvo.tem_traco(Identidades.ROCHA) and not magico:
 		m *= 0.80
 
-	## Cântico Firme (MV): 15% a menos para QUEM ESTIVER COLADO NELA.
+	## Guarda Estendida (MV): 15% a menos para QUEM ESTIVER COLADO NELA.
 	##
 	## O único traço que age sobre outra pessoa, e por isso o único que
 	## muda a formação do grupo inteiro: com ela em campo, andar espalhado
@@ -268,11 +270,7 @@ static func dano_esperado(grid: BattleGrid, atacante: TacticalUnit,
 		alvo: TacticalUnit, poder: float = 1.0, magico: bool = false,
 		elemento: String = Elements.FISICO) -> float:
 	var elem := elemento
-	if elem == Elements.FISICO and atacante.tem_traco(Identidades.BRASA_VIVA):
-		elem = Elements.BRASA
 	var fator := alvo.resistencia_a(elem)
-	if atacante.tem_traco(Identidades.GELO_ETERNO) and magico 		and fator > 0.01 and fator < 1.0:
-		fator = 1.0 - (1.0 - fator) * 0.5
 	if fator <= 0.01:
 		return 0.0
 

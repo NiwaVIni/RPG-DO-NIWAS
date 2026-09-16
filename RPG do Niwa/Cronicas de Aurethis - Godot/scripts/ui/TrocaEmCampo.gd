@@ -32,7 +32,7 @@ signal cancelado()
 ## devolve o padrão calado quando a chave está errada: um `"nome"` grafado
 ## `"Nome"` pela mecânica produziria uma lista inteira de linhas em branco sem
 ## um único aviso. `_ler` cobra a chave em vez de aceitar o silêncio.
-const OBRIGATORIAS: Array[String] = ["nome", "unidade", "slot", "slot_nome"]
+const OBRIGATORIAS: Array[String] = ["nome", "unidade"]
 
 ## Repartição do miolo. Mesma ideia da tela de preparação: razão, e não pixel.
 const RAZAO_LISTA := 2.0
@@ -182,8 +182,6 @@ func _montar() -> void:
 ##   * `unidade`    (TacticalUnit)  — a unidade JÁ MONTADA com o slot de build
 ##                                    ativo dela. Todo número da tela sai daqui,
 ##                                    para nada ser digitado duas vezes;
-##   * `slot`       (int)           — índice do slot ativo, base zero;
-##   * `slot_nome`  (String)        — o nome da build desse slot;
 ##   * `bp_parado`  (int, opcional) — BP não gasto, só para a nota apagada;
 ##   * `disponivel` (bool, opcional, padrão `true`);
 ##   * `motivo`     (String, opcional) — por que não pode entrar, quando
@@ -258,7 +256,7 @@ func _atualizar() -> void:
 	_montar_quem_sai()
 	_montar_lista()
 	_montar_detalhe()
-	_dica.text = "↑↓ escolher · Enter confirmar · Esc cancelar · o slot de build se troca no acampamento"
+	_dica.text = "↑↓ escolher · Enter confirmar · Esc cancelar"
 	_dica.tooltip_text = _dica.text
 	var d := _atual()
 	var pode := not d.is_empty() and bool(d.get("disponivel", true))
@@ -297,9 +295,6 @@ func _montar_lista() -> void:
 
 ## Uma linha por pessoa no banco.
 ##
-## Mostra o slot de build ANTES dos números, e não depois: é o dado que muda o
-## que os números querem dizer. Ver "Ronin — ATQ 41" sem saber que é o slot 2
-## não informa nada, porque o slot 1 dele tem outro ATQ.
 func _linha(i: int) -> PanelContainer:
 	var d: Dictionary = _candidatos[i]
 	var u: TacticalUnit = d["unidade"]
@@ -333,8 +328,7 @@ func _linha(i: int) -> PanelContainer:
 	h.add_child(v)
 	v.add_child(_elidido(String(d["nome"]), 15,
 		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO))
-	v.add_child(_elidido("Entra com o slot %d — %s" % [
-		int(d["slot"]) + 1, String(d["slot_nome"])], 12,
+	v.add_child(_elidido(u.role_name, 12,
 		TelaEstilo.BOM if pode else TelaEstilo.APAGADO))
 	var n := NodeCatalog.nome_de_atributo
 	v.add_child(_elidido("HP %d/%d · %s %d · %s %d · %s %d" % [
@@ -343,16 +337,6 @@ func _linha(i: int) -> PanelContainer:
 		12, TelaEstilo.TEXTO_FRACO))
 	if not pode:
 		v.add_child(_elidido(String(d.get("motivo", "")), 12, TelaEstilo.RUIM))
-
-	## Selo do slot, à direita: é a mesma marca "S1/S2" da preparação, para o
-	## jogador reconhecer de onde veio o número. Aqui é SELO, e não botão —
-	## trocar de slot no meio da batalha é o que esta tela não faz.
-	var selo := PanelContainer.new()
-	selo.add_theme_stylebox_override("panel", TelaEstilo.caixa_escalada(
-		Color(0, 0, 0, 0.35), TelaEstilo.BORDA_FRACA, 1, 6.0, _escala))
-	selo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	selo.add_child(_rotulo("S%d" % (int(d["slot"]) + 1), 13, TelaEstilo.TEXTO))
-	h.add_child(selo)
 
 	var bp := int(d.get("bp_parado", 0))
 	if bp > 0:
@@ -384,8 +368,7 @@ func _montar_detalhe() -> void:
 	cab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	topo.add_child(cab)
 	cab.add_child(_elidido(String(d["nome"]), 18, TelaEstilo.TEXTO))
-	cab.add_child(_elidido("Slot %d · %s" % [int(d["slot"]) + 1, String(d["slot_nome"])],
-		13, TelaEstilo.BOM))
+	cab.add_child(_elidido(u.role_name, 13, TelaEstilo.BOM))
 	if not bool(d.get("disponivel", true)):
 		cab.add_child(_elidido(String(d.get("motivo", "")), 12, TelaEstilo.RUIM))
 
@@ -424,7 +407,7 @@ func _montar_detalhe() -> void:
 	if bp > 0:
 		_conteudo.add_child(TelaEstilo.separador())
 		_conteudo.add_child(_rotulo(
-			"%d BP guardados neste slot — só se gasta no acampamento." % bp,
+			"%d BP guardados — só se gasta no acampamento." % bp,
 			12, TelaEstilo.TEXTO_FRACO))
 
 
@@ -579,7 +562,6 @@ func _input(evento: InputEvent) -> void:
 ## indisponíveis de propósito, para o estado apagado ser conferido também.
 static func banco_falso(l: PartyLoadout) -> Array:
 	var em_campo := 5
-	var ids := BuildLibrary.ids()
 	var saida: Array = []
 	var i := 0
 	for n in l.ordem:
@@ -587,24 +569,13 @@ static func banco_falso(l: PartyLoadout) -> Array:
 		if i <= em_campo:
 			continue
 		var nome := String(n)
-		## Slot e build VARIADOS de propósito. Um banco falso em que todo mundo
-		## está no slot 1 com a mesma build deixaria a tela bonita e não provaria
-		## nada: o ponto dela é justamente mostrar que cada pessoa entra com uma
-		## build diferente, e isso só se confere quando elas diferem.
-		var slot := i % PartyLoadout.SLOTS
-		var build := String(ids[i % ids.size()])
-		## Progresso NOVO, e não o do loadout com a build trocada por cima: um
-		## dado falso que escreve no save do jogador contamina toda tela aberta
-		## depois dele. Foi o que aconteceu na primeira captura — a preparação
-		## saiu mostrando as builds inventadas por este banco.
-		var p := CharacterProgress.inicial(nome, l.slot_de(nome, slot).trilha,
-			l.nivel, build)
-		var u := UnitFactory.do_personagem(nome, build, l.nivel, p, l.arma_de(nome))
+		## Só LÊ o progresso do loadout: um dado falso que escreve no save do
+		## jogador contamina toda tela aberta depois dele.
+		var p := l.progresso_de(nome)
+		var u := UnitFactory.do_personagem(nome, l.nivel, p, l.arma_de(nome))
 		var d := {
 			"nome": nome,
 			"unidade": u,
-			"slot": slot,
-			"slot_nome": BuildLibrary.obter(build).nome,
 			"bp_parado": p.pontos() if i % 3 == 0 else 0,
 			"disponivel": true,
 			"motivo": "",

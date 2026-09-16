@@ -1,0 +1,108 @@
+{
+  "heroi": "Tico",
+  "arma": "punhos",
+  "habilidades": {
+    "toque_distante": {
+      "id": "toque_distante",
+      "nome": "Punho de Vento",
+      "arquivo": "toque_distante.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "tico_lanca_de_luz": {
+      "id": "tico_lanca_de_luz",
+      "nome": "Punho do Macaco",
+      "arquivo": "tico_lanca_de_luz.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "tico_aurora": {
+      "id": "tico_aurora",
+      "nome": "Postura da Terra",
+      "arquivo": "tico_aurora.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "tico_mao_que_fecha": {
+      "id": "tico_mao_que_fecha",
+      "nome": "Punho Demolidor",
+      "arquivo": "tico_mao_que_fecha.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "tico_julgamento_claro": {
+      "id": "tico_julgamento_claro",
+      "nome": "Quebra-Rocha",
+      "arquivo": "tico_julgamento_claro.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "tico_manto_de_manha": {
+      "id": "tico_manto_de_manha",
+      "nome": "Chute Tornado",
+      "arquivo": "tico_manto_de_manha.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    }
+  }
+}

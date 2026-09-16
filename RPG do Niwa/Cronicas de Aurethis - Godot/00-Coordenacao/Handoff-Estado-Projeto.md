@@ -26,18 +26,20 @@ Reorganização da documentação em 11/09/2026:
 - Oito comentários em `.gd` que apontavam para `docs/...` foram atualizados.
   **Só comentário — nenhuma linha de lógica.**
 - As contradições entre decisão fechada e código foram **registradas, não
-  resolvidas**. São as Pendências A a F do
+  resolvidas**. São as Pendências A a H do
   [Registro de Decisões](Registro-de-Decisoes.md).
+- Rodando as 5 suítes para conferir: **1213 passaram, 5 falharam**. As falhas
+  revelaram a **Pendência G** — o kit do Bill usa ~40 nomes do Sage de Final
+  Fantasy XIV — e a **Pendência H**, a arma do Ronin.
 
 ## Antes de tocar em qualquer coisa
 
-1. Leia as **Pendências A a F**. Três delas tocam código que você pode estar
-   prestes a mexer.
-2. A árvore de trabalho está **suja**: há mudanças do Codex não commitadas na
-   branch `arte/resolucao-2x-e-poses-de-evento`. Confira `git status` antes de
-   começar.
-3. Rode `godot --headless --path . --import` e as 5 suítes. Se algo estiver
-   vermelho **antes** de você mexer, isso é informação, não culpa sua.
+1. Leia as **Pendências A a H**. A **G** vem primeiro: é a única que ameaça a
+   publicação do jogo.
+2. Confira `git status` antes de começar. Em 11/09/2026 o Codex trabalhava na
+   mesma árvore, e o trabalho das duas sessões acabou no mesmo lote de commits.
+3. Rode `godot --headless --path . --import` e as 5 suítes. **Cinco testes já
+   estão vermelhos** — e são das Pendências G e H, não culpa sua.
 
 ## Armadilhas que este projeto já pagou
 

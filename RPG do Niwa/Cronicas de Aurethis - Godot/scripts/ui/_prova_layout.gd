@@ -212,8 +212,8 @@ func _loadout_de_dezesseis() -> PartyLoadout:
 
 
 func _unidade(l: PartyLoadout, nome: String) -> TacticalUnit:
-	var p := l.slot_de(nome, l.slot_ativo(nome))
-	return UnitFactory.do_personagem(nome, p.build, l.nivel, p, l.arma_de(nome))
+	var p := l.progresso_de(nome)
+	return UnitFactory.do_personagem(nome, l.nivel, p, l.arma_de(nome))
 
 
 ## --- Medição -----------------------------------------------------------------

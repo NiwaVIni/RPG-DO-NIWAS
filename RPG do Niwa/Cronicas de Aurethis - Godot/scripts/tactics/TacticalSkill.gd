@@ -51,6 +51,39 @@ var recarga: int = 0
 ## ou aplique recarga em algo que na verdade saiu da bolsa.
 var eh_item: bool = false
 
+## Quantos DISPAROS a habilidade solta de uma vez. O `poder` continua sendo o
+## total: cada disparo tira `poder / golpes`, e a soma dos quatro e o dano da
+## habilidade. Um golpe so, que e o caso de todo mundo, e `golpes = 1`.
+##
+## Nao e enfeite de animacao, e muda a estatistica: cada disparo rola o PROPRIO
+## acerto e o proprio critico. Com quatro rolagens, errar tudo fica raro e
+## acertar tudo tambem — a habilidade troca variancia por previsibilidade, que e
+## exatamente o que a fonte do Atirador descreve ("quatro ataques, meio dano
+## cada"). E, de quebra, quadruplica as chances de um critico aparecer.
+var golpes: int = 1
+
+## Rouba do alvo ao acertar. O que ele carrega e assunto de `Espolio`; aqui so
+## existe a marca de que ESTA habilidade rouba.
+var rouba: bool = false
+
+## Quantos turnos de PROVOCACAO a habilidade dá a quem a usa. Zero = nenhuma.
+##
+## Existe porque o cliente disse, em 12/09/2026, que o Léo "segura os danos e
+## chama atenção para si" — e chamar atenção era a metade que o motor não tinha.
+## A IA escolhia alvo só pelo dano esperado, então um muro era exatamente a
+## pessoa que ninguém atacava: bater nele rende pouco, e a IA sempre passava por
+## cima dele para chegar em quem cai fácil. Um tanque que não puxa golpe não é
+## um tanque, é um espectador com muito HP.
+var provoca: int = 0
+
+## Se a habilidade LIMPA as condicoes ruins de quem ela alcanca. So vale no
+## ramo de apoio (cura e mp): num golpe, limpar o inimigo seria presente.
+##
+## Existe por causa do Thauan, cuja fonte (o Bardo de XIV) tem uma cancao que
+## tira o mal de um aliado. A regra ja estava escrita: `TacticalUnit.limpar_condicoes`
+## existia e ninguem a chamava. Este campo e so o gatilho dela.
+var limpa: bool = false
+
 
 static func criar(d: Dictionary) -> TacticalSkill:
 	var s := TacticalSkill.new()
@@ -58,6 +91,18 @@ static func criar(d: Dictionary) -> TacticalSkill:
 		if chave in s:
 			s.set(chave, d[chave])
 	return s
+
+
+## Se a habilidade e de APOIO: pega o proprio time e nao o outro.
+##
+## Existe porque o jogo tem dois tipos de apoio e a cena so conhecia um. Desde
+## 12/09/2026 so o Reger cura, e as cancoes, posturas e anteparos dos outros
+## quinze passaram a `tipo: "mp"` — que `TacticsBattle` ja tratava como apoio,
+## mas `TacticsScene` nao: a Balada de Coragem saia na mira pintada de vermelho
+## de ataque e tremia a camera como um golpe. Uma pergunta so, num lugar so, para
+## o proximo tipo de apoio nao reabrir o mesmo buraco em quatro linhas.
+func eh_apoio() -> bool:
+	return tipo == "cura" or tipo == "mp"
 
 
 func area_ativa() -> bool:
@@ -73,8 +118,13 @@ func resumo() -> String:
 	partes.append("Alcance %d" % alcance_max)
 	if area_ativa():
 		partes.append("Área %s %d" % [forma, tamanho])
-	if elemento != Elements.FISICO:
-		partes.append(Elements.nome(elemento))
+	## Sem elemento: o cliente tirou o elemento do menu em 13/09/2026. O dado
+	## continua na habilidade (as invocações do Lucca ainda o usam); a tela é que
+	## não fala mais dele.
 	if recarga > 0:
 		partes.append("Recarga %d" % recarga)
+	if provoca > 0:
+		partes.append("Provoca %d" % provoca)
+	if limpa:
+		partes.append("Limpa")
 	return " · ".join(partes)

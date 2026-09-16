@@ -21,41 +21,48 @@ signal troca_confirmada(nome: String)
 ## A troca foi cancelada, sem custo nenhum.
 signal troca_cancelada()
 
-## Proporção da altura da tela ocupada pela faixa de status.
+## A ficha de quem está na vez é uma CAIXA PEQUENA no canto inferior esquerdo,
+## e não mais uma faixa de ponta a ponta.
 ##
-## Encolheu de 0,21 junto com a mudança de layout. Na referência a faixa ocupa
-## pouco menos de um décimo da tela, e a diferença não é economia de pixel: a
-## faixa cobre o canto do tabuleiro onde as unidades da frente pisam, e cada
-## ponto percentual a mais é uma fileira de casas que o jogador decide sem ver.
-const ALTURA_PAINEL := 0.165
-const ALTURA_PAINEL_MIN := 118.0
-const ALTURA_PAINEL_MAX := 190.0
+## Pedido do cliente em 13/09/2026, com a captura da faixa ao lado da de um jogo
+## de referência: a faixa preta cobria a fileira da frente do tabuleiro inteira
+## para mostrar meia dúzia de números. A caixa mostra os mesmos números — nome,
+## nível, EXP, HP, MP, ATQ, DEF, MOV — no espaço de um retrato, e devolve ao
+## jogador o resto da borda de baixo.
+##
+## Largura em unidades de tela BASE; a altura sai do conteúdo.
+const LARGURA_FICHA := 340.0
+const LADO_RETRATO := 46.0
 
-## A faixa de combate é PRETA E OPACA, encostada nas três bordas.
+## O fundo da caixa é OPACO.
 ##
-## É a diferença mais visível entre o nosso rodapé e o da referência, e ela tem
-## função: a faixa passa por cima do campo 3D, e um fundo translúcido com
-## moldura deixa cenário aparecendo atrás do número de HP. Preto chapado dá ao
-## texto um fundo que não muda de tom conforme a câmera anda — e é o que
-## permite abrir mão da moldura, que só existia para separar a caixa do que
-## estava atrás dela.
-const FAIXA_COMBATE := Color(0.0, 0.0, 0.0, 1.0)
+## Ela passa por cima do campo 3D, e um fundo translúcido deixa cenário
+## aparecendo atrás do número de HP: legível ou não conforme a câmera anda.
+const FAIXA_COMBATE := Color(0.035, 0.04, 0.065, 1.0)
 
-## O retrato sai da faixa de combate.
+## O retrato voltou.
 ##
-## Não porque ele seja ruim — ele é desenho nosso e continua nas telas de fora
-## do combate. É que a faixa da referência é uma tira de texto de ponta a
-## ponta, e uma moldura quadrada de cem pixels na esquerda quebra essa leitura
-## em duas. Trocar este `false` por `true` traz o retrato de volta inteiro; foi
-## deixado assim de propósito, para a decisão ser de uma linha.
-const RETRATO_NA_FAIXA := false
+## Saiu quando o rodapé era uma tira de texto de ponta a ponta, que uma moldura
+## quadrada quebrava em duas. Numa caixa pequena é o contrário: o retrato é o que
+## diz de quem é a ficha antes de o olho chegar ao nome.
+const RETRATO_NA_FAIXA := true
 
-## Folga entre o menu de acao e a unidade que age, em unidades de tela BASE.
+## O menu de ação fica PRESO ao canto superior direito.
 ##
-## O menu deixou o canto e passou a nascer AO LADO de quem age, como na
-## referencia. A folga nao e enfeite: com o menu encostado, a caixa cobre o
-## proprio boneco e o jogador escolhe o golpe sem ver quem vai da-lo.
+## Por um tempo ele nasceu ao lado de quem age. O cliente pediu de volta o canto
+## em 13/09/2026: a caixa ao lado do boneco cobria justamente as casas para onde
+## ele ia andar ou bater. `false` aqui devolve o menu flutuante — a conta dele
+## continua em `lugar_do_menu`, que é também o recuo do canto.
+const MENU_NO_CANTO := true
+
+## Folga entre o menu flutuante e a unidade que age, em unidades de tela BASE.
+## Só vale com `MENU_NO_CANTO` desligado.
 const FOLGA_MENU := 30.0
+
+## Altura reservada à caixa de descrição, que mora logo abaixo do menu, em
+## unidades de tela BASE. Reservada mesmo com a caixa escondida, para o menu não
+## pular de tamanho no instante em que ela aparece.
+const RESERVA_DESCRICAO := 150.0
 
 ## Ate quantas letras uma nota de menu conta como PRECO, e nao como motivo.
 ## Cobre "MP 12", "alc 1", "slot 1", "turno", "banco vazio"; deixa de fora as
@@ -64,7 +71,7 @@ const NOTA_CURTA := 12
 
 ## Largura reservada ao menu, em unidades de tela BASE. E ela que decide onde o
 ## nome de um comando comprido e elidido, entao nao pode sair do conteudo.
-const LARGURA_MENU := 215.0
+const LARGURA_MENU := 250.0
 ## Altura de RECUO do menu, em unidades de tela BASE.
 ##
 ## A altura de verdade sai do conteudo, e nao daqui: um `Control` nunca fica
@@ -95,8 +102,8 @@ const EXP_COR := TelaEstilo.EXP_COR
 ## Margem interna do painel, em unidades de tela BASE. Escala junto com a fonte:
 ## margem fixa num painel que cresce era o que fazia a coluna de ATQ/DEF encostar
 ## na borda direita em 1080p.
-const MARGEM_PAINEL := 10.0
-const MARGEM_MOLDURA := 6.0
+const MARGEM_PAINEL := 8.0
+const MARGEM_MOLDURA := 2.0
 ## Margem do item de menu: a caixa de seleção é fina de propósito, para a lista
 ## não virar uma pilha de botões gordos.
 const MARGEM_ITEM := 6.0
@@ -127,9 +134,15 @@ var _mp_barra: ProgressBar = null
 var _mp_linha: HBoxContainer = null
 var _exp_barra: ProgressBar = null
 var _exp_txt: Label = null
+## Os rótulos fixos ("HP", "MP", "EXP"), guardados para escalar junto: criados
+## soltos, eles ficavam em tamanho de 720p numa tela de 1080.
+var _rot_hp: Label = null
+var _rot_mp: Label = null
+var _rot_exp: Label = null
 
 var _menu: PanelContainer = null
 var _menu_lista: VBoxContainer = null
+var _menu_rolagem: ScrollContainer = null
 ## Onde, na JANELA, esta quem age agora. `INF` quer dizer "sem ancora": a camera
 ## ainda nao existe, a unidade esta atras da camera, ou a tela e estreita demais
 ## para uma caixa flutuante. Nesse caso o menu volta ao canto superior direito,
@@ -140,9 +153,15 @@ var _ancora_menu := Vector2.INF
 ## refazer o layout inteiro sessenta vezes por segundo.
 var _tela := Vector2.ZERO
 var _margem := 14.0
-## Faixa de status MAIS caixa de descricao: a altura do rodape inteiro, que e o
-## chao contra o qual o menu se posiciona.
+## O que o menu nao pode invadir embaixo: a caixa de status, quando as duas
+## colunas se cruzam (tela estreita). Em tela larga e zero — o menu mora na
+## direita e a caixa na esquerda.
 var _zona_baixa := 0.0
+## Onde menu e ficha ficaram na ultima conta, em coordenada da janela. Guardados
+## para a descricao sentar embaixo do menu e para o teste cobrar o lugar sem
+## precisar de janela aberta.
+var _retangulo_menu := Rect2()
+var _retangulo_ficha := Rect2()
 var _itens: Array = []
 var _selecao := 0
 
@@ -166,9 +185,8 @@ var _faixa_repouso := 0.0
 var _dica: Label = null
 
 var _escala := 1.0
-## Coluna de ATQ/DEF e sua versao compacta, para o modo retrato.
-var _col_stats: VBoxContainer = null
-var _stats_compacto: Label = null
+## Linha de ATQ/DEF, embaixo da EXP.
+var _col_stats: HBoxContainer = null
 var _col_identidade: VBoxContainer = null
 var _estreito := false
 
@@ -240,26 +258,27 @@ func _montar() -> void:
 ## `Control` cru e não de um `Container` — que é onde âncora ainda vale.
 func _montar_painel() -> void:
 	_painel = PanelContainer.new()
-	_painel.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA))
-	_painel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	## Cresce para CIMA. Com a direção padrão, um painel cujo conteúdo mínimo
-	## passasse da altura reservada crescia para baixo e saía pela borda de
-	## baixo da tela — foi o que cortou o retrato inteiro em 1280x720.
+	_painel.add_theme_stylebox_override("panel", _caixa(FAIXA_COMBATE, BORDA))
+	## Presa ao canto inferior ESQUERDO, crescendo para cima e para a direita.
+	## A altura sai do conteúdo: uma linha de condição a mais empurra a caixa
+	## para dentro da tela, nunca pela borda de baixo — foi o que cortou o
+	## retrato inteiro em 1280x720 quando a direção era a padrão.
+	_painel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_painel.grow_horizontal = Control.GROW_DIRECTION_END
 	_painel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_painel)
 
 	var linha := HBoxContainer.new()
 	linha.name = "Linha"
-	linha.add_theme_constant_override("separation", 14)
+	linha.add_theme_constant_override("separation", 8)
 	_painel.add_child(linha)
 
-	## Retrato, com moldura própria. Encolhe centrado: a moldura tem lado fixo e
-	## não deve esticar para a altura toda do painel.
+	## Retrato, com moldura própria, preso ao topo da caixa.
 	_moldura = PanelContainer.new()
 	_moldura.add_theme_stylebox_override("panel",
 		_caixa(TelaEstilo.FUNDO_MOLDURA, BORDA_FRACA, 1, MARGEM_MOLDURA))
-	_moldura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_moldura.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_moldura.visible = RETRATO_NA_FAIXA
 	linha.add_child(_moldura)
 	_retrato = TextureRect.new()
@@ -269,94 +288,94 @@ func _montar_painel() -> void:
 	_retrato.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_moldura.add_child(_retrato)
 
-	## Coluna 1: identidade e EXP.
+	## Coluna da esquerda: QUEM é. Nome, nível e papel, EXP, ataque e defesa.
 	var col1 := VBoxContainer.new()
-	col1.add_theme_constant_override("separation", 2)
+	col1.add_theme_constant_override("separation", 1)
 	col1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	## Centrada na vertical: presa ao topo, ela deixava uma faixa morta de quase
-	## cem pixels no rodapé do painel, que é o que dava cara de protótipo.
 	col1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(col1)
+	_col_identidade = col1
 
 	## Elidido, e não cortado nem quebrado: um Label comum informa o texto
-	## inteiro como largura mínima, então "Vicent das Marés Quietas" empurrava a
-	## coluna de HP para fora do painel em vez de ser encurtado.
-	_nome = TelaEstilo.rotulo_elidido("—", 24, TEXTO)
+	## inteiro como largura mínima, e um nome comprido empurrava a coluna de HP
+	## para fora da caixa em vez de ser encurtado. O nome inteiro fica no
+	## tooltip.
+	_nome = TelaEstilo.rotulo_elidido("—", 17, TelaEstilo.TITULO)
 	col1.add_child(_nome)
-	_papel = TelaEstilo.rotulo_elidido("", 14, TEXTO_FRACO)
-	col1.add_child(_papel)
+
+	var linha_nivel := HBoxContainer.new()
+	linha_nivel.add_theme_constant_override("separation", 6)
+	col1.add_child(linha_nivel)
+	_nivel = _rotulo("Nv 1", 13, TEXTO)
+	linha_nivel.add_child(_nivel)
+	_papel = TelaEstilo.rotulo_elidido("", 12, TEXTO_FRACO)
+	linha_nivel.add_child(_papel)
 
 	_condicoes = RichTextLabel.new()
 	_condicoes.bbcode_enabled = true
 	_condicoes.fit_content = true
 	_condicoes.scroll_active = false
 	_condicoes.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_condicoes.custom_minimum_size = Vector2(0, 16)
+	_condicoes.custom_minimum_size = Vector2(0, 14)
 	_condicoes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_condicoes.visible = false
 	col1.add_child(_condicoes)
 
-	var linha_nivel := HBoxContainer.new()
-	linha_nivel.add_theme_constant_override("separation", 10)
-	col1.add_child(linha_nivel)
-	_nivel = _rotulo("Nv 1", 16, TEXTO)
-	linha_nivel.add_child(_nivel)
-	_exp_txt = TelaEstilo.rotulo_elidido("", 12, TEXTO_FRACO)
-	linha_nivel.add_child(_exp_txt)
+	## EXP em uma linha só: rótulo, barra fina e o número. A barra centra na
+	## altura do texto, senão ela gruda no topo da linha e parece desalinhada.
+	var linha_exp := HBoxContainer.new()
+	linha_exp.add_theme_constant_override("separation", 5)
+	col1.add_child(linha_exp)
+	_rot_exp = _rotulo("EXP", 11, TEXTO_FRACO)
+	linha_exp.add_child(_rot_exp)
+	_exp_barra = _barra(EXP_COR, 5)
+	_exp_barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linha_exp.add_child(_exp_barra)
+	_exp_txt = _rotulo("", 11, TEXTO_FRACO)
+	linha_exp.add_child(_exp_txt)
 
-	_exp_barra = _barra(EXP_COR, 6)
-	col1.add_child(_exp_barra)
+	_col_stats = HBoxContainer.new()
+	_col_stats.add_theme_constant_override("separation", 10)
+	col1.add_child(_col_stats)
+	_atk = _rotulo("ATQ —", 13, TEXTO)
+	_col_stats.add_child(_atk)
+	_def = _rotulo("DEF —", 13, TEXTO)
+	_col_stats.add_child(_def)
 
-	## Coluna 2: HP e MP, que é o que se olha o tempo todo. Ganha mais espaço
-	## que a identidade pela razão de esticamento, e não por largura fixa.
+	## Coluna da direita: HP e MP, o que se olha o tempo todo. Número em cima da
+	## barra, e o movimento embaixo, que é o terceiro número que decide o turno.
 	var col2 := VBoxContainer.new()
-	col2.add_theme_constant_override("separation", 4)
+	col2.add_theme_constant_override("separation", 1)
 	col2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col2.size_flags_stretch_ratio = 1.4
 	col2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	linha.add_child(col2)
 
 	var l_hp := HBoxContainer.new()
 	col2.add_child(l_hp)
-	l_hp.add_child(_rotulo("HP", 15, TEXTO_FRACO))
-	_hp_txt = _rotulo("0/0", 15, TEXTO)
+	_rot_hp = _rotulo("HP", 12, TEXTO_FRACO)
+	l_hp.add_child(_rot_hp)
+	_hp_txt = _rotulo("0/0", 13, TEXTO)
 	_hp_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hp_txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l_hp.add_child(_hp_txt)
-	_hp_barra = _barra(HP_CHEIO, 13)
+	_hp_barra = _barra(HP_CHEIO, 8)
 	col2.add_child(_hp_barra)
 
 	_mp_linha = HBoxContainer.new()
 	var l_mp := _mp_linha
 	col2.add_child(l_mp)
-	l_mp.add_child(_rotulo("MP", 15, TEXTO_FRACO))
-	_mp_txt = _rotulo("0/0", 15, TEXTO)
+	_rot_mp = _rotulo("MP", 12, TEXTO_FRACO)
+	l_mp.add_child(_rot_mp)
+	_mp_txt = _rotulo("0/0", 13, TEXTO)
 	_mp_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_mp_txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l_mp.add_child(_mp_txt)
-	_mp_barra = _barra(MP_COR, 10)
+	_mp_barra = _barra(MP_COR, 6)
 	col2.add_child(_mp_barra)
 
-	## Coluna 3: ataque, defesa e mobilidade. Não expande — ocupa o que os três
-	## números pedem e devolve o resto às duas colunas que crescem.
-	_col_stats = VBoxContainer.new()
-	_col_stats.add_theme_constant_override("separation", 6)
-	_col_stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	linha.add_child(_col_stats)
-	_atk = _rotulo("ATQ —", 17, TEXTO)
-	_col_stats.add_child(_atk)
-	_def = _rotulo("DEF —", 17, TEXTO)
-	_col_stats.add_child(_def)
-	_mov = _rotulo("MOV —", 17, TelaEstilo.MOV_COR)
-	_col_stats.add_child(_mov)
-
-	## Versao de uma linha so, para tela de celular em pe. Em retrato nao ha
-	## largura para tres colunas, e cortar numero de atributo e pior que
-	## reorganizar: o jogador precisa DESSE numero para decidir o golpe.
-	_stats_compacto = TelaEstilo.rotulo_elidido("", 14, TEXTO_FRACO)
-	_stats_compacto.visible = false
-	col1.add_child(_stats_compacto)
-	_col_identidade = col1
+	_mov = _rotulo("MOV —", 12, TelaEstilo.MOV_COR)
+	_mov.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col2.add_child(_mov)
 
 
 func _montar_menu() -> void:
@@ -372,18 +391,37 @@ func _montar_menu() -> void:
 	_menu.visible = false
 	_raiz.add_child(_menu)
 
+	## A lista mora DENTRO de uma rolagem, e nao direto no painel.
+	##
+	## Enquanto todo mundo tinha cinco tecnicas, o menu tinha nove linhas e
+	## cabia com folga. As dezesseis invocacoes do Lucca levam o menu a vinte e
+	## tres linhas — pela medida da captura, 55px por linha, quase 1300px de
+	## altura numa tela de 1080. Sem rolagem o painel simplesmente passava por
+	## baixo da caixa de descricao, e as ultimas invocacoes, que sao as caras,
+	## eram as que sumiam.
+	_menu_rolagem = ScrollContainer.new()
+	_menu_rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_menu_rolagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu.add_child(_menu_rolagem)
+
 	_menu_lista = VBoxContainer.new()
 	_menu_lista.add_theme_constant_override("separation", 2)
-	_menu.add_child(_menu_lista)
+	## Sem o FILL horizontal a linha encolhe para o texto e a nota de MP deixa
+	## de encostar na borda direita do painel.
+	_menu_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_menu_rolagem.add_child(_menu_lista)
 
 
 func _montar_descricao() -> void:
 	_descricao = PanelContainer.new()
 	_descricao.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA_FRACA))
-	_descricao.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	## Cresce para CIMA, como o painel de rodapé: uma descrição de três linhas
-	## empurra a caixa para dentro da tela, e não para fora dela.
-	_descricao.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	## Mora logo ABAIXO do menu, na mesma coluna do canto direito, e não mais numa
+	## faixa de ponta a ponta sobre o rodapé: a faixa cobria o tabuleiro inteiro
+	## na altura em que as unidades da frente pisam. Cresce para baixo, a partir
+	## do fim do menu; a largura é a do menu.
+	_descricao.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_descricao.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_descricao.grow_vertical = Control.GROW_DIRECTION_END
 	_descricao.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_descricao.visible = false
 	_raiz.add_child(_descricao)
@@ -392,8 +430,11 @@ func _montar_descricao() -> void:
 	v.add_theme_constant_override("separation", 2)
 	_descricao.add_child(v)
 
-	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 12)
+	## Título e custo em linhas separadas. Lado a lado, na coluna estreita do
+	## canto, o custo comia a largura e o nome da habilidade saía cortado
+	## ("Estoca" no lugar de "Estocada Sombria") — nome errado na tela.
+	var topo := VBoxContainer.new()
+	topo.add_theme_constant_override("separation", 0)
 	v.add_child(topo)
 	## O título é quem cede espaço se a linha não couber; o custo em MP é curto e
 	## é a informação que não pode ser cortada — sem ele o jogador escolhe uma
@@ -415,7 +456,9 @@ func _montar_descricao() -> void:
 	## fecha o outro lado: a descrição tem teto de três linhas, o que sobra vira
 	## reticências, e a caixa volta a ter altura previsível.
 	_descricao_texto.custom_minimum_size.x = 1
-	_descricao_texto.max_lines_visible = 3
+	## Cinco linhas, e não três: na coluna do canto a caixa é estreita, e a
+	## mesma frase ocupa mais linhas do que ocupava na faixa larga.
+	_descricao_texto.max_lines_visible = 5
 	_descricao_texto.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_descricao_texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_descricao_texto)
@@ -448,7 +491,12 @@ func _montar_avisos() -> void:
 ## Reposiciona tudo em função do tamanho atual da janela. Chamado no início e a
 ## cada redimensionamento, o que cobre desktop e celular com o mesmo código.
 func _ajustar() -> void:
-	var tela := get_viewport().get_visible_rect().size
+	ajustar_para(get_viewport().get_visible_rect().size)
+
+
+## O mesmo layout para uma tela dada. Público para o teste medir numa tela de
+## verdade: em modo headless a janela tem 64 px e nada ali quer dizer nada.
+func ajustar_para(tela: Vector2) -> void:
 	if tela.x <= 0.0:
 		return
 	## Escala tipográfica presa à altura, com teto: em tela larga e baixa o texto
@@ -462,47 +510,38 @@ func _ajustar() -> void:
 	## existem larguras em que metade da interface está num arranjo e metade no
 	## outro.
 	_estreito = TelaEstilo.estreito(tela)
-	_col_stats.visible = not _estreito
-	_stats_compacto.visible = _estreito
 	_dica.visible = not _estreito
 	var margem := roundf(14.0 * _escala)
 	_reestilizar()
+	## Fontes ANTES de medir a caixa: a altura dela sai do conteúdo, e medida com
+	## as fontes da escala anterior ela mentiria por um quadro inteiro.
+	_escalar_fontes()
 
-	var altura := clampf(tela.y * ALTURA_PAINEL, ALTURA_PAINEL_MIN * _escala, ALTURA_PAINEL_MAX * _escala)
-	## Encostada nas bordas: a faixa é uma tira de ponta a ponta, sem folga
-	## lateral nem embaixo. Com margem, o campo aparecia num filete em volta do
-	## preto e a faixa lia como uma caixa flutuando, não como rodapé.
-	_painel.offset_left = 0.0
-	_painel.offset_right = 0.0
-	_painel.offset_top = -altura
-	_painel.offset_bottom = 0.0
-
-	## O lado do retrato sai da altura ÚTIL, e não da altura do painel.
-	##
-	## O que sobra para o conteúdo é a altura menos a margem interna do painel e
-	## a da moldura do retrato — quatro margens, duas de cada lado. Descontar só
-	## um valor fixo de 26 px, como estava, funcionava em 1080p por acaso e em
-	## 720p fazia o mínimo do painel passar da altura reservada: o painel crescia
-	## para fora da tela e o retrato saía cortado pela borda de baixo.
-	var descontos := (MARGEM_PAINEL + MARGEM_MOLDURA) * 2.0 * _escala
-	var lado_retrato := maxf(24.0, roundf((altura - descontos) * (0.66 if _estreito else 1.0)))
+	## A caixa de status: largura pela escala, com teto na tela; altura pelo
+	## conteúdo. Os deslocamentos de cima e de baixo são o MESMO número de
+	## propósito — a caixa tem altura zero reservada e cresce para cima até o
+	## mínimo dela, que é exatamente o que o conteúdo pede.
+	var largura := minf(roundf(LARGURA_FICHA * _escala), tela.x - margem * 2.0)
+	var lado_retrato := roundf(LADO_RETRATO * _escala)
 	if _retrato:
 		_retrato.custom_minimum_size = Vector2(lado_retrato, lado_retrato)
+	_hp_barra.custom_minimum_size.y = maxf(4.0, roundf(8.0 * _escala))
+	_mp_barra.custom_minimum_size.y = maxf(3.0, roundf(6.0 * _escala))
+	_exp_barra.custom_minimum_size.y = maxf(3.0, roundf(5.0 * _escala))
+	_painel.offset_left = margem
+	_painel.offset_right = margem + largura
+	_painel.offset_bottom = -margem
+	_painel.offset_top = -margem
+	var alt_ficha := _painel.get_combined_minimum_size().y
+	_retangulo_ficha = Rect2(margem, tela.y - margem - alt_ficha, largura, alt_ficha)
 
-	## A descrição senta EM CIMA do painel inferior, nunca sobre ele.
-	var alt_descricao := roundf(76.0 * _escala)
-	_descricao.offset_left = margem
-	_descricao.offset_right = -margem
-	_descricao.offset_bottom = -altura - margem
-	_descricao.offset_top = _descricao.offset_bottom - alt_descricao
-
-	## O menu vem por ULTIMO, porque o chao dele e a soma de tudo o que ja foi
-	## posto embaixo. A descricao entra na conta mesmo escondida: enquanto o menu
-	## esta aberto ela esta aberta junto, e reservar o espaco sempre evita que o
-	## menu pule de lugar no instante em que ela aparece.
+	## O menu vem por ULTIMO. Ele so precisa desviar da caixa de status quando as
+	## duas colunas se cruzam na horizontal, o que so acontece em tela estreita.
 	_tela = tela
 	_margem = margem
-	_zona_baixa = altura + margem + alt_descricao + margem
+	var largura_menu := minf(roundf(LARGURA_MENU * _escala), tela.x * 0.5)
+	var cruzam := _retangulo_ficha.end.x > tela.x - margem - largura_menu
+	_zona_baixa = (alt_ficha + margem) if cruzam else 0.0
 	_posicionar_menu()
 
 	_faixa.offset_top = margem * 1.6
@@ -533,11 +572,10 @@ func _ajustar() -> void:
 ## fazia o texto de ATQ/DEF encostar na borda direita em 1080p.
 func _reestilizar() -> void:
 	if _painel:
-		## Largura de borda ZERO, e não uma borda escura: com largura 1 o
-		## `StyleBoxFlat` ainda desenha a linha, e uma linha clara em cima do
-		## preto vira exatamente a moldura que a faixa não deve ter.
+		## Com borda clara: como caixa solta sobre o campo, e não mais faixa
+		## encostada nas bordas da tela, é a linha que a separa do cenário.
 		_painel.add_theme_stylebox_override("panel",
-			_caixa(FAIXA_COMBATE, FAIXA_COMBATE, 0))
+			_caixa(FAIXA_COMBATE, BORDA))
 	if _moldura:
 		_moldura.add_theme_stylebox_override("panel",
 			_caixa(TelaEstilo.FUNDO_MOLDURA, BORDA_FRACA, 1, MARGEM_MOLDURA))
@@ -547,7 +585,7 @@ func _reestilizar() -> void:
 		_descricao.add_theme_stylebox_override("panel", _caixa(FUNDO, BORDA_FRACA))
 	var linha := _painel.get_node_or_null("Linha") as HBoxContainer
 	if linha:
-		linha.add_theme_constant_override("separation", int(roundf(14.0 * _escala)))
+		linha.add_theme_constant_override("separation", int(roundf(8.0 * _escala)))
 	_pintar_selecao()
 
 
@@ -556,10 +594,10 @@ func _reestilizar() -> void:
 ## lugares dizendo coisas diferentes sobre o mesmo rótulo.
 func _escalar_fontes() -> void:
 	var tabela := {
-		_nome: 24, _papel: 14, _nivel: 16, _exp_txt: 12,
-		_hp_txt: 15, _mp_txt: 15, _atk: 17, _def: 17, _mov: 17,
-		_descricao_titulo: 18, _descricao_texto: 14, _descricao_custo: 14,
-		_stats_compacto: 14,
+		_nome: 17, _papel: 12, _nivel: 13, _exp_txt: 11, _rot_exp: 11,
+		_hp_txt: 13, _mp_txt: 13, _rot_hp: 12, _rot_mp: 12,
+		_atk: 13, _def: 13, _mov: 12,
+		_descricao_titulo: 17, _descricao_texto: 13, _descricao_custo: 13,
 		_faixa: 20, _aviso: 40, _dica: 13,
 	}
 	for l in tabela.keys():
@@ -578,14 +616,15 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 		return
 	_retrato.texture = SpriteFactory.retrato(u)
 	_nome.text = u.unit_name
+	## O tooltip acompanha: `rotulo_elidido` só o preenche na montagem, com "—".
+	_nome.tooltip_text = u.unit_name
 	_papel.text = u.role_name
+	_papel.tooltip_text = u.role_name
 	_escrever_condicoes(u)
 	_nivel.text = "Nv %d" % u.level
 	_atk.text = "ATQ %d" % int(u.atk)
 	_def.text = "DEF %d" % int(u.def)
 	_mov.text = "MOV %d · ALC %d" % [u.move_range, u.attack_range]
-	_stats_compacto.text = "ATQ %d · DEF %d · MOV %d" % [
-		int(u.atk), int(u.def), u.move_range]
 
 	_hp_txt.text = "%d/%d" % [int(ceilf(u.hp)), int(u.max_hp)]
 	_hp_barra.value = u.hp_ratio()
@@ -602,10 +641,12 @@ func mostrar_unidade(u: TacticalUnit) -> void:
 
 	## Inimigo não tem barra de EXP: ele não sobe de nível.
 	if u.is_ally:
+		_rot_exp.visible = true
 		_exp_barra.visible = true
 		_exp_barra.value = u.exp_ratio()
-		_exp_txt.text = "EXP %d/%d" % [u.exp_no_nivel(), u.exp_do_nivel()]
+		_exp_txt.text = "%d/%d" % [u.exp_no_nivel(), u.exp_do_nivel()]
 	else:
+		_rot_exp.visible = false
 		_exp_barra.visible = false
 		_exp_txt.text = "inimigo"
 
@@ -703,15 +744,25 @@ func _posicionar_menu() -> void:
 	## reservar altura fixa nao encolhe o painel, so faz o calculo mentir sobre
 	## onde ele termina. No primeiro quadro depois de `abrir_menu` a lista ainda
 	## nao foi medida e o minimo volta zero — dai o recuo.
-	var minimo := _menu.get_combined_minimum_size()
+	## A medida vem da LISTA, e nao do painel: com a rolagem no meio, o minimo
+	## do painel nao cresce mais com o conteudo — ele ficaria travado na altura
+	## de uma linha e todo menu sairia do tamanho de um botao.
+	var recheio := _menu.get_theme_stylebox("panel").get_minimum_size()
+	var conteudo := _menu_lista.get_combined_minimum_size()
+	## E o TETO: o que sobra da tela depois da faixa de baixo (rodape mais
+	## descricao). Passar disso nao mostra mais nada, so desenha por baixo.
+	## A caixa de descricao mora embaixo do menu e entra na conta sempre, aberta
+	## ou nao, para o menu nao mudar de altura quando ela aparece.
+	var teto := maxf(_tela.y - _zona_baixa - _margem * 2.5
+		- roundf(RESERVA_DESCRICAO * _escala), roundf(ALTURA_MENU * _escala))
 	var tamanho := Vector2(
 		minf(roundf(LARGURA_MENU * _escala), _tela.x * 0.5),
-		roundf(maxf(minimo.y, ALTURA_MENU * _escala)) if minimo.y <= 0.0
-			else roundf(minimo.y))
+		roundf(maxf(recheio.y, ALTURA_MENU * _escala)) if conteudo.y <= 0.0
+			else roundf(minf(conteudo.y + recheio.y, teto)))
 	## Tela estreita nao ganha caixa flutuante. Em retrato de celular o campo
 	## util e uma tira, e uma caixa ao lado do boneco cobriria o tabuleiro
 	## inteiro — ali o canto continua sendo o lugar menos ruim.
-	var ancora := Vector2.INF if _estreito else _ancora_menu
+	var ancora := Vector2.INF if (_estreito or MENU_NO_CANTO) else _ancora_menu
 	var canto := lugar_do_menu(ancora, tamanho, _tela, _margem, _zona_baixa,
 		roundf(FOLGA_MENU * _escala))
 	## As ancoras do `_menu` sao TOP_RIGHT: os deslocamentos horizontais contam
@@ -726,6 +777,41 @@ func _posicionar_menu() -> void:
 	_menu.grow_horizontal = (Control.GROW_DIRECTION_END
 		if canto.x + tamanho.x * 0.5 < _tela.x * 0.5
 		else Control.GROW_DIRECTION_BEGIN)
+	_retangulo_menu = Rect2(canto, tamanho)
+	_posicionar_descricao()
+
+
+## A descricao senta logo abaixo do menu, com a largura dele. Sem menu aberto
+## (na mira, por exemplo) ela sobe para o topo do canto, que e onde o olho ja
+## esta acostumado a procurar.
+func _posicionar_descricao() -> void:
+	if _descricao == null or _tela.x <= 0.0:
+		return
+	var largura := _retangulo_menu.size.x
+	if largura <= 0.0:
+		largura = minf(roundf(LARGURA_MENU * _escala), _tela.x * 0.5)
+	var topo := _margem
+	if _menu != null and _menu.visible and _retangulo_menu.size.y > 0.0:
+		topo = _retangulo_menu.end.y + roundf(_margem * 0.5)
+	## Ancoras TOP_RIGHT: o horizontal conta a partir da borda direita.
+	_descricao.offset_right = -_margem
+	_descricao.offset_left = -_margem - largura
+	_descricao.offset_top = topo
+	_descricao.offset_bottom = topo
+
+
+## Onde o menu ficou na ultima conta, em coordenada da janela.
+func retangulo_do_menu() -> Rect2:
+	return _retangulo_menu
+
+
+## Onde a caixa de status ficou na ultima conta, em coordenada da janela.
+func retangulo_da_ficha() -> Rect2:
+	return _retangulo_ficha
+
+
+func margem() -> float:
+	return _margem
 
 
 ## `itens` = [{id, texto, ativo(bool), nota(String)}]. A cena decide o que entra;
@@ -779,11 +865,20 @@ func abrir_menu(itens: Array) -> void:
 	_menu.visible = true
 	_pintar_selecao()
 	_escalar_fontes()
+	## Remedir DEPOIS de montar a lista, e nao so no proximo redimensionamento.
+	##
+	## Antes da rolagem isto nao fazia falta: o painel era pai direto da lista e
+	## crescia sozinho com ela, e o tamanho calculado aqui era um piso. Com a
+	## rolagem no meio o painel nao cresce mais — o que este calculo disser e o
+	## que se ve. Sem esta chamada todo menu abria com a altura de reserva e
+	## mostrava quatro linhas, tivesse ele nove ou vinte e tres.
+	_posicionar_menu()
 	selecao_mudou.emit(item_selecionado())
 
 
 func fechar_menu() -> void:
 	_menu.visible = false
+	_posicionar_descricao()
 
 
 func menu_aberto() -> bool:
@@ -816,6 +911,11 @@ func _pintar_selecao() -> void:
 			_caixa(SELECAO if marcado else Color(0, 0, 0, 0),
 				   BORDA if marcado else Color(0, 0, 0, 0),
 				   1 if marcado else 0, MARGEM_ITEM))
+		## Sem isto a barra de selecao desce para fora da janela de rolagem e o
+		## jogador passa a escolher no escuro: o menu nao mexe e o nome
+		## selecionado esta a dez linhas de distancia.
+		if marcado and _menu_rolagem != null:
+			_menu_rolagem.ensure_control_visible(linha)
 
 
 func item_selecionado() -> String:
@@ -837,6 +937,7 @@ func mostrar_descricao(titulo: String, texto: String, custo := "") -> void:
 	_descricao_texto.text = texto
 	_descricao_custo.text = custo
 	_descricao.visible = true
+	_posicionar_descricao()
 
 
 func esconder_descricao() -> void:
@@ -917,6 +1018,7 @@ func fechar_status() -> void:
 	_cortina.visible = false
 	_menu.visible = not _itens.is_empty()
 	_descricao.visible = _descricao_titulo.text != ""
+	_posicionar_descricao()
 
 
 func status_aberto() -> bool:
@@ -960,3 +1062,4 @@ func _ao_cancelar_troca() -> void:
 func _restaurar_apos_troca() -> void:
 	_menu.visible = not _itens.is_empty()
 	_descricao.visible = _descricao_titulo.text != ""
+	_posicionar_descricao()

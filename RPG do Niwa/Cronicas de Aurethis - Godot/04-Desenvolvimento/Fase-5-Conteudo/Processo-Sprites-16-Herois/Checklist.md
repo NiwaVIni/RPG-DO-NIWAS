@@ -29,6 +29,12 @@ destoa — mesma altura, mesmo contorno, mesmo peso de sombra, pés no chão.
 - `[x]` **7.** Caminhada com passada saindo da **altura do corpo** (3,5%), não de
   pixel fixo.
   - prova: `tools/MedirPoses.tscn`; caminhada provada em imagem
+- `[x]` **7b.** **As pernas ABREM de frente e de costas** (11/09/2026). A folha
+  só traz passada desenhada de perfil; nas outras duas vistas a derivada
+  `_passada` agora desloca linha a linha, com abertura horizontal e curva
+  quadrática da cintura ao pé, e deixa a sombra de contato parada no chão.
+  - prova: `capturas/_passada_20260911/`; teste que mede a largura da silhueta
+    no tornozelo ao longo do ciclo
 - `[x]` **8.** Poses de evento.
   - prova: `tools/FolhaEventos.tscn`
 - `[x]` **9.** Arma alinhada e legível; a etiqueta da arma virou **dado**, e não
@@ -68,3 +74,10 @@ gera folha.
 - **Ninguém gira para a câmera ao apanhar.** Recuo é por vista, não por rotação.
 - Uma pose emprestada de quem não está no elenco, só trocando de cor, já passou
   despercebida.
+- **Quatro imagens distintas não são uma passada, e essa foi a mais cara.** O
+  teste "o ciclo tem quatro imagens" ficou VERDE durante todo o tempo em que o
+  cliente reclamava que ninguém mexia as pernas — porque a derivada descia a
+  banda das pernas em bloco, o que muda bytes suficientes para quatro imagens
+  diferentes e na tela lê como o corpo respirando. Byte diferente não é gesto
+  diferente; agora há um segundo teste que mede a ABERTURA, e ele reprova
+  exatamente onde o primeiro passava.

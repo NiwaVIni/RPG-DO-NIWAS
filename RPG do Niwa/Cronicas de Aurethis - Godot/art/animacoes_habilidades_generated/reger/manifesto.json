@@ -1,0 +1,108 @@
+{
+  "heroi": "Reger",
+  "arma": "cajado_luz",
+  "habilidades": {
+    "reger_punhalada": {
+      "id": "reger_punhalada",
+      "nome": "Cura",
+      "arquivo": "reger_punhalada.png",
+      "familia": "cura",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "duas_luas": {
+      "id": "duas_luas",
+      "nome": "Prece Breve",
+      "arquivo": "duas_luas.png",
+      "familia": "cura",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "reger_passo_de_sombra": {
+      "id": "reger_passo_de_sombra",
+      "nome": "Luz que Fere",
+      "arquivo": "reger_passo_de_sombra.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "reger_gume_duplo": {
+      "id": "reger_gume_duplo",
+      "nome": "Clarão Santo",
+      "arquivo": "reger_gume_duplo.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "reger_noite_curta": {
+      "id": "reger_noite_curta",
+      "nome": "Cura em Círculo",
+      "arquivo": "reger_noite_curta.png",
+      "familia": "cura",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "reger_carteada": {
+      "id": "reger_carteada",
+      "nome": "Graça Plena",
+      "arquivo": "reger_carteada.png",
+      "familia": "cura",
+      "quadros": 10,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

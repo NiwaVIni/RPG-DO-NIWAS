@@ -1,0 +1,108 @@
+{
+  "heroi": "Bradesko",
+  "arma": "rapieira",
+  "habilidades": {
+    "corte_ardente": {
+      "id": "corte_ardente",
+      "nome": "Corte Ardente",
+      "arquivo": "corte_ardente.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bradesco_estocada_quente": {
+      "id": "bradesco_estocada_quente",
+      "nome": "Contagem Simples",
+      "arquivo": "bradesco_estocada_quente.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bradesco_faisca": {
+      "id": "bradesco_faisca",
+      "nome": "Múltiplo de Três",
+      "arquivo": "bradesco_faisca.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "bradesco_bote_reto": {
+      "id": "bradesco_bote_reto",
+      "nome": "Progressão Reta",
+      "arquivo": "bradesco_bote_reto.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 3",
+      "por_casa": true
+    },
+    "bradesco_incendio_curto": {
+      "id": "bradesco_incendio_curto",
+      "nome": "Teorema do Campo",
+      "arquivo": "bradesco_incendio_curto.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    },
+    "bradesco_gume_branco": {
+      "id": "bradesco_gume_branco",
+      "nome": "Resto Zero",
+      "arquivo": "bradesco_gume_branco.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

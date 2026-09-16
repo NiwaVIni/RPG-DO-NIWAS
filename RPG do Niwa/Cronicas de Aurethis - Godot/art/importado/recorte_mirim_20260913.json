@@ -1,0 +1,1735 @@
+{
+  "origem": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\herois_movimento_aprovacao\\02-mirim",
+  "alvo": 110,
+  "chao": 152,
+  "celulas": {
+    "100": {
+      "folha": "01-mirim-andar",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        36,
+        42,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "101": {
+      "folha": "01-mirim-andar",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        38,
+        42,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "102": {
+      "folha": "01-mirim-andar",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        42,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "103": {
+      "folha": "01-mirim-andar",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        38,
+        42,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "104": {
+      "folha": "01-mirim-andar",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        42,
+        101,
+        152
+      ],
+      "aparado": false
+    },
+    "105": {
+      "folha": "01-mirim-andar",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        40,
+        42,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "106": {
+      "folha": "01-mirim-andar",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        41,
+        42,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "107": {
+      "folha": "01-mirim-andar",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        40,
+        42,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "108": {
+      "folha": "01-mirim-andar",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        29,
+        42,
+        91,
+        152
+      ],
+      "aparado": false
+    },
+    "109": {
+      "folha": "01-mirim-andar",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        42,
+        91,
+        152
+      ],
+      "aparado": false
+    },
+    "110": {
+      "folha": "01-mirim-andar",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        29,
+        42,
+        89,
+        152
+      ],
+      "aparado": false
+    },
+    "111": {
+      "folha": "01-mirim-andar",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        26,
+        42,
+        91,
+        152
+      ],
+      "aparado": false
+    },
+    "112": {
+      "folha": "01-mirim-andar",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        42,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "113": {
+      "folha": "01-mirim-andar",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        43,
+        93,
+        152
+      ],
+      "aparado": false
+    },
+    "114": {
+      "folha": "01-mirim-andar",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        34,
+        42,
+        93,
+        152
+      ],
+      "aparado": false
+    },
+    "115": {
+      "folha": "01-mirim-andar",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        39,
+        42,
+        96,
+        152
+      ],
+      "aparado": false
+    },
+    "116": {
+      "folha": "02-mirim-correr",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        48,
+        96,
+        152
+      ],
+      "aparado": false
+    },
+    "117": {
+      "folha": "02-mirim-correr",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        54,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "118": {
+      "folha": "02-mirim-correr",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        34,
+        48,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "119": {
+      "folha": "02-mirim-correr",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        32,
+        47,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "120": {
+      "folha": "02-mirim-correr",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        17,
+        46,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "121": {
+      "folha": "02-mirim-correr",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        170,
+        160
+      ],
+      "caixa": [
+        72,
+        51,
+        167,
+        152
+      ],
+      "aparado": false
+    },
+    "122": {
+      "folha": "02-mirim-correr",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        24,
+        47,
+        104,
+        152
+      ],
+      "aparado": false
+    },
+    "123": {
+      "folha": "02-mirim-correr",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.3723,
+      "pedacos": 1,
+      "tamanho": [
+        150,
+        160
+      ],
+      "caixa": [
+        63,
+        49,
+        148,
+        152
+      ],
+      "aparado": false
+    },
+    "124": {
+      "folha": "02-mirim-correr",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        47,
+        108,
+        152
+      ],
+      "aparado": false
+    },
+    "125": {
+      "folha": "02-mirim-correr",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        152,
+        160
+      ],
+      "caixa": [
+        3,
+        48,
+        90,
+        152
+      ],
+      "aparado": false
+    },
+    "126": {
+      "folha": "02-mirim-correr",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        14,
+        48,
+        102,
+        152
+      ],
+      "aparado": false
+    },
+    "127": {
+      "folha": "02-mirim-correr",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        146,
+        160
+      ],
+      "caixa": [
+        3,
+        47,
+        87,
+        152
+      ],
+      "aparado": false
+    },
+    "128": {
+      "folha": "02-mirim-correr",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        47,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "129": {
+      "folha": "02-mirim-correr",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        48,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "130": {
+      "folha": "02-mirim-correr",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        44,
+        90,
+        152
+      ],
+      "aparado": false
+    },
+    "131": {
+      "folha": "02-mirim-correr",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3526,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        44,
+        90,
+        152
+      ],
+      "aparado": false
+    },
+    "132": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        29,
+        42,
+        101,
+        152
+      ],
+      "aparado": false
+    },
+    "133": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        42,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "134": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        17,
+        43,
+        101,
+        152
+      ],
+      "aparado": false
+    },
+    "135": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        23,
+        72,
+        106,
+        152
+      ],
+      "aparado": false
+    },
+    "136": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        41,
+        103,
+        152
+      ],
+      "aparado": false
+    },
+    "137": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        31,
+        43,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "138": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        21,
+        44,
+        105,
+        152
+      ],
+      "aparado": false
+    },
+    "139": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        20,
+        74,
+        106,
+        152
+      ],
+      "aparado": false
+    },
+    "140": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        27,
+        42,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "141": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        42,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "142": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        18,
+        43,
+        103,
+        152
+      ],
+      "aparado": false
+    },
+    "143": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        18,
+        73,
+        105,
+        152
+      ],
+      "aparado": false
+    },
+    "144": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        26,
+        41,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "145": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        43,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "146": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        45,
+        111,
+        152
+      ],
+      "aparado": false
+    },
+    "147": {
+      "folha": "03-mirim-guarda-dano-esquiva",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        15,
+        71,
+        106,
+        152
+      ],
+      "aparado": false
+    },
+    "148": {
+      "folha": "04-mirim-itens",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        32,
+        42,
+        101,
+        152
+      ],
+      "aparado": false
+    },
+    "149": {
+      "folha": "04-mirim-itens",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        27,
+        42,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "150": {
+      "folha": "04-mirim-itens",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3806,
+      "pedacos": 5,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        31,
+        42,
+        123,
+        152
+      ],
+      "aparado": false
+    },
+    "151": {
+      "folha": "04-mirim-itens",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3806,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        35,
+        42,
+        93,
+        152
+      ],
+      "aparado": false
+    },
+    "152": {
+      "folha": "04-mirim-itens",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.3846,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "153": {
+      "folha": "04-mirim-itens",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.3846,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        34,
+        42,
+        102,
+        152
+      ],
+      "aparado": false
+    },
+    "154": {
+      "folha": "04-mirim-itens",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.3846,
+      "pedacos": 3,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        13,
+        42,
+        95,
+        152
+      ],
+      "aparado": false
+    },
+    "155": {
+      "folha": "04-mirim-itens",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.3846,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        31,
+        41,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "156": {
+      "folha": "04-mirim-itens",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.3839,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        42,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "157": {
+      "folha": "04-mirim-itens",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.3839,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        42,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "158": {
+      "folha": "04-mirim-itens",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.3839,
+      "pedacos": 4,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        32,
+        43,
+        125,
+        152
+      ],
+      "aparado": false
+    },
+    "159": {
+      "folha": "04-mirim-itens",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.3839,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        32,
+        42,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "160": {
+      "folha": "04-mirim-itens",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3601,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        43,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "161": {
+      "folha": "04-mirim-itens",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3601,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        32,
+        42,
+        101,
+        152
+      ],
+      "aparado": false
+    },
+    "162": {
+      "folha": "04-mirim-itens",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3601,
+      "pedacos": 5,
+      "tamanho": [
+        130,
+        160
+      ],
+      "caixa": [
+        27,
+        42,
+        127,
+        152
+      ],
+      "aparado": false
+    },
+    "163": {
+      "folha": "04-mirim-itens",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3601,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        34,
+        42,
+        96,
+        152
+      ],
+      "aparado": false
+    },
+    "164": {
+      "folha": "05-mirim-pistola",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3754,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        42,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "165": {
+      "folha": "05-mirim-pistola",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3754,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        25,
+        42,
+        91,
+        152
+      ],
+      "aparado": false
+    },
+    "166": {
+      "folha": "05-mirim-pistola",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3754,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        40,
+        42,
+        92,
+        152
+      ],
+      "aparado": false
+    },
+    "167": {
+      "folha": "05-mirim-pistola",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3754,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        35,
+        43,
+        92,
+        152
+      ],
+      "aparado": false
+    },
+    "168": {
+      "folha": "05-mirim-pistola",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.3813,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        16,
+        42,
+        99,
+        152
+      ],
+      "aparado": false
+    },
+    "169": {
+      "folha": "05-mirim-pistola",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.3813,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        8,
+        42,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "170": {
+      "folha": "05-mirim-pistola",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.3813,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "171": {
+      "folha": "05-mirim-pistola",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.3813,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        34,
+        43,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "172": {
+      "folha": "05-mirim-pistola",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.378,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        112,
+        152
+      ],
+      "aparado": false
+    },
+    "173": {
+      "folha": "05-mirim-pistola",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.378,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        123,
+        152
+      ],
+      "aparado": false
+    },
+    "174": {
+      "folha": "05-mirim-pistola",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.378,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "175": {
+      "folha": "05-mirim-pistola",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.378,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        42,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "176": {
+      "folha": "05-mirim-pistola",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3642,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        42,
+        108,
+        152
+      ],
+      "aparado": false
+    },
+    "177": {
+      "folha": "05-mirim-pistola",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3642,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        36,
+        42,
+        112,
+        152
+      ],
+      "aparado": false
+    },
+    "178": {
+      "folha": "05-mirim-pistola",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3642,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        36,
+        42,
+        103,
+        152
+      ],
+      "aparado": false
+    },
+    "179": {
+      "folha": "05-mirim-pistola",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3642,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        39,
+        44,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "180": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "frente",
+      "coluna": 0,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        36,
+        72,
+        100,
+        152
+      ],
+      "aparado": false
+    },
+    "181": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "frente",
+      "coluna": 1,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        184,
+        160
+      ],
+      "caixa": [
+        47,
+        113,
+        181,
+        152
+      ],
+      "aparado": false
+    },
+    "182": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "frente",
+      "coluna": 2,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        24,
+        74,
+        104,
+        152
+      ],
+      "aparado": false
+    },
+    "183": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "frente",
+      "coluna": 3,
+      "escala": 0.3735,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        33,
+        32,
+        94,
+        152
+      ],
+      "aparado": false
+    },
+    "184": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "esquerda",
+      "coluna": 0,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        20,
+        70,
+        105,
+        152
+      ],
+      "aparado": false
+    },
+    "185": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "esquerda",
+      "coluna": 1,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        180,
+        160
+      ],
+      "caixa": [
+        35,
+        114,
+        178,
+        152
+      ],
+      "aparado": false
+    },
+    "186": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "esquerda",
+      "coluna": 2,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        24,
+        68,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "187": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "esquerda",
+      "coluna": 3,
+      "escala": 0.38,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        38,
+        92,
+        152
+      ],
+      "aparado": false
+    },
+    "188": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "direita",
+      "coluna": 0,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        30,
+        67,
+        106,
+        152
+      ],
+      "aparado": false
+    },
+    "189": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "direita",
+      "coluna": 1,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        186,
+        160
+      ],
+      "caixa": [
+        40,
+        114,
+        183,
+        152
+      ],
+      "aparado": false
+    },
+    "190": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "direita",
+      "coluna": 2,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        28,
+        67,
+        103,
+        152
+      ],
+      "aparado": false
+    },
+    "191": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "direita",
+      "coluna": 3,
+      "escala": 0.386,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        36,
+        38,
+        98,
+        152
+      ],
+      "aparado": false
+    },
+    "192": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "costas",
+      "coluna": 0,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        35,
+        77,
+        97,
+        152
+      ],
+      "aparado": false
+    },
+    "193": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "costas",
+      "coluna": 1,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        188,
+        160
+      ],
+      "caixa": [
+        48,
+        113,
+        185,
+        152
+      ],
+      "aparado": false
+    },
+    "194": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "costas",
+      "coluna": 2,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        31,
+        75,
+        105,
+        152
+      ],
+      "aparado": false
+    },
+    "195": {
+      "folha": "06-mirim-queda-vitoria",
+      "linha": "costas",
+      "coluna": 3,
+      "escala": 0.3741,
+      "pedacos": 1,
+      "tamanho": [
+        128,
+        160
+      ],
+      "caixa": [
+        37,
+        52,
+        93,
+        152
+      ],
+      "aparado": false
+    }
+  }
+}

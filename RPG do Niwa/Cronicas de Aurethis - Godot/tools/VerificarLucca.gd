@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var unit := UnitFactory.do_personagem("Lucca", "vigilia", 8)
+	var unit := UnitFactory.do_personagem("Lucca", 8)
 	var count := 0
 	for pose in ["parado", "andar_a", "andar_b", "ataque", "magia", "dano", "derrota"]:
 		for vista in ["frente", "costas", "perfil"]:

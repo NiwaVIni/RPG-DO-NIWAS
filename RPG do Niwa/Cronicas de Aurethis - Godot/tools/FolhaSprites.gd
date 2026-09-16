@@ -54,7 +54,7 @@ func _ready() -> void:
 
 	var y := 0
 	for id in builds:
-		var u := UnitFactory.do_personagem("Ronin", String(id), 8)
+		var u := UnitFactory.do_personagem("Ronin", 8)
 		_linha(folha, u, y, cel_l, cel_a)
 		y += 1
 

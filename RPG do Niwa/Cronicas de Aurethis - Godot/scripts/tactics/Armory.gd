@@ -268,6 +268,9 @@ const NOMES_PESSOAIS := {
 	"chicote": "Chicote", "cajado_torto": "Cajado Torto", "punhos": "Punhos",
 	"sabre": "Sabre", "rapieira": "Rapieira", "florete": "Florete",
 	"lamina_negra": "Lâmina Negra", "espada_ferro": "Espada de Ferro",
+	"megafone": "Megafone de Orador",
+	"katana": "Katana",
+	"frascos": "Frascos de Arremesso",
 }
 
 

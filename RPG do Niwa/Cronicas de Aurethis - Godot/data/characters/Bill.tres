@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1")
 character_name = "Bill"
-role_name = "Monge"
-weapon = "Punhos"
-element = "Vento"
+role_name = "Sage"
+weapon = "Espada Curva"
+element = "Físico"
 class_data = ExtResource("2")
 subtype = "ofensivo"
 skill_ids = Array[String](["bill_soco_rapido", "bill_punho_mil_ventos"])

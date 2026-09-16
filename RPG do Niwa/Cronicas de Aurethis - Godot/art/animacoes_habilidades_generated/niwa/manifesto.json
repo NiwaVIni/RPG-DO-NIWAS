@@ -1,0 +1,108 @@
+{
+  "heroi": "Niwa",
+  "arma": "katana",
+  "habilidades": {
+    "sopro_do_norte": {
+      "id": "sopro_do_norte",
+      "nome": "Vento Cortante",
+      "arquivo": "sopro_do_norte.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 3",
+      "por_casa": true
+    },
+    "niwa_lasca": {
+      "id": "niwa_lasca",
+      "nome": "Primeiro Floco",
+      "arquivo": "niwa_lasca.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "niwa_geada": {
+      "id": "niwa_geada",
+      "nome": "Talho Carmim",
+      "arquivo": "niwa_geada.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "niwa_estilhaco": {
+      "id": "niwa_estilhaco",
+      "nome": "Olhar Sereno",
+      "arquivo": "niwa_estilhaco.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "niwa_inverno": {
+      "id": "niwa_inverno",
+      "nome": "Leque de Cinco Cortes",
+      "arquivo": "niwa_inverno.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "niwa_mudez_branca": {
+      "id": "niwa_mudez_branca",
+      "nome": "Três Marcas",
+      "arquivo": "niwa_mudez_branca.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

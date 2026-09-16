@@ -1,3 +1,14 @@
+> **Atenção ao ler.** Era `docs/Descricoes_Habilidades.md`, movido em
+> 11/09/2026. O texto das habilidades continua valendo, mas os **rótulos de
+> classe são os antigos** — aqui Niwa aparece como "Tanque", Léo como
+> "Bardo/Suporte", MV como "Invocadora". Isso contradiz a tabela fechada dos 16.
+>
+> **A tabela que manda é a da ADR-003**, em
+> [Registro de Decisões](../../../00-Coordenacao/Registro-de-Decisoes.md).
+> Ver também a Pendência C.
+
+---
+
 # Sistemas Detalhados e Conteúdo — Parte 4
 ### Descrições de habilidades (campo "Description" do Banco de Dados)
 

@@ -1,3 +1,8 @@
+> Era `docs/BESTIARIO.md`, movido em 11/09/2026. O que está em aberto está no
+> [Checklist](Checklist.md) ao lado.
+
+---
+
 # O bestiário de Aurethis — 50 criaturas e 10 chefes
 
 Este documento é o **desenho**: quem são os bichos, o que cada um faz em campo e

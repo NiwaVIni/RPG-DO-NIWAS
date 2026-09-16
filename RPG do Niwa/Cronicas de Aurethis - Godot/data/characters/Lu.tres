@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 character_name = "Lu"
-role_name = "Guerreiro"
-weapon = "Machado duplo"
+role_name = "Ladino"
+weapon = "Espada de Ferro"
 element = "Físico"
 class_data = ExtResource("2")
 subtype = "ofensivo"

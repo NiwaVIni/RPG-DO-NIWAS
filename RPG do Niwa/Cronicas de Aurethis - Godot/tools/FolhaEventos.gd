@@ -54,7 +54,7 @@ func _ready() -> void:
 	var l := PartyLoadout.sugestao()
 	var linhas: Array = []
 	for nome: String in ELENCO:
-		var u := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+		var u := UnitFactory.do_personagem(nome, l.nivel,
 			l.progresso_de(nome))
 		linhas.append([nome + " (desenhado)", u])
 	for ed: EnemyData in _bichos():

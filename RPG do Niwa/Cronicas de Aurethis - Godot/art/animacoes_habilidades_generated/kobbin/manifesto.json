@@ -1,0 +1,108 @@
+{
+  "heroi": "Kobbin",
+  "arma": "megafone",
+  "habilidades": {
+    "kobbin_escudo_de_aurethis": {
+      "id": "kobbin_escudo_de_aurethis",
+      "nome": "Elogio Público",
+      "arquivo": "kobbin_escudo_de_aurethis.png",
+      "familia": "bencao",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "kobbin_broquel_erguido": {
+      "id": "kobbin_broquel_erguido",
+      "nome": "Prédica",
+      "arquivo": "kobbin_broquel_erguido.png",
+      "familia": "foco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "grito_de_praca": {
+      "id": "grito_de_praca",
+      "nome": "Grito de Praça",
+      "arquivo": "grito_de_praca.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "kobbin_investida_de_ferro": {
+      "id": "kobbin_investida_de_ferro",
+      "nome": "Ameaça Velada",
+      "arquivo": "kobbin_investida_de_ferro.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "kobbin_juramento_de_pedra": {
+      "id": "kobbin_juramento_de_pedra",
+      "nome": "Argumento Frio",
+      "arquivo": "kobbin_juramento_de_pedra.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "kobbin_ferro_batido": {
+      "id": "kobbin_ferro_batido",
+      "nome": "Impropério",
+      "arquivo": "kobbin_ferro_batido.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

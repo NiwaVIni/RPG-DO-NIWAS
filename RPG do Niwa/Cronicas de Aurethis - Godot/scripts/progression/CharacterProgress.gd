@@ -1,48 +1,40 @@
 class_name CharacterProgress
 extends RefCounted
 
-## UM slot de build de um personagem. O jogador tem dois por cabeça e escolhe
-## qual entra em campo antes da batalha.
+## A rede de UM personagem: o que ele comprou na roda dele, e mais nada.
 ##
-## O slot guarda a build E a rede juntas, de propósito: se o slot guardasse só
-## a rede, "salvar a build neste slot" não significaria nada — trocar de slot
-## mudaria os nós mas deixaria o papel equipado igual, que é metade da decisão.
+## Até 13/09/2026 isto era um "slot de build": cada herói tinha dois, cada slot
+## guardava uma build (o papel equipado) e uma trilha (por onde se entrava na
+## rede genérica), e o jogador escolhia qual entrava em campo. O cliente mandou
+## tirar o sistema de builds inteiro, reafirmando a ADR-004: sem build, sem slot,
+## sem trilha. O que fica é o que a ADR sempre pediu — cada herói tem UMA roda
+## própria, e o investimento nela é a única coisa que o jogador constrói.
 ##
-## Duas camadas, de propósito:
+## O corpo (curva, mobilidade, alcance, paleta) é da identidade, em
+## `Identidades.PERFIL`, e a âncora (resistência e habilidade extra) também. Nada
+## disso mora aqui.
 ##
-##   **build**   — o papel equipado (Vanguarda, Lâmina, Vigília...). Deforma a
-##                 curva base inteira e decide paleta, resistência elemental e a
-##                 habilidade principal. Trocar é instantâneo e não custa nada.
-##   **trilha**  — por onde o personagem ENTRA na rede. Decide o nó inicial
-##                 gratuito e mais nada: como os anéis da rede se fecham em
-##                 volta, dá para acabar em qualquer setor partindo de qualquer
-##                 trilha.
-##
-## A separação é o que sustenta a liberdade: a build responde "que função ele tem
-## nesta batalha" e a rede responde "no que eu investi nele". Uma não tranca a
-## outra.
+## A `trilha` sobrevive só como detalhe INTERNO da rede genérica, a de quem não é
+## do elenco (a cobaia dos testes, ferramentas antigas). Para os dezesseis ela
+## não faz nada: o setor deles é o próprio nome. Não é escolha de ninguém.
 
 var nome: String = ""
-## Papel equipado neste slot. Deforma a curva de atributos, decide paleta,
-## resistência elemental e a habilidade principal.
-var build: String = BuildLibrary.PADRAO
 var trilha: String = NodeCatalog.TRILHA_PADRAO
 var nivel: int = 8
 var adquiridos: Array[String] = []
 
 
-static func inicial(quem: String, qual_trilha: String, qual_nivel: int,
-		qual_build := BuildLibrary.PADRAO) -> CharacterProgress:
+static func inicial(quem: String, qual_nivel: int,
+		qual_trilha := NodeCatalog.TRILHA_PADRAO) -> CharacterProgress:
 	var p := CharacterProgress.new()
 	p.nome = quem
-	p.build = qual_build if BuildLibrary.BUILDS.has(qual_build) else BuildLibrary.PADRAO
 	p.trilha = qual_trilha if NodeCatalog.TRILHAS.has(qual_trilha) else NodeCatalog.TRILHA_PADRAO
 	p.nivel = maxi(1, qual_nivel)
 	p.semear()
 	return p
 
 
-## Põe o personagem no ponto de partida: o núcleo mais o primeiro nó da trilha.
+## Põe o personagem no ponto de partida: o núcleo mais o nó de entrada da roda.
 ## Os dois são de graça — sem eles, nenhum nó teria vizinho adquirido e a rede
 ## inteira começaria inalcançável.
 func semear() -> void:
@@ -55,9 +47,7 @@ func semear() -> void:
 ##
 ## Aqui e onde as dezesseis arvores pessoais entram no jogo de verdade. O
 ## `UnitFactory` nao le grafo nenhum — quem traduz no comprado em numero e em
-## habilidade e este arquivo, em `bonus()` e `habilidades()`. Trocar
-## `obter()` por `obter(nome)` nestes cinco lugares e o que faz a arvore da
-## pessoa deixar de ser tabela e virar ficha.
+## habilidade e este arquivo, em `bonus()` e `habilidades()`.
 ##
 ## Todo personagem do elenco possui uma roda propria. O fallback generico so e
 ## usado por ferramentas antigas que nao informam um nome.
@@ -113,8 +103,7 @@ func pontos() -> int:
 ## O SETOR desta pessoa na roda dela.
 ##
 ## Na roda pessoal o setor e o proprio nome — ela tem um so, dando a volta
-## inteira. A forma generica continua usando a trilha escolhida apenas para
-## dados antigos; personagens atuais nunca atravessam para ela.
+## inteira. Só a rede genérica, de quem não é do elenco, usa a trilha.
 func _setor() -> String:
 	return nome if NodeCatalog.tem_grid_pessoal(nome) else trilha
 
@@ -147,51 +136,16 @@ func redefinir() -> void:
 	semear()
 
 
-## Trocar de trilha zera a rede. Não é punição: como o nó de entrada é grátis e
-## fica em outro setor, manter o investimento antigo faria a troca ser de graça
-## e sem consequência nenhuma. A tela pede confirmação antes.
-func definir_trilha(nova: String) -> bool:
-	if not NodeCatalog.TRILHAS.has(nova):
-		return false
-	trilha = nova
-	semear()
-	return true
-
-
-## Troca o papel equipado. Não mexe na rede: build e rede são camadas
-## independentes, e é isso que permite testar o mesmo investimento em dois
-## papéis diferentes sem gastar nada.
-func definir_build(nova: String) -> bool:
-	if not BuildLibrary.BUILDS.has(nova):
-		return false
-	build = nova
-	return true
-
-
-## Copia outro slot por cima deste. É o atalho para "quero variar a partir do
-## que já montei" sem refazer a rede nó por nó.
-func copiar_de(outro: CharacterProgress) -> void:
-	if outro == null:
-		return
-	build = outro.build
-	trilha = outro.trilha
-	adquiridos = outro.adquiridos.duplicate()
-
-
-## Está intocado? Um slot recém-criado só tem o núcleo e a entrada da trilha.
-## A tela usa isto para escrever "vazio" em vez de fingir que há uma build.
+## Está intocada? Uma rede nova só tem o núcleo e a entrada.
 func vazio() -> bool:
 	return pontos_gastos() == 0
 
 
-## Linha de uma frase para a tela de preparação e para o seletor de slot.
+## Linha de uma frase para a tela de grupo e para a ficha.
 func resumo() -> String:
-	var b: TacticalBuild = BuildLibrary.obter(build)
-	var nome_build := build if b == null else b.nome
 	if vazio():
-		return "%s · rede intocada" % nome_build
-	return "%s · %s · %d BP gastos" % [
-		nome_build, NodeCatalog.nome_da_trilha(trilha), pontos_gastos()]
+		return "rede intocada"
+	return "%d BP gastos" % pontos_gastos()
 
 
 ## --- O que a rede rendeu -----------------------------------------------------
@@ -250,20 +204,23 @@ func tem_passiva(id: String) -> bool:
 
 ## --- Persistência ------------------------------------------------------------
 
+## Só os nós. A trilha vai junto apenas para quem não tem roda própria, porque
+## só ali ela decide alguma coisa.
 func para_dicionario() -> Dictionary:
-	return {"build": build, "trilha": trilha, "nos": adquiridos}
+	var d := {"nos": adquiridos}
+	if not NodeCatalog.tem_grid_pessoal(nome):
+		d["trilha"] = trilha
+	return d
 
 
 ## Reconstrói a partir do save. Nó que não existe mais (tabela editada depois do
 ## save) é descartado em silêncio: perder um nó é muito melhor que não conseguir
 ## abrir a tela.
-static func de_dicionario(quem: String, d: Dictionary, qual_nivel: int,
-		build_antiga := "") -> CharacterProgress:
-	## `build_antiga` é a migração: saves anteriores aos slots guardavam a build
-	## fora da progressão, num dicionário à parte.
-	var qual_build := String(d.get("build", build_antiga))
-	var p := inicial(quem, String(d.get("trilha", NodeCatalog.TRILHA_PADRAO)),
-		qual_nivel, qual_build)
+##
+## Save antigo ainda traz "build" (e às vezes "trilha") dentro do dicionário. A
+## "build" é ignorada — o sistema saiu —, e a leitura não falha por causa dela.
+static func de_dicionario(quem: String, d: Dictionary, qual_nivel: int) -> CharacterProgress:
+	var p := inicial(quem, qual_nivel, String(d.get("trilha", NodeCatalog.TRILHA_PADRAO)))
 	var g := p._grafo()
 	var lidos: Array[String] = []
 	for id in d.get("nos", []):
@@ -276,7 +233,7 @@ static func de_dicionario(quem: String, d: Dictionary, qual_nivel: int,
 	## eles a rede fica sem raiz e nada mais é alcançável.
 	if not lidos.has(NodeCatalog.NUCLEO):
 		lidos.append(NodeCatalog.NUCLEO)
-	var entrada := g.entrada_da_trilha(p.trilha)
+	var entrada := p._entrada()
 	if not lidos.has(entrada):
 		lidos.append(entrada)
 	p.adquiridos = lidos

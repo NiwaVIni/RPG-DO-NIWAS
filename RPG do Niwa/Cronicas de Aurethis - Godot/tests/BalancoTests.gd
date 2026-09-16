@@ -371,7 +371,7 @@ func _teste_o_suporte_realmente_cura() -> void:
 		load(PASTA + "Eco_Coral.tres") as EnemyData)
 	var ferido := UnitFactory.do_inimigo(load(PASTA + "Eco_Comum.tres") as EnemyData)
 	var inteiro := UnitFactory.do_inimigo(load(PASTA + "Eco_Elite.tres") as EnemyData)
-	var heroi := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var heroi := UnitFactory.do_personagem("Lu", 8)
 	b.iniciar("vaelthar", [heroi], [curandeiro, ferido, inteiro])
 
 	## Ninguém machucado: ele tem de ir para cima do jogador, e não ficar
@@ -427,15 +427,19 @@ func _teste_toda_familia_esta_registrada() -> void:
 	for ed: EnemyData in _fichas:
 		familias[ed.family] = true
 
-	var faltas := {"golpe": [], "par": [], "elemento": [], "passo": [],
+	## "elemento" saiu da lista em 11/09/2026, com os elementos.
+	##
+	## Este teste cobrava que toda família tivesse tabela elemental. A tabela
+	## deixou de existir: ninguém recebe resistência por padrão, nem herói nem
+	## monstro. Cobrar uma tabela que o jogo não consulta mais seria manter
+	## verde uma promessa que já não é feita a ninguém.
+	var faltas := {"golpe": [], "par": [], "passo": [],
 		"alcance": [], "paleta": []}
 	for f: String in familias.keys():
 		if TacticalSkillbook.da_familia(f) == null:
 			faltas["golpe"].append(f)
 		if TacticalSkillbook.todas_da_familia(f).size() < 2:
 			faltas["par"].append(f)
-		if Elements.tabela_de_familia(f).is_empty():
-			faltas["elemento"].append(f)
 		if not UnitFactory.PASSO_DA_FAMILIA.has(f):
 			faltas["passo"].append(f)
 		if not UnitFactory.ALCANCE_BASICO.has(f):
@@ -447,8 +451,6 @@ func _teste_toda_familia_esta_registrada() -> void:
 	_ok(faltas["golpe"].is_empty(), "toda família tem golpe%s" % _lista(faltas["golpe"]))
 	_ok(faltas["par"].is_empty(), "e todas as %d têm o PAR%s" % [
 		familias.size(), _lista(faltas["par"])])
-	_ok(faltas["elemento"].is_empty(), "toda família tem tabela elemental%s" % (
-		_lista(faltas["elemento"])))
 	_ok(faltas["passo"].is_empty(), "toda família tem passo próprio%s" % (
 		_lista(faltas["passo"])))
 	_ok(faltas["paleta"].is_empty(), "toda família tem paleta própria%s" % (

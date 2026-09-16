@@ -33,7 +33,6 @@ extends Node3D
 ## copiado: uma lista própria mente no dia em que alguém mexer só de um lado.
 const PARES := [
 	["bradesco_incendio_curto", "alan_forno", "chama"],
-	["vicent_mare_alta", "niwa_inverno", "gelo"],
 	["mv_coro_final", "lucca_ultimo_capitulo", "eco"],
 ]
 

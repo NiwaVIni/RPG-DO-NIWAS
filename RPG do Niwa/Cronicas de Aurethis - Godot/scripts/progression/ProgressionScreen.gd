@@ -1,8 +1,10 @@
 class_name ProgressionScreen
 extends CanvasLayer
 
-## A tela de construção de personagem: a rede de progressão, a troca de build e
-## a escolha de trilha, tudo dentro do jogo.
+## A tela da rede de progressão: a roda de cada herói, dentro do jogo.
+##
+## Até 13/09/2026 ela também trocava build, trilha e slot. O cliente tirou o
+## sistema de builds (ADR-004): cada herói tem UMA roda e um progresso só.
 ##
 ## Substitui a edição à mão de `user://loadout.json`. Nada aqui é só enfeite: o
 ## que se muda nesta tela é salvo no mesmo arquivo e a batalha remonta o grupo
@@ -36,12 +38,9 @@ const LIMITE_ESTREITO := 900.0
 var _loadout: PartyLoadout = null
 var _nomes: Array[String] = []
 var _i := 0
-## Qual slot está sendo EDITADO. Começa no que está em campo, mas o jogador
-## pode editar o outro sem que ele entre em combate — é o ponto de ter dois:
-## montar a alternativa com calma e só então trocar.
-var _slot := 0
 var _sel := NodeCatalog.NUCLEO
-## "rede", "builds", "trilhas", "slots" ou "confirma".
+## "rede" ou "confirma". "builds", "trilhas" e "slots" saíram com o sistema de
+## builds, em 13/09/2026 (ADR-004).
 var _modo := "rede"
 var _confirma := {}
 var _opcao := 0
@@ -49,7 +48,7 @@ var _escala := 1.0
 var _estreito := false
 var _mudou := false
 ## Modo consulta. A rede aberta DE DENTRO da batalha mostra tudo e não deixa
-## mudar nada: BP, build, trilha e slot são decisões da preparação. Deixar
+## mudar nada: gastar BP é decisão fora do combate. Deixar
 ## comprar nó no meio do turno transformava a rede num menu de combate e
 ## obrigava a reequipar personagem por personagem toda vez que a vez virava.
 var _so_leitura := false
@@ -246,7 +245,6 @@ func abrir(l: PartyLoadout, nome_inicial := "", so_leitura := false) -> void:
 		return
 
 	_i = maxi(0, _nomes.find(nome_inicial))
-	_slot = _loadout.slot_ativo(_nome())
 	_modo = "rede"
 	_mudou = false
 	_sel = _progresso().adquiridos.back() if not _progresso().adquiridos.is_empty() else NodeCatalog.NUCLEO
@@ -384,28 +382,21 @@ func _cor_da_roda(p: CharacterProgress) -> Color:
 	return NodeCatalog.cor_do_tipo(melhor)
 
 func _progresso() -> CharacterProgress:
-	return _loadout.slot_de(_nome(), _slot)
-
-
-## O slot em edição é o que entra em campo?
-func _editando_o_ativo() -> bool:
-	return _slot == _loadout.slot_ativo(_nome())
+	return _loadout.progresso_de(_nome())
 
 
 ## Monta a unidade como ela entraria em campo agora. `extra` permite simular um
 ## nó ainda não comprado — é o que alimenta a prévia de "o que este nó faz".
 func _unidade(extra := "") -> TacticalUnit:
 	var p := _progresso()
-	## A build sai do SLOT em edição, não do personagem: editando o slot 2
-	## a ficha tem de mostrar o que o slot 2 faria, não o que está em campo.
 	if extra == "":
-		return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, p,
+		return UnitFactory.do_personagem(_nome(), _loadout.nivel, p,
 			_loadout.arma_de(_nome()))
-	var copia := CharacterProgress.inicial(p.nome, p.trilha, p.nivel, p.build)
+	var copia := CharacterProgress.inicial(p.nome, p.nivel, p.trilha)
 	copia.adquiridos = p.adquiridos.duplicate()
 	if not copia.adquiridos.has(extra):
 		copia.adquiridos.append(extra)
-	return UnitFactory.do_personagem(_nome(), p.build, _loadout.nivel, copia,
+	return UnitFactory.do_personagem(_nome(), _loadout.nivel, copia,
 		_loadout.arma_de(_nome()))
 
 
@@ -424,15 +415,13 @@ func _atualizar() -> void:
 	_canvas.cor_da_trilha = _cor_da_roda(p)
 	_canvas.queue_redraw()
 
-	_pontos_rot.text = "Slot %d · BP %d / %d%s" % [
-		_slot + 1, p.pontos(), p.pontos_totais(),
+	_pontos_rot.text = "BP %d / %d%s" % [
+		p.pontos(), p.pontos_totais(),
 		"  · consulta" if _so_leitura else ""]
 	if _so_leitura:
-		_dica.text = "Setas navegar · Tab personagem · Esc voltar · gastar BP só na preparação"
+		_dica.text = "Setas navegar · Tab personagem · Esc voltar · gastar BP só fora da batalha"
 	else:
-		_dica.text = "Setas navegar · Enter adquirir · 1/2 slot · U usar em campo · Tab personagem · B build · R redefinir · Esc voltar"
-		if not _tem_arvore():
-			_dica.text = _dica.text.replace("· R redefinir", "· T trilha · R redefinir")
+		_dica.text = "Setas navegar · Enter adquirir · Tab personagem · R redefinir · Esc voltar"
 	_montar_fita_de_personagens()
 	_montar_detalhe()
 	_ajustar()
@@ -454,12 +443,9 @@ func _montar_fita_de_personagens() -> void:
 		chip.add_child(v)
 		v.add_child(_rotulo(nome, int(13.0 * _escala),
 			TEXTO if ativo else TEXTO_FRACO, false))
-		## Mostra o slot que está EM CAMPO, não o que está em edição: a fita
-		## responde "como o grupo entra na batalha", que é outra pergunta.
 		var pg := _loadout.progresso_de(nome)
-		v.add_child(_rotulo("S%d · %s · %d BP" % [
-			_loadout.slot_ativo(nome) + 1,
-			BuildLibrary.obter(pg.build).nome, pg.pontos()],
+		v.add_child(_rotulo("%s · %d BP" % [
+			NodeCatalog.classe_do_grid(pg.nome), pg.pontos()],
 			int(10.0 * _escala), TEXTO_FRACO, false))
 		_fita.add_child(chip)
 
@@ -493,7 +479,6 @@ func _montar_detalhe() -> void:
 
 	var p := _progresso()
 	var u := _unidade()
-	var build := BuildLibrary.obter(p.build)
 
 	## Cabeçalho: retrato, nome, build e trilha. É a resposta para "quem estou
 	## editando", que é a primeira coisa que se perde numa tela como esta.
@@ -517,28 +502,16 @@ func _montar_detalhe() -> void:
 	cab.add_child(_rotulo(
 		("%s · %s · nível %d" % [NodeCatalog.categoria_do_grid(_nome()),
 			NodeCatalog.classe_do_grid(_nome()), _loadout.nivel]) if _tem_arvore()
-		else ("%s · nível %d" % [build.nome, _loadout.nivel]),
+		else ("%s · nível %d" % [NodeCatalog.classe_do_grid(p.nome), _loadout.nivel]),
 		int(12.0 * _escala), TEXTO_FRACO))
-	## Quem tem arvore propria le o proprio nome, e nao uma trilha que ele nao
-	## segue. "Árvore de Kobbin" é verdade; "Trilha: Fio Rúnico" era herança.
+	## Quem tem arvore propria le o proprio nome. Trilha nao e mais escolha de
+	## ninguem desde que as builds sairam (13/09/2026).
 	cab.add_child(_rotulo(
 		("Grid %s · 33 nós" % NodeCatalog.nome_do_formato(_nome())) if _tem_arvore()
-		else ("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha)),
+		else "Rede genérica",
 		int(12.0 * _escala), _cor_da_roda(p)))
-	## Editar um slot que não entra em campo é fácil de fazer sem perceber.
-	## Esta linha é o aviso, e é verde ou âmbar de propósito.
-	## Uma linha só, e nunca duas: o `else` daqui estava pendurado no
-	## `_so_leitura` e não no slot, então editando o slot ATIVO a tela escrevia
-	## "Slot 1 · em campo" e "Slot 1 · guardado" uma embaixo da outra. Duas
-	## afirmações opostas sobre a mesma coisa é pior que nenhuma.
-	if _editando_o_ativo():
-		cab.add_child(_rotulo("Slot %d · em campo" % (_slot + 1),
-			int(12.0 * _escala), BOM))
-	else:
-		cab.add_child(_rotulo("Slot %d · guardado · U para usar" % (_slot + 1),
-			int(12.0 * _escala), PONTO))
 	if _so_leitura:
-		cab.add_child(_rotulo("Consulta · a build se monta na preparação",
+		cab.add_child(_rotulo("Consulta · a rede se monta fora da batalha",
 			int(11.0 * _escala), PONTO))
 
 	_conteudo.add_child(_separador())
@@ -564,7 +537,7 @@ func _montar_detalhe() -> void:
 		## prometer uma tecla que vai recusar.
 		if _so_leitura:
 			_conteudo.add_child(_rotulo(
-				"Custa %d BP · dá para comprar na próxima preparação" % g.custo(_sel),
+				"Custa %d BP · dá para comprar fora da batalha" % g.custo(_sel),
 				int(13.0 * _escala), PONTO))
 		else:
 			_conteudo.add_child(_rotulo("Custa %d BP · Enter para adquirir" % g.custo(_sel),
@@ -582,12 +555,7 @@ func _montar_detalhe() -> void:
 			_conteudo.add_child(_rotulo(previa, int(13.0 * _escala), BOM))
 
 	_conteudo.add_child(_separador())
-	## Editando um slot guardado, a ficha abaixo é hipotética. Chamá-la de "em
-	## campo agora" seria mentira — e é justamente o engano que esta tela
-	## precisa evitar.
-	_conteudo.add_child(_rotulo(
-		"Em campo agora" if _editando_o_ativo() else "Se usar o slot %d" % (_slot + 1),
-		int(11.0 * _escala), TEXTO_FRACO))
+	_conteudo.add_child(_rotulo("Em campo agora", int(11.0 * _escala), TEXTO_FRACO))
 	_conteudo.add_child(_rotulo(_ficha(u), int(12.0 * _escala), TEXTO))
 
 	var nomes_hab: Array[String] = []
@@ -615,13 +583,6 @@ func _montar_detalhe() -> void:
 		## só para recusar é pior do que botão nenhum.
 		if not _so_leitura:
 			botoes.add_child(_botao("Adquirir", _tentar_adquirir))
-			botoes.add_child(_botao("Slot", _abrir_slots))
-			botoes.add_child(_botao("Build", _abrir_builds))
-			## Trocar de trilha nao existe para quem tem arvore propria: nao
-			## ha para onde trocar. Botao que abre uma escolha vazia e pior que
-			## botao ausente.
-			if not _tem_arvore():
-				botoes.add_child(_botao("Trilha", _abrir_trilhas))
 		botoes.add_child(_botao("Voltar", fechar))
 
 
@@ -747,7 +708,7 @@ func _bloqueado() -> bool:
 	if not _so_leitura:
 		return false
 	_canvas.recusar()
-	_avisar("Em batalha a rede é só consulta. BP, build e slot mudam na preparação.")
+	_avisar("Em batalha a rede é só consulta. BP se gasta fora da batalha.")
 	return true
 
 
@@ -775,7 +736,7 @@ func _tentar_adquirir() -> void:
 	if efeito != "":
 		linhas.append(efeito.replace("\n", "   "))
 	if int(d.get("anel", 0)) >= NodeCatalog.NOS_POR_SETOR.size() - 1:
-		linhas.append("É o fim desta trilha.")
+		linhas.append("É o remate da roda.")
 	_pedir_confirmacao("Gastar BP em " + String(d.get("rotulo", "este nó")),
 		"\n".join(linhas), _adquirir_agora)
 
@@ -793,86 +754,22 @@ func _adquirir_agora() -> void:
 	_atualizar()
 
 
-## Escolher que slot editar. Não troca o que entra em campo: para isso existe
-## o `U`, que é uma decisão diferente e por isso tem confirmação própria.
-func _abrir_slots() -> void:
-	if _bloqueado():
-		return
-	_modo = "slots"
-	_opcao = _slot
-	_desenhar_modal("Editar qual slot",
-		"Cada personagem tem %d slots. Editar um slot guardado não muda nada em campo até você escolher usá-lo." % PartyLoadout.SLOTS,
-		_opcoes_de_slot())
-
-
-func _opcoes_de_slot() -> Array:
-	var saida: Array = []
-	for i in range(PartyLoadout.SLOTS):
-		var sp := _loadout.slot_de(_nome(), i)
-		var marca := "  ← em campo" if i == _loadout.slot_ativo(_nome()) else ""
-		saida.append({"id": str(i), "titulo": "Slot %d%s" % [i + 1, marca],
-			"texto": sp.resumo()})
-	return saida
-
-
-## Põe o slot em edição em campo. Pede confirmação porque muda os atributos e
-## a lista de habilidades de quem já está no tabuleiro.
-func _usar_slot() -> void:
-	if _bloqueado():
-		return
-	if _editando_o_ativo():
-		_avisar("O slot %d já é o que entra em campo." % (_slot + 1))
-		return
-	var nome := _nome()
-	var alvo := _slot
-	var sp := _loadout.slot_de(nome, alvo)
-	_pedir_confirmacao("Usar o slot %d em campo" % (alvo + 1),
-		"%s entra como %s. Vale já nesta batalha." % [nome, sp.resumo()],
-		func():
-			_loadout.definir_slot_ativo(nome, alvo)
-			_marcar_mudanca()
-			_atualizar())
-
-
-## Troca o slot que está sendo editado. Não custa nada e não muda o combate.
-func _editar_slot(i: int) -> void:
-	if i < 0 or i >= PartyLoadout.SLOTS or i == _slot:
-		return
-	_slot = i
-	var p := _progresso()
-	_sel = p.adquiridos.back() if not p.adquiridos.is_empty() else NodeCatalog.NUCLEO
-	_canvas.abrir_animacao()
-	_atualizar()
-
-
-func _abrir_builds() -> void:
-	if _bloqueado():
-		return
-	_modo = "builds"
-	_opcao = maxi(0, BuildLibrary.ids().find(_progresso().build))
-	_desenhar_modal("Trocar build",
-		"A build decide a curva de atributos, a paleta, a resistência elemental e a habilidade principal. Trocar não custa BP e não mexe na rede.",
-		_opcoes_de_build())
-
-
-func _abrir_trilhas() -> void:
-	if _bloqueado():
-		return
-	_modo = "trilhas"
-	_opcao = maxi(0, NodeCatalog.trilhas().find(_progresso().trilha))
-	_desenhar_modal("Trocar trilha",
-		"A trilha decide por onde este personagem entra na rede. Trocar DEVOLVE todos os BP e apaga os nós adquiridos.",
-		_opcoes_de_trilha())
+## Slots, troca de build e troca de trilha saíram daqui em 13/09/2026, com o
+## sistema de builds (ADR-004). Cada herói tem uma roda e um progresso só; a
+## única decisão que sobra nesta tela é onde gastar BP, e desfazê-la.
 
 
 func _abrir_redefinir() -> void:
 	if _bloqueado():
 		return
 	_pedir_confirmacao("Redefinir rede",
-		"Devolve todos os BP do slot %d de %s e apaga os nós adquiridos. A trilha continua a mesma." % [_slot + 1, _nome()],
+		"Devolve todos os BP de %s e apaga os nós adquiridos." % _nome(),
 		func():
-			_progresso().redefinir()
-			_sel = _grafo().entrada_da_trilha(_progresso().trilha)
+			var p := _progresso()
+			p.redefinir()
+			## Depois de redefinir sobram o núcleo e a entrada; a seleção vai
+			## para a entrada, que é por onde se recomeça.
+			_sel = p.adquiridos.back() if not p.adquiridos.is_empty() else NodeCatalog.NUCLEO
 			_marcar_mudanca()
 			_atualizar())
 
@@ -897,51 +794,6 @@ func _avisar(texto: String) -> void:
 
 
 ## --- Modal -------------------------------------------------------------------
-
-func _opcoes_de_build() -> Array:
-	var saida: Array = []
-	for id in BuildLibrary.ids():
-		var b := BuildLibrary.obter(id)
-		saida.append({"id": id, "titulo": b.nome, "texto": "%s — %s" % [b.papel, b.descricao]})
-	return saida
-
-
-func _opcoes_de_trilha() -> Array:
-	var saida: Array = []
-	for id in NodeCatalog.trilhas():
-		var t: Dictionary = NodeCatalog.TRILHAS[id]
-		saida.append({"id": id, "titulo": String(t["nome"]), "texto": String(t["resumo"])})
-	return saida
-
-
-func _desenhar_modal(titulo: String, explicacao: String, opcoes: Array) -> void:
-	for c in _modal_corpo.get_children():
-		c.queue_free()
-	_modal_corpo.add_child(_rotulo(titulo, int(18.0 * _escala), TEXTO))
-	_modal_corpo.add_child(_rotulo(explicacao, int(12.0 * _escala), TEXTO_FRACO))
-	_modal_corpo.add_child(_separador())
-
-	for i in range(opcoes.size()):
-		var o: Dictionary = opcoes[i]
-		var linha := PanelContainer.new()
-		var ativo := i == _opcao
-		linha.add_theme_stylebox_override("panel",
-			_caixa(SELECAO if ativo else Color(0, 0, 0, 0.2),
-				BORDA if ativo else BORDA_FRACA))
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 1)
-		linha.add_child(v)
-		v.add_child(_rotulo(String(o["titulo"]), int(14.0 * _escala),
-			TEXTO if ativo else TEXTO_FRACO))
-		v.add_child(_rotulo(String(o["texto"]), int(11.0 * _escala), TEXTO_FRACO))
-		_modal_corpo.add_child(linha)
-
-	_modal_corpo.add_child(_rotulo("Enter confirma · Esc cancela",
-		int(11.0 * _escala), TEXTO_FRACO))
-	_veu.visible = true
-	_modal.visible = true
-	_ajustar()
-
 
 func _pedir_confirmacao(titulo: String, texto: String, acao: Callable) -> void:
 	_modo = "confirma"
@@ -974,64 +826,6 @@ func _confirmar_modal() -> void:
 			_fechar_modal()
 			if acao.is_valid():
 				acao.call()
-		"slots":
-			var qual := clampi(_opcao, 0, PartyLoadout.SLOTS - 1)
-			_fechar_modal()
-			_editar_slot(qual)
-		"builds":
-			var ids := BuildLibrary.ids()
-			var novo := String(ids[clampi(_opcao, 0, ids.size() - 1)])
-			if novo == _progresso().build:
-				_fechar_modal()
-				return
-			var nome := _nome()
-			_pedir_confirmacao("Trocar para " + BuildLibrary.obter(novo).nome,
-				"Muda os atributos, a resistência elemental e a habilidade principal de %s. A rede não é afetada." % nome,
-				func():
-					## Vai no SLOT em edição, não no personagem: trocar a build do
-					## slot guardado não pode mexer no que está em campo.
-					_progresso().definir_build(novo)
-					if not _loadout.ordem.has(nome):
-						_loadout.ordem.append(nome)
-					_marcar_mudanca()
-					_atualizar())
-		"trilhas":
-			var lista := NodeCatalog.trilhas()
-			var nova := String(lista[clampi(_opcao, 0, lista.size() - 1)])
-			if nova == _progresso().trilha:
-				_fechar_modal()
-				return
-			_pedir_confirmacao("Trocar para " + NodeCatalog.nome_da_trilha(nova),
-				"Todos os BP deste slot voltam e os nós adquiridos são apagados.",
-				func():
-					_progresso().definir_trilha(nova)
-					_sel = _grafo().entrada_da_trilha(nova)
-					_marcar_mudanca()
-					_atualizar())
-
-
-func _mover_opcao(passo: int) -> void:
-	var total := 0
-	match _modo:
-		"builds": total = BuildLibrary.ids().size()
-		"trilhas": total = NodeCatalog.trilhas().size()
-		"slots": total = PartyLoadout.SLOTS
-		_: return
-	if total <= 0:
-		return
-	_opcao = wrapi(_opcao + passo, 0, total)
-	if _modo == "slots":
-		_desenhar_modal("Editar qual slot",
-			"Cada personagem tem %d slots. Editar um slot guardado não muda nada em campo até você escolher usá-lo." % PartyLoadout.SLOTS,
-			_opcoes_de_slot())
-	elif _modo == "builds":
-		_desenhar_modal("Trocar build",
-			"A build decide a curva de atributos, a paleta, a resistência elemental e a habilidade principal. Trocar não custa BP e não mexe na rede.",
-			_opcoes_de_build())
-	else:
-		_desenhar_modal("Trocar trilha",
-			"A trilha decide por onde este personagem entra na rede. Trocar DEVOLVE todos os BP e apaga os nós adquiridos.",
-			_opcoes_de_trilha())
 
 
 ## --- Personagem --------------------------------------------------------------
@@ -1040,9 +834,6 @@ func _trocar_personagem(passo: int) -> void:
 	if _nomes.size() <= 1:
 		return
 	_i = wrapi(_i + passo, 0, _nomes.size())
-	## Cada personagem abre no slot que ele usa em campo, não no índice que o
-	## personagem anterior estava sendo editado.
-	_slot = _loadout.slot_ativo(_nome())
 	var p := _progresso()
 	_sel = p.adquiridos.back() if not p.adquiridos.is_empty() else NodeCatalog.NUCLEO
 	_canvas.abrir_animacao()
@@ -1066,9 +857,8 @@ func _input(evento: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 	if _modo != "rede":
+		## Só existe a confirmação, que não tem opções para percorrer.
 		match e.keycode:
-			KEY_UP, KEY_W: _mover_opcao(-1)
-			KEY_DOWN, KEY_S: _mover_opcao(1)
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _confirmar_modal()
 			KEY_ESCAPE, KEY_BACKSPACE: _fechar_modal()
 		return
@@ -1081,12 +871,5 @@ func _input(evento: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _tentar_adquirir()
 		KEY_TAB, KEY_E: _trocar_personagem(1)
 		KEY_Q: _trocar_personagem(-1)
-		KEY_1: _editar_slot(0)
-		KEY_2: _editar_slot(1)
-		KEY_3: _editar_slot(2)
-		KEY_U: _usar_slot()
-		KEY_L: _abrir_slots()
-		KEY_B: _abrir_builds()
-		KEY_T: _abrir_trilhas()
 		KEY_R: _abrir_redefinir()
 		KEY_ESCAPE, KEY_BACKSPACE: fechar()

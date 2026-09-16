@@ -113,17 +113,6 @@ var terreno: TerrainBuilder = null
 ## sobrevive ao giro se todos os quatro ângulos forem a mesma leitura.
 const PASSO_GIRO := 90.0
 
-## Acima disto ainda falta giro, e um toque novo é IGNORADO.
-##
-## Sem isto, tocar depressa empilha passos: no vídeo do cliente oito toques
-## viraram uma volta completa de dois segundos e meio, com o campo rodando
-## debaixo dos bonecos. Um quarto de volta de cada vez é o que faz o giro ser
-## uma reposição e não um carrossel.
-##
-## 12° a 6,0 de suavização é cerca de 0,35 s entre toques aceitos — rápido o
-## bastante para não parecer travado, lento o bastante para não empilhar.
-const GIRO_EM_CURSO := 12.0
-
 ## A quina de onde se olha o tabuleiro quando ninguém girou nada ainda.
 ##
 ## **Zero: as fileiras paralelas à tela.** Era 45°, a leitura isométrica de
@@ -173,8 +162,6 @@ var _pivo_alvo := Vector3.ZERO
 var _passeando := false
 var _ocioso := 0.0
 var _fase := 0.0
-## Ângulo em que o passeio começou, para a volta ser contada a partir dali.
-var _yaw_base := 0.0
 var _fase_base := 0.0
 var _interesse := Vector3.ZERO
 var _desde_troca := 0.0
@@ -186,6 +173,79 @@ var _rng := RandomNumberGenerator.new()
 
 ## Enquanto verdadeiro, nada de passeio: tem ação acontecendo.
 var _travado := false
+
+## --- A câmera do JOGADOR: arrastar e aproximar -------------------------------
+##
+## Pedido do cliente em 13/09/2026: "um sistema de movimentação de câmeras porém
+## sem alterar as posições dos personagens em campo".
+##
+## As duas metades do pedido cabem juntas, e cabem na ADR-011, por um motivo só:
+## a câmera ANDA e APROXIMA, e não GIRA. O desenho de cada boneco sai de
+## `quartos_do_jogador()`, que é o ângulo; arrastar o pivô e mudar a distância
+## não tocam no ângulo, então ninguém troca de vista, ninguém sai da casa e o
+## golpe pelas costas continua valendo o que valia. Um giro faria o contrário —
+## e foi exatamente o giro que o cliente mandou tirar em 11/09.
+##
+## Três regras, cada uma com o defeito que ela evita:
+##
+##   1. O pivô não sai do anel de `raio * (1 - VIES_CENTRO)`. É a mesma fronteira
+##      que `raio_maximo_de_orbita` usa para afastar o cenário alto; arrastar para
+##      fora dela poria coluna de ruína entre a lente e o campo.
+##   2. Com a câmera na mão do jogador, o passeio ocioso NÃO começa. Ele levaria
+##      o olhar embora seis segundos depois de o jogador escolher o que ver.
+##   3. A APROXIMAÇÃO fica de um turno para o outro; o arraste não. O começo do
+##      turno recentraliza em quem joga — é quando o jogador precisa achar o
+##      boneco —, mas quem escolheu ver o campo mais de perto continua perto.
+
+## Unidades de mundo por segundo com a tecla segurada.
+const ARRASTE_VEL := 7.5
+const DIST_MINIMA := 5.0
+## Quanto a aproximação guardada pode somar ou tirar da distância de jogo.
+const APROXIMA_MAX := 4.5
+
+var _manual := false
+var _aproximacao := 0.0
+
+
+## Arrasta o olhar `tela` unidades de mundo nos eixos da TELA: x para a direita,
+## y para baixo. Nunca mexe no ângulo.
+func arrastar(tela: Vector2) -> void:
+	if tela == Vector2.ZERO:
+		return
+	acordar()
+	_manual = true
+	var ang := deg_to_rad(_yaw)
+	var direita := Vector3(cos(ang), 0.0, -sin(ang))
+	## Para baixo na tela é na direção da lente, que fica em +Z no ângulo zero.
+	var para_a_lente := Vector3(sin(ang), 0.0, cos(ang))
+	var novo := _pivo_alvo + direita * tela.x + para_a_lente * tela.y
+	if terreno != null:
+		var meio := terreno.centro()
+		var plano := Vector2(novo.x - meio.x, novo.z - meio.z)
+		var teto := terreno.raio() * (1.0 - VIES_CENTRO)
+		if plano.length() > teto:
+			plano = plano.normalized() * teto
+			novo.x = meio.x + plano.x
+			novo.z = meio.z + plano.y
+	_pivo_alvo = novo
+
+
+## O arraste do MOUSE: o chão acompanha o ponteiro. `altura_janela` é a da
+## janela, e não a do SubViewport, porque o movimento do mouse chega em pixel de
+## janela.
+func arrastar_pixels(relativo: Vector2, altura_janela: float) -> void:
+	if altura_janela <= 0.0:
+		return
+	var mundo_por_px := 2.0 * _dist * tan(deg_to_rad(_fov) * 0.5) / altura_janela
+	## De cima para baixo a tela cobre MAIS chão do que da esquerda para a
+	## direita, porque o chão está deitado sob a lente.
+	var deitado := maxf(0.2, sin(deg_to_rad(absf(_pitch))))
+	arrastar(Vector2(-relativo.x * mundo_por_px, -relativo.y * mundo_por_px / deitado))
+
+
+## Se o jogador está com a câmera na mão. Existe para a conferência.
+func com_o_jogador() -> bool:
+	return _manual
 
 
 func montar(cam: Camera3D, terra: TerrainBuilder) -> void:
@@ -403,6 +463,8 @@ func enquadrar_povoado() -> void:
 
 func focar_unidade(pos: Vector3) -> void:
 	acordar()
+	## Enquadrar é a cena retomando a câmera: o arraste do jogador acaba aqui.
+	_manual = false
 	## O enquadramento de jogo é o estado de repouso da batalha, e é aqui que o
 	## empréstimo de `focar_golpe` é devolvido.
 	retomar_angulo_do_jogador()
@@ -428,13 +490,18 @@ func focar_unidade(pos: Vector3) -> void:
 		var r := terreno.raio()
 		recuo = minf(recuo, dist_que_cabe(r,
 			TerrainBuilder.distancia_do_cenario_alto(r)))
-	_dist_alvo = recuo
+	## A aproximação escolhida pelo jogador sobrevive à troca de turno. Os
+	## limites são neutros quando ela é zero: o piso nunca passa do recuo e o teto
+	## nunca fica abaixo dele.
+	_dist_alvo = clampf(recuo + _aproximacao, minf(DIST_MINIMA, recuo),
+		maxf(recuo, _teto_do_cenario()))
 	_fov_alvo = FOV_JOGO
 
 
 ## Enquadra atacante e alvo juntos, olhando do lado de fora da linha entre eles.
 func focar_golpe(de: Vector3, para: Vector3) -> void:
 	acordar()
+	_manual = false
 	var meio: Vector3 = de.lerp(para, 0.5)
 	_pivo_alvo = meio + Vector3(0.0, -DESVIO_HUD * 0.5, 0.0)
 	_pitch_alvo = PITCH_ACAO
@@ -443,11 +510,15 @@ func focar_golpe(de: Vector3, para: Vector3) -> void:
 	## enquadra o atacante e deixa o alvo fora da tela.
 	_dist_alvo = (DIST_ACAO + de.distance_to(para) * 0.55) * _compensacao_de_tela()
 
-	## Vira para o eixo perpendicular ao golpe: de lado se lê quem bate em quem.
-	var eixo := para - de
-	if eixo.length() > 0.05:
-		var perp := rad_to_deg(atan2(eixo.x, eixo.z)) + 90.0
-		_yaw_alvo = _yaw + wrapf(perp - _yaw, -180.0, 180.0)
+	## O ângulo NÃO muda. Este bloco virava a câmera para o eixo perpendicular
+	## ao golpe, "de lado se lê quem bate em quem" — e era a maior das rotações
+	## automáticas, porque acontecia a cada ataque. Saiu com as outras em
+	## 11/09/2026.
+	##
+	## O enquadramento do golpe continua inteiro: o pivô vai para o meio entre
+	## os dois, a lente fecha e desce. O que se perde é só a troca de lado, e o
+	## que se ganha é o chão parado — que é justamente o que a animação de
+	## quadro segurado precisa para ter peso.
 
 
 ## O quanto ainda falta para a câmera chegar onde foi mandada, em unidades
@@ -487,6 +558,7 @@ func esperar_enquadre(limite := 0.85, tolerancia := 0.05) -> void:
 ## deixava os sobreviventes na beirada, atras do painel de rodape.
 func focar_grupo(pontos: Array, folga := 3.2) -> void:
 	acordar()
+	_manual = false
 	if pontos.is_empty():
 		plano_geral()
 		return
@@ -509,40 +581,33 @@ func focar_grupo(pontos: Array, folga := 3.2) -> void:
 
 func plano_geral() -> void:
 	acordar()
+	_manual = false
 	_pivo_alvo = terreno.centro() if terreno != null else Vector3.ZERO
 	_pitch_alvo = PITCH_GERAL
 	_dist_alvo = _dist_confortavel()
 	_fov_alvo = FOV_GERAL
 
 
-## Gira a câmera um quarto de volta. É o jogador reposicionando para ver atrás
-## de uma coluna.
+## --- A câmera não gira ---
 ##
-## Devolve se o giro foi aceito. Um toque durante um giro que ainda corre é
-## recusado — ver `GIRO_EM_CURSO`.
-func girar(passos: int) -> bool:
-	acordar()
-	if not aceita_giro(_yaw, _yaw_alvo):
-		return false
-	## Um passo por toque, mesmo que peçam três. Quem chama com `signi()` já
-	## manda ±1; travar aqui também é o que impede um atalho de conferência de
-	## produzir um giro que o jogo não sabe fazer.
-	var passo := signi(passos)
-	if passo == 0:
-		return false
-	_yaw_alvo += PASSO_GIRO * float(passo)
-	_yaw_jogador = _yaw_alvo
-	return true
-
-
-## A regra do "um giro por vez", separada em função pura.
+## Havia um `girar(passos)` aqui, ligado a Q e E, que rodava o tabuleiro um
+## quarto de volta por toque. **Saiu por pedido do cliente em 11/09/2026: a
+## câmera não gira mais, em cena nenhuma. Quem vira é o personagem.**
 ##
-## Fica pura para poder ser conferida sem esperar quadro nenhum: a suavização é
-## exponencial e só chega perto, então um teste que quisesse ver a câmera
-## assentar teria de esperar tempo real — e teste que espera tempo real é teste
-## que um dia falha por lentidão da máquina e não por defeito.
-static func aceita_giro(yaw: float, yaw_alvo: float) -> bool:
-	return absf(yaw_alvo - yaw) <= GIRO_EM_CURSO
+## O pedido devolve o jogo à referência, e isso vale registrar porque o
+## comentário que ficava aqui dizia o contrário: a nota antiga observava que
+## Arc the Lad III "não gira a câmera de jeito nenhum" e tratava a falta como
+## defeito da época, a ser corrigido por nós. O cliente decidiu o oposto — a
+## falta era a leitura, e não um defeito.
+##
+## O que sobra é uma quina só, `YAW_INICIAL`, com a grade retilínea na tela.
+## `quartos_do_jogador()` passa a valer zero durante o jogo inteiro, e é isso
+## que faz `UnitSprite3D.vista_para` desenhar direto do `facing` da unidade —
+## ou seja, **o desenho muda quando a PESSOA vira, e só então**.
+##
+## `girar_conferencia` continua existindo, e não contradiz nada: ela é da
+## ferramenta de captura, que precisa fotografar as três vistas de um sprite.
+## Nenhum caminho de jogo chega nela.
 
 
 ## O ângulo para onde a câmera está indo, e o ângulo em que ela está.
@@ -616,7 +681,24 @@ func definir_desvio_hud(v: float) -> void:
 
 func aproximar(delta: float) -> void:
 	acordar()
-	_dist_alvo = clampf(_dist_alvo + delta, 5.0, _dist_confortavel() * 2.2)
+	## Guardada, para o começo do turno seguinte não desfazer a escolha.
+	_aproximacao = clampf(_aproximacao + delta, -APROXIMA_MAX, APROXIMA_MAX)
+	_dist_alvo = clampf(_dist_alvo + delta, DIST_MINIMA,
+		maxf(DIST_MINIMA, minf(_dist_confortavel() * 2.2, _teto_do_cenario())))
+
+
+## A maior distância de lente que não põe cenário alto na frente do campo.
+## Infinita onde não há anel de cenário: no mapa-mundi, ou sem terreno.
+##
+## `focar_unidade` já respeitava esta fronteira e `aproximar` não: o único teto
+## dele era `_dist_confortavel() * 2.2`, que não sabe onde o cenário começa.
+## Com a roda do mouse afastar ficou a um gesto, então a fronteira passou a
+## valer aqui também.
+func _teto_do_cenario() -> float:
+	if terreno == null or _sem_teto:
+		return INF
+	var r := terreno.raio()
+	return dist_que_cabe(r, TerrainBuilder.distancia_do_cenario_alto(r))
 
 
 func tremer(forca: float) -> void:
@@ -692,7 +774,9 @@ func _process(delta: float) -> void:
 			print("CAM passeando=%s travado=%s ocioso=%.1f fase=%.1f base=%.1f yaw=%.1f alvo=%.1f" % [
 				str(_passeando), str(_travado), _ocioso, _fase, _fase_base, _yaw, _yaw_alvo])
 
-	if not _travado:
+	## Com a câmera na mão do jogador o passeio não começa: ele levaria embora o
+	## que o jogador acabou de escolher olhar.
+	if not _travado and not _manual:
 		_ocioso += delta
 		if not _passeando and _ocioso >= (0.4 if _volta > 0.0 else OCIOSO_ATE_PASSEAR):
 			_entrar_no_passeio()
@@ -707,6 +791,9 @@ func _process(delta: float) -> void:
 		t = 1.0 - exp(-VEL_ENTRADA_PASSEIO * delta)
 
 	_pivo = _pivo.lerp(_pivo_alvo, t)
+	## `_yaw` continua interpolando porque `girar_conferencia` ainda o move para
+	## a ferramenta de captura. No jogo `_yaw_alvo` nunca sai de `_yaw`, e esta
+	## linha não faz nada — é assim que se quer.
 	_yaw = lerpf(_yaw, _yaw_alvo, t)
 	_pitch = lerpf(_pitch, _pitch_alvo, t)
 	_dist = lerpf(_dist, _dist_alvo, t)
@@ -735,17 +822,15 @@ func _aplicar_imediato() -> void:
 func _entrar_no_passeio() -> void:
 	_passeando = true
 	_fase_base = _fase
-	_yaw_base = _yaw
 	_desde_troca = LIVRE_TROCA  ## força escolher um interesse já no primeiro quadro
 
 
 func _sair_do_passeio() -> void:
 	_passeando = false
-	## Volta o ângulo para a faixa normal pelo caminho CURTO. Sem isso a câmera
-	## desfaria as voltas inteiras que acumulou passeando.
-	var normalizado := wrapf(_yaw, -180.0, 180.0)
-	_yaw_alvo = normalizado
-	_yaw = normalizado
+	## A normalização que ficava aqui existia porque o passeio acumulava voltas
+	## inteiras no ângulo. Sem giro não há volta a desfazer, e normalizar por
+	## conta própria seria a câmera se mexendo sozinha de novo — justamente o
+	## que o cliente mandou acabar.
 
 
 ## Pontos que o passeio pode escolher olhar. A cena mantem isso atualizado
@@ -770,9 +855,13 @@ func _passear(delta: float) -> void:
 	var meio := terreno.centro()
 	_pivo_alvo = meio.lerp(_interesse, LIVRE_APROXIMA)
 
-	## Volta completa contada desde a entrada no passeio.
-	var voltas := (_fase - _fase_base) / (_volta if _volta > 0.0 else LIVRE_VOLTA)
-	_yaw_alvo = _yaw_base + voltas * 360.0
+	## O passeio NÃO gira mais. Aqui ficava a volta completa contada desde a
+	## entrada no passeio: o alvo do ângulo recebia uma volta completa a cada 78
+	## segundos. Era a terceira rotação automática, e saiu em
+	## 11/09/2026 com as outras duas.
+	##
+	## O que resta do passeio é o pivô escolhendo o que olhar e a lente
+	## respirando em altura e distância — de uma quina só.
 
 	var ciclo := sin((_fase - _fase_base) * TAU / LIVRE_PERIODO)
 	_pitch_alvo = lerpf(LIVRE_PITCH_MIN, LIVRE_PITCH_MAX, ciclo * 0.5 + 0.5)

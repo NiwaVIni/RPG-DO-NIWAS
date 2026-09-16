@@ -32,3 +32,10 @@ Desktop.ini
 # Cache do Python das ferramentas de recorte (tools/*.py)
 **/__pycache__/
 *.pyc
+
+# Fotos e GIFs de teste: pesam mais de 1 GB e se refazem pelas ferramentas.
+RPG do Niwa/Cronicas de Aurethis - Godot/capturas/
+
+# Copias de seguranca da arte, guardadas so no computador.
+RPG do Niwa/Cronicas de Aurethis - Godot/art/importado_backup*/
+RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/*_backup_*/

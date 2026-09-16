@@ -264,11 +264,8 @@ func _ajustar_render() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		var e := evento as InputEventKey
+		## Sem Q/E: a câmera não gira mais em cena nenhuma (11/09/2026).
 		match e.keycode:
-			KEY_Q:
-				cam.girar(-1)
-			KEY_E:
-				cam.girar(1)
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				_entrar_aqui()
 			KEY_ESCAPE, KEY_BACKSPACE:

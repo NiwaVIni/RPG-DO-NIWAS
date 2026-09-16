@@ -40,6 +40,16 @@ const PESO_APROXIMAR := -2.0
 ## extremo: quem está a um golpe de cair para de se enfiar no meio de quatro.
 const PESO_AMEACA := -45.0
 
+## Quanto pesa, para a IA, o alvo estar PROVOCANDO.
+##
+## É somado por alvo, e o número foi escolhido contra os dois vizinhos dele:
+## acima de `PESO_COSTAS` (12) para ganhar de um flanco bom, e ABAIXO de
+## `PESO_MATAR` (60) de propósito. Provocação que fizesse o inimigo ignorar um
+## abate garantido para bater no muro não leria como raiva, leria como burrice —
+## e o jogador aprenderia a usar o Léo para proteger quem está a um golpe de
+## morrer, que é o contrário de segurar dano.
+const PESO_PROVOCADO := 35.0
+
 
 static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	var plano := Plano.new()
@@ -300,6 +310,39 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 				saida["alvo"] = destino
 				saida["habilidade"] = skill
 
+	## Apoio A DISTÂNCIA: a canção em quem está longe, o frasco jogado no
+	## companheiro, a guarda estendida sobre quem apanha.
+	##
+	## Era o mesmo buraco da habilidade em si mesmo, uma casa adiante: o laço de
+	## baixo só percorre OPONENTES, e o de cima só pega apoio de alcance zero.
+	## Quem tinha apoio a distância — as canções do Thauan, os frascos do Mirim —
+	## entrava na batalha automática e passava a luta inteira batendo, com o kit
+	## inteiro na ficha e nunca usado.
+	var meu_time := b.vivos(b.aliados) if u.is_ally else b.vivos(b.inimigos)
+	for skill: TacticalSkill in repertorio:
+		if skill == null or not skill.eh_apoio() or skill.alcance_max <= 0:
+			continue
+		for alvo_apoio: TacticalUnit in meu_time:
+			var d_apoio := BattleGrid.distancia(destino, alvo_apoio.cell)
+			if d_apoio < skill.alcance_min or d_apoio > skill.alcance_max:
+				continue
+			var proveito_apoio := 0.0
+			for c in GridPathfinder.area(b.grid, alvo_apoio.cell, skill.forma, skill.tamanho):
+				var quem_recebe := b.grid.ocupante(c)
+				if quem_recebe == null or not quem_recebe.is_alive():
+					continue
+				if quem_recebe.is_ally != u.is_ally:
+					continue
+				proveito_apoio += _nota_apoio(quem_recebe, u, skill)
+			if proveito_apoio <= 0.0:
+				continue
+			proveito_apoio += PESO_PODER_ATACAR * 0.55
+			if proveito_apoio > melhor:
+				melhor = proveito_apoio
+				saida["acao"] = "habilidade"
+				saida["alvo"] = alvo_apoio.cell
+				saida["habilidade"] = skill
+
 	for alvo in alvos:
 		var d := BattleGrid.distancia(destino, alvo.cell)
 		perto = mini(perto, d)
@@ -393,6 +436,37 @@ static func _nota_condicao(u: TacticalUnit, alvo: TacticalUnit,
 	return valor
 
 
+## Quanto um apoio vale EM QUEM RECEBE. Zero quando não muda nada — e zero é o
+## que impede a IA de gastar o turno numa canção em quem já está coberto.
+##
+##   condição boa que o alvo ainda não tem   -> a nota da condição
+##   limpeza                                 -> 40 por condição ruim que sai
+##   MP de volta (`mp` com poder de verdade) -> o MP que realmente entra, se falta
+##                                              ao menos um quarto da barra
+##   cura                                    -> a vida que falta, abaixo do limiar
+##
+## As canções e posturas usam `tipo "mp"` com poder 0,10 só para serem apoio; o
+## corte de um quarto da barra impede esse décimo de MP de valer alguma coisa.
+const NOTA_POR_LIMPEZA := 40.0
+const FALTA_MINIMA_DE_MP := 0.25
+
+static func _nota_apoio(alvo: TacticalUnit, u: TacticalUnit, skill: TacticalSkill) -> float:
+	var nota := 0.0
+	if skill.condicao != "" and Condicoes.eh_boa(skill.condicao) \
+			and not alvo.tem_condicao(skill.condicao):
+		nota += _nota_condicao(u, alvo, skill)
+	if skill.limpa:
+		for a: Condicoes.Ativa in alvo.condicoes:
+			if not Condicoes.eh_boa(a.id):
+				nota += NOTA_POR_LIMPEZA
+	if skill.tipo == "mp" and alvo.max_mp > 0.0 \
+			and (alvo.max_mp - alvo.mp) / alvo.max_mp >= FALTA_MINIMA_DE_MP:
+		nota += minf(skill.poder, alvo.max_mp - alvo.mp)
+	if skill.tipo == "cura" and alvo.hp / maxf(1.0, alvo.max_hp) <= LIMIAR_DE_CURA:
+		nota += (alvo.max_hp - alvo.hp) * skill.poder * 0.5
+	return nota
+
+
 static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
 		poder: float, magico: bool, elemento := Elements.FISICO) -> float:
 	## Encara o alvo antes de medir: o bônus de costas depende da direção do
@@ -423,4 +497,9 @@ static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
 	## jogada certa por causa de uma que dá errado seis vezes em dez.
 	if bruto >= alvo.hp:
 		nota += PESO_MATAR * chance
+	## E quem gritou puxa o golpe para si. Somado aqui, no único lugar em que a
+	## IA mede um alvo, vale igual para o ataque básico e para toda habilidade,
+	## inclusive as de área — sem um segundo lugar para esquecer de conferir.
+	if alvo.provocando > 0:
+		nota += PESO_PROVOCADO
 	return nota

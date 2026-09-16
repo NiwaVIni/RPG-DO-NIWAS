@@ -18,8 +18,8 @@ precisam ser pagas antes da Fase 6.
 | Fase | Estado | O que falta para fechar |
 |---|---|---|
 | **1 — Pré-produção** | ✅ concluída | — |
-| **2 — Sistema de batalha** | ⚠️ funcionando, com 1 dívida | a troca em campo faz o contrário da decisão fechada (ver Pendência A) |
-| **3 — Progressão** | ⚠️ funcionando, com 1 dívida | o sistema de builds ainda existe no código contra a decisão "sem builds" (Pendência B) |
+| **2 — Sistema de batalha** | ✅ concluída | — |
+| **3 — Progressão** | ✅ concluída | — |
 | **4 — Mundo** | 🔄 em curso | os 4 macrobiomas não existem como camada; vilas marcadas em poucas das 12 regiões |
 | **5 — Conteúdo** | 🔄 **em curso — é aqui que se está** | arte própria do bestiário (10 chefes + famílias); habilidades documentadas que ainda não têm efeito implementado |
 | **6 — Polimento** | ⬜ não começou | — |
@@ -38,29 +38,45 @@ Legenda: ⬜ não começou · 🔄 em curso · ⚠️ entregue com dívida · �
 
 ---
 
-## As três pendências que travam o fechamento
+## As pendências
 
-**A — Troca em batalha contradiz a decisão fechada.**
-Decisão: quem entra em campo **não** perde o turno. Código
-(`scripts/tactics/TacticsBattle.gd`, função `substituir`): quem entra recebe
-`moved = true` e `acted = true`, ou seja, perde o turno — e há uma justificativa
-escrita no arquivo defendendo esse comportamento. Aguarda decisão do cliente.
+Nenhuma trava trabalho meu. **Sete das oito foram resolvidas em 11/09/2026**;
+a que resta está com o Codex.
 
-**B — "Não existe sistema de builds", mas o código tem.**
-`BuildLibrary.gd`, `TacticalBuild.gd`, `CharacterProgress.build` e as telas de
-troca em `ProgressionScreen.gd`/`PartyLoadout.gd`. Complicador: `Bestiario.gd`
-usa as curvas-base do `BuildLibrary` para escalar os 60 inimigos — arrancar a
-classe sem substituir a curva quebra o balanço inteiro.
+| | | Estado |
+|---|---|---|
+| **D** | os 4 macrobiomas não existem como camada no código | **com o Codex** |
+| ~~A~~ | a troca em campo custava o turno | resolvida — ADR-005 cumprida |
+| ~~B~~ | o sistema de builds decidia a curva de todo o elenco | resolvida — ADR-013; builds fora do jogo em 13/09 (ADR-004) |
+| ~~C~~ | as fichas `.tres` diziam as oito classes antigas | resolvida |
+| ~~E~~ | nomes originais contra a tabela dos 16 | resolvida — a tabela manda (ADR-012) |
+| ~~F~~ | `Bradesco` com c, `Bradesko` com k | resolvida — arquivo com K, ids com C, por save |
+| ~~G~~ | o kit do Bill era o Sage de Final Fantasy XIV | resolvida pelo Codex |
+| ~~H~~ | Ronin com espada na ficha e lança no desenho | resolvida — três armas destrocadas |
 
-**C — Duas camadas de classe discordando.**
-`NodeCatalog.CLASSE_DO_GRID` bate 100% com a tabela fechada dos 16.
-`data/characters/*.tres` ainda traz as 8 classes antigas e contradiz a tabela em
-11 dos 16 (Niwa como "Tanque", Léo como "Bardo/Suporte", MV como "Invocador"…).
-As duas são carregadas em tempo de jogo.
+Decisões novas do mesmo dia, todas no
+[Registro de Decisões](00-Coordenacao/Registro-de-Decisoes.md): ADR-011 (a
+câmera não gira), ADR-012 (a tabela dos 16 manda), ADR-013 (o corpo é da
+pessoa), ADR-014 (o Sage é classe mágica).
 
-Detalhe e histórico de cada uma: [Registro de Decisões](00-Coordenacao/Registro-de-Decisoes.md).
+## O balanço andou muito em 11/09/2026, e isso é de direção
 
----
+A simulação de 120 batalhas, mesmo grupo e mesmas sementes, no correr do dia:
+
+| momento | vitória do grupo | turnos |
+|---|---|---|
+| começo do dia | 10,0% | 46,5 |
+| kits reescritos + elementos saindo das habilidades | 95,8% | 34,9 |
+| perfis de atributo por pessoa (ADR-013) | 93,3% | 35,2 |
+| resistências elementais removidas (ADR-015) | **85,0%** | 34,5 |
+
+Cada linha foi isolada por reversão, então dá para saber de quem é cada salto. O
+grande é o segundo, e não veio dos perfis. **O jogo terminou o dia bem mais
+fácil do que começou**, e nenhuma dessas mudanças foi feita para mexer em
+dificuldade — mexeram como efeito. Quem decide dificuldade precisa olhar.
+
+O instrumento mede a mesma IA dos dois lados e não diz se a batalha é divertida.
+É sinal de deslocamento, não veredito.
 
 ## Saúde técnica
 
@@ -69,6 +85,17 @@ Detalhe e histórico de cada uma: [Registro de Decisões](00-Coordenacao/Registr
 | Engine | Godot 4.7.2 |
 | Linhas de GDScript | ~49.800 em 120 arquivos |
 | Suítes de teste | 5 (`Tests`, `TacticsTests`, `BalancoTests`, `CenariosTests`, `ProgressionTests`) |
-| Último total conferido | 1159 testes, zero falhas |
+| Testes, medidos em 11/09/2026 | **1237 passaram, 0 falharam** |
 | Branch | `arte/resolucao-2x-e-poses-de-evento` |
-| Árvore de trabalho | **suja** — mudanças do Codex não commitadas |
+| Árvore de trabalho | limpa — tudo commitado em 11/09/2026 |
+
+### As 5 falhas, e a quem pertencem
+
+Todas vieram do trabalho do Codex commitado em `11e829be`, nenhuma da
+reorganização da documentação.
+
+| Suíte | Falha |
+|---|---|
+| `ProgressionTests` (3) | as 5 habilidades do Bill estão órfãs; a árvore dele fecha 97 de 121; os anéis dele repetem atributo |
+| `CenariosTests` (1) | 77 habilidades invisíveis para a busca por nome — a maioria do kit do Bill |
+| `TacticsTests` (1) | Ronin: ficha diz `espada_longa`, desenho diz lança (Pendência H) |

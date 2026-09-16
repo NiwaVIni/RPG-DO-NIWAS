@@ -13,7 +13,6 @@ const PALETAS := {
 	"Lu":  [Color(0.55, 0.28, 0.25), Color(0.90, 0.55, 0.25)],
 	"Alan":   [Color(0.25, 0.28, 0.32), Color(0.45, 0.75, 0.50)],
 	"Thauan":    [Color(0.35, 0.42, 0.30), Color(0.80, 0.70, 0.45)],
-	"Vicent":  [Color(0.25, 0.50, 0.70), Color(0.65, 0.88, 0.95)],
 	"Bradesko": [Color(0.60, 0.25, 0.20), Color(0.95, 0.65, 0.25)],
 	"Gabideus":    [Color(0.88, 0.86, 0.80), Color(0.95, 0.85, 0.45)],
 	"Lucca":  [Color(0.75, 0.72, 0.62), Color(0.85, 0.70, 0.35)],
@@ -25,6 +24,8 @@ const PALETAS := {
 	"MV":    [Color(0.45, 0.42, 0.60), Color(0.75, 0.85, 0.95)],
 	"Léo":     [Color(0.50, 0.30, 0.42), Color(0.90, 0.70, 0.55)],
 	"Tico":    [Color(0.35, 0.40, 0.58), Color(0.85, 0.80, 0.90)],
+	## Jaqueta verde-petróleo e couro, como a folha dele.
+	"Mirim":   [Color(0.18, 0.33, 0.35), Color(0.55, 0.38, 0.22)],
 }
 
 const PELE := Color(0.85, 0.72, 0.60)

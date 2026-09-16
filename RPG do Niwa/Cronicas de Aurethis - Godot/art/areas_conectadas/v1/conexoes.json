@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "status": "Artes e prévia visual; cenas, colisões e transições no Godot ainda não implementadas.",
+  "scope": "Primeiro conjunto: 3 locais, 4 telas cada. Os demais locais ainda não foram ampliados neste formato.",
+  "areas": [
+    {
+      "id": "porto-01-mercado",
+      "name": "Porto das Velas — Mercado",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/porto-01-mercado.png",
+      "source": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/cidades_conceitos/v1/01-porto-das-velas-interior-v2.png",
+      "prompt": "Reutilização da cena aprovada, sem alterações.",
+      "description": "Praça comercial de Porto das Velas. Calçamento gasto, poço e fachadas próximas estabelecem a escala da cidade. Ponto inicial para seguir às docas ou ao bairro residencial.",
+      "image": "porto-01-mercado.png",
+      "group": "Porto das Velas",
+      "connections": [
+        "porto-02-cais",
+        "porto-03-rua-dos-lares"
+      ]
+    },
+    {
+      "id": "porto-02-cais",
+      "name": "Porto das Velas — Cais",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One close dock street at Porto das Velas. Three large cropped timber and lime-plaster facades at top and right, fishing warehouse shutter, shipwright workshop with a partly built SMALL fishing hull near right wall, ropes nets and crates along edges. Stone quayside path along lower portion, water restricted to narrow bottom strip, one moored boat cut by bottom edge. LEFT street exit visibly open, RIGHT alley exit open between warehouse walls, no town vista or lighthouse in distance. Tiled roofs only partial at upper edges. Clear route between both side exits. Same gray-blue shutters and warm worn roof tiles as reference.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-a53949a7-f8b7-4526-af78-df9475b19a4c.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/porto-02-cais.png",
+      "description": "Cais de trabalho com armazém, oficina naval e faixa de água na borda. Cargas e ferramentas ficam junto às construções, deixando a passagem central disponível.",
+      "image": "porto-02-cais.png",
+      "group": "Porto das Velas",
+      "connections": [
+        "porto-01-mercado",
+        "porto-03-rua-dos-lares"
+      ]
+    },
+    {
+      "id": "porto-03-rua-dos-lares",
+      "name": "Porto das Velas — Rua dos Lares",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One close residential street junction in Porto das Velas. Four cropped modest timber-and-plaster houses with warm roof tiles and grey-blue shutters around a narrow cobblestone T junction; two visible residential front doors, a tiny fenced herb garden, laundry and bench along edges. A coastal tavern entrance with small mug-shaped physical wooden sign at upper-right facade, no written lettering. Clear lower-left street exit to market, clear lower-right lane exit to docks, tavern doorway leads to separate interior. Central street unoccupied and sprite-scaled. No distant coastline, entire houses need not fit.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-8be4a9a8-f5c3-4ec1-a3e2-71dc541341fe.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/porto-03-rua-dos-lares.png",
+      "description": "Rua residencial com casas, plantas, roupas no varal e entrada da estalagem. A composição mais doméstica diferencia o bairro da atividade comercial do mercado.",
+      "image": "porto-03-rua-dos-lares.png",
+      "group": "Porto das Velas",
+      "connections": [
+        "porto-01-mercado",
+        "porto-02-cais",
+        "porto-04-estalagem"
+      ]
+    },
+    {
+      "id": "porto-04-estalagem",
+      "name": "Porto das Velas — Estalagem e Armazém",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One complete CLOSE tavern and general-goods interior with roof removed, intended as the inn/shop inside Porto das Velas. Indoor 3/4 overhead view at same human scale as reference. One room fills screen, two upper walls visible, lower foreground wall omitted. Wooden plank floor with broad clear central aisle, long merchant counter at upper-right with goods shelf, jars sacks tools, separate tavern counter at upper-left with barrels and a fireplace, two small tables near left wall, stairs to guestrooms upper-center, main open door at bottom-center leading back to residential street. Cozy worn timber beams, muted plaster, warm indirect window light, no people, no text, no clutter blocking door or center.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-e8c26938-b87a-4ce7-a970-d9450f3c5665.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/porto-04-estalagem.png",
+      "description": "Salão da estalagem com lareira, balcão de atendimento e setor de mercadorias. O centro livre permite distribuir visitantes; a escada sugere um andar futuro, ainda não produzido.",
+      "image": "porto-04-estalagem.png",
+      "group": "Porto das Velas",
+      "connections": [
+        "porto-03-rua-dos-lares"
+      ]
+    },
+    {
+      "id": "castelo-01-portao",
+      "name": "Castelo da Vigília Verde — Portão",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One CLOSE approach to the castle gate of the Vigilia Verde, same human-scaled exploration camera. Pale grey aged stone entrance facade fills upper two-thirds and cuts top frame, open pointed arch with raised portcullis in upper-center, narrow part of guardhouse at left, broad stone bridge/path arrives from bottom-center, small moat visible only at lower side edges. Blue slate partial roof and dark blue banners with simple gold leaf motif and NO letters. Two wall braziers, wooden crates by guardhouse, clear central walkable approach. Inside gate dark corridor readable as exit to next courtyard. No entire castle, no tall towers in distance, no sky, no landscape. Scene shows only gate facade and approach.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-8820cb02-eb0c-4ee6-b09d-6784360356da.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/castelo-01-portao.png",
+      "description": "Acesso fortificado pela ponte sobre o fosso. O portão elevado enquadra a passagem ao pátio; brasões dourados e estandartes azuis identificam a fortaleza.",
+      "image": "castelo-01-portao.png",
+      "group": "Castelo da Vigília Verde",
+      "connections": [
+        "castelo-02-patio"
+      ]
+    },
+    {
+      "id": "castelo-02-patio",
+      "name": "Castelo da Vigília Verde — Pátio de Armas",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One CLOSE interior castle courtyard enclosed by cropped pale stone facades. Human-scale doors in upper-left to barracks, broad double door upper-right leading to audience hall, rear archway at bottom-center returning to gate. Central cobbled ground broad and clear, small modest fountain at left edge, practice targets and spear rack along far-left wall, covered stable recess on right edge, blue banners simple gold leaf motif. Only ground floor and partial second-story walls visible, roofline cropped. No complete castle silhouette or bird's-eye overview. Daylight consistent with reference, blue slate accents, worn pale granite.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-bcf34486-6e9c-4806-afab-7458f661b583.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/castelo-02-patio.png",
+      "description": "Pátio de armas com alvos, suportes de lanças, fonte e abrigo de cavalos. As portas laterais distribuem o fluxo aos alojamentos e à sala de audiências.",
+      "image": "castelo-02-patio.png",
+      "group": "Castelo da Vigília Verde",
+      "connections": [
+        "castelo-01-portao",
+        "castelo-03-sala-de-audiencias",
+        "castelo-04-alojamentos"
+      ]
+    },
+    {
+      "id": "castelo-03-sala-de-audiencias",
+      "name": "Castelo da Vigília Verde — Sala de Audiências",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One CLOSE room inside castle, same 3/4 overhead human-scale viewpoint. Large rectangular audience chamber fills screen. Stone flagstones with restrained blue carpet runner, modest throne on raised two-step dais at upper-center, high narrow windows on upper walls, blue banners with simple gold leaf motif, side council table against right wall, two empty guard niches at sides. Wide unobstructed center for sprite party, main open double door bottom-center back to courtyard, smaller clearly visible door left wall for barracks corridor. Roof removed, foreground wall cut low, no full palace layout, no people, warm daylight from upper-left.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-6d01dede-f6de-4dd6-8567-be769b3f0246.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/castelo-03-sala-de-audiencias.png",
+      "description": "Sala de audiências com trono em pequeno estrado, tapete azul e mesa do conselho. Um corredor central amplo recebe a comitiva; a porta lateral oferece ligação aos alojamentos.",
+      "image": "castelo-03-sala-de-audiencias.png",
+      "group": "Castelo da Vigília Verde",
+      "connections": [
+        "castelo-02-patio",
+        "castelo-04-alojamentos"
+      ]
+    },
+    {
+      "id": "castelo-04-alojamentos",
+      "name": "Castelo da Vigília Verde — Alojamentos da Guarda",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One CLOSE castle guard quarters interior fills frame, same human scale as approved town street. Pale stone walls, ceiling removed, simple bunks and footlockers against upper-left wall, spear and shield racks against right wall, small duty desk upper-right with unlettered parchment and lantern, long refectory table near left edge, fireplace upper-center, clear central aisle, open main doorway bottom-center back to courtyard, smaller open side doorway right to audience hall corridor. Blue fabric and gold leaf heraldry ties room to Vigilia Verde. Stone and worn wood, soft warm lighting, individual pieces of furniture suitable for characters, not dollhouse or miniature whole-castle view.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-9c040f78-545e-4c6a-93e3-99d9d95d62f9.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/castelo-04-alojamentos.png",
+      "description": "Alojamentos da guarda com beliches, baús, lareira, mesa de refeições e armas guardadas. O espaço central conecta o pátio ao corredor do salão.",
+      "image": "castelo-04-alojamentos.png",
+      "group": "Castelo da Vigília Verde",
+      "connections": [
+        "castelo-02-patio",
+        "castelo-03-sala-de-audiencias"
+      ]
+    },
+    {
+      "id": "santuario-01-entrada",
+      "name": "Santuário das Raízes — Entrada",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: Close ruined sanctuary entrance, one moss-covered stone vestibule with broken arch upper-center leading to garden, root-covered side arch on right for a later shortcut. Foreground stone stairs arrive bottom-center. Wet grey-green stone, ferns confined along walls, subtle turquoise geometric inlay on lintels. Cropped ancient masonry fills frame, no forest panorama, dry clear walking floor. Roots frame doors without blocking them.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-49ae925b-5ec2-4526-934f-cce80564c9fe.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/santuario-01-entrada.png",
+      "description": "Vestíbulo em ruínas com escadaria, arcos e raízes sobre a alvenaria. O arco principal leva ao jardim; o lateral serve como atalho de retorno proposto.",
+      "image": "santuario-01-entrada.png",
+      "group": "Santuário das Raízes",
+      "connections": [
+        "santuario-02-jardim",
+        "santuario-04-altar"
+      ]
+    },
+    {
+      "id": "santuario-02-jardim",
+      "name": "Santuário das Raízes — Jardim das Comportas",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One close ruined herb garden courtyard, low mossy masonry and cropped ruined walls, narrow shallow water channel along left perimeter, three small sluice mechanisms against rear wall with turquoise geometric inlays, dry central stone path broad for characters. Open arch bottom-center back to entrance, upper-right open arch to library. Ferns and herbs along edges, roots in cracked walls, soft daylight. No entire complex visible.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-f6de88dc-c0c4-454a-8d62-d2c616536cb3.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/santuario-02-jardim.png",
+      "description": "Jardim de ervas com três comportas, canais rasos e caminho de pedra. Os mecanismos oferecem uma possibilidade de enigma; a lógica ainda será implementada.",
+      "image": "santuario-02-jardim.png",
+      "group": "Santuário das Raízes",
+      "connections": [
+        "santuario-01-entrada",
+        "santuario-03-biblioteca"
+      ]
+    },
+    {
+      "id": "santuario-03-biblioteca",
+      "name": "Santuário das Raízes — Biblioteca Submersa",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One close ancient ruined library room, roof removed, damp stone walls, weathered shelves along upper wall, scroll alcoves, damaged reading table against right wall. Shallow teal water only along left floor edge, dry broad central passage, roots gripping masonry, soft shaft of daylight. Open doorway bottom-center back to garden, open arch upper-right to altar. Turquoise geometric inlays matching sanctuary. Human-scale furniture, no entire dungeon plan.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-af222a1d-ef5c-4412-8f31-ffc956625b47.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/santuario-03-biblioteca.png",
+      "description": "Biblioteca parcialmente alagada, com livros, pergaminhos e mesa de estudo. A água ocupa a lateral, preservando um trajeto seco até a câmara do altar.",
+      "image": "santuario-03-biblioteca.png",
+      "group": "Santuário das Raízes",
+      "connections": [
+        "santuario-02-jardim",
+        "santuario-04-altar"
+      ]
+    },
+    {
+      "id": "santuario-04-altar",
+      "name": "Santuário das Raízes — Câmara do Altar",
+      "prompt": "Use case: stylized-concept. ONE finished 4:3 exploration-screen background for an original JRPG, a CLOSE street or room view in the textured late-1990s PlayStation pre-rendered style of Arc the Lad III. Supplied image is the approved camera, materials, pixel texture and human-scale reference. Keep same close three-quarter overhead near-orthographic camera: only a few life-size facades or one room visible, large doors whose height is roughly 20-25 percent of frame height, broad enough for an existing 2D sprite around 13 percent frame height. Architecture cuts frame edges naturally. Show façades and walkable ground, not an entire settlement or aerial model. No distant landscape, no horizon, no panoramic city overview. Muted earthy colors, granular deliberately retro textures, grounded shadows, readable floor, consistent upper-left daylight or equivalent soft indoor light. Empty scene, no baked people or NPCs, no words, no numbers, no labels, no UI, no grid. A navigable central floor with props along walls and clear obvious exits; no decorative frame, no modern photorealism. Matching screens will connect through scene transitions, not stitched panorama.\nScene: One close octagonal ruined sanctuary chamber with small low ancient altar upper-center amid roots, broad dry stone combat floor in center and foreground. Ancient tree trunk partly visible behind altar cut by top frame; no canopy or landscape. Mossy enclosing walls and cropped columns, turquoise geometric floor seal restrained glow. Main doorway bottom-center from library, open side arch left to entry shortcut. Props restricted to edges for clear character movement, no giant tree covering floor.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-2e594de2-1ec1-458a-8d9d-cf8c7a71c009.png",
+      "file": "C:/Users/Jennifer/Documents/Codex - Project/RPG do Niwa/Cronicas de Aurethis - Godot/art/areas_conectadas/v1/santuario-04-altar.png",
+      "description": "Câmara final com altar, raízes antigas e selo turquesa no piso. O centro amplo foi reservado para encontro ou batalha; o arco lateral permite retornar à entrada.",
+      "image": "santuario-04-altar.png",
+      "group": "Santuário das Raízes",
+      "connections": [
+        "santuario-03-biblioteca",
+        "santuario-01-entrada"
+      ]
+    }
+  ]
+}

@@ -441,11 +441,9 @@ func _tecla(e: InputEventKey) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	## Sem Q/E: a câmera não gira mais em cena nenhuma (11/09/2026). Quem vira
+	## é o morador e quem caminha, pelo `facing`.
 	match e.keycode:
-		KEY_Q:
-			cam.girar(-1)
-		KEY_E:
-			cam.girar(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_falar()
 		KEY_ESCAPE, KEY_BACKSPACE:
@@ -693,18 +691,18 @@ func _atualizar_dica() -> void:
 	var frente := _unidade.cell + _unidade.facing
 	var n := _npc_em(frente)
 	if not n.is_empty():
-		hud.dizer("Enter falar com %s   ·   Q/E girar   ·   Esc sair" % String(n["nome"]))
+		hud.dizer("Enter falar com %s   ·   Esc sair" % String(n["nome"]))
 		return
 	var porta := Vilas.porta_em(id, frente)
 	if not porta.is_empty():
-		hud.dizer("Um passo à frente entra em %s   ·   Q/E girar   ·   Esc sair"
+		hud.dizer("Um passo à frente entra em %s   ·   Esc sair"
 			% String(porta["nome"]))
 		return
 	if frente == Vector2i(Vilas.obter(id)["saida"]):
-		hud.dizer("Um passo à frente %s   ·   Q/E girar   ·   Esc sair"
+		hud.dizer("Um passo à frente %s   ·   Esc sair"
 			% ("volta para a rua" if not _pilha.is_empty() else "sai da vila"))
 		return
-	hud.dizer("Setas/WASD andar   ·   Q/E girar a câmera   ·   Enter falar   ·   Esc sair")
+	hud.dizer("Setas/WASD andar   ·   Enter falar   ·   Esc sair")
 
 
 func sair() -> void:

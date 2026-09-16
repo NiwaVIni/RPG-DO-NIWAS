@@ -7,8 +7,8 @@
 script = ExtResource("1")
 character_name = "Juka"
 role_name = "Atirador"
-weapon = "Arma de fogo"
-element = "Físico/Brasa"
+weapon = "Rifle"
+element = "Físico"
 class_data = ExtResource("2")
 subtype = "ofensivo"
 skill_ids = Array[String](["juka_disparo_incendiario", "juka_barragem_ancestral"])

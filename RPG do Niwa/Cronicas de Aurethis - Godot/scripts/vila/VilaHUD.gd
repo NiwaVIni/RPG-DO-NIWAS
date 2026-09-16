@@ -86,7 +86,7 @@ func _montar() -> void:
 	baixo.add_child(_rodape)
 
 	_dica = TelaEstilo.rotulo_hud(
-		"Setas/WASD andar   ·   Q/E girar a câmera   ·   Enter falar   ·   Esc sair",
+		"Setas/WASD andar   ·   Enter falar   ·   Esc sair",
 		14, TelaEstilo.TEXTO_FRACO)
 	_rodape.add_child(_dica)
 

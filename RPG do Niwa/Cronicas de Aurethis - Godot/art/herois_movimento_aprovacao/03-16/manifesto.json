@@ -1,0 +1,91 @@
+{
+  "data": "2026-09-13",
+  "padrao": "4 colunas × 4 linhas; frente, esquerda, direita, costas; 4 fases de andar por direção",
+  "ferramenta": "image_gen integrada",
+  "herois": [
+    {
+      "nome": "Bill",
+      "arquivo": "bill-andar-v1.png",
+      "referencia": "art/importado/bill_final_0.png",
+      "prompt": "Use case: stylized-concept. Game movement sprite sheet for Bill, matching the supplied existing game sprite as CHARACTER IDENTITY reference (not a scene). Preserve exactly his brown skin, short dark hair and facial identity, white and blue armored long coat with gold trims, dark underlayers, boots, and four floating pale blue crystal shards; same silhouette and outfit in every cell. Arc the Lad III era PS1 tactical RPG pixel art with crisp square pixel clusters and limited palette. Exactly 16 full-body figures in a FOUR-COLUMN by FOUR-ROW contact sheet. Rows top-to-bottom: walking toward camera/front, walking LEFT in profile, walking RIGHT in profile, walking away/back. Columns left-to-right: left foot contact, passing, right foot contact, opposite passing. Arms and legs alternate perceptibly; crystals follow him without blocking face. Uniform size, centered per cell, feet aligned, generous gutters; no crops. Genuine alpha transparent background; no checkerboard, no white/gray checks, no drawn transparency pattern, no grid, no text, no scenery. For combat tile walking and exploration."
+    },
+    {
+      "nome": "Bradesko",
+      "arquivo": "bradesko-andar-v1.png",
+      "referencia": "art/importado/bradesko_final_0.png",
+      "prompt": "Use case: stylized-concept. Create a movement sprite sheet for Bradesko in Crônicas de Aurethis. Input is the existing in-game sprite, a CHARACTER IDENTITY reference. Preserve this exact character: A pale young man with dark messy medium hair, long dark indigo and black scholar-coat, slender build, two hovering silver geometric devices near his shoulders. Preserve all outfit details and proportions, no redesign. Pixel art in an Arc the Lad III era PS1 tactical RPG aesthetic: crisp square clusters, clean outline, limited palette. Exactly sixteen full body frames in regular 4 columns x 4 rows, each cell equal size. Row1 front walking toward viewer, row2 LEFT profile walking left, row3 RIGHT profile walking right, row4 back walking away. Four different walk-cycle frames per row: left foot contact, passing, right foot contact, passing, alternating arms and legs with natural motion; floating devices follow same character. Uniform scale and anchor baseline, complete figures with gutters. Genuine RGBA transparency, including every gutter: no drawn checkerboard, no black/white backdrop, no scenery, no writing or grids."
+    },
+    {
+      "nome": "Gabideus",
+      "arquivo": "gabideus-andar-v1.png",
+      "referencia": "art/importado/gabideus_final_0.png",
+      "prompt": "Use case: stylized-concept. New movement sprite sheet for Gabideus from the supplied existing game sprite as exact visual reference. A broad stout fair-skinned red-haired bearded warrior in dark weathered heavy plate, rust red waistcloth, large spiked circular metal shield and armored gauntlet. Preserve face, armor, shield, proportions, palette, no redesign. Crisp PS1-era tactical RPG pixel art akin Arc the Lad III. Exactly 16 full-body sprites in an evenly spaced FOUR columns × FOUR rows sheet. Rows: facing FRONT and walking toward viewer; facing LEFT and walking left; facing RIGHT and walking right; facing BACK and walking away. Columns: four distinct cycle phases left foot contact, passing, right foot contact, passing. Heavy armor and shield sway naturally. Same size and foot baseline throughout; every weapon, shield, foot inside its cell with broad gutters. Actual transparent RGBA background, no painted checkerboard, black/white background, text, grid or scenery."
+    },
+    {
+      "nome": "Juka",
+      "arquivo": "juka-andar-v1.png",
+      "referencia": "art/importado/juka_final_0.png",
+      "prompt": "Use case: stylized-concept. New walking sprite sheet for Juka, based closely on attached ORIGINAL game sprite identity reference. A tan-skinned man with dark beard, dark cap, ochre scarf, dark brown tactical coat, and long rifle carried securely across his torso. Keep the same face, clothing, hat, rifle, colors and character stature. Arc the Lad III era pixel art, strong pixel clusters, dark outline, concise palette. Exactly 4x4 equal contact sheet = sixteen distinct full-body figures. Row 1 front view walking south/toward camera; row 2 left-facing walking left; row 3 right-facing walking right; row 4 rear view walking north/away. Four walk frames in each row, true alternating foot contacts and passing poses, subtle arm and coat motion. Rifle always held safely across chest, never fired. Same scale, separated gutters and baseline. Transparent alpha PNG with nothing behind figures. No checker pattern, backdrop, text, labels, grid, clipping."
+    },
+    {
+      "nome": "Kobbin",
+      "arquivo": "kobbin-andar-v1.png",
+      "referencia": "art/importado/kobbin_final_0.png",
+      "prompt": "Use case: stylized-concept. Walking sprite sheet for Kobbin, preserving exact existing game sprite visual identity from attached reference. A smiling dark-haired man with beard and mustache in gold ochre short coat, leather straps, round brass megaphone horn with blue center near his shoulder. Keep megaphone and smile, not another weapon or generic bard. Crisp expressive Arc the Lad III era tactical RPG pixel art, strong square pixels, limited shaded palette. 4 columns x 4 rows, exactly sixteen full body consistent figures. Rows front walk toward viewer, left profile walk LEFT, right profile walk RIGHT, back walk away. Columns alternating foot contact and passing to make four distinct loop frames; boots, coat, megaphone and arms move gently. Same scale and feet baseline per row, wide transparent gutters. Actual alpha PNG no drawn checker pattern or backdrop, no borders, labels, scenery, text, cropped parts."
+    },
+    {
+      "nome": "Léo",
+      "arquivo": "leo-andar-v1.png",
+      "referencia": "art/importado/leo_final_0.png",
+      "prompt": "Use case: stylized-concept. Generate a new pixel-art walking sprite sheet for Léo, using supplied game sprite only as an exact visual identity reference. A pale male knight with short brown hair, blue-and-white plate armor with gold accents, broad ornate white shield bearing a gold emblem and a short silver sword. Preserve face, hair, emblem, shield, sword, armor colors, silhouette. Arc the Lad III PS1-era tactical RPG feel: visible square pixels, limited shading and clean outline. FOUR columns × FOUR rows exactly sixteen full-body figures. Each row same view: front walk toward camera; left-facing profile walk left; right-facing profile walk right; rear view walk away. Four different phases of natural walk per row, alternating left/right foot and subtle arm/sword/shield swing; no attack. Equal scale, aligned feet, broad gutters, everything within own cell. Background real transparent alpha (not drawn checkerboard), no labels, grid, scene or cropping."
+    },
+    {
+      "nome": "Lu",
+      "arquivo": "lu-andar-v1.png",
+      "referencia": "art/importado/lu_final_0.png",
+      "prompt": "Use case: stylized-concept. 4x4 pixel-art walking animation sheet of Lu, strongly preserving attached game sprite as exact character identity. A tan male rogue with short black swept hair, dark charcoal layered coat and black armor with little gold details, short blade carried low. Dark clothes, short blade, hair, build and colors remain consistent in all sixteen frames. PS1 Arc the Lad III era tactical RPG sprites with crisp visible pixels, strong outline and limited tones. Four columns of natural walk phases per direction (left foot forward, passing, right foot forward, opposite passing), four rows: FRONT toward viewer, LEFT toward left, RIGHT toward right, BACK away. Distinct stride silhouettes not repeated still images. Compact character same size, aligned feet, full figure within each cell and wide transparent gutters. Actual RGBA transparent PNG, no checkerboard drawn in background, no scenery, text or grid."
+    },
+    {
+      "nome": "Lucca",
+      "arquivo": "lucca-andar-v1.png",
+      "referencia": "art/importado/lucca_final_0.png",
+      "prompt": "Use case: stylized-concept. New walking pixel sprite sheet for Lucca, exactly following attached existing game sprite's own visual identity: A young black-haired invoker with round brimmed black hat, red and gold ornate long robes over ivory, tiny golden rune charms floating near shoulders. Preserve black hat, dark hair, facial features, red-gold-ivory robe pattern and charm motifs. Do not replace with another mage. Arc the Lad III era PS1 RPG pixel clusters, outline, limited tones. 4 columns x 4 rows, 16 full-body frames. Rows: front facing toward viewer walking south; facing left and walking left; facing right and walking right; rear facing away walking north. Four walk phases with distinct alternate boots, knee bend, arms, and robe hem swing in each row. Same scale and anchor feet, generous clean empty gutters, all hat and accessories inside cells. True transparent alpha PNG with no drawn checker or scene, no text, borders, grid or crop."
+    },
+    {
+      "nome": "MV",
+      "arquivo": "mv-andar-v1.png",
+      "referencia": "art/importado/mv_final_0.png",
+      "prompt": "Use case: stylized-concept. Create 16 movement poses for MV matching reference game character identity: A young black-haired male swordsman in white-and-blue polished knight armor with long blue cape and large silver sword. Retain hairstyle, full white and blue armor, sword shape and silhouette. Arc the Lad III PS1 tactical RPG pixel art with crisp square blocks, limited shaded colors. Exact regular FOUR column × FOUR row sheet. Rows front toward viewer, left profile walking left, right profile walking right, back away; four distinct alternate foot-contact and passing phases per row. Sword travels low, never attacks. Equal figure scale and aligned feet, broad transparent gutters, nothing touching image edge. Genuine RGBA transparency with no checkerboard pattern drawn, no background, text, labels, grid."
+    },
+    {
+      "nome": "Niwa",
+      "arquivo": "niwa-andar-v1.png",
+      "referencia": "art/importado/niwa_final_0.png",
+      "prompt": "Use case: stylized-concept. Pixel-art walking sprite sheet for Niwa based on existing game sprite as exact identity reference. A cheerful tan male samurai with black hair tied back, round glasses, blue-and-orange robe, short katana at hip. Preserve glasses, smile, hairstyle, blue-orange robe and scabbard; no redesign. Crisp PS1 tactical RPG pixel clusters reminiscent of Arc the Lad III; clear outline and few palette tones. Exactly sixteen full-body walking images in FOUR columns and FOUR rows. Rows front walking toward viewer, left profile walking left, right profile walking right, back walking away. Four distinctly different alternating foot contact and passing poses in every row. Katana stays sheathed. Same scale and grounded anchor, large transparent gutters and no crop. Genuine RGBA alpha transparent background, no checkerboard, black/white background, text, scenery or grid."
+    },
+    {
+      "nome": "Reger",
+      "arquivo": "reger-andar-v1.png",
+      "referencia": "art/importado/reger_final_0.png",
+      "prompt": "Use case: stylized-concept. Original walk-cycle sprite sheet for Reger using attached game sprite as exact existing character visual reference. A dark-haired bearded male healer in white, blue and gold embroidered robe, tall flowering staff with pale green crystal. Preserve male face, complexion, hair, staff, white blue gold robe identity across every pose. Arc the Lad III era PS1 RPG pixel art with crisp pixel clusters, dark outline, limited shading. Exactly four columns by four rows, 16 full-body frames. Rows front toward viewer walking south, left-facing profile walking left, right-facing profile walking right, rear walking north. Columns alternate left-foot and right-foot stride contacts with two visibly distinct passing poses. Staff carried during walking without casting, robe responds to gait. Same scale, full staff and shoes inside each cell, aligned foot baseline and generous gutters. Genuine transparent alpha PNG, no checkerboard drawn, scenery, text, lines or crop."
+    },
+    {
+      "nome": "Ronin",
+      "arquivo": "ronin-andar-v1.png",
+      "referencia": "art/importado/ronin_final_0.png",
+      "prompt": "Use case: stylized-concept. Generate walking sprite sheet for Ronin, faithful to supplied current game sprite reference: A dark-haired bearded male lancer in turquoise and dark steel armor, slim spear held upright, blue-green scarf tail. Keep dark hair, beard, turquoise scarf and spear, sturdy armor, color identity. Arc the Lad III era PS1 RPG pixel sprite with clean square pixels, dark outline, limited material tones. Precisely SIXTEEN full-body figures arranged 4 columns x 4 rows, equal-width cells. Rows front walking toward camera, LEFT-facing walking left, RIGHT-facing walking right, back walking away. Four visibly distinct gait cycle phases per row; foot stride and scarf movement, spear carried upright, no attack. Consistent size and anchor, all spear tips and boots inside cells with wide gutters. Genuine transparent RGBA PNG with no checker pattern, background, grid, writing or crop."
+    },
+    {
+      "nome": "Thauan",
+      "arquivo": "thauan-andar-v1.png",
+      "referencia": "art/importado/thauan_final_0.png",
+      "prompt": "Use case: stylized-concept. Walk-cycle game sprite sheet for Thauan preserving the existing supplied game sprite's identity. A brown-skinned male bard with short curly hair and round spectacles in simple brown ochre tunic, carrying a wooden lute. Preserve warm brown skin, spectacles, curled hairstyle, lute shape, clothing palette. Arc the Lad III era PS1 RPG pixel art with visible square clusters and concise limited colors. Exactly SIXTEEN complete figures in a uniform FOUR-columns by FOUR-rows grid. Rows front walking toward camera, left-facing profile walking left, right-facing profile walking right, back walking away. Four distinct alternated leg/arm walk cycle frames per direction; carry lute across body, not actively playing. Consistent size, feet ground line, full lute and boots inside cell, ample transparent gutters. True alpha PNG background, no drawn checkerboard, scene, typography, grid or clipping."
+    },
+    {
+      "nome": "Tico",
+      "arquivo": "tico-andar-v1.png",
+      "referencia": "art/importado/tico_final_0.png",
+      "prompt": "Use case: stylized-concept. New four-direction walking sprite sheet for Tico, preserve exact attached current game sprite identity: A cheerful brown-skinned male monk with short dark hair, broad conical straw hat, white tunic and orange trousers. Keep warm skin, smile, conical straw hat, white tunic, orange trousers, bare-fist martial artist appearance. Crisp PS1 tactical RPG pixel art akin Arc the Lad III with dark outlines and limited colors. Exactly SIXTEEN full-body figures in a regular 4×4 sheet, four equal cells each row and column. Row 1 front walking toward viewer, row 2 left-facing walking left, row 3 right-facing walking right, row 4 back walking away. Four distinct phases per row: alternating left/right stepping and passing, arms swing naturally, straw hat stays on. Same scale and foot anchor, no clipped brim or boots, broad gutters. Genuine RGBA transparent background, absolutely no drawn checkerboard or scenery, no text, grid, labels."
+    }
+  ]
+}

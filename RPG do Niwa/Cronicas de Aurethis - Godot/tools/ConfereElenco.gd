@@ -38,7 +38,7 @@ func _init() -> void:
 						break
 				if not achou:
 					break
-			var u := UnitFactory.do_personagem(nome, String(bid), 8, pc)
+			var u := UnitFactory.do_personagem(nome, 8, pc)
 			if u.max_hp <= 0.0 or u.atk <= 0.0 or u.move_range <= 0:
 				print("  FALHA numero em %s/%s" % [nome, bid]); faltas += 1
 			if batalha_sem_hab(u):

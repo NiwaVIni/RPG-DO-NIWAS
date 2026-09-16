@@ -85,19 +85,32 @@ const ALCANCE_BASICO := {
 ## `arma_id` é o que o jogador equipou (ver `Armory`). Vazio significa "a arma
 ## de identidade" — e continua sendo o padrão, para todo chamador antigo
 ## (testes, folhas de contato, prévia de slot) sair exatamente como saía.
-static func do_personagem(nome: String, build_id: String, nivel: int,
+static func do_personagem(nome: String, nivel: int,
 		progresso: CharacterProgress = null, arma_id: String = "") -> TacticalUnit:
-	var build := BuildLibrary.obter(build_id)
+	## O CORPO vem da pessoa, e não do menu.
+	##
+	## Não há mais build para escolher: o cliente tirou o sistema em 13/09/2026
+	## (ADR-004). A curva, a mobilidade, o alcance e a paleta saem de
+	## `Identidades.PERFIL`, e a ÂNCORA (resistência e habilidade extra) é fixa
+	## por pessoa, em `Identidades.ancora`. `build_id` na unidade continua
+	## gravado, e é sempre o da âncora.
+	##
+	## Nome sem identidade (ferramenta, nome desconhecido) cai na build padrão:
+	## nunca teve perfil para consultar.
+	var build := BuildLibrary.obter(Identidades.ancora(nome) \
+		if Identidades.tem(nome) else BuildLibrary.PADRAO)
+	var tem_perfil := Identidades.tem(nome)
 	var u := TacticalUnit.new()
 	u.unit_name = nome
 	u.build_id = build.id
-	u.role_name = build.nome
+	u.role_name = NodeCatalog.classe_do_grid(nome) if tem_perfil else build.nome
 	u.is_ally = true
 	u.level = maxi(1, nivel)
 	u.exp_total = TacticalUnit.exp_para_nivel(u.level)
 
 	for stat in ["mhp", "mmp", "atk", "def", "mat", "mdf", "agi", "luk"]:
-		var valor := roundf(BuildLibrary.base_de(stat, u.level) * build.fator(stat))
+		var fator := Identidades.fator(nome, stat) if tem_perfil else build.fator(stat)
+		var valor := roundf(BuildLibrary.base_de(stat, u.level) * fator)
 		match stat:
 			"mhp": u.max_hp = valor
 			"mmp": u.max_mp = valor
@@ -110,11 +123,14 @@ static func do_personagem(nome: String, build_id: String, nivel: int,
 	u.hp = u.max_hp
 	u.mp = u.max_mp
 
-	u.move_range = build.mobilidade
-	u.attack_range = build.alcance
-	u.palette_key = build.paleta
-	## A identidade entra por cima da build, e só nos campos dela. Arma,
-	## adereço e traço são da PESSOA; cor, curva e papel continuam da build.
+	var perfil := Identidades.perfil(nome)
+	u.move_range = int(perfil.get("mobilidade", build.mobilidade))
+	u.attack_range = int(perfil.get("alcance", build.alcance))
+	u.palette_key = String(perfil.get("paleta", build.paleta))
+	## Arma, adereço e traço são da PESSOA — e agora a curva, a mobilidade, o
+	## alcance, a cor e o papel também são. O que sobrou da build está na
+	## ÂNCORA: a tabela de resistência e a habilidade extra, que são conteúdo
+	## escrito e não número de ficha.
 	u.arma = Identidades.arma(nome, "")
 	u.adereco = Identidades.adereco(nome, "")
 	u.traco = Identidades.traco(nome)
@@ -126,15 +142,23 @@ static func do_personagem(nome: String, build_id: String, nivel: int,
 	## cedo, e nada na tela explicaria por quê.
 	_equipar(u, arma_id)
 	u.definir_habilidades(_habilidades(build, progresso, nome))
-	## A resistencia vem da build, nao da pessoa: e mais uma coisa que a
-	## escolha do jogador decide, e nao a ficha do personagem.
-	u.resistencias = Elements.tabela_de_build(build.id)
+	## NINGUÉM do elenco tem resistência elemental. Decisão do cliente,
+	## 11/09/2026: os elementos saem do jogo.
+	##
+	## Aqui havia `u.resistencias = Elements.tabela_de_build(build.id)`, e era o
+	## único lugar em que o elemento de um golpe virava número contra um herói.
+	## `resistencias` fica vazio, `resistencia_a()` devolve neutro para tudo, e
+	## a conta de dano passa reto.
+	##
+	## O dicionário continua existindo e continua podendo ser preenchido à mão —
+	## ver `Elements`. É assim que as invocações do Lucca, que são a única
+	## exceção que o cliente manteve, ainda podem ter elemento.
 	u.visual_seed = _semente(nome)
 	u.facing = Vector2i(0, -1)
 
-	## A rede entra DEPOIS da build. A ordem importa: o no da rede soma um valor
-	## fixo, entao aplicá-lo antes faria o multiplicador da build ampliá-lo, e um
-	## mesmo no renderia o dobro em quem estivesse na build certa.
+	## A rede entra DEPOIS da curva. A ordem importa: o nó da rede soma um valor
+	## fixo, então aplicá-lo antes faria o multiplicador do perfil ampliá-lo, e
+	## um mesmo nó renderia mais em quem tivesse a curva mais alta.
 	_aplicar_rede(u, progresso)
 
 	## Os traços que mexem na FICHA entram aqui, depois de build, rede e
@@ -294,6 +318,13 @@ static func _aplicar_traco(u: TacticalUnit) -> void:
 			u.attack_range += 1
 			for s in u.skills:
 				s.alcance_max += 1
+		Identidades.CONTA_LONGA:
+			## O Aritmetico da fonte e o mais lento do jogo e o que enxerga mais
+			## longe. Os dois numeros aparecem na ficha, e o de baixo DOI: ele ja
+			## e o mais frouxo do elenco, e agora recua um passo mais devagar.
+			u.move_range = maxi(1, u.move_range - 1)
+			for s5 in u.skills:
+				s5.alcance_max += 1
 		Identidades.VENTO:
 			u.move_range += 1
 		Identidades.MARE:
@@ -348,7 +379,9 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	u.palette_key = "inimigo_" + ed.family.to_lower().replace(" ", "_")
 	u.skills = Bestiario.habilidades_de(ed)
 	u.skill = u.skills[0] if not u.skills.is_empty() else null
-	u.resistencias = Elements.tabela_de_familia(ed.family)
+	## Nem o bestiário: os elementos saíram do jogo em 11/09/2026, e com eles
+	## a tabela por família. O que decidia o dano aqui era
+	## `Elements.tabela_de_familia(ed.family)`.
 	u.visual_seed = _semente(ed.enemy_name)
 	u.facing = Vector2i(0, 1)
 	return u
@@ -358,8 +391,7 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 static func party_do_loadout(l: PartyLoadout) -> Array[TacticalUnit]:
 	var saida: Array[TacticalUnit] = []
 	for nome in l.ordem:
-		saida.append(do_personagem(nome, l.build_de(nome), l.nivel,
-			l.progresso_de(nome), l.arma_de(nome)))
+		saida.append(do_personagem(nome, l.nivel, l.progresso_de(nome), l.arma_de(nome)))
 	return saida
 
 

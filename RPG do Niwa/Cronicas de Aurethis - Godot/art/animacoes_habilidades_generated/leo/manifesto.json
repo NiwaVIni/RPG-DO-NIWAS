@@ -1,0 +1,108 @@
+{
+  "heroi": "Léo",
+  "arma": "espada_longa",
+  "habilidades": {
+    "ceifa": {
+      "id": "ceifa",
+      "nome": "Ronda do Juramento",
+      "arquivo": "ceifa.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "leo_corte_faminto": {
+      "id": "leo_corte_faminto",
+      "nome": "Estocada de Freio",
+      "arquivo": "leo_corte_faminto.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "leo_sangria": {
+      "id": "leo_sangria",
+      "nome": "Lâmina Arremessada",
+      "arquivo": "leo_sangria.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "leo_fio_de_luto": {
+      "id": "leo_fio_de_luto",
+      "nome": "Manto do Juramento",
+      "arquivo": "leo_fio_de_luto.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "leo_ceifa": {
+      "id": "leo_ceifa",
+      "nome": "Clemência",
+      "arquivo": "leo_ceifa.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "leo_lamina_muda": {
+      "id": "leo_lamina_muda",
+      "nome": "Lâmina Perfurante",
+      "arquivo": "leo_lamina_muda.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

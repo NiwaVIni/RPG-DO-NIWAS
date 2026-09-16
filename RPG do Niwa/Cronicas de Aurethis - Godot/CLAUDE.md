@@ -1,184 +1,302 @@
-# Memória de continuidade — Crônicas de Aurethis
+# CLAUDE.md — memória do projeto
 
-Este arquivo resume o contexto que uma nova sessão do Claude Code precisa
-preservar. As decisões marcadas como fechadas só devem ser alteradas com
-confirmação explícita do autor.
+**Porto das Velas — testado (15/09/2026):** a cena `scenes/previews/PortoContinuo.tscn` reproduz a referência do Codex (7 destinos, efeitos) com os 16 heróis e os 20 moradores; os 8 cenários de [CLAUDE_PORTO_DAS_VELAS_TESTES.md](CLAUDE_PORTO_DAS_VELAS_TESTES.md) passaram (`tests/porto_continuo_test.gd` 79/0, GIFs em `capturas/porto/`). Resultado por cenário em [Entrega-Porto-das-Velas](00-Coordenacao/Entrega-Porto-das-Velas.md). Escala (adulto da altura da porta da Casa) mantida por decisão do cliente em 15/09/2026.
 
-## Visão geral do projeto
+**Novo herói integrado (13/09/2026):** Mirim, Alquimista, substituiu o Vicent e o elenco voltou a 16 — ver ADR-018. Leia [CLAUDE_MIRIM_ALQUIMISTA.md](CLAUDE_MIRIM_ALQUIMISTA.md). As seis folhas de `art/herois_movimento_aprovacao/02-mirim/` estão recortadas por `tools/recorta_mirim.py` em `art/importado/mirim_alquimista_*` e ligadas em `ArteImportada.FOLHA_COMPLETA`; cadastro, roda, save e testes feitos. Alan aprovado visualmente pelo usuário; recorte e integração dele ainda não pedidos.
 
-`Crônicas de Aurethis` é um RPG tático por turnos, com movimentação em grade,
-alcance, terreno, efeitos elementais, habilidades e troca de personagens em
-batalha. A apresentação combina personagens 2D pequenos em billboard com
-cenários 3D simples de aparência PS1. A referência de sensação e escala é
-Arc the Lad III; todo conteúdo, arte, nomes e código do projeto devem continuar
-originais.
+**Entrega de invocações do Lucca (13/09/2026):** leia [CLAUDE_INVOCACOES_LUCCA.md](CLAUDE_INVOCACOES_LUCCA.md). As 16 folhas estão em `art/invocacoes_generated/originais/`. Regra explícita do usuário: invocação entra no campo, executa uma habilidade, sai e então encerra o turno do Lucca. Integração pendente.
+
+Contexto que uma nova sessão precisa para não pedir tudo de novo. Leia isto,
+depois [STATUS.md](STATUS.md), depois as **Pendências A a H** em
+[Registro de Decisões](00-Coordenacao/Registro-de-Decisoes.md).
+
+**As decisões abaixo estão fechadas. Não altere nem questione nenhuma sem
+confirmação explícita do cliente.**
+
+---
+
+## Visão geral
+
+**Crônicas de Aurethis** — RPG tático por turnos com batalha em grade, inspirado
+em **Arc the Lad III (PS1)**. Visual retrô: personagens 2D em billboard sobre
+cenário 3D low-poly de aparência PS1, montado por código. **Sprites autorais —
+nada copiado do original.**
+
+---
 
 ## Stack técnica
 
-- Godot 4.7.2, GDScript tipado; cena principal: `scenes/tactics/TacticsScene.tscn`.
-- Combate: `scripts/core/`, `scripts/tactics/` e `scripts/tactics3d/`.
-- Progressão: `scripts/progression/` (`NodeCatalog`, `ProgressionGraph`,
-  `CharacterProgress`).
-- Dados: `data/characters/`, `data/enemies/`, `data/skills/`.
-- Mundo e regiões: `scripts/mundo/` e `scripts/tactics/TerrainMaps.gd`, com
-  mapa-múndi navegável, rotas, vilas e travessia.
-- NPCs e vilas: `scripts/npc/` e `scripts/vila/`.
-- Arte importada: `art/importado/`; ferramentas de folhas e conferência em
-  `tools/`.
-- O visual PS1 em tempo de jogo vem dos shaders/materials próprios em
-  `addons/psx_style` e `scripts/tactics3d/PSXMaterial.gd`. `ps1_shader_mixer`
-  é apenas ferramenta de editor.
+| Item | Valor |
+|---|---|
+| Engine | **Godot 4.7.2 stable**, Forward Plus |
+| Linguagem | GDScript tipado |
+| Cena principal | `scenes/tactics/TacticsScene.tscn` |
+| Autoload | **um só**: `BattleManager` |
+| Viewport | 1920×1080, `stretch/mode=canvas_items`, `aspect=expand` |
+
+**Pastas** (a numeração `00-` a `99-` é documentação; o resto é Godot):
+
+```
+scripts/core/         regra base de combate
+scripts/tactics/      o coração tático — grade, IA, habilidades, identidades, mundo
+scripts/progression/  grid de nós por herói
+scripts/tactics3d/    câmera, HUD, terreno, sprites, material PSX
+scripts/battle3d/ ui/ npc/ vila/ mundo/
+data/characters|classes|enemies|skills/
+scenes/  tests/  tools/  art/  capturas/  addons/
+```
+
+**Plugins:** `psx_style` (os shaders que o jogo usa de verdade),
+`ps1_shader_mixer` (único habilitado, só editor), `psx_visuals_gd4`
+(**desligado de propósito** — o `AutoApply` quebra em `Sprite3D` uma vez por
+quadro). Detalhe em [Plugins-Instalados](02-Conhecimento/Plugins-Instalados.md).
+
+---
 
 ## Convenções de código
 
-- GDScript usa tabulação, tipagem estática sempre que possível e nomes novos do
-  domínio em português; nomes existentes em inglês permanecem compatíveis.
-- Comentários `##` explicam o motivo de uma decisão, não repetem a linha de
-  código.
-- Dados de domínio ficam em tabelas/recursos e regras puras ficam em classes
-  `RefCounted`, para poderem ser testadas sem abrir a janela.
-- A comunicação entre cenas segue “sinal sobe, chamada desce”; dependências são
-  injetadas pelo pai. Filhos não procuram pais com `get_node("../..")`.
-- Filhos de `Container` não recebem `position`/`size` manualmente; use
-  containers, `size_flags` e layout responsivo.
-- `SurfaceTool` é o padrão para malha estática gerada por código; `MultiMesh`
-  é reservado para repetição em massa, lembrando que não há culling por instância.
-- Antes de entregar uma mudança, importar o projeto sem erros, rodar as suítes
-  relevantes e produzir prova visual ou numérica. `TESTAR.bat` é o roteiro de
-  conferência técnica.
-- Ao versionar, usar `git add` com caminhos nomeados; não usar `git add -A` ou
-  `git add .` na árvore compartilhada.
+O que não é óbvio olhando os arquivos:
+
+- **Tabulação**; tipagem estática sempre que der.
+- **Português nos nomes de coisa nova do domínio, inglês onde já existe.**
+  `Condicoes` e `Identidades` convivem com `TacticalUnit` e `BattleGrid` — e
+  está certo assim; renomear custa mais do que a consistência vale.
+- **Comentário `##` explica o porquê, nunca o quê.** Número medido vai com a
+  procedência (vídeo, simulação, captura).
+- **Regra pura em `RefCounted`, dado de domínio em tabela/recurso.** Regra pura
+  não importa nada de cena — é o que permite rodar tudo em `--headless`.
+- Tabela que a IA edita fica em `const` no `.gd` (diff se revisa); tabela que o
+  designer edita fica em `.tres`.
+- **Sinal sobe, chamada desce.** Dependência entra por injeção. Nada de
+  `get_node("../..")`.
+- **Filho de `Container` nunca recebe `position`/`size` à mão.**
+- `SurfaceTool` é o padrão para malha estática. `MultiMesh` só para repetição em
+  massa — **sem culling por instância**.
+- **`git add` com caminho nomeado. Nunca `-A`, nunca `.`** — duas IAs na mesma
+  árvore.
+
+**Três armadilhas que este projeto já pagou:**
+
+1. `for k in [0.0, 1.0]` produz `k` **sem tipo** e derruba o arquivo inteiro em
+   silêncio. Use `for k: float in [...]`.
+2. `Dictionary.get(chave, padrao)` engole chave errada — já deixou dez inimigos
+   sem habilidade nenhuma.
+3. **Valor neutro parece configuração.** Um multiplicador em 1,0 pode ser
+   decisão ou esquecimento; escreva qual.
+
+Detalhe: [GDScript-Convenções](02-Conhecimento/GDScript-Convencoes.md).
+
+---
 
 ## Decisões de design já fechadas
 
-### Elenco fixo
+### Os 16 heróis
 
-Os 16 heróis são identidades distintas. Categoria é a função de combate e
-especialidade/identidade é o arquétipo principal:
+| # | Nome | Categoria | Especialidade |
+|---|---|---|---|
+| 1 | Alan | DPS Ranged | Machinista |
+| 2 | Bill | Healer | Sage — proteção, pouca cura |
+| 3 | Bradesko | DPS Mágico | Aritmético |
+| 4 | Gabideus | Tank | Marauder — tank de retaliação |
+| 5 | Juka | DPS Ranged | Ranger |
+| 6 | Kobbin | DPS Ranged | Orador |
+| 7 | Léo | Tank | Paladino — tank muralha |
+| 8 | Lu | DPS Físico | Ladino |
+| 9 | Lucca | DPS Mágico | Invocador |
+| 10 | MV | DPS Físico | Cavaleiro Sagrado |
+| 11 | Niwa | DPS Físico | Samurai |
+| 12 | Reger | Healer | White Mage — cura massiva |
+| 13 | Ronin | DPS Físico | Lancer |
+| 14 | Thauan | Healer | Bardo — só buffs e debuffs |
+| 15 | Tico | DPS Físico | Monge |
+| 16 | Mirim | Alquimista | Alquimista — itens e arremesso, **não cura** (ADR-018, na vaga do Vicent; categoria própria, decisão do cliente em 14/09) |
 
-| Herói | Categoria | Especialidade/identidade |
-|---|---|---|
-| Alan | DPS Ranged | Machinista |
-| Bill | Healer | Sage focado em proteções, com menos curas |
-| Bradesko | DPS Mágico | Aritmético |
-| Gabideus | Tank | Marauder Tank de Retaliação |
-| Juka | DPS Ranged | Ranger |
-| Kobbin | DPS Ranged | Orador |
-| Léo | Tank | Paladino Tank Muralha |
-| Lu | DPS Físico | Ladino |
-| Lucca | DPS Mágico | Invocador |
-| MV | DPS Físico | Cavaleiro Sagrado |
-| Niwa | DPS Físico | Samurai |
-| Reger | Healer | White Mage, cura massiva |
-| Ronin | DPS Físico | Lancer |
-| Thauan | Healer | Bardo Healer, apenas buffs e debuffs |
-| Tico | DPS Físico | Monge |
-| Vicent | Tank | Dark Knight Tank de ataque |
+- **Arma, adereço, assinatura e traço são únicos por herói.** Há teste que cobra.
+- **Nomes existentes ficam como estão.** `Hanz` e `Mirin` são nomes antigos e
+  não voltam. Cuidado: **Mirim** (com M, o Alquimista de 13/09/2026) é outra
+  pessoa e é nome vivo.
+- No código a tabela viva é `NodeCatalog.CLASSE_DO_GRID` + `CATEGORIA_DO_GRID`,
+  que bate com esta. `data/characters/*.tres` **não bate** — ver Pendência C.
 
-No código, os nomes canônicos são `Bradesko`, `Gabideus`, `Léo` e `Thauan`.
-`Hanz` é nome antigo e não deve voltar a aparecer. Arma, adereço, assinatura e
-traço de identidade são únicos por herói.
+### Sistema de habilidades
 
-### Habilidades e progressão
+- Grid de progressão **individual por herói**, estilo Sphere Grid / License Board.
+- **Não existe sistema de builds.** Cada herói tem identidade fixa dentro da sua
+  categoria.
+- Tipos de nó: atributo (permanente), ativa, passiva e **nó marco**.
+- **A curva de atributos é da PESSOA** (ADR-013): `Identidades.PERFIL` tem um
+  perfil por herói, derivado da especialidade. Nada que o jogador escolha muda
+  a curva de alguém.
+- **Os elementos saíram do jogo** (ADR-015). Ninguém tem resistência elemental,
+  nem herói nem monstro. A máquina continua de pé e testada, sem ser alimentada:
+  a única exceção que o cliente manteve são **as invocações do Lucca**.
+- Progressão majoritariamente linear, **25 a 35 nós por herói** (hoje: 32 em anéis).
+- É um **grafo com pré-requisitos**; o tabuleiro é só camada de UI.
+- Toda habilidade diz `ATIVA` ou `PASSIVA` e explica o efeito para quem nunca
+  jogou. O recurso mágico chama-se **Ânima** — nunca "MP" na tela.
 
-- Cada herói tem um grid individual, isolado dos demais, inspirado na mecânica
-  de progressão por nós adjacentes do Sphere Grid de FFX.
-- Não existe sistema de builds: a identidade e o caminho de habilidades são do
-  próprio herói; não criar slots ou papéis alternativos sem confirmação.
-- Os nós devem representar atributos, habilidades ativas e passivas, com
-  escolhas progressivas e habilidades fortes mais afastadas do núcleo.
-- As habilidades precisam indicar claramente se são `ATIVA` ou `PASSIVA` e
-  explicar o efeito para novos jogadores. `Ânima` é o nome do recurso de MP.
-- A habilidade de assinatura do herói permanece reconhecível mesmo quando a
-  progressão for expandida.
+### Sistema de batalha
 
-### Troca em batalha
+- **O grid e o layout de batalha NÃO se alteram.** Foram medidos no vídeo.
+- **A câmera não gira** (ADR-011). Quina única, grade retilínea na tela. Quem
+  vira é o personagem, pelo `facing`. Nenhum caminho de jogo escreve no ângulo —
+  nem tecla, nem enquadramento de golpe, nem animação ociosa.
+- Troca de personagem no meio da batalha: manter a lógica como está, com **uma
+  única mudança — quem entra em campo NÃO perde o turno**.
+- A troca não cura, não limpa recarga e não reconfigura a árvore em campo.
+- **Nomes dos personagens já existentes: manter.**
 
-O jogador pode substituir personagens durante a batalha, respeitando o slot do
-herói que entra. Quem entra ocupa a mesma casa e **não perde o turno**: a troca
-não consome a ação/turno atual. A rede de habilidades não é reconfigurada no
-meio da luta.
+### Estilo visual
 
-### Direção visual dos sprites
+- **Referência única: Arc the Lad III (PS1).** Não usar mais Final Fantasy
+  Resonance nem The Adventures of Elliot.
+- Proporção SD/chibi (2–2,5 cabeças, 105–115 px em pé), sombreamento chapado
+  (cel-shading simples), contorno consistente. **A arma não define a escala do
+  corpo.**
+- Canvas **128×160 px** por pose; 9 estados ativos, até 13 nas folhas expandidas,
+  em 3 vistas.
+- **Sprites autorais** — replicar a linguagem visual, **nunca** copiar assets.
+- **Todo sprite novo segue o mesmo canvas, paleta, contorno e sombreamento dos
+  que já existem.**
+- Arte importada se pole e integra; **não** virar modelo 3D moderno.
 
-- Personagens 2D/billboard pequenos sobre cenário 3D simples, com sensação de
-  diorama tático PS1.
-- Referência de escala e leitura: Arc the Lad III; não copiar assets, poses,
-  personagens, nomes ou composição.
-- Canvas-base atual: `128x160 px` por pose, corpo compacto/chibi de cerca de
-  2–2,5 cabeças e aproximadamente 105–115 px de altura em pé. A arma não pode
-  definir a escala do corpo.
-- Contorno escuro limpo, paleta limitada e contrastada, sombreamento
-  retrô-polido, arma legível e sombra oval pequena aplicada na cena.
-- O conjunto ativo trabalha com nove estados principais; as folhas expandidas
-  de design organizam até 13 poses (idle, costas, perfis, caminhada, guarda,
-  ataque, magia, dano, derrota e vitória). Não mudar o formato sem adaptar o
-  importador e a animação.
-- A arte importada deve ser polida e integrada; não transformar os heróis em
-  modelos 3D modernos.
+### Mapa-múndi
 
-### Mapa-múndi e biomas
+- **4 biomas:** Floresta, Deserto, Planície e Montanha Nevada.
+- Cada bioma com silhueta de terreno distinta, reconhecível de longe.
+- Bloqueios visuais de passagem entre biomas (ponte quebrada, portão, barreira
+  de gelo). **A lógica de desbloqueio é definida pelo cliente, não pela IA.**
+- Destino bloqueado continua visível na interface, com o motivo.
 
-O mapa-múndi tem quatro macrobiomas fechados: **floresta, deserto, planície e
-montanha nevada**. A passagem entre eles é bloqueada por terreno/rotas naturais
-e liberada por progressão e capacidade de travessia; destinos bloqueados devem
-continuar visíveis na interface com o motivo do bloqueio. No código atual essa
-regra é expressa pelo sistema mais detalhado de regiões, campos e meios
-(`a_pe`, `barca`, `corda`, `tunel`), que deve ser mantido coerente com os quatro
-macrobiomas quando o mapa for consolidado.
+### Nomes de classe
+
+Devem ser **originais**, do universo do jogo — sem nomes de classe de Final
+Fantasy ou de outros JRPGs conhecidos. **Esta regra hoje contradiz a tabela dos
+16 acima** (que usa Sage, Ranger, White Mage, Dark Knight, Lancer…) — ver
+Pendência E.
+
+---
 
 ## Status atual
 
-Implementado no código:
+### Implementado em código
 
-- Projeto Godot 4.7.2 jogável, com combate tático em grade, câmera, HUD,
-  alcance, terreno, dano, elementos, condições, IA, animações e testes.
-- 16 heróis cadastrados e carregados por `Identidades.gd`/`UnitFactory.gd`;
-  sprites importados e ferramentas de recorte, folhas de contato e conferência.
-- Grids pessoais ligados ao `ProgressionGraph`; `NodeCatalog.gd` contém perfis,
-  formatos e nós de cada herói. Bill possui uma lista ampliada de ações Sage,
-  adaptadas ao combate por turnos.
-- Mapa-múndi navegável com 12 regiões, 20 campos, rotas, provisões, quatro
-  meios de travessia, vilas, moradores e diálogos. A cena de vila reutiliza o
-  terreno/câmera/sprites do jogo.
-- Bestiário com 60 fichas (50 criaturas e 10 chefes), 24 famílias e testes de
-  balanço; a maior parte da arte própria de monstros ainda não existe.
-- Testes e ferramentas de captura em `tests/` e `tools/`; `TESTAR.bat` descreve
-  as cinco suítes e as folhas de conferência.
+- Godot 4.7.2 jogável de ponta a ponta: acampamento → mapa-múndi → campo/vila →
+  batalha. ~49.800 linhas em 120 arquivos `.gd`.
+- **Combate tático completo:** grade, alcance, terreno, 7 elementos, 7 condições
+  temporárias, recarga, ordem de turno, IA, animações.
+- **16 heróis** carregados por `Identidades.gd` e `UnitFactory.gd`, com arte
+  importada, recorte, folhas de contato e ferramentas de conferência.
+- **Grids pessoais** ligados ao `ProgressionGraph`, com 32 nós em anéis e formato
+  próprio por herói. A tela da árvore chega à ficha.
+- **Mapa-múndi:** 12 regiões, 20 campos, rotas, provisões, 4 meios de travessia.
+- **Vila:** ruas, fachadas, interiores mobiliados com paleta medida no vídeo,
+  porta que abre, 20 moradores, sistema de diálogo.
+- **Bestiário:** 60 fichas (50 criaturas + 10 chefes) em 24 famílias, com balanço
+  medido.
+- **5 suítes de teste** e ferramentas de captura. Medido em 11/09/2026:
+  **1237 passaram, 0 falharam.**
 
-Ainda é conceito, documentação ou parcialmente integrado:
+### Ainda é conceito, documento ou parcialmente integrado
 
-- O design aprovado pede ausência de builds, mas o código ainda contém
-  `BuildLibrary`, `CharacterProgress.build`, dois slots e telas de preparação.
-  Essa arquitetura precisa ser reconciliada com a decisão fechada antes de ser
-  tratada como definitiva.
-- A troca ainda marca a unidade que entra como `moved/acted` em
-  `TacticsBattle.gd`; portanto o comportamento implementado diverge da regra
-  fechada de não perder o turno.
-- Os quatro macrobiomas pedidos não estão representados como uma camada única
-  no código; hoje existem regiões/campos mais granulares e quatro meios de
+### NPCs autorais importados em 12/09/2026
+
+Foi colocado um primeiro pacote de 20 NPCs autorais em `art/npcs_generated/` (folhas completas) e em `art/importado/` (240 células 128×160 com alpha, 12 por NPC). O detalhamento dos IDs, a ordem das poses e o manifesto estão em `art/npcs_generated/AVISO_CLAUDE.md` e `cells-manifest.json`. A arte está pronta para revisão visual no Godot; os moradores ainda usam `SpriteFactory` até o mapeamento de arquétipos ser feito.
+
+**Confirmação para Claude:** os sprites foram enviados e estão disponíveis no projeto. Consulte também `CLAUDE_NPCS_ENVIADOS.md`.
+
+- **A arte própria do bestiário.** É o maior item em aberto. Com a câmera
+  afastada, Alcateia e Cardume voltam a ser o mesmo bicho. Os 10 chefes vêm
+  primeiro.
+- **Efeitos de habilidade que só têm nome e descrição:** invocação, algumas
+  condições além das 7, reflexo, alteração de ordem de turno, efeitos
+  persistentes.
+- **Os 4 macrobiomas** não existem como camada — hoje há 12 regiões e 4 meios de
   travessia.
-- A arte dos dez chefes e de várias famílias de monstros continua pendente;
-  há silhuetas/recoloração procedurais provisórias.
-- A lista documentada de habilidades é maior que os efeitos realmente
-  suportados por `TacticalSkill`/`TacticalCombat`; invocação, algumas condições,
-  reflexos, ordem de turno e efeitos persistentes precisam de implementação e
-  teste antes de serem considerados prontos.
+- **O ciclo de campanha** não está inteiramente fechado com todas as telas
+  alcançáveis.
+- **A história:** arco da campanha, antagonistas e papel dos 10 chefes —
+  `[A DEFINIR]`.
+
+### Onde o código contradiz as decisões acima
+
+Encontradas em 11/09/2026, **registradas e não alteradas**. Detalhe e o trabalho
+de cada uma em [Registro de Decisões](00-Coordenacao/Registro-de-Decisoes.md).
+
+| | O que diverge | Estado |
+|---|---|---|
+| ~~B~~ | o sistema de builds decidia a curva de todo o elenco | resolvida 11/09 (ADR-013); slots, build e trilha saíram do jogo em 13/09 (ADR-004) |
+| ~~G~~ | o kit do Bill era o Sage de Final Fantasy XIV | resolvida pelo Codex (ver STATUS.md) |
+| **D** | Os 4 macrobiomas pedidos não têm camada no código. | **com o Codex** |
+| ~~A~~ | a troca custava o turno | resolvida 11/09 |
+| ~~C~~ | as fichas `.tres` diziam as classes antigas | resolvida 11/09 |
+| ~~E~~ | nomes originais × tabela dos 16 | resolvida: a tabela manda (ADR-012) |
+| ~~F~~ | `Bradesco` × `Bradesko` | resolvida: arquivo com K, ids com C (saves) |
+| ~~H~~ | Ronin com espada na ficha e lança no desenho | resolvida 11/09 |
+
+**Builds fora do jogo (13/09/2026):** cada herói tem uma rede só
+(`PartyLoadout.progresso_de`, save versão 8), e a tela antes da batalha mostra só
+quem vai. Não reintroduzir slot, build ou trilha sem pedido explícito.
+
+---
 
 ## Pendências / próximos passos
 
-1. Corrigir a implementação da troca para que quem entra mantenha o turno,
-   atualizar HUD/ordem de turno e cobrir o caso com teste.
-2. Retirar ou redesenhar o fluxo de builds/slots conforme a decisão “sem builds”;
-   preservar somente o que for necessário para saves antigos, se confirmado.
-3. Consolidar os quatro macrobiomas no mapa-múndi e documentar exatamente qual
-   capacidade/progresso libera cada fronteira entre eles.
-4. Implementar e testar os efeitos de habilidades que hoje só têm nome e
-   descrição, priorizando os nós que alteram a estratégia real.
-5. Finalizar a arte própria dos monstros, sobretudo os dez chefes, e continuar o
-   polimento dos sprites/poses que ainda usam queda ou magia sintética.
-6. Completar o ciclo de campanha: acampamento → mapa-múndi → vila/campo →
-   preparação coerente → batalha → recompensa, com todas as telas alcançáveis.
-7. Manter as suítes verdes e produzir captura visual para cada mudança de
-   layout, sprite, grid ou cenário.
+Aguardando o cliente — nada disso é decisão de IA:
+
+1. ~~**Pendência B**~~ — resolvida: os perfis vieram pela ADR-013 e as builds
+   saíram em 13/09/2026.
+
+Trabalho liberado, em ordem:
+
+2. **Arte própria do bestiário**, os 10 chefes primeiro.
+3. **Implementar e testar os efeitos** que hoje só têm nome, priorizando os que
+   mudam a estratégia de verdade.
+4. **Terminar o polimento** da arte importada dos 16 — polir, não refazer.
+5. **Consolidar os 4 macrobiomas** (depende de D) e marcar as vilas nas 12
+   regiões.
+6. **Fechar o ciclo de campanha** com todas as telas alcançáveis.
+7. **Manter as suítes verdes** e produzir captura para toda mudança de layout,
+   sprite, grid ou cenário.
+
+---
+
+## Como se entrega neste projeto
+
+1. `godot --path . --headless --import` sem erro de script novo.
+2. As 5 suítes verdes.
+3. **Prova visual ou numérica.** Afirmar sem mostrar não conta como entrega.
+4. **Teste conferido por reversão** — desfaz o conserto e vê reprovar. Teste que
+   passa antes e depois não testa nada.
+
+**Suíte verde não prova tela certa.** Já houve onze personagens completos que não
+apareciam em lugar nenhum, 16 árvores prontas e invisíveis, e uma prova de layout
+que aprovava telas vazias.
+
+**Encontrou contradição entre decisão e código? Registra e pergunta. Não escolhe
+qual está certa.**
+
+Detalhe: [Definition of Done](05-Checklists/Definition-of-Done.md).
+
+---
+
+## Mapa da documentação
+
+| Procurando | Vá para |
+|---|---|
+| a fase atual | [STATUS.md](STATUS.md) |
+| por que uma decisão é assim | [Registro de Decisões](00-Coordenacao/Registro-de-Decisoes.md) |
+| os termos do jogo | [Glossário](00-Coordenacao/Glossario.md) |
+| o que vai para o Codex e o que vem para cá | [Roteamento de IAs](00-Coordenacao/Roteamento-de-IAs.md) |
+| como o código se organiza | [Arquitetura](01-Planejamento/Arquitetura.md) |
+| o que fazer em seguida | [Backlog](01-Planejamento/Backlog.md) |
+| a engine e as convenções | [02-Conhecimento/](02-Conhecimento/) |
+| as regras de desenho | [Referências Visuais](02-Conhecimento/Referencias-Visuais.md) |
+| a fase e o processo de um trabalho | [04-Desenvolvimento/](04-Desenvolvimento/) |
+| o histórico completo | [06-Logs/](06-Logs/) |
+
+**Ronin HD v2 (15/09/2026):** nove sprites 512x640 em art/importado/ronin_hd_v2, baseados em ronin_final_* para preservar cabelo escuro. Ler CLAUDE_RONIN_HD_TESTE.md; Diretor deve conferir poses, escala e movimentação antes de ativar no importador.
+
+
+**Ronin definitivo aprovado (15/09/2026):** usar art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png até _8.png como fonte oficial. A versão anterior foi preservada em art/importado_backup_ronin_antes_definitivo_20260915.
 

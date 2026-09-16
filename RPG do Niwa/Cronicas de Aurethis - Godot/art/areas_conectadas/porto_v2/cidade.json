@@ -1,0 +1,978 @@
+{
+  "version": 3,
+  "city": "Porto das Velas",
+  "status": "Prévia independente de continuidade; não ligada à campanha.",
+  "exterior": {
+    "image": "porto-exterior-continuo.png",
+    "size": [
+      2172,
+      724
+    ],
+    "camera_size": [
+      965.333333,
+      724
+    ],
+    "cameras": [
+      {
+        "id": "cais",
+        "name": "Cais",
+        "x": 0
+      },
+      {
+        "id": "mercado",
+        "name": "Mercado",
+        "x": 603.333333
+      },
+      {
+        "id": "lares",
+        "name": "Rua dos Lares",
+        "x": 1206.666667
+      }
+    ],
+    "walk_polygon": [
+      [
+        0.055,
+        0.63
+      ],
+      [
+        0.14,
+        0.575
+      ],
+      [
+        0.15,
+        0.603
+      ],
+      [
+        0.18,
+        0.606
+      ],
+      [
+        0.24,
+        0.61
+      ],
+      [
+        0.32,
+        0.63
+      ],
+      [
+        0.4,
+        0.615
+      ],
+      [
+        0.455,
+        0.6
+      ],
+      [
+        0.495,
+        0.568
+      ],
+      [
+        0.515,
+        0.545
+      ],
+      [
+        0.53,
+        0.5
+      ],
+      [
+        0.53,
+        0.445
+      ],
+      [
+        0.64,
+        0.46
+      ],
+      [
+        0.73,
+        0.54
+      ],
+      [
+        0.774,
+        0.577
+      ],
+      [
+        0.774,
+        0.636
+      ],
+      [
+        0.81,
+        0.636
+      ],
+      [
+        0.815,
+        0.612
+      ],
+      [
+        0.858,
+        0.65
+      ],
+      [
+        0.858,
+        0.61
+      ],
+      [
+        0.886,
+        0.61
+      ],
+      [
+        0.886,
+        0.665
+      ],
+      [
+        0.879,
+        0.672
+      ],
+      [
+        0.879,
+        0.765
+      ],
+      [
+        0.928,
+        0.768
+      ],
+      [
+        0.93,
+        0.797
+      ],
+      [
+        0.67,
+        0.81
+      ],
+      [
+        0.65,
+        0.68
+      ],
+      [
+        0.615,
+        0.565
+      ],
+      [
+        0.53,
+        0.565
+      ],
+      [
+        0.5,
+        0.755
+      ],
+      [
+        0.35,
+        0.77
+      ],
+      [
+        0.19,
+        0.74
+      ],
+      [
+        0.055,
+        0.71
+      ]
+    ],
+    "route": [
+      [
+        0.07,
+        0.675
+      ],
+      [
+        0.17,
+        0.67
+      ],
+      [
+        0.29,
+        0.7
+      ],
+      [
+        0.4,
+        0.69
+      ],
+      [
+        0.475,
+        0.615
+      ],
+      [
+        0.535,
+        0.53
+      ],
+      [
+        0.575,
+        0.505
+      ],
+      [
+        0.635,
+        0.525
+      ],
+      [
+        0.7,
+        0.625
+      ],
+      [
+        0.79,
+        0.7
+      ],
+      [
+        0.872,
+        0.725
+      ],
+      [
+        0.872,
+        0.635
+      ]
+    ],
+    "door": [
+      0.872,
+      0.635
+    ],
+    "door_radius": 35,
+    "return_position": [
+      0.872,
+      0.71
+    ],
+    "start": [
+      0.4,
+      0.69
+    ],
+    "sprite_height": 0.225,
+    "water_polygon": [
+      [
+        0.17,
+        0.925
+      ],
+      [
+        0.3,
+        0.944
+      ],
+      [
+        0.5,
+        0.962
+      ],
+      [
+        0.69,
+        0.985
+      ],
+      [
+        0.85,
+        0.991
+      ],
+      [
+        1,
+        0.987
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0.17,
+        1
+      ]
+    ],
+    "lights": [
+      [
+        0.168,
+        0.29
+      ],
+      [
+        0.325,
+        0.385
+      ],
+      [
+        0.797,
+        0.383
+      ],
+      [
+        0.9,
+        0.479
+      ]
+    ],
+    "walk_corridors": [
+      [
+        [
+          0.08,
+          0.68
+        ],
+        [
+          0.13,
+          0.68
+        ],
+        [
+          0.13,
+          0.575
+        ],
+        [
+          0.08,
+          0.575
+        ]
+      ],
+      [
+        [
+          0.53,
+          0.545
+        ],
+        [
+          0.565,
+          0.545
+        ],
+        [
+          0.565,
+          0.425
+        ],
+        [
+          0.532,
+          0.425
+        ]
+      ],
+      [
+        [
+          0.737,
+          0.65
+        ],
+        [
+          0.775,
+          0.65
+        ],
+        [
+          0.775,
+          0.52
+        ],
+        [
+          0.737,
+          0.52
+        ]
+      ]
+    ]
+  },
+  "interior": {
+    "image": "porto-estalagem.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "walk_polygon": [
+      [
+        0.4,
+        0.49
+      ],
+      [
+        0.56,
+        0.43
+      ],
+      [
+        0.67,
+        0.53
+      ],
+      [
+        0.8,
+        0.67
+      ],
+      [
+        0.79,
+        0.77
+      ],
+      [
+        0.595,
+        0.85
+      ],
+      [
+        0.595,
+        0.985
+      ],
+      [
+        0.395,
+        0.985
+      ],
+      [
+        0.395,
+        0.82
+      ],
+      [
+        0.32,
+        0.7
+      ],
+      [
+        0.34,
+        0.6
+      ]
+    ],
+    "door": [
+      0.5,
+      0.965
+    ],
+    "door_radius": 65,
+    "entry": [
+      0.5,
+      0.85
+    ]
+  },
+  "connections": [
+    [
+      "cais",
+      "mercado"
+    ],
+    [
+      "mercado",
+      "lares"
+    ],
+    [
+      "cais",
+      "oficina"
+    ],
+    [
+      "mercado",
+      "botica"
+    ],
+    [
+      "lares",
+      "casa"
+    ],
+    [
+      "lares",
+      "estalagem"
+    ]
+  ],
+  "continuity": "Cais, Mercado e Rua dos Lares usam a mesma textura e as mesmas coordenadas mundiais. Apenas o recorte da câmera muda. Entrada/saída da estalagem usa a mesma porta.",
+  "prompts": [
+    {
+      "asset": "porto-exterior-continuo.png",
+      "tool": "builtin imagegen",
+      "prompt": "Use case: stylized-concept. Asset: ONE continuous side-scrolling background of Porto das Velas, original JRPG town, wide 3:1 aspect ratio, ideally 3840x1280. Input 1 approved close market reference; input 2 residential and inn exterior reference. Rebuild them as ONE spatially coherent uninterrupted street, NOT separate panels. Essential camera: close elevated three-quarter near-orthographic PS1 prerendered textured retro look, NO distant overview, NO miniature city model, NO horizon. Buildings cropped at top; ordinary doors about 25% of image HEIGHT. Same scale everywhere and same upper-left daylight.\nLayout: continuous broad cobblestone promenade runs horizontally across entire image at 62%-86% height, absolutely unobstructed along entire length. Left third: working quay with warehouse and boat repair niche against upper buildings, stone seawall and narrow water strip along bottom. Middle third: market square with fish stall under blue-white striped awning against upper facade, a SMALL roofed well near lower edge at 88% height so it does not block street. Right third: domestic facades with blue-grey shutters, flower boxes, laundry near wall; one prominent INN facade at x=82% width with SINGLE WOODEN OPEN DOOR at y=58% height, cream awning, dark sign bearing a golden beer mug only. Direct clear paved path from promenade to this inn doorway. Low seawall runs continuously along entire bottom edge with rope moorings. Street ends at left/right outermost edges in small stone retaining walls; no other open exits or alleys going out the top. Three districts blend gradually through common buildings, same paving stones, continuous curb and seawall. Do not repeat same building three times, no repeated wells or repeated inns. Human-sized architecture, muted ochre plaster, dark timber, terracotta roof tiles, granular retro pixel-like texture. Empty of people. No written text, arrows, UI, panels, borders, labels. The purpose is to display three overlapping 4:3 camera windows across this one actual continuous painting, so every street and shared landmark MUST remain in one physically consistent place.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-08b901d3-7ef6-4a39-a3ab-ca9c4c805906.png"
+    },
+    {
+      "asset": "porto-estalagem.png",
+      "tool": "builtin imagegen",
+      "prompt": "Use case: precise-object-edit. Image 1 edit target: existing Porto inn interior. Image 2 continuity reference: continuous city with single inn entrance under cream awning and gold beer-mug sign at right. Update image 1 to be exactly the inside of that inn. Preserve the entire room layout, camera, scale, wood floors, fireplace left, tavern counter, right shop counter, stair, props and lighting. Change foreground central doorway to a SINGLE human-width wooden entrance matching exterior wooden door and light stone threshold; through doorway bottom show a small strip of the SAME grey cobblestone promenade seen in image 2, never a different city. Replace hanging sailboat emblem on upper-right wall with a GOLDEN BEER MUG matching exterior inn sign. Keep open central aisle. No people, no words, no UI. One 4:3 close JRPG exploration background, preserve retro PS1 granular textured style. Do not collage input2 into room, only match entrance materials and emblem.",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-f569fb13-a990-479e-8815-ed0b92f1f607.png"
+    },
+    {
+      "asset": "porto-oficina.png",
+      "tool": "builtin imagegen",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-3838eaca-fee9-422f-8074-919f5dc38ed6.png",
+      "prompt": "Use case: stylized-concept. Create ONE 4:3 close exploration room background inside the BOAT REPAIR WORKSHOP of the supplied original Porto das Velas town. Image1 is exact exterior identity and material reference, image2 approved room camera and pixel texture. This room is entered through the big open workshop door at far left of town. Same close elevated 3/4 near-orthographic JRPG PS1 granular textured prerendered art, no overview or dollhouse, walls cropped at image edges. Human scale: ordinary doorway around 28% of frame HEIGHT. A large partially built wooden boat hull sits against upper-left wall, timber ribs, workbench with tools along right wall, ropes, nets and barrels along walls, a small nautical chart pinned at back with no readable writing. Broad empty central stone and plank working aisle, open double entrance bottom-center with grey outdoor cobblestone visible beyond light stone threshold, matching exterior workshop. Warm earthy plaster and dark beams, upper-left daylight, no people. Objects stay out of central aisle from bottom door to back-center. No text, watermark, icons, frame or UI."
+    },
+    {
+      "asset": "porto-botica.png",
+      "tool": "builtin imagegen",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-6cfdf04e-2ac0-419c-b2aa-f909638ef3d2.png",
+      "prompt": "Use case: stylized-concept. ONE original JRPG 4:3 close exploration background, APOTHECARY interior in Porto das Velas. Inputs approved town exterior identity and inn room camera. Entered via small timber door between herb planters near the central residential facade. Same close elevated three-quarter near-orthographic PS1 prerendered granular texture, warm plaster, terracotta accents, grey-blue shutters, dark beams. One room only. Foreground single wooden open door bottom-center with pale stone threshold and tiny visible strip of same grey cobbled town street. Herb drying racks at upper-left, mortar and pestle on small table at left wall, rows of glass potion bottles and ceramic jars on back shelves. Merchant counter along upper-right, small copper still and kettle toward rear-left. Human-scale furniture and door (doorway ~25% image height), broad walkable central floor, no furniture across central path. Calm daylight upper-left, restrained amber lamps, no people, no text, no UI, no overhead miniature layout. The camera should feel inside the room at character scale."
+    },
+    {
+      "asset": "porto-casa.png",
+      "tool": "builtin imagegen",
+      "source": "C:\\Users\\Jennifer\\.codex\\generated_images\\01a09658-9c06-7893-b318-80a250e13c83\\exec-847e732d-edd2-44ae-b04e-def8ee5aac21.png",
+      "prompt": "Use case: stylized-concept. ONE 4:3 original JRPG close exploration background inside a modest FISHERMAN FAMILY HOUSE in Porto das Velas. Match input1 approved town facade (ochre plaster, dark timber, blue-grey shutters, flower boxes), input2 inn close three-quarter raised near-orthographic human-scale room camera and granular PS1 prerendered texture. A cozy single room with bed and chest against upper-right wall, compact hearth/fireplace against upper-left wall, simple family dining table along left edge, framed tiny seascape without text on back wall, wool rugs, fishing basket and folded nets by right wall. Clear wide central wooden-floor path. SINGLE open wooden entrance bottom-center, pale stone threshold with same grey street cobblestones visible below it. No entire house plan, walls cut at edges and ceiling removed. Door roughly quarter frame height, furniture life-size. Soft upper-left daylight plus hearth. No people, no words or interface. Keep center and entry clear for RPG sprites."
+    }
+  ],
+  "rooms": {
+    "estalagem": {
+      "image": "porto-estalagem.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "walk_polygon": [
+        [
+          0.4,
+          0.49
+        ],
+        [
+          0.56,
+          0.43
+        ],
+        [
+          0.67,
+          0.53
+        ],
+        [
+          0.8,
+          0.67
+        ],
+        [
+          0.79,
+          0.77
+        ],
+        [
+          0.595,
+          0.85
+        ],
+        [
+          0.595,
+          0.985
+        ],
+        [
+          0.395,
+          0.985
+        ],
+        [
+          0.395,
+          0.82
+        ],
+        [
+          0.32,
+          0.7
+        ],
+        [
+          0.34,
+          0.6
+        ]
+      ],
+      "door": [
+        0.5,
+        0.965
+      ],
+      "door_radius": 65,
+      "entry": [
+        0.5,
+        0.85
+      ],
+      "id": "estalagem",
+      "name": "Estalagem",
+      "sprite_height": 0.225,
+      "lights": [
+        [
+          0.11,
+          0.255
+        ],
+        [
+          0.563,
+          0.065
+        ]
+      ],
+      "fire": [
+        0.245,
+        0.208
+      ],
+      "nodes": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.5,
+          0.965
+        ],
+        [
+          0.5,
+          0.68
+        ],
+        [
+          0.52,
+          0.54
+        ]
+      ]
+    },
+    "oficina": {
+      "id": "oficina",
+      "name": "Oficina Naval",
+      "image": "porto-oficina.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sprite_height": 0.225,
+      "entry": [
+        0.5,
+        0.85
+      ],
+      "door": [
+        0.5,
+        0.965
+      ],
+      "door_radius": 65,
+      "walk_polygon": [
+        [
+          0.39,
+          0.98
+        ],
+        [
+          0.62,
+          0.98
+        ],
+        [
+          0.62,
+          0.86
+        ],
+        [
+          0.79,
+          0.8
+        ],
+        [
+          0.81,
+          0.66
+        ],
+        [
+          0.76,
+          0.54
+        ],
+        [
+          0.74,
+          0.42
+        ],
+        [
+          0.61,
+          0.36
+        ],
+        [
+          0.52,
+          0.48
+        ],
+        [
+          0.34,
+          0.53
+        ],
+        [
+          0.22,
+          0.58
+        ],
+        [
+          0.27,
+          0.7
+        ],
+        [
+          0.39,
+          0.79
+        ]
+      ],
+      "nodes": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.5,
+          0.965
+        ],
+        [
+          0.5,
+          0.67
+        ],
+        [
+          0.61,
+          0.54
+        ]
+      ],
+      "lights": [
+        [
+          0.09,
+          0.166
+        ],
+        [
+          0.963,
+          0.361
+        ]
+      ]
+    },
+    "botica": {
+      "id": "botica",
+      "name": "Botica das Ervas",
+      "image": "porto-botica.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sprite_height": 0.225,
+      "entry": [
+        0.5,
+        0.85
+      ],
+      "door": [
+        0.5,
+        0.965
+      ],
+      "door_radius": 65,
+      "walk_polygon": [
+        [
+          0.4,
+          0.98
+        ],
+        [
+          0.6,
+          0.98
+        ],
+        [
+          0.6,
+          0.84
+        ],
+        [
+          0.76,
+          0.79
+        ],
+        [
+          0.78,
+          0.66
+        ],
+        [
+          0.65,
+          0.52
+        ],
+        [
+          0.55,
+          0.42
+        ],
+        [
+          0.43,
+          0.43
+        ],
+        [
+          0.34,
+          0.57
+        ],
+        [
+          0.33,
+          0.72
+        ],
+        [
+          0.4,
+          0.84
+        ]
+      ],
+      "nodes": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.5,
+          0.965
+        ],
+        [
+          0.5,
+          0.66
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "lights": [
+        [
+          0.09,
+          0.165
+        ],
+        [
+          0.94,
+          0.158
+        ],
+        [
+          0.635,
+          0.285
+        ]
+      ],
+      "steam": [
+        0.39,
+        0.13
+      ]
+    },
+    "casa": {
+      "id": "casa",
+      "name": "Casa do Pescador",
+      "image": "porto-casa.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "sprite_height": 0.225,
+      "entry": [
+        0.5,
+        0.84
+      ],
+      "door": [
+        0.5,
+        0.965
+      ],
+      "door_radius": 65,
+      "walk_polygon": [
+        [
+          0.4,
+          0.98
+        ],
+        [
+          0.6,
+          0.98
+        ],
+        [
+          0.6,
+          0.85
+        ],
+        [
+          0.8,
+          0.82
+        ],
+        [
+          0.84,
+          0.65
+        ],
+        [
+          0.75,
+          0.51
+        ],
+        [
+          0.64,
+          0.43
+        ],
+        [
+          0.54,
+          0.39
+        ],
+        [
+          0.38,
+          0.4
+        ],
+        [
+          0.29,
+          0.62
+        ],
+        [
+          0.33,
+          0.74
+        ],
+        [
+          0.4,
+          0.82
+        ]
+      ],
+      "nodes": [
+        [
+          0.5,
+          0.84
+        ],
+        [
+          0.5,
+          0.965
+        ],
+        [
+          0.5,
+          0.67
+        ],
+        [
+          0.55,
+          0.5
+        ]
+      ],
+      "lights": [
+        [
+          0.108,
+          0.123
+        ],
+        [
+          0.89,
+          0.126
+        ]
+      ],
+      "fire": [
+        0.218,
+        0.223
+      ]
+    }
+  },
+  "portals": [
+    {
+      "id": "oficina",
+      "name": "Oficina Naval",
+      "camera": 0,
+      "position": [
+        0.1,
+        0.59
+      ],
+      "return_position": [
+        0.1,
+        0.66
+      ],
+      "anchor": 0,
+      "branch": [
+        [
+          0.1,
+          0.66
+        ],
+        [
+          0.1,
+          0.59
+        ]
+      ]
+    },
+    {
+      "id": "botica",
+      "name": "Botica das Ervas",
+      "camera": 1,
+      "position": [
+        0.548,
+        0.442
+      ],
+      "return_position": [
+        0.548,
+        0.51
+      ],
+      "anchor": 6,
+      "branch": [
+        [
+          0.548,
+          0.51
+        ],
+        [
+          0.548,
+          0.442
+        ]
+      ]
+    },
+    {
+      "id": "casa",
+      "name": "Casa do Pescador",
+      "camera": 2,
+      "position": [
+        0.756,
+        0.535
+      ],
+      "return_position": [
+        0.756,
+        0.62
+      ],
+      "anchor": 8,
+      "branch": [
+        [
+          0.756,
+          0.62
+        ],
+        [
+          0.756,
+          0.535
+        ]
+      ]
+    },
+    {
+      "id": "estalagem",
+      "name": "Estalagem",
+      "camera": 2,
+      "position": [
+        0.872,
+        0.635
+      ],
+      "return_position": [
+        0.872,
+        0.71
+      ],
+      "anchor": 10,
+      "branch": [
+        [
+          0.872,
+          0.71
+        ],
+        [
+          0.872,
+          0.635
+        ]
+      ]
+    }
+  ],
+  "animation": {
+    "water": true,
+    "lamps": true,
+    "fire": true,
+    "steam": true,
+    "dust": true,
+    "walk_frames": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "note": "Água e luzes calculadas em coordenadas mundiais para preservar continuidade."
+  }
+}

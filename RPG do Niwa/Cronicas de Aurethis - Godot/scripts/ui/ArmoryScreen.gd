@@ -286,7 +286,7 @@ func _linha_de_stat(rotulo: String, antes: float, depois: float) -> HBoxContaine
 ## É a prévia: nada aqui é gravado até o jogador apertar Enter.
 func _unidade(arma_id: String) -> TacticalUnit:
 	var p := _loadout.progresso_de(_nome)
-	return UnitFactory.do_personagem(_nome, p.build, _loadout.nivel, p, arma_id)
+	return UnitFactory.do_personagem(_nome, _loadout.nivel, p, arma_id)
 
 
 func _montar_lista() -> void:

@@ -37,7 +37,7 @@ func _ready() -> void:
 	## que builds diferentes ficam diferentes — que não é o que está em questão.
 	## Iguais em papel, tudo que sobrar de diferença é identidade.
 	for i in range(nomes.size()):
-		var u := UnitFactory.do_personagem(nomes[i], "vanguarda", 8)
+		var u := UnitFactory.do_personagem(nomes[i], 8)
 		_linha(folha, u, i, cel_l, cel_a)
 		print("  %-9s arma %-14s adereco %-18s traco %s" % [
 			nomes[i], u.arma, u.adereco, Identidades.traco_nome(nomes[i])])
@@ -88,7 +88,7 @@ func _medir_custo(nomes: Array) -> void:
 
 	## 1. Chegada de uma pessoa: as três vistas da pose parada mais o retrato.
 	SpriteFactory.limpar_cache()
-	var u0 := UnitFactory.do_personagem(String(nomes[0]), "vanguarda", 8)
+	var u0 := UnitFactory.do_personagem(String(nomes[0]), 8)
 	var t0 := Time.get_ticks_usec()
 	for vista: String in vistas:
 		SpriteFactory.sprite(u0, "parado", vista)
@@ -101,7 +101,7 @@ func _medir_custo(nomes: Array) -> void:
 	var t1 := Time.get_ticks_usec()
 	var n := 0
 	for nome: String in nomes:
-		var u := UnitFactory.do_personagem(nome, "vanguarda", 8)
+		var u := UnitFactory.do_personagem(nome, 8)
 		SpriteFactory.retrato(u)
 		for pose: String in SpriteFactory.POSES.keys():
 			for vista: String in vistas:

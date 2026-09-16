@@ -52,8 +52,6 @@ static func build_all() -> Dictionary:
 		_make("thauan_acorde_certeiro", "Acorde Certeiro", "Thauan", 2, B, "verde", "Ataque sonoro à distância com +10% de chance de crítico.", "single_enemy", 0.4, 0.9),
 		_make("thauan_ultimo_refrao", "Último Refrão", "Thauan", 5, A, "verde", "Onda sonora que ignora esquiva; crítico automático contra alvos com menos de 30% HP.", "single_enemy", 0.8, 1.7),
 
-		_make("vicent_lanca_gelo", "Lança de Gelo", "Vicent", 2, B, "azul", "Dano de gelo a um alvo.", "single_enemy", 0.0, 1.2),
-		_make("vicent_abismo_congelante", "Abismo Congelante", "Vicent", 5, A, "azul", "Dano de gelo em área com alta chance de congelar.", "all_enemies", 0.0, 2.2),
 
 		_make("bradesco_bola_fogo", "Bola de Fogo", "Bradesko", 2, B, "vermelho", "Dano de fogo a um alvo.", "single_enemy", 0.0, 1.2),
 		_make("bradesco_supernova", "Supernova", "Bradesko", 5, A, "vermelho", "Maior dano de fogo em área do grupo.", "all_enemies", 0.0, 3.0),
@@ -67,14 +65,14 @@ static func build_all() -> Dictionary:
 		_make("kobbin_provocar", "Provocar", "Kobbin", 2, B, "amarelo", "Força os inimigos a atacar Kobbin por 1 turno.", "self"),
 		_make("kobbin_muralha_inabalavel", "Muralha Inabalável", "Kobbin", 5, A, "amarelo", "Reduz todo o dano recebido pelo grupo em 50% por 3 turnos.", "all_allies"),
 
-		_make("niwa_golpe_lanca", "Golpe de Lança", "Niwa", 2, B, "amarelo", "Ataque físico básico com alcance estendido.", "single_enemy", 1.0),
+		_make("niwa_golpe_lanca", "Corte de Katana", "Niwa", 2, B, "amarelo", "Ataque físico básico com alcance estendido.", "single_enemy", 1.0),
 		_make("niwa_retribuicao", "Retribuição", "Niwa", 5, A, "amarelo", "Reflete o próximo grande golpe recebido, multiplicado.", "self"),
 
 		_make("bill_soco_rapido", "Soco Rápido", "Bill", 2, B, "verde", "Ataque físico rápido; Bill tende a agir entre os primeiros.", "single_enemy", 1.0),
 		_make("bill_punho_mil_ventos", "Punho dos Mil Ventos", "Bill", 5, A, "verde", "Combo de 6 golpes; cada acerto aumenta a Agilidade de Bill.", "single_enemy", 3.0),
 
-		_make("reger_chicotada", "Chicotada", "Reger", 2, B, "verde", "Dano físico a um alvo; reduz sua Defesa em 10%.", "single_enemy", 1.0),
-		_make("reger_danca_laminas", "Dança das Lâminas", "Reger", 5, A, "verde", "Reduz Ataque, Defesa e Agilidade de todos os inimigos em 25%.", "all_enemies"),
+		_make("reger_chicotada", "Luz que Fere", "Reger", 2, B, "verde", "Dano físico a um alvo; reduz sua Defesa em 10%.", "single_enemy", 1.0),
+		_make("reger_danca_laminas", "Oração de Juízo", "Reger", 5, A, "verde", "Reduz Ataque, Defesa e Agilidade de todos os inimigos em 25%.", "all_enemies"),
 
 		_make("juka_disparo_incendiario", "Disparo Incendiário", "Juka", 2, B, "vermelho", "Projétil de brasa disparado de uma arma de fogo compacta.", "single_enemy", 0.7, 0.6),
 		_make("juka_barragem_ancestral", "Barragem Ancestral", "Juka", 5, A, "preto", "Sequência de tiros rúnicos que varre todos os inimigos.", "all_enemies", 1.4, 1.1),
@@ -82,11 +80,11 @@ static func build_all() -> Dictionary:
 		_make("mv_cristal_fogo", "Cristal de Fogo", "MV", 2, B, "azul", "Invocação passiva: o grupo ganha bônus de Ataque enquanto ativa.", "all_allies"),
 		_make("mv_pacto_cristal", "Pacto de Cristal", "MV", 5, A, "azul", "Aplica ao grupo o bônus do último cristal usado.", "all_allies"),
 
-		_make("leo_cancao_coragem", "Canção de Coragem", "Léo", 2, B, "preto", "Aumenta o Ataque de todo o grupo.", "all_allies"),
-		_make("leo_sinfonia_caos", "Sinfonia do Caos", "Léo", 5, A, "preto", "Aplica uma redução forte e aleatória em todos os inimigos.", "all_enemies"),
+		_make("leo_cancao_coragem", "Juramento de Coragem", "Léo", 2, B, "branco", "Aumenta o Ataque de todo o grupo.", "all_allies"),
+		_make("leo_sinfonia_caos", "Veredito da Luz", "Léo", 5, A, "branco", "Aplica uma redução forte e aleatória em todos os inimigos.", "all_enemies"),
 
-		_make("tico_compasso_rapido", "Compasso Rápido", "Tico", 2, B, "branco", "Aumenta a velocidade de turno de um aliado.", "single_ally"),
-		_make("tico_compasso_acelerado", "Compasso Acelerado", "Tico", 5, A, "branco", "Concede um turno extra imediato para todo o grupo.", "all_allies"),
+		_make("tico_compasso_rapido", "Passo do Macaco", "Tico", 2, B, "branco", "Aumenta a velocidade de turno de um aliado.", "single_ally"),
+		_make("tico_compasso_acelerado", "Fôlego do Mosteiro", "Tico", 5, A, "branco", "Concede um turno extra imediato para todo o grupo.", "all_allies"),
 	]
 
 	var by_id: Dictionary = {}

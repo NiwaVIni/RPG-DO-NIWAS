@@ -50,13 +50,7 @@ static func loadout() -> PartyLoadout:
 	var l := PartyLoadout.sugestao()
 	for nome in l.elenco:
 		var quem := String(nome)
-		## Os DOIS slots, e não só o ativo. Trocar de slot é uma das coisas que
-		## se mostra, e um slot 2 na semente contaria a história errada: pareceria
-		## que o segundo plano é um recurso vazio em vez de um plano alternativo.
-		for i in range(PartyLoadout.SLOTS):
-			var p := l.slot_de(quem, i)
-			if p != null:
-				gastar(p, RESERVA)
+		gastar(l.progresso_de(quem), RESERVA)
 	return l
 
 

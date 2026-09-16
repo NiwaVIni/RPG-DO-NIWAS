@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1")
 character_name = "Kobbin"
-role_name = "Tanque"
-weapon = "Escudo e maça"
+role_name = "Orador"
+weapon = "Megafone de Orador"
 element = "Terra"
 class_data = ExtResource("2")
 subtype = "estavel"

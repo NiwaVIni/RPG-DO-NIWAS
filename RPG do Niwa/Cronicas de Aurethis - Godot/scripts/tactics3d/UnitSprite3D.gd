@@ -45,6 +45,26 @@ signal impacto()
 
 ## Balanço parado. Pequeno de propósito — é para a unidade não parecer congelada,
 ## não para chamar atenção.
+## O CORPO marca cada passo, e não só a perna.
+##
+## O cliente relatou em 12/09/2026 que os bonecos andavam sem mexer as pernas.
+## As pernas mexiam: a passada derivada abre uns 2 px na textura. O que as
+## apagava é o render — a batalha desenha a 540 de altura e o sprite passa por
+## mipmap, então 2 px de textura viram menos de um pixel de tela e somem na
+## média. De frente e de costas é pior, e em quem veste túnica não há perna
+## para ver.
+##
+## Movimento do corpo inteiro sobrevive a isso. Cada casa ganha DOIS quiques,
+## um por pé que pousa — `abs(sin)` sobre a fase do passo dá exatamente dois
+## montes por casa — e um BALANÇO de peso para o lado, perpendicular à direção
+## em que anda. O balanço troca de lado a cada meia casa e continua de uma casa
+## para a outra sem inverter, para o peso ir e voltar em vez de mancar.
+##
+## Valores em unidades de mundo. Três centésimos e meio de altura e quatro e
+## meio de lado dão entre dois e três pixels no alvo rebaixado: o bastante para
+## ler de longe, pouco para virar pula-pula.
+const PASSO_QUIQUE := 0.035
+const PASSO_BALANCO := 0.045
 const BOB_ALTURA := 0.026
 const BOB_PERIODO := 2.2
 ## Segundos por quadro do vaivem parado. Lento: respiracao, nao agitacao.
@@ -81,8 +101,9 @@ const CICLO_CORRIDA_IMPAR := ["correr_b", "correr_ar", "correr_a", "correr_ar"]
 ## porque uma rota curta é o passo de reposicionamento, que deve ler como
 ## cuidadoso, não como fuga.
 const CASAS_PARA_CORRER := 4
-## Quanto a corrida acelera o passo.
-const CORRIDA_VEL := 1.55
+## Quanto a corrida acelera o passo. Era 1,55 (10,2 casas/s); caiu junto com
+## `VEL_PASSO` a pedido do cliente (13/09/2026) e fica em ~6,4 casas/s.
+const CORRIDA_VEL := 1.4
 ## O ativo respira mais forte, e é assim que se acha quem é a vez sem HUD.
 const BOB_ATIVO := 2.6
 
@@ -90,7 +111,12 @@ const BOB_ATIVO := 2.6
 ## num tático ela acontece dezenas de vezes por batalha — cada décimo a
 ## mais vira espera acumulada. A fluídez veio dos quadros a mais, não de
 ## esticar o tempo; por isso dá para correr sem perder o passo.
-const VEL_PASSO := 6.6
+##
+## Desceu de 6,6 para 4,6 em 13/09/2026, a pedido do cliente: "muito rápido".
+## Com a caminhada desenhada o jogo dá UM PASSO POR CASA
+## (`ArteImportada.COLUNA_DA_CAMINHADA`), e 6,6 passos por segundo lia como
+## gente apressada, não como alguém se reposicionando.
+const VEL_PASSO := 4.6
 ## Velocidade com que o corpo gira para a direção nova. Rápido, mas não
 ## instantâneo: ver o personagem VIRAR é o que denuncia que ele foi pego pelas
 ## costas.
@@ -163,6 +189,8 @@ var _caindo := false
 ## Pose atual e trava temporaria. `_pose_presa` segura uma pose de acao pelo
 ## tempo do golpe; sem isso o vaivem parado voltaria no meio da animacao.
 var _pose := "parado"
+## Direção do passo atual no chão, para o balanço saber para que lado é "lado".
+var _dir_passo := Vector3.ZERO
 var _pose_presa := 0.0
 ## Segurando a posição: o repouso passa a ser a GUARDA em vez do parado.
 ##
@@ -335,6 +363,16 @@ func andando() -> bool:
 	return _andando
 
 
+## A pose que o corpo mostra AGORA.
+##
+## Existe para a medição poder perguntar. A folha de contato prova que os
+## quadros desenhados são distintos; esta função é a única forma de saber se o
+## jogo chega a pedir mais de um deles — e entre as duas coisas mora um ciclo
+## parado com a arte toda certa no disco.
+func pose_atual() -> String:
+	return _pose
+
+
 ## O pe no chao, sem o balanco nem o arco do passo.
 ##
 ## A camera segue ISTO, e nao `global_position`, porque `global_position` carrega
@@ -392,7 +430,15 @@ func definir_pose(nome: String, segurar := 0.0) -> void:
 ## emenda uma casa na seguinte sem costura visivel.
 func andar(rota: Array, encadeado := false) -> void:
 	if rota.size() <= 1:
-		animacao_terminou.emit()
+		## ADIADO, e não na hora. Relato do cliente (13/09/2026): "às vezes no
+		## início do turno eu não consigo movimentar, preciso abrir o grid e
+		## fechar". O cursor nasce em cima do herói; Enter ali é "ficar parado",
+		## a rota tem uma casa só, e o sinal saía DENTRO desta chamada — antes de
+		## a cena chegar no `await s.animacao_terminou` da linha seguinte. Ninguém
+		## escutava, a espera nunca acabava e a batalha ficava em ESPERA até a
+		## rede reabrir o menu. Adiado para o fim do quadro, o sinal chega depois
+		## de quem espera por ele.
+		animacao_terminou.emit.call_deferred()
 		return
 	_andando = true
 	## Rota longa vira CORRIDA.
@@ -439,6 +485,7 @@ func andar(rota: Array, encadeado := false) -> void:
 			## turno**. Andar de lado mostrando a mesma vista é estável de ler; o
 			## rodopio não era.
 			_passo_par = par
+			_dir_passo = Vector3(passo.x, 0.0, passo.z).normalized()
 			## A ESCALADA vale só na subida, e só na metade de cima do passo.
 			##
 			## O tempo a mais e o arco a mais já estavam aqui desde sempre — o
@@ -962,7 +1009,24 @@ func _process(delta: float) -> void:
 		var ritmo := BOB_PERIODO / (BOB_ATIVO if _ativo else 1.0)
 		bob = sin(_fase * TAU / ritmo) * BOB_ALTURA * (1.6 if _ativo else 1.0)
 
-	position = _base + _empurrao + Vector3(0.0, bob + _arco, 0.0)
+	## O corpo marcando o passo. Ver `PASSO_QUIQUE`.
+	##
+	## Fora da escalada: subir degrau é um gesto só, com o arco próprio, e
+	## quicar em cima dele faria a subida tremer. E fora de pose presa, pelo
+	## mesmo motivo que o balanço parado sai do golpe.
+	var passo_corpo := Vector3.ZERO
+	if _andando and not _escalando and _pose_presa <= 0.0:
+		var onda := sin(_passo_t * TAU)
+		passo_corpo.y = absf(onda) * PASSO_QUIQUE
+		var lado := Vector3(-_dir_passo.z, 0.0, _dir_passo.x)
+		passo_corpo += lado * onda * PASSO_BALANCO
+
+	## O balanço parado NÃO levanta o corpo (cliente, 13/09/2026: "os personagens
+	## flutuam no chão quando estão parados"). Subindo a placa inteira, os PÉS
+	## saíam do chão a cada respiro. A respiração fica no desenho — `parado` e
+	## `parado2`, tronco que desce com o pé plantado — e o `bob` só marca o
+	## contratempo da seta de vez.
+	position = _base + _empurrao + passo_corpo + Vector3(0.0, _arco, 0.0)
 	## O esmagamento vai na PLACA, e não no nó: o nó carrega a posição na
 	## grade e a sombra, e nenhum dos dois deve achatar junto com o corpo.
 	if _placa != null and not _caindo:

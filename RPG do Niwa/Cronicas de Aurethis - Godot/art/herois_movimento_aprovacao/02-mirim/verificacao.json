@@ -1,0 +1,44 @@
+[
+  {
+    "arquivo": "01-mirim-andar.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  },
+  {
+    "arquivo": "02-mirim-correr.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  },
+  {
+    "arquivo": "03-mirim-guarda-dano-esquiva.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  },
+  {
+    "arquivo": "04-mirim-itens.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  },
+  {
+    "arquivo": "05-mirim-pistola.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  },
+  {
+    "arquivo": "06-mirim-queda-vitoria.png",
+    "largura": 1254,
+    "altura": 1254,
+    "formato": "Format24bppRgb",
+    "alfa_canto": 255
+  }
+]

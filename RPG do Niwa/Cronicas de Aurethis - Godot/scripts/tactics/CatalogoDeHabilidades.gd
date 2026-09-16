@@ -30,6 +30,21 @@ extends RefCounted
 ## entre elenco e bestiário é outra coisa que um teste cobra.
 static func tabelas() -> Array[Dictionary]:
 	return [
+		## MONTADA, e não `HABILIDADES` cru. A camada
+		## `NodeCatalog.AJUSTES_DE_IDENTIDADE` troca o nome de 77 habilidades —
+		## é ela que diz "Mina Incendiária" onde a base ainda diz
+		## "alan_asa_de_brasa". Lendo a base crua, a busca procurava por nomes
+		## que o jogo não mostra mais e não achava nenhum dos que mostra.
+		##
+		## É a mesma falha que esta classe existe para impedir, uma volta mais
+		## fundo: não uma tabela fora da lista, mas uma CAMADA da tabela listada.
+		NodeCatalog.habilidades_do_grid(),
+		## E a BASE crua logo atrás, para o nome ANTIGO também achar.
+		##
+		## Vem depois de propósito: em empate quem responde é a montada, que é o
+		## nome que o jogo mostra. Guardar as duas custa umas dezenas de entradas
+		## no índice e paga por si na primeira vez que alguém pedir uma captura
+		## usando o nome que leu num documento de seis meses atrás.
 		NodeCatalog.HABILIDADES,
 		TacticalSkillbook.POR_PAPEL,
 		TacticalSkillbook.POR_FAMILIA,

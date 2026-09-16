@@ -1,0 +1,108 @@
+{
+  "heroi": "MV",
+  "arma": "florete",
+  "habilidades": {
+    "nota_sustentada": {
+      "id": "nota_sustentada",
+      "nome": "Luz de Amparo",
+      "arquivo": "nota_sustentada.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "mv_estribilho": {
+      "id": "mv_estribilho",
+      "nome": "Gume da Sentença",
+      "arquivo": "mv_estribilho.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "mv_contracanto": {
+      "id": "mv_contracanto",
+      "nome": "Corte de Expiação",
+      "arquivo": "mv_contracanto.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mv_floreio": {
+      "id": "mv_floreio",
+      "nome": "Astro Guia",
+      "arquivo": "mv_floreio.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mv_coro_final": {
+      "id": "mv_coro_final",
+      "nome": "Trovão Votivo",
+      "arquivo": "mv_coro_final.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "mv_desafinada": {
+      "id": "mv_desafinada",
+      "nome": "Queda dos Céus",
+      "arquivo": "mv_desafinada.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 3",
+      "por_casa": true
+    }
+  }
+}

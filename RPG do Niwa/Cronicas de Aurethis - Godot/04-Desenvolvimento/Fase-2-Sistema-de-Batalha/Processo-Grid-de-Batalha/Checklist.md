@@ -31,6 +31,10 @@ elemento importam mais que número bruto.
   - prova: `docs` de layout no [Diário](../../../06-Logs/Diario-de-Desenvolvimento.md); `scripts/ui/_prova_layout.gd`
 - `[x]` **8.** O boneco fica preso ao **chão**, e não à tela.
   - prova: captura em `capturas/`
+- `[x]` **9.** **A câmera não gira** (ADR-011, 11/09/2026): saíram as teclas
+  Q/E, o giro do golpe e o passeio ocioso. Quem vira é o personagem.
+  - prova: `capturas/_camera_parada_20260911/`; teste que lê o fonte e cobra as
+    três rotações pelo nome, mais a dica na tela
 
 ## O que NÃO faz parte deste processo
 

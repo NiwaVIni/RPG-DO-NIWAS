@@ -9,10 +9,8 @@ extends Node
 func _ready() -> void:
 	var falhas: Array[String] = []
 	var loadout := PartyLoadout.sugestao()
-	var alan := UnitFactory.do_personagem("Alan", loadout.build_de("Alan"),
-		loadout.nivel, loadout.progresso_de("Alan"))
-	var juka := UnitFactory.do_personagem("Juka", loadout.build_de("Juka"),
-		loadout.nivel, loadout.progresso_de("Juka"))
+	var alan := UnitFactory.do_personagem("Alan", loadout.nivel, loadout.progresso_de("Alan"))
+	var juka := UnitFactory.do_personagem("Juka", loadout.nivel, loadout.progresso_de("Juka"))
 
 	if alan.arma != "pistola":
 		falhas.append("Alan deveria usar pistola, mas veio com %s." % alan.arma)

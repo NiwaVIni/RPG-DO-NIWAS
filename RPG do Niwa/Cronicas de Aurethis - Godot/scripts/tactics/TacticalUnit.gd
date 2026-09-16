@@ -167,18 +167,31 @@ func turno_terminado() -> bool:
 func iniciar_turno() -> void:
 	moved = false
 	acted = false
+	## A provocação queima no COMEÇO do turno de quem provocou, e não no fim.
+	##
+	## É o que faz "provoca 2" querer dizer duas rodadas inteiras de inimigo: ele
+	## grita no turno dele, a provocação atravessa o turno de todo mundo, e só
+	## encolhe quando a vez volta para ele. Descontar no fim do próprio turno
+	## apagaria o grito antes de qualquer inimigo ter chance de responder a ele.
+	provocando = maxi(0, provocando - 1)
 	## `andou` só zera aqui, e não no fim do turno: ele precisa continuar valendo
 	## durante os turnos dos OUTROS, que é exatamente quando a Muralha é lida.
 	andou = false
 	girar_recargas()
-	## Maré (Vicent): 8% do MP de volta a cada turno DELA.
+	## Sede de Trevas (Vicent; a constante ainda se chama MARE, do nome antigo):
+	## 8% do MP de volta a cada turno DELE.
 	##
 	## Fica no começo do turno, e não no fim da rodada, porque é assim que
-	## o jogador conta o tempo — em turnos dela, como as recargas. E é
+	## o jogador conta o tempo — em turnos dele, como as recargas. E é
 	## percentual do MÁXIMO, então investir em MP na rede também aumenta a
 	## reposição: o traço cresce junto com a build em vez de virar migalha.
 	if tem_traco(Identidades.MARE) and max_mp > 0.0:
 		recuperar_mp(maxf(1.0, roundf(max_mp * 0.08)))
+
+
+## Turnos que ainda restam de provocação. Enquanto for maior que zero, a IA
+## inimiga prefere bater NESTA unidade — ver `TacticsAI.PESO_PROVOCADO`.
+var provocando: int = 0
 
 
 func encerrar_turno() -> void:

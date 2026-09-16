@@ -91,6 +91,56 @@ static func caminho(r: Alcance, origem: Vector2i, destino: Vector2i) -> Array[Ve
 	return saida
 
 
+## Caminho mais barato de onde a unidade ESTÁ até `destino`, pisando só nas
+## casas de `area` — o alcance do COMEÇO do turno.
+##
+## Existe para o andar livre (13/09/2026): dentro do turno a unidade anda quantas
+## vezes quiser pela área azul, e a área não cresce a cada passo. `caminho()` não
+## serve para isso porque reconstrói a partir da origem da varredura, e depois do
+## primeiro passo a unidade já não está lá.
+static func caminho_na_area(grid: BattleGrid, unidade: TacticalUnit, destino: Vector2i,
+		area: Alcance) -> Array[Vector2i]:
+	var saida: Array[Vector2i] = []
+	if area == null or not area.alcanca(destino) or not area.alcanca(unidade.cell):
+		return saida
+	var custos := {unidade.cell: 0}
+	var veio := {}
+	var abertos: Array[Vector2i] = [unidade.cell]
+	var fechados := {}
+	while not abertos.is_empty():
+		var melhor := 0
+		for i in range(1, abertos.size()):
+			if int(custos[abertos[i]]) < int(custos[abertos[melhor]]):
+				melhor = i
+		var atual: Vector2i = abertos[melhor]
+		abertos.remove_at(melhor)
+		if fechados.has(atual):
+			continue
+		fechados[atual] = true
+		if atual == destino:
+			break
+		for d in BattleGrid.CARDEAIS:
+			var viz: Vector2i = atual + d
+			if fechados.has(viz) or not area.alcanca(viz):
+				continue
+			if not grid.passagem_livre(unidade, atual, viz):
+				continue
+			var custo_tile := 1 if unidade.tem_traco(Identidades.PASSO_LEVE) else grid.custo(viz)
+			var novo := int(custos[atual]) + custo_tile
+			if not custos.has(viz) or novo < int(custos[viz]):
+				custos[viz] = novo
+				veio[viz] = atual
+				abertos.append(viz)
+	if not custos.has(destino):
+		return saida
+	var c := destino
+	while c != unidade.cell:
+		saida.push_front(c)
+		c = veio[c]
+	saida.push_front(unidade.cell)
+	return saida
+
+
 ## Anel de alcance por distância de Manhattan. Alcance de arma atravessa altura e
 ## abismo — quem checa se há alguém para acertar é quem chamou.
 static func anel(grid: BattleGrid, centro: Vector2i, minimo: int, maximo: int) -> Array[Vector2i]:

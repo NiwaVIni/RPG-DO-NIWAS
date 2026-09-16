@@ -1,10 +1,7 @@
 # Checklist — Troca de Personagem
 
-**Fase 2 — Sistema de batalha** · **Estado: ⚠️ entregue com dívida** ·
+**Fase 2 — Sistema de batalha** · **Estado: ✅ concluída** ·
 atualizado em 11/09/2026
-
-> ⚠️ **Este processo está em conflito aberto com a ADR-005.** Leia a Pendência A
-> antes de mexer em qualquer coisa aqui.
 
 ## Definição
 
@@ -24,39 +21,42 @@ quem entra chega inteiro e pode agir no mesmo turno.
   - prova: comentário e teste em `TacticsBattle.gd`
 - `[x]` **5.** A troca está alcançável na interface.
   - prova: `scripts/ui/TrocaEmCampo.gd`
-- `[!]` **6.** **Quem entra NÃO perde o turno.**
-  - **estado atual: o código faz o contrário.**
-- `[ ]` **7.** HUD e ordem de turno refletindo que quem entrou ainda pode agir.
-  - bloqueado pelo item 6
-- `[ ]` **8.** Teste conferido por reversão cobrindo o item 6.
-  - bloqueado pelo item 6
+- `[x]` **6.** **Quem entra NÃO perde o turno.**
+  - prova: `substituir` chama `iniciar_turno()` e a fase vai para `MOVER`
+- `[x]` **7.** HUD e ordem de turno refletindo que quem entrou ainda pode agir.
+  - prova: o alcance é recalculado da casa nova antes de a fase mudar
+- `[x]` **8.** Teste conferido por reversão cobrindo o item 6.
+  - prova: com `moved`/`acted` de volta, três asserts reprovam
+- `[x]` **9.** Uma troca por turno, explícita.
+  - prova: `_trocou_no_turno`; sem ele a troca encadeia e gira recarga de todo
+    o banco num turno só
 
-## Pendência A — o conflito, em detalhe
+## Como foi resolvido, em 11/09/2026
 
-**A ADR-005 diz:** quem entra em campo **não** perde o turno. Era a *única*
-mudança pedida sobre a lógica que já existia.
+A ADR-005 pedia uma mudança só: quem entra não perde o turno. O código fazia o
+contrário — `moved`, `andou` e `acted` entravam marcados — e trazia uma
+justificativa escrita: sem esse pedágio, a troca viraria um turno de graça.
 
-**O código faz:** em `scripts/tactics/TacticsBattle.gd`, função `substituir`,
-quem entra recebe `moved = true` e `acted = true` — ou seja, chega sem turno.
+**O argumento já estava respondido antes de ser escrito.** Quem fecha esse
+buraco é a JANELA, não o pedágio: `pode_substituir()` só abre a troca com a
+unidade da vez ainda intacta, então ninguém age e troca no mesmo turno. O
+pedágio era um segundo freio para um carro que já tinha parado.
 
-**E há uma justificativa escrita no arquivo defendendo isso:** que esse custo
-"é o que a impede de ser sempre a melhor jogada", e que sem ele — podendo andar,
-atacar e só então trocar — a substituição viraria um turno de graça.
+Hoje `substituir` chama `iniciar_turno()` — o mesmo que acontece com quem recebe
+a vez pela fila — e manda a fase para `MOVER`, com o alcance recalculado da casa
+nova. Sem esse recálculo o jogador veria o alcance de movimento de quem saiu.
 
-O argumento do código é honesto e pode até estar certo do ponto de vista de
-balanço. Mas **a decisão é do cliente, não do código.** Por isso nada foi
-alterado: está registrado e aguardando resposta.
+### O buraco que apareceu ao tirar o pedágio
 
-**A pergunta:** inverto o código para cumprir a ADR-005?
+O limite de **uma troca por turno** saía de graça do fato de quem entrava já
+chegar gasto. Tirado o pedágio, o limite foi junto, e o teste pegou na hora.
 
-Se a resposta for sim, o trabalho é:
-1. tirar `moved`/`acted` de quem entra em `substituir`;
-2. conferir que `pode_substituir()` continua coerente (hoje a troca só abre
-   enquanto a unidade da vez ainda não andou nem agiu);
-3. atualizar HUD e ordem de turno;
-4. teste conferido por reversão;
-5. rodar a simulação de balanço para ver o que a troca de graça faz com a
-   duração média das batalhas.
+Não era estético: `substituir` chama `iniciar_turno`, e `iniciar_turno` **gira
+as recargas**. Encadeando trocas, o jogador desceria uma recarga de cada pessoa
+do banco dentro de um turno só, e traria a primeira de volta com a assinatura
+pronta. O limite virou explícito, em `_trocou_no_turno`, zerado no começo de
+cada turno e marcado **antes** de `substituicao_feita` ser emitido — quem escuta
+o sinal pode perguntar `pode_substituir()` na mesma linha.
 
 ## O que NÃO faz parte deste processo
 

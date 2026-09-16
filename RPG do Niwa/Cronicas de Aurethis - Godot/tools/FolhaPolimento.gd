@@ -62,7 +62,7 @@ func _ready() -> void:
 	var medidas: Array[Dictionary] = []
 	for quem in nomes:
 		var nome := String(quem)
-		var u := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
+		var u := UnitFactory.do_personagem(nome, l.nivel,
 			l.progresso_de(nome))
 		var img := SpriteFactory.sprite(u, pose, vista).get_image()
 		medidas.append(_medir(nome, img))

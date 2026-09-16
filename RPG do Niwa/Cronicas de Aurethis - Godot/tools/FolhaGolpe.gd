@@ -77,7 +77,7 @@ func _ready() -> void:
 	var quebrados := 0
 	for linha in range(elenco.size()):
 		var nome := elenco[linha]
-		var u := UnitFactory.do_personagem(nome, "vanguarda", 8)
+		var u := UnitFactory.do_personagem(nome, 8)
 		if linha % 2 == 1:
 			_faixa(folha, linha * cel_a, cel_a, Color(0.24, 0.25, 0.31, 1.0))
 		## A separação entre o golpe e a magia, para o olho não ler as nove

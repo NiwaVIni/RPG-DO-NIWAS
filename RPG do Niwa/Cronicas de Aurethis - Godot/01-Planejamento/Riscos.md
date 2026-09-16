@@ -20,13 +20,15 @@ mais se nota.
 ---
 
 ## R-02 · Decisão fechada e código divergirem em silêncio
-**Probabilidade:** alta · **Impacto:** alto · **JÁ ACONTECEU — três vezes**
+**Probabilidade:** alta · **Impacto:** alto · **JÁ ACONTECEU — cinco vezes**
 
-A troca em campo, o sistema de builds e a tabela de classes estão os três
-divergindo do que foi decidido. Nenhuma dessas divergências apareceu num teste:
-todas passaram por meses de suíte verde.
+Cinco divergências foram achadas em 11/09/2026: a troca em campo, o sistema de
+builds, a tabela de classes, os nomes do kit do Bill e a arma do Ronin. As três
+primeiras nunca apareceram em teste nenhum — passaram por meses de suíte verde.
+Quatro foram consertadas no mesmo dia; **a do sistema de builds continua
+aberta**, porque consertá-la é rebalancear o elenco.
 
-**Mitigação:** as divergências viraram Pendências A a F no
+**Mitigação:** as divergências viraram Pendências, com ADR e teste, no
 [Registro de Decisões](../00-Coordenacao/Registro-de-Decisoes.md). A regra nova é
 que quem encontra contradição **registra e pergunta**, nunca escolhe qual está
 certa.
@@ -49,9 +51,10 @@ com a soleira desligada.
 ## R-04 · Duas IAs na mesma árvore de trabalho
 **Probabilidade:** média · **Impacto:** alto
 
-Codex e Claude Code editam o mesmo repositório. Hoje mesmo há ~30 arquivos
-modificados e não commitados. Um `git add -A` de qualquer uma das duas leva
-junto o trabalho inacabado da outra.
+Codex e Claude Code editam o mesmo repositório. Em 11/09/2026 havia ~30
+arquivos modificados e não commitados de uma sessão, enquanto a outra trabalhava
+— e os dois trabalhos acabaram no mesmo lote de commits. Um `git add -A` de
+qualquer uma das duas leva junto o trabalho inacabado da outra.
 
 **Mitigação:** `git add` sempre com caminho nomeado, nunca `-A` nem `.`. O
 [Roteamento de IAs](../00-Coordenacao/Roteamento-de-IAs.md) separa quem toca o
@@ -99,14 +102,21 @@ do cliente — backup de arte é barato comparado a redesenhar.
 ---
 
 ## R-08 · A referência virar cópia
-**Probabilidade:** baixa · **Impacto:** muito alto
+**Probabilidade:** alta · **Impacto:** muito alto · **JÁ ACONTECEU**
 
 Arc the Lad III é referência de escala e ritmo. Se um asset, pose ou nome
 atravessar a fronteira, o jogo deixa de poder ser publicado.
 
+**E já atravessou:** o kit inteiro do Bill em `NodeCatalog.gd` usa ~40 nomes
+copiados do job Sage de Final Fantasy XIV — Kardia, Dosis, Eukrasian Diagnosis,
+Haima, Physis, Soteria, Pneuma e outros, 63 ocorrências. A descrição em
+português por cima torna o problema menos visível na tela, mas o nome exibido
+continua sendo o da Square Enix. Ver **Pendência G**.
+
 **Mitigação:** ADR-002 é explícita — proporção e ritmo podem ser estudados,
 forma e nome não. Existe auditoria de texto de referência em
-`tests/ReferenceTextAudit.gd`.
+`tests/ReferenceTextAudit.gd`, e ela **não pegou este caso** — vale estendê-la
+para cobrir nome de habilidade, e não só texto de referência.
 
 ---
 

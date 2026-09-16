@@ -1,0 +1,108 @@
+{
+  "heroi": "Juka",
+  "arma": "rifle",
+  "habilidades": {
+    "tiro_de_ruptura": {
+      "id": "tiro_de_ruptura",
+      "nome": "Tiro de Ruptura",
+      "arquivo": "tiro_de_ruptura.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "juka_encontrao": {
+      "id": "juka_encontrao",
+      "nome": "Tiro na Perna",
+      "arquivo": "juka_encontrao.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "juka_muro_vivo": {
+      "id": "juka_muro_vivo",
+      "nome": "Tiro no Braço",
+      "arquivo": "juka_muro_vivo.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "juka_escudo_lancado": {
+      "id": "juka_escudo_lancado",
+      "nome": "Passo de Contrabandista",
+      "arquivo": "juka_escudo_lancado.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "juka_pedra_angular": {
+      "id": "juka_pedra_angular",
+      "nome": "Saque de Estrada",
+      "arquivo": "juka_pedra_angular.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "juka_baluarte": {
+      "id": "juka_baluarte",
+      "nome": "Rajada",
+      "arquivo": "juka_baluarte.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

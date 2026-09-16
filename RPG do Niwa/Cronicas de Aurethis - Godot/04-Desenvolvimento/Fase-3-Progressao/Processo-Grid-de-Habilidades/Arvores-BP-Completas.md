@@ -1,3 +1,17 @@
+> **Atenção ao ler.** Era `docs/Arvores_BP_Completas.md`, movido em 11/09/2026.
+> É o **contrato das dezesseis árvores** e continua sendo referência — o
+> `scripts/tactics/Condicoes.gd` aponta para ele.
+>
+> Mas está escrito por **classe antiga** (Guerreiro, Ladino, Mago, Clérigo,
+> Tanque, Monge, Atirador/Invocador, Bardo), e essa camada contradiz a tabela
+> fechada dos 16. **A tabela que manda é a da ADR-003.** Ver a Pendência C em
+> [Registro de Decisões](../../../00-Coordenacao/Registro-de-Decisoes.md).
+>
+> O documento "anterior" citado logo abaixo era `Sistemas_Detalhados_e_Conteudo.md`,
+> removido com a saída do RPG Maker (ADR-001).
+
+---
+
 # Sistemas Detalhados e Conteúdo — Parte 3
 ### Árvores de BP completas (Tier 1–4) dos 15 personagens restantes
 

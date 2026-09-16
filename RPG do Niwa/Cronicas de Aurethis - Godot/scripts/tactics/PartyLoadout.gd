@@ -16,10 +16,10 @@ extends RefCounted
 
 const CAMINHO := "user://loadout.json"
 
-## Quantos slots cada personagem tem. Dois é o que o jogo pede hoje; o código
-## abaixo não assume o número em lugar nenhum, então subir para três é só mudar
-## aqui e alargar a fita da tela de preparação.
-const SLOTS := 2
+## Desde a versão 8 (13/09/2026) cada herói tem UMA rede, e não dois slots de
+## build: ADR-004, reafirmada pelo cliente. Save antigo fica com o slot que
+## estava ativo.
+const VERSAO_SEM_BUILDS := 8
 
 ## Para onde o loadout é lido e gravado. É `static var` e não constante para os
 ## testes poderem apontar para um arquivo descartável: uma suíte que grava no
@@ -61,11 +61,9 @@ var elenco: Array[String] = []
 var exp_total: int = 0
 var nivel: int = 8
 
-## nome do personagem -> Array[CharacterProgress] de tamanho SLOTS.
+## nome do personagem -> CharacterProgress, a rede dele.
 ## Preenchido sob demanda: personagem que nunca foi editado não ocupa espaço.
-var slots: Dictionary = {}
-## nome do personagem -> índice do slot que entra em campo.
-var ativos: Dictionary = {}
+var redes: Dictionary = {}
 
 ## --- Progressão ---------------------------------------------------------------
 
@@ -139,50 +137,34 @@ var armas: Dictionary = {}
 ##
 ## Os cinco primeiros mantêm a combinação que o jogo já sugeria, para quem
 ## vinha de um save reconhecer o grupo.
+## Quem nasce no elenco. Constante, e não variável da sugestão, porque a migração
+## de save também confere quem entrou no elenco depois do save.
+const ELENCO_INICIAL: Array[String] = ["Lu", "Thauan", "Alan", "Lucca", "Bill",
+	"Kobbin", "Ronin", "Reger", "Tico", "Juka", "Bradesko", "MV", "Léo",
+	"Gabideus", "Niwa", "Mirim"]
+
+## Quem ocupou a vaga do Vicent (13/09/2026, ADR-018), e a versão de save a
+## partir da qual o elenco salvo já o conhece.
+const RECEBE_A_VAGA := "Mirim"
+const VERSAO_COM_MIRIM := 7
+
+
 static func sugestao() -> PartyLoadout:
 	var l := PartyLoadout.new()
 	l.nivel = 8
 	l.exp_total = TacticalUnit.exp_para_nivel(l.nivel)
 	l.arsenal = Armory.inicial()
-	var padrao := {
-		"Lu": ["vanguarda", "guerreiro_arcano"],
-		"Thauan": ["baluarte", "guardiao"],
-		"Alan": ["lamina", "errante"],
-		"Vicent": ["cinza", "guerreiro_arcano"],
-		"Lucca": ["vigilia", "guardiao"],
-		"Bill": ["lamina", "errante"],
-		"Kobbin": ["baluarte", "guardiao"],
-		"Ronin": ["vanguarda", "guardiao"],
-		"Reger": ["lamina", "errante"],
-		"Tico": ["vigilia", "guerreiro_arcano"],
-		"Juka": ["baluarte", "guardiao"],
-		"Bradesko": ["vanguarda", "errante"],
-		"MV": ["cantico", "guerreiro_arcano"],
-		"Léo": ["lamina", "guerreiro_arcano"],
-		"Gabideus": ["punho", "errante"],
-		"Niwa": ["raiz", "guardiao"],
-	}
-	## A lista sai de `Identidades`, e não de um vetor escrito à mão aqui:
-	## personagem novo passa a existir sozinho, sem ninguém lembrar de vir
-	## atualizar este arquivo.
 	for nome in Identidades.nomes():
-		if padrao.has(nome):
+		if ELENCO_INICIAL.has(nome):
 			l.elenco.append(String(nome))
 	## O grupo inicial de campo é ESCRITO, e não fatiado do elenco: `nomes()`
 	## vem em ordem alfabética, e fatiar dali daria os cinco primeiros do
 	## alfabeto em vez de cinco funções que se completam.
-	for nome in ["Lu", "Thauan", "Alan", "Vicent", "Lucca"]:
+	for nome in ["Lu", "Thauan", "Alan", "Gabideus", "Lucca"]:
 		if l.elenco.has(nome) and l.ordem.size() < EM_CAMPO:
 			l.ordem.append(nome)
 	for nome in l.elenco:
-		var d: Array = padrao[nome]
-		## O slot 1 já vem montado para haver o que jogar. O slot 2 nasce com a
-		## MESMA build e a mesma trilha de propósito: um segundo slot que já
-		## viesse diferente seria uma escolha que o jogo fez pelo jogador.
-		for i in range(SLOTS):
-			l.slots_de(nome)[i] = CharacterProgress.inicial(
-				nome, String(d[1]), l.nivel, String(d[0]))
-		l.ativos[nome] = 0
+		l.redes[nome] = CharacterProgress.inicial(nome, l.nivel)
 	return l
 
 
@@ -313,79 +295,27 @@ func armas_oferecidas(nome: String) -> Array[Dictionary]:
 	return saida
 
 
-## --- Slots -------------------------------------------------------------------
+## --- Rede --------------------------------------------------------------------
 
-## Os slots de um personagem, criados na hora se ainda não existirem. Devolver
-## sempre uma lista completa (e nunca `null`) é o que permite à tela e à fábrica
-## de unidades tratarem "nunca editou nada" como caso normal.
-func slots_de(nome: String) -> Array:
-	if not slots.has(nome):
-		var lista := []
-		for _i in range(SLOTS):
-			lista.append(CharacterProgress.inicial(
-				nome, NodeCatalog.TRILHA_PADRAO, nivel))
-		slots[nome] = lista
-	var lista2: Array = slots[nome]
+## A rede de um personagem, criada na hora se ainda não existir. Devolver sempre
+## uma rede (e nunca `null`) é o que permite à tela e à fábrica de unidades
+## tratarem "nunca editou nada" como caso normal.
+func progresso_de(nome: String) -> CharacterProgress:
+	if not redes.has(nome):
+		redes[nome] = CharacterProgress.inicial(nome, nivel)
+	var p: CharacterProgress = redes[nome]
 	## O nível do grupo pode ter mudado desde o save; os BP totais saem dele,
 	## então precisa acompanhar.
-	for p: CharacterProgress in lista2:
-		p.nivel = nivel
-	return lista2
-
-
-func slot_de(nome: String, i: int) -> CharacterProgress:
-	var lista := slots_de(nome)
-	return lista[clampi(i, 0, lista.size() - 1)]
-
-
-func slot_ativo(nome: String) -> int:
-	return clampi(int(ativos.get(nome, 0)), 0, SLOTS - 1)
-
-
-func definir_slot_ativo(nome: String, i: int) -> bool:
-	if i < 0 or i >= SLOTS:
-		return false
-	ativos[nome] = i
-	return true
-
-
-## --- Compatibilidade ---------------------------------------------------------
-##
-## O resto do jogo (fábrica de unidades, batalha, tela da rede) pergunta "qual é
-## a build/progressão deste personagem" e não precisa saber que existem slots.
-## Estas duas respondem sempre pelo slot ativo.
-
-func progresso_de(nome: String) -> CharacterProgress:
-	return slot_de(nome, slot_ativo(nome))
-
-
-func build_de(nome: String) -> String:
-	return progresso_de(nome).build
-
-
-func atribuir(nome: String, build_id: String) -> bool:
-	if not BuildLibrary.BUILDS.has(build_id):
-		return false
-	if not progresso_de(nome).definir_build(build_id):
-		return false
-	if not elenco.has(nome):
-		elenco.append(nome)
-	## Só entra em campo se ainda houver vaga. Antes, atribuir uma build
-	## empurrava a pessoa para o tabuleiro sem perguntar — o que fazia a
-	## tela da rede mudar quem entra na batalha, coisa que ela não deve
-	## decidir.
-	if not ordem.has(nome) and ordem.size() < EM_CAMPO:
-		ordem.append(nome)
-	return true
+	p.nivel = nivel
+	return p
 
 
 func remover(nome: String) -> void:
 	ordem.erase(nome)
 	elenco.erase(nome)
-	slots.erase(nome)
+	redes.erase(nome)
 	## A arma volta ao baú: perder o personagem não pode consumir o item.
 	desequipar(nome)
-	ativos.erase(nome)
 
 
 ## Troca duas posições da ordem de entrada. Importa porque a ordem decide de
@@ -405,16 +335,13 @@ func salvar() -> Error:
 	var f := FileAccess.open(caminho_ativo, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
-	var redes := {}
-	for nome in slots.keys():
-		var lista := []
-		for p: CharacterProgress in slots[nome]:
-			lista.append(p.para_dicionario())
-		redes[String(nome)] = lista
+	var gravadas := {}
+	for nome in redes.keys():
+		gravadas[String(nome)] = (redes[nome] as CharacterProgress).para_dicionario()
 	f.store_string(JSON.stringify({
-		"versao": 6, "ordem": ordem, "elenco": elenco, "nivel": nivel,
+		"versao": VERSAO_SEM_BUILDS, "ordem": ordem, "elenco": elenco, "nivel": nivel,
 		"exp_total": exp_total,
-		"slots": redes, "ativos": ativos,
+		"redes": gravadas,
 		"arsenal": arsenal, "armas": armas,
 		"mundo": mundo.para_dicionario(),
 	}, "  "))
@@ -439,6 +366,29 @@ static func carregar() -> PartyLoadout:
 		push_warning("loadout.json ilegível; usando a sugestão inicial.")
 		return sugestao()
 
+	## O Vicent saiu e o Mirim entrou na vaga dele (ADR-017 e ADR-018). Quem
+	## estava EM CAMPO com o Vicent recebe o Mirim na mesma posição, para o grupo
+	## continuar com cinco. A arma equipada no Vicent volta ao baú (logo abaixo)
+	## e a rede dele NÃO passa para o Mirim: os nós eram de outra roda, e o BP sai
+	## do nível do grupo, então nada que o jogador ganhou se perde.
+	var versao_salva := int(dados.get("versao", 0))
+	if dados.get("ordem") is Array:
+		var i_vicent: int = (dados["ordem"] as Array).find("Vicent")
+		if i_vicent >= 0:
+			if (dados["ordem"] as Array).has(RECEBE_A_VAGA):
+				(dados["ordem"] as Array).remove_at(i_vicent)
+			else:
+				dados["ordem"][i_vicent] = RECEBE_A_VAGA
+	if dados.get("elenco") is Array:
+		dados["elenco"].erase("Vicent")
+	var armas_salvas: Variant = dados.get("armas", {})
+	if armas_salvas is Dictionary and armas_salvas.has("Vicent"):
+		var retirada := String(armas_salvas["Vicent"])
+		if dados.get("arsenal") is Dictionary and Armory.tem(retirada):
+			dados["arsenal"][retirada] = int(dados["arsenal"].get(retirada, 0)) + 1
+	for campo in ["redes", "slots", "ativos", "armas", "builds", "progressao"]:
+		if dados.get(campo) is Dictionary:
+			dados[campo].erase("Vicent")
 	var l := PartyLoadout.new()
 	l.nivel = int(dados.get("nivel", 8))
 	## Save anterior à versão 5 não tem bolsa de EXP: naquele tempo o nível
@@ -460,6 +410,11 @@ static func carregar() -> PartyLoadout:
 	for nome in l.ordem:
 		if not l.elenco.has(nome):
 			l.elenco.append(nome)
+	## Save de antes do Mirim: ele chega no BANCO. Só para save anterior à
+	## versão 7 — num save novo, um elenco sem ele é escolha gravada, e não
+	## esquecimento.
+	if versao_salva < VERSAO_COM_MIRIM and not l.elenco.has(RECEBE_A_VAGA):
+		l.elenco.append(RECEBE_A_VAGA)
 
 	## Save anterior à versão 4 não tem arsenal: o jogador daquele save nunca
 	## teve arma nenhuma para perder, então recebe o baú inicial inteiro e
@@ -471,8 +426,13 @@ static func carregar() -> PartyLoadout:
 	## chave faltando, tipo errado e regiao que nao existe mais, um caso por vez.
 	l.mundo = ProgressoMundo.de_dicionario(dados.get("mundo", null))
 
-	if dados.has("slots"):
-		l._ler_slots(dados)
+	## Três formatos de rede, do mais novo ao mais velho. Quem não aparece em
+	## nenhum (o Mirim num save de antes dele, por exemplo) nasce com a rede
+	## intocada em `progresso_de`, na primeira vez que alguém perguntar.
+	if dados.get("redes") is Dictionary:
+		l._ler_redes(dados["redes"])
+	elif dados.get("slots") is Dictionary:
+		l._migrar_de_slots(dados)
 	else:
 		l._migrar_de_v1(dados)
 	return l
@@ -497,39 +457,38 @@ func _ler_arsenal(dados: Dictionary) -> void:
 			armas[String(nome)] = id2
 
 
-func _ler_slots(dados: Dictionary) -> void:
-	var redes: Dictionary = dados.get("slots", {})
-	for nome in redes.keys():
-		var lista: Variant = redes[nome]
-		if typeof(lista) != TYPE_ARRAY:
-			continue
-		var destino := slots_de(String(nome))
-		for i in range(mini(SLOTS, (lista as Array).size())):
-			var d: Variant = lista[i]
-			if typeof(d) == TYPE_DICTIONARY:
-				destino[i] = CharacterProgress.de_dicionario(String(nome), d, nivel)
-	var quais: Dictionary = dados.get("ativos", {})
-	for nome in quais.keys():
-		definir_slot_ativo(String(nome), int(quais[nome]))
-
-
-## Save anterior aos slots: a build morava num dicionário à parte e havia uma
-## progressão só. Vira o slot 1; o slot 2 nasce como cópia, para o jogador achar
-## o que tinha exatamente onde deixou e ganhar o segundo de brinde.
-func _migrar_de_v1(dados: Dictionary) -> void:
-	var builds: Dictionary = dados.get("builds", {})
-	var redes: Dictionary = dados.get("progressao", {})
-	for nome in ordem:
-		var id := String(builds.get(nome, BuildLibrary.PADRAO))
-		if not BuildLibrary.BUILDS.has(id):
-			id = BuildLibrary.PADRAO
-		var destino := slots_de(nome)
-		var d: Variant = redes.get(nome, null)
+## Versão 8 em diante: uma rede por nome.
+func _ler_redes(salvas: Dictionary) -> void:
+	for nome in salvas.keys():
+		var d: Variant = salvas[nome]
 		if typeof(d) == TYPE_DICTIONARY:
-			destino[0] = CharacterProgress.de_dicionario(nome, d, nivel, id)
-		else:
-			destino[0] = CharacterProgress.inicial(
-				nome, NodeCatalog.TRILHA_PADRAO, nivel, id)
-		for i in range(1, SLOTS):
-			destino[i].copiar_de(destino[0])
-		ativos[nome] = 0
+			redes[String(nome)] = CharacterProgress.de_dicionario(String(nome), d, nivel)
+
+
+## Save das versões 3 a 7, com dois slots por pessoa. Fica a rede do slot que
+## estava ATIVO — é a que o jogador levava para a batalha. A do outro slot sai;
+## os BP dela não se perdem, porque BP sai do nível do grupo e não do nó.
+func _migrar_de_slots(dados: Dictionary) -> void:
+	var salvas: Dictionary = dados["slots"]
+	var quais: Variant = dados.get("ativos", {})
+	for nome in salvas.keys():
+		var lista: Variant = salvas[nome]
+		if typeof(lista) != TYPE_ARRAY or (lista as Array).is_empty():
+			continue
+		var k := 0
+		if quais is Dictionary:
+			k = clampi(int((quais as Dictionary).get(nome, 0)), 0, (lista as Array).size() - 1)
+		var d: Variant = (lista as Array)[k]
+		if typeof(d) == TYPE_DICTIONARY:
+			redes[String(nome)] = CharacterProgress.de_dicionario(String(nome), d, nivel)
+
+
+## Save anterior aos slots: havia uma progressão só, num dicionário à parte.
+func _migrar_de_v1(dados: Dictionary) -> void:
+	var antigas: Variant = dados.get("progressao", {})
+	if not (antigas is Dictionary):
+		return
+	for nome in ordem:
+		var d: Variant = (antigas as Dictionary).get(nome, null)
+		if typeof(d) == TYPE_DICTIONARY:
+			redes[nome] = CharacterProgress.de_dicionario(nome, d, nivel)

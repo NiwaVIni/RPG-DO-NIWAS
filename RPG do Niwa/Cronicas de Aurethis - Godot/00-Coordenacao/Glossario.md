@@ -63,10 +63,13 @@ turno e as que multiplicam um atributo.
 ## Nomes canônicos dos 16
 
 Escreva assim, sempre: **Alan, Bill, Bradesko, Gabideus, Juka, Kobbin, Léo, Lu,
-Lucca, MV, Niwa, Reger, Ronin, Thauan, Tico, Vicent.**
+Lucca, MV, Mirim, Niwa, Reger, Ronin, Thauan, Tico.**
+
+O **Mirim** (Alquimista) entrou em 13/09/2026 na vaga do **Vicent**, que saiu do
+projeto (ADR-017 e ADR-018).
 
 Nomes antigos que **não devem voltar**: `Hanz` (virou Thauan) e `Mirin` (virou
-Tico). Cuidado com duas grafias que sobrevivem em arquivos:
+Tico). `Mirin`, com N, não é o `Mirim`, com M. Cuidado com duas grafias que sobrevivem em arquivos:
 `data/characters/Bradesco.tres` e os ids `bradesco_*` usam **c**, enquanto o
 nome exibido é **Bradesko** com **k**. Ver a pendência de grafia no
 [Registro de Decisões](Registro-de-Decisoes.md).

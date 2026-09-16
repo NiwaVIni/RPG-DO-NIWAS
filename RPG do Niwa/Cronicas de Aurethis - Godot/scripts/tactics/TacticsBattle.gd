@@ -59,6 +59,20 @@ var inimigos: Array[TacticalUnit] = []
 ## contam para o alcance de ninguém. Só existem para serem chamadas.
 var banco: Array[TacticalUnit] = []
 
+## Uma troca por turno, e por que isto precisou virar uma variável.
+##
+## Antes de 11/09/2026 o limite saía de graça: quem entrava chegava com
+## `moved`/`acted` marcados, e `pode_substituir` recusava a segunda troca ao ver
+## a unidade já gasta. Tirado o pedágio do turno, o limite foi junto — e o
+## teste pegou na hora.
+##
+## O buraco não era estético. `substituir` chama `iniciar_turno` em quem entra,
+## e `iniciar_turno` GIRA AS RECARGAS. Encadeando trocas, o jogador descontaria
+## uma recarga de cada pessoa do banco dentro de um único turno, e traria de
+## volta a primeira com a assinatura pronta. A troca é uma jogada; um moedor de
+## recarga é outra coisa.
+var _trocou_no_turno := false
+
 ## Todo o EXP derrubado nesta batalha, some quem der o golpe final.
 ##
 ## Existe porque a recompensa ia SÓ para quem matou, e o nível do jogo é do
@@ -73,6 +87,12 @@ var inventario: Inventory = null
 ## Alcance recalculado ao entrar em MOVER. Guardado porque o cursor consulta a
 ## cada tile e refazer Dijkstra a cada quadro seria desperdício.
 var alcance: GridPathfinder.Alcance = null
+
+## A casa em que o turno da unidade começou. Com o andar livre, `andou` é
+## "terminou fora daqui", e não "deu algum passo" — decisão do cliente
+## (13/09/2026): quem volta exatamente para a origem ainda pode trocar e ainda
+## conta como parado para a Muralha.
+var origem_do_turno := Vector2i.ZERO
 
 ## Tiles secretos já disparados, para não repetir a descoberta.
 var _segredos_achados: Dictionary = {}
@@ -222,6 +242,9 @@ func _proxima_unidade() -> void:
 	## Regra que fica: **sinal anuncia estado pronto.** Um sinal emitido no meio
 	## da montagem obriga todo mundo que escuta a saber em que meio ele foi
 	## emitido, e ninguém sabe.
+	## A janela de troca reabre a cada turno, e fecha na primeira troca dele.
+	_trocou_no_turno = false
+
 	if atual.is_ally:
 		_recalcular_alcance()
 		_mudar_fase(Fase.MOVER)
@@ -251,12 +274,25 @@ func _mudar_fase(nova: int) -> void:
 
 func _recalcular_alcance() -> void:
 	alcance = GridPathfinder.varrer(grid, atual)
+	## Só roda no começo do turno, na troca e no cancelar — os três com a unidade
+	## na casa em que o turno dela começou.
+	origem_do_turno = atual.cell
 
 
 ## --- Movimento ---
 
+## ANDAR LIVRE na área azul (pedido do cliente, 13/09/2026).
+##
+## Era um destino só: escolher a casa, andar, e o menu abria com o movimento
+## gasto. Agora a unidade anda quantas vezes quiser dentro do alcance do COMEÇO
+## do turno, com o menu aberto ou não, até AGIR — atacar, habilidade, item ou
+## aguardar. É o que se vê no Arc the Lad: o herói passeia pelo azul e o turno
+## só fecha na ação.
+##
+## A área não é recalculada ao andar: andar três casas e depois mais três não
+## pode valer seis.
 func pode_mover() -> bool:
-	return atual != null and not atual.moved and fase == Fase.MOVER
+	return atual != null and not atual.acted and (fase == Fase.MOVER or fase == Fase.MENU)
 
 
 func tiles_de_movimento() -> Array[Vector2i]:
@@ -275,10 +311,11 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 		atual.moved = true
 		_mudar_fase(Fase.MENU)
 		return [atual.cell] as Array[Vector2i]
-	if not alcance.paradas.has(destino):
+	if not alcance.paradas.has(destino) or not grid.livre(destino):
 		return [] as Array[Vector2i]
 
-	var rota := GridPathfinder.caminho(alcance, atual.cell, destino)
+	## De onde ela ESTÁ, por dentro da área do começo do turno.
+	var rota := GridPathfinder.caminho_na_area(grid, atual, destino, alcance)
 	if rota.is_empty():
 		return [] as Array[Vector2i]
 
@@ -295,7 +332,11 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 	## onde ela já estava olhando.
 	atual.moved = true
 	## Este é o Único lugar do jogo em que uma unidade ANDA por vontade própria.
-	atual.andou = true
+	##
+	## `andou` fala de onde ela TERMINOU, não de quantos passos deu: voltar
+	## exatamente à casa de origem reabre a troca e devolve a Muralha (cliente,
+	## 13/09/2026).
+	atual.andou = destino != origem_do_turno
 
 	unidade_moveu.emit(atual, rota)
 	_checar_segredo(destino)
@@ -306,13 +347,23 @@ func mover_para(destino: Vector2i) -> Array[Vector2i]:
 ## Volta ao começo do turno. Só funciona antes de agir — depois de bater, o
 ## movimento está gasto de verdade.
 func cancelar_movimento(origem: Vector2i, facing_antigo: Vector2i) -> bool:
-	if atual == null or atual.acted or fase != Fase.MENU:
+	if atual == null or atual.acted or (fase != Fase.MENU and fase != Fase.MOVER):
 		return false
 	grid.colocar(atual, origem)
 	atual.facing = facing_antigo
 	atual.moved = false
 	atual.andou = false
 	_recalcular_alcance()
+	_mudar_fase(Fase.MOVER)
+	return true
+
+
+## Fecha o menu e volta a andar DE ONDE ESTÁ, sem desfazer nada. É o Esc do
+## menu com o andar livre. Não recalcula a área e não passa por
+## `iniciar_turno`, que gira as recargas.
+func voltar_a_andar() -> bool:
+	if atual == null or atual.acted or fase != Fase.MENU:
+		return false
 	_mudar_fase(Fase.MOVER)
 	return true
 
@@ -481,6 +532,13 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 			else:
 				gc = TacticalCombat.resolver_cura(atual, alvo, s.poder, rng)
 			_aplicar(atual, gc)
+			## LIMPA antes de pendurar a condicao da propria habilidade: a cancao tira o
+			## que e ruim e depois deixa o que ela da. So as ruins saem — a bencao que
+			## o aliado ja tinha fica, e e isso que separa limpar de apagar.
+			if s.limpa and alvo.is_alive():
+				var tiradas := alvo.limpar_condicoes(true)
+				if tiradas > 0:
+					aviso.emit("%s se livrou de %d condicao(oes)." % [alvo.unit_name, tiradas])
 			## A bênção só pega em quem continua de pé: pendurar +20% de ataque
 			## num corpo caído ficaria escrito no HUD e não valeria nada.
 			if s.condicao != "" and alvo.is_alive():
@@ -492,25 +550,71 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		## clara o bastante para punir o jogador por um tile mal escolhido.
 		if mesmo_time:
 			continue
-		var g: TacticalCombat.Golpe
-		if s.tipo == "dano":
-			## Item: valor fixo, sem atributo no meio.
-			g = TacticalCombat.resolver_fixo(alvo, s.poder, s.elemento, rng)
-		else:
-			g = TacticalCombat.resolver(grid, atual, alvo, s.poder, s.tipo == "magico", rng, s.elemento)
-		_aplicar(atual, g)
+		## RAJADA: `golpes` disparos de uma vez, cada um levando `poder/golpes`.
+		## A soma dos quatro e o dano da habilidade — o total nao mudou; o que
+		## mudou foi a estatistica, porque cada disparo rola o proprio acerto e o
+		## proprio critico. Errar tudo fica raro, acertar tudo tambem, e um
+		## critico aparece quatro vezes mais facil.
+		##
+		## Cada disparo entra em `saida` como um golpe seu, e nao somado num so:
+		## e o que faz a cena desenhar os quatro tiros que o jogador pediu para
+		## ver, e o que faz o HUD contar quantos pegaram.
+		var quantos := maxi(1, s.golpes)
+		var poder_por_tiro := s.poder / float(quantos)
+		var acertou_algum := false
+		var g: TacticalCombat.Golpe = null
+		for _tiro in range(quantos):
+			if not alvo.is_alive():
+				break
+			if s.tipo == "dano":
+				## Item: valor fixo, sem atributo no meio.
+				g = TacticalCombat.resolver_fixo(alvo, poder_por_tiro, s.elemento, rng)
+			else:
+				g = TacticalCombat.resolver(grid, atual, alvo, poder_por_tiro,
+					s.tipo == "magico", rng, s.elemento)
+			_aplicar(atual, g)
+			acertou_algum = acertou_algum or g.acertou
+			saida.append(g)
 		## Condição só pega se o golpe ACERTOU e não matou. Envenenar quem errou
 		## seria o pior dos dois mundos — a habilidade falha e cobra assim mesmo —
 		## e envenenar um cadáver escreve um ícone que ninguém vai ver expirar.
-		if s.condicao != "" and g.acertou and alvo.is_alive():
+		##
+		## Numa rajada basta UM disparo ter pegado: quatro tiros em que o
+		## primeiro acerta e os outros passam de raspao ainda acertaram o alvo.
+		if s.condicao != "" and acertou_algum and alvo.is_alive():
 			aplicar_condicao(alvo, s.condicao, _poder_de_condicao(atual, s),
 				s.condicao_turnos)
-		saida.append(g)
+		if s.rouba and acertou_algum:
+			_roubar(atual, alvo)
+
+	## A provocação vale mesmo que o golpe erre: ela é o GRITO, e não o corte.
+	## Errar a lâmina arremessada e por isso não puxar ninguém faria a jogada
+	## depender de dado justamente na hora em que o jogador está pedindo
+	## garantia — que é o que um tanque compra quando abre mão do turno.
+	if s.provoca > 0:
+		atual.provocando = maxi(atual.provocando, s.provoca)
 
 	atual.acted = true
 	atual.moved = true
 	_mudar_fase(Fase.RESOLVENDO)
 	return saida
+
+
+## Tira do bolso do alvo e poe na bolsa do grupo.
+##
+## So o LADO DO JOGADOR rouba. Inimigo que roubasse precisaria de um lugar para
+## guardar, e esse lugar nao existe — a bolsa e do grupo. Sem esta linha, um
+## inimigo com a habilidade tiraria item do grupo e o item sumiria do jogo.
+func _roubar(quem: TacticalUnit, de_quem: TacticalUnit) -> void:
+	if not quem.is_ally or inventario == null:
+		return
+	var id := Espolio.do_alvo(de_quem)
+	if id.is_empty():
+		aviso.emit("%s nao tinha nada no bolso." % de_quem.unit_name)
+		return
+	inventario.guardar(id)
+	aviso.emit("%s roubou %s." % [quem.unit_name,
+		String(Inventory.CATALOGO[id]["nome"])])
 
 
 ## De quanto é o poder da condição que esta unidade pendura.
@@ -534,7 +638,7 @@ func usar_item(id: String, centro: Vector2i) -> Array:
 	var saida: Array = []
 	if inventario == null or not inventario.tem(id):
 		return saida
-	var s := Inventory.como_habilidade(id)
+	var s := item_de(id)
 	if s == null:
 		return saida
 	var golpes := usar_habilidade(s, centro)
@@ -547,8 +651,26 @@ func usar_item(id: String, centro: Vector2i) -> Array:
 
 ## Tiles onde um item pode ser usado.
 func tiles_de_item(id: String, u: TacticalUnit = null) -> Array[Vector2i]:
-	var s := Inventory.como_habilidade(id)
+	var s := item_de(id, u)
 	return tiles_de_habilidade(s, u) if s != null else [] as Array[Vector2i]
+
+
+## Casas a mais que o Braço de Boticário (Mirim) dá aos itens da bolsa.
+const ARREMESSO_CASAS := 2
+
+## O item como habilidade NA MÃO DE QUEM USA. É a única porta para isso: a mira
+## da cena, a lista de tiles e o uso passam todos por aqui, e o traço vale igual
+## nos três. Se a mira lesse `Inventory.como_habilidade` direto, o jogador veria
+## o frasco alcançar uma casa e a batalha aceitaria três.
+##
+## Só `alcance_max` cresce. O mínimo fica onde o item diz: a erva continua
+## podendo ir em quem a segura.
+func item_de(id: String, u: TacticalUnit = null) -> TacticalSkill:
+	var s := Inventory.como_habilidade(id)
+	var quem := u if u != null else atual
+	if s != null and quem != null and quem.tem_traco(Identidades.ARREMESSO):
+		s.alcance_max += ARREMESSO_CASAS
+	return s
 
 
 ## Aguardar: fecha o turno sem agir. Existe para o jogador poder segurar posição.
@@ -645,6 +767,18 @@ func _aplicar(autor: TacticalUnit, g: TacticalCombat.Golpe) -> void:
 	if g.matou:
 		grid.remover(g.alvo)
 		unidade_caiu.emit(g.alvo)
+		## Corte Seguinte (Niwa): derrubar anda TODAS as recargas dela um turno.
+		##
+		## Tres consequencias que estao aqui de proposito:
+		## - Inclui a do golpe que acabou de derrubar: `usar_habilidade` chama
+		##   `iniciar_recarga` ANTES dos tiros, entao a recarga dele ja esta correndo
+		##   quando o abate chega, e anda junto. O corte que derruba volta mais cedo.
+		## - E por abate, nao por acao: uma area que derruba dois anda dois. O teto
+		##   e natural - recarga zerada sai da lista e nao desce mais.
+		## - Veneno que mata no turno do inimigo NAO conta: esse dano passa por
+		##   `_cobrar_condicoes`, que nao sabe quem envenenou.
+		if autor.tem_traco(Identidades.CORTE_SEGUINTE) and autor.is_alive():
+			autor.girar_recargas()
 		if autor.is_ally and g.alvo.exp_reward > 0:
 			exp_da_batalha += g.alvo.exp_reward
 			## A unidade em campo ainda recebe, para a barra dela andar na
@@ -690,10 +824,14 @@ func segredos_achados() -> int:
 ## Pedido do cliente: trocar quem está em campo no meio da luta, "sempre
 ## respeitando a forma de selecionar o slot de build".
 ##
-## Só no COMEÇO do turno, antes de andar e antes de agir. A razão é que a
-## troca custa o turno inteiro: quem entra chega esgotado. Se fosse possível
-## andar, atacar e só então trocar, a substituição viraria um turno de graça
-## — age com um, some, e no próximo turno o outro age inteiro.
+## Só no COMEÇO do turno, antes de andar e antes de agir. **É esta janela, e
+## só ela, que impede a troca de virar um turno de graça** — se fosse possível
+## andar, atacar e só então trocar, o jogador agiria com um, sumiria com ele, e
+## no turno seguinte o outro agiria inteiro.
+##
+## Vale saber porque a regra já foi paga duas vezes. Havia também um segundo
+## freio: quem entrava chegava sem turno. Ele era redundante — a janela sozinha
+## já fecha o buraco — e o cliente mandou tirá-lo em 11/09/2026. A janela fica.
 ## A troca está aberta enquanto a unidade da vez ainda não ANDOU nem AGIU.
 ##
 ## Isto era inalcançável, e vale escrever por quê, porque o defeito é do tipo
@@ -719,6 +857,8 @@ func pode_substituir() -> bool:
 		return false
 	if atual.andou or atual.acted:
 		return false
+	if _trocou_no_turno:
+		return false
 	return not vivos(banco).is_empty()
 
 
@@ -734,8 +874,19 @@ func candidatos_de_troca() -> Array[TacticalUnit]:
 
 ## Troca a unidade da vez por uma do banco, na MESMA casa.
 ##
-## Quem entra chega com `moved` e `acted` marcados, ou seja, sem turno. Isso
-## é o preço da troca e é o que a impede de ser sempre a melhor jogada.
+## **Quem entra NÃO perde o turno.** Chega com o turno inteiro, na casa e na
+## direção de quem saiu, e joga: anda e age como se a rodada fosse dele desde
+## o começo.
+##
+## Era o contrário até 11/09/2026 — `moved`, `andou` e `acted` entravam
+## marcados, e a fase ia direto para `RESOLVENDO`. A decisão do cliente é que a
+## troca é uma JOGADA, e não um menu com pedágio: pagar um turno para pôr a
+## pessoa certa no lugar certo fazia a troca ser quase sempre a pior opção, e
+## um recurso que nunca compensa é conteúdo morto.
+##
+## O buraco que o pedágio tapava continua tapado por `pode_substituir`: a troca
+## só abre com a unidade da vez ainda intacta. Ninguém age e troca no mesmo
+## turno.
 ##
 ## O que a troca NÃO faz: não cura, não limpa recarga, não mexe em slot de
 ## build e não dá nem tira BP. A rede se monta fora da batalha, e continua
@@ -755,11 +906,11 @@ func substituir(entra: TacticalUnit) -> bool:
 	banco.erase(entra)
 	grid.colocar(entra, casa)
 	entra.facing = olhar
+	## `iniciar_turno` zera `moved`, `acted` e `andou`, gira as recargas e
+	## aplica o que o começo de turno aplica. É exatamente o que acontece com
+	## quem chega a vez pela fila — e é esse o ponto: entrar por troca não é
+	## um estado especial, é começar o turno.
 	entra.iniciar_turno()
-	entra.moved = true
-	## Quem acaba de entrar em campo não "segurou posição": chegou agora.
-	entra.andou = true
-	entra.acted = true
 
 	## A posição na lista de aliados é preservada, e não só por capricho: a
 	## tela desenha os cartões nessa ordem, e um cartão que pula de lugar a
@@ -780,9 +931,21 @@ func substituir(entra: TacticalUnit) -> bool:
 	if j >= 0:
 		ordem[j] = entra
 
+	## Fecha a janela ANTES de anunciar: quem escuta `substituicao_feita` pode
+	## perguntar `pode_substituir()` na mesma linha, e a resposta tem de já ser
+	## a definitiva. Sinal anuncia estado pronto — a mesma regra do começo de
+	## turno, paga aqui pelo mesmo motivo.
+	_trocou_no_turno = true
 	substituicao_feita.emit(sai, entra)
 	atual = entra
-	_mudar_fase(Fase.RESOLVENDO)
+
+	## A fase ia para `RESOLVENDO`, que é o "acabou, passa adiante" — coerente
+	## com quem entrava sem turno. Agora quem entra TEM turno, então a fase é a
+	## mesma de qualquer aliado no começo da vez dele: `MOVER`, com o alcance
+	## recalculado para a casa em que ele acabou de aparecer. Sem o recálculo o
+	## jogador veria o alcance de MOVIMENTO de quem saiu.
+	_recalcular_alcance()
+	_mudar_fase(Fase.MOVER)
 	return true
 
 

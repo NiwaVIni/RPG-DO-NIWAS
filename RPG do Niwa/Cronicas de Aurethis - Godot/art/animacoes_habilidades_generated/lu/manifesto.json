@@ -1,0 +1,108 @@
+{
+  "heroi": "Lu",
+  "arma": "espada_ferro",
+  "habilidades": {
+    "furo_de_linha": {
+      "id": "furo_de_linha",
+      "nome": "Furo de Linha",
+      "arquivo": "furo_de_linha.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 2",
+      "por_casa": true
+    },
+    "lu_estocada_longa": {
+      "id": "lu_estocada_longa",
+      "nome": "Punhalada Oportuna",
+      "arquivo": "lu_estocada_longa.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "lu_varredura": {
+      "id": "lu_varredura",
+      "nome": "Varredura Baixa",
+      "arquivo": "lu_varredura.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "lu_bencao_do_alvorecer": {
+      "id": "lu_bencao_do_alvorecer",
+      "nome": "Finta",
+      "arquivo": "lu_bencao_do_alvorecer.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "lu_lanca_do_alvorecer": {
+      "id": "lu_lanca_do_alvorecer",
+      "nome": "Roda de Punhais",
+      "arquivo": "lu_lanca_do_alvorecer.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "lu_estandarte": {
+      "id": "lu_estandarte",
+      "nome": "Golpe Traiçoeiro",
+      "arquivo": "lu_estandarte.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

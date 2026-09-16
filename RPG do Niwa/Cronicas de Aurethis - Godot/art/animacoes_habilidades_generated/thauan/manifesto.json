@@ -1,0 +1,108 @@
+{
+  "heroi": "Thauan",
+  "arma": "violao",
+  "habilidades": {
+    "thauan_flecha_farpada": {
+      "id": "thauan_flecha_farpada",
+      "nome": "Hino da Sentinela",
+      "arquivo": "thauan_flecha_farpada.png",
+      "familia": "limpeza_escudo",
+      "quadros": 10,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 6,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "acorde_medido": {
+      "id": "acorde_medido",
+      "nome": "Acorde Medido",
+      "arquivo": "acorde_medido.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "thauan_tiro_medido": {
+      "id": "thauan_tiro_medido",
+      "nome": "Balada de Coragem",
+      "arquivo": "thauan_tiro_medido.png",
+      "familia": "bencao",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "thauan_flecha_dupla": {
+      "id": "thauan_flecha_dupla",
+      "nome": "Acorde Dissonante",
+      "arquivo": "thauan_flecha_dupla.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "thauan_chuva_de_flechas": {
+      "id": "thauan_chuva_de_flechas",
+      "nome": "Cantiga de Muralha",
+      "arquivo": "thauan_chuva_de_flechas.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "thauan_tiro_de_cobertura": {
+      "id": "thauan_tiro_de_cobertura",
+      "nome": "Refrão Final",
+      "arquivo": "thauan_tiro_de_cobertura.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 3",
+      "por_casa": true
+    }
+  }
+}

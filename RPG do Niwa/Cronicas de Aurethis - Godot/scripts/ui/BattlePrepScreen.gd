@@ -1,27 +1,18 @@
 class_name BattlePrepScreen
 extends CanvasLayer
 
-## A tela de preparação: o que o jogador vê antes de a batalha começar.
+## A tela antes da batalha: mostra QUEM o jogador vai levar, e só isso.
 ##
-## Responde a DUAS perguntas, e a nenhuma outra:
-##
-##   1. **quem entra e em que ordem** — a ordem decide de que ponto do mapa
-##      cada um surge, então é decisão tática, não arrumação;
-##   2. **com qual dos dois slots** cada um entra.
-##
-## Só isso. Comprar nó, trocar build, escolher trilha e redefinir um slot
-## acontecem no [CampScreen], entre uma batalha e outra. Esta tela chegou a
-## abrir a rede e a cobrar BP parado antes de começar, e era um erro de
-## desenho: transformava o início de toda batalha numa sessão de compras
-## apressada, quando o ciclo que o sistema quer é montar dois planos com
-## calma e depois só apontar qual usar.
+## Pedido do cliente em 13/09/2026: "apenas apareça quem eu irei levar para a
+## batalha". Slot, BP, trilha e build saíram desta tela (ADR-004: não existe
+## sistema de builds). Quem entra em campo se escolhe no acampamento.
 ##
 ## Não desenha nada com imagem própria: a paleta e as peças vêm de `TelaEstilo`,
 ## as mesmas da rede, para as duas telas parecerem o mesmo jogo.
 
 ## O jogador confirmou e a batalha pode montar.
 signal comecar()
-## Quer voltar ao acampamento para mexer nas builds.
+## Quer voltar ao acampamento para mudar quem vai.
 signal voltar()
 
 ## Repartição do miolo entre a lista de quem entra e o painel de detalhe.
@@ -95,7 +86,7 @@ func _montar() -> void:
 	cab.name = "Cabecalho"
 	cab.add_theme_constant_override("separation", 2)
 	_coluna.add_child(cab)
-	_titulo = TelaEstilo.rotulo_linha("Preparação de batalha", 24, TelaEstilo.TEXTO)
+	_titulo = TelaEstilo.rotulo_linha("Quem vai para a batalha", 24, TelaEstilo.TEXTO)
 	cab.add_child(_titulo)
 	_sub = TelaEstilo.rotulo_linha("", 12, TelaEstilo.TEXTO_FRACO)
 	cab.add_child(_sub)
@@ -248,27 +239,9 @@ func _nome() -> String:
 	return _nomes[_i] if _i >= 0 and _i < _nomes.size() else ""
 
 
-## BP sem gastar no slot que vai entrar em campo, somando o grupo inteiro.
-## Só o slot ATIVO conta: ponto guardado num slot que fica no banco não é
-## desperdício, é o outro plano do jogador.
-func _bp_livres() -> Dictionary:
-	var total := 0
-	var quem: Array[String] = []
-	for nome in _nomes:
-		var n := _slot_de(nome).pontos()
-		if n > 0:
-			total += n
-			quem.append("%s (%d)" % [nome, n])
-	return {"total": total, "quem": quem}
-
-
-func _slot_de(nome: String) -> CharacterProgress:
-	return _loadout.slot_de(nome, _loadout.slot_ativo(nome))
-
-
 func _unidade(nome: String) -> TacticalUnit:
-	var p := _slot_de(nome)
-	return UnitFactory.do_personagem(nome, p.build, _loadout.nivel, p,
+	var p := _loadout.progresso_de(nome)
+	return UnitFactory.do_personagem(nome, _loadout.nivel, p,
 		_loadout.arma_de(nome))
 
 
@@ -277,19 +250,11 @@ func _unidade(nome: String) -> TacticalUnit:
 func _atualizar() -> void:
 	if _loadout == null or _nome() == "":
 		return
-	_sub.text = "Nível %d · %d em campo · a ordem decide de que ponto do mapa cada um entra" % [
-		_loadout.nivel, _nomes.size()]
+	_sub.text = "Nível %d · %d em campo" % [_loadout.nivel, _nomes.size()]
 	## O texto inteiro no tooltip: os dois rótulos são elididos, e elidir só é
 	## honesto se o que foi cortado puder ser recuperado.
 	_sub.tooltip_text = _sub.text
-	var livres: Dictionary = _bp_livres()
-	## BP parado vira NOTA, e não cobrança. É informação útil — pode ser que
-	## o jogador tenha esquecido — mas guardar pontos é jogada legítima, e o
-	## lugar de gastá-los não é aqui.
-	_dica.text = "↑↓ escolher · ←→ ou 1/2 trocar de slot · Shift+↑↓ reordenar entrada · Esc acampamento · Enter começar"
-	if int(livres["total"]) > 0:
-		_dica.text = "%d BP guardados (%s) · gastar é no acampamento, Esc · " % [
-			int(livres["total"]), ", ".join(livres["quem"])] + _dica.text
+	_dica.text = "↑↓ ver cada um · Esc acampamento · Enter começar"
 	_dica.tooltip_text = _dica.text
 	_dica.add_theme_color_override("font_color", TelaEstilo.TEXTO_FRACO)
 	_montar_lista()
@@ -327,7 +292,6 @@ func _seguir_selecao() -> void:
 func _linha(i: int) -> PanelContainer:
 	var nome := _nomes[i]
 	var ativo := i == _i
-	var p := _slot_de(nome)
 	var u := _unidade(nome)
 
 	var linha := PanelContainer.new()
@@ -345,10 +309,6 @@ func _linha(i: int) -> PanelContainer:
 	h.add_theme_constant_override("separation", 10)
 	linha.add_child(h)
 
-	## Número de entrada. É o dado que justifica a ordem existir, então aparece
-	## antes do retrato e não escondido numa nota lateral.
-	h.add_child(TelaEstilo.rotulo("%d" % (i + 1), int(18.0 * _escala),
-		TelaEstilo.PONTO if ativo else TelaEstilo.TEXTO_FRACO, false))
 	h.add_child(TelaEstilo.retrato(u, 44.0 * _escala))
 
 	var v := VBoxContainer.new()
@@ -362,7 +322,7 @@ func _linha(i: int) -> PanelContainer:
 	## janela de 540 e vazava a borda direita com o rodapé junto.
 	v.add_child(TelaEstilo.rotulo_linha(nome, int(15.0 * _escala),
 		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO))
-	v.add_child(TelaEstilo.rotulo_linha(p.resumo(), int(11.0 * _escala),
+	v.add_child(TelaEstilo.rotulo_linha(u.role_name, int(11.0 * _escala),
 		TelaEstilo.TEXTO_FRACO))
 	var n := NodeCatalog.nome_de_atributo
 	v.add_child(TelaEstilo.rotulo_linha("%s %d · %s %d · %s %d · %s %d" % [
@@ -370,51 +330,15 @@ func _linha(i: int) -> PanelContainer:
 		n.call("def"), int(u.def), n.call("mobilidade"), u.move_range],
 		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
-	## Os slots como botões de verdade, e não só como texto: quem está no mouse
-	## precisa conseguir trocar sem descobrir que a tecla é a seta.
-	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 4)
-	h.add_child(chips)
-	## Selo de BP parado, na linha e não só no painel: quem tem ponto para
-	## gastar tem de aparecer na varredura da lista, sem precisar selecionar
-	## um por um para descobrir.
-	if p.pontos() > 0:
-		var selo := PanelContainer.new()
-		selo.add_theme_stylebox_override("panel", TelaEstilo.caixa(
-			Color(0.30, 0.24, 0.06, 0.85), TelaEstilo.PONTO, 1, 6))
-		selo.add_child(TelaEstilo.rotulo("%d BP" % p.pontos(),
-			int(12.0 * _escala), TelaEstilo.PONTO, false))
-		chips.add_child(selo)
-	for k in range(PartyLoadout.SLOTS):
-		chips.add_child(_chip_de_slot(nome, k, i))
-
 	return linha
-
-
-func _chip_de_slot(nome: String, k: int, indice_linha: int) -> Button:
-	var em_campo := k == _loadout.slot_ativo(nome)
-	var b := Button.new()
-	b.text = "S%d" % (k + 1)
-	b.tooltip_text = _loadout.slot_de(nome, k).resumo()
-	b.add_theme_font_size_override("font_size", int(13.0 * _escala))
-	b.add_theme_stylebox_override("normal", TelaEstilo.caixa(
-		TelaEstilo.SELECAO if em_campo else Color(0, 0, 0, 0.3),
-		TelaEstilo.BORDA if em_campo else TelaEstilo.BORDA_FRACA, 1, 6))
-	b.add_theme_color_override("font_color",
-		TelaEstilo.TEXTO if em_campo else TelaEstilo.TEXTO_FRACO)
-	b.pressed.connect(func():
-		_i = indice_linha
-		_definir_slot(nome, k))
-	return b
 
 
 func _montar_detalhe() -> void:
 	for c in _conteudo.get_children():
 		c.queue_free()
 	var nome := _nome()
-	var p := _slot_de(nome)
+	var p := _loadout.progresso_de(nome)
 	var u := _unidade(nome)
-	var build := BuildLibrary.obter(p.build)
 
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 9)
@@ -425,15 +349,7 @@ func _montar_detalhe() -> void:
 	cab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(cab)
 	cab.add_child(TelaEstilo.rotulo_linha(nome, int(19.0 * _escala), TelaEstilo.TEXTO))
-	cab.add_child(TelaEstilo.rotulo("Slot %d · %s" % [
-		_loadout.slot_ativo(nome) + 1, build.nome],
-		int(12.0 * _escala), TelaEstilo.BOM))
-	cab.add_child(TelaEstilo.rotulo("Trilha: " + NodeCatalog.nome_da_trilha(p.trilha),
-		int(12.0 * _escala), Color(NodeCatalog.TRILHAS[p.trilha]["cor"])))
-
-	_conteudo.add_child(TelaEstilo.separador())
-	_conteudo.add_child(TelaEstilo.rotulo(build.descricao, int(12.0 * _escala),
-		TelaEstilo.TEXTO_FRACO))
+	cab.add_child(TelaEstilo.rotulo(u.role_name, int(12.0 * _escala), TelaEstilo.BOM))
 
 	_conteudo.add_child(TelaEstilo.separador())
 	_conteudo.add_child(TelaEstilo.rotulo("Entra em campo assim",
@@ -460,33 +376,12 @@ func _montar_detalhe() -> void:
 		_conteudo.add_child(TelaEstilo.rotulo(", ".join(textos),
 			int(12.0 * _escala), TelaEstilo.TEXTO))
 
-	## BP não gasto é a informação mais fácil de esquecer e a mais cara de
-	## esquecer: entrar na batalha com pontos parados é perda pura.
-	if p.pontos() > 0:
-		_conteudo.add_child(TelaEstilo.separador())
-		_conteudo.add_child(TelaEstilo.rotulo(
-			"%d BP guardados neste slot — gaste no acampamento (Esc)" % p.pontos(),
-			int(13.0 * _escala), TelaEstilo.TEXTO_FRACO))
-
-	## O outro slot, resumido. Mostrar a alternativa ao lado da atual é o que
-	## torna a escolha uma escolha, em vez de um botão que muda algo invisível.
-	_conteudo.add_child(TelaEstilo.separador())
-	_conteudo.add_child(TelaEstilo.rotulo("Slots", int(11.0 * _escala),
-		TelaEstilo.TEXTO_FRACO))
-	for k in range(PartyLoadout.SLOTS):
-		var sp := _loadout.slot_de(nome, k)
-		var em_campo := k == _loadout.slot_ativo(nome)
-		_conteudo.add_child(TelaEstilo.rotulo_linha("Slot %d — %s%s" % [
-			k + 1, sp.resumo(), "  ← em campo" if em_campo else ""],
-			int(12.0 * _escala),
-			TelaEstilo.BOM if em_campo else TelaEstilo.TEXTO_FRACO))
 
 
 func _montar_rodape() -> void:
 	for c in _rodape.get_children():
 		c.queue_free()
 	_rodape.add_child(_botao("Voltar ao acampamento", func(): voltar.emit()))
-	_rodape.add_child(_botao("Trocar slot", func(): _girar_slot(1)))
 	_rodape.add_child(_botao("Começar batalha", _comecar))
 
 
@@ -496,47 +391,10 @@ func _botao(texto: String, acao: Callable) -> Button:
 
 ## --- Ações -------------------------------------------------------------------
 
-func _definir_slot(nome: String, k: int) -> void:
-	if k == _loadout.slot_ativo(nome):
-		return
-	_loadout.definir_slot_ativo(nome, k)
-	## Salva na hora: a escolha de slot é uma decisão do jogador como qualquer
-	## outra, e não pode sumir se o jogo cair antes de a batalha acabar.
-	var erro := _loadout.salvar()
-	if erro != OK:
-		push_warning("Não deu para salvar o loadout: %s" % error_string(erro))
-	_atualizar()
-
-
-func _girar_slot(passo: int) -> void:
-	var nome := _nome()
-	if nome == "":
-		return
-	_definir_slot(nome, wrapi(_loadout.slot_ativo(nome) + passo, 0, PartyLoadout.SLOTS))
-
-
 func _mover(passo: int) -> void:
 	if _nomes.size() <= 1:
 		return
 	_i = wrapi(_i + passo, 0, _nomes.size())
-	_atualizar()
-
-
-## Reordena a entrada em campo. Mexe na `ordem` do loadout, que é de onde os
-## pontos de entrada do mapa saem — por isso é salvo na hora também.
-func _reordenar(passo: int) -> void:
-	var alvo := _i + passo
-	if alvo < 0 or alvo >= _nomes.size():
-		return
-	if not _loadout.trocar_posicao(_i, alvo):
-		return
-	var t := _nomes[_i]
-	_nomes[_i] = _nomes[alvo]
-	_nomes[alvo] = t
-	_i = alvo
-	var erro := _loadout.salvar()
-	if erro != OK:
-		push_warning("Não deu para salvar o loadout: %s" % error_string(erro))
 	_atualizar()
 
 
@@ -560,20 +418,7 @@ func _input(evento: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 	match e.keycode:
-		KEY_UP, KEY_W:
-			if e.shift_pressed:
-				_reordenar(-1)
-			else:
-				_mover(-1)
-		KEY_DOWN, KEY_S:
-			if e.shift_pressed:
-				_reordenar(1)
-			else:
-				_mover(1)
-		KEY_LEFT, KEY_A: _girar_slot(-1)
-		KEY_RIGHT, KEY_D: _girar_slot(1)
-		KEY_1: _definir_slot(_nome(), 0)
-		KEY_2: _definir_slot(_nome(), 1)
-		## Esc e R levam ao mesmo lugar: o acampamento, onde a build se monta.
-		KEY_R, KEY_ESCAPE, KEY_BACKSPACE: voltar.emit()
+		KEY_UP, KEY_W: _mover(-1)
+		KEY_DOWN, KEY_S: _mover(1)
+		KEY_ESCAPE, KEY_BACKSPACE: voltar.emit()
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _comecar()

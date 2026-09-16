@@ -1,0 +1,12 @@
+# Mirim — animacoes de habilidade
+
+Desenhadas por codigo (`tools/gera_animacoes_habilidades.py`), a partir de `CLAUDE_ANIMACOES_HABILIDADES.md`. Folha horizontal, quadros de 192x192, alfa binario. Ancora: chao do alvo em (96,168). `por_casa`: tocar a folha em cada casa da area.
+
+| id | nome | familia | quadros | impacto |
+|---|---|---|---|---|
+| `antidoto` | Antídoto | frasco | 8 | 3 |
+| `mirim_eter` | Éter | frasco | 8 | 3 |
+| `mirim_remedio` | Remédio | frasco | 8 | 3 |
+| `mirim_agua_benta` | Água Benta | frasco | 8 | 3 |
+| `mirim_eter_concentrado` | Éter Concentrado | frasco | 8 | 3 |
+| `mirim_elixir` | Quintessência | frasco | 8 | 3 |

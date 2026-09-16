@@ -46,7 +46,7 @@ const ROTAS := {
 		"porta": "TacticsScene._voltar_ao_acampamento",
 	},
 	"ProgressionScreen": {
-		"de": "CampScreen", "como": "botão “Montar a build”",
+		"de": "CampScreen", "como": "botão “Rede de habilidades”",
 		"porta": "CampScreen.abrir_rede",
 	},
 	"ArmoryScreen": {

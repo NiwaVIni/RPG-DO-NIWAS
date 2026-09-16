@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1")
 character_name = "Gabideus"
-role_name = "Clérigo"
-weapon = "Cajado sagrado"
-element = "Luz/Cura"
+role_name = "Marauder de Retalhação"
+weapon = "Chicote"
+element = "Físico"
 class_data = ExtResource("2")
 subtype = "ofensivo"
 skill_ids = Array[String](["gabideus_cura", "gabideus_luz_restauradora"])

@@ -24,7 +24,6 @@ echo   Cronicas de Aurethis - as vilas
 echo   -------------------------------
 echo.
 echo   Setas / WASD   andar
-echo   Q / E          girar a camera
 echo   Enter          falar com quem estiver na sua frente
 echo   Esc            sair da vila
 echo.

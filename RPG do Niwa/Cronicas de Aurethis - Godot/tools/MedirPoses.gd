@@ -105,7 +105,7 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, c: Dictionary) -> void
 	## comum. Sem ele em campo, aquela linha do relatório mediria a ausência do
 	## personagem em vez da frequência da pose.
 	for quem in ["Kobbin", "Lu", "Lucca"]:
-		grupo.append(UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
+		grupo.append(UnitFactory.do_personagem(quem, l.nivel,
 			l.progresso_de(quem)))
 	b.iniciar("vaelthar", grupo, UnitFactory.carregar_inimigos(Array(nomes)))
 

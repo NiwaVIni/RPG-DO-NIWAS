@@ -65,7 +65,7 @@ func _ready() -> void:
 	if grupo in ["tudo", "herois"]:
 		_titulo("HEROIS")
 		for nome: String in Identidades.nomes():
-			await _auditar("herois", nome, UnitFactory.do_personagem(nome, "vanguarda", 8))
+			await _auditar("herois", nome, UnitFactory.do_personagem(nome, 8))
 	if grupo in ["tudo", "moradores"]:
 		_titulo("MORADORES (arquetipos)")
 		for k in range(Moradores.quantos()):
@@ -133,11 +133,20 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 	## Parado: dois tempos, senão é estátua.
 	await _quadros(2)
 	var ociosas := {}
+	## Parado, o pé fica NO CHÃO: o nó não pode sair da base (cliente,
+	## 13/09/2026, "flutuam no chão quando estão parados"). A respiração é do
+	## desenho, e é cobrada logo abaixo pelas duas imagens.
+	var flutuou := 0.0
+	var texturas_paradas := {}
 	for _q in range(QUADROS_OCIOSO):
 		await get_tree().process_frame
 		ociosas[_hash(s._placa.texture)] = true
+		texturas_paradas[_hash(s._placa.texture)] = s._placa.texture
+		flutuou = maxf(flutuou, absf(s.position.y - s._base.y))
 	if ociosas.size() < 2:
 		erros.append("parado sem respiro (%d imagem)" % ociosas.size())
+	if flutuou > 0.001:
+		erros.append("parado FLUTUA: o corpo sai %.3f do chão" % flutuou)
 	var tex0 := s._placa.texture
 	var altura_mundo := 0.0
 	if tex0 != null:
@@ -146,7 +155,26 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 	if ArteImportada.textura(u, "parado", "frente") != null:
 		fonte = "folha:" + ArteImportada.arquetipo_de(u)
 
+	## Nenhuma pose desenhada traz sombra pintada: o jogo desenha a sombra
+	## (cliente, 15/09/2026, poses do Ronin). Lido na PLACA, pose a pose.
+	##
+	## Lido NO MESMO quadro do `definir_pose`: ele repinta na hora, e no quadro
+	## seguinte o ocioso devolve o parado — esperar dois quadros media o parado
+	## seis vezes.
+	if fonte.begins_with("folha") and grupo == "herois":
+		var com_sombra: Array[String] = []
+		for pose: String in ["parado", "preparo", "ataque", "dano_b", "derrota", "magia"]:
+			s.definir_pose(pose)
+			var tp := s._placa.texture
+			if tp != null and _sombra_pintada(tp.get_image()):
+				com_sombra.append(pose)
+		s.definir_pose("parado")
+		await _quadros(2)
+		if not com_sombra.is_empty():
+			erros.append("sombra pintada nas poses %s" % str(com_sombra))
+
 	var tiras: Array[Texture2D] = []
+	var todas_andando: Array[Texture2D] = []
 	var por_modo := {}
 	var contagem: Array[String] = []
 	for modo: String in ["andar", "correr"]:
@@ -157,6 +185,7 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 			var r: Dictionary = await _andar(s, u, DIRECOES[dir], casas)
 			var tag := "%s/%s" % [modo, dir]
 			var n: int = (r["imagens"] as Array).size()
+			todas_andando.append_array(r["imagens"])
 			linha.append("%s %d" % [dir.substr(0, 3), n])
 			(por_modo[modo] as Dictionary)[dir] = r["assinatura"]
 			if n < MIN_IMAGENS:
@@ -179,6 +208,20 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 			if modo == "andar" and dir in ["frente", "direita"]:
 				tiras.append_array(r["imagens"])
 		contagem.append("%s[%s]" % [modo, ", ".join(linha)])
+	## O pé fica na linha 152 em todo quadro desenhado, parado e andando (DIRETOR,
+	## 15/09/2026). O nó pode estar na base e o DESENHO não: quadro com o pé em 148
+	## ou 156 fazia o boneco subir e afundar a cada passo (Reger e Léo de costas,
+	## Thauan e Lucca de perfil), e o parado do Ronin trazia sombra pintada até 150.
+	## Só gente de folha 128x160; o bestiário assenta de outro jeito.
+	if fonte.begins_with("folha") and grupo in ["herois", "moradores"]:
+		var pes := {}
+		for t: Texture2D in texturas_paradas.values() + todas_andando:
+			if t != null and t.get_height() == 160:
+				var pe := t.get_image().get_used_rect().end.y
+				if absi(pe - 152) > 1:
+					pes[pe] = true
+		if not pes.is_empty():
+			erros.append("pé fora do chão (linha 152): quadro(s) com o pé em %s" % str(pes.keys()))
 	for dir: String in DIRECOES:
 		if (por_modo["andar"] as Dictionary)[dir] == (por_modo["correr"] as Dictionary)[dir]:
 			avisos.append("andar e correr mostram os MESMOS desenhos em %s" % dir)
@@ -197,6 +240,29 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 		if not _folhas.has(grupo):
 			_folhas[grupo] = []
 		(_folhas[grupo] as Array).append(tiras)
+
+
+## A sombra pintada nas três linhas de baixo do desenho: a BORDA azulada clara
+## (133,148,173) e o MIOLO cinza-esverdeado (74,81,79) juntos. Contar só a cor do
+## miolo confundia bota escura (Niwa, Thauan) com sombra; a borda só aparece na
+## sombra. Medido nas células de todos os heróis: sombra do Ronin dá borda 5 a 27
+## e miolo 24 a 89; nenhum outro herói tem borda.
+static func _sombra_pintada(img: Image) -> bool:
+	if img.is_compressed():
+		img.decompress()
+	var fim := img.get_used_rect().end.y
+	var borda := 0
+	var miolo := 0
+	for y in range(maxi(0, fim - 3), fim):
+		for x in img.get_width():
+			var p := img.get_pixel(x, y)
+			if p.a < 0.5:
+				continue
+			if absi(p.r8 - 133) <= 12 and absi(p.g8 - 148) <= 12 and absi(p.b8 - 173) <= 12:
+				borda += 1
+			if absi(p.r8 - 74) <= 6 and absi(p.g8 - 81) <= 6 and absi(p.b8 - 79) <= 6:
+				miolo += 1
+	return borda >= 4 and miolo >= 20
 
 
 func _andar(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictionary:
@@ -252,7 +318,7 @@ func _andar(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictio
 ## As vilas montadas de verdade, com os moradores passeando por `_passear` — o
 ## caminho do jogo, e não `passear_conferencia`, que pula o relógio.
 func _auditar_vilas() -> void:
-	var lider := UnitFactory.do_personagem("Lu", "vanguarda", 8)
+	var lider := UnitFactory.do_personagem("Lu", 8)
 	var lugares: Array[String] = []
 	lugares.append_array(Vilas.ordem())
 	lugares.append_array(Vilas.interiores())

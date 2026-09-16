@@ -1,3 +1,13 @@
+> Era `docs/PEDIDO_ARTE.md`, movido em 11/09/2026. É o pedido em aberto ao
+> Codex. O formato e as regras de desenho estão em
+> [Referências Visuais](../../../02-Conhecimento/Referencias-Visuais.md); o
+> molde de prompt, em [Prompts-Codex](../../../03-Agentes/Prompts-Codex.md).
+>
+> Vários arquivos `.gd` apontam para este documento pelo caminho
+> `Processo-Estilo-Visual/Pedido-de-Arte.md`.
+
+---
+
 # Pedido de arte — o que ainda melhoraria as animações dos dezesseis
 
 Estado em 02/09/2026. Referência visual de quem é cada um:

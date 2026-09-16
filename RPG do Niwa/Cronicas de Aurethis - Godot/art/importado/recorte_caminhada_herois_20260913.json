@@ -1,0 +1,4053 @@
+{
+  "origem": "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\herois_movimento_aprovacao\\03-16",
+  "chao": 152,
+  "base": 200,
+  "herois": {
+    "bill_final": {
+      "folha": "bill-andar-v1.png",
+      "estatura": 106,
+      "escalas": {
+        "frente": 0.454,
+        "esquerda": 0.4435,
+        "direita": 0.4492,
+        "costas": 0.4417
+      },
+      "nota_perfil": {
+        "esquerda": 0.587,
+        "direita": 0.514
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.454,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            39,
+            122,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.454,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            10,
+            39,
+            122,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.454,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            41,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.454,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            39,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4435,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            36,
+            123,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4435,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            37,
+            122,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4435,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            38,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4435,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            36,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4492,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            4,
+            36,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4492,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            5,
+            37,
+            98,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4492,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            5,
+            37,
+            102,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4492,
+          "pedacos": 4,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            5,
+            37,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4417,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            41,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4417,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            41,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4417,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            42,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4417,
+          "pedacos": 5,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            41,
+            120,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "bradesko_final": {
+      "folha": "bradesko-andar-v1.png",
+      "estatura": 109,
+      "escalas": {
+        "frente": 0.4184,
+        "esquerda": 0.4225,
+        "direita": 0.4225,
+        "costas": 0.4176
+      },
+      "nota_perfil": {
+        "esquerda": 0.6,
+        "direita": 0.595
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4184,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            39,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4184,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            39,
+            107,
+            151
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4184,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            40,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4184,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            41,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            35,
+            39,
+            109,
+            153
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            39,
+            105,
+            153
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            36,
+            40,
+            109,
+            153
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            40,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            39,
+            94,
+            153
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            23,
+            39,
+            98,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            40,
+            98,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4225,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            40,
+            97,
+            153
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4176,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            40,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4176,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            40,
+            107,
+            151
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4176,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            40,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4176,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            38,
+            108,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "gabideus_final": {
+      "folha": "gabideus-andar-v1.png",
+      "estatura": 110,
+      "escalas": {
+        "frente": 0.4175,
+        "esquerda": 0.4135,
+        "direita": 0.4074,
+        "costas": 0.4288
+      },
+      "nota_perfil": {
+        "esquerda": 0.727,
+        "direita": 0.769
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4175,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            13,
+            39,
+            112,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4175,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            13,
+            39,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4175,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            14,
+            39,
+            113,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4175,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            13,
+            40,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4135,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            39,
+            114,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4135,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            40,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4135,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            15,
+            41,
+            115,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4135,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            40,
+            112,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4074,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            40,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4074,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            40,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4074,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            40,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4074,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            15,
+            40,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4288,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            39,
+            114,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4288,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            40,
+            114,
+            153
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4288,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            39,
+            116,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4288,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            40,
+            115,
+            153
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "juka_final": {
+      "folha": "juka-andar-v1.png",
+      "estatura": 115,
+      "escalas": {
+        "frente": 0.3802,
+        "esquerda": 0.4093,
+        "direita": 0.3966,
+        "costas": 0.3885
+      },
+      "nota_perfil": {
+        "esquerda": 0.551,
+        "direita": 0.536
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.3802,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            36,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.3802,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            36,
+            111,
+            153
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.3802,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            36,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.3802,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            37,
+            111,
+            151
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4093,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            24,
+            36,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4093,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            35,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4093,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            35,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4093,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            35,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.3966,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            36,
+            114,
+            151
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.3966,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            37,
+            112,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.3966,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            37,
+            113,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.3966,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            37,
+            113,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.3885,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            37,
+            99,
+            153
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.3885,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            37,
+            101,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.3885,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            36,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.3885,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            36,
+            101,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "kobbin_final": {
+      "folha": "kobbin-andar-v1.png",
+      "estatura": 105,
+      "escalas": {
+        "frente": 0.3784,
+        "esquerda": 0.4062,
+        "direita": 0.4031,
+        "costas": 0.3723
+      },
+      "nota_perfil": {
+        "esquerda": 0.468,
+        "direita": 0.664
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.3784,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            45,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.3784,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            45,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.3784,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            45,
+            112,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.3784,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            45,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4062,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            31,
+            44,
+            119,
+            153
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4062,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            44,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4062,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            45,
+            123,
+            153
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4062,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            46,
+            118,
+            153
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4031,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            11,
+            44,
+            98,
+            153
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4031,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            44,
+            98,
+            153
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4031,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            3,
+            45,
+            99,
+            153
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4031,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            44,
+            97,
+            153
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.3723,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            46,
+            95,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.3723,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            46,
+            97,
+            153
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.3723,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            23,
+            45,
+            97,
+            153
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.3723,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            45,
+            96,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "leo_final": {
+      "folha": "leo-andar-v1.png",
+      "estatura": 111,
+      "escalas": {
+        "frente": 0.4073,
+        "esquerda": 0.4277,
+        "direita": 0.4311,
+        "costas": 0.3964
+      },
+      "nota_perfil": {
+        "esquerda": 0.719,
+        "direita": 0.646
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4073,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            13,
+            38,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4073,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            10,
+            38,
+            106,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4073,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            15,
+            36,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4073,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            11,
+            38,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4277,
+          "pedacos": 1,
+          "tamanho": [
+            142,
+            160
+          ],
+          "caixa": [
+            3,
+            39,
+            110,
+            151
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4277,
+          "pedacos": 1,
+          "tamanho": [
+            140,
+            160
+          ],
+          "caixa": [
+            3,
+            39,
+            113,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4277,
+          "pedacos": 1,
+          "tamanho": [
+            144,
+            160
+          ],
+          "caixa": [
+            2,
+            38,
+            114,
+            153
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4277,
+          "pedacos": 1,
+          "tamanho": [
+            132,
+            160
+          ],
+          "caixa": [
+            2,
+            38,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4311,
+          "pedacos": 1,
+          "tamanho": [
+            136,
+            160
+          ],
+          "caixa": [
+            24,
+            39,
+            133,
+            151
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4311,
+          "pedacos": 1,
+          "tamanho": [
+            142,
+            160
+          ],
+          "caixa": [
+            24,
+            38,
+            139,
+            153
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4311,
+          "pedacos": 1,
+          "tamanho": [
+            146,
+            160
+          ],
+          "caixa": [
+            29,
+            38,
+            143,
+            153
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4311,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            38,
+            126,
+            151
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.3964,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            38,
+            123,
+            153
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.3964,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            38,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.3964,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            37,
+            118,
+            148
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.3964,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            37,
+            116,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "lu_final": {
+      "folha": "lu-andar-v1.png",
+      "estatura": 106,
+      "escalas": {
+        "frente": 0.3897,
+        "esquerda": 0.3897,
+        "direita": 0.3897,
+        "costas": 0.3841
+      },
+      "nota_perfil": {
+        "esquerda": 0.585,
+        "direita": 0.652
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            44,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            44,
+            97,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            44,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            44,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            23,
+            44,
+            102,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            44,
+            101,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            44,
+            94,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            44,
+            101,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            44,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            44,
+            97,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            44,
+            102,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.3897,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            44,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.3841,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            44,
+            101,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.3841,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            44,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.3841,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            44,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.3841,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            44,
+            101,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "lucca_invocador_v2": {
+      "folha": "lucca-andar-v1.png",
+      "estatura": 113,
+      "escalas": {
+        "frente": 0.4423,
+        "esquerda": 0.4297,
+        "direita": 0.4338,
+        "costas": 0.4502
+      },
+      "nota_perfil": {
+        "esquerda": 0.579,
+        "direita": 0.625
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4423,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            30,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4423,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            29,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4423,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            33,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4423,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            24,
+            31,
+            109,
+            151
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4297,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            36,
+            107,
+            153
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4297,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            36,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4297,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            37,
+            112,
+            153
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4297,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            31,
+            38,
+            107,
+            153
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4338,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            36,
+            99,
+            155
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4338,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            35,
+            99,
+            153
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4338,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            36,
+            98,
+            151
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4338,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            36,
+            100,
+            153
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4502,
+          "pedacos": 2,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            30,
+            106,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4502,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            32,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4502,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            31,
+            104,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4502,
+          "pedacos": 3,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            32,
+            109,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "mv_final": {
+      "folha": "mv-andar-v1.png",
+      "estatura": 111,
+      "escalas": {
+        "frente": 0.4458,
+        "esquerda": 0.4978,
+        "direita": 0.4933,
+        "costas": 0.4684
+      },
+      "nota_perfil": {
+        "esquerda": 0.452,
+        "direita": 0.485
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            10,
+            38,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            7,
+            38,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            10,
+            38,
+            106,
+            153
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            38,
+            107,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4978,
+          "pedacos": 1,
+          "tamanho": [
+            138,
+            160
+          ],
+          "caixa": [
+            2,
+            38,
+            121,
+            151
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4978,
+          "pedacos": 1,
+          "tamanho": [
+            142,
+            160
+          ],
+          "caixa": [
+            3,
+            38,
+            127,
+            151
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4978,
+          "pedacos": 1,
+          "tamanho": [
+            136,
+            160
+          ],
+          "caixa": [
+            3,
+            38,
+            133,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4978,
+          "pedacos": 1,
+          "tamanho": [
+            144,
+            160
+          ],
+          "caixa": [
+            3,
+            38,
+            128,
+            153
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4933,
+          "pedacos": 1,
+          "tamanho": [
+            140,
+            160
+          ],
+          "caixa": [
+            14,
+            39,
+            137,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4933,
+          "pedacos": 1,
+          "tamanho": [
+            140,
+            160
+          ],
+          "caixa": [
+            14,
+            39,
+            137,
+            151
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4933,
+          "pedacos": 1,
+          "tamanho": [
+            144,
+            160
+          ],
+          "caixa": [
+            10,
+            39,
+            141,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4933,
+          "pedacos": 1,
+          "tamanho": [
+            138,
+            160
+          ],
+          "caixa": [
+            13,
+            39,
+            136,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4684,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            38,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4684,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            38,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4684,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            38,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4684,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            38,
+            122,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "niwa_final": {
+      "folha": "niwa-andar-v1.png",
+      "estatura": 110,
+      "escalas": {
+        "frente": 0.3943,
+        "esquerda": 0.4059,
+        "direita": 0.4052,
+        "costas": 0.4037
+      },
+      "nota_perfil": {
+        "esquerda": 0.655,
+        "direita": 0.717
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.3943,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            39,
+            102,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.3943,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            39,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.3943,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            39,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.3943,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            39,
+            104,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4059,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            40,
+            108,
+            153
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4059,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            40,
+            106,
+            153
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4059,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            40,
+            106,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4059,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            40,
+            106,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4052,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            40,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4052,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            40,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4052,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            40,
+            106,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4052,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            39,
+            105,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4037,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            40,
+            102,
+            151
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4037,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            28,
+            39,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4037,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            39,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4037,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            40,
+            101,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "reger_final": {
+      "folha": "reger-andar-v1.png",
+      "estatura": 109,
+      "escalas": {
+        "frente": 0.436,
+        "esquerda": 0.4449,
+        "direita": 0.4395,
+        "costas": 0.4395
+      },
+      "nota_perfil": {
+        "esquerda": 0.515,
+        "direita": 0.551
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.436,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            41,
+            103,
+            151
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.436,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            21,
+            41,
+            103,
+            151
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.436,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            41,
+            102,
+            153
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.436,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            41,
+            104,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4449,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            41,
+            107,
+            151
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4449,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            18,
+            41,
+            115,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4449,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            41,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4449,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            42,
+            111,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            42,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            12,
+            42,
+            110,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            15,
+            43,
+            109,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            20,
+            42,
+            108,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            41,
+            106,
+            150
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            41,
+            108,
+            151
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            42,
+            106,
+            156
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            42,
+            107,
+            153
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "ronin_lancer_hd": {
+      "folha": "ronin-andar-v1.png",
+      "estatura": 113,
+      "escalas": {
+        "frente": 0.4458,
+        "esquerda": 0.4414,
+        "direita": 0.4484,
+        "costas": 0.4575
+      },
+      "nota_perfil": {
+        "esquerda": 0.424,
+        "direita": 0.502
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            11,
+            19,
+            122,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            17,
+            19,
+            125,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            11,
+            20,
+            115,
+            153
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.4458,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            19,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.4414,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            9,
+            20,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.4414,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            21,
+            121,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.4414,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            11,
+            20,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.4414,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            20,
+            122,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4484,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            12,
+            21,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4484,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            8,
+            21,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4484,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            12,
+            21,
+            120,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4484,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            14,
+            21,
+            118,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4575,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            14,
+            21,
+            119,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4575,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            16,
+            20,
+            113,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4575,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            14,
+            21,
+            117,
+            151
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4575,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            19,
+            20,
+            115,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "thauan_final": {
+      "folha": "thauan-andar-v1.png",
+      "estatura": 111,
+      "escalas": {
+        "frente": 0.3993,
+        "esquerda": 0.395,
+        "direita": 0.4007,
+        "costas": 0.4022
+      },
+      "nota_perfil": {
+        "esquerda": 0.637,
+        "direita": 0.744
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.3993,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            39,
+            102,
+            151
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.3993,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            39,
+            101,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.3993,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            27,
+            39,
+            104,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.3993,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            40,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            31,
+            39,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            31,
+            39,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            39,
+            98,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.395,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            39,
+            100,
+            154
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.4007,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            23,
+            39,
+            98,
+            153
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.4007,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            39,
+            100,
+            154
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.4007,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            23,
+            39,
+            99,
+            153
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.4007,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            22,
+            39,
+            99,
+            153
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.4022,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            39,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.4022,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            39,
+            103,
+            152
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.4022,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            26,
+            39,
+            102,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.4022,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            25,
+            39,
+            104,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    },
+    "tico_final": {
+      "folha": "tico-andar-v1.png",
+      "estatura": 101,
+      "escalas": {
+        "frente": 0.37,
+        "esquerda": 0.3826,
+        "direita": 0.3826,
+        "costas": 0.3833
+      },
+      "nota_perfil": {
+        "esquerda": 0.616,
+        "direita": 0.615
+      },
+      "linha_perfil": "direita",
+      "celulas": {
+        "200": {
+          "linha": "frente",
+          "coluna": 0,
+          "escala": 0.37,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            46,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "201": {
+          "linha": "frente",
+          "coluna": 1,
+          "escala": 0.37,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            46,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "202": {
+          "linha": "frente",
+          "coluna": 2,
+          "escala": 0.37,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            46,
+            97,
+            152
+          ],
+          "aparado": false
+        },
+        "203": {
+          "linha": "frente",
+          "coluna": 3,
+          "escala": 0.37,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            46,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "204": {
+          "linha": "esquerda",
+          "coluna": 0,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            46,
+            96,
+            153
+          ],
+          "aparado": false
+        },
+        "205": {
+          "linha": "esquerda",
+          "coluna": 1,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            30,
+            46,
+            95,
+            152
+          ],
+          "aparado": false
+        },
+        "206": {
+          "linha": "esquerda",
+          "coluna": 2,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            46,
+            95,
+            152
+          ],
+          "aparado": false
+        },
+        "207": {
+          "linha": "esquerda",
+          "coluna": 3,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            29,
+            46,
+            96,
+            152
+          ],
+          "aparado": false
+        },
+        "208": {
+          "linha": "direita",
+          "coluna": 0,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            46,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "209": {
+          "linha": "direita",
+          "coluna": 1,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            46,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "210": {
+          "linha": "direita",
+          "coluna": 2,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            34,
+            46,
+            100,
+            152
+          ],
+          "aparado": false
+        },
+        "211": {
+          "linha": "direita",
+          "coluna": 3,
+          "escala": 0.3826,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            33,
+            46,
+            99,
+            152
+          ],
+          "aparado": false
+        },
+        "212": {
+          "linha": "costas",
+          "coluna": 0,
+          "escala": 0.3833,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            46,
+            98,
+            152
+          ],
+          "aparado": false
+        },
+        "213": {
+          "linha": "costas",
+          "coluna": 1,
+          "escala": 0.3833,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            46,
+            98,
+            151
+          ],
+          "aparado": false
+        },
+        "214": {
+          "linha": "costas",
+          "coluna": 2,
+          "escala": 0.3833,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            46,
+            97,
+            152
+          ],
+          "aparado": false
+        },
+        "215": {
+          "linha": "costas",
+          "coluna": 3,
+          "escala": 0.3833,
+          "pedacos": 1,
+          "tamanho": [
+            128,
+            160
+          ],
+          "caixa": [
+            32,
+            46,
+            97,
+            152
+          ],
+          "aparado": false
+        }
+      }
+    }
+  }
+}

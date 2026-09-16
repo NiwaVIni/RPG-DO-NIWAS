@@ -1,25 +1,14 @@
 class_name CampScreen
 extends CanvasLayer
 
-## O acampamento: onde as builds se montam, FORA da batalha.
+## O acampamento, FORA da batalha: gastar BP na rede de cada um, trocar arma e
+## decidir quem vai a campo e quem fica no banco.
 ##
-## Esta tela existe para separar duas decisões que estavam grudadas e não
-## deviam estar:
+## Sem slot e sem build desde 13/09/2026 (ADR-004, reafirmada pelo cliente):
+## cada herói tem uma rede só.
 ##
-##   * **montar a build** — gastar BP, escolher trilha, trocar de build,
-##     redefinir um slot e começar outro do zero. É trabalho de preparo, feito
-##     com calma, entre uma batalha e outra;
-##   * **escolher com o que entrar** — só dizer se o personagem entra no slot 1
-##     ou no slot 2, olhando o inimigo da vez.
-##
-## Antes as duas moravam na tela de preparação, e o resultado é que começar uma
-## batalha virava uma sessão de compras: a cada início o jogador era lembrado
-## de que tinha pontos parados e ia gastá-los ali, apressado. O ciclo que o
-## sistema quer é outro — montar dois planos completos aqui, com sossego, e
-## depois só apontar qual dos dois usar.
-##
-## O caminho é: acampamento → (rede, quantas vezes quiser) → preparação →
-## batalha. A preparação não abre mais a rede.
+## O caminho é: acampamento → (rede, quantas vezes quiser) → quem vai →
+## batalha.
 
 ## O jogador quer montar/ajustar a rede deste personagem.
 signal abrir_rede(nome: String)
@@ -187,7 +176,7 @@ func _atualizar() -> void:
 		return
 	_sub.text = "Nível %d · %d no elenco, %d em campo · aqui os pontos são gastos" % [
 		_loadout.nivel, _loadout.elenco.size(), _loadout.ordem.size()]
-	_dica.text = "↑↓ escolher · R montar a build · A trocar arma · C campo/banco · M mapa · B começar"
+	_dica.text = "↑↓ escolher · R rede de habilidades ·A trocar arma · C campo/banco · M mapa · B começar"
 	## Os dois rótulos do cabeçalho e a dica são elididos; o texto inteiro fica
 	## no tooltip, senão cortar vira esconder.
 	_sub.tooltip_text = _sub.text
@@ -223,17 +212,13 @@ func _seguir_selecao() -> void:
 		_rolagem.ensure_control_visible(_linhas[_i])
 
 
-## Uma linha por personagem, mostrando os DOIS slots lado a lado.
-##
-## Ver os dois planos ao mesmo tempo é o ponto da tela. O sistema promete que o
-## mesmo personagem pode ser mago de dano num slot e lâmina no outro; se a tela
-## mostrasse um de cada vez, essa promessa ficaria invisível e o jogador não
-## teria motivo para montar o segundo.
+## Uma linha por personagem: quem é, se vai a campo, a arma e o BP por gastar.
+## Sem slot nem build desde 13/09/2026 (ADR-004, pedido do cliente).
 func _linha(i: int) -> PanelContainer:
 	var nome := _nomes[i]
 	var ativo := i == _i
-	var progresso := _loadout.slot_de(nome, _loadout.slot_ativo(nome))
-	var u := UnitFactory.do_personagem(nome, progresso.build, _loadout.nivel,
+	var progresso := _loadout.progresso_de(nome)
+	var u := UnitFactory.do_personagem(nome, _loadout.nivel,
 		progresso, _loadout.arma_de(nome))
 
 	var linha := PanelContainer.new()
@@ -275,16 +260,11 @@ func _linha(i: int) -> PanelContainer:
 		"Arma: %s%s" % [_loadout.arma_visivel(nome), _resumo_da_arma(nome)],
 		int(12.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
-	for k in range(PartyLoadout.SLOTS):
-		var sp := _loadout.slot_de(nome, k)
-		var livre := sp.pontos()
-		var marca := "  ← entra em campo" if k == _loadout.slot_ativo(nome) \
-			and em_campo else ""
-		var sobra := "  ·  %d BP por gastar" % livre if livre > 0 else ""
-		v.add_child(TelaEstilo.rotulo_linha(
-			"Slot %d — %s%s%s" % [k + 1, sp.resumo(), sobra, marca],
-			int(12.0 * _escala),
-			TelaEstilo.PONTO if livre > 0 else TelaEstilo.TEXTO_FRACO))
+	var livre := progresso.pontos()
+	v.add_child(TelaEstilo.rotulo_linha(
+		"%s%s" % [u.role_name, "  ·  %d BP por gastar" % livre if livre > 0 else ""],
+		int(12.0 * _escala),
+		TelaEstilo.PONTO if livre > 0 else TelaEstilo.TEXTO_FRACO))
 
 	return linha
 
@@ -292,7 +272,7 @@ func _linha(i: int) -> PanelContainer:
 func _montar_rodape() -> void:
 	for c in _rodape.get_children():
 		c.queue_free()
-	_rodape.add_child(_botao("Montar a build", _abrir))
+	_rodape.add_child(_botao("Rede de habilidades", _abrir))
 	_rodape.add_child(_botao("Trocar arma", _abrir_armas))
 	## O botão muda de texto conforme o lado em que a pessoa está: um
 	## único "Trocar" obrigaria o jogador a olhar a linha para saber o que

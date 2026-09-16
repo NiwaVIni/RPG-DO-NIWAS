@@ -1,0 +1,130 @@
+[
+  {
+    "file": "01-duende.png",
+    "width": 1942,
+    "height": 809,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "02-shiva.png",
+    "width": 1942,
+    "height": 809,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "03-perun.png",
+    "width": 1942,
+    "height": 809,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "04-ifrit.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "05-sylph.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "06-titan.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "07-carbunculo.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "08-fada.png",
+    "width": 1942,
+    "height": 809,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "09-golem.png",
+    "width": 2103,
+    "height": 748,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "10-lich.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "11-salamandra.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "12-leviata.png",
+    "width": 1942,
+    "height": 809,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "13-odin.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "14-bahamut.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "15-ciclope.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  },
+  {
+    "file": "16-aion.png",
+    "width": 2172,
+    "height": 724,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0,
+    "opaque_edge_pixels": 0
+  }
+]

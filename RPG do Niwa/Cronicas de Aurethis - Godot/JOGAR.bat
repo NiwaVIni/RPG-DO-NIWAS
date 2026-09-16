@@ -19,7 +19,6 @@ echo   --------------------
 echo   Setas       mover o cursor
 echo   Enter       confirmar
 echo   Esc         voltar
-echo   Q / E       girar a camera
 echo   P           ver a rede de progressao
 echo.
 echo   No menu da unidade: Atacar, habilidades, Item, Trocar (troca de

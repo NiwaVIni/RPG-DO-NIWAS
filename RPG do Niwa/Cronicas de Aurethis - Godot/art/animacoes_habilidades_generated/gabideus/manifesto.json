@@ -1,0 +1,108 @@
+{
+  "heroi": "Gabideus",
+  "arma": "chicote",
+  "habilidades": {
+    "laco_longo": {
+      "id": "laco_longo",
+      "nome": "Laço Longo",
+      "arquivo": "laco_longo.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "gabideus_estalo": {
+      "id": "gabideus_estalo",
+      "nome": "Estalo de Aviso",
+      "arquivo": "gabideus_estalo.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "gabideus_laco": {
+      "id": "gabideus_laco",
+      "nome": "Laço de Puxada",
+      "arquivo": "gabideus_laco.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "gabideus_chibata": {
+      "id": "gabideus_chibata",
+      "nome": "Couro Tensionado",
+      "arquivo": "gabideus_chibata.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "gabideus_vendaval": {
+      "id": "gabideus_vendaval",
+      "nome": "Rodada de Açoite",
+      "arquivo": "gabideus_vendaval.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "gabideus_rodopio": {
+      "id": "gabideus_rodopio",
+      "nome": "Troco em Dobro",
+      "arquivo": "gabideus_rodopio.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

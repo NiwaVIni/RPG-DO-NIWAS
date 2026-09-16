@@ -1,0 +1,108 @@
+{
+  "heroi": "Mirim",
+  "arma": "frascos",
+  "habilidades": {
+    "antidoto": {
+      "id": "antidoto",
+      "nome": "Antídoto",
+      "arquivo": "antidoto.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mirim_eter": {
+      "id": "mirim_eter",
+      "nome": "Éter",
+      "arquivo": "mirim_eter.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mirim_remedio": {
+      "id": "mirim_remedio",
+      "nome": "Remédio",
+      "arquivo": "mirim_remedio.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "mirim_agua_benta": {
+      "id": "mirim_agua_benta",
+      "nome": "Água Benta",
+      "arquivo": "mirim_agua_benta.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mirim_eter_concentrado": {
+      "id": "mirim_eter_concentrado",
+      "nome": "Éter Concentrado",
+      "arquivo": "mirim_eter_concentrado.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "mirim_elixir": {
+      "id": "mirim_elixir",
+      "nome": "Quintessência",
+      "arquivo": "mirim_elixir.png",
+      "familia": "frasco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

@@ -1,3 +1,20 @@
+> **O que é este arquivo.** Era `docs/EQUIPE.md`, movido para cá em 11/09/2026.
+> É o **registro cronológico das sessões de IA** — o que cada frente/divisão
+> pediu, fez e mediu, passada a passada, desde 25/08/2026.
+>
+> As primeiras 143 linhas são as regras da equipe e o estilo de código daquela
+> época. Boa parte delas continua valendo e foi promovida a documento próprio:
+> [GDScript-Convenções](../02-Conhecimento/GDScript-Convencoes.md),
+> [Definition of Done](../05-Checklists/Definition-of-Done.md) e
+> [Registro de Decisões](../00-Coordenacao/Registro-de-Decisoes.md).
+>
+> **Onde este arquivo e o Registro de Decisões discordarem, o Registro manda.**
+> Em especial: a regra dura nº 6 abaixo diz que as classes foram abolidas e que
+> a build define a função. Isso foi **superado** pela ADR-004, que determina que
+> não existe sistema de builds. Ver a Pendência B.
+
+---
+
 # Equipe de trabalho — divisão de frentes
 
 Documento de referência para TODA frente que trabalha neste projeto. Leia

@@ -261,8 +261,20 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 		h.add_child(nome)
 		h.add_child(_rotulo(rot, 14, Elements.cor_do_rotulo(f)))
 		_resistencias.add_child(h)
-	if not achou:
-		_resistencias.add_child(_rotulo("Nenhuma — recebe tudo por igual.", 13, FRACO))
+	## Sem resistência nenhuma, a seção SOME — não vira uma linha dizendo que
+	## não há nada.
+	##
+	## Até 11/09/2026 ela escrevia "Nenhuma — recebe tudo por igual", e isso
+	## fazia sentido enquanto ter ou não ter resistência era informação: quem
+	## lia a ficha precisava saber que aquela pessoa não tinha. Com os elementos
+	## fora do jogo, ninguém tem — e uma linha que aparece em todos os
+	## dezesseis, em todo turno, dizendo sempre a mesma coisa, deixa de ser
+	## informação e passa a ser ruído ocupando o painel.
+	##
+	## A seção continua aqui, e não foi apagada, porque a exceção do cliente
+	## continua de pé: as invocações do Lucca podem ter elemento, e quando
+	## tiverem é aqui que isso aparece.
+	_resistencias.visible = achou
 
 	_limpar(_habilidade)
 	var s := u.skill
@@ -283,7 +295,8 @@ func mostrar(u: TacticalUnit, batalha: TacticsBattle) -> void:
 		_linha(_habilidade, "Alcance", "%d a %d" % [s.alcance_min, s.alcance_max])
 		if s.area_ativa():
 			_linha(_habilidade, "Área", "%s %d" % [s.forma, s.tamanho])
-		_linha(_habilidade, "Elemento", Elements.nome(s.elemento))
+		## A linha de elemento saiu em 13/09/2026, a pedido do cliente: elemento
+		## não aparece mais no menu.
 		if s.recarga > 0:
 			var falta := u.recarga_de(s.id)
 			_linha(_habilidade, "Recarga", "%d turno(s)" % s.recarga if falta <= 0 else "esperando %d" % falta)

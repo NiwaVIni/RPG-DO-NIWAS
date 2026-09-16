@@ -10,7 +10,7 @@ func _ready() -> void:
 	print("nivel %d" % l.nivel)
 	var nomes := Identidades.nomes()
 	for quem: String in nomes:
-		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
+		var u := UnitFactory.do_personagem(quem, l.nivel,
 			l.progresso_de(quem))
 		print("%-9s mp %3d  atk %3d  mat %3d  arma %s" % [
 			quem, int(u.max_mp), int(u.atk), int(u.mat),

@@ -41,4 +41,4 @@ O que faz este processo estar pronto, em uma frase:
 - `[ ]` teste novo conferido por reversão
 - `[ ]` prova visual ou numérica guardada em `capturas/`
 - `[ ]` `STATUS.md` atualizado
-- `[ ]` linha no [Changelog](../../../06-Logs/Changelog.md)
+- `[ ]` linha no Changelog (`06-Logs/Changelog.md`)

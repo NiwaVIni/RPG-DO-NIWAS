@@ -128,7 +128,7 @@ func _uma_batalha(semente: int, nomes: PackedStringArray, qual: String,
 	## Dois do grupo, para a batalha caber em tempo de medição e ainda ter
 	## alguém para curar e alguém para bater.
 	for quem in ["Lu", "Lucca"]:
-		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
+		var u := UnitFactory.do_personagem(quem, l.nivel,
 			l.progresso_de(quem))
 		## A habilidade ATIVA é imposta, e não comprada na rede.
 		##

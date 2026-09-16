@@ -1,0 +1,108 @@
+{
+  "heroi": "Alan",
+  "arma": "pistola",
+  "habilidades": {
+    "disparo_rapina": {
+      "id": "disparo_rapina",
+      "nome": "Disparo Rapina",
+      "arquivo": "disparo_rapina.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "alan_labareda": {
+      "id": "alan_labareda",
+      "nome": "Tiro em Cadência",
+      "arquivo": "alan_labareda.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "alan_asa_de_brasa": {
+      "id": "alan_asa_de_brasa",
+      "nome": "Broca de Ar",
+      "arquivo": "alan_asa_de_brasa.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "alan_bafo": {
+      "id": "alan_bafo",
+      "nome": "Dispersor Tóxico",
+      "arquivo": "alan_bafo.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "alan_forno": {
+      "id": "alan_forno",
+      "nome": "Fogo Cruzado",
+      "arquivo": "alan_forno.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "alan_ferro_em_brasa": {
+      "id": "alan_ferro_em_brasa",
+      "nome": "Bala Calibrada",
+      "arquivo": "alan_ferro_em_brasa.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    }
+  }
+}

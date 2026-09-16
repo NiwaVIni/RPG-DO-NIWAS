@@ -1,0 +1,295 @@
+{
+  "heroi": "Lucca",
+  "arma": "livro",
+  "habilidades": {
+    "pagina_errada": {
+      "id": "pagina_errada",
+      "nome": "Página Errada",
+      "arquivo": "pagina_errada.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_duende": {
+      "id": "lucca_chamado_duende",
+      "nome": "Duende",
+      "arquivo": "lucca_chamado_duende.png",
+      "familia": "bencao",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "lucca_chamado_shiva": {
+      "id": "lucca_chamado_shiva",
+      "nome": "Morana",
+      "arquivo": "lucca_chamado_shiva.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_perun": {
+      "id": "lucca_chamado_perun",
+      "nome": "Perun",
+      "arquivo": "lucca_chamado_perun.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_pagina_marcada": {
+      "id": "lucca_pagina_marcada",
+      "nome": "Surt",
+      "arquivo": "lucca_pagina_marcada.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_nota_de_rodape": {
+      "id": "lucca_nota_de_rodape",
+      "nome": "Sylph",
+      "arquivo": "lucca_nota_de_rodape.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_titan": {
+      "id": "lucca_chamado_titan",
+      "nome": "Titan",
+      "arquivo": "lucca_chamado_titan.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_carbunculo": {
+      "id": "lucca_chamado_carbunculo",
+      "nome": "Carbunculo",
+      "arquivo": "lucca_chamado_carbunculo.png",
+      "familia": "foco",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "lucca_erro_util": {
+      "id": "lucca_erro_util",
+      "nome": "Fada",
+      "arquivo": "lucca_erro_util.png",
+      "familia": "bencao",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_ultimo_capitulo": {
+      "id": "lucca_ultimo_capitulo",
+      "nome": "Golem",
+      "arquivo": "lucca_ultimo_capitulo.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    },
+    "lucca_chamado_lich": {
+      "id": "lucca_chamado_lich",
+      "nome": "Lich",
+      "arquivo": "lucca_chamado_lich.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_salamandra": {
+      "id": "lucca_chamado_salamandra",
+      "nome": "Salamandra",
+      "arquivo": "lucca_chamado_salamandra.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_chamado_leviata": {
+      "id": "lucca_chamado_leviata",
+      "nome": "Leviata",
+      "arquivo": "lucca_chamado_leviata.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    },
+    "lucca_chamado_odin": {
+      "id": "lucca_chamado_odin",
+      "nome": "Wotan",
+      "arquivo": "lucca_chamado_odin.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    },
+    "lucca_chamado_bahamut": {
+      "id": "lucca_chamado_bahamut",
+      "nome": "Ladon",
+      "arquivo": "lucca_chamado_bahamut.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    },
+    "lucca_chamado_ciclope": {
+      "id": "lucca_chamado_ciclope",
+      "nome": "Ciclope",
+      "arquivo": "lucca_chamado_ciclope.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "lucca_indice_remissivo": {
+      "id": "lucca_indice_remissivo",
+      "nome": "Aion",
+      "arquivo": "lucca_indice_remissivo.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true
+    }
+  }
+}

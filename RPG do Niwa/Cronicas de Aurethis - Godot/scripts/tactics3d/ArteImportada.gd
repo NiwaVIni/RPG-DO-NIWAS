@@ -84,7 +84,11 @@ const ARQUETIPO_DE_HEROI := {
 	"Kobbin": "kobbin_final",
 	"Bill": "bill_final",
 	"Lucca": "lucca_invocador_v2",
-	"Ronin": "ronin_lancer_hd",
+	## Folha nova do Codex (15/09/2026): armadura prateada e echarpe verde, o
+	## mesmo corpo da caminhada desenhada — o `ronin_lancer_hd` era azul e
+	## brigava com ela. Ver `tools/integra_ronin_v2.py`; a folha antiga fica no
+	## disco.
+	"Ronin": "ronin_hd_v2",
 	"Bradesko": "bradesko_final",
 	"Reger": "reger_final",
 	"MV": "mv_final",
@@ -103,18 +107,74 @@ const ARQUETIPO_DE_HEROI := {
 	## escolhido pelo que se lê de longe, que é o elemento e a silhueta, e não
 	## pelo objeto na mão:
 	"Lu": "lu_final",
-	"Vicent": "vicent_final",
 	"Gabideus": "gabideus_final",
 	"Alan": "alan_final",
 	"Thauan": "thauan_final",
 	"Tico": "tico_final",
 	"Niwa": "niwa_final",
+	## Na vaga do Vicent (13/09/2026). O primeiro herói com TODAS as poses
+	## desenhadas nas quatro direções — ver `FOLHA_COMPLETA`.
+	"Mirim": "mirim_alquimista",
 	##
 	## O que isso custa está dito e é pequeno: a **etiqueta** da arma na ficha
 	## desses cinco não bate mais com o desenho. Não custa nada em tela, porque o
 	## desenho da arma de identidade só chega a ser gerado quando NÃO há arte
 	## importada — e agora há, para os dezesseis. Ver `Identidades`.
 }
+
+## As folhas desenhadas olhando para o OUTRO LADO.
+##
+## A convenção da casa é a que catorze das dezesseis folhas seguem: a célula de
+## PERFIL é desenhada olhando para a DIREITA, e o campo espelha quando o
+## personagem anda para a esquerda (`UnitSprite3D.VISTA_DO_FACING`). Duas
+## folhas chegaram desenhadas ao contrário, e nada no código sabia disso.
+##
+## O efeito é o relato do cliente, palavra por palavra: "mando o Vicent para a
+## esquerda e ele fica virado para a direita". Com a folha invertida o espelho
+## trabalha ao contrário — acerta quando deveria errar e erra quando deveria
+## acertar —, e o personagem encara o lado oposto do que se pediu nas DUAS
+## direções. Não é um espelho que falta: é um espelho a mais.
+##
+## O Lucca tem o mesmo defeito e ninguém tinha reparado. Ele entra aqui junto,
+## porque consertar só o que foi relatado deixaria o segundo caso esperando
+## outra passada do cliente para ser achado.
+##
+## Por que uma tabela e não flipar os nove PNGs de cada um: o arquivo é do
+## cliente. Se ele reentregar a folha, o arquivo volta ao que era e o defeito
+## volta calado; a tabela continua valendo. E ela DIZ o que está acontecendo,
+## que é a diferença entre um dado e um remendo.
+## A unidade é a CÉLULA, e não a folha. Corrigido em 12/09/2026.
+##
+## A primeira versão desta tabela listava folhas e espelhava todas as células
+## de perfil delas. Valia para o Vicent, cuja folha inteira olha para a
+## esquerda. Não valia para as folhas desenhadas pose a pose: Kobbin e Niwa têm
+## PARADO e DANO olhando para a esquerda e andar, guarda e ataque para a
+## direita. Espelhar a folha inteira consertaria o fim do turno — que é o
+## parado — e poria o golpe e a caminhada de costas.
+##
+## Cada valor é a lista de COLUNAS cujo desenho olha para a esquerda. Colunas
+## de frente (guarda, ataque e dano do Reger, por exemplo) não entram: espelhar
+## quem encara a câmera só troca a mão da arma.
+##
+## As leituras foram feitas no ARQUIVO CRU, olhando o corpo e a direção da
+## arma e do golpe, e não o rosto — o rosto estilizado enganou três leituras
+## neste mesmo dia. A relação "fora da tabela o jogo desenha o espelho do
+## arquivo, dentro desenha o arquivo" foi MEDIDA por silhueta nos dezesseis.
+const FOLHA_INTEIRA := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+const PERFIL_INVERTIDO := {
+	## O LUCCA SAIU desta tabela no mesmo dia em que entrou. Entrou por uma
+	## leitura do rosto, que é estilizado e enganou; a leitura do corpo mostrou
+	## que, com ele aqui, o Lucca mandado olhar para a esquerda CAMINHAVA para a
+	## direita. O arquivo dele já seguia a convenção da casa. Olhe a caminhada,
+	## e não o rosto, antes de pôr alguém nesta tabela.
+	## Reger: parado e andar para a esquerda; o resto é de frente.
+	"reger_final": [2, 3],
+	## Kobbin e Niwa: só parado e dano. Andar, guarda e ataque já olham para a
+	## direita no arquivo.
+	"kobbin_final": [2, 6],
+	"niwa_final": [2, 6],
+}
+
 
 ## O que a ARTE mostra na mão, por arquétipo.
 ##
@@ -145,7 +205,7 @@ const ARMA_DESENHADA := {
 	"heroi_hd_15": "escudo", "heroi_hd_16": "lamina_negra",
 	"juka_v3": "rifle",
 	"juka_v4": "rifle",
-	"niwa_final": "espada_longa",
+	"niwa_final": "katana",
 	"alan_final": "pistola",
 	"juka_final": "rifle",
 	"thauan_final": "violao",
@@ -161,10 +221,14 @@ const ARMA_DESENHADA := {
 	"bradesko_final": "adagas",
 	"leo_final": "espada_longa",
 	"gabideus_final": "machado",
-	"vicent_final": "lamina_negra",
 	"ronin_final": "espada_longa",
 	"ronin_alan_style": "espada_longa",
 	"ronin_lancer_hd": "lanca",
+	"ronin_hd_v2": "lanca",
+	## A folha dele também desenha uma pistola, mas o cliente tirou a pistola do
+	## kit: o que ele usa em campo são os frascos, e é o que as poses de ataque
+	## ligadas em `FOLHA_COMPLETA` mostram.
+	"mirim_alquimista": "frascos",
 }
 
 ## Quem carrega na ficha uma arma que o desenho não mostra, e o que se ganhou
@@ -180,16 +244,9 @@ const ARMA_DESENHADA := {
 ## Thauan agora carrega violão; enquanto a folha final dele não existe, o
 ## gerador assume o corpo para a tela não mostrar uma arma antiga.
 const DIVERGENCIA_ACEITA := {
-	"Kobbin": "espada de ficha — a arte final mostra megafone/artefato vocal de orador",
 	"Bill": "espada curva de ficha — a arte final mostra foco de sage/curandeiro tanque",
-	"Tico": "cajado de luz de ficha — a arte final mostra monge de punhos com chapéu de palha",
-	"Niwa": "cajado torto de ficha — a arte final mostra samurai com katana e dreads",
-	"Lu": "lança de ficha — a arte final atual mostra espada curta",
-	"Reger": "adagas de ficha — a arte final atual mostra cajado/haste de suporte",
 	"Bradesko": "rapieira de ficha — a arte final atual mostra adagas/arma dupla",
 	"Gabideus": "chicote de ficha — a arte final atual mostra arma pesada",
-	"Vicent": "sabre de ficha — a arte final atual mostra lâmina escura",
-	"Léo": "lâmina negra de ficha — a arte final atual mostra espada clara",
 }
 
 ## Família do bestiário -> arquétipo da folha.
@@ -438,6 +495,103 @@ const CAMINHADA_DE_MORADOR := {
 	"escalar": _PASSAGEM,
 }
 
+## O herói que chegou com a FOLHA COMPLETA de movimento.
+##
+## O Mirim (13/09/2026) veio em seis folhas 4x4 do Codex — andar, correr,
+## guarda/defesa/dano/esquiva, itens, pistola, queda/vitória —, cada pose nas
+## quatro direções. As tabelas de cima existem para socorrer folha de nove
+## células: recuo, derivada chapada, passada fingida. Aplicadas aqui, elas
+## deformariam arte que já anda de verdade. Então para ele cada pose do jogo
+## aponta para o quadro desenhado, por vista, e só há derivada onde duas poses
+## caem no MESMO quadro (é o que mantém a contagem de imagens distintas).
+##
+## Cada valor é `[folha, coluna]` ou `[folha, coluna, derivada]`. A célula no
+## disco é `celula_completa(folha, linha, coluna)`; ver `tools/recorta_mirim.py`.
+## Folhas: 0 andar · 1 correr · 2 guarda · 3 itens · 4 pistola · 5 queda.
+## Linhas da folha: 0 frente · 1 esquerda · 2 direita · 3 costas — o perfil da
+## casa é o que olha para a DIREITA (o campo espelha para a esquerda).
+##
+## O que ficou SEM uso, e por quê: a folha da pistola inteira (o cliente pôs o
+## frasco como ataque básico), beber o tônico (o jogo não sabe se o item foi em
+## si mesmo), ajoelhar e levantar (não há evento de quase-queda nem de reviver),
+## o quarto quadro da corrida (o ciclo tem três poses) e a linha ESQUERDA.
+const LINHA_DA_VISTA := {"frente": 0, "perfil": 2, "costas": 3}
+const FOLHA_COMPLETA := {
+	"mirim_alquimista": {
+		"parado": [2, 0], "parado2": [2, 0, "respiro"],
+		## Um passo por casa, como a `CAMINHADA_DESENHADA` dos catorze: contato A,
+		## passagem no alto do arco, contato B na virada; a casa seguinte passa
+		## pela OUTRA passagem e volta ao contato A. Antes o ciclo ímpar tocava a
+		## folha de trás para frente (3, 2, 1, 0) e o mesmo pé pisava duas vezes.
+		## Sem derivada nenhuma: as pernas são desenho.
+		"andar_a": [0, 0], "salto": [0, 1], "andar_a2": [0, 1], "andar_b": [0, 2],
+		"salto2": [0, 3], "andar_b2": [0, 3],
+		"escalar": [0, 1],
+		"correr_a": [1, 0], "correr_ar": [1, 1], "correr_b": [1, 2],
+		## O ataque básico é o frasco arremessado: tira, arma o braço, solta.
+		"preparo": [3, 0], "preparo2": [3, 1], "ataque_a": [3, 1, "passo"],
+		"ataque": [3, 2], "golpe_fim": [3, 2, "respiro"], "golpe_volta": [2, 0],
+		## As habilidades dele também são frascos: o mesmo gesto, no tempo da magia.
+		"conjura_a": [3, 0], "conjura_b": [3, 1], "magia": [3, 2],
+		"magia_b": [2, 0, "respiro"],
+		"usar_a": [3, 0], "usar_b": [3, 2],
+		"defesa": [2, 1], "defesa2": [2, 1, "respiro"],
+		"dano": [2, 2], "dano_b": [2, 2, "respiro"],
+		"esquiva": [2, 3], "esquiva_b": [2, 3, "passo"],
+		"derrota": [5, 1],
+		"vitoria": [5, 3], "vitoria_b": [5, 3, "respiro"],
+	},
+}
+
+
+static func celula_completa(folha: int, linha: int, coluna: int) -> int:
+	return 100 + folha * 16 + linha * 4 + coluna
+
+
+## A CAMINHADA desenhada dos catorze (13/09/2026).
+##
+## As folhas do Codex em `art/herois_movimento_aprovacao/03-16/` trazem só a
+## caminhada, nas quatro direções; o resto das poses continua nas nove células
+## de sempre. `tools/recorta_caminhada_herois.py` grava cada quadro em 128x160,
+## na estatura do parado, como `<arquetipo>_<200 + linha*4 + coluna>` — linha
+## 0 frente, 2 perfil (olhando para a direita), 3 costas; coluna 0 contato A,
+## 1 passagem, 2 contato B, 3 passagem.
+##
+## UM PASSO POR CASA. O ciclo par e o ímpar juntos tocam a passada inteira em
+## duas casas, e a passagem cai em `salto`/`salto2`, que é o alto do arco: o
+## corpo sobe quando as pernas se cruzam e desce quando o pé toca, na virada da
+## casa. Tocar os quatro quadros numa casa só dava dois passos por casa, e o
+## ciclo ímpar, que volta de trás para frente, repetia o mesmo pé duas vezes.
+##
+## Corrida: contato A, passagem, contato B — a folha de andar em cadência
+## dobrada, porque não há folha de corrida para eles.
+const CAMINHADA_BASE := 200
+const CAMINHADA_DESENHADA := [
+	"bill_final", "bradesko_final", "gabideus_final", "juka_final",
+	"kobbin_final", "leo_final", "lu_final", "lucca_invocador_v2",
+	"mv_final", "niwa_final", "reger_final", "ronin_lancer_hd", "ronin_hd_v2",
+	"thauan_final", "tico_final",
+	## O Alan foi o primeiro aprovado (folha 01-alan, xadrez pintado).
+	"alan_final",
+]
+const COLUNA_DA_CAMINHADA := {
+	"andar_a": 0, "salto": 1, "andar_a2": 1, "andar_b": 2,
+	"salto2": 3, "andar_b2": 3,
+	"escalar": 1,
+	"correr_a": 0, "correr_ar": 1, "correr_b": 2,
+}
+
+
+static func celula_da_caminhada(vista: String, coluna: int) -> int:
+	return CAMINHADA_BASE + int(LINHA_DA_VISTA[vista]) * 4 + coluna
+
+
+## Quem anda com a passada DESENHADA: a folha completa do Mirim ou a caminhada
+## dos catorze. As pernas dessas se medem pelo desenho, e não pelo tornozelo.
+static func passada_desenhada(arq: String) -> bool:
+	return FOLHA_COMPLETA.has(arq) or CAMINHADA_DESENHADA.has(arq)
+
+
 ## Poses que NÃO têm célula própria e são DERIVADAS de outra.
 ##
 ## A folha dá uma imagem por direção, e o jogo pede duas: parado e `parado2`,
@@ -665,6 +819,21 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 	var vazio := {"coluna": -1, "derivada": ""}
 	if arquetipo == "":
 		return vazio
+	## Herói de folha completa: o quadro desenhado da própria pose, na própria
+	## vista. Nenhum recuo e nenhuma derivada além das escritas na tabela.
+	if FOLHA_COMPLETA.has(arquetipo) and LINHA_DA_VISTA.has(vista):
+		var da_pose: Variant = (FOLHA_COMPLETA[arquetipo] as Dictionary).get(pose, null)
+		if da_pose != null:
+			var c: Array = da_pose
+			var quadro := celula_completa(int(c[0]), int(LINHA_DA_VISTA[vista]), int(c[1]))
+			if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quadro]):
+				return {"coluna": quadro, "derivada": String(c[2]) if c.size() > 2 else ""}
+	## Caminhada desenhada dos catorze: o quadro da folha, sem derivada.
+	if CAMINHADA_DESENHADA.has(arquetipo) and COLUNA_DA_CAMINHADA.has(pose) \
+			and LINHA_DA_VISTA.has(vista):
+		var passo := celula_da_caminhada(vista, int(COLUNA_DA_CAMINHADA[pose]))
+		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, passo]):
+			return {"coluna": passo, "derivada": ""}
 	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
 	if mapa == null:
 		return vazio
@@ -718,6 +887,14 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	var arq := arquetipo_de(u)
 	if arq == "":
 		return null
+	## Os catorze da `CAMINHADA_DESENHADA` andam pelas células de 128x160. O
+	## `ArteMovimento` cortava a mesma folha na hora em 64x80: metade da
+	## resolução, figura trocando de tamanho entre parado e andando, e o passo de
+	## costas do Lucca e do MV sumindo no tornozelo.
+	if not CAMINHADA_DESENHADA.has(arq):
+		var movimento := ArteMovimento.textura(arq, pose, vista)
+		if movimento != null:
+			return movimento
 
 	## A ARMA EQUIPADA NÃO troca o desenho. Decisão do cliente em 13/09/2026.
 	##
@@ -761,6 +938,23 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	## nas opções de importação, garante que os dois caminhos saiam iguais sem
 	## depender de um arquivo `.import` que alguém pode regravar sem querer.
 	var img := origem.get_image()
+	## A folha invertida é endireitada AQUI, antes de tudo.
+	##
+	## Antes das derivadas de propósito: `_passada` e `_passo` deslocam pixels
+	## para os lados e recebem o sentido da passada por argumento. Endireitar
+	## depois delas espelharia a passada junto e a perna da frente viraria a de
+	## trás. Endireitando primeiro, todo o resto do arquivo trabalha com uma
+	## convenção só.
+	##
+	## E só a vista de PERFIL: espelhar a de frente trocaria a mão da espada de
+	## quem está encarando a câmera, que é defeito novo, não conserto.
+	if vista == SpriteFactory.PERFIL \
+			and coluna in (PERFIL_INVERTIDO.get(arq, []) as Array):
+		var direita := Image.create_empty(img.get_width(), img.get_height(),
+			false, img.get_format())
+		direita.copy_from(img)
+		direita.flip_x()
+		img = direita
 	if derivada == "respiro":
 		img = _respirar(img)
 	elif derivada == "passo":
@@ -986,8 +1180,15 @@ static func _recolher(origem: Image) -> Image:
 ## e consertaram só metade.
 ##
 ## Aqui a banda das pernas é cortada AO MEIO no eixo vertical, e as duas metades
-## andam em sentidos opostos: uma desce e avança, a outra sobe e recua. Duas
+## andam em sentidos opostos: uma desce e ABRE, a outra fica e FECHA. Duas
 ## pernas, alternando. `sentido` +1 e -1 dão os dois quadros do ciclo.
+##
+## O "e abre" é o conserto de 11/09/2026, e vale escrever o que estava errado
+## antes: as duas metades só desciam. O deslocamento era puramente vertical e em
+## bloco, então as pernas continuavam coladas uma na outra e o que se via era o
+## corpo subindo e descendo — o mesmo efeito do `respiro`, que já existia. O
+## cliente relatou isso como "os personagens não movimentam as pernas", e ele
+## estava certo: a derivada mexia pixels sem desenhar um passo.
 ##
 ## O corte ao meio é grosseiro e funciona porque o corpo visto de frente é
 ## simétrico: a perna esquerda ocupa a metade esquerda do desenho e a direita a
@@ -1008,6 +1209,54 @@ static func _recolher(origem: Image) -> Image:
 ## um sprite muito pequeno não perder o passo por arredondamento.
 const PASSADA_FRACAO := 0.035
 const PASSADA_MIN := 2
+
+## Quanto a perna ABRE de lado, como fração da passada vertical.
+##
+## Esta constante não existia, e a falta dela era o defeito inteiro. A primeira
+## versão de `_passada` descia a banda das pernas em BLOCO e não deslocava nada
+## na horizontal: as duas pernas continuavam coladas, uma mais baixa que a
+## outra. Isso não é uma passada — é um corpo mancando no lugar, e foi o que o
+## cliente viu quando disse que os bonecos não mexem as pernas.
+##
+## O que faz uma caminhada ser lida de FRENTE é a perna abrir, não descer. De
+## frente o passo aparece como a silhueta alargando e estreitando na altura dos
+## pés: as pernas se afastam no contato e se fecham na passagem. A queda
+## vertical sozinha some — o olho a lê junto com o balanço do tronco, que já
+## estava lá.
+##
+## 0,55 da passada vertical sai da proporção do corpo, e não de gosto: num
+## chibi de duas cabeças e meia a perna tem cerca de 45% da altura, e abrir o pé
+## meia passada dá um ângulo de uns 12°, que é o passo de caminhada. Mais que
+## isso vira marcha de desfile; menos volta a sumir.
+const PASSADA_ABERTURA := 0.55
+
+## Da cintura para baixo, quanto do deslocamento cada linha recebe.
+##
+## O bloco inteiro andava junto, e é por isso que a perna parecia uma peça
+## deslizando: coxa e pé saíam na mesma direção e na mesma medida, como se a
+## perna fosse rígida. Numa passada o quadril quase não anda e o pé anda tudo —
+## é o joelho que come a diferença.
+##
+## A curva é quadrática (`t * t`), e não linear, pelo mesmo motivo: linear ainda
+## move a coxa cedo demais. Com o quadrado, metade da perna se desloca menos de
+## um quarto, e o pé leva o deslocamento inteiro.
+const PASSADA_CURVA := 2.0
+
+## A faixa de baixo que NÃO anda com a perna: a sombra de contato.
+##
+## As folhas trazem uma elipse escura pintada sob os pés. Ela é do CHÃO, não do
+## corpo — e na primeira versão da abertura ela ia junto com a perna, o que
+## punha um bloco preto deslizando para fora da silhueta a cada quadro. Sombra
+## que anda com o pé não é sombra: é uma mancha presa no sapato.
+##
+## Dez por cento da altura do corpo, medido nas folhas. Varrendo as linhas de
+## baixo para cima em Alan, Lu e Niwa, a largura opaca cresce até um máximo
+## entre 3% e 8% da altura — é a elipse — e só então cai para a largura dos dois
+## pés. Dez por cento cobre a elipse inteira nos três com folga, e fica bem
+## abaixo do tornozelo, então a bota continua inteira dentro da parte que anda.
+const PASSADA_SOMBRA := 0.10
+const PASSADA_SOMBRA_MIN := 3
+
 static func _passada(origem: Image, sentido: int) -> Image:
 	var r := origem.get_used_rect()
 	if r.size.y < 12 or r.size.x < 6:
@@ -1033,9 +1282,37 @@ static func _passada(origem: Image, sentido: int) -> Image:
 	## os mesmos `px` e a faixa de cima é preenchida pelo pedaço de corpo que
 	## estava logo acima dela. Deslocar imagem é sempre isto — ou se traz o que
 	## entra, ou se deixa buraco.
+	## A abertura lateral. Positiva afasta do centro, negativa aproxima — é o
+	## que faz a silhueta alargar no contato e fechar na passagem.
+	var dx := maxi(1, int(round(float(px) * PASSADA_ABERTURA)))
+	## O chão termina aqui: desta linha para baixo é a sombra pintada, e ela
+	## fica exatamente onde está.
+	var chao: int = r.position.y + r.size.y
+	var sombra := maxi(PASSADA_SOMBRA_MIN,
+		int(round(float(r.size.y) * PASSADA_SOMBRA)))
+	var ate: int = maxi(cintura + 1, chao - sombra)
+
 	var e_desce := sentido > 0
-	_meia_perna(saida, origem, 0, meio, cintura, px, e_desce)
-	_meia_perna(saida, origem, meio, l - meio, cintura, px, not e_desce)
+	## AS DUAS pernas abrem para fora, e é isso que faz o passo aparecer.
+	##
+	## A primeira versão desta abertura mandava a metade que desce para fora e a
+	## outra para dentro, e o resultado foi medido em zero: as duas acabavam
+	## indo para o MESMO lado, e o corpo inteiro transladava sem a silhueta
+	## mudar de largura. Translação não é passo — é o boneco escorregando de
+	## lado, que é o mesmo defeito com outra fantasia.
+	##
+	## De frente, o que o olho lê numa caminhada é a silhueta ABRINDO no contato
+	## e FECHANDO na passagem. Então os dois quadros de contato (`passada_e` e
+	## `passada_d`) abrem, e quem fecha são os quadros de passagem do ciclo —
+	## `salto` e `andar_a2`, que usam `passo` e `respiro` e não mexem em x.
+	##
+	## `sentido` continua separando os dois contatos: ele decide qual perna
+	## DESCE, que é o peso do corpo mudando de pé. Fora é −x na esquerda e +x na
+	## direita.
+	_meia_perna(saida, origem, 0, meio, cintura, ate, px, e_desce, -dx)
+	_meia_perna(saida, origem, meio, l - meio, cintura, ate, px, not e_desce, dx)
+	## E a sombra por último, intacta e da imagem original.
+	saida.blend_rect(origem, Rect2i(0, ate, l, a - ate), Vector2i(0, ate))
 	## E o tronco por cima, com um pixel de balanço no contratempo: o corpo sobe
 	## quando a perna da frente estica. Sem ele a metade de cima fica rígida e a
 	## caminhada lê como pernas mexendo debaixo de uma estátua.
@@ -1046,17 +1323,47 @@ static func _passada(origem: Image, sentido: int) -> Image:
 	return saida
 
 
-## Uma perna: a banda de `x` a `x + larg`, da cintura para baixo, descendo `px`
-## ou ficando onde está. Descendo, a cópia começa `px` acima da cintura — ver o
-## comentário em `_passada`.
+## Uma perna: a banda de `x` a `x + larg`, da cintura para baixo, deslocada
+## LINHA A LINHA — nada de mover o bloco inteiro.
+##
+## Cada linha recebe uma fração do deslocamento conforme desce: zero no quadril,
+## tudo no pé, pela curva de `PASSADA_CURVA`. É o que transforma um retângulo
+## deslizando numa perna que dobra.
+##
+## Copiar de `cintura - px` para `cintura` (e não o contrário) continua valendo,
+## e o motivo está em `_passada`: o conteúdo desce e a faixa de cima é
+## preenchida pelo pedaço de corpo que estava logo acima, em vez de ficar um
+## rasgo vazio abaixo da cintura.
 static func _meia_perna(saida: Image, origem: Image, x: int, larg: int,
-		cintura: int, px: int, desce: bool) -> void:
+		cintura: int, ate: int, px: int, desce: bool, dx: int = 0) -> void:
 	if larg <= 0:
 		return
 	var a := origem.get_height()
-	var de := cintura - px if desce else cintura
-	saida.blend_rect(origem, Rect2i(x, de, larg, a - cintura),
-		Vector2i(x, cintura))
+	var altura := ate - cintura
+	if altura <= 0:
+		return
+	for i in range(altura):
+		## `t` é o quanto esta linha está para baixo dentro da perna: 0 no
+		## quadril, 1 no pé.
+		var t := float(i) / float(altura)
+		var peso := pow(t, PASSADA_CURVA)
+		var desloca_y := int(round(float(px) * peso)) if desce else 0
+		var desloca_x := int(round(float(dx) * peso))
+		var y_destino := cintura + i
+		var y_origem := y_destino - desloca_y
+		if y_origem < 0 or y_origem >= a:
+			continue
+		## A faixa horizontal é recortada para não sair da imagem: uma perna que
+		## abre perto da borda perderia a fatia de fora, e perder fatia é como
+		## um pé desaparece sem ninguém ver por quê.
+		var x_destino := x + desloca_x
+		var ini := maxi(x, x_destino)
+		var fim := mini(x + larg, x_destino + larg)
+		if fim <= ini:
+			continue
+		saida.blend_rect(origem,
+			Rect2i(ini - desloca_x, y_origem, fim - ini, 1),
+			Vector2i(ini, y_destino))
 
 
 ## Quanto este corpo precisa encolher para ficar DEITADO.
@@ -1147,47 +1454,81 @@ static func _respirar(origem: Image) -> Image:
 ## coisa que um retrato precisa fazer.
 ##
 ## A diferença entre cabeça e travessia é quanta tinta cada COLUNA tem: a
-## cabeça preenche a faixa quase toda, a haste da lança preenche dois pixels.
+## cabeça preenche a faixa quase toda, a pena do chapéu preenche dois pixels.
 ## Então a caixa é o trecho contínuo de colunas cheias em volta da mais cheia
-## de todas, que é sempre o meio do rosto.
+## de todas — que é o meio do rosto na maioria dos dezesseis, e NÃO no Ronin.
+##
+## O Ronin foi o contraexemplo, e ele mostra que o raciocínio acima está certo
+## pela metade. A lança dele é ERGUIDA: dentro da faixa da cabeça ela não
+## atravessa em diagonal deixando dois pixels por coluna — ela desce reta, do
+## topo ao pé da faixa, e por isso é a coluna MAIS cheia que existe ali. O pico
+## caía nela, os vizinhos eram ar, e o retrato do Ronin no acampamento era uma
+## tira vertical da lança. Nenhum teste acusou: o recorte funcionou, só
+## recortou a coisa errada.
+##
+## O que separa um rosto de um mastro não é a altura da coluna, é a FORMA da
+## caixa que sai dela. Medido nos dezesseis: quinze caixas têm altura entre
+## 0,76 e 1,57 vez a largura — uma cabeça é quase quadrada — e a do Ronin tem
+## CINCO vezes. Então a caixa alta e estreita é recusada, aquelas colunas são
+## zeradas, e a busca recomeça no que sobrou.
+const CABECA_ESBELTA := 2.2
+
+## Quantas vezes desistir de um pico antes de devolver a faixa inteira. Três
+## sobram: é preciso uma lança em cada mão e um cajado nas costas para gastar.
+const CABECA_TENTATIVAS := 4
+
+
 static func _caixa_da_cabeca(faixa: Image) -> Rect2i:
 	var l := faixa.get_width()
 	var a := faixa.get_height()
 	var tinta := PackedInt32Array()
 	tinta.resize(l)
-	var cheio := 0
-	var pico := 0
 	for x in range(l):
 		var n := 0
 		for y in range(a):
 			if faixa.get_pixel(x, y).a > 0.02:
 				n += 1
 		tinta[x] = n
-		if n > tinta[pico]:
-			pico = x
-		cheio += n
-	if cheio == 0:
-		return faixa.get_used_rect()
 
-	var minimo := maxi(1, tinta[pico] * 30 / 100)
-	var e := pico
-	while e > 0 and tinta[e - 1] >= minimo:
-		e -= 1
-	var d := pico
-	while d < l - 1 and tinta[d + 1] >= minimo:
-		d += 1
+	for _tentativa in range(CABECA_TENTATIVAS):
+		var pico := 0
+		var cheio := 0
+		for x in range(l):
+			cheio += tinta[x]
+			if tinta[x] > tinta[pico]:
+				pico = x
+		if cheio == 0:
+			return faixa.get_used_rect()
 
-	## Altura: dentro dessas colunas, da primeira à última linha com tinta.
-	var cima := a
-	var baixo := -1
-	for x in range(e, d + 1):
-		for y in range(a):
-			if faixa.get_pixel(x, y).a > 0.02:
-				cima = mini(cima, y)
-				baixo = maxi(baixo, y)
-	if baixo < 0:
-		return faixa.get_used_rect()
-	return Rect2i(e, cima, d - e + 1, baixo - cima + 1)
+		var minimo := maxi(1, tinta[pico] * 30 / 100)
+		var e := pico
+		while e > 0 and tinta[e - 1] >= minimo:
+			e -= 1
+		var d := pico
+		while d < l - 1 and tinta[d + 1] >= minimo:
+			d += 1
+
+		## Altura: dentro dessas colunas, da primeira à última linha com tinta.
+		var cima := a
+		var baixo := -1
+		for x in range(e, d + 1):
+			for y in range(a):
+				if faixa.get_pixel(x, y).a > 0.02:
+					cima = mini(cima, y)
+					baixo = maxi(baixo, y)
+		if baixo < 0:
+			return faixa.get_used_rect()
+
+		var larg := d - e + 1
+		var alt := baixo - cima + 1
+		if alt <= larg * CABECA_ESBELTA:
+			return Rect2i(e, cima, larg, alt)
+		## Alta e estreita demais para ser cabeça: é haste. Some com ela e
+		## procura de novo — o rosto continua ali, um pico abaixo.
+		for x in range(e, d + 1):
+			tinta[x] = 0
+
+	return faixa.get_used_rect()
 
 
 static func celulas_de(arquetipo: String) -> int:

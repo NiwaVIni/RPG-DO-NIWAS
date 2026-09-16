@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1")
 character_name = "Alan"
-role_name = "Ladino"
-weapon = "Arma de fogo"
-element = "Físico/Veneno"
+role_name = "Machinista"
+weapon = "Pistola"
+element = "Brasa"
 class_data = ExtResource("2")
 subtype = "estavel"
 skill_ids = Array[String](["alan_tiro_rapido", "alan_rajada_tatica"])

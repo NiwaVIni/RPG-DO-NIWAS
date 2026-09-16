@@ -44,7 +44,6 @@ echo    CONTROLES
 echo      Setas       mover o cursor
 echo      Enter       confirmar
 echo      Esc         voltar
-echo      Q / E       girar a camera
 echo      P           abrir a arvore de progressao
 echo.
 pause
@@ -57,8 +56,9 @@ echo   ================================================================
 echo.
 echo    1. A BATALHA, primeiro. Antes de qualquer menu.
 echo       Ande com alguem, ataque, deixe o inimigo responder.
-echo       Aponte: a camera gira sem virar os bonecos. Eles so mudam de
-echo       lado quando o turno acaba e o jogo pergunta para onde olhar.
+echo       Aponte: a camera fica parada e quem vira e o BONECO. Ele
+echo       troca de vista conforme a direcao em que anda, e o jogo
+echo       pergunta para onde olhar quando o turno acaba.
 echo.
 echo    2. TROQUE DE PERSONAGEM NO MEIO DA BATALHA.
 echo       No menu da unidade: "Trocar". Quem esta no banco entra em campo.

@@ -29,23 +29,18 @@ func _ready() -> void:
 	_teste_sem_pontos_e_recusado()
 	_teste_capstone_exige_investimento()
 	_teste_da_para_atravessar_para_outro_setor()
-	_teste_trocar_trilha_devolve_pontos()
 	_teste_redefinir_devolve_tudo()
 	_teste_salvar_e_carregar()
 	_teste_atributos_chegam_no_combate()
 	_teste_habilidade_chega_no_combate()
 	_teste_passivas_mudam_numero()
-	_teste_trocar_build_muda_o_combate()
-	_teste_cada_um_tem_dois_slots()
-	_teste_slot_guardado_nao_entra_em_campo()
-	_teste_slots_sobrevivem_ao_arquivo()
-	_teste_save_antigo_vira_slot_1()
+	_teste_a_pessoa_e_a_identidade()
+	_teste_save_com_slots_guarda_o_ativo()
 	_teste_ordem_de_entrada_e_editavel()
 	_teste_toda_habilidade_e_jogavel()
 	_teste_custo_de_bp_e_coerente()
 	_teste_todo_no_rende_numero_medido()
 	_teste_os_quatorze_tem_arvore_funcional()
-	_teste_fluxo_dos_dois_slots_ponta_a_ponta()
 	_teste_as_quatorze_arvores_pessoais()
 	_teste_tico_e_niwa_ficam_para_depois()
 	_teste_a_arvore_sai_da_arma()
@@ -78,7 +73,7 @@ func _grafo(quem := "") -> ProgressionGraph:
 
 
 func _novo(trilha := NodeCatalog.TRILHA_PADRAO, nivel := 8) -> CharacterProgress:
-	return CharacterProgress.inicial("Cobaia", trilha, nivel)
+	return CharacterProgress.inicial("Cobaia", nivel, trilha)
 
 
 ## Compra o primeiro nó comprável que encontrar. Devolve o id, ou vazio se não
@@ -315,23 +310,6 @@ func _teste_da_para_atravessar_para_outro_setor() -> void:
 	_ok(passos > 0 and passos < 12, "e o caminho é curto o bastante para valer a pena (%d)" % passos)
 
 
-func _teste_trocar_trilha_devolve_pontos() -> void:
-	print("\n[trocar de trilha zera a rede e devolve tudo]")
-	var p := _novo("guardiao")
-	for i in range(3):
-		_comprar_qualquer(p)
-	_ok(p.pontos() < p.pontos_totais(), "gastou alguma coisa")
-
-	var antes := p.adquiridos.size()
-	_ok(p.definir_trilha("errante"), "a troca é aceita")
-	_ok(p.trilha == "errante", "a trilha mudou")
-	_ok(p.pontos() == p.pontos_totais(), "todos os pontos voltaram")
-	_ok(p.adquiridos.size() == 2 and p.adquiridos.size() < antes,
-		"e sobrou só o núcleo mais a entrada nova")
-	_ok(p.tem(_grafo().entrada_da_trilha("errante")), "a entrada nova veio de graça")
-	_ok(not p.definir_trilha("trilha_que_nao_existe"), "trilha inexistente é recusada")
-
-
 func _teste_redefinir_devolve_tudo() -> void:
 	print("\n[redefinir devolve os pontos sem mexer na trilha]")
 	var p := _novo("errante")
@@ -350,20 +328,16 @@ func _teste_salvar_e_carregar() -> void:
 	print("\n[o que foi construído sobrevive ao arquivo]")
 	var l := PartyLoadout.sugestao()
 	var p := l.progresso_de("Lu")
-	p.definir_trilha("errante")
 	var comprados: Array[String] = []
 	for i in range(3):
 		var id := _comprar_qualquer(p)
 		if id != "":
 			comprados.append(id)
 	_ok(comprados.size() == 3, "comprou três nós")
-	l.atribuir("Lu", "lamina")
 	_ok(l.salvar() == OK, "salvou sem erro")
 
 	var lido := PartyLoadout.carregar()
 	var p2 := lido.progresso_de("Lu")
-	_ok(p2.trilha == "errante", "a trilha voltou do arquivo")
-	_ok(lido.build_de("Lu") == "lamina", "a build também")
 	var todos := true
 	for id in comprados:
 		todos = todos and p2.tem(id)
@@ -390,7 +364,7 @@ func _teste_atributos_chegam_no_combate() -> void:
 	## contra uma sem rede nenhuma: o nó de entrada da trilha já é gratuito e já
 	## soma atributo. Medir contra o zero absoluto acusaria o bônus da entrada
 	## como se fosse do nó comprado.
-	var limpo := UnitFactory.do_personagem("Cobaia", "vanguarda", 8, p)
+	var limpo := UnitFactory.do_personagem("Cobaia", 8,p)
 
 	## Escolhe um nó de Golpe e compra tudo até ele.
 	var alvo := ""
@@ -403,7 +377,7 @@ func _teste_atributos_chegam_no_combate() -> void:
 	var ganho := int(g.no(alvo)["efeito"]["valor"])
 	_ok(p.adquirir(alvo) == "", "comprou")
 
-	var com := UnitFactory.do_personagem("Cobaia", "vanguarda", 8, p)
+	var com := UnitFactory.do_personagem("Cobaia", 8,p)
 	_ok(int(com.atk) == int(limpo.atk) + ganho,
 		"o Golpe subiu exatamente %d (%d -> %d)" % [ganho, int(limpo.atk), int(com.atk)])
 	_ok(int(com.max_hp) == int(limpo.max_hp), "e nada mais se mexeu")
@@ -441,8 +415,8 @@ func _teste_habilidade_chega_no_combate() -> void:
 	_ok(p.tem(alvo), "chegou até ele")
 
 	var sid := String(g.no(alvo)["efeito"]["skill"])
-	var limpo := UnitFactory.do_personagem("Cobaia", "vanguarda", 8, null)
-	var com := UnitFactory.do_personagem("Cobaia", "vanguarda", 8, p)
+	var limpo := UnitFactory.do_personagem("Cobaia", 8,null)
+	var com := UnitFactory.do_personagem("Cobaia", 8,p)
 	_ok(com.skills.size() > limpo.skills.size(),
 		"a unidade ganhou habilidade (%d -> %d)" % [limpo.skills.size(), com.skills.size()])
 
@@ -485,11 +459,11 @@ func _teste_passivas_mudam_numero() -> void:
 		_ok(no_id != "", "%s tem nó na rede" % pid)
 		if no_id == "":
 			continue
-		var p := CharacterProgress.inicial(dono, NodeCatalog.TRILHA_PADRAO, 8)
+		var p := CharacterProgress.inicial(dono, 8)
 		p.adquiridos.append(no_id)
 
-		var limpo := UnitFactory.do_personagem(dono, "cinza", 8, null)
-		var com := UnitFactory.do_personagem(dono, "cinza", 8, p)
+		var limpo := UnitFactory.do_personagem(dono, 8,null)
+		var com := UnitFactory.do_personagem(dono, 8,p)
 		## O que a passiva promete tem de aparecer em ALGUM número. Comparar
 		## a ficha inteira contra a cobaia limpa pega qualquer passiva que
 		## tenha entrado na tabela sem um ramo em `UnitFactory`.
@@ -524,122 +498,53 @@ func _teste_passivas_mudam_numero() -> void:
 					limpo.skills[0].recarga, com.skills[0].recarga])
 
 
-func _teste_trocar_build_muda_o_combate() -> void:
-	print("\n[trocar build muda a unidade que entra em campo]")
+## Não há mais build nem slot: quem entra em campo é a IDENTIDADE da pessoa com
+## a rede dela (cliente, 13/09/2026, reafirmando a ADR-004). O que se cobra é que
+## o grupo montado do loadout saia com a âncora fixa de cada um, a assinatura
+## primeiro, e com os nós comprados na única rede que existe.
+func _teste_a_pessoa_e_a_identidade() -> void:
+	print("\n[quem entra em campo e a identidade com a rede dela]")
 	var l := PartyLoadout.sugestao()
-	l.atribuir("Lu", "vanguarda")
-	var a := UnitFactory.party_do_loadout(l)[0]
-	l.atribuir("Lu", "baluarte")
-	var b := UnitFactory.party_do_loadout(l)[0]
+	var nome := String(l.ordem[0])
+	var antes := UnitFactory.party_do_loadout(l)[0]
+	_ok(antes.unit_name == nome, "o primeiro da ordem entra primeiro (%s)" % nome)
+	_ok(antes.build_id == Identidades.ancora(nome),
+		"com a âncora fixa da pessoa (%s)" % antes.build_id)
+	_ok(not antes.skills.is_empty() and antes.skills[0].id == Identidades.assinatura(nome).id,
+		"e a assinatura dela em primeiro")
 
-	_ok(a.unit_name == b.unit_name, "é a mesma pessoa")
-	_ok(b.max_hp > a.max_hp, "Baluarte tem mais vida (%d > %d)" % [
-		int(b.max_hp), int(a.max_hp)])
-	_ok(b.atk < a.atk, "e bate menos (%d < %d)" % [int(b.atk), int(a.atk)])
-	_ok(b.move_range < a.move_range, "e anda menos (%d < %d)" % [
-		b.move_range, a.move_range])
-	_ok(a.palette_key != b.palette_key, "a aparência muda junto")
-	## A assinatura da pessoa NÃO muda com a build — esse é o contrato de
-	## `Identidades`. O que muda é a habilidade da BUILD, que vem logo
-	## depois. O teste antigo comparava `skills[0]` e por isso passou a
-	## cobrar exatamente o oposto do desenho novo.
-	_ok(a.skills[0].id == b.skills[0].id,
-		"a assinatura dela sobrevive à troca de build (%s)" % a.skills[0].id)
-	_ok(a.skills[1].id != b.skills[1].id,
-		"e a habilidade da build muda (%s -> %s)" % [a.skills[1].id, b.skills[1].id])
-
-	## A rede sobrevive à troca de build: são camadas independentes.
-	var p := l.progresso_de("Lu")
-	var antes := p.adquiridos.size()
-	l.atribuir("Lu", "vigilia")
-	_ok(l.progresso_de("Lu").adquiridos.size() == antes,
-		"trocar build não mexe nos nós adquiridos")
-
-
-## --- Slots de build ---
-
-func _teste_cada_um_tem_dois_slots() -> void:
-	print("\n[cada personagem nasce com dois slots independentes]")
-	var l := PartyLoadout.sugestao()
-	_ok(l.slots_de("Lu").size() == PartyLoadout.SLOTS,
-		"são %d slots" % PartyLoadout.SLOTS)
-	_ok(l.slot_ativo("Lu") == 0, "o slot 1 é o que entra em campo")
-	_ok(l.slot_de("Lu", 0) != l.slot_de("Lu", 1),
-		"e são objetos diferentes, não o mesmo apontado duas vezes")
-
-	## O ponto de ter dois: mexer num não pode respingar no outro.
-	var comprado := _comprar_qualquer(l.slot_de("Lu", 1))
-	_ok(comprado != "", "comprou um nó no slot 2")
-	_ok(not l.slot_de("Lu", 0).tem(comprado),
-		"e o slot 1 não ficou com ele")
-	_ok(l.slot_de("Lu", 1).build == l.slot_de("Lu", 0).build,
-		"a build começa igual nos dois")
-	l.slot_de("Lu", 1).definir_build("cinza")
-	_ok(l.slot_de("Lu", 0).build != "cinza",
-		"e trocar a build do slot 2 não muda a do slot 1")
-
-
-func _teste_slot_guardado_nao_entra_em_campo() -> void:
-	print("\n[editar o slot guardado não muda quem entra em campo]")
-	var l := PartyLoadout.sugestao()
-	var antes := UnitFactory.do_personagem("Lu", l.build_de("Lu"),
-		l.nivel, l.progresso_de("Lu"))
-
-	## Investe pesado no slot 2 e troca a build dele.
-	var guardado := l.slot_de("Lu", 1)
-	guardado.definir_build("baluarte")
+	var p := l.progresso_de(nome)
+	_ok(p == l.progresso_de(nome), "a rede é uma só: pedir duas vezes devolve a mesma")
 	for i in range(4):
-		_comprar_qualquer(guardado)
-
+		_comprar_qualquer(p)
 	var depois := UnitFactory.party_do_loadout(l)[0]
-	_ok(depois.unit_name == "Lu", "o primeiro da fila continua sendo Lu")
-	_ok(is_equal_approx(depois.atk, antes.atk),
-		"o Golpe não mudou (%d)" % int(depois.atk))
-	_ok(depois.build_id == antes.build_id,
-		"e a build em campo continua sendo a do slot 1 (%s)" % depois.build_id)
-
-	## Agora sim: escolher o slot 2 muda a unidade que entra.
-	_ok(l.definir_slot_ativo("Lu", 1), "trocar o slot ativo é aceito")
-	var trocada := UnitFactory.party_do_loadout(l)[0]
-	_ok(trocada.build_id == "baluarte", "agora entra como Baluarte")
-	_ok(trocada.max_hp > antes.max_hp,
-		"com mais vida (%d > %d)" % [int(trocada.max_hp), int(antes.max_hp)])
-	_ok(not l.definir_slot_ativo("Lu", 9), "slot inexistente é recusado")
-	_ok(l.slot_ativo("Lu") == 1, "e o slot ativo não se estraga")
+	var marca_antes := "%d/%d/%d/%d" % [antes.skills.size(), int(antes.atk),
+		int(antes.max_hp), int(antes.mat)]
+	var marca_dep := "%d/%d/%d/%d" % [depois.skills.size(), int(depois.atk),
+		int(depois.max_hp), int(depois.mat)]
+	_ok(p.pontos_gastos() > 0 and marca_antes != marca_dep,
+		"e o que se compra nela chega em campo (%s -> %s)" % [marca_antes, marca_dep])
+	_ok(depois.build_id == antes.build_id, "sem mexer na âncora")
 
 
-func _teste_slots_sobrevivem_ao_arquivo() -> void:
-	print("\n[os dois slots sobrevivem ao arquivo]")
-	var l := PartyLoadout.sugestao()
-	l.slot_de("Alan", 0).definir_build("lamina")
-	var g := l.slot_de("Alan", 1)
-	g.definir_build("cinza")
-	g.definir_trilha("guardiao")
-	var comprado := _comprar_qualquer(g)
-	l.definir_slot_ativo("Alan", 1)
-	_ok(l.salvar() == OK, "salvou sem erro")
-
-	var lido := PartyLoadout.carregar()
-	_ok(lido.slot_ativo("Alan") == 1, "o slot ativo voltou do arquivo")
-	_ok(lido.slot_de("Alan", 0).build == "lamina", "a build do slot 1 voltou")
-	_ok(lido.slot_de("Alan", 1).build == "cinza", "a build do slot 2 também")
-	_ok(lido.slot_de("Alan", 1).trilha == "guardiao", "e a trilha do slot 2")
-	_ok(lido.slot_de("Alan", 1).tem(comprado), "com o nó que foi comprado nele")
-	_ok(not lido.slot_de("Alan", 0).tem(comprado),
-		"e o slot 1 continua sem esse nó")
-
-
-func _teste_save_antigo_vira_slot_1() -> void:
-	print("\n[save anterior aos slots não é perdido]")
-	## Escreve à mão um arquivo no formato velho: build fora da progressão e uma
-	## rede só. É exatamente o que existia no disco do jogador antes.
+## Save de antes da saída das builds (versões 3 a 7) tinha dois slots por pessoa.
+## Fica a rede do slot que estava ATIVO — a que o jogador levava para a batalha —,
+## e a "build" gravada dentro dele é ignorada sem derrubar a leitura.
+func _teste_save_com_slots_guarda_o_ativo() -> void:
+	print("\n[save com slots vira uma rede so: a do slot ativo]")
+	var semente := CharacterProgress.inicial("Alan", 8)
+	var comprado := _comprar_qualquer(semente)
+	_ok(comprado != "", "montou uma rede com um nó comprado")
+	var no_ativo := semente.para_dicionario()
+	no_ativo["build"] = "cinza"
+	var no_guardado := CharacterProgress.inicial("Alan", 8).para_dicionario()
+	no_guardado["build"] = "lamina"
 	var velho := {
-		"ordem": ["Lu", "Thauan"],
+		"versao": 7,
+		"ordem": ["Alan", "Lu"],
 		"nivel": 8,
-		"builds": {"Lu": "cinza", "Thauan": "baluarte"},
-		"progressao": {
-			"Lu": {"trilha": "errante", "nos": [NodeCatalog.NUCLEO]},
-		},
+		"slots": {"Alan": [no_guardado, no_ativo]},
+		"ativos": {"Alan": 1},
 	}
 	var f := FileAccess.open(PartyLoadout.caminho_ativo, FileAccess.WRITE)
 	f.store_string(JSON.stringify(velho))
@@ -647,13 +552,16 @@ func _teste_save_antigo_vira_slot_1() -> void:
 
 	var l := PartyLoadout.carregar()
 	_ok(l.ordem.size() == 2, "a ordem veio do arquivo velho")
-	_ok(l.build_de("Lu") == "cinza", "a build de Lu sobreviveu")
-	_ok(l.slot_de("Lu", 0).trilha == "errante", "a trilha também")
-	_ok(l.slot_ativo("Lu") == 0, "o que existia virou o slot 1")
-	_ok(l.slot_de("Lu", 1).build == "cinza",
-		"e o slot 2 nasceu como cópia, não vazio")
-	_ok(l.build_de("Thauan") == "baluarte",
-		"quem não tinha progressão salva também manteve a build")
+	_ok(l.progresso_de("Alan").tem(comprado),
+		"a rede do slot ATIVO (o 2) é a que ficou")
+	_ok(l.progresso_de("Alan").pontos_gastos() == semente.pontos_gastos(),
+		"com o mesmo investimento (%d BP)" % semente.pontos_gastos())
+	_ok(l.progresso_de("Lu").vazio(), "quem não tinha rede salva nasce com a rede intocada")
+	## E o formato novo não traz build nenhuma de volta.
+	_ok(l.salvar() == OK, "o save migrado grava")
+	var texto := FileAccess.get_file_as_string(PartyLoadout.caminho_ativo)
+	_ok(not texto.contains("\"build\"") and not texto.contains("\"slots\""),
+		"e o arquivo novo não tem mais build nem slots")
 
 
 func _teste_ordem_de_entrada_e_editavel() -> void:
@@ -684,7 +592,7 @@ func _teste_toda_habilidade_e_jogavel() -> void:
 [toda habilidade da rede usa mecânica que existe]")
 	var formas := ["unico", "cruz", "losango", "linha"]
 	var alvos := ["inimigo", "aliado", "tile"]
-	var tipos := ["fisico", "magico", "cura"]
+	var tipos := ["fisico", "magico", "cura", "mp"]
 	## Os sabores que `BattleFX.habilidade` trata por nome. Fora desta lista o
 	## efeito ainda aparece, mas no ramo genérico — o que é um bug de acabamento,
 	## não de regra, e por isso vale conferir junto.
@@ -799,7 +707,7 @@ func _teste_os_quatorze_tem_arvore_funcional() -> void:
 		## Cada um entra por uma trilha diferente, em rodízio: assim as três
 		## entradas são exercitadas sem multiplicar o teste por três.
 		var trilha := String(trilhas[i % trilhas.size()])
-		var p := CharacterProgress.inicial(nome, trilha, 200)
+		var p := CharacterProgress.inicial(nome, 200, trilha)
 		var g := _grafo(nome)
 		var custo_total := 0
 		for id in g.ordem:
@@ -818,8 +726,8 @@ func _teste_os_quatorze_tem_arvore_funcional() -> void:
 				nome, p.pontos_gastos(), esperado])
 			continue
 
-		var cru := UnitFactory.do_personagem(nome, "vanguarda", 200, null)
-		var cheio := UnitFactory.do_personagem(nome, "vanguarda", 200, p)
+		var cru := UnitFactory.do_personagem(nome, 200,null)
+		var cheio := UnitFactory.do_personagem(nome, 200,p)
 
 		## Cobra o que ESTA arvore promete, e nao uma lista fixa de oito.
 		##
@@ -873,7 +781,7 @@ func _teste_todo_no_rende_numero_medido() -> void:
 	## Cobaia sem traço nenhum: um nome fora de `Identidades` não recebe
 	## assinatura nem traço, então o que muda na ficha só pode ser o nó.
 	var base := _novo(NodeCatalog.TRILHA_PADRAO, 40)
-	var limpo := UnitFactory.do_personagem("Cobaia", "cinza", 40, base)
+	var limpo := UnitFactory.do_personagem("Cobaia", 40,base)
 
 	var mudos: Array[String] = []
 	var conferidos := 0
@@ -884,7 +792,7 @@ func _teste_todo_no_rende_numero_medido() -> void:
 		var e: Dictionary = d.get("efeito", {})
 		var p := _novo(NodeCatalog.TRILHA_PADRAO, 40)
 		p.adquiridos.append(id)
-		var com := UnitFactory.do_personagem("Cobaia", "cinza", 40, p)
+		var com := UnitFactory.do_personagem("Cobaia", 40,p)
 		conferidos += 1
 
 		if e.has("stat"):
@@ -1002,69 +910,6 @@ func _teste_custo_de_bp_e_coerente() -> void:
 			NodeCatalog.pontos_totais(8), int(valores[0])])
 
 
-## O fluxo dos dois slots, ponta a ponta e sem tela: monta o slot 1, redefine,
-## monta OUTRA coisa no slot 2, e a preparação só ESCOLHE qual entra — sem
-## gastar um ponto na hora da batalha.
-func _teste_fluxo_dos_dois_slots_ponta_a_ponta() -> void:
-	print("\n[monta slot 1, redefine, monta slot 2, e a preparação só escolhe]")
-	var l := PartyLoadout.sugestao()
-	var nome := "Vicent"
-
-	## Slot 1: artilharia, com investimento próprio.
-	var s1 := l.slot_de(nome, 0)
-	s1.definir_build("cinza")
-	s1.definir_trilha("guerreiro_arcano")
-	for i in range(3):
-		_comprar_qualquer(s1)
-	_ok(s1.pontos_gastos() > 0, "o slot 1 tem %d BP investidos" % s1.pontos_gastos())
-
-	## Redefinir devolve tudo — é a válvula que o jogador usa antes de tentar
-	## outra coisa, e sem ela o slot vira uma escolha irreversível.
-	s1.redefinir()
-	_ok(s1.pontos() == s1.pontos_totais(),
-		"redefinir devolveu os %d BP" % s1.pontos_totais())
-	for i in range(3):
-		_comprar_qualquer(s1)
-	_ok(s1.pontos_gastos() > 0, "e dá para montar de novo por cima")
-
-	## Slot 2: outra build, outra trilha, outro investimento.
-	var s2 := l.slot_de(nome, 1)
-	s2.definir_build("vigilia")
-	s2.definir_trilha("guardiao")
-	for i in range(4):
-		_comprar_qualquer(s2)
-	_ok(s2.build != s1.build and s2.trilha != s1.trilha,
-		"o slot 2 é outra coisa (%s/%s contra %s/%s)" % [
-			s2.build, s2.trilha, s1.build, s1.trilha])
-
-	## A preparação: escolher o slot NÃO cobra BP de ninguém.
-	var antes_1 := s1.pontos()
-	var antes_2 := s2.pontos()
-	var u_antes := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
-		l.progresso_de(nome))
-	_ok(u_antes.build_id == "cinza", "em campo entra o slot 1 (%s)" % u_antes.build_id)
-
-	_ok(l.definir_slot_ativo(nome, 1), "a preparação troca para o slot 2")
-	var u_depois := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
-		l.progresso_de(nome))
-	_ok(u_depois.build_id == "vigilia", "e agora entra o slot 2 (%s)" % u_depois.build_id)
-	_ok(u_depois.mat != u_antes.mat or u_depois.max_hp != u_antes.max_hp,
-		"a unidade que entra é medidamente outra (Arcano %d -> %d)" % [
-			int(u_antes.mat), int(u_depois.mat)])
-	_ok(s1.pontos() == antes_1 and s2.pontos() == antes_2,
-		"e nenhum BP foi cobrado pela troca (%d e %d intactos)" % [
-			antes_1, antes_2])
-
-	## Voltar para o slot 1 devolve exatamente a unidade de antes: o slot
-	## guardado não se degrada por ter ficado fora de campo.
-	_ok(l.definir_slot_ativo(nome, 0), "e dá para voltar")
-	var u_volta := UnitFactory.do_personagem(nome, l.build_de(nome), l.nivel,
-		l.progresso_de(nome))
-	_ok(is_equal_approx(u_volta.mat, u_antes.mat)
-		and is_equal_approx(u_volta.max_hp, u_antes.max_hp),
-		"com a mesma ficha de antes (Arcano %d)" % int(u_volta.mat))
-
-
 ## --- As dezesseis arvores pessoais -------------------------------------------
 
 ## Nenhuma arvore e igual a outra, e nenhum anel repete atributo.
@@ -1114,37 +959,78 @@ func _teste_a_arvore_sai_da_arma() -> void:
 				quantas += 1
 				if not String(spec[1]).begins_with(prefixo + "_"):
 					fora_do_dono.append("%s: %s" % [quem, String(spec[1])])
-		if quantas != 5:
-			contagem_errada.append("%s tem %d" % [quem, quantas])
+		## Cinco por roda, e o Bill e a excecao declarada: o cliente pediu em
+		## 11/09/2026 que o kit dele fosse "todas as habilidades de escudo e
+		## apenas uma ou duas de ataque", e sete e o que cabe no anel proprio
+		## dele sem estourar os 35 nos da ADR-004. A excecao esta escrita como
+		## NUMERO e nao como "pula o Bill" — se a roda dele andar para seis ou
+		## oito, este teste reprova igual.
+		## E o Lucca e a segunda excecao declarada: em 12/09/2026 o cliente
+		## pediu a lista INTEIRA de invocacoes do Summoner de Tactics, que sao
+		## dezesseis. Mesma forma da excecao do Bill — NUMERO, e nao "pula o
+		## Lucca" —, e ela so fecha porque `HABILIDADES_POR_ANEL` reparte as
+		## dezesseis sem esticar anel nenhum.
+		var esperado := 5
+		if quem == "Bill":
+			esperado = 7
+		elif quem == "Lucca":
+			esperado = 16
+		if quantas != esperado:
+			contagem_errada.append("%s tem %d, esperado %d" % [quem, quantas, esperado])
 	_ok(contagem_errada.is_empty(),
-		"toda roda pessoal entrega CINCO habilidades%s" % (
+		"toda roda pessoal entrega cinco habilidades, o Bill sete e o Lucca dezesseis%s" % (
 			"" if contagem_errada.is_empty() else " — " + ", ".join(contagem_errada)))
 	_ok(fora_do_dono.is_empty(), "e toda uma delas leva o nome do dono%s" % (
 		"" if fora_do_dono.is_empty() else " — " + ", ".join(fora_do_dono)))
 
 	## E a cura de forca cheia esta com quem o desenho marca, e so com eles.
+	##
+	## A ASSINATURA conta também. Esta checagem olhava só as rodas, e as
+	## assinaturas passavam por fora: a do Tico curava 1,35 a quatro casas e a da
+	## MV 1,00, com o teste dizendo que só o Reger curava.
+	##
+	## E a regra ficou mais dura por decisão do cliente (12/09/2026): "apenas o
+	## Reger terá magia de cura", valendo para todos. Não é mais só a cura de
+	## força cheia que fica com os curandeiros — é QUALQUER `tipo: "cura"`. Quem
+	## protege sem curar usa `tipo: "mp"` com condição (guarda, bênção).
 	var sem_cura: Array[String] = []
 	var cura_demais: Array[String] = []
+	var qualquer_cura: Array[String] = []
 	for quem2: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var curas := 0
+		var todas: Array[String] = []
+		var fontes: Array[Dictionary] = []
 		for aneis2: Array in NodeCatalog.ARVORES[quem2]:
 			for spec2: Array in aneis2:
 				if spec2.size() < 2 or String(spec2[0]) != "skill":
 					continue
 				var h: Dictionary = NodeCatalog.habilidade_do_grid(String(spec2[1]))
-				if String(h.get("tipo", "")) != "cura":
-					continue
-				if float(h.get("poder", 0.0)) >= Identidades.CURA_DE_VERDADE:
-					curas += 1
+				h["_origem"] = String(spec2[1])
+				fontes.append(h)
+		var ass2: Dictionary = (Identidades.HEROIS.get(quem2, {}) as Dictionary).get("assinatura", {})
+		if not ass2.is_empty():
+			var copia := ass2.duplicate()
+			copia["_origem"] = "assinatura " + String(ass2.get("nome", "?"))
+			fontes.append(copia)
+		for h2: Dictionary in fontes:
+			if String(h2.get("tipo", "")) != "cura":
+				continue
+			todas.append(String(h2["_origem"]))
+			if float(h2.get("poder", 0.0)) >= Identidades.CURA_DE_VERDADE:
+				curas += 1
 		var declarado: bool = Identidades.CURANDEIROS.has(quem2)
 		if declarado and curas < 1:
 			sem_cura.append(quem2)
 		if not declarado and curas > 0:
 			cura_demais.append("%s tem %d" % [quem2, curas])
+		if not declarado and not todas.is_empty():
+			qualquer_cura.append("%s: %s" % [quem2, ", ".join(todas)])
 	_ok(sem_cura.is_empty(), "quem se le como curandeiro cura de verdade%s" % (
 		"" if sem_cura.is_empty() else " — sem cura: " + ", ".join(sem_cura)))
-	_ok(cura_demais.is_empty(), "e mais ninguem carrega cura de forca cheia%s" % (
+	_ok(cura_demais.is_empty(), "e mais ninguem carrega cura de forca cheia, na roda ou na assinatura%s" % (
 		"" if cura_demais.is_empty() else " — " + ", ".join(cura_demais)))
+	_ok(qualquer_cura.is_empty(), "e fora dos curandeiros nao existe cura de forca nenhuma%s" % (
+		"" if qualquer_cura.is_empty() else " — " + "; ".join(qualquer_cura)))
 
 	## E os declarados existem mesmo. Um nome escrito errado aqui desligaria as
 	## duas checagens de cima em silencio — a lista simplesmente nao casaria com
@@ -1190,7 +1076,7 @@ func _teste_as_quatorze_arvores_pessoais() -> void:
 		"Alan": ["DPS Ranged", "Machinista"], "Bill": ["Healer", "Sage"],
 		"Bradesko": ["DPS Mágico", "Aritmético"],
 		"Gabideus": ["Tank", "Marauder de Retalhação"],
-		"Juka": ["DPS Ranged", "Ranger"], "Kobbin": ["DPS Ranged", "Orador"],
+		"Juka": ["DPS Ranged", "Atirador"], "Kobbin": ["DPS Ranged", "Orador"],
 		"Léo": ["Tank", "Paladino Muralha"], "Lu": ["DPS Físico", "Ladino"],
 		"Lucca": ["DPS Mágico", "Invocador"],
 		"MV": ["DPS Físico", "Cavaleiro Sagrado"],
@@ -1198,7 +1084,7 @@ func _teste_as_quatorze_arvores_pessoais() -> void:
 		"Ronin": ["DPS Físico", "Lancer"],
 		"Thauan": ["Healer", "Bardo de Suporte"],
 		"Tico": ["DPS Físico", "Monge"],
-		"Vicent": ["Tank", "Dark Knight Ofensivo"],
+		"Mirim": ["Alquimista", "Alquimista"],
 	}
 	var papel_errado: Array[String] = []
 	for quem: String in papeis_oficiais:
@@ -1430,8 +1316,7 @@ func _teste_toda_habilidade_pessoal_tem_mp() -> void:
 	var l := PartyLoadout.sugestao()
 	var pobres: Array[String] = []
 	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
-		var u := UnitFactory.do_personagem(quem, l.build_de(quem), l.nivel,
-			l.progresso_de(quem))
+		var u := UnitFactory.do_personagem(quem, l.nivel, l.progresso_de(quem))
 		var caro := 0.0
 		var nome_caro := ""
 		for aneis: Array in NodeCatalog.ARVORES[quem]:
@@ -1584,8 +1469,7 @@ func _varrer_telas(pasta: String, achadas: Array[String]) -> void:
 		f.close()
 		if not texto.contains("extends CanvasLayer"):
 			continue
-		for linha: String in texto.split("
-"):
+		for linha: String in texto.split("\n"):
 			if linha.begins_with("class_name "):
 				achadas.append(linha.substr(11).strip_edges())
 				break
@@ -1628,14 +1512,13 @@ func _teste_party_de_demonstracao() -> void:
 	var pior := ""
 	for nome in l.elenco:
 		var quem := String(nome)
-		for i in range(PartyLoadout.SLOTS):
-			var comprou: int = l.slot_de(quem, i).adquiridos.size()
-			var antes: int = semente.slot_de(quem, i).adquiridos.size()
-			if comprou <= antes:
-				todos_cresceram = false
-				pior = "%s slot %d" % [quem, i + 1]
+		var comprou: int = l.progresso_de(quem).adquiridos.size()
+		var antes: int = semente.progresso_de(quem).adquiridos.size()
+		if comprou <= antes:
+			todos_cresceram = false
+			pior = quem
 	_ok(todos_cresceram,
-		"demonstracao: os dois slots dos dezesseis abrem com nos comprados" +
+		"demonstracao: a rede dos dezesseis abre com nos comprados" +
 		("" if todos_cresceram else " (%s nao cresceu)" % pior))
 
 	## (2) Tem de sobrar BP, e nao basta sobrar: tem de sobrar o BASTANTE.
@@ -1670,10 +1553,9 @@ func _teste_party_de_demonstracao() -> void:
 	var tudo_valido := true
 	for nome in l.elenco:
 		var quem := String(nome)
-		for i in range(PartyLoadout.SLOTS):
-			var p := l.slot_de(quem, i)
-			var antes: int = p.adquiridos.size()
-			p.sanear()
-			if p.adquiridos.size() != antes:
-				tudo_valido = false
+		var p := l.progresso_de(quem)
+		var antes: int = p.adquiridos.size()
+		p.sanear()
+		if p.adquiridos.size() != antes:
+			tudo_valido = false
 	_ok(tudo_valido, "demonstracao: todo no comprado existe na roda da pessoa")

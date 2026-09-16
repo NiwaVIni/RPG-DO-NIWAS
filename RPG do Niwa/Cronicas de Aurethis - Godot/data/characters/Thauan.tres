@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1")
 character_name = "Thauan"
-role_name = "Músico"
+role_name = "Bardo de Suporte"
 weapon = "Violão"
 element = "Eco"
 class_data = ExtResource("2")
