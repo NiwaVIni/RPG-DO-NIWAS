@@ -88,6 +88,8 @@ ARQUIVO_ESPECIAL = {
 ## Colunas de perfil PARADO que ja olham para a esquerda no arquivo (espelho
 ## de `ArteImportada.PERFIL_INVERTIDO`, so a coluna 2).
 PARADO_OLHA_ESQUERDA = {"reger_final", "kobbin_final", "niwa_final"}
+## Folhas em que a linha que olha para a DIREITA nao e a 2 (conferido a olho).
+PERFIL_NA_LINHA = {"gabideus_final": 1}
 LINHAS = ["frente", "esquerda", "direita", "costas"]
 BASE = 200
 
@@ -390,7 +392,10 @@ def processar(arq, nome):
     ## A nota fica no registro, mas NAO decide: conferido a olho nas catorze, a
     ## linha DIREITA olha para a direita em todas, e a silhueta errou cinco
     ## (Bill, Bradesko, Juka, Leo e Tico — capa e escudo pesam mais que o rosto).
-    linha_perfil = 2
+    ## Gabideus (16/09/2026): a folha dele tem as linhas ESQUERDA e DIREITA
+    ## trocadas. Com a linha 2 ele andava de costas para o passo, e o cliente
+    ## viu: 'ficando ao contrario quando anda da esquerda e direita'.
+    linha_perfil = PERFIL_NA_LINHA.get(arq, 2)
     return {"celulas": celulas, "info": info, "alvo": alvo, "escalas": escalas,
             "nota_perfil": nota, "linha_perfil": linha_perfil}
 

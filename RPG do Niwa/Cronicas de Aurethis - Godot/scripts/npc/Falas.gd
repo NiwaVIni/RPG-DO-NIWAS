@@ -198,6 +198,170 @@ const CONVERSAS := {
 			"Aqui dentro eu não consigo dizer para ele.{p} Lá fora ele não "
 			+ "pergunta. Assim vai indo."},
 	],
+	"pomar_alto_1": [
+		{"quem": "Colhedor", "texto": "Colheita boa este ano.{p} Boa demais: alguma coisa está comendo a mata por dentro."},
+		{"quem": "Colhedor", "texto": "Se subir para o santuário, vá de dia. As raízes andam quando escurece."},
+	],
+	"pomar_alto_2": [
+		{"quem": "Herborista", "texto": "Folha de pomar cura tosse. Folha do santuário cura saudade,{p} e é por isso que eu não colho."},
+		{"quem": "Herborista", "texto": "O castelo lá em cima compra tudo que eu tenho e não diz para quê."},
+	],
+	"pomar_alto_3": [
+		{"quem": "Menina do pomar", "texto": "Eu subo na árvore mais alta e vejo o mar!{p} Às vezes vejo um barco."},
+		{"quem": "Menina do pomar", "texto": "Meu pai diz que a Vigília Verde é a única coisa entre a gente e o deserto."},
+	],
+	"pomar_alto_celeiro_dono": [
+		{"quem": "Doceiro de frutas", "texto": "Tudo que não vende eu cozinho.{p} Tudo que eu cozinho vende."},
+		{"quem": "Doceiro de frutas", "texto": "O santuário acima da vila solta raízes no inverno. As maçãs de lá ninguém come."},
+	],
+	"aguas_claras_1": [
+		{"quem": "Moleiro", "texto": "O rio sobe duas mãos na primavera. A ponte aguenta três.{p} Ainda."},
+		{"quem": "Moleiro", "texto": "Quem mói o grão sabe de tudo que a vila come, e de tudo que falta."},
+	],
+	"aguas_claras_2": [
+		{"quem": "Pescador do rio", "texto": "Peixe de rio é miúdo, mas não afunda barco."},
+		{"quem": "Pescador do rio", "texto": "Rio acima tem cachoeira e mais nada. Rio abaixo tem o mar e tudo o resto."},
+	],
+	"aguas_claras_3": [
+		{"quem": "Dona da hospedaria", "texto": "Cama tem, sopa tem.{p} Silêncio não tem, por causa da roda."},
+		{"quem": "Dona da hospedaria", "texto": "Viajante que chega pela ponte sempre pergunta pelo castelo. Nenhum volta contando."},
+	],
+	"aguas_claras_moinho_dono": [
+		{"quem": "Filha do moleiro", "texto": "A roda não para nem de noite.{p} Quando para, a vila inteira acorda."},
+		{"quem": "Filha do moleiro", "texto": "Farinha daqui vai até o castelo. Volta em moeda e em ordem."},
+	],
+	"oasis_tamara_1": [
+		{"quem": "Dona do poço", "texto": "Água do oásis é de graça. O balde é que se paga."},
+		{"quem": "Dona do poço", "texto": "Quem chega do litoral sempre bebe demais no primeiro dia."},
+	],
+	"oasis_tamara_2": [
+		{"quem": "Guia mirim", "texto": "Eu conheço o caminho até a pedreira de olho fechado!{p} De olho aberto também."},
+		{"quem": "Guia mirim", "texto": "Não é para ir aos cânions do leste. A areia de lá canta, e canta feio."},
+	],
+	"oasis_tamara_3": [
+		{"quem": "Mercador de água", "texto": "Vendo odre, vendo sombra, vendo notícia.{p} A notícia sai mais cara."},
+		{"quem": "Mercador de água", "texto": "O Palácio do Sol de Bronze fechou a estrada do norte. Ninguém passa sem o selo."},
+	],
+	"oasis_tamara_estalagem_dono": [
+		{"quem": "Contratadora de guias", "texto": "Guia bom custa caro. Guia barato custa o resto da caravana."},
+		{"quem": "Contratadora de guias", "texto": "Para o palácio, pela pedreira. Para a necrópole,{p} não contrato ninguém."},
+	],
+	"pedra_clara_1": [
+		{"quem": "Canteiro", "texto": "Pedra clara é mole de cortar e dura de quebrar.{p} Igual gente daqui."},
+		{"quem": "Canteiro", "texto": "O palácio pediu mais blocos para a muralha. Muralha contra o quê, ninguém diz."},
+	],
+	"pedra_clara_2": [
+		{"quem": "Construtora", "texto": "Guindaste velho, corda nova. É assim que ninguém morre."},
+		{"quem": "Construtora", "texto": "Da rampa de cima se vê o domo do palácio brilhando o dia todo."},
+	],
+	"pedra_clara_oficina_dono": [
+		{"quem": "Afiador", "texto": "Cinzel cego não corta pedra. Corta dedo."},
+		{"quem": "Afiador", "texto": "Metade das pontes da região saiu daqui, bloco por bloco."},
+	],
+	"terracos_nascente_1": [
+		{"quem": "Hortelão", "texto": "Cada patamar bebe primeiro o de cima. O de baixo bebe o que sobra."},
+		{"quem": "Hortelão", "texto": "Ano passado a água faltou três semanas. Vieram soldados, não chuva."},
+	],
+	"terracos_nascente_2": [
+		{"quem": "Anciã dos canais", "texto": "Eu vi cavarem esses canais. Eu era a menina que carregava a lama."},
+		{"quem": "Anciã dos canais", "texto": "Nascente não é de ninguém. Quem diz que é, está vendendo alguma coisa."},
+	],
+	"terracos_nascente_3": [
+		{"quem": "Menino do canal", "texto": "Se pular no canal a guardiã grita.{p} Vale a pena mesmo assim."},
+		{"quem": "Menino do canal", "texto": "Tem peixe no canal! Pequeno. Tipo, muito pequeno."},
+	],
+	"terracos_nascente_casa_dono": [
+		{"quem": "Guardiã das comportas", "texto": "Abro a comporta de manhã e fecho de tarde.{p} Todo mundo me odeia um pouco."},
+		{"quem": "Guardiã das comportas", "texto": "O palácio quer a chave das comportas. Enquanto eu viver, não leva."},
+	],
+	"porto_aurora_1": [
+		{"quem": "Pescador do fiorde", "texto": "O gelo abriu cedo este ano. Bom para a pesca,{p} ruim para quem dorme na margem."},
+		{"quem": "Pescador do fiorde", "texto": "No fundo do fiorde há luz à noite. Luz de forja, dizem os velhos."},
+	],
+	"porto_aurora_2": [
+		{"quem": "Remendeira de redes", "texto": "Rede rasgada é peixe perdido. Peixe perdido é fome."},
+		{"quem": "Remendeira de redes", "texto": "As redes voltam rasgadas por dente que não é de peixe."},
+	],
+	"porto_aurora_3": [
+		{"quem": "Garoto do cais", "texto": "Eu levo recado até Águas de Bruma correndo!{p} Na volta eu ando."},
+		{"quem": "Garoto do cais", "texto": "O mosteiro fechou o portão. Até os monges estão do lado de fora."},
+	],
+	"porto_aurora_defumadouro_dono": [
+		{"quem": "Defumador", "texto": "Peixe defumado dura o inverno inteiro. Eu também."},
+		{"quem": "Defumador", "texto": "O mosteiro compra meu peixe e paga em reza. Reza não esquenta casa."},
+	],
+	"pinho_branco_1": [
+		{"quem": "Lenhador", "texto": "Árvore cai para onde o machado manda.{p} Neve cai para onde quer."},
+		{"quem": "Lenhador", "texto": "A trilha do mosteiro está aberta, mas os monges não descem mais."},
+	],
+	"pinho_branco_2": [
+		{"quem": "Tratadora de trenós", "texto": "Os cães não gostam da estrada do leste. Eu confio nos cães."},
+		{"quem": "Tratadora de trenós", "texto": "Lenha para o inverno inteiro, e ainda assim a vila dorme de casaco."},
+	],
+	"pinho_branco_serraria_dono": [
+		{"quem": "Serrador", "texto": "Pinho branco racha reto. Por isso a ponte do mosteiro ainda está de pé."},
+		{"quem": "Serrador", "texto": "Trenó novo sai amanhã. Quem quiser subir o passo, que pague hoje."},
+	],
+	"aguas_bruma_1": [
+		{"quem": "Zeladora das termas", "texto": "A água sai da montanha quente como sopa.{p} Ninguém sabe o que a esquenta."},
+		{"quem": "Zeladora das termas", "texto": "Depois que acenderam a forja lá em cima, a fonte ficou mais quente."},
+	],
+	"aguas_bruma_2": [
+		{"quem": "Velho do banho", "texto": "Venho aqui há quarenta invernos. O joelho agradece; a esposa, não."},
+		{"quem": "Velho do banho", "texto": "O Veio de Ferro cavou fundo demais. Dá para ouvir martelo debaixo da neve."},
+	],
+	"aguas_bruma_3": [
+		{"quem": "Viajante", "texto": "Andei desde o porto só para molhar os pés.{p} Valeu cada passo."},
+		{"quem": "Viajante", "texto": "Dizem que a estrada para as caldeiras começa no mosteiro. Eu não vou."},
+	],
+	"aguas_bruma_pavilhao_dono": [
+		{"quem": "Dona do pavilhão", "texto": "Aqui dentro ninguém briga. Ninguém consegue, de tão mole que sai da água."},
+		{"quem": "Dona do pavilhão", "texto": "Viajante de armadura paga dobrado. Enferruja a banheira."},
+	],
+	"enxofre_baixo_1": [
+		{"quem": "Mineiro do enxofre", "texto": "Aqui o ar arde no nariz. Depois de um ano, arde na alma."},
+		{"quem": "Mineiro do enxofre", "texto": "Os soldados da cidadela passam de noite e não olham para ninguém."},
+	],
+	"enxofre_baixo_2": [
+		{"quem": "Coletora de reagentes", "texto": "O amarelo mais bonito é o mais perigoso. Igual quase tudo."},
+		{"quem": "Coletora de reagentes", "texto": "Quem vem do norte sempre tosse três dias. No quarto dia para ou vai embora."},
+	],
+	"enxofre_baixo_3": [
+		{"quem": "Menino de lenço", "texto": "Lenço molhado no nariz, sempre!{p} Minha mãe fala isso toda hora."},
+		{"quem": "Menino de lenço", "texto": "Eu vi o vulcão soltar fogo azul uma vez. Ninguém acreditou."},
+	],
+	"enxofre_baixo_botica_dono": [
+		{"quem": "Boticária", "texto": "Enxofre, cinza e sal de pedra. Com isso se faz remédio, pólvora ou encrenca."},
+		{"quem": "Boticária", "texto": "A cidadela do portão negro compra reagente aos barris. Nunca diz para quê."},
+	],
+	"terracos_cinza_1": [
+		{"quem": "Lavrador da cinza", "texto": "Cinza é o melhor adubo do mundo. Só precisa o vulcão não acordar."},
+		{"quem": "Lavrador da cinza", "texto": "Tudo que planto aqui cresce preto por fora e doce por dentro."},
+	],
+	"terracos_cinza_2": [
+		{"quem": "Anciã dos terraços", "texto": "Três vezes a lava desceu. Três vezes a gente subiu os muros de novo."},
+		{"quem": "Anciã dos terraços", "texto": "A torre da Sentinela pisca quando a caldeira mexe. Esta semana piscou duas vezes."},
+	],
+	"terracos_cinza_silo_dono": [
+		{"quem": "Menino do silo", "texto": "Eu conto os sacos. Tem sempre um a menos.{p} Acho que é rato."},
+		{"quem": "Menino do silo", "texto": "O bastião leva metade do grão. A outra metade o rato leva."},
+	],
+	"lago_de_vidro_1": [
+		{"quem": "Vidreiro", "texto": "Vidro bom sai da areia da cratera. Vidro ruim sai da pressa."},
+		{"quem": "Vidreiro", "texto": "A água do lago não congela nem ferve. Ninguém nada nela duas vezes."},
+	],
+	"lago_de_vidro_2": [
+		{"quem": "Polidora de lentes", "texto": "Uma lente boa leva um mês. Um arranhão leva um segundo."},
+		{"quem": "Polidora de lentes", "texto": "Da Sentinela Rubra dá para ver o bastião inteiro com uma lente minha."},
+	],
+	"lago_de_vidro_3": [
+		{"quem": "Aprendiz", "texto": "Eu já queimei a mão três vezes. O mestre diz que é pouco."},
+		{"quem": "Aprendiz", "texto": "Um dia vou soprar uma garrafa do tamanho de mim!"},
+	],
+	"lago_de_vidro_forno_dono": [
+		{"quem": "Mestre vidreiro", "texto": "O forno não apaga desde que meu avô acendeu.{p} Se apagar, eu apago junto."},
+		{"quem": "Mestre vidreiro", "texto": "O bastião encomendou lentes do tamanho de uma porta. Para ver o quê, de tão longe?"},
+	],
 }
 
 

@@ -60,6 +60,7 @@ func _ready() -> void:
 	_teste_a_parede_da_frente_sai_da_frente()
 	_teste_o_recheio_das_salas()
 	_teste_os_moradores_passeiam()
+	_teste_morador_da_passagem()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -498,6 +499,17 @@ func _teste_mundo_do_codex() -> void:
 		if chave.ends_with("/dungeon"):
 			dungeons += int(contagem[chave])
 	_ok(dungeons == 5, "e sao cinco dungeons (%d)" % dungeons)
+
+	## Toda vila pintada tem povoado por onde andar (pedido do cliente de
+	## 16/09/2026: as 16, e nao so as cinco que ja existiam).
+	var sem_povoado: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		if String(MundoMapa.REGIOES[id].get("tipo", "")) != "vila":
+			continue
+		var v := MundoMapa.vila_de(id)
+		if v.is_empty() or not Vilas.existe(String(v["id"])):
+			sem_povoado.append(id)
+	_ok(sem_povoado.is_empty(), "toda vila pintada tem povoado por onde andar%s" % _poucos(sem_povoado))
 
 	## Nenhum nome antigo sobrou no mapa.
 	var antigos := ["Selane", "Ravena", "Kernvalt", "Corvan", "Vaelthar", "Elden",
@@ -1652,6 +1664,55 @@ func _teste_os_moradores_passeiam() -> void:
 	_ok(empilhados.is_empty(), "e nenhum entra dentro de outro%s" % (
 		"" if empilhados.is_empty() else " — " + ", ".join(empilhados)))
 
+
+
+## O morador DÁ PASSAGEM (cliente, 16/09/2026: "preciso que os npcs não
+## bloqueiem a passagem"). Em cada vila o jogador é posto de frente para um
+## morador e anda para cima dele: tem de chegar à casa do morador, e o morador
+## tem de ir para outra casa que não seja porta, saída ou entrada.
+func _teste_morador_da_passagem() -> void:
+	print("
+[o morador dá passagem]")
+	var lider := UnitFactory.do_personagem("Lu", 8)
+	var travados: Array[String] = []
+	var mal_postos: Array[String] = []
+	var testados := 0
+	for id: String in Vilas.ordem():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id, lider)
+		var v := Vilas.obter(id)
+		var moradores := cena.celulas_dos_moradores()
+		for quem: String in moradores:
+			var m: Vector2i = moradores[quem]
+			var de_onde := Vector2i(-99, -99)
+			var rumo := Vector2i.ZERO
+			for d: Vector2i in BattleGrid.CARDEAIS:
+				var p := m - d
+				if cena.grade.dentro(p) and cena.grade.pisavel(p) and cena.grade.livre(p) \
+						and Vilas.porta_em(id, p).is_empty() and p != Vector2i(v["saida"]) \
+						and absi(cena.grade.altura(p) - cena.grade.altura(m)) <= BattleGrid.DEGRAU_MAXIMO:
+					de_onde = p
+					rumo = d
+					break
+			if rumo == Vector2i.ZERO:
+				continue
+			cena.grade.remover(cena._unidade)
+			cena._unidade.cell = de_onde
+			cena.grade.colocar(cena._unidade, de_onde)
+			cena.andar_para(rumo)
+			testados += 1
+			if cena.celula_do_grupo() != m:
+				travados.append("%s/%s" % [id, quem])
+			var agora: Vector2i = cena.celulas_dos_moradores()[quem]
+			if agora == m or agora == Vector2i(v["saida"]) or agora == Vector2i(v["entrada"]) \
+					or not Vilas.porta_em(id, agora).is_empty():
+				mal_postos.append("%s/%s em %s" % [id, quem, agora])
+			break
+		cena.queue_free()
+	_ok(testados >= 3, "houve morador para testar em %d vilas" % testados)
+	_ok(travados.is_empty(), "andar para cima de um morador não trava o jogador%s" % _poucos(travados))
+	_ok(mal_postos.is_empty(), "e o morador sai para uma casa livre, fora de porta e saída%s" % _poucos(mal_postos))
 
 ## Os `UnitSprite3D` de uma vila montada: o lider e os moradores.
 ##

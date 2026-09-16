@@ -467,11 +467,19 @@ func andar_para(dir: Vector2i) -> void:
 	## se alinha a um morador que está no canto.
 	_unidade.facing = dir
 	var destino := _unidade.cell + dir
-	if not _pode_pisar(destino):
+	var origem := _unidade.cell
+	## Morador no caminho DÁ PASSAGEM. Ver `_dar_passagem`.
+	var troca := _dar_passagem(destino, dir, origem)
+	if troca == null and not _pode_pisar(destino):
 		_atualizar_dica()
 		return
-	var origem := _unidade.cell
 	grade.remover(_unidade)
+	if troca != null:
+		grade.remover(troca.unidade)
+		troca.unidade.cell = origem
+		troca.unidade.facing = -dir
+		grade.colocar(troca.unidade, origem)
+		troca.andar([destino, origem], true)
 	_unidade.cell = destino
 	grade.colocar(_unidade, destino)
 	## `andar` e nao `ir_para`: `ir_para` assenta o corpo na casa nova no mesmo
@@ -586,6 +594,52 @@ func _dar_um_passo(b: UnitSprite3D, casa: Vector2i) -> void:
 	b.andar([destino - d2, destino], true)
 	## O rodape diz com quem se fala daqui, e quem esta ali acabou de mudar.
 	_atualizar_dica()
+
+
+## O morador DÁ PASSAGEM (cliente, 16/09/2026: "os npcs não bloqueiem a
+## passagem").
+##
+## Quem está na casa em que o jogador quer pisar sai para uma LATERAL do passo
+## — ou para a frente, se não houver lateral — e o caminho fica livre. Sem
+## lado nenhum, devolve o boneco para TROCAR de lugar com o jogador. Antes, em
+## corredor de uma casa de largura, um morador parado tapava a rua inteira, e
+## empurrar contra ele só virava o jogador.
+##
+## Quem está conversando não se mexe, e o desvio obedece às mesmas regras do
+## passeio (sem porta, sem saída, sem entrada, sem degrau alto), exceto o raio
+## do quarteirão: dar passagem vale mais que ficar em casa.
+func _dar_passagem(c: Vector2i, dir: Vector2i, origem: Vector2i) -> UnitSprite3D:
+	var b := _boneco_em(c)
+	if b == null or b == _falando or b.andando():
+		return null
+	if not grade.dentro(c) or not grade.pisavel(c) \
+			or absi(grade.altura(c) - grade.altura(origem)) > BattleGrid.DEGRAU_MAXIMO:
+		return null
+	var u := b.unidade
+	for d: Vector2i in [Vector2i(dir.y, dir.x), Vector2i(-dir.y, -dir.x), dir]:
+		if _morador_pode_pisar(u, c + d, c + d):
+			grade.remover(u)
+			u.cell = c + d
+			u.facing = d
+			grade.colocar(u, c + d)
+			b.andar([c, c + d], true)
+			return null
+	## Troca: o morador vai para onde o jogador estava. Não pode ser porta nem
+	## saída — um morador parado ali trancaria a vila.
+	var v := Vilas.obter(id)
+	if origem == Vector2i(v["saida"]) or origem == Vector2i(v["entrada"]) \
+			or not Vilas.porta_em(id, origem).is_empty():
+		return null
+	return b
+
+
+## O boneco de morador que está nesta casa agora, ou null.
+func _boneco_em(c: Vector2i) -> UnitSprite3D:
+	for chave: String in _bonecos:
+		var b: UnitSprite3D = _bonecos[chave]
+		if b != null and b.unidade != null and b.unidade.cell == c:
+			return b
+	return null
 
 
 ## Onde um morador pode pisar. Mais restrito que o do jogador de proposito.

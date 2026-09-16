@@ -466,6 +466,67 @@ const BIOMAS := {
 		"anel": Color(0.22, 0.20, 0.18),
 	},
 
+	## --- Vilas do mundo do Codex (ADR-020) ---------------------------------
+	##
+	## As três paletas abaixo são as vilas das pinturas do Codex que não são
+	## de clima temperado. Seguem a receita das de povoado de cima — piso de rua,
+	## bloqueio CASA, entorno aberto — e mudam cor e céu para bater com a
+	## pintura de cada região.
+
+	## Escarpas de Âmbar. Adobe claro, telha de barro cozida ao sol, e o céu
+	## branco de meio-dia do deserto.
+	"vila_deserto": {
+		"piso": "rua",
+		"laje": Color(0.46, 0.36, 0.25),
+		"musgo_a": Color(0.52, 0.41, 0.28), "musgo_b": Color(0.46, 0.50, 0.26),
+		"escombro": Color(0.62, 0.50, 0.36),
+		"agua_a": Color(0.08, 0.34, 0.36), "agua_b": Color(0.36, 0.78, 0.74),
+		"parede": Color(0.66, 0.54, 0.40), "coluna": Color(0.70, 0.58, 0.42),
+		"telhado": Color(0.46, 0.24, 0.15),
+		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.20,
+		"ceu": [Color(0.30, 0.50, 0.78), Color(0.98, 0.86, 0.62),
+			Color(0.72, 0.56, 0.38), Color(0.30, 0.22, 0.15)],
+		"nevoa": Color(0.92, 0.80, 0.60), "nevoa_forca": 0.012, "ambiente": 1.22,
+		"anel": Color(0.50, 0.38, 0.26),
+	},
+
+	## Coroa dos Fiordes. Madeira escura, telhado com neve, chão batido de gelo
+	## e a luz fria e baixa do norte.
+	"vila_neve": {
+		"piso": "rua",
+		"laje": Color(0.56, 0.60, 0.64),
+		"musgo_a": Color(0.78, 0.82, 0.86), "musgo_b": Color(0.58, 0.64, 0.66),
+		"escombro": Color(0.66, 0.70, 0.74),
+		"agua_a": Color(0.06, 0.22, 0.34), "agua_b": Color(0.38, 0.62, 0.78),
+		"parede": Color(0.30, 0.24, 0.19), "coluna": Color(0.36, 0.30, 0.24),
+		"telhado": Color(0.86, 0.89, 0.92),
+		"bloqueio": "casa", "tapete": "lasca", "entorno": "planicie", "macico": false,
+		"alto_bloqueio": 1.28,
+		"ceu": [Color(0.26, 0.40, 0.62), Color(0.84, 0.88, 0.94),
+			Color(0.54, 0.60, 0.66), Color(0.18, 0.22, 0.28)],
+		"nevoa": Color(0.80, 0.85, 0.90), "nevoa_forca": 0.016, "ambiente": 1.18,
+		"anel": Color(0.50, 0.55, 0.60),
+	},
+
+	## Caldeiras do Véu Rubro. Basalto e cinza, telha escura, e o céu tingido
+	## pela caldeira. O único povoado em que a luz vem de baixo.
+	"vila_cinza": {
+		"piso": "rua",
+		"laje": Color(0.22, 0.19, 0.18),
+		"musgo_a": Color(0.24, 0.20, 0.18), "musgo_b": Color(0.36, 0.30, 0.18),
+		"escombro": Color(0.72, 0.62, 0.22),
+		"agua_a": Color(0.04, 0.16, 0.18), "agua_b": Color(0.20, 0.46, 0.48),
+		"parede": Color(0.30, 0.26, 0.24), "coluna": Color(0.36, 0.30, 0.27),
+		"telhado": Color(0.32, 0.14, 0.10),
+		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
+		"alto_bloqueio": 1.26,
+		"ceu": [Color(0.18, 0.09, 0.08), Color(0.74, 0.34, 0.14),
+			Color(0.34, 0.18, 0.12), Color(0.10, 0.06, 0.05)],
+		"nevoa": Color(0.52, 0.30, 0.20), "nevoa_forca": 0.018, "ambiente": 0.98,
+		"anel": Color(0.26, 0.20, 0.18),
+	},
+
 	## Deserto de Sal. Branco por baixo e branco por cima; o que sobra de cor
 	## está no céu. A água aqui é salmoura parada, não maré.
 	"salina": {

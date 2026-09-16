@@ -163,7 +163,7 @@ aprovados. Não se mexe neles sem pedido explícito.
 ---
 
 ## ADR-008 — Mapa-múndi: quatro macrobiomas com bloqueio visível
-**Estado:** FECHADA · **parcialmente implementada — ver Pendência D**
+**Estado:** FECHADA · **implementada em 16/09/2026 pela ADR-020** (os quatro macrobiomas são as pinturas do Codex)
 
 Quatro biomas: **Floresta, Deserto, Planície e Montanha Nevada**. Cada um com
 silhueta de terreno distinta, reconhecível de longe. A passagem entre eles é
@@ -455,9 +455,11 @@ Kernvalt...) foi recusado: o mapa tem de ser o que o Codex pintou em
 - **Batalhas:** os 20 campos que já existiam foram distribuídos pelos lugares
   pelo que cada um é. Fiordes e Véu Rubro ficaram com poucas batalhas até
   existirem campos novos.
-- **Vilas por onde se anda:** só as 5 que já tinham mapa (Porto das Velas,
-  Campina do Sol, Passo das Caravanas, Veio de Ferro, Sentinela Rubra). As
-  outras 11 aparecem na pintura, sem botão de entrar.
+- **Vilas por onde se anda:** as 16. As 5 que já tinham mapa foram religadas
+  (Porto das Velas, Campina do Sol, Passo das Caravanas, Veio de Ferro,
+  Sentinela Rubra) e as outras 11 foram feitas em 16/09/2026, cada uma com uma
+  sala, moradores e falas, e com paleta do seu clima (`vila_deserto`,
+  `vila_neve`, `vila_cinza`).
 - **Tela:** `MundoScreen` desenha a pintura do macrobioma com os lugares
   marcados; Q e E folheiam as quatro; região fechada aparece escurecida com o
   castelo que falta vencer.

@@ -81,11 +81,17 @@ echo   Andar numa vila
 echo   ---------------
 echo   Setas / WASD andar, Enter falar, Esc sair da vila.
 echo.
-echo   [1]  Porto das Velas
-echo   [2]  Campina do Sol
-echo   [3]  Passo das Caravanas
-echo   [4]  Sentinela Rubra
-echo   [5]  Veio de Ferro
+echo   Costa de Valeclaro               Escarpas de Ambar
+echo   [1]  Porto das Velas             [5]  Oasis de Tamara
+echo   [2]  Campina do Sol              [6]  Pedra Clara
+echo   [3]  Pomar Alto                  [7]  Terracos da Nascente
+echo   [4]  Aguas Claras                [8]  Passo das Caravanas
+echo.
+echo   Coroa dos Fiordes                Caldeiras do Veu Rubro
+echo   [9]  Porto da Aurora             [13] Enxofre Baixo
+echo   [10] Pinho Branco                [14] Terracos da Cinza
+echo   [11] Aguas de Bruma              [15] Lago de Vidro
+echo   [12] Veio de Ferro               [16] Sentinela Rubra
 echo.
 echo   [0]  Voltar
 echo.
@@ -93,12 +99,22 @@ set VILA=
 set /p VILA=  Qual?
 if "%VILA%"=="1" set VILA=selane_docas& goto ABRIR_VILA
 if "%VILA%"=="2" set VILA=ravena_praca& goto ABRIR_VILA
-if "%VILA%"=="3" set VILA=marcos_posto& goto ABRIR_VILA
-if "%VILA%"=="4" set VILA=kernvalt_guarda& goto ABRIR_VILA
-if "%VILA%"=="5" set VILA=corvan_bocamina& goto ABRIR_VILA
+if "%VILA%"=="3" set VILA=pomar_alto& goto ABRIR_VILA
+if "%VILA%"=="4" set VILA=aguas_claras& goto ABRIR_VILA
+if "%VILA%"=="5" set VILA=oasis_tamara& goto ABRIR_VILA
+if "%VILA%"=="6" set VILA=pedra_clara& goto ABRIR_VILA
+if "%VILA%"=="7" set VILA=terracos_nascente& goto ABRIR_VILA
+if "%VILA%"=="8" set VILA=marcos_posto& goto ABRIR_VILA
+if "%VILA%"=="9" set VILA=porto_aurora& goto ABRIR_VILA
+if "%VILA%"=="10" set VILA=pinho_branco& goto ABRIR_VILA
+if "%VILA%"=="11" set VILA=aguas_bruma& goto ABRIR_VILA
+if "%VILA%"=="12" set VILA=corvan_bocamina& goto ABRIR_VILA
+if "%VILA%"=="13" set VILA=enxofre_baixo& goto ABRIR_VILA
+if "%VILA%"=="14" set VILA=terracos_cinza& goto ABRIR_VILA
+if "%VILA%"=="15" set VILA=lago_de_vidro& goto ABRIR_VILA
+if "%VILA%"=="16" set VILA=kernvalt_guarda& goto ABRIR_VILA
 if "%VILA%"=="0" goto MENU
 goto VILAS
-
 :ABRIR_VILA
 %GODOT% --path . scenes/tactics/TacticsScene.tscn -- --demo-tela vila --demo-vila %VILA%
 goto DEPOIS

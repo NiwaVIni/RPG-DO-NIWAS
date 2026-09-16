@@ -109,9 +109,8 @@ const MEIOS := {
 ## já existiam foram distribuídos pelo que cada um é: o porto no porto, a
 ## cripta na necrópole, a mina na forja sob a geleira.
 ##
-## `vila` é opcional: só existe onde há povoado com mapa por onde andar (os
-## cinco de `Vilas`). As outras vilas pintadas ainda não têm interior, e um
-## botão que abre uma vila vazia seria pior que botão nenhum.
+## `vila` é o povoado por onde se anda (ver `Vilas`). Desde 16/09/2026 as 16 vilas
+## pintadas têm o seu; castelo e dungeon não têm, e o teste cobra as duas coisas.
 ##
 ## A regra dura continua: **a região de INICIO tem de ter vila.**
 const REGIOES := {
@@ -134,11 +133,15 @@ const REGIOES := {
 		"nome": "Pomar Alto", "bioma": "valeclaro", "tipo": "vila",
 		"descricao": "Casas entre pomares, no terraço que a floresta protege.",
 		"pos": Vector2(0.30, 0.29), "campos": ["mata"],
+		"vila": {"id": "pomar_alto", "nome": "Pomar Alto", "porte": "vila",
+			"descricao": "Casas entre as árvores de fruta, no terraço que a floresta protege."},
 	},
 	"aguas_claras": {
 		"nome": "Águas Claras", "bioma": "valeclaro", "tipo": "vila",
 		"descricao": "O moinho na beira do rio, junto da ponte.",
 		"pos": Vector2(0.84, 0.48), "campos": ["clareira"],
+		"vila": {"id": "aguas_claras", "nome": "Águas Claras", "porte": "vila",
+			"descricao": "O moinho na beira do rio, junto da ponte."},
 	},
 	"vigilia_verde": {
 		"nome": "Castelo da Vigília Verde", "bioma": "valeclaro", "tipo": "castelo",
@@ -161,16 +164,22 @@ const REGIOES := {
 		"nome": "Oásis de Tamara", "bioma": "ambar", "tipo": "vila",
 		"descricao": "Casas baixas em volta da lagoa. A parada mais acolhedora da travessia.",
 		"pos": Vector2(0.14, 0.64), "campos": ["vila"],
+		"vila": {"id": "oasis_tamara", "nome": "Oásis de Tamara", "porte": "vila",
+			"descricao": "Casas baixas em volta da lagoa. A parada mais acolhedora da travessia."},
 	},
 	"pedra_clara": {
 		"nome": "Pedra Clara", "bioma": "ambar", "tipo": "vila",
 		"descricao": "A vila da pedreira, com o guindaste e as rampas de trabalho.",
 		"pos": Vector2(0.14, 0.18), "campos": ["escarpa"],
+		"vila": {"id": "pedra_clara", "nome": "Pedra Clara", "porte": "posto",
+			"descricao": "A vila da pedreira, com o guindaste e as rampas de trabalho."},
 	},
 	"terracos_nascente": {
 		"nome": "Terraços da Nascente", "bioma": "ambar", "tipo": "vila",
 		"descricao": "Hortas em patamares; quem controla a água controla a vila.",
 		"pos": Vector2(0.54, 0.76), "campos": ["salina"],
+		"vila": {"id": "terracos_nascente", "nome": "Terraços da Nascente", "porte": "vila",
+			"descricao": "Hortas em patamares; quem controla a água controla a vila."},
 	},
 	"passo_caravanas": {
 		"nome": "Passo das Caravanas", "bioma": "ambar", "tipo": "vila",
@@ -195,16 +204,22 @@ const REGIOES := {
 		"nome": "Porto da Aurora", "bioma": "fiordes", "tipo": "vila",
 		"descricao": "Pescadores nas margens do fiorde que o degelo abriu.",
 		"pos": Vector2(0.18, 0.70), "campos": [],
+		"vila": {"id": "porto_aurora", "nome": "Porto da Aurora", "porte": "vila",
+			"descricao": "Pescadores nas margens do fiorde que o degelo abriu."},
 	},
 	"pinho_branco": {
 		"nome": "Pinho Branco", "bioma": "fiordes", "tipo": "vila",
 		"descricao": "Casas de madeira entre coníferas e toras empilhadas.",
 		"pos": Vector2(0.15, 0.13), "campos": [],
+		"vila": {"id": "pinho_branco", "nome": "Pinho Branco", "porte": "posto",
+			"descricao": "Casas de madeira entre coníferas e toras empilhadas."},
 	},
 	"aguas_bruma": {
 		"nome": "Águas de Bruma", "bioma": "fiordes", "tipo": "vila",
 		"descricao": "Pavilhões de banho em volta da fonte quente.",
 		"pos": Vector2(0.60, 0.78), "campos": ["turfeira"],
+		"vila": {"id": "aguas_bruma", "nome": "Águas de Bruma", "porte": "vila",
+			"descricao": "Pavilhões de banho em volta da fonte quente."},
 	},
 	"veio_de_ferro": {
 		"nome": "Veio de Ferro", "bioma": "fiordes", "tipo": "vila",
@@ -229,16 +244,22 @@ const REGIOES := {
 		"nome": "Enxofre Baixo", "bioma": "veu_rubro", "tipo": "vila",
 		"descricao": "Comunidade mineira entre depósitos amarelos.",
 		"pos": Vector2(0.20, 0.64), "campos": [],
+		"vila": {"id": "enxofre_baixo", "nome": "Enxofre Baixo", "porte": "vila",
+			"descricao": "Comunidade mineira entre depósitos amarelos."},
 	},
 	"terracos_cinza": {
 		"nome": "Terraços da Cinza", "bioma": "veu_rubro", "tipo": "vila",
 		"descricao": "Plantações em solo vulcânico, protegidas pelos patamares.",
 		"pos": Vector2(0.51, 0.10), "campos": [],
+		"vila": {"id": "terracos_cinza", "nome": "Terraços da Cinza", "porte": "posto",
+			"descricao": "Plantações em solo vulcânico, protegidas pelos patamares."},
 	},
 	"lago_de_vidro": {
 		"nome": "Lago de Vidro", "bioma": "veu_rubro", "tipo": "vila",
 		"descricao": "Vidreiros na beira da cratera de água escura.",
 		"pos": Vector2(0.57, 0.80), "campos": [],
+		"vila": {"id": "lago_de_vidro", "nome": "Lago de Vidro", "porte": "vila",
+			"descricao": "Vidreiros na beira da cratera de água escura."},
 	},
 	"sentinela_rubra": {
 		"nome": "Sentinela Rubra", "bioma": "veu_rubro", "tipo": "vila",
