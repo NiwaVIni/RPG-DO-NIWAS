@@ -116,7 +116,7 @@ static func criar(d: Dictionary) -> TacticalSkill:
 ## de ataque e tremia a camera como um golpe. Uma pergunta so, num lugar so, para
 ## o proximo tipo de apoio nao reabrir o mesmo buraco em quatro linhas.
 func eh_apoio() -> bool:
-	return tipo == "cura" or tipo == "mp"
+	return tipo == "cura" or tipo == "mp" or tipo == "apoio"
 
 
 func area_ativa() -> bool:

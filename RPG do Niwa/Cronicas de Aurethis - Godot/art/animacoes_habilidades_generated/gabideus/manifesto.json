@@ -17,11 +17,15 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        3
+      ]
     },
     "gabideus_estalo": {
       "id": "gabideus_estalo",
-      "nome": "Estalo de Aviso",
+      "nome": "Laçada de Aviso",
       "arquivo": "gabideus_estalo.png",
       "familia": "golpe_fisico",
       "quadros": 8,
@@ -34,13 +38,17 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "gabideus_laco": {
       "id": "gabideus_laco",
-      "nome": "Laço de Puxada",
+      "nome": "Fúria de Couro",
       "arquivo": "gabideus_laco.png",
-      "familia": "golpe_fisico",
+      "familia": "bencao",
       "quadros": 8,
       "largura": 192,
       "altura": 192,
@@ -49,9 +57,13 @@
         96,
         168
       ],
-      "alvo": "inimigo",
+      "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "gabideus_chibata": {
       "id": "gabideus_chibata",
@@ -68,7 +80,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "gabideus_vendaval": {
       "id": "gabideus_vendaval",
@@ -85,11 +101,15 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "gabideus_rodopio": {
       "id": "gabideus_rodopio",
-      "nome": "Troco em Dobro",
+      "nome": "Açoite de Tormenta",
       "arquivo": "gabideus_rodopio.png",
       "familia": "golpe_fisico",
       "quadros": 8,
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
     }
   }
 }

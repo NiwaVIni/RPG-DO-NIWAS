@@ -17,7 +17,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        2
+      ]
     },
     "mirim_eter": {
       "id": "mirim_eter",
@@ -34,7 +38,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "mirim_remedio": {
       "id": "mirim_remedio",
@@ -51,7 +59,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        3
+      ]
     },
     "mirim_agua_benta": {
       "id": "mirim_agua_benta",
@@ -68,7 +80,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        3
+      ]
     },
     "mirim_eter_concentrado": {
       "id": "mirim_eter_concentrado",
@@ -85,7 +101,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "mirim_elixir": {
       "id": "mirim_elixir",
@@ -102,7 +122,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     }
   }
 }

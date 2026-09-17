@@ -411,6 +411,32 @@ const BIOMAS := {
 		## olho onde a sala acaba.
 		"anel": Color(0.33, 0.30, 0.26),
 	},
+	## O SALAO DE CASTELO: um interior de pedra, e nao de tabua.
+	##
+	## Existe porque a `interior` inteira e marrom de madeira — piso, parede,
+	## movel e ceu — e um salao de trono naquela paleta sai como uma cabana
+	## grande. Aqui o chao e pedra, a parede e reboco frio e o pano do trono
+	## continua sendo a unica coisa clara, que e a regra que a `interior`
+	## estabeleceu e esta vale a pena repetir.
+	##
+	## `ambiente` sobe um pouco (0,50 contra 0,44): salao e mais fundo que
+	## quarto, e a janela sozinha nao chega no fundo dele. O resto da luz vem das
+	## tochas de parede, que sao luz de verdade (ver `MoveisInterior._tocha`).
+	"salao": {
+		"piso": "pedra",
+		"laje": Color(0.40, 0.39, 0.40),
+		"musgo_a": Color(0.33, 0.30, 0.28), "musgo_b": Color(0.38, 0.30, 0.24),
+		"escombro": Color(0.36, 0.35, 0.35),
+		"agua_a": Color(0.12, 0.17, 0.22), "agua_b": Color(0.34, 0.46, 0.56),
+		"parede": Color(0.30, 0.29, 0.30), "coluna": Color(0.52, 0.50, 0.49),
+		"bloqueio": "movel", "tapete": "lasca", "entorno": "sala", "macico": false,
+		"alto_bloqueio": 0.62,
+		"ceu": [Color(0.12, 0.12, 0.13), Color(0.32, 0.30, 0.26),
+			Color(0.16, 0.16, 0.17), Color(0.06, 0.06, 0.07)],
+		"nevoa": Color(0.22, 0.22, 0.24), "nevoa_forca": 0.004,
+		"ambiente": 0.50,
+		"anel": Color(0.44, 0.43, 0.42),
+	},
 
 	## Selane. Porto: madeira lavada de sal, telha escurecida pela mare, e a
 	## agua clara porque e a primeira coisa que o jogo mostra do mundo.

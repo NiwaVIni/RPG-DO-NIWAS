@@ -49,6 +49,8 @@ static func tabelas() -> Array[Dictionary]:
 		TacticalSkillbook.POR_PAPEL,
 		TacticalSkillbook.POR_FAMILIA,
 		TacticalSkillbook.SEGUNDO,
+		TacticalSkillbook.POR_INIMIGO,
+		TacticalSkillbook.MAGIAS,
 	]
 
 

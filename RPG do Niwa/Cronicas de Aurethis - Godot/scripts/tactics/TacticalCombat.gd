@@ -347,6 +347,20 @@ static func resolver_mp(alvo: TacticalUnit, quanto: float) -> Golpe:
 ## Cura de valor fixo (itens), sem escalar com MAT.
 ## Tira uma fracao da vida ATUAL do alvo. Sem atributo, sem erro e sem critico:
 ## e a Lich, e o que ela cobra e proporcao, nao forca.
+## APOIO PURO: a habilidade não mexe em vida nem em Ânima, e entrega só a
+## condição que ela pendura.
+##
+## Antes, toda guarda do elenco era `tipo "mp"` com poder baixo, e devolvia um
+## pingo de Ânima junto — o que fazia doze habilidades fora do Reger curarem
+## alguma coisa, ainda que pouca. Um tipo próprio diz a intenção em vez de
+## escondê-la num número pequeno.
+static func resolver_apoio(alvo: TacticalUnit) -> Golpe:
+	var g := Golpe.new()
+	g.alvo = alvo
+	g.acertou = true
+	return g
+
+
 static func resolver_fracao(alvo: TacticalUnit, fracao: float) -> Golpe:
 	var g := Golpe.new()
 	g.alvo = alvo

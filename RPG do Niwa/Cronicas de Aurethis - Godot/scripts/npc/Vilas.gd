@@ -58,7 +58,11 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(2, 7), "para": "selane_armazem",
-			"nome": "o armazém"}],
+			"nome": "o armazém"},
+			{"cell": Vector2i(12, 0), "para": "selane_casa_rede",
+			"nome": "a casa das redes"},
+			{"cell": Vector2i(2, 0), "para": "selane_paco_salao",
+			"nome": "o paço do porto"}],
 		"npcs": [
 			{"id": "selane_mestra", "nome": "Mestra do cais",
 				"cell": Vector2i(2, 2), "morador": "npc_estalajadeira",
@@ -107,7 +111,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(1, 2), "para": "ravena_taberna",
-			"nome": "a taberna"}],
+			"nome": "a taberna"},
+			{"cell": Vector2i(1, 8), "para": "ravena_casa_forno",
+			"nome": "a casa do forno"}],
 		## A mobilia da rua. Sao cinco pecas em onze por oito, e e pouco de
 		## proposito: rua entulhada e rua por onde nao se anda, e o calcamento
 		## vazio entre elas e o que da tamanho a cidade.
@@ -149,7 +155,9 @@ const VILAS := {
 		"entrada": Vector2i(6, 8),
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(3, 1), "para": "marcos_abrigo",
-			"nome": "o abrigo"}],
+			"nome": "o abrigo"},
+			{"cell": Vector2i(1, 7), "para": "marcos_casa_muda",
+			"nome": "a casa de muda"}],
 		"npcs": [
 			{"id": "marcos_cartografo", "nome": "Cartógrafo",
 				"cell": Vector2i(3, 3), "morador": "npc_agricultor",
@@ -182,7 +190,11 @@ const VILAS := {
 		"entrada": Vector2i(6, 8),
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(6, 4), "para": "kernvalt_corpo",
-			"nome": "o corpo da guarda"}],
+			"nome": "o corpo da guarda"},
+			{"cell": Vector2i(11, 1), "para": "kernvalt_casa_arreio",
+			"nome": "a casa de arreios"},
+			{"cell": Vector2i(1, 1), "para": "kernvalt_fortaleza_salao",
+			"nome": "a fortaleza"}],
 		"npcs": [
 			{"id": "kernvalt_sargento", "nome": "Sargento",
 				"cell": Vector2i(4, 4), "morador": "npc_guarda",
@@ -214,7 +226,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(7, 1), "para": "corvan_casa",
-			"nome": "a casa do capataz"}],
+			"nome": "a casa do capataz"},
+			{"cell": Vector2i(4, 0), "para": "corvan_casa_lampiao",
+			"nome": "a casa dos lampiões"}],
 		"npcs": [
 			{"id": "corvan_capataz", "nome": "Capataz",
 				"cell": Vector2i(4, 3), "morador": "npc_mineiro",
@@ -251,7 +265,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(1, 1), "para": "pomar_alto_celeiro",
-			"nome": "o celeiro"}],
+			"nome": "o celeiro"},
+			{"cell": Vector2i(1, 5), "para": "pomar_alto_casa_estufa",
+			"nome": "a estufa"}],
 		"objetos": {
 			Vector2i(1, 3): "floreira", Vector2i(13, 3): "floreira", Vector2i(1, 8): "banco", Vector2i(13, 8): "poste",
 		},
@@ -290,7 +306,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(1, 7), "para": "aguas_claras_moinho",
-			"nome": "o moinho"}],
+			"nome": "o moinho"},
+			{"cell": Vector2i(1, 0), "para": "aguas_claras_casa_calha",
+			"nome": "a casa da calha"}],
 		"objetos": {
 			Vector2i(3, 7): "poste", Vector2i(11, 7): "placa",
 		},
@@ -329,7 +347,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(0, 1), "para": "oasis_tamara_estalagem",
-			"nome": "a estalagem"}],
+			"nome": "a estalagem"},
+			{"cell": Vector2i(13, 0), "para": "oasis_tamara_casa_tenda",
+			"nome": "a tenda de tecidos"}],
 		"objetos": {
 			Vector2i(1, 5): "banco", Vector2i(13, 5): "floreira",
 		},
@@ -367,7 +387,9 @@ const VILAS := {
 		"entrada": Vector2i(6, 8),
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(6, 1), "para": "pedra_clara_oficina",
-			"nome": "a oficina"}],
+			"nome": "a oficina"},
+			{"cell": Vector2i(10, 1), "para": "pedra_clara_casa_poco",
+			"nome": "a casa do poço"}],
 		"objetos": {
 			Vector2i(1, 5): "marco", Vector2i(11, 5): "placa",
 		},
@@ -403,7 +425,11 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(1, 1), "para": "terracos_nascente_casa",
-			"nome": "a casa das comportas"}],
+			"nome": "a casa das comportas"},
+			{"cell": Vector2i(1, 7), "para": "terracos_nascente_casa_banho",
+			"nome": "a casa de banho"},
+			{"cell": Vector2i(13, 3), "para": "terracos_solar_salao",
+			"nome": "o solar"}],
 		"objetos": {
 			Vector2i(1, 5): "floreira", Vector2i(13, 5): "marco",
 		},
@@ -442,7 +468,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(5, 1), "para": "porto_aurora_defumadouro",
-			"nome": "o defumadouro"}],
+			"nome": "o defumadouro"},
+			{"cell": Vector2i(1, 0), "para": "porto_aurora_casa_lenha",
+			"nome": "a casa da lenha"}],
 		"objetos": {
 			Vector2i(1, 3): "poste", Vector2i(13, 3): "marco",
 		},
@@ -480,7 +508,9 @@ const VILAS := {
 		"entrada": Vector2i(6, 8),
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(0, 1), "para": "pinho_branco_serraria",
-			"nome": "a serraria"}],
+			"nome": "a serraria"},
+			{"cell": Vector2i(1, 6), "para": "pinho_branco_casa_resina",
+			"nome": "a casa da resina"}],
 		"objetos": {
 			Vector2i(1, 3): "banco", Vector2i(11, 3): "poste",
 		},
@@ -516,7 +546,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(7, 1), "para": "aguas_bruma_pavilhao",
-			"nome": "o pavilhão"}],
+			"nome": "o pavilhão"},
+			{"cell": Vector2i(1, 0), "para": "aguas_bruma_casa_sino",
+			"nome": "a casa do sino"}],
 		"objetos": {
 			Vector2i(1, 3): "banco", Vector2i(13, 3): "floreira",
 		},
@@ -555,7 +587,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(5, 1), "para": "enxofre_baixo_botica",
-			"nome": "a botica"}],
+			"nome": "a botica"},
+			{"cell": Vector2i(13, 0), "para": "enxofre_baixo_casa_mascara",
+			"nome": "a casa das máscaras"}],
 		"objetos": {
 			Vector2i(1, 6): "marco", Vector2i(13, 6): "placa",
 		},
@@ -593,7 +627,9 @@ const VILAS := {
 		"entrada": Vector2i(6, 8),
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(2, 1), "para": "terracos_cinza_silo",
-			"nome": "o silo"}],
+			"nome": "o silo"},
+			{"cell": Vector2i(1, 6), "para": "terracos_cinza_casa_peneira",
+			"nome": "a casa da peneira"}],
 		"objetos": {
 			Vector2i(1, 4): "floreira", Vector2i(11, 4): "marco",
 		},
@@ -629,7 +665,9 @@ const VILAS := {
 		"entrada": Vector2i(7, 9),
 		"saida": Vector2i(7, 10),
 		"portas": [{"cell": Vector2i(7, 1), "para": "lago_de_vidro_forno",
-			"nome": "o forno"}],
+			"nome": "o forno"},
+			{"cell": Vector2i(1, 0), "para": "lago_de_vidro_casa_lapida",
+			"nome": "a casa do lapidário"}],
 		"objetos": {
 			Vector2i(13, 3): "poste", Vector2i(1, 7): "banco",
 		},
@@ -1140,6 +1178,1072 @@ const VILAS := {
 				"dialogo": "lago_de_vidro_forno_dono"},
 		],
 	},
+	"selane_casa_rede": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa das redes",
+		"mapa": [
+			"#..#.#..#",
+			".........",
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "barril",
+			Vector2i(3, 0): "armario",
+			Vector2i(5, 0): "armario",
+			Vector2i(8, 0): "barril",
+			Vector2i(1, 2): "mesa",
+			Vector2i(7, 2): "arca",
+			Vector2i(0, 4): "cesto",
+			Vector2i(8, 4): "vaso",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.28, "tipo": "janela"},
+			{"lado": 1, "u": 0.36, "tipo": "roupas"},
+			{"lado": 3, "u": 0.62, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 3), Vector2i(5, 3)],
+		"npcs": [
+			{"id": "selane_casa_rede_morador", "nome": "Remendadeira",
+				"cell": Vector2i(4, 2), "morador": "npc_costureira",
+				"dialogo": "selane_casa_rede_morador"},
+		],
+	},
+	"selane_paco_salao": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Paço do Porto",
+		"mapa": [
+			"##...#...##",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			",,,,,,,,,,,",
+		],
+		"entrada": Vector2i(5, 6),
+		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(2, 2), "para": "selane_paco_guarda",
+			"nome": "a sala da guarda"}],
+		"moveis": {
+			Vector2i(0, 0): "arca",
+			Vector2i(1, 0): "armario",
+			Vector2i(5, 0): "trono",
+			Vector2i(9, 0): "armario",
+			Vector2i(10, 0): "arca",
+			Vector2i(0, 1): "barril",
+			Vector2i(10, 1): "barril",
+			Vector2i(0, 3): "mesa_comprida",
+			Vector2i(10, 3): "mesa_comprida",
+			Vector2i(0, 5): "banco",
+			Vector2i(10, 5): "cesto",
+		},
+		## Tudo no lado 0, que e a parede de FUNDO, e nao nas laterais.
+		##
+		## A primeira versao pos quatro tochas nos lados 1 e 3, e a captura
+		## mostrou o salao sem tocha nenhuma: com onze casas de largura, a lente
+		## enquadra o fundo e as duas paredes de lado saem do quadro. Peca de
+		## parede lateral em sala larga e trabalho que nao aparece. Ficou uma de
+		## cada lado, pela luz que elas jogam no canto.
+		"parede": [
+			{"lado": 0, "u": 0.08, "tipo": "janela"},
+			{"lado": 0, "u": 0.92, "tipo": "janela"},
+			{"lado": 0, "u": 0.36, "tipo": "tocha"},
+			{"lado": 0, "u": 0.64, "tipo": "tocha"},
+			## Os dois estandartes FLANQUEIAM o trono, e nao ficam atras dele. Em
+			## u 0,50 o pano nascia na mesma coluna da peca e a captura mostrou o
+			## trono cobrindo o estandarte inteiro.
+			{"lado": 0, "u": 0.24, "tipo": "estandarte"},
+			{"lado": 0, "u": 0.76, "tipo": "estandarte"},
+			{"lado": 1, "u": 0.50, "tipo": "tocha"},
+			{"lado": 3, "u": 0.50, "tipo": "tocha"},
+		],
+		"tapetes": [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)],
+		"npcs": [
+			{"id": "selane_paco_dono", "nome": "Camareira do paço",
+				"cell": Vector2i(3, 2), "morador": "npc_estalajadeira",
+				"dialogo": "selane_paco_dono"},
+			{"id": "selane_paco_escriba", "nome": "Escrivã do paço",
+				"cell": Vector2i(7, 3), "morador": "npc_arquivista",
+				"dialogo": "selane_paco_escriba"},
+		],
+	},
+	"selane_paco_guarda": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Paço do Porto - guarda",
+		"mapa": [
+			"#.#...#.#",
+			".........",
+			"#.......#",
+			".........",
+			"#.#...#.#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "armario",
+			Vector2i(2, 0): "arca",
+			Vector2i(6, 0): "arca",
+			Vector2i(8, 0): "armario",
+			Vector2i(0, 2): "mesa_comprida",
+			Vector2i(8, 2): "barril",
+			Vector2i(0, 4): "banco",
+			Vector2i(2, 4): "cama",
+			Vector2i(6, 4): "cama",
+			Vector2i(8, 4): "cesto",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.35, "tipo": "tocha"},
+			{"lado": 3, "u": 0.65, "tipo": "tocha"},
+			{"lado": 3, "u": 0.30, "tipo": "estandarte"},
+		],
+		"tapetes": [Vector2i(4, 2)],
+		"npcs": [
+			{"id": "selane_paco_sentinela", "nome": "Guarda do portão",
+				"cell": Vector2i(4, 3), "morador": "npc_guarda",
+				"dialogo": "selane_paco_sentinela"},
+		],
+	},
+	"ravena_casa_forno": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa do forno",
+		"mapa": [
+			"#..#.#..#",
+			".........",
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "barril",
+			Vector2i(3, 0): "armario",
+			Vector2i(5, 0): "armario",
+			Vector2i(8, 0): "barril",
+			Vector2i(1, 2): "mesa",
+			Vector2i(7, 2): "arca",
+			Vector2i(0, 4): "cesto",
+			Vector2i(8, 4): "vaso",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.28, "tipo": "janela"},
+			{"lado": 1, "u": 0.36, "tipo": "roupas"},
+			{"lado": 3, "u": 0.62, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 3), Vector2i(5, 3)],
+		"npcs": [
+			{"id": "ravena_casa_forno_morador", "nome": "Padeiro da rua",
+				"cell": Vector2i(4, 2), "morador": "npc_padeiro",
+				"dialogo": "ravena_casa_forno_morador"},
+		],
+	},
+	"marcos_casa_muda": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa de muda",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "marcos_casa_muda_morador", "nome": "Tratadora",
+				"cell": Vector2i(4, 2), "morador": "npc_moradora",
+				"dialogo": "marcos_casa_muda_morador"},
+		],
+	},
+	"kernvalt_casa_arreio": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa de arreios",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "kernvalt_casa_arreio_morador", "nome": "Seleira",
+				"cell": Vector2i(4, 2), "morador": "npc_costureira",
+				"dialogo": "kernvalt_casa_arreio_morador"},
+		],
+	},
+	"kernvalt_fortaleza_salao": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Fortaleza Rubra",
+		"mapa": [
+			"##...#...##",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			",,,,,,,,,,,",
+		],
+		"entrada": Vector2i(5, 6),
+		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(2, 2), "para": "kernvalt_fortaleza_guarda",
+			"nome": "a sala da guarda"}],
+		"moveis": {
+			Vector2i(0, 0): "arca",
+			Vector2i(1, 0): "armario",
+			Vector2i(5, 0): "trono",
+			Vector2i(9, 0): "armario",
+			Vector2i(10, 0): "arca",
+			Vector2i(0, 1): "barril",
+			Vector2i(10, 1): "barril",
+			Vector2i(0, 3): "mesa_comprida",
+			Vector2i(10, 3): "mesa_comprida",
+			Vector2i(0, 5): "banco",
+			Vector2i(10, 5): "cesto",
+		},
+		## Tudo no lado 0, que e a parede de FUNDO, e nao nas laterais.
+		##
+		## A primeira versao pos quatro tochas nos lados 1 e 3, e a captura
+		## mostrou o salao sem tocha nenhuma: com onze casas de largura, a lente
+		## enquadra o fundo e as duas paredes de lado saem do quadro. Peca de
+		## parede lateral em sala larga e trabalho que nao aparece. Ficou uma de
+		## cada lado, pela luz que elas jogam no canto.
+		"parede": [
+			{"lado": 0, "u": 0.08, "tipo": "janela"},
+			{"lado": 0, "u": 0.92, "tipo": "janela"},
+			{"lado": 0, "u": 0.36, "tipo": "tocha"},
+			{"lado": 0, "u": 0.64, "tipo": "tocha"},
+			## Os dois estandartes FLANQUEIAM o trono, e nao ficam atras dele. Em
+			## u 0,50 o pano nascia na mesma coluna da peca e a captura mostrou o
+			## trono cobrindo o estandarte inteiro.
+			{"lado": 0, "u": 0.24, "tipo": "estandarte"},
+			{"lado": 0, "u": 0.76, "tipo": "estandarte"},
+			{"lado": 1, "u": 0.50, "tipo": "tocha"},
+			{"lado": 3, "u": 0.50, "tipo": "tocha"},
+		],
+		"tapetes": [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)],
+		"npcs": [
+			{"id": "kernvalt_fortaleza_dono", "nome": "Comandante rubra",
+				"cell": Vector2i(3, 2), "morador": "npc_guarda",
+				"dialogo": "kernvalt_fortaleza_dono"},
+			{"id": "kernvalt_fortaleza_escriba", "nome": "Ferreiro da fortaleza",
+				"cell": Vector2i(7, 3), "morador": "npc_ferreiro",
+				"dialogo": "kernvalt_fortaleza_escriba"},
+		],
+	},
+	"kernvalt_fortaleza_guarda": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Fortaleza Rubra - guarda",
+		"mapa": [
+			"#.#...#.#",
+			".........",
+			"#.......#",
+			".........",
+			"#.#...#.#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "armario",
+			Vector2i(2, 0): "arca",
+			Vector2i(6, 0): "arca",
+			Vector2i(8, 0): "armario",
+			Vector2i(0, 2): "mesa_comprida",
+			Vector2i(8, 2): "barril",
+			Vector2i(0, 4): "banco",
+			Vector2i(2, 4): "cama",
+			Vector2i(6, 4): "cama",
+			Vector2i(8, 4): "cesto",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.35, "tipo": "tocha"},
+			{"lado": 3, "u": 0.65, "tipo": "tocha"},
+			{"lado": 3, "u": 0.30, "tipo": "estandarte"},
+		],
+		"tapetes": [Vector2i(4, 2)],
+		"npcs": [
+			{"id": "kernvalt_fortaleza_sentinela", "nome": "Recruta de guarda",
+				"cell": Vector2i(4, 3), "morador": "npc_menino_mensageiro",
+				"dialogo": "kernvalt_fortaleza_sentinela"},
+		],
+	},
+	"corvan_casa_lampiao": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa dos lampiões",
+		"mapa": [
+			"#..#.#..#",
+			".........",
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "barril",
+			Vector2i(3, 0): "armario",
+			Vector2i(5, 0): "armario",
+			Vector2i(8, 0): "barril",
+			Vector2i(1, 2): "mesa",
+			Vector2i(7, 2): "arca",
+			Vector2i(0, 4): "cesto",
+			Vector2i(8, 4): "vaso",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.28, "tipo": "janela"},
+			{"lado": 1, "u": 0.36, "tipo": "roupas"},
+			{"lado": 3, "u": 0.62, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 3), Vector2i(5, 3)],
+		"npcs": [
+			{"id": "corvan_casa_lampiao_morador", "nome": "Lampioneiro",
+				"cell": Vector2i(4, 2), "morador": "npc_mineiro",
+				"dialogo": "corvan_casa_lampiao_morador"},
+		],
+	},
+	"pomar_alto_casa_estufa": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa da estufa",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.#...#.#",
+			".........",
+			".........",
+			"..#...#..",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "cama",
+			Vector2i(7, 0): "cama",
+			Vector2i(0, 2): "armario",
+			Vector2i(2, 2): "arca",
+			Vector2i(6, 2): "vaso",
+			Vector2i(8, 2): "cesto",
+			Vector2i(2, 5): "banco",
+			Vector2i(6, 5): "mesa",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.42, "tipo": "roupas"},
+			{"lado": 3, "u": 0.58, "tipo": "quadro"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 4)],
+		"npcs": [
+			{"id": "pomar_alto_casa_estufa_morador", "nome": "Enxertadeira",
+				"cell": Vector2i(4, 2), "morador": "npc_herborista",
+				"dialogo": "pomar_alto_casa_estufa_morador"},
+		],
+	},
+	"aguas_claras_casa_calha": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa da calha",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "aguas_claras_casa_calha_morador", "nome": "Calheiro",
+				"cell": Vector2i(4, 2), "morador": "npc_carpinteiro",
+				"dialogo": "aguas_claras_casa_calha_morador"},
+		],
+	},
+	"oasis_tamara_casa_tenda": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Tenda de tecidos",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.#...#.#",
+			".........",
+			".........",
+			"..#...#..",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "cama",
+			Vector2i(7, 0): "cama",
+			Vector2i(0, 2): "armario",
+			Vector2i(2, 2): "arca",
+			Vector2i(6, 2): "vaso",
+			Vector2i(8, 2): "cesto",
+			Vector2i(2, 5): "banco",
+			Vector2i(6, 5): "mesa",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.42, "tipo": "roupas"},
+			{"lado": 3, "u": 0.58, "tipo": "quadro"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 4)],
+		"npcs": [
+			{"id": "oasis_tamara_casa_tenda_morador", "nome": "Tecelã do oásis",
+				"cell": Vector2i(4, 2), "morador": "npc_oleira",
+				"dialogo": "oasis_tamara_casa_tenda_morador"},
+		],
+	},
+	"pedra_clara_casa_poco": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa do poço",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "pedra_clara_casa_poco_morador", "nome": "Poceira",
+				"cell": Vector2i(4, 2), "morador": "npc_ancia",
+				"dialogo": "pedra_clara_casa_poco_morador"},
+		],
+	},
+	"terracos_nascente_casa_banho": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa de banho",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.#...#.#",
+			".........",
+			".........",
+			"..#...#..",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "cama",
+			Vector2i(7, 0): "cama",
+			Vector2i(0, 2): "armario",
+			Vector2i(2, 2): "arca",
+			Vector2i(6, 2): "vaso",
+			Vector2i(8, 2): "cesto",
+			Vector2i(2, 5): "banco",
+			Vector2i(6, 5): "mesa",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.42, "tipo": "roupas"},
+			{"lado": 3, "u": 0.58, "tipo": "quadro"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 4)],
+		"npcs": [
+			{"id": "terracos_nascente_casa_banho_morador", "nome": "Banhista",
+				"cell": Vector2i(4, 2), "morador": "npc_moradora",
+				"dialogo": "terracos_nascente_casa_banho_morador"},
+		],
+	},
+	"terracos_solar_salao": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Solar da Nascente",
+		"mapa": [
+			"##...#...##",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			"#.........#",
+			"...........",
+			",,,,,,,,,,,",
+		],
+		"entrada": Vector2i(5, 6),
+		"saida": Vector2i(5, 7),
+		"portas": [{"cell": Vector2i(2, 2), "para": "terracos_solar_guarda",
+			"nome": "a sala da guarda"}],
+		"moveis": {
+			Vector2i(0, 0): "arca",
+			Vector2i(1, 0): "armario",
+			Vector2i(5, 0): "trono",
+			Vector2i(9, 0): "armario",
+			Vector2i(10, 0): "arca",
+			Vector2i(0, 1): "barril",
+			Vector2i(10, 1): "barril",
+			Vector2i(0, 3): "mesa_comprida",
+			Vector2i(10, 3): "mesa_comprida",
+			Vector2i(0, 5): "banco",
+			Vector2i(10, 5): "cesto",
+		},
+		## Tudo no lado 0, que e a parede de FUNDO, e nao nas laterais.
+		##
+		## A primeira versao pos quatro tochas nos lados 1 e 3, e a captura
+		## mostrou o salao sem tocha nenhuma: com onze casas de largura, a lente
+		## enquadra o fundo e as duas paredes de lado saem do quadro. Peca de
+		## parede lateral em sala larga e trabalho que nao aparece. Ficou uma de
+		## cada lado, pela luz que elas jogam no canto.
+		"parede": [
+			{"lado": 0, "u": 0.08, "tipo": "janela"},
+			{"lado": 0, "u": 0.92, "tipo": "janela"},
+			{"lado": 0, "u": 0.36, "tipo": "tocha"},
+			{"lado": 0, "u": 0.64, "tipo": "tocha"},
+			## Os dois estandartes FLANQUEIAM o trono, e nao ficam atras dele. Em
+			## u 0,50 o pano nascia na mesma coluna da peca e a captura mostrou o
+			## trono cobrindo o estandarte inteiro.
+			{"lado": 0, "u": 0.24, "tipo": "estandarte"},
+			{"lado": 0, "u": 0.76, "tipo": "estandarte"},
+			{"lado": 1, "u": 0.50, "tipo": "tocha"},
+			{"lado": 3, "u": 0.50, "tipo": "tocha"},
+		],
+		"tapetes": [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)],
+		"npcs": [
+			{"id": "terracos_solar_dono", "nome": "Senhora do solar",
+				"cell": Vector2i(3, 2), "morador": "npc_ancia",
+				"dialogo": "terracos_solar_dono"},
+			{"id": "terracos_solar_escriba", "nome": "Copeiro do solar",
+				"cell": Vector2i(7, 3), "morador": "npc_padeiro",
+				"dialogo": "terracos_solar_escriba"},
+		],
+	},
+	"terracos_solar_guarda": {
+		"dentro": true,
+		"bioma": "salao",
+		"nome": "Solar da Nascente - guarda",
+		"mapa": [
+			"#.#...#.#",
+			".........",
+			"#.......#",
+			".........",
+			"#.#...#.#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "armario",
+			Vector2i(2, 0): "arca",
+			Vector2i(6, 0): "arca",
+			Vector2i(8, 0): "armario",
+			Vector2i(0, 2): "mesa_comprida",
+			Vector2i(8, 2): "barril",
+			Vector2i(0, 4): "banco",
+			Vector2i(2, 4): "cama",
+			Vector2i(6, 4): "cama",
+			Vector2i(8, 4): "cesto",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.35, "tipo": "tocha"},
+			{"lado": 3, "u": 0.65, "tipo": "tocha"},
+			{"lado": 3, "u": 0.30, "tipo": "estandarte"},
+		],
+		"tapetes": [Vector2i(4, 2)],
+		"npcs": [
+			{"id": "terracos_solar_sentinela", "nome": "Guarda do solar",
+				"cell": Vector2i(4, 3), "morador": "npc_guarda",
+				"dialogo": "terracos_solar_sentinela"},
+		],
+	},
+	"porto_aurora_casa_lenha": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa da lenha",
+		"mapa": [
+			"#..#.#..#",
+			".........",
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "barril",
+			Vector2i(3, 0): "armario",
+			Vector2i(5, 0): "armario",
+			Vector2i(8, 0): "barril",
+			Vector2i(1, 2): "mesa",
+			Vector2i(7, 2): "arca",
+			Vector2i(0, 4): "cesto",
+			Vector2i(8, 4): "vaso",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.28, "tipo": "janela"},
+			{"lado": 1, "u": 0.36, "tipo": "roupas"},
+			{"lado": 3, "u": 0.62, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 3), Vector2i(5, 3)],
+		"npcs": [
+			{"id": "porto_aurora_casa_lenha_morador", "nome": "Lenheira do porto",
+				"cell": Vector2i(4, 2), "morador": "npc_moradora",
+				"dialogo": "porto_aurora_casa_lenha_morador"},
+		],
+	},
+	"pinho_branco_casa_resina": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa da resina",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "pinho_branco_casa_resina_morador", "nome": "Resineiro",
+				"cell": Vector2i(4, 2), "morador": "npc_agricultor",
+				"dialogo": "pinho_branco_casa_resina_morador"},
+		],
+	},
+	"aguas_bruma_casa_sino": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa do sino",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "aguas_bruma_casa_sino_morador", "nome": "Sineiro",
+				"cell": Vector2i(4, 2), "morador": "npc_anciao",
+				"dialogo": "aguas_bruma_casa_sino_morador"},
+		],
+	},
+	"enxofre_baixo_casa_mascara": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa das máscaras",
+		"mapa": [
+			"#..#.#..#",
+			".........",
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(0, 0): "barril",
+			Vector2i(3, 0): "armario",
+			Vector2i(5, 0): "armario",
+			Vector2i(8, 0): "barril",
+			Vector2i(1, 2): "mesa",
+			Vector2i(7, 2): "arca",
+			Vector2i(0, 4): "cesto",
+			Vector2i(8, 4): "vaso",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.28, "tipo": "janela"},
+			{"lado": 1, "u": 0.36, "tipo": "roupas"},
+			{"lado": 3, "u": 0.62, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 3), Vector2i(5, 3)],
+		"npcs": [
+			{"id": "enxofre_baixo_casa_mascara_morador", "nome": "Mascareira",
+				"cell": Vector2i(4, 2), "morador": "npc_costureira",
+				"dialogo": "enxofre_baixo_casa_mascara_morador"},
+		],
+	},
+	"terracos_cinza_casa_peneira": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa da peneira",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.......#",
+			".........",
+			".#.....#.",
+			".........",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "armario",
+			Vector2i(7, 0): "arca",
+			Vector2i(0, 2): "mesa",
+			Vector2i(8, 2): "barril",
+			Vector2i(1, 4): "cesto",
+			Vector2i(7, 4): "banco",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 3, "u": 0.35, "tipo": "quadro"},
+			{"lado": 1, "u": 0.30, "tipo": "prateleira"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 3)],
+		"npcs": [
+			{"id": "terracos_cinza_casa_peneira_morador", "nome": "Peneireira",
+				"cell": Vector2i(4, 2), "morador": "npc_oleira",
+				"dialogo": "terracos_cinza_casa_peneira_morador"},
+		],
+	},
+	"lago_de_vidro_casa_lapida": {
+		"dentro": true,
+		"bioma": "interior",
+		"nome": "Casa do lapidário",
+		"mapa": [
+			".#.....#.",
+			".........",
+			"#.#...#.#",
+			".........",
+			".........",
+			"..#...#..",
+			",,,,,,,,,",
+		],
+		"entrada": Vector2i(4, 5),
+		"saida": Vector2i(4, 6),
+		"moveis": {
+			Vector2i(1, 0): "cama",
+			Vector2i(7, 0): "cama",
+			Vector2i(0, 2): "armario",
+			Vector2i(2, 2): "arca",
+			Vector2i(6, 2): "vaso",
+			Vector2i(8, 2): "cesto",
+			Vector2i(2, 5): "banco",
+			Vector2i(6, 5): "mesa",
+		},
+		"parede": [
+			{"lado": 0, "u": 0.50, "tipo": "janela"},
+			{"lado": 1, "u": 0.42, "tipo": "roupas"},
+			{"lado": 3, "u": 0.58, "tipo": "quadro"},
+		],
+		"tapetes": [Vector2i(4, 2), Vector2i(4, 4)],
+		"npcs": [
+			{"id": "lago_de_vidro_casa_lapida_morador", "nome": "Lapidário",
+				"cell": Vector2i(4, 2), "morador": "npc_carpinteiro",
+				"dialogo": "lago_de_vidro_casa_lapida_morador"},
+		],
+	},
+	## Santuário das Raízes.
+	##
+	## Ruína aberta em volta da árvore: o mato tomou as fileiras de coluna, e o que
+	## era pátio agora é clareira com pedra caída.
+	"santuario_raizes": {
+		"masmorra": true,
+		"regiao": "santuario_raizes",
+		"bioma": "ruina",
+		"nome": "Santuário das Raízes",
+		"campo": "vaelthar",
+		"mapa": [
+			"HHH.......HHHHH",
+			"H.............H",
+			"H..###...###..H",
+			"H..#.......#..H",
+			"...#.......#...",
+			"H..#..###..#..H",
+			"H..........#..H",
+			"H..###..####..H",
+			"H.............H",
+			"HH..........HHH",
+			"H......,......H",
+			",,,,,,,.,,,,,,,",
+		],
+		"entrada": Vector2i(7, 10),
+		"saida": Vector2i(7, 11),
+		"bichos": [
+			{"id": "raizes_mae", "bicho": "Mae_Esporo", "cell": Vector2i(4, 3),
+				"grupo": ["Mae_Esporo", "Sopro_de_Mofo", "Larva_de_Casca"]},
+			{"id": "raizes_mofo", "bicho": "Sopro_de_Mofo", "cell": Vector2i(10, 3),
+				"grupo": ["Sopro_de_Mofo", "Larva_de_Casca", "Chapeu_Cinzento"]},
+			{"id": "raizes_larva", "bicho": "Larva_de_Casca", "cell": Vector2i(7, 8),
+				"grupo": ["Larva_de_Casca", "Larva_de_Casca", "Chapeu_Cinzento"]},
+			{"id": "raizes_chapeu", "bicho": "Chapeu_Cinzento", "cell": Vector2i(2, 6),
+				"grupo": ["Chapeu_Cinzento", "Sopro_de_Mofo", "Larva_de_Casca"]},
+		],
+	},
+	## Observatório das Marés Afogadas.
+	##
+	## As poças são o desenho: a água entrou e ficou, e o caminho seco é o que
+	## sobrou entre elas.
+	"observatorio_mares": {
+		"masmorra": true,
+		"regiao": "observatorio_mares",
+		"bioma": "alagado",
+		"nome": "Observatório das Marés Afogadas",
+		"campo": "mareviva",
+		"mapa": [
+			"HHH.........HHH",
+			"H.............H",
+			"H..~~~...~~~..H",
+			"H..~~~...~~~..H",
+			"H.............H",
+			"H..###...###..H",
+			"H.............H",
+			"HH..~~~~~~~..HH",
+			"H.............H",
+			"H...#.....#...H",
+			"H......,......H",
+			",,,,,,,.,,,,,,,",
+		],
+		"entrada": Vector2i(7, 10),
+		"saida": Vector2i(7, 11),
+		"bichos": [
+			{"id": "mares_afogado", "bicho": "Afogado_Raso", "cell": Vector2i(6, 4),
+				"grupo": ["Afogado_Raso", "Afogado_de_Coral", "Peixe_Lanterna"]},
+			{"id": "mares_coral", "bicho": "Afogado_de_Coral", "cell": Vector2i(8, 6),
+				"grupo": ["Afogado_de_Coral", "Eco_Coral", "Afogado_Raso"]},
+			{"id": "mares_eco", "bicho": "Eco_Coral", "cell": Vector2i(3, 8),
+				"grupo": ["Eco_Coral", "Peixe_Lanterna", "Afogado_Raso"]},
+			{"id": "mares_peixe", "bicho": "Peixe_Lanterna", "cell": Vector2i(11, 8),
+				"grupo": ["Peixe_Lanterna", "Peixe_Lanterna", "Afogado_de_Coral"]},
+		],
+	},
+	## Necrópole das Areias Cantantes.
+	##
+	## Câmaras pequenas emendadas: o traçado é de gaveta, e é de propósito — quem
+	## entra não vê o fim do corredor seguinte.
+	"necropole_areias": {
+		"masmorra": true,
+		"regiao": "necropole_areias",
+		"bioma": "cripta",
+		"nome": "Necrópole das Areias Cantantes",
+		"campo": "cripta",
+		"mapa": [
+			"HHHHH.....HHHHH",
+			"H.............H",
+			"H.###.###.###.H",
+			"H.#.....#...#.H",
+			"H.#.###.#.#.#.H",
+			"H...#...#.#...H",
+			"H.###.###.###.H",
+			"H.............H",
+			"H.##.#####.##.H",
+			"H.............H",
+			"H......,......H",
+			",,,,,,,.,,,,,,,",
+		],
+		"entrada": Vector2i(7, 10),
+		"saida": Vector2i(7, 11),
+		"bichos": [
+			{"id": "areias_ossada", "bicho": "Ossada_Rasa", "cell": Vector2i(3, 3),
+				"grupo": ["Ossada_Rasa", "Ossada_Rasa", "Ossada_Armada"]},
+			{"id": "areias_armada", "bicho": "Ossada_Armada", "cell": Vector2i(11, 3),
+				"grupo": ["Ossada_Armada", "Ossada_Coroada", "Ossada_Rasa"]},
+			{"id": "areias_eco", "bicho": "Eco_Comum", "cell": Vector2i(7, 7),
+				"grupo": ["Eco_Comum", "Eco_Elite", "Ossada_Rasa"]},
+			{"id": "areias_coroada", "bicho": "Ossada_Coroada", "cell": Vector2i(7, 9),
+				"grupo": ["Ossada_Coroada", "Ossada_Armada", "Ossada_Armada"]},
+		],
+	},
+	## Forja sob a Geleira.
+	##
+	## Os dois patamares de pedra são as bancadas da forja, e o degrau entre eles é
+	## o que se sobe andando.
+	"forja_geleira": {
+		"masmorra": true,
+		"regiao": "forja_geleira",
+		"bioma": "mina",
+		"nome": "Forja sob a Geleira",
+		"campo": "mina",
+		"mapa": [
+			"HHH.........HHH",
+			"H..111...111..H",
+			"H..111...111..H",
+			"H.............H",
+			"H..###...###..H",
+			"H.............H",
+			"HH...1111...HHH",
+			"H.............H",
+			"H..#.......#..H",
+			"H.............H",
+			"H......,......H",
+			",,,,,,,.,,,,,,,",
+		],
+		"entrada": Vector2i(7, 10),
+		"saida": Vector2i(7, 11),
+		"bichos": [
+			{"id": "forja_geleiforme", "bicho": "Geleiforme_Comum", "cell": Vector2i(4, 1),
+				"grupo": ["Geleiforme_Comum", "Espirito_Glacial", "Geleiforme_Comum"]},
+			{"id": "forja_espirito", "bicho": "Espirito_Glacial", "cell": Vector2i(10, 2),
+				"grupo": ["Espirito_Glacial", "Geleiforme_Elite", "Geleiforme_Comum"]},
+			{"id": "forja_guardiao", "bicho": "Guardiao_de_Pedra_Comum", "cell": Vector2i(7, 7),
+				"grupo": ["Guardiao_de_Pedra_Comum", "Geleiforme_Comum", "Espirito_Telurico"]},
+			{"id": "forja_telurico", "bicho": "Espirito_Telurico", "cell": Vector2i(2, 9),
+				"grupo": ["Espirito_Telurico", "Guardiao_de_Pedra_Comum", "Geleiforme_Comum"]},
+		],
+	},
+	## Cidadela do Coração de Cinza.
+	##
+	## A fileira de pedra no meio parte a cidadela em duas, e se passa pelos dois
+	## cantos — nunca pelo centro.
+	"cidadela_cinza": {
+		"masmorra": true,
+		"regiao": "cidadela_cinza",
+		"bioma": "caldeira",
+		"nome": "Cidadela do Coração de Cinza",
+		"campo": "caldeira",
+		"mapa": [
+			"HHH.........HHH",
+			"H.............H",
+			"H.##.......##.H",
+			"H.##.......##.H",
+			"H.....###.....H",
+			"H.............H",
+			"H..~~~...~~~..H",
+			"H.............H",
+			"HH..#######..HH",
+			"H.............H",
+			"H......,......H",
+			",,,,,,,.,,,,,,,",
+		],
+		"entrada": Vector2i(7, 10),
+		"saida": Vector2i(7, 11),
+		"bichos": [
+			{"id": "cinza_igneo", "bicho": "Espirito_Igneo", "cell": Vector2i(5, 1),
+				"grupo": ["Espirito_Igneo", "Wyrm_Comum", "Espirito_Igneo"]},
+			{"id": "cinza_wyrm", "bicho": "Wyrm_Comum", "cell": Vector2i(9, 5),
+				"grupo": ["Wyrm_Comum", "Wyrm_Elite", "Espirito_Igneo"]},
+			{"id": "cinza_colosso", "bicho": "Colosso_Comum", "cell": Vector2i(7, 9),
+				"grupo": ["Colosso_Comum", "Espirito_Igneo", "Wyrm_Comum"]},
+			{"id": "cinza_eco", "bicho": "Eco_Elite", "cell": Vector2i(2, 7),
+				"grupo": ["Eco_Elite", "Espirito_Igneo", "Colosso_Comum"]},
+		],
+	},
 }
 
 ## O bioma padrao de um povoado sem `bioma` declarado.
@@ -1171,13 +2275,17 @@ static func obter(id: String) -> Dictionary:
 
 ## Os POVOADOS, na ordem em que a campanha os encontra.
 ##
+## Masmorra tambem nao entra, pelo mesmo motivo que interior nao entra: ela nao
+## tem porte, nao tem elenco e nao tem loja, e quem tratasse as duas na mesma
+## lista cobraria de uma caverna que ela tenha quatro moradores e um lojista.
+##
 ## Interior nao entra. Um interior nao tem regiao no mapa-mundi, nao tem porte e
 ## nao e um destino de viagem — quem trata os dois na mesma lista acaba cobrando
 ## de uma sala de sete por cinco que ela tenha tres moradores e uma vaga no mapa.
 static func ordem() -> Array[String]:
 	var saida: Array[String] = []
 	for id: String in VILAS:
-		if not bool(VILAS[id].get("dentro", false)):
+		if not bool(VILAS[id].get("dentro", false)) 				and not bool(VILAS[id].get("masmorra", false)):
 			saida.append(String(id))
 	return saida
 
@@ -1189,6 +2297,41 @@ static func interiores() -> Array[String]:
 		if bool(VILAS[id].get("dentro", false)):
 			saida.append(String(id))
 	return saida
+
+
+## As masmorras, na ordem da tabela. Uma masmorra e um lugar de ANDAR, como um
+## povoado: mesmo mapa ASCII, mesma cena, mesma caminhada. O que ela tem de
+## diferente e quem mora nela — bicho em vez de gente (ver `bichos`) — e que
+## tocar num bicho comeca a batalha.
+static func masmorras() -> Array[String]:
+	var saida: Array[String] = []
+	for id: String in VILAS:
+		if bool(VILAS[id].get("masmorra", false)):
+			saida.append(String(id))
+	return saida
+
+
+static func e_masmorra(id: String) -> bool:
+	return bool(obter(id).get("masmorra", false))
+
+
+## Os bichos a vista nesta masmorra. Vazio em qualquer outro lugar — e e por
+## isso que a cena nao precisa saber onde esta: ela pergunta e recebe nada.
+static func bichos(id: String) -> Array:
+	return obter(id).get("bichos", [])
+
+
+## O campo de batalha que um encontro aqui abre (id de `TerrainMaps`).
+static func campo_de(id: String) -> String:
+	return String(obter(id).get("campo", ""))
+
+
+## O bicho que esta nesta casa, ou dicionario vazio. Mesma forma de `npc_em`.
+static func bicho_em(id: String, c: Vector2i) -> Dictionary:
+	for b: Dictionary in bichos(id):
+		if Vector2i(b["cell"]) == c:
+			return b
+	return {}
 
 
 ## Se este id e uma sala, e nao um povoado. Muda duas coisas em `VilaCena`: a

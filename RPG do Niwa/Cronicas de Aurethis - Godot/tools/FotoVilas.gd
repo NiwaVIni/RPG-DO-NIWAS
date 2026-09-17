@@ -16,6 +16,16 @@ func _rodar() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://" + pasta))
 	root.size = Vector2i(1280, 720)
 	var lider := UnitFactory.do_personagem("Lu", 8)
+	## Os interiores primeiro: casa, taberna e salão de castelo. São eles que
+	## mostram a mobília, e é a mobília que muda mais.
+	for id: String in Vilas.interiores():
+		var sala := VilaCena.new()
+		root.add_child(sala)
+		sala.montar(id, lider)
+		for i in 16:
+			await process_frame
+		root.get_texture().get_image().save_png("res://%s/sala_%s.png" % [pasta, id])
+		sala.free()
 	for id: String in Vilas.ordem():
 		var cena := VilaCena.new()
 		root.add_child(cena)

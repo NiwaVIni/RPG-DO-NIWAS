@@ -17,7 +17,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "tico_lanca_de_luz": {
       "id": "tico_lanca_de_luz",
@@ -34,7 +38,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "tico_aurora": {
       "id": "tico_aurora",
@@ -51,7 +59,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "tico_mao_que_fecha": {
       "id": "tico_mao_que_fecha",
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "tico_julgamento_claro": {
       "id": "tico_julgamento_claro",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "tico_manto_de_manha": {
       "id": "tico_manto_de_manha",
@@ -100,9 +120,13 @@
         96,
         168
       ],
-      "alvo": "tile",
-      "area": "losango 1",
-      "por_casa": true
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     }
   }
 }

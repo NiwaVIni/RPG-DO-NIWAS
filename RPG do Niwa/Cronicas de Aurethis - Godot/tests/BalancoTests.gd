@@ -47,6 +47,12 @@ func _ready() -> void:
 	_teste_promessa_do_magico()
 	_teste_promessa_do_suporte()
 	_teste_promessa_do_raro()
+	_teste_cada_papel_tem_o_truque_dele()
+	_teste_o_rapido_chega_antes_do_grupo()
+	_teste_ninguem_fora_de_chefe_vira_muro()
+	_teste_cada_espirito_tem_o_proprio_elemento()
+	_teste_o_bestiario_conjura_as_tres_coisas()
+	_teste_a_barreira_do_inimigo_nao_cura()
 	_teste_todo_inimigo_pode_usar_a_habilidade()
 	_teste_o_grupo_de_abertura_paga_o_ritmo()
 	_teste_exp_vira_nivel_e_nivel_vira_bp()
@@ -283,6 +289,183 @@ func _teste_promessa_do_raro() -> void:
 			"%s cai em %d golpes" % [ed.enemy_name, Bestiario.golpes_para_cair(ed)])
 		_ok(ed.exp_reward > teto,
 			"e paga %d, acima dos %d do melhor comum" % [ed.exp_reward, teto])
+
+
+func _teste_cada_papel_tem_o_truque_dele() -> void:
+	print("\n[o papel promete, e agora o papel TEM o que cumprir a promessa]")
+
+	## Antes daqui, três papéis eram só faixa de dureza: o tanque aguentava o
+	## dobro e ninguém precisava bater nele, o rápido chegava antes e chegar
+	## antes não pesava, e o raro caía em dois golpes sem ter como cobrar os dois.
+	## A ficha dizia a função; o turno não.
+	var tanque := TacticalSkillbook.do_papel(Bestiario.TANQUE)
+	_ok(tanque != null and tanque.provoca > 0 and tanque.condicao == "guarda",
+		"o tanque puxa o golpe e fecha a guarda (%s)" % (
+			"nenhuma" if tanque == null else "%s, provoca %d, %s" % [
+				tanque.nome, tanque.provoca, tanque.condicao]))
+	var rapido := TacticalSkillbook.do_papel(Bestiario.RAPIDO)
+	_ok(rapido != null and rapido.golpes >= 2,
+		"o rápido bate duas vezes no turno que ganhou (%s)" % (
+			"nenhuma" if rapido == null else "%s, %d golpes" % [rapido.nome, rapido.golpes]))
+	var raro := TacticalSkillbook.do_papel(Bestiario.RARO)
+	_ok(raro != null and raro.condicao == "cegueira",
+		"o raro atrapalha a mira de quem veio buscá-lo (%s)" % (
+			"nenhuma" if raro == null else "%s, %s" % [raro.nome, raro.condicao]))
+
+	## E o truque do papel chega mesmo ao bicho, que é onde ele conta.
+	var sem_truque: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var papel := Bestiario.papel_de(ed)
+		if not [Bestiario.TANQUE, Bestiario.RAPIDO, Bestiario.RARO].has(papel):
+			continue
+		var achou := false
+		for s: TacticalSkill in Bestiario.habilidades_de(ed):
+			if s.id == TacticalSkillbook.POR_PAPEL[papel]["id"]:
+				achou = true
+		if not achou:
+			sem_truque.append(ed.enemy_name)
+	_ok(sem_truque.is_empty(), "e todo bicho desses papéis leva o truque em campo%s" % (
+		"" if sem_truque.is_empty() else " — " + ", ".join(sem_truque)))
+
+
+func _teste_o_rapido_chega_antes_do_grupo() -> void:
+	print("\n[rápido: antes do GRUPO, e não só antes do irmão de leva]")
+
+	## A promessa antiga comparava o rápido com o comum da própria família, e
+	## quatro deles passavam sendo mais lentos que o personagem de referência do
+	## nível deles — ou seja, o jogador agia primeiro, sempre. "Rápido" era um
+	## nome no papel: quem chega depois do grupo inteiro não é rápido, é comum
+	## com outra etiqueta.
+	var lentos: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.RAPIDO):
+		var regua := Bestiario.agi_ref(ed.level)
+		if ed.agi < regua:
+			lentos.append("%s (%d contra %d)" % [ed.enemy_name, int(ed.agi), int(regua)])
+	_ok(lentos.is_empty(), "todo rápido passa da régua de agilidade do nível dele%s" % (
+		"" if lentos.is_empty() else " — " + ", ".join(lentos)))
+
+
+func _teste_ninguem_fora_de_chefe_vira_muro() -> void:
+	print("\n[fora dos chefes, a luta tem fim]")
+
+	## O teto geral é 60 golpes, e ele existe para o caso extremo. Um bicho de
+	## encontro comum precisa de um teto MUITO mais baixo: derrubar um tanque de
+	## vinte e sete golpes é meia batalha num inimigo só, e isso some na média.
+	var muros: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var papel := Bestiario.papel_de(ed)
+		if papel == Bestiario.CHEFE or papel == Bestiario.MINI_CHEFE:
+			continue
+		var golpes := Bestiario.golpes_para_cair(ed)
+		if golpes > 20:
+			muros.append("%s (%d)" % [ed.enemy_name, golpes])
+	_ok(muros.is_empty(), "nenhum bicho de encontro comum passa de 20 golpes%s" % (
+		"" if muros.is_empty() else " — " + ", ".join(muros)))
+
+
+func _teste_cada_espirito_tem_o_proprio_elemento() -> void:
+	print("\n[quatro espíritos, quatro elementos — e não quatro nomes]")
+
+	## Os quatro Espíritos Elementais tinham ficha idêntica, família idêntica e o
+	## mesmo par de truques: o elemento estava só no nome. Um espírito de fogo
+	## que não queima e um de gelo que não prende são o mesmo bicho pintado de
+	## cores diferentes.
+	var vistos := {}
+	var faltando: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if ed.family != "Espiritos Elementais":
+			continue
+		var propria := TacticalSkillbook.do_inimigo(ed.enemy_name)
+		if propria == null:
+			faltando.append(ed.enemy_name)
+			continue
+		vistos[propria.elemento] = ed.enemy_name
+	_ok(faltando.is_empty(), "cada espírito tem uma habilidade própria%s" % (
+		"" if faltando.is_empty() else " — sem: " + ", ".join(faltando)))
+	_ok(vistos.size() == 4, "e os quatro não repetem elemento (%d elementos)" % vistos.size())
+
+
+func _teste_o_bestiario_conjura_as_tres_coisas() -> void:
+	print("\n[o inimigo conjura: dano, cura e barreira]")
+
+	## Cliente, 17/09/2026. Antes daqui o bestiário só sabia UMA pergunta por
+	## bicho: o mágico feria de longe e o suporte costurava. Ninguém erguia
+	## proteção em ninguém, e o grupo aprendia o encontro na primeira vez —
+	## a resposta certa era sempre a mesma porque o outro lado não tinha resposta.
+	var por_tipo := {"dano": 0, "cura": 0, "barreira": 0}
+	for id: String in TacticalSkillbook.MAGIAS:
+		var s := TacticalSkill.criar(TacticalSkillbook.MAGIAS[id])
+		if s.tipo == "cura":
+			por_tipo["cura"] += 1
+		elif s.tipo == "apoio" and s.condicao == "guarda":
+			por_tipo["barreira"] += 1
+		elif s.tipo == "magico" or s.tipo == "fisico":
+			por_tipo["dano"] += 1
+	_ok(por_tipo["dano"] > 0 and por_tipo["cura"] > 0 and por_tipo["barreira"] > 0,
+		"o livro de magias tem as três: %d de dano, %d de cura, %d de barreira" % [
+			por_tipo["dano"], por_tipo["cura"], por_tipo["barreira"]])
+
+	## E elas chegam ao campo, que é onde contam: o mágico ganha área e cura, o
+	## suporte e o tanque erguem barreira em OUTRO — a Postura de Parede já fecha
+	## a guarda do próprio tanque, então a barreira dele precisa alcançar longe.
+	var faltando: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var papel := Bestiario.papel_de(ed)
+		var esperadas: Array = TacticalSkillbook.MAGIAS_DO_PAPEL.get(papel, [])
+		if esperadas.is_empty():
+			continue
+		var ids := {}
+		for s: TacticalSkill in Bestiario.habilidades_de(ed):
+			ids[s.id] = true
+		for id: String in esperadas:
+			if not ids.has(id):
+				faltando.append("%s sem %s" % [ed.enemy_name, id])
+	_ok(faltando.is_empty(), "e todo bicho do papel leva as magias dele%s" % (
+		"" if faltando.is_empty() else " — " + ", ".join(faltando)))
+
+	var barreira := TacticalSkill.criar(TacticalSkillbook.MAGIAS["anteparo_de_bruma"])
+	_ok(barreira.alvo == "aliado" and barreira.alcance_max >= 1,
+		"a barreira é erguida em OUTRO, e não em si mesmo (alcance %d)" % barreira.alcance_max)
+
+	## E o MP tem de dar conta da mais cara, senão a magia nova nasce morta —
+	## foi assim que oito habilidades ficaram anos sem serem usadas.
+	var sem_mp: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var caro := 0.0
+		for s: TacticalSkill in Bestiario.habilidades_de(ed):
+			caro = maxf(caro, s.custo_mp)
+		if Bestiario.mp_de(ed) < caro:
+			sem_mp.append(ed.enemy_name)
+	_ok(sem_mp.is_empty(), "e o Ânima do bicho paga a magia mais cara dele%s" % (
+		"" if sem_mp.is_empty() else " — " + ", ".join(sem_mp)))
+
+
+func _teste_a_barreira_do_inimigo_nao_cura() -> void:
+	print("\n[a barreira protege, e só isso]")
+
+	## A mesma regra do elenco, do outro lado do tabuleiro: barreira é guarda, e
+	## não meia cura escondida num poder baixo.
+	var b := TacticsBattle.new(4242)
+	var conjurador := UnitFactory.do_inimigo(load(PASTA + "Eco_Coral.tres") as EnemyData)
+	var ferido := UnitFactory.do_inimigo(load(PASTA + "Eco_Comum.tres") as EnemyData)
+	var heroi := UnitFactory.do_personagem("Niwa", 8)
+	b.iniciar("vaelthar", [heroi], [conjurador, ferido])
+	ferido.hp = 40.0
+	ferido.mp = 5.0
+	b.atual = conjurador
+	conjurador.iniciar_turno()
+	conjurador.mp = conjurador.max_mp
+	b.fase = TacticsBattle.Fase.MENU
+	## Colado, para o alcance não ser o que decide o teste.
+	var ao_lado: Vector2i = conjurador.cell + Vector2i(1, 0)
+	if b.grid.livre(ao_lado):
+		b.grid.colocar(ferido, ao_lado)
+	var barreira := TacticalSkill.criar(TacticalSkillbook.MAGIAS["anteparo_de_bruma"])
+	b.usar_habilidade(barreira, ferido.cell)
+	_ok(ferido.tem_condicao("guarda"), "o Anteparo de Bruma deixa a guarda no ferido")
+	_ok(is_equal_approx(ferido.hp, 40.0) and is_equal_approx(ferido.mp, 5.0),
+		"e não fecha ferida nem devolve Ânima (%.0f de vida, %.0f de ânima)" % [
+			ferido.hp, ferido.mp])
 
 
 func _teste_todo_inimigo_pode_usar_a_habilidade() -> void:

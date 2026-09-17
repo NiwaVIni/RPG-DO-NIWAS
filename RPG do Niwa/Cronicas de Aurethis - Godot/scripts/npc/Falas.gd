@@ -428,6 +428,107 @@ const CONVERSAS := {
 		{"quem": "Vidreira do balcão", "texto":
 			"Frasco de vidro do lago, e o que vai dentro.{p} O vidro sai caro, o resto é brinde."},
 	],
+	## As casas novas e os tres castelos (17/09/2026).
+	"selane_casa_rede_morador": [
+		{"quem": "Remendadeira", "texto":
+			"Rede rasgada volta do mar antes do peixe.{p} Eu remendo as duas coisas."},
+	],
+	"selane_paco_dono": [
+		{"quem": "Camareira do paço", "texto":
+			"O paço olha o mar de cima.{p} Daqui se vê quem chega antes de o porto saber."},
+	],
+	"selane_paco_escriba": [
+		{"quem": "Escrivã do paço", "texto":
+			"Toda carta que entra em Selane passa por esta mesa.{p} A sua também vai passar."},
+	],
+	"selane_paco_sentinela": [
+		{"quem": "Guarda do portão", "texto":
+			"Armas ficam na entrada.{p} As suas eu deixo passar, mas estou olhando."},
+	],
+	"ravena_casa_forno_morador": [
+		{"quem": "Padeiro da rua", "texto":
+			"O forno acende antes do sol.{p} Quem passa cedo leva pão quente, e ninguém passa cedo."},
+	],
+	"marcos_casa_muda_morador": [
+		{"quem": "Tratadora", "texto":
+			"Aqui a mula descansa e o dono espera.{p} Adivinhe quem reclama mais."},
+	],
+	"kernvalt_casa_arreio_morador": [
+		{"quem": "Seleira", "texto":
+			"Couro de sentinela é costurado três vezes.{p} A primeira pelo uso, as outras pelo susto."},
+	],
+	"kernvalt_fortaleza_dono": [
+		{"quem": "Comandante rubra", "texto":
+			"A Sentinela não cai por assalto.{p} Cai por dentro, e é isso que me tira o sono."},
+	],
+	"kernvalt_fortaleza_escriba": [
+		{"quem": "Ferreiro da fortaleza", "texto":
+			"Aqui a bigorna não para.{p} Lâmina de muralha gasta mais que lâmina de estrada."},
+	],
+	"kernvalt_fortaleza_sentinela": [
+		{"quem": "Recruta de guarda", "texto":
+			"Eu levo recado de torre em torre.{p} Corro mais que o vento da muralha."},
+	],
+	"corvan_casa_lampiao_morador": [
+		{"quem": "Lampioneiro", "texto":
+			"Cada lampião desce com um nome escrito.{p} Se ele volta apagado, alguém vai buscar."},
+	],
+	"pomar_alto_casa_estufa_morador": [
+		{"quem": "Enxertadeira", "texto":
+			"A muda pega se você conversar com ela.{p} Não é verdade, mas pega."},
+	],
+	"aguas_claras_casa_calha_morador": [
+		{"quem": "Calheiro", "texto":
+			"A água chega pela calha e sai pela horta.{p} No meio, passa por esta casa."},
+	],
+	"oasis_tamara_casa_tenda_morador": [
+		{"quem": "Tecelã do oásis", "texto":
+			"Tecido claro engana o sol.{p} Por isso o deserto todo se veste de areia."},
+	],
+	"pedra_clara_casa_poco_morador": [
+		{"quem": "Poceira", "texto":
+			"O poço é raso e a fila é longa.{p} Beba pouco e volte depois."},
+	],
+	"terracos_nascente_casa_banho_morador": [
+		{"quem": "Banhista", "texto":
+			"A água da nascente sobe quente por dentro da pedra.{p} Sente e deixe as botas."},
+	],
+	"terracos_solar_dono": [
+		{"quem": "Senhora do solar", "texto":
+			"A nascente é da casa, e a casa é de quem cuida dela.{p} Por ora, sou eu."},
+	],
+	"terracos_solar_escriba": [
+		{"quem": "Copeiro do solar", "texto":
+			"Água da fonte, pão quente e silêncio.{p} O silêncio é o mais difícil de servir."},
+	],
+	"terracos_solar_sentinela": [
+		{"quem": "Guarda do solar", "texto":
+			"Degrau molhado já derrubou mais gente que espada.{p} Suba pelo lado seco."},
+	],
+	"porto_aurora_casa_lenha_morador": [
+		{"quem": "Lenheira do porto", "texto":
+			"Lenha seca vale mais que peixe no inverno.{p} Peixe eu pesco; lenha eu guardo."},
+	],
+	"pinho_branco_casa_resina_morador": [
+		{"quem": "Resineiro", "texto":
+			"A resina fecha barco, bota e ferida.{p} O gosto é que não serve pra nada."},
+	],
+	"aguas_bruma_casa_sino_morador": [
+		{"quem": "Sineiro", "texto":
+			"Na bruma o sino faz o trabalho do farol.{p} Conte as badaladas e você sabe onde está."},
+	],
+	"enxofre_baixo_casa_mascara_morador": [
+		{"quem": "Mascareira", "texto":
+			"Pano molhado sobre a boca, e o enxofre fica do lado de fora.{p} Leve dois."},
+	],
+	"terracos_cinza_casa_peneira_morador": [
+		{"quem": "Peneireira", "texto":
+			"A cinza passa, a pedra fica.{p} É esse o dia inteiro, e é bom assim."},
+	],
+	"lago_de_vidro_casa_lapida_morador": [
+		{"quem": "Lapidário", "texto":
+			"Vidro do lago corta quem tem pressa.{p} Eu tenho paciência e dez dedos."},
+	],
 }
 
 

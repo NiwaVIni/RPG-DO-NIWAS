@@ -33,6 +33,41 @@ const POR_PAPEL := {
 		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
 		"poder": 1.10, "fx": "cura", "cor": Color(0.72, 0.95, 0.80),
 	},
+	## O TANQUE aguentava o dobro e não fazia nada com isso: o grupo passava por
+	## ele e batia em quem cai fácil. Aguentar só vale se ALGUÉM tiver de bater
+	## nele, então a habilidade do papel é a que puxa o golpe e fecha a guarda.
+	"tanque": {
+		"id": "postura_de_parede", "elemento": Elements.TERRA, "recarga": 3,
+		"nome": "Postura de Parede",
+		"descricao": "Planta os pés, fecha a guarda e chama a briga para si.",
+		"custo_mp": 10.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "mp",
+		"poder": 0.0, "condicao": "guarda", "provoca": 2,
+		"fx": "cura", "cor": Color(0.74, 0.68, 0.52),
+	},
+	## O RÁPIDO chega antes, e chegar antes só conta se o primeiro turno pesar.
+	## Dois golpes no mesmo turno é a forma que o motor já tem para isso
+	## (`golpes`), e cada um rola o próprio acerto.
+	"rapido": {
+		"id": "investida_dupla", "elemento": Elements.FISICO, "recarga": 2,
+		"nome": "Investida Dupla",
+		"descricao": "Entra e sai duas vezes antes de o outro erguer a guarda.",
+		"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.00, "golpes": 2, "fx": "impacto", "cor": Color(0.92, 0.86, 0.60),
+	},
+	## O RARO cai em dois golpes e paga muito: a promessa é "reconheça e
+	## concentre fogo". O truque dele não é ferir, é atrapalhar a mira de quem
+	## veio buscá-lo — quem demora a acertar não recebe.
+	"raro": {
+		"id": "brilho_de_fuga", "elemento": Elements.LUZ, "recarga": 3,
+		"nome": "Brilho de Fuga",
+		"descricao": "Um clarão curto na cara de quem se aproximou demais.",
+		"custo_mp": 10.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.40, "condicao": "cegueira",
+		"fx": "eco", "cor": Color(0.98, 0.94, 0.72),
+	},
 }
 
 
@@ -549,6 +584,225 @@ const SEGUNDO := {
 		"poder": 1.10, "fx": "impacto", "cor": Color(0.92, 0.96, 1.00),
 	},
 }
+
+
+## Habilidade de UM bicho, quando nem o papel nem o sangue o distinguem.
+##
+## Existe pelos quatro Espíritos Elementais: mesma ficha, mesma família, mesmo
+## par de truques, e a única diferença entre eles era o nome. Um espírito de
+## fogo que não queima não é um espírito de fogo — o elemento estava escrito e
+## não acontecia em campo.
+const POR_INIMIGO := {
+	## --- Os dez chefes ----------------------------------------------------------
+	##
+	## Um chefe é "páreo para o grupo inteiro", e até aqui o que ele tinha para
+	## cumprir isso eram os dois golpes da própria família — os mesmos que o
+	## bicho comum daquela família usa. Ele era um saco de vida com o truque do
+	## irmão pequeno, e o encontro virava aritmética: bater até acabar.
+	##
+	## Cada um ganha UMA assinatura, e ela é a razão de o encontro ser lembrado:
+	## a que engole, a que reúne a alcateia, a que cala o campo, a que gela a
+	## fila. Todas cabem no que o motor já sabe fazer — fração da vida, golpes
+	## repetidos, condição em área —, porque chefe com regra secreta é chefe que
+	## ninguém consegue ler no primeiro turno.
+	"A Boca da Enseada": {
+		"id": "tragar", "elemento": Elements.FISICO, "recarga": 4, "nome": "Tragar",
+		"descricao": "A boca fecha em volta de quem chegou perto e leva um quarto do que ainda havia.",
+		"custo_mp": 18.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.00, "fracao_da_vida": 0.25, "fx": "impacto",
+		"cor": Color(0.42, 0.56, 0.62),
+	},
+	"A Coroa Afogada": {
+		"id": "mare_de_coroa", "elemento": Elements.GELO, "recarga": 4,
+		"nome": "Maré de Coroa",
+		"descricao": "A água sobe de uma vez e arrasta o pé de todos que estavam juntos.",
+		"custo_mp": 22.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 1.15, "condicao": "lentidao", "fx": "gelo",
+		"cor": Color(0.56, 0.78, 0.92),
+	},
+	"A Mae-Esporo Antiga": {
+		"id": "manto_de_esporos", "elemento": Elements.TERRA, "recarga": 4,
+		"nome": "Manto de Esporos",
+		"descricao": "O ar fica denso e verde, e continua trabalhando dentro de quem respirou.",
+		"custo_mp": 20.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 0.95, "condicao": "veneno", "fx": "terra",
+		"cor": Color(0.62, 0.78, 0.48),
+	},
+	"Colosso Ancestral": {
+		"id": "terremoto", "elemento": Elements.TERRA, "recarga": 4, "nome": "Terremoto",
+		"descricao": "A laje inteira racha, e a guarda de quem estava em pé racha junto.",
+		"custo_mp": 24.0, "alcance_min": 0, "alcance_max": 2,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "fisico",
+		"poder": 1.30, "condicao": "fragilidade", "fx": "terra",
+		"cor": Color(0.70, 0.62, 0.48),
+	},
+	"Colosso Elite": {
+		"id": "punho_de_pedra", "elemento": Elements.TERRA, "recarga": 3,
+		"nome": "Punho de Pedra",
+		"descricao": "Dois punhos, um atrás do outro, no mesmo lugar.",
+		"custo_mp": 16.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.40, "golpes": 2, "fx": "impacto", "cor": Color(0.74, 0.66, 0.52),
+	},
+	"Grahl, o Alfa de Nevoa": {
+		"id": "chamado_da_alcateia", "elemento": Elements.SOMBRA, "recarga": 4,
+		"nome": "Chamado da Alcateia",
+		"descricao": "O uivo junta os seus, e a matilha inteira passa a morder mais fundo.",
+		"custo_mp": 18.0, "alcance_min": 0, "alcance_max": 3,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "apoio",
+		"poder": 0.0, "condicao": "bencao", "fx": "apoio",
+		"cor": Color(0.66, 0.62, 0.74),
+	},
+	"Kaelor, o Contramestre": {
+		"id": "gancho_duplo", "elemento": Elements.FISICO, "recarga": 3,
+		"nome": "Gancho Duplo",
+		"descricao": "Dois ganchos lançados juntos: o primeiro fisga, o segundo arrasta.",
+		"custo_mp": 16.0, "alcance_min": 2, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.20, "golpes": 2, "condicao": "lentidao", "fx": "impacto",
+		"cor": Color(0.82, 0.70, 0.48),
+	},
+	"O Cantor de Pedra": {
+		"id": "cantico_fundo", "elemento": Elements.ECO, "recarga": 4,
+		"nome": "Cântico Fundo",
+		"descricao": "A nota desce até a rocha, e ninguém que a ouve consegue conjurar direito.",
+		"custo_mp": 22.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "losango", "tamanho": 2, "alvo": "tile", "tipo": "magico",
+		"poder": 1.05, "condicao": "silencio", "fx": "eco",
+		"cor": Color(0.68, 0.66, 0.86),
+	},
+	"Vhorn, o Rei-Vespa": {
+		"id": "enxame_real", "elemento": Elements.FISICO, "recarga": 4,
+		"nome": "Enxame Real",
+		"descricao": "Quatro ferroadas no mesmo fôlego, cada uma buscando a própria brecha.",
+		"custo_mp": 20.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.60, "golpes": 4, "condicao": "veneno", "fx": "impacto",
+		"cor": Color(0.90, 0.78, 0.40),
+	},
+	"Ysbra, a Wyrm Branca": {
+		"id": "sopro_do_inverno", "elemento": Elements.GELO, "recarga": 4,
+		"nome": "Sopro do Inverno",
+		"descricao": "O sopro desce em linha e o que estava na frente dela vira estátua de geada.",
+		"custo_mp": 26.0, "alcance_min": 1, "alcance_max": 4,
+		"forma": "linha", "tamanho": 4, "alvo": "tile", "tipo": "magico",
+		"poder": 1.45, "condicao": "lentidao", "fx": "gelo",
+		"cor": Color(0.82, 0.92, 1.00),
+	},
+	"Espirito Igneo": {
+		"id": "labareda_viva", "elemento": Elements.BRASA, "recarga": 3,
+		"nome": "Labareda Viva",
+		"descricao": "O corpo dele abre e o fogo sai junto — e continua queimando.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "magico",
+		"poder": 1.20, "condicao": "queimadura", "fx": "chama",
+		"cor": Color(0.96, 0.55, 0.30),
+	},
+	"Espirito Glacial": {
+		"id": "nevasca_curta", "elemento": Elements.GELO, "recarga": 3,
+		"nome": "Nevasca Curta",
+		"descricao": "O ar fecha de branco e o chão vira vidro sob os pés.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 1.00, "condicao": "lentidao", "fx": "gelo",
+		"cor": Color(0.66, 0.86, 0.98),
+	},
+	"Espirito Eolico": {
+		"id": "rajada_cortante", "elemento": Elements.FISICO, "recarga": 3,
+		"nome": "Rajada Cortante",
+		"descricao": "O vento passa em linha e leva junto quem estava na frente.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "linha", "tamanho": 3, "alvo": "tile", "tipo": "magico",
+		"poder": 1.00, "fx": "eco", "cor": Color(0.80, 0.94, 0.88),
+	},
+	"Espirito Telurico": {
+		"id": "tremor_fundo", "elemento": Elements.TERRA, "recarga": 3,
+		"nome": "Tremor Fundo",
+		"descricao": "A laje sobe de uma vez e a guarda de quem estava em pé racha.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 1.05, "condicao": "fragilidade", "fx": "terra",
+		"cor": Color(0.72, 0.60, 0.44),
+	},
+}
+
+
+## O LIVRO DE MAGIAS do bestiário: dano, cura e barreira.
+##
+## Até aqui, o inimigo que conjurava tinha um truque de família e pronto: o
+## mágico batia de longe, o suporte costurava, e ninguém erguia proteção em
+## ninguém. O grupo aprendia um encontro na primeira vez e repetia a mesma
+## resposta para sempre, porque o bicho só sabia uma coisa.
+##
+## As três famílias de magia existem para o campo ter as três perguntas que o
+## jogador já sabe fazer, virando pergunta do outro lado: QUEM ESTÁ FERIDO
+## (cura), QUEM VAI SER ALVO (barreira) e ONDE TODOS ESTÃO JUNTOS (dano em
+## área). A barreira é `tipo "apoio"` — nem vida, nem Ânima, só a guarda —,
+## como as do elenco.
+const MAGIAS := {
+	"estouro_arcano": {
+		"id": "estouro_arcano", "elemento": Elements.SOMBRA, "recarga": 3,
+		"nome": "Estouro Arcano",
+		"descricao": "A conjuração estoura no meio da formação, e não num alvo só.",
+		"custo_mp": 14.0, "alcance_min": 2, "alcance_max": 4,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 1.05, "fx": "eco", "cor": Color(0.62, 0.54, 0.88),
+	},
+	"anteparo_de_bruma": {
+		"id": "anteparo_de_bruma", "elemento": Elements.LUZ, "recarga": 3,
+		"nome": "Anteparo de Bruma",
+		"descricao": "A bruma fecha em volta de um dos seus, e o golpe seguinte entra raso.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "apoio",
+		"poder": 0.0, "condicao": "guarda", "fx": "escudo",
+		"cor": Color(0.78, 0.86, 0.94),
+	},
+	"sutura_rapida": {
+		"id": "sutura_rapida", "elemento": Elements.LUZ, "recarga": 2,
+		"nome": "Sutura Rápida",
+		"descricao": "Fecha a ferida de um dos seus antes que ela custe o turno.",
+		"custo_mp": 10.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
+		"poder": 0.90, "fx": "cura", "cor": Color(0.72, 0.95, 0.80),
+	},
+}
+
+## Que magias cada papel leva, além do truque do papel e do sangue da família.
+##
+## O tanque ergue a barreira nos OUTROS (ele já fecha a própria guarda com a
+## Postura de Parede), o mágico ganha o estouro em área, e o suporte passa a ter
+## as duas metades do ofício: costura e protege.
+## O CHEFE leva as três: ele é a batalha inteira, e uma batalha inteira tem as
+## três perguntas. O mini-chefe leva só o estouro — ele é o tenente, não o ato
+## final, e dar-lhe cura faria o encontro andar para trás.
+const MAGIAS_DO_PAPEL := {
+	"magico": ["estouro_arcano", "sutura_rapida"],
+	"suporte": ["anteparo_de_bruma"],
+	"tanque": ["anteparo_de_bruma"],
+	"mini_chefe": ["estouro_arcano"],
+	"chefe": ["estouro_arcano", "sutura_rapida", "anteparo_de_bruma"],
+}
+
+
+## As magias deste papel, montadas.
+static func magias_do_papel(papel: String) -> Array[TacticalSkill]:
+	var saida: Array[TacticalSkill] = []
+	for id: String in MAGIAS_DO_PAPEL.get(papel, []):
+		var d: Variant = MAGIAS.get(id, null)
+		if d != null:
+			saida.append(TacticalSkill.criar(d))
+	return saida
+
+
+## A habilidade própria deste bicho, ou nulo se ele não tem uma.
+static func do_inimigo(nome: String) -> TacticalSkill:
+	var d: Variant = POR_INIMIGO.get(nome, null)
+	if d == null:
+		return null
+	return TacticalSkill.criar(d)
 
 
 static func da_familia(family: String) -> TacticalSkill:

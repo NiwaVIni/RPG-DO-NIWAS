@@ -9,6 +9,14 @@ extends Node
 ##   2. a arte conta o que a habilidade FAZ — "cura" só em quem cura de verdade,
 ##      "escudo" só em quem deixa guarda. Regra do cliente: só o Reger cura, e
 ##      nada fora dele pode ter cara de cura;
+##   2b. e a folha ainda é DAQUELA habilidade: mesmo nome, mesmo alvo, mesma
+##      área, mesmo alcance. Esta é nova em 17/09/2026, e existe por um
+##      defeito: quando a sessão das classes refez os kits pela fonte do Final
+##      Fantasy, vinte e uma folhas passaram a contar outra história — a
+##      "Varredura Baixa" da Lu virou "Punhal Arremessado" de 2 a 4 casas, o
+##      "Laço de Puxada" do Gabideus virou bênção em aliado — e a suíte inteira
+##      continuou verde, porque a única conferência olhava a família e mais
+##      nada. Quem descobriu foi uma auditoria à mão;
 ##   3. o jogo toca a folha pelo id, no lugar do procedural, e só quando ela existe.
 ##
 ## Separada de `TacticsTests` porque aquele arquivo é escrito por mais de uma
@@ -26,6 +34,7 @@ func _ready() -> void:
 	Animacoes.recarregar()
 	_teste_folhas_batem_com_o_manifesto()
 	_teste_arte_conta_o_que_a_habilidade_faz()
+	_teste_folha_e_da_habilidade_de_hoje()
 	_teste_folha_assenta_na_ancora()
 	_teste_battlefx_toca_a_folha_primeiro()
 
@@ -52,6 +61,22 @@ func _habilidade(id: String) -> TacticalSkill:
 		if String(ass.get("id", "")) == id:
 			return TacticalSkill.criar(ass)
 	return null
+
+
+## id da habilidade -> nome do herói dono. Montado como a roda é montada, e
+## não por uma lista escrita: herói que ganhar uma técnica amanhã entra aqui
+## sozinho.
+func _dono_de_cada_id() -> Dictionary:
+	var dono := {}
+	for quem: String in Identidades.HEROIS:
+		var ass: Dictionary = (Identidades.HEROIS[quem] as Dictionary).get("assinatura", {})
+		if not ass.is_empty():
+			dono[String(ass.get("id", ""))] = quem
+		for anel in range(1, NodeCatalog.aneis_do_grid(quem).size()):
+			for spec: Array in NodeCatalog.conteudo_pessoal(quem, anel):
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					dono[String(spec[1])] = quem
+	return dono
 
 
 func _teste_folhas_batem_com_o_manifesto() -> void:
@@ -100,7 +125,8 @@ func _teste_folhas_batem_com_o_manifesto() -> void:
 
 
 func _teste_arte_conta_o_que_a_habilidade_faz() -> void:
-	print("\n[a arte conta o que a habilidade faz]")
+	print("
+[a arte conta o que a habilidade faz]")
 	var idx := Animacoes.indice()
 	var sem_dono: Array[String] = []
 	var errada: Array[String] = []
@@ -110,27 +136,81 @@ func _teste_arte_conta_o_que_a_habilidade_faz() -> void:
 			sem_dono.append(id)
 			continue
 		var familia := String((idx[id] as Dictionary).get("familia", ""))
-		var certo := true
-		match familia:
-			"cura":
-				certo = s.tipo == "cura"
-			"escudo", "limpeza_escudo":
-				certo = s.eh_apoio() and s.condicao == "guarda" and (familia == "escudo" or s.limpa)
-			"bencao", "foco":
-				certo = s.eh_apoio() and s.condicao == familia
-			"frasco":
-				certo = s.fx == "frasco"
-		## E o contrário, que é o que a regra do cliente protege: quem cura de
-		## verdade não sai com arte de outra família.
-		if s.tipo == "cura" and familia != "cura":
-			certo = false
-		if not certo:
-			errada.append("%s: familia '%s', habilidade tipo %s condicao '%s'" % [
-				id, familia, s.tipo, s.condicao])
+		## A regra fechada do cliente, e a razão desta suíte existir: SÓ O REGER
+		## CURA. Cobrada nos dois sentidos de propósito — quem cura de verdade
+		## sai com arte de cura, e ninguém mais pode sair com ela. Escudo e
+		## apoio parecem cura quando a luz sobe, e foi por aí que a regra quase
+		## se perdeu duas vezes.
+		if (familia == "cura") != (s.tipo == "cura"):
+			errada.append("%s: familia '%s', habilidade tipo %s" % [id, familia, s.tipo])
 	_ok(sem_dono.is_empty(), "toda folha e de uma habilidade que existe%s" % (
 		"" if sem_dono.is_empty() else " — " + ", ".join(sem_dono)))
-	_ok(errada.is_empty(), "cura so em quem cura, escudo so em quem da guarda%s" % (
+	_ok(errada.is_empty(), "arte de cura so em quem cura de verdade%s" % (
 		"" if errada.is_empty() else " — " + "; ".join(errada)))
+	## A família certa de CADA folha (escudo, apoio, frasco, golpe) é cobrada
+	## logo abaixo, junto com nome, alvo, área e alcance: é a mesma pergunta.
+
+
+func _teste_folha_e_da_habilidade_de_hoje() -> void:
+	print("
+[a folha ainda e da habilidade que o jogo tem hoje]")
+	var idx := Animacoes.indice()
+	var dono := _dono_de_cada_id()
+
+	## Uma folha por habilidade, nos dois sentidos: nada de habilidade muda em
+	## campo, nada de folha orfa tocando por um id que saiu do jogo.
+	var sem_folha: Array[String] = []
+	for id: String in dono:
+		if not idx.has(id):
+			sem_folha.append("%s (%s)" % [id, dono[id]])
+	var sem_habilidade: Array[String] = []
+	for id: String in idx:
+		if not dono.has(id):
+			sem_habilidade.append(id)
+	_ok(sem_folha.is_empty(), "toda habilidade do jogo tem folha%s" % (
+		"" if sem_folha.is_empty() else " — falta " + ", ".join(sem_folha)))
+	_ok(sem_habilidade.is_empty(), "nenhuma folha sobrando%s" % (
+		"" if sem_habilidade.is_empty() else " — sobra " + ", ".join(sem_habilidade)))
+
+	## E o conteúdo: nome, família, alvo, área e alcance saem da habilidade de
+	## hoje, pela mesma regra que a ferramenta de desenho usa.
+	var velhas: Array[String] = []
+	for id: String in idx:
+		if not dono.has(id):
+			continue
+		var s := _habilidade(id)
+		if s == null:
+			continue
+		var arma := String((Identidades.HEROIS[dono[id]] as Dictionary).get("arma", ""))
+		var d: Dictionary = idx[id]
+		var dif: Array[String] = []
+		if String(d.get("nome", "")) != s.nome:
+			dif.append('nome "%s", kit "%s"' % [d.get("nome", ""), s.nome])
+		var fam := Animacoes.familia_de_desenho(s, arma)
+		if String(d.get("familia", "")) != fam:
+			dif.append("familia %s, kit %s" % [d.get("familia", ""), fam])
+		if String(d.get("alvo", "")) != s.alvo:
+			dif.append("alvo %s, kit %s" % [d.get("alvo", ""), s.alvo])
+		var area := Animacoes.area_de_desenho(s)
+		if String(d.get("area", "")) != area:
+			dif.append("area %s, kit %s" % [d.get("area", ""), area])
+		var alc: Array = d.get("alcance", [])
+		if alc.size() != 2 or int(alc[0]) != s.alcance_min or int(alc[1]) != s.alcance_max:
+			dif.append("alcance %s, kit %d-%d" % [str(alc), s.alcance_min, s.alcance_max])
+		if not dif.is_empty():
+			velhas.append("%s: %s" % [id, ", ".join(dif)])
+	_ok(velhas.is_empty(), "%d folhas contam o que a habilidade faz hoje%s" % [idx.size(),
+		"" if velhas.is_empty() else " — " + "; ".join(velhas)])
+
+	## A área serve para uma decisão só, e é bom que ela continue certa: folha
+	## de alvo único toca no centro; folha de área toca em cada casa.
+	var por_casa: Array[String] = []
+	for id: String in idx:
+		var d: Dictionary = idx[id]
+		if bool(d.get("por_casa", false)) != (String(d.get("area", "")) != "alvo único"):
+			por_casa.append(id)
+	_ok(por_casa.is_empty(), "so folha de area toca casa por casa%s" % (
+		"" if por_casa.is_empty() else " — " + ", ".join(por_casa)))
 
 
 func _teste_folha_assenta_na_ancora() -> void:

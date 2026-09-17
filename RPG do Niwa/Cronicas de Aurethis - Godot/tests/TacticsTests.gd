@@ -49,6 +49,7 @@ func _ready() -> void:
 	_teste_itens_da_bolsa()
 	_teste_efeito_diz_o_que_a_habilidade_faz()
 	_teste_as_habilidades_seguem_a_fonte()
+	_teste_so_o_reger_tem_cara_de_cura()
 	_teste_elenco_de_dezesseis()
 	_teste_substituicao_em_campo()
 	_teste_orcamento_das_armas()
@@ -1434,6 +1435,77 @@ func _teste_as_habilidades_seguem_a_fonte() -> void:
 		"" if sem_condicao.is_empty() else " — " + ", ".join(sem_condicao)))
 
 
+func _teste_so_o_reger_tem_cara_de_cura() -> void:
+	print("\n[fora do Reger: guarda é só guarda]")
+
+	## Cliente, 17/09/2026. Doze habilidades de guarda e apoio eram `tipo "mp"`
+	## com poder baixo: além da condição, devolviam um pingo de Ânima, e
+	## acendiam o efeito de CURA na tela. Ou seja, meio elenco curava alguma
+	## coisa — pouco, mas curava — contra a regra de que só o Reger cura.
+	##
+	## O tipo "apoio" existe para dizer a intenção: nem vida, nem Ânima, só a
+	## condição. E o teste cobra as duas metades — o dado e o que acontece em
+	## campo —, porque a primeira sem a segunda já passou despercebida antes.
+	var devolvem: Array[String] = []
+	var cara_de_cura: Array[String] = []
+	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		var ids: Array[String] = []
+		for a in range(1, NodeCatalog.aneis_do_grid(quem).size()):
+			for spec: Array in NodeCatalog.conteudo_pessoal(quem, a):
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					ids.append(String(spec[1]))
+		var assinatura: Dictionary = Identidades.HEROIS.get(quem, {}).get("assinatura", {})
+		var fichas: Array = []
+		for id in ids:
+			fichas.append(NodeCatalog.habilidade_do_grid(id))
+		if not assinatura.is_empty():
+			fichas.append(assinatura)
+		for ficha: Dictionary in fichas:
+			var s := TacticalSkill.criar(ficha)
+			var nome := "%s: %s" % [quem, s.nome]
+			if quem == "Reger":
+				continue
+			## O ÉTER do Mirim é a exceção declarada: o Chemist de Tactics é a
+			## classe dos frascos, e Ether, Hi-Ether e Elixir devolvem ÂNIMA —
+			## nunca vida. A regra do cliente é sobre cura; um alquimista que não
+			## pode dar ânima não tem kit.
+			if s.tipo == "mp" and s.poder > 0.0 and quem == "Mirim":
+				continue
+			if s.tipo == "cura" or (s.tipo == "mp" and s.poder > 0.0):
+				devolvem.append(nome)
+			if BattleFX.fx_de(s) == "cura":
+				cara_de_cura.append(nome)
+	_ok(devolvem.is_empty(), "fora do Reger, ninguém devolve vida nem Ânima%s" % (
+		"" if devolvem.is_empty() else " — " + ", ".join(devolvem)))
+	_ok(cara_de_cura.is_empty(), "e ninguém acende o efeito de cura%s" % (
+		"" if cara_de_cura.is_empty() else " — " + ", ".join(cara_de_cura)))
+
+	## Em campo: a guarda entra, e a barra de vida e a de Ânima não se mexem.
+	var g := _grade([".....", ".....", "....."])
+	var b := TacticsBattle.new(SEMENTE)
+	b.grid = g
+	b.mapa = {"segredos": {}}
+	var guardiao := _unidade("Guardiao", true, Vector2i(0, 1))
+	guardiao.mp = 99.0
+	guardiao.max_mp = 99.0
+	var amparado := _unidade("Amparado", true, Vector2i(2, 1))
+	amparado.hp = 40.0
+	amparado.mp = 5.0
+	var rival := _unidade("Rival", false, Vector2i(4, 2))
+	for u in [guardiao, amparado, rival]:
+		g.colocar(u, u.cell)
+	b.aliados = [guardiao, amparado]
+	b.inimigos = [rival]
+	b.atual = guardiao
+	guardiao.iniciar_turno()
+	var fio := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("bill_fio_torto"))
+	b.usar_habilidade(fio, amparado.cell)
+	_ok(amparado.tem_condicao("guarda"), "o Fio Torto deixa a guarda no aliado")
+	_ok(is_equal_approx(amparado.hp, 40.0) and is_equal_approx(amparado.mp, 5.0),
+		"e não mexe na vida nem na Ânima dele (%.0f de vida, %.0f de ânima)" % [
+			amparado.hp, amparado.mp])
+
+
 func _teste_golpe_nao_abencoa_inimigo() -> void:
 	print("\n[nenhum golpe da roda da condicao boa ao inimigo]")
 	var errados: Array[String] = []
@@ -2669,10 +2741,16 @@ func _teste_efeito_diz_o_que_a_habilidade_faz() -> void:
 	var amparo := Identidades.assinatura("MV")
 	var troco := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("gabideus_rodopio"))
 	_ok(cura.fx == "cura" and BattleFX.fx_de(cura) == "cura", "a Cura do Reger acende a cura")
-	_ok(escudo.fx == "cura" and BattleFX.fx_de(escudo) == "escudo",
-		"o Fio Torto do Bill (guarda, fx de cura no dado) acende o escudo (%s)" % BattleFX.fx_de(escudo))
-	_ok(bencao.fx == "cura" and BattleFX.fx_de(bencao) == "apoio",
-		"a Fada do Lucca (bênção, fx de cura no dado) acende o apoio (%s)" % BattleFX.fx_de(bencao))
+	## O dado agora DIZ escudo e apoio, em vez de dizer cura e ser corrigido na
+	## hora de desenhar: a cara de cura é do Reger (cliente, 17/09/2026).
+	_ok(escudo.fx == "escudo" and BattleFX.fx_de(escudo) == "escudo",
+		"o Fio Torto do Bill acende o escudo, e não a cura (%s)" % BattleFX.fx_de(escudo))
+	_ok(bencao.fx == "apoio" and BattleFX.fx_de(bencao) == "apoio",
+		"a Fada do Lucca acende o apoio (%s)" % BattleFX.fx_de(bencao))
+	## E a correção antiga continua de pé, para o id reaproveitado que herdar
+	## `fx: "cura"` da base não voltar a acender cura sem curar.
+	var herdado := TacticalSkill.criar({"fx": "cura", "tipo": "apoio", "condicao": "guarda"})
+	_ok(BattleFX.fx_de(herdado) == "escudo", "e o dado herdado com fx de cura ainda vira escudo")
 	_ok(BattleFX.fx_de(tiro) == tiro.fx and tiro.fx != "", "o tiro do Alan fica com o efeito dele")
 	_ok(BattleFX.fx_de(amparo) == "escudo",
 		"a assinatura Luz de Amparo da MV (guarda, em Identidades) acende o escudo (%s)" % BattleFX.fx_de(amparo))

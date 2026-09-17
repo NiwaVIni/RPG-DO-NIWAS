@@ -17,7 +17,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "juka_encontrao": {
       "id": "juka_encontrao",
@@ -34,7 +38,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "juka_muro_vivo": {
       "id": "juka_muro_vivo",
@@ -51,7 +59,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "juka_escudo_lancado": {
       "id": "juka_escudo_lancado",
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        3
+      ]
     },
     "juka_pedra_angular": {
       "id": "juka_pedra_angular",
@@ -85,7 +101,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        3
+      ]
     },
     "juka_baluarte": {
       "id": "juka_baluarte",
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     }
   }
 }

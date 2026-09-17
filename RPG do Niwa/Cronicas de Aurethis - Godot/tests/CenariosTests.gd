@@ -994,48 +994,67 @@ func _teste_as_portas_levam_e_trazem() -> void:
 		var portas: Array = Vilas.obter(id3).get("portas", [])
 		if portas.is_empty():
 			continue
-		var porta: Dictionary = portas[0]
-		var dentro := String(porta["para"])
-		var soleira := Vector2i(porta["cell"])
+		## TODAS as portas da vila, e nao so a primeira. Desde 17/09/2026 uma vila
+		## tem duas ou tres (casa, loja, castelo), e testar so a primeira deixaria
+		## as outras sem prova nenhuma.
+		for porta: Dictionary in portas:
+			var dentro := String(porta["para"])
+			var soleira := Vector2i(porta["cell"])
 
-		var cena := VilaCena.new()
-		add_child(cena)
-		cena.montar(id3, lider)
-		## `saiu` NAO pode disparar ao atravessar uma porta: quem escuta esse
-		## sinal e a cena de fora, e ela devolveria o jogador ao mapa-mundi no
-		## instante em que ele entrasse numa casa.
-		var saiu_disparou := [false]
-		cena.saiu.connect(func() -> void: saiu_disparou[0] = true)
+			var cena := VilaCena.new()
+			add_child(cena)
+			cena.montar(id3, lider)
+			## `saiu` NAO pode disparar ao atravessar uma porta: quem escuta esse
+			## sinal e a cena de fora, e ela devolveria o jogador ao mapa-mundi no
+			## instante em que ele entrasse numa casa.
+			var saiu_disparou := [false]
+			cena.saiu.connect(func() -> void: saiu_disparou[0] = true)
 
-		## ANDA ate a soleira e pisa nela, em vez de chamar `entrar_em` direto.
-		## Chamando direto, o teste passava mesmo com a soleira desligada do
-		## passo — provava que a porta funciona para quem ja sabe abri-la, que e
-		## a unica pessoa que nao precisa da porta.
-		## A grade DA CENA, e nao uma grade nova: e nela que os moradores estao
-		## de pe. Numa grade limpa a rota atravessava a praca em linha reta por
-		## cima do guarda, o passo era recusado, e as direcoes seguintes eram
-		## aplicadas a partir do lugar errado — o grupo saia andando para o
-		## outro lado e caia na saida do povoado. O teste reprovava um defeito
-		## que era dele.
-		for d: Vector2i in _rota_ate(cena.grade, cena.celula_do_grupo(), soleira):
-			cena.andar_para(d)
-		if cena.id != dentro:
-			nao_entrou.append("%s: pediu %s, ficou em %s" % [id3, dentro, cena.id])
-		elif cena.terreno == null or cena.terreno.bioma() != "interior":
-			nao_entrou.append("%s: %s montou fora do bioma de interior" % [id3, dentro])
+			## ANDA ate a soleira e pisa nela, em vez de chamar `entrar_em` direto.
+			## Chamando direto, o teste passava mesmo com a soleira desligada do
+			## passo — provava que a porta funciona para quem ja sabe abri-la, que e
+			## a unica pessoa que nao precisa da porta.
+			## A grade DA CENA, e nao uma grade nova: e nela que os moradores estao
+			## de pe. Numa grade limpa a rota atravessava a praca em linha reta por
+			## cima do guarda, o passo era recusado, e as direcoes seguintes eram
+			## aplicadas a partir do lugar errado — o grupo saia andando para o
+			## outro lado e caia na saida do povoado. O teste reprovava um defeito
+			## que era dele.
+			## A rota NAO pode pisar em outra porta nem na saida no caminho. Foi a
+			## primeira reprovacao deste teste com duas portas por vila: em Pinho
+			## Branco a rota ate a serraria passava por cima da casa da resina, o
+			## jogador entrava na casa errada, e o teste acusava a porta certa.
+			## Defeito do teste, do mesmo tipo do que ja tinha tracado rota por cima
+			## de um morador.
+			var evitar: Array[Vector2i] = [Vector2i(Vilas.obter(id3)["saida"])]
+			for outra: Dictionary in portas:
+				if Vector2i(outra["cell"]) != soleira:
+					evitar.append(Vector2i(outra["cell"]))
+			for d: Vector2i in _rota_ate(cena.grade, cena.celula_do_grupo(), soleira, evitar):
+				cena.andar_para(d)
+			if cena.id != dentro:
+				nao_entrou.append("%s: pediu %s, ficou em %s" % [id3, dentro, cena.id])
+			## Nao se cobra a paleta "interior" pelo nome: desde 17/09/2026 o
+			## castelo usa a paleta "salao", que e de pedra. O que faz a sala ser
+			## sala e o ENTORNO dela ser parede, e e isso que se pergunta — cobrar
+			## o nome obrigaria a mexer no teste a cada paleta nova de cômodo.
+			elif cena.terreno == null or String(TerrainBuilder.BIOMAS.get(
+					cena.terreno.bioma(), {}).get("entorno", "")) != "sala":
+				nao_entrou.append("%s: %s montou num bioma que nao e de sala (%s)" % [
+					id3, dentro, "" if cena.terreno == null else cena.terreno.bioma()])
 
-		cena.sair()
-		if cena.id != id3:
-			nao_voltou.append("%s: saiu de %s e foi parar em %s" % [id3, dentro, cena.id])
-		elif cena.celula_do_grupo() != soleira:
-			## Volta-se PARA A SOLEIRA, e nao para a entrada do povoado. Sair de
-			## uma casa e reaparecer do outro lado da praca e teletransporte com
-			## porta, e o jogador perde o lugar de onde estava.
-			nao_voltou.append("%s: voltou em %s, esperava %s" % [
-				id3, cena.celula_do_grupo(), soleira])
-		if saiu_disparou[0]:
-			vazou.append(id3)
-		cena.queue_free()
+			cena.sair()
+			if cena.id != id3:
+				nao_voltou.append("%s: saiu de %s e foi parar em %s" % [id3, dentro, cena.id])
+			elif cena.celula_do_grupo() != soleira:
+				## Volta-se PARA A SOLEIRA, e nao para a entrada do povoado. Sair de
+				## uma casa e reaparecer do outro lado da praca e teletransporte com
+				## porta, e o jogador perde o lugar de onde estava.
+				nao_voltou.append("%s: voltou em %s, esperava %s" % [
+					id3, cena.celula_do_grupo(), soleira])
+			if saiu_disparou[0]:
+				vazou.append(id3)
+			cena.queue_free()
 	_ok(nao_entrou.is_empty(), "atravessar a porta monta a sala%s" % (
 		"" if nao_entrou.is_empty() else " — " + ", ".join(nao_entrou)))
 	_ok(nao_voltou.is_empty(), "e sair da sala devolve o grupo a propria soleira%s" % (
@@ -1047,7 +1066,8 @@ func _teste_as_portas_levam_e_trazem() -> void:
 ## Os passos de `origem` ate `destino`, como direcoes cardeais. Lista vazia
 ## quando nao ha caminho — e ai o teste que a usa reprova por outro motivo, que
 ## e o certo: caminho inexistente ja e o defeito.
-func _rota_ate(g: BattleGrid, origem: Vector2i, destino: Vector2i) -> Array[Vector2i]:
+func _rota_ate(g: BattleGrid, origem: Vector2i, destino: Vector2i,
+		evitar: Array[Vector2i] = []) -> Array[Vector2i]:
 	var veio := {origem: origem}
 	var fila: Array[Vector2i] = [origem]
 	while not fila.is_empty():
@@ -1061,6 +1081,8 @@ func _rota_ate(g: BattleGrid, origem: Vector2i, destino: Vector2i) -> Array[Vect
 			## Casa ocupada nao serve: quem anda pela vila desvia de morador,
 			## e uma rota que passa por dentro de gente nao e uma rota.
 			if not g.livre(viz):
+				continue
+			if viz != destino and evitar.has(viz):
 				continue
 			if absi(g.altura(viz) - g.altura(atual)) > BattleGrid.DEGRAU_MAXIMO:
 				continue

@@ -17,11 +17,15 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "bradesco_estocada_quente": {
       "id": "bradesco_estocada_quente",
-      "nome": "Contagem Simples",
+      "nome": "Conta dos Primos",
       "arquivo": "bradesco_estocada_quente.png",
       "familia": "golpe_magico",
       "quadros": 8,
@@ -32,9 +36,13 @@
         96,
         168
       ],
-      "alvo": "inimigo",
-      "area": "alvo único",
-      "por_casa": false
+      "alvo": "tile",
+      "area": "regra_nivel_primo",
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "bradesco_faisca": {
       "id": "bradesco_faisca",
@@ -50,12 +58,16 @@
         168
       ],
       "alvo": "tile",
-      "area": "cruz 1",
-      "por_casa": true
+      "area": "regra_nivel_3",
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "bradesco_bote_reto": {
       "id": "bradesco_bote_reto",
-      "nome": "Progressão Reta",
+      "nome": "Múltiplo de Quatro",
       "arquivo": "bradesco_bote_reto.png",
       "familia": "golpe_magico",
       "quadros": 8,
@@ -67,12 +79,16 @@
         168
       ],
       "alvo": "tile",
-      "area": "linha 3",
-      "por_casa": true
+      "area": "regra_nivel_4",
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "bradesco_incendio_curto": {
       "id": "bradesco_incendio_curto",
-      "nome": "Teorema do Campo",
+      "nome": "Múltiplo de Cinco",
       "arquivo": "bradesco_incendio_curto.png",
       "familia": "golpe_magico",
       "quadros": 8,
@@ -84,12 +100,16 @@
         168
       ],
       "alvo": "tile",
-      "area": "losango 2",
-      "por_casa": true
+      "area": "regra_nivel_5",
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "bradesco_gume_branco": {
       "id": "bradesco_gume_branco",
-      "nome": "Resto Zero",
+      "nome": "Medida da Altura",
       "arquivo": "bradesco_gume_branco.png",
       "familia": "golpe_magico",
       "quadros": 8,
@@ -100,9 +120,13 @@
         96,
         168
       ],
-      "alvo": "inimigo",
-      "area": "alvo único",
-      "por_casa": false
+      "alvo": "tile",
+      "area": "regra_altura_3",
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     }
   }
 }

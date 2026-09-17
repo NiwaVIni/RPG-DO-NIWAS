@@ -497,6 +497,41 @@ Aplicado pela sessão HERÓIS GIRD em 17/09/2026 e verificado por reversão.
 Estas **não são decisões**. São contradições encontradas entre o que foi fechado
 e o que está no código, registradas em 11/09/2026 sem que nada fosse alterado.
 
+## ADR-022 — A animação de uma habilidade sai do kit, e não de uma lista escrita
+
+**Data:** 17/09/2026 · **Decidido por:** cliente ("vamos ir pelo caminho dessas
+animações pendentes"), desenho executado pela Direção.
+
+**O defeito que criou esta decisão.** As 109 folhas de animação eram desenhadas a
+partir de `CLAUDE_ANIMACOES_HABILIDADES.md`, uma lista escrita à mão. Quando a
+ADR-021 refez os kits pela fonte do Final Fantasy, a lista não foi junto: vinte
+folhas passaram a contar outra história — a "Varredura Baixa" da Lu virou
+"Punhal Arremessado" de 2 a 4 casas, o "Laço de Puxada" do Gabideus virou
+bênção em aliado, o "Estocada de Freio" do Léo virou magia — e **nenhuma suíte
+reprovou**, porque a única conferência comparava a folha com a mesma lista
+velha. Quem achou foi uma auditoria à mão.
+
+- **Fonte única:** o kit de verdade é a engine. `tools/DespejaKit.tscn` despeja
+  `NodeCatalog` (rodas) e `Identidades` (assinaturas) em
+  `tools/kit_das_habilidades.json`, e `tools/gera_animacoes_habilidades.py` lê
+  dali. Não existe mais lista de remendo nem lista de exceção no gerador.
+- **A lista escrita vira impressão:** `--lista` reescreve a seção de habilidades
+  de `CLAUDE_ANIMACOES_HABILIDADES.md` pelo kit, preservando a prosa escrita por
+  gente. A linha de dados não se escreve mais à mão.
+- **A regra de família mora no jogo:** `AnimacoesHabilidade.familia_de_desenho` e
+  `area_de_desenho`. Ferramenta e suíte perguntam à mesma função.
+- **O teste cobra sozinho:** `AnimacoesTests` compara nome, família, alvo, área e
+  alcance de cada folha com a habilidade viva, nos dois sentidos (nenhuma
+  habilidade sem folha, nenhuma folha sobrando). Verificado por reversão em
+  seis desfazimentos, inclusive o que importa: mudar o kit e deixar a folha
+  para trás reprova.
+- **Arte nunca se apaga:** o que sai do jogo vai para
+  `art/animacoes_habilidades_arquivo_20260917/` com o `manifesto_antes.json`.
+- **A regra do cliente continua de pé:** só o Reger cura, e a arte de cura só
+  aparece em quem cura de verdade — cobrado nos dois sentidos.
+
+---
+
 ## ~~Pendência A~~ — RESOLVIDA em 11/09/2026
 
 `substituir` marcava quem entra com `moved`/`acted` e mandava a fase para

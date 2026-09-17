@@ -17,7 +17,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
     },
     "lucca_chamado_duende": {
       "id": "lucca_chamado_duende",
@@ -34,7 +38,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
     },
     "lucca_chamado_shiva": {
       "id": "lucca_chamado_shiva",
@@ -51,7 +59,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_perun": {
       "id": "lucca_chamado_perun",
@@ -68,7 +80,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_pagina_marcada": {
       "id": "lucca_pagina_marcada",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_nota_de_rodape": {
       "id": "lucca_nota_de_rodape",
@@ -102,7 +122,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_titan": {
       "id": "lucca_chamado_titan",
@@ -119,7 +143,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_carbunculo": {
       "id": "lucca_chamado_carbunculo",
@@ -136,7 +164,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        4
+      ]
     },
     "lucca_erro_util": {
       "id": "lucca_erro_util",
@@ -153,7 +185,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
     },
     "lucca_ultimo_capitulo": {
       "id": "lucca_ultimo_capitulo",
@@ -170,7 +206,11 @@
       ],
       "alvo": "tile",
       "area": "losango 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        4
+      ]
     },
     "lucca_chamado_lich": {
       "id": "lucca_chamado_lich",
@@ -187,7 +227,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_salamandra": {
       "id": "lucca_chamado_salamandra",
@@ -204,7 +248,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_leviata": {
       "id": "lucca_chamado_leviata",
@@ -221,7 +269,11 @@
       ],
       "alvo": "tile",
       "area": "losango 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_odin": {
       "id": "lucca_chamado_odin",
@@ -238,7 +290,11 @@
       ],
       "alvo": "tile",
       "area": "losango 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_bahamut": {
       "id": "lucca_chamado_bahamut",
@@ -255,7 +311,11 @@
       ],
       "alvo": "tile",
       "area": "losango 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_chamado_ciclope": {
       "id": "lucca_chamado_ciclope",
@@ -272,7 +332,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lucca_indice_remissivo": {
       "id": "lucca_indice_remissivo",
@@ -289,7 +353,11 @@
       ],
       "alvo": "tile",
       "area": "losango 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     }
   }
 }

@@ -31,6 +31,11 @@ extends Node
 signal saiu
 ## Uma compra mudou o `progresso`. Quem montou a vila salva o jogo aqui.
 signal progresso_mudou
+## Um bicho de masmorra ENCOSTOU no grupo: a batalha comeca no campo dado, com
+## o grupo de inimigos dado. Quem escuta desmonta esta cena — a masmorra nao
+## sobrevive ao encontro, e nao devia: voltar para ela depois da luta poria o
+## jogador em cima do bicho que ele acabou de matar.
+signal encontrou_inimigo(campo: String, grupo: Array)
 
 ## Altura alvo do render 3D, em linhas. O mesmo número da batalha
 ## (`TacticsScene.ALTURA_RETRO`), e escrito aqui de novo em vez de importado
@@ -94,6 +99,26 @@ var progresso: ProgressoMundo = null
 ## O lojista com quem se está falando: quando a conversa termina, abre o balcão.
 var _loja_pendente := {}
 
+## Os bichos a vista, em masmorra: id -> UnitSprite3D, e o estado da ronda.
+## Vazios em povoado e em sala.
+var _bichos := {}
+var _ronda := {}
+## Um encontro ja disparou. Sem esta trava o mesmo toque dispara duas vezes —
+## uma pelo passo do jogador e outra pelo passo do bicho no mesmo quadro.
+var _encontro := false
+
+## O bicho anda mais que o morador, e espera menos: ele nao esta cuidando da
+## casa, esta rondando. Com a pausa do morador (1,6 a 4,2) a masmorra parecia
+## um deposito de estatuas.
+const PAUSA_BICHO_MIN := 0.55
+const PAUSA_BICHO_MAX := 1.40
+## Quantas casas ele se afasta do ponto onde nasceu, quando nao viu ninguem.
+const RAIO_RONDA := 3
+## E de quantas casas ele VE o grupo e vem atras. Quatro e o que o jogador
+## consegue perceber a tempo de desviar: com dois ele descobre a perseguicao
+## quando ela ja acabou, e com seis a masmorra inteira converge para cima dele.
+const VISTA_BICHO := 4
+
 
 ## Monta a vila `qual`. `quem` é o líder do grupo, para o boneco que anda pela
 ## praça ser o mesmo que o jogador vê no combate — e não um avatar genérico que
@@ -117,6 +142,9 @@ func _montar_lugar(qual: String) -> void:
 	_falando = null
 	_bonecos.clear()
 	_passeio.clear()
+	_bichos.clear()
+	_ronda.clear()
+	_encontro = false
 	_lider = null
 	_montar_render()
 	_montar_mundo()
@@ -142,6 +170,8 @@ func _desmontar_lugar() -> void:
 		_retro.free()
 	hud = null
 	_passeio.clear()
+	_bichos.clear()
+	_ronda.clear()
 	_retro = null
 	_mundo = null
 	terreno = null
@@ -302,6 +332,8 @@ func _montar_gente() -> void:
 				* (PAUSA_MAX - PAUSA_MIN),
 		}
 
+	_montar_bichos()
+
 	## O líder entra por último, para ficar por cima na ordem de desenho quando
 	## empatar profundidade com um morador na mesma linha.
 	_unidade.cell = Vector2i(v["entrada"])
@@ -315,6 +347,36 @@ func _montar_gente() -> void:
 	grade.colocar(_unidade, _unidade.cell)
 
 	cam.focar_unidade(terreno.topo(_unidade.cell))
+
+
+## Os bichos de uma masmorra. Em povoado e em sala a lista vem vazia e este
+## laco nao roda nenhuma vez — e por isso a cena nao precisa de um segundo tipo
+## de lugar: ela pergunta quem mora aqui e recebe gente, bicho ou ninguem.
+##
+## O bicho sai do MESMO `UnitFactory` do combate, do mesmo `.tres`. Um boneco
+## de masmorra desenhado por outro caminho seria um segundo Wyrm, que um dia
+## deixa de parecer com o primeiro.
+func _montar_bichos() -> void:
+	for b: Dictionary in Vilas.bichos(id):
+		var quais := UnitFactory.carregar_inimigos([String(b["bicho"])])
+		if quais.is_empty():
+			push_error("VilaCena: masmorra '%s' pede o bicho '%s', que nao existe" % [
+				id, String(b["bicho"])])
+			continue
+		var u: TacticalUnit = quais[0]
+		u.cell = Vector2i(b["cell"])
+		u.facing = _rumo(u.cell, Vector2i(Vilas.obter(id)["entrada"]))
+		var sp := UnitSprite3D.new()
+		sp.name = "Bicho_" + String(b["id"])
+		sp.camera = cam
+		_mundo.add_child(sp)
+		sp.montar(u, terreno)
+		_bichos[String(b["id"])] = sp
+		_ronda[String(b["id"])] = {
+			"casa": u.cell,
+			"espera": PAUSA_BICHO_MIN + float(absi(String(b["id"]).hash()) % 100) * 0.01
+				* (PAUSA_BICHO_MAX - PAUSA_BICHO_MIN),
+		}
 
 
 ## O morador como `TacticalUnit`. Ele nunca luta: não tem perícia, não entra em
@@ -419,6 +481,7 @@ func _process(delta: float) -> void:
 	## Os moradores passeiam mesmo enquanto o grupo anda: uma vila em que a vida
 	## para quando o jogador se mexe e um diorama.
 	_passear(delta)
+	_rondar(delta)
 
 	if _lider.andando():
 		cam.focar_unidade(_lider.base_no_chao())
@@ -504,6 +567,11 @@ func andar_para(dir: Vector2i) -> void:
 	## combate, e a vila a ignorava.
 	_lider.andar([origem, destino], true)
 
+	## O bicho nao bloqueia o passo — ele e o encontro. Conferir DEPOIS de andar
+	## e o que faz "entrar na casa dele" e "ele entrar na sua" valerem o mesmo.
+	if _conferir_encontro():
+		return
+
 	if destino == Vector2i(Vilas.obter(id)["saida"]):
 		sair()
 		return
@@ -561,6 +629,125 @@ func _passear(delta: float) -> void:
 			continue
 		estado["espera"] = randf_range(PAUSA_MIN, PAUSA_MAX)
 		_dar_um_passo(b, Vector2i(estado["casa"]))
+
+
+## A ronda dos bichos: eles andam sozinhos e VEM ATRAS do grupo quando o veem.
+##
+## Perseguir e o que separa "bicho a vista" de "obstaculo que anda". Sem isso o
+## jogador atravessa a masmorra em linha reta e nunca luta, porque desviar de
+## quem anda ao acaso e facil demais; com perseguicao, ele escolhe entre passar
+## pelo corredor curto e brigar, ou dar a volta.
+func _rondar(delta: float) -> void:
+	if _ronda.is_empty() or _encontro or hud.caixa.aberta() or hud.loja.aberta():
+		return
+	for chave: String in _ronda:
+		var sp: UnitSprite3D = _bichos.get(chave)
+		if sp == null or sp.unidade == null or sp.andando():
+			continue
+		var estado: Dictionary = _ronda[chave]
+		estado["espera"] = float(estado["espera"]) - delta
+		if float(estado["espera"]) > 0.0:
+			continue
+		estado["espera"] = randf_range(PAUSA_BICHO_MIN, PAUSA_BICHO_MAX)
+		_um_passo_de_bicho(sp, Vector2i(estado["casa"]))
+	_conferir_encontro()
+
+
+## Um passo de ronda, agora, em todo bicho. So conferencia e captura chamam,
+## pelo mesmo motivo de `passear_conferencia`: prova que depende de alguem
+## sentar e olhar a caverna nao se repete.
+func rondar_conferencia() -> void:
+	for chave: String in _ronda:
+		var sp: UnitSprite3D = _bichos.get(chave)
+		if sp == null or sp.unidade == null:
+			continue
+		_um_passo_de_bicho(sp, Vector2i((_ronda[chave] as Dictionary)["casa"]))
+	_conferir_encontro()
+
+
+## Onde cada bicho esta agora: `id -> celula`. Para o teste olhar sem desmontar.
+func celulas_dos_bichos() -> Dictionary:
+	var saida := {}
+	for chave: String in _bichos:
+		var sp: UnitSprite3D = _bichos[chave]
+		if sp != null and sp.unidade != null:
+			saida[chave] = sp.unidade.cell
+	return saida
+
+
+func _um_passo_de_bicho(sp: UnitSprite3D, casa: Vector2i) -> void:
+	var u := sp.unidade
+	var perto := maxi(absi(u.cell.x - _unidade.cell.x), absi(u.cell.y - _unidade.cell.y))
+	var opcoes: Array[Vector2i] = []
+	for d in BattleGrid.CARDEAIS:
+		if _bicho_pode_pisar(u, casa, u.cell + d, perto <= VISTA_BICHO):
+			opcoes.append(d)
+	if opcoes.is_empty():
+		return
+	var d2: Vector2i = opcoes[randi() % opcoes.size()]
+	if perto <= VISTA_BICHO:
+		## Viu: escolhe o passo que mais encurta a distancia. Empate fica com o
+		## primeiro, e isso basta — bicho que calcula rota faz o jogador jogar
+		## contra um caminhador, e aqui a graca e a ameaca simples.
+		var melhor := 99
+		for d3: Vector2i in opcoes:
+			var c := u.cell + d3
+			var dist := maxi(absi(c.x - _unidade.cell.x), absi(c.y - _unidade.cell.y))
+			if dist < melhor:
+				melhor = dist
+				d2 = d3
+	u.facing = d2
+	var destino := u.cell + d2
+	u.cell = destino
+	sp.andar([destino - d2, destino], true)
+
+
+## Onde um bicho pode pisar. Igual ao do morador em tudo, menos duas coisas: ele
+## PODE pisar na casa do jogador (e assim que o encontro acontece) e, quando
+## esta perseguindo, ele sai do raio da ronda.
+func _bicho_pode_pisar(u: TacticalUnit, casa: Vector2i, c: Vector2i,
+		perseguindo: bool) -> bool:
+	if not grade.dentro(c) or not grade.pisavel(c):
+		return false
+	if absi(grade.altura(c) - grade.altura(u.cell)) > BattleGrid.DEGRAU_MAXIMO:
+		return false
+	## Dois bichos na mesma casa viram um so na tela, e o encontro passa a
+	## depender de qual deles a varredura achou primeiro.
+	if _bicho_em_casa(c) != null:
+		return false
+	## E ninguem para em cima da saida: um bicho parado ali prenderia o jogador
+	## na masmorra, que e a mesma armadilha da porta tapada.
+	if c == Vector2i(Vilas.obter(id)["saida"]):
+		return false
+	if not perseguindo and maxi(absi(c.x - casa.x), absi(c.y - casa.y)) > RAIO_RONDA:
+		return false
+	return true
+
+
+func _bicho_em_casa(c: Vector2i) -> UnitSprite3D:
+	for chave: String in _bichos:
+		var sp: UnitSprite3D = _bichos[chave]
+		if sp != null and sp.unidade != null and sp.unidade.cell == c:
+			return sp
+	return null
+
+
+## O bicho que esta na casa do grupo, se houver, e o encontro que ele abre.
+## Devolve true quando a batalha foi pedida.
+func _conferir_encontro() -> bool:
+	if _encontro or _unidade == null:
+		return false
+	for chave: String in _bichos:
+		var sp: UnitSprite3D = _bichos[chave]
+		if sp == null or sp.unidade == null or sp.unidade.cell != _unidade.cell:
+			continue
+		var b := Vilas.bicho_em(id, Vector2i((_ronda[chave] as Dictionary)["casa"]))
+		var grupo: Array = b.get("grupo", [String(sp.unidade.unit_name)])
+		_encontro = true
+		hud.dizer("%s vem para cima!" % String(sp.unidade.unit_name))
+		encontrou_inimigo.emit(Vilas.campo_de(id), grupo)
+		return true
+	return false
 
 
 ## Um passo em TODO morador, agora, sem esperar relogio nem tween.
@@ -762,6 +949,9 @@ func _atualizar_dica() -> void:
 	if frente == Vector2i(Vilas.obter(id)["saida"]):
 		hud.dizer("Um passo à frente %s   ·   Esc sair"
 			% ("volta para a rua" if not _pilha.is_empty() else "sai da vila"))
+		return
+	if Vilas.e_masmorra(id):
+		hud.dizer("Setas/WASD andar   ·   encostar num bicho começa a luta   ·   Esc sair")
 		return
 	hud.dizer("Setas/WASD andar   ·   Enter falar   ·   Esc sair")
 

@@ -52,10 +52,11 @@ const UV := Rect2(0.02, 0.02, 0.96, 0.96)
 ## Os tipos que `montar` conhece. Quem pede um tipo fora desta lista recebe a
 ## arca, e um aviso: móvel que não existe vira buraco no cômodo, e buraco no
 ## cômodo é uma célula bloqueada sem nada em cima.
-const TIPOS := ["armario", "mesa", "barril", "vaso", "cesto", "banco", "cama", "arca"]
+const TIPOS := ["armario", "mesa", "barril", "vaso", "cesto", "banco", "cama", "arca",
+	"trono", "mesa_comprida"]
 
 ## Os tipos que ficam na PAREDE, e não numa célula.
-const TIPOS_PAREDE := ["janela", "quadro", "prateleira", "roupas"]
+const TIPOS_PAREDE := ["janela", "quadro", "prateleira", "roupas", "tocha", "estandarte"]
 
 
 ## Um móvel pronto, de pé sobre y = 0 e cabendo numa célula.
@@ -74,6 +75,8 @@ static func montar(tipo: String, b: Dictionary) -> Node3D:
 		"cesto": _cesto(no, b)
 		"banco": _banco(no, b)
 		"cama": _cama(no, b)
+		"trono": _trono(no, b)
+		"mesa_comprida": _mesa_comprida(no, b)
 		_: _arca(no, b)
 	return no
 
@@ -87,6 +90,8 @@ static func montar_parede(tipo: String, b: Dictionary) -> Node3D:
 		"janela": _janela(no, b)
 		"quadro": _quadro(no, b)
 		"prateleira": _prateleira(no, b)
+		"tocha": _tocha(no, b)
+		"estandarte": _estandarte(no, b)
 		_: _roupas(no, b)
 	return no
 
@@ -350,6 +355,74 @@ static func _arca(no: Node3D, b: Dictionary) -> void:
 		RetroTexture.tabua(39, _madeira_clara(b))), "Tampa")
 
 
+## Trono: dois degraus, o assento e o respaldo alto com o pano da casa.
+##
+## O respaldo é o que faz a peça. Assento sozinho é banco; o que diz "trono" é a
+## altura das costas contra a parede do salão, e é por isso que ele sobe 2,1 —
+## mais alto que qualquer móvel de casa, que para em 1,52 no armário.
+static func _trono(no: Node3D, b: Dictionary) -> void:
+	var pedra := LowPoly.abrir()
+	var p := Color(b["coluna"])
+	## Os degraus: o de baixo passa da largura do de cima. Degrau do mesmo
+	## tamanho lê como bloco, e o trono perde o pedestal.
+	LowPoly.caixa(pedra, Vector3(0.0, 0.07, 0.0), Vector3(0.94, 0.14, 0.86), UV, p)
+	LowPoly.caixa(pedra, Vector3(0.0, 0.21, -0.06), Vector3(0.76, 0.14, 0.72), UV,
+		p.lightened(0.06))
+	## Assento e braços, em pedra: madeira aqui brigaria com a mesa comprida,
+	## que é a peça de madeira do salão.
+	LowPoly.caixa(pedra, Vector3(0.0, 0.46, -0.06), Vector3(0.68, 0.36, 0.64), UV,
+		p.darkened(0.10))
+	for dx: float in [-0.30, 0.30]:
+		LowPoly.caixa(pedra, Vector3(dx, 0.74, -0.06), Vector3(0.12, 0.28, 0.60), UV,
+			p.darkened(0.04))
+	LowPoly.caixa(pedra, Vector3(0.0, 1.32, -0.32), Vector3(0.72, 1.44, 0.16), UV, p)
+	## A ponta do respaldo, que é a silhueta vista de longe.
+	LowPoly.ponta(pedra, Vector3(0.0, 2.04, -0.32), Vector2(0.72, 0.16), 0.30,
+		UV, p.lightened(0.10))
+	_peca(no, pedra, RetroTexture.material(RetroTexture.laje(41, p)), "Pedra")
+
+	var pano := LowPoly.abrir()
+	## O pano do respaldo e a almofada: são as duas coisas claras da peça, pelo
+	## mesmo motivo que a toalha na mesa de casa.
+	var c := _pano(b)
+	LowPoly.caixa(pano, Vector3(0.0, 1.30, -0.22), Vector3(0.54, 1.20, 0.05), UV,
+		c.darkened(0.06))
+	LowPoly.caixa(pano, Vector3(0.0, 0.66, -0.06), Vector3(0.60, 0.10, 0.58), UV, c)
+	_peca(no, pano, _mat_pano(b), "Pano")
+
+
+## Mesa comprida de salão: o tampo atravessa a célula inteira, com toalha
+## corrida e dois bancos encostados.
+##
+## É a mesa de casa esticada, e a diferença não é só tamanho: aqui a toalha
+## corre de ponta a ponta e sobra nas duas cabeceiras, que é o que diz "mesa
+## posta para muita gente" sem precisar de louça desenhada.
+static func _mesa_comprida(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(madeira, Vector3(0.0, 0.72, 0.0), Vector3(0.94, 0.10, 0.62), UV, m)
+	for dz: float in [-0.22, 0.22]:
+		for dx: float in [-0.38, 0.38]:
+			LowPoly.caixa(madeira, Vector3(dx, 0.34, dz), Vector3(0.10, 0.68, 0.10),
+				UV, m.darkened(0.24))
+	## Travessa embaixo: é o que impede a mesa de ler como quatro palitos com
+	## uma tábua em cima.
+	LowPoly.caixa(madeira, Vector3(0.0, 0.26, 0.0), Vector3(0.80, 0.08, 0.10), UV,
+		m.darkened(0.30))
+	for dz2: float in [-0.44, 0.44]:
+		LowPoly.caixa(madeira, Vector3(0.0, 0.40, dz2), Vector3(0.88, 0.10, 0.22), UV,
+			m.darkened(0.16))
+	_peca(no, madeira, _mat_madeira(b), "Madeira")
+
+	var pano := LowPoly.abrir()
+	var c := _pano(b)
+	LowPoly.caixa(pano, Vector3(0.0, 0.78, 0.0), Vector3(0.98, 0.06, 0.68), UV, c)
+	for dx2: float in [-0.49, 0.49]:
+		LowPoly.caixa(pano, Vector3(dx2, 0.66, 0.0), Vector3(0.05, 0.22, 0.66), UV,
+			c.darkened(0.08))
+	_peca(no, pano, _mat_pano(b), "Toalha")
+
+
 ## --- As peças de parede -------------------------------------------------
 
 ## Janela: o caixilho, o vidro que ACENDE e duas cortinas.
@@ -402,6 +475,84 @@ static func _janela(no: Node3D, b: Dictionary) -> void:
 			Vector3(0.34, 0.16, 0.05), UV, amarelo.lightened(0.08))
 	_peca(no, cortina, RetroTexture.material(RetroTexture.laje(40, amarelo)),
 		"Cortinas")
+
+
+## Tocha de parede: o braço de ferro, a lenha e a CHAMA, que é luz de verdade.
+##
+## É a peça que faz um salão de pedra ter hora do dia. A janela resolve isso num
+## quarto de casa; num salão fundo ela ilumina só a fileira da frente, e o resto
+## do cômodo fica sem nada. A chama é emissiva e solta uma `OmniLight3D` de
+## alcance curto — sem a luz, ela é um borrão laranja pintado na parede.
+static func _tocha(no: Node3D, b: Dictionary) -> void:
+	var ferro := LowPoly.abrir()
+	var f := _metal(b).lightened(0.06)
+	## A ALTURA E MEDIDA NA CAPTURA, e desceu meia unidade depois da primeira.
+	## Com a chama em 1,94 a tocha ficava acima da faixa de parede que a lente
+	## enquadra num salao de onze casas: na tela sobrava o braco de ferro e o
+	## fogo ficava de fora. Altura de arandela de verdade, 1,2 a 1,4, e o que
+	## cabe no quadro e ainda le como tocha de parede.
+	LowPoly.caixa(ferro, Vector3(0.0, 0.88, 0.04), Vector3(0.14, 0.34, 0.08), UV, f)
+	LowPoly.caixa(ferro, Vector3(0.0, 1.08, 0.14), Vector3(0.10, 0.08, 0.24), UV, f)
+	LowPoly.tronco(ferro, Vector3(0.0, 1.20, 0.22), Vector3(0.22, 0.20, 0.22),
+		Vector2(1.30, 1.30), UV, f.darkened(0.10))
+	_peca(no, ferro, RetroTexture.material(RetroTexture.laje(42, f)), "Ferro")
+
+	var chama := MeshInstance3D.new()
+	var bico := BoxMesh.new()
+	bico.size = Vector3(0.20, 0.30, 0.20)
+	chama.mesh = bico
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.98, 0.72, 0.34)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.72, 0.32)
+	mat.emission_energy_multiplier = 2.2
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	chama.material_override = mat
+	chama.position = Vector3(0.0, 1.44, 0.22)
+	chama.name = "Chama"
+	no.add_child(chama)
+
+	var luz := OmniLight3D.new()
+	luz.name = "Luz"
+	luz.position = Vector3(0.0, 1.46, 0.34)
+	luz.light_color = Color(1.0, 0.78, 0.48)
+	luz.light_energy = 1.6
+	luz.omni_range = 4.2
+	## Sem sombra: cada tocha projetando sombra de mapa inteiro custa caro e
+	## rende pouco num cômodo que já tem a sombra do sol da cena.
+	luz.shadow_enabled = false
+	no.add_child(luz)
+
+
+## Estandarte: o pano comprido da casa, pendurado na barra.
+##
+## Serve ao salão o que o quadro serve à sala de casa — parede vazia lê como
+## cenário inacabado. Desce 1,6 porque pano curto em parede alta lê como
+## toalha pendurada.
+static func _estandarte(no: Node3D, b: Dictionary) -> void:
+	var barra := LowPoly.abrir()
+	var f := _metal(b)
+	LowPoly.caixa(barra, Vector3(0.0, 1.90, 0.06), Vector3(0.88, 0.08, 0.08), UV,
+		f.lightened(0.10))
+	_peca(no, barra, RetroTexture.material(RetroTexture.laje(43, f)), "Barra")
+
+	var pano := LowPoly.abrir()
+	## Vermelho queimado, o mesmo do toldo de loja em `Fachadas`: é a cor que o
+	## jogo já usa para dizer "isto foi feito por gente", e repeti-la aqui liga o
+	## salão à rua em vez de inventar uma segunda paleta de tecido.
+	var vermelho := Color(0.46, 0.16, 0.14)
+	LowPoly.caixa(pano, Vector3(0.0, 1.12, 0.04), Vector3(0.72, 1.48, 0.05), UV,
+		vermelho)
+	## A barra de baixo é recortada em duas pontas, e o recorte é feito com dois
+	## blocos e não com `LowPoly.ponta`: ponta de altura negativa inverte a face
+	## e o pano fica visível só por trás.
+	for dx: float in [-0.18, 0.18]:
+		LowPoly.caixa(pano, Vector3(dx, 0.30, 0.04), Vector3(0.30, 0.22, 0.05), UV,
+			vermelho.darkened(0.12))
+	## A faixa clara no meio, que é o que se vê de longe.
+	LowPoly.caixa(pano, Vector3(0.0, 1.18, 0.07), Vector3(0.22, 0.90, 0.04), UV,
+		_pano(b).darkened(0.10))
+	_peca(no, pano, RetroTexture.material(RetroTexture.laje(44, vermelho)), "Pano")
 
 
 ## Quadro na parede: moldura e tela. Peça pequena e barata que faz um serviço

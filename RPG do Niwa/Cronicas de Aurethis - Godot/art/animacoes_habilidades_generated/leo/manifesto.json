@@ -17,24 +17,32 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "leo_corte_faminto": {
       "id": "leo_corte_faminto",
-      "nome": "Estocada de Freio",
+      "nome": "Clarão do Juramento",
       "arquivo": "leo_corte_faminto.png",
-      "familia": "golpe_fisico",
+      "familia": "golpe_magico",
       "quadros": 8,
       "largura": 192,
       "altura": 192,
-      "quadro_de_impacto": 3,
+      "quadro_de_impacto": 4,
       "ancora": [
         96,
         168
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "leo_sangria": {
       "id": "leo_sangria",
@@ -51,7 +59,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "leo_fio_de_luto": {
       "id": "leo_fio_de_luto",
@@ -68,7 +80,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        2
+      ]
     },
     "leo_ceifa": {
       "id": "leo_ceifa",
@@ -85,7 +101,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "leo_lamina_muda": {
       "id": "leo_lamina_muda",
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     }
   }
 }

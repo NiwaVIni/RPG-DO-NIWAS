@@ -48,6 +48,8 @@ from PIL import Image, ImageDraw
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PEDIDO = os.path.join(RAIZ, "CLAUDE_ANIMACOES_HABILIDADES.md")
+KIT = os.path.join(RAIZ, "tools", "kit_das_habilidades.json")
+ARQUIVO = os.path.join(RAIZ, "art", "animacoes_habilidades_arquivo_20260917")
 DEST = os.path.join(RAIZ, "art", "animacoes_habilidades_generated")
 IMPORTADO = os.path.join(RAIZ, "art", "importado")
 
@@ -86,66 +88,37 @@ FRASCO_POR_ID = {"antidoto": "antidoto", "mirim_eter": "eter", "mirim_remedio": 
                  "mirim_elixir": "quinta"}
 
 
-# --- Lista do pedido -----------------------------------------------------------
+# --- O kit de verdade ------------------------------------------------------------
 
-def ler_pedido():
+## Ate 17/09/2026 o desenho saia da lista escrita a mao em
+## `CLAUDE_ANIMACOES_HABILIDADES.md`. Quando a sessao das classes refez os kits
+## pela fonte do Final Fantasy, vinte e uma folhas passaram a contar outra
+## historia -- nome trocado, alvo trocado, alcance trocado -- e nenhum teste
+## reclamou, porque o teste comparava a folha com a MESMA lista velha.
+##
+## Agora a fonte e a engine: `tools/kit_das_habilidades.json`, despejado por
+## `godot --headless --path . res://tools/DespejaKit.tscn`. A lista escrita
+## continua valendo para a PROSA (o que cada golpe conta), e nao para os dados.
+## Uma habilidade que sai do jogo some daqui sozinha, sem lista de excecao.
+
+def ler_kit():
+    if not os.path.exists(KIT):
+        raise SystemExit(
+            "falta %s. Rode antes: "
+            "godot --headless --path . res://tools/DespejaKit.tscn" % KIT)
+    with open(KIT, encoding="utf-8") as f:
+        kit = json.load(f)
     herois = []
-    atual = None
-    cab = re.compile(r"^### (.+?) — (.+?) · arma: (\S+)")
-    hab = re.compile(r"^- \*\*(.+?)\*\* \(`(\w+)`, ([^)]+)\) — (.+?) · alvo (\w+), ([^,]+), alcance (\d+)–(\d+)(?: · (.+?))?\s*$")
-    with open(PEDIDO, encoding="utf-8") as f:
-        for linha in f:
-            m = cab.match(linha)
-            if m:
-                atual = {"nome": m.group(1).strip(), "classe": m.group(2).strip(),
-                         "arma": m.group(3).strip(), "habilidades": []}
-                herois.append(atual)
-                continue
-            m = hab.match(linha)
-            if m and atual is not None:
-                atual["habilidades"].append({
-                    "nome": m.group(1), "id": m.group(2), "anel": m.group(3),
-                    "familia_texto": m.group(4).strip(), "alvo": m.group(5),
-                    "area": m.group(6).strip(), "alcance": [int(m.group(7)), int(m.group(8))],
-                    "extra": (m.group(9) or "").strip()})
-    for heroi in herois:
-        heroi["habilidades"] = [h for h in heroi["habilidades"] if h["id"] not in FORA_DO_JOGO]
-        for h in heroi["habilidades"]:
-            h.update(ATUALIZACAO_DE_KIT.get(h["id"], {}))
+    for nome, d in kit.items():
+        herois.append({"nome": nome, "classe": d["classe"], "arma": d["arma"],
+                       "habilidades": d["habilidades"]})
     return herois
 
 
-## Kits refeitos pela fonte FF (sessão HERÓIS GIRD, 16/09/2026) que o pedido em
-## `CLAUDE_ANIMACOES_HABILIDADES.md` ainda não traz. Valem os dados do jogo
-## (`NodeCatalog`). Juka: o antigo escudo lançado virou tiro de 2–3 casas que
-## deixa fragilidade — folha de escudo contaria outra coisa.
-ATUALIZACAO_DE_KIT = {
-    "juka_escudo_lancado": {"nome": "Saque de Couraça", "familia_texto": "FÍSICO",
-                            "alvo": "inimigo", "area": "alvo único", "alcance": [2, 3],
-                            "extra": "deixa fragilidade"},
-}
-## Saíram do jogo no mesmo refazimento: não são desenhadas nem entram no manifesto.
-## As folhas antigas estão em `art/animacoes_habilidades_arquivo_20260917/`.
-FORA_DO_JOGO = {"bill_danca_curva", "bill_lua_cheia"}
-
-
 def familia(h):
-    t = h["familia_texto"].upper()
-    if t.startswith("CURA"):
-        return "cura"
-    if t.startswith("LIMPEZA"):
-        return "limpeza_escudo"
-    if t.startswith("ESCUDO"):
-        return "escudo"
-    if "BENCAO" in t:
-        return "bencao"
-    if "FOCO" in t:
-        return "foco"
-    if t.startswith("FRASCO"):
-        return "frasco"
-    if "MÁGICO" in t or "MAGICO" in t:
-        return "golpe_magico"
-    return "golpe_fisico"
+    ## Quem decide e `AnimacoesHabilidade.familia_de_desenho`, no jogo: a mesma
+    ## regra que a suite usa para cobrar a folha. Aqui so se le a resposta.
+    return h["familia"]
 
 
 def pasta_do_heroi(nome):
@@ -566,10 +539,14 @@ ALVO = (48, 56)
 
 
 def condicao_de(h):
-    for c in PALETA_DA_CONDICAO:
-        if c in h["extra"]:
-            return c
-    if "rouba" in h["extra"]:
+    ## Da ficha, e nao de um texto solto: a condicao e um campo do kit.
+    if h.get("condicao") in PALETA_DA_CONDICAO:
+        return h["condicao"]
+    ## A provocacao nao e uma condicao no alvo, e uma marca em quem usa -- mas
+    ## desenha igual, e e o que a Lamina Arremessada do Leo tem de mais seu.
+    if h.get("provoca"):
+        return "provoca"
+    if h.get("rouba"):
         return "rouba"
     return ""
 
@@ -847,10 +824,88 @@ PROVA = ["bill_fio_torto", "reger_punhalada", "kobbin_escudo_de_aurethis",
          "kobbin_broquel_erguido", "antidoto", "thauan_flecha_farpada"]
 
 
-def main():
-    herois = ler_pedido()
+# --- A lista escrita, refeita pelo kit -------------------------------------------
+
+## `--lista` reescreve a secao "As N habilidades, por heroi" de
+## `CLAUDE_ANIMACOES_HABILIDADES.md` a partir do kit. A PROSA de cada habilidade
+## (a linha de baixo, escrita a mao) e preservada pelo id; so a linha de dados
+## se refaz. Assim a lista deixa de envelhecer calada -- foi ela que, velha,
+## fez vinte e uma folhas contarem outra historia.
+
+FAMILIA_ESCRITA = {
+    "cura": "CURA", "escudo": "ESCUDO", "limpeza_escudo": "LIMPEZA + ESCUDO",
+    "bencao": "APOIO (bênção)", "foco": "APOIO (foco)", "apoio": "APOIO",
+    "frasco": "FRASCO de apoio",
+    "golpe_fisico": "GOLPE FÍSICO", "golpe_magico": "GOLPE MÁGICO",
+}
+
+
+def refazer_lista(herois):
+    with open(PEDIDO, encoding="utf-8") as f:
+        linhas = f.read().split("\n")
+    corte = next(i for i, l in enumerate(linhas) if l.startswith("## As ") and "habilidades, por her" in l)
+    ## A prosa de cada id, para nao se perder no refazimento.
+    prosa = {}
+    for i, l in enumerate(linhas):
+        m = re.match(r"^- \*\*.+?\*\* \(`(\w+)`", l)
+        if m and i + 1 < len(linhas) and linhas[i + 1].startswith("  "):
+            prosa[m.group(1)] = linhas[i + 1]
+
     total = sum(len(h["habilidades"]) for h in herois)
-    print("pedido: %d herois, %d habilidades" % (len(herois), total))
+    saida = ["## As %d habilidades, por herói" % total, "",
+             "Refeita por `tools/gera_animacoes_habilidades.py --lista` a partir de",
+             "`tools/kit_das_habilidades.json`, que sai da engine. A linha de dados de cada",
+             "habilidade NÃO se escreve à mão: mudou o kit, esta lista muda junto. A linha",
+             "de baixo, a prosa, é escrita por gente e fica.", "",
+             "Legenda da família: CURA · ESCUDO · LIMPEZA + ESCUDO · APOIO (bênção/foco) ·",
+             "FRASCO de apoio · GOLPE FÍSICO · GOLPE MÁGICO.", ""]
+    for heroi in sorted(herois, key=lambda h: h["nome"]):
+        saida.append("### %s — %s · arma: %s" % (heroi["nome"], heroi["classe"], heroi["arma"]))
+        for h in heroi["habilidades"]:
+            extra = ""
+            if h.get("condicao"):
+                extra = " · deixa %s" % h["condicao"]
+            elif h.get("limpa"):
+                extra = " · limpa o mal"
+            if h.get("provoca"):
+                extra += " · provoca"
+            if h.get("rouba"):
+                extra += " · rouba vida"
+            saida.append("- **%s** (`%s`, %s) — %s · alvo %s, %s, alcance %d–%d%s  " % (
+                h["nome"], h["id"], h["anel"], FAMILIA_ESCRITA.get(h["familia"], h["familia"]),
+                h["alvo"], h["area"], h["alcance_min"], h["alcance_max"], extra))
+            if h["id"] in prosa:
+                saida.append(prosa[h["id"]])
+        saida.append("")
+    with open(PEDIDO, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(linhas[:corte] + saida).rstrip() + "\n")
+    print("lista refeita: %d habilidades em %s" % (total, os.path.basename(PEDIDO)))
+
+
+def guardar_no_arquivo(heroi, pasta, hid, entrada):
+    import shutil
+    destino = os.path.join(ARQUIVO, heroi)
+    os.makedirs(destino, exist_ok=True)
+    png = os.path.join(pasta, entrada.get("arquivo", hid + ".png"))
+    if os.path.exists(png):
+        shutil.move(png, os.path.join(destino, os.path.basename(png)))
+    for extra in (png + ".import",):
+        if os.path.exists(extra):
+            os.remove(extra)
+    antes = os.path.join(destino, "manifesto_antes.json")
+    guardado = {}
+    if os.path.exists(antes):
+        with open(antes, encoding="utf-8") as f:
+            guardado = json.load(f)
+    guardado[hid] = entrada
+    with open(antes, "w", encoding="utf-8") as f:
+        json.dump(guardado, f, indent=2, ensure_ascii=False)
+
+
+def main():
+    herois = ler_kit()
+    total = sum(len(h["habilidades"]) for h in herois)
+    print("kit: %d herois, %d habilidades" % (len(herois), total))
     previas = None
     ids = None
     if "--prova" in sys.argv:
@@ -858,6 +913,9 @@ def main():
         ids = set(PROVA)
     if "--ids" in sys.argv:
         ids = set(sys.argv[sys.argv.index("--ids") + 1].split(","))
+    if "--lista" in sys.argv:
+        refazer_lista(herois)
+        return
     if previas:
         os.makedirs(previas, exist_ok=True)
     for heroi in herois:
@@ -884,6 +942,7 @@ def main():
                 "quadros": len(quadros), "largura": G * ESCALA, "altura": G * ESCALA,
                 "quadro_de_impacto": impacto, "ancora": [G * ESCALA // 2, CHAO[1] * ESCALA],
                 "alvo": h["alvo"], "area": h["area"], "por_casa": h["area"] != "alvo único",
+                "alcance": [h["alcance_min"], h["alcance_max"]],
             }
             print("  %-9s %-28s %-15s %2d quadros, impacto %d" % (heroi["nome"], h["id"], fam, len(quadros), impacto))
             if previas:
@@ -891,12 +950,22 @@ def main():
                        os.path.join(previas, "prova_%s.gif" % h["id"]),
                        "%s - %s (%s) impacto %d" % (heroi["nome"], h["nome"], fam, impacto))
         if manifesto is not None:
+            ## Habilidade que saiu do jogo leva a folha junto: o PNG vai para o
+            ## arquivo (nunca se apaga arte) e a linha some do manifesto. Sem
+            ## isto a folha orfa continuaria tocando por um id que ninguem usa.
+            if ids is None:
+                vivos = set(x["id"] for x in heroi["habilidades"])
+                for hid in [x for x in manifesto["habilidades"] if x not in vivos]:
+                    guardar_no_arquivo(pasta_do_heroi(heroi["nome"]), pasta, hid,
+                                       manifesto["habilidades"].pop(hid))
+                    print("  %-9s %-28s saiu do jogo -> arquivo" % (heroi["nome"], hid))
+        if manifesto is not None:
             with open(caminho_man, "w", encoding="utf-8") as f:
                 json.dump(manifesto, f, indent=2, ensure_ascii=False)
             with open(os.path.join(pasta, "LEIA-ME.md"), "w", encoding="utf-8") as f:
                 f.write("# %s — animacoes de habilidade\n\n" % heroi["nome"])
-                f.write("Desenhadas por codigo (`tools/gera_animacoes_habilidades.py`), a partir de "
-                        "`CLAUDE_ANIMACOES_HABILIDADES.md`. Folha horizontal, quadros de 192x192, "
+                f.write("Desenhadas por codigo (`tools/gera_animacoes_habilidades.py`), a partir do kit "
+                        "de verdade em `tools/kit_das_habilidades.json`. Folha horizontal, quadros de 192x192, "
                         "alfa binario. Ancora: chao do alvo em (96,168). `por_casa`: tocar a folha "
                         "em cada casa da area.\n\n| id | nome | familia | quadros | impacto |\n|---|---|---|---|---|\n")
                 for hid, e in manifesto["habilidades"].items():

@@ -17,7 +17,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        4
+      ]
     },
     "acorde_medido": {
       "id": "acorde_medido",
@@ -34,7 +38,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "thauan_tiro_medido": {
       "id": "thauan_tiro_medido",
@@ -51,7 +59,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        3
+      ]
     },
     "thauan_flecha_dupla": {
       "id": "thauan_flecha_dupla",
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "thauan_chuva_de_flechas": {
       "id": "thauan_chuva_de_flechas",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        3
+      ]
     },
     "thauan_tiro_de_cobertura": {
       "id": "thauan_tiro_de_cobertura",
@@ -102,7 +122,11 @@
       ],
       "alvo": "tile",
       "area": "linha 3",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
     }
   }
 }

@@ -28,15 +28,22 @@ Os efeitos atuais são procedurais (malha + Label3D, aditivos, PS1). Desde 13/09
 - **Prioridade sugerida:** (1) as famílias ESCUDO (15) e CURA (4) e APOIO (6), (2) os remates e golpes de área, (3) o resto por herói.
 - **Antes de qualquer `--import`**, avise as sessões (Direção 1a e classes) e espere o "pode". Não grave em `scripts/` nem em `scenes/`.
 
-## As 109 habilidades, por herói
-Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUDO · FRASCO de apoio · GOLPE FÍSICO · GOLPE MÁGICO.
+## As 107 habilidades, por herói
+
+Refeita por `tools/gera_animacoes_habilidades.py --lista` a partir de
+`tools/kit_das_habilidades.json`, que sai da engine. A linha de dados de cada
+habilidade NÃO se escreve à mão: mudou o kit, esta lista muda junto. A linha
+de baixo, a prosa, é escrita por gente e fica.
+
+Legenda da família: CURA · ESCUDO · LIMPEZA + ESCUDO · APOIO (bênção/foco) ·
+FRASCO de apoio · GOLPE FÍSICO · GOLPE MÁGICO.
 
 ### Alan — Machinista (DPS Ranged) · arma: pistola
 - **Disparo Rapina** (`disparo_rapina`, assinatura) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4  
   Um tiro curto que rouba calor do alvo e devolve fôlego ao atirador.
 - **Tiro em Cadência** (`alan_labareda`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4  
   Dois disparos secos, um atrás do outro, sem tirar o olho da mira.
-- **Broca de Ar** (`alan_asa_de_brasa`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3 · deixa fragilidade  
+- **Broca de Ar** (`alan_asa_de_brasa`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3  
   A ferramenta pesada morde a placa de perto e deixa o rombo aberto.
 - **Dispersor Tóxico** (`alan_bafo`, anel 4) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 1–3 · deixa veneno  
   Um leque de carga suja que fica no ar e entra por onde der.
@@ -54,41 +61,37 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
   Um corte de esguelha que nao fere ninguem: para no ar e endurece diante de um aliado.
 - **Repique** (`bill_repique`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–2  
   A lamina bate de chapa e volta pelo mesmo caminho. E o unico ataque da roda dele, e e o que acende a marca da Meia-Lua.
-- **Danca Curva** (`bill_danca_curva`, anel 5) — ESCUDO · alvo tile, cruz 1, alcance 0–1 · deixa guarda  
-  Gira com o gume baixo e fecha um circulo de guarda em volta de si e de quem estiver colado nele.
-- **Lua Cheia** (`bill_lua_cheia`, anel 6) — ESCUDO · alvo tile, losango 1, alcance 0–3 · deixa guarda  
-  O arco inteiro, aberto de longe: cobre um grupo de aliados que esteja longe dele.
-- **Crescente Dobrado** (`bill_crescente_dobrado`, anel 7) — ESCUDO · alvo aliado, alvo único, alcance 1–3 · deixa guarda  
+- **Crescente Dobrado** (`bill_crescente_dobrado`, anel 5) — ESCUDO · alvo aliado, alvo único, alcance 1–3 · deixa guarda  
   A lamina passa duas vezes no mesmo arco e deixa duas cascas de guarda, uma sob a outra. E a protecao mais forte que ele poe em uma pessoa so.
-- **Anteparo de Lua Nova** (`bill_lua_nova`, anel 7) — ESCUDO · alvo tile, cruz 2, alcance 0–3 · deixa guarda  
+- **Anteparo de Lua Nova** (`bill_lua_nova`, anel 6) — ESCUDO · alvo tile, cruz 2, alcance 0–3 · deixa guarda  
   O gume some no escuro e a formacao inteira amanhece coberta. E o maior anteparo do jogo, e nao fecha ferida nenhuma: cura e do Reger.
 
 ### Bradesko — Aritmético (DPS Mágico) · arma: rapieira
 - **Corte Ardente** (`corte_ardente`, assinatura) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1  
   O gume sai quente e o corte continua queimando.
-- **Contagem Simples** (`bradesco_estocada_quente`, anel 2) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 1–3  
+- **Conta dos Primos** (`bradesco_estocada_quente`, anel 2) — GOLPE MÁGICO · alvo tile, regra_nivel_primo, alcance 0–0  
   A conta mais barata que ele sabe, e por isso a que ele nunca para de fazer.
-- **Múltiplo de Três** (`bradesco_faisca`, anel 3) — GOLPE MÁGICO · alvo tile, cruz 1, alcance 1–4  
+- **Múltiplo de Três** (`bradesco_faisca`, anel 3) — GOLPE MÁGICO · alvo tile, regra_nivel_3, alcance 0–0  
   Resolve para os três lados de uma vez.
-- **Progressão Reta** (`bradesco_bote_reto`, anel 4) — GOLPE MÁGICO · alvo tile, linha 3, alcance 1–4  
+- **Múltiplo de Quatro** (`bradesco_bote_reto`, anel 4) — GOLPE MÁGICO · alvo tile, regra_nivel_4, alcance 0–0  
   A sequência entra pela fila e não para no primeiro.
-- **Teorema do Campo** (`bradesco_incendio_curto`, anel 5) — GOLPE MÁGICO · alvo tile, losango 2, alcance 1–4  
+- **Múltiplo de Cinco** (`bradesco_incendio_curto`, anel 5) — GOLPE MÁGICO · alvo tile, regra_nivel_5, alcance 0–0  
   Cobre tanto chão quanto a maior invocação do jogo, por menos da metade do preço — e acerta fraco em cada um. A conta vale pela largura, não pelo número.
-- **Resto Zero** (`bradesco_gume_branco`, anel 6) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 1–2 · deixa fragilidade  
+- **Medida da Altura** (`bradesco_gume_branco`, anel 6) — GOLPE MÁGICO · alvo tile, regra_altura_3, alcance 0–0  
   A única vez que ele concentra a conta num alvo só — e para isso precisa chegar perto.
 
 ### Gabideus — Marauder de Retalhação (Tank) · arma: chicote
 - **Laço Longo** (`laco_longo`, assinatura) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3  
   O açoite chega onde o braço não chega.
-- **Estalo de Aviso** (`gabideus_estalo`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–2 · deixa fragilidade  
+- **Laçada de Aviso** (`gabideus_estalo`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–3 · provoca  
   O estalo que chama a briga para ele, e abre a guarda de quem atende.
-- **Laço de Puxada** (`gabideus_laco`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–3 · deixa lentidao  
+- **Fúria de Couro** (`gabideus_laco`, anel 3) — APOIO (bênção) · alvo aliado, alvo único, alcance 0–0 · deixa bencao  
   O acoite enrola e segura: o alvo fica preso onde ele quer.
-- **Couro Tensionado** (`gabideus_chibata`, anel 4) — ESCUDO · alvo aliado, alvo único, alcance 0–1 · deixa guarda  
+- **Couro Tensionado** (`gabideus_chibata`, anel 4) — ESCUDO · alvo aliado, alvo único, alcance 0–0 · deixa guarda  
   Ele se planta e endurece antes de levar. A guarda e nele mesmo.
 - **Rodada de Açoite** (`gabideus_vendaval`, anel 5) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 1–2  
   Gira o chicote na altura da cintura e acerta todos em volta de uma vez.
-- **Troco em Dobro** (`gabideus_rodopio`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–2  
+- **Açoite de Tormenta** (`gabideus_rodopio`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–2  
   O revide, e o maior numero dele — cobrado de perto, de quem chegou perto.
 
 ### Juka — Atirador (DPS Ranged) · arma: rifle
@@ -96,19 +99,19 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
   Apoia o rifle no ombro e dispara contra a junta da armadura.
 - **Tiro na Perna** (`juka_encontrao`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4 · deixa lentidao  
   O tiro entra na coxa e tira o passo: o alvo continua de pé, mas não chega a lugar nenhum.
-- **Tiro no Braço** (`juka_muro_vivo`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4 · deixa fragilidade  
+- **Tiro no Braço** (`juka_muro_vivo`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4 · deixa cegueira  
   Acerta o braço que segura a guarda. O alvo passa a se defender pior do que sabe.
-- **Passo de Contrabandista** (`juka_escudo_lancado`, anel 4) — ESCUDO · alvo aliado, alvo único, alcance 0–1 · deixa guarda  
+- **Saque de Couraça** (`juka_escudo_lancado`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3 · deixa fragilidade  
   Escolhe a pedra certa antes de trocar tiro. Quem atira de abrigo apanha menos.
-- **Saque de Estrada** (`juka_pedra_angular`, anel 5) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3 · rouba item  
+- **Saque de Estrada** (`juka_pedra_angular`, anel 5) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3 · rouba vida  
   O tiro serve para abrir a bolsa alheia: acertou, o que o alvo carregava passa a ser do grupo.
-- **Rajada** (`juka_baluarte`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4 · 4 golpes  
+- **Rajada** (`juka_baluarte`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4  
   Quatro tiros no mesmo fôlego, cada um levando um quarto do estrago. Cada tiro acerta por conta própria — é raro errar tudo, e o crítico aparece quatro vezes mais fácil.
 
 ### Kobbin — Orador (DPS Ranged) · arma: megafone
 - **Grito de Praça** (`grito_de_praca`, assinatura) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 1–2  
   O sopro sai do megafone e bate na laje e no peito de quem estava perto.
-- **Elogio Público** (`kobbin_escudo_de_aurethis`, anel 2) — APOIO (bencao) · alvo aliado, alvo único, alcance 1–3 · deixa bencao  
+- **Elogio Público** (`kobbin_escudo_de_aurethis`, anel 2) — APOIO (bênção) · alvo aliado, alvo único, alcance 1–3 · deixa bencao  
   Diz em voz alta, para todos ouvirem, o que o outro fez de melhor. Quem e elogiado na frente da tropa bate mais forte no turno seguinte.
 - **Ameaça Velada** (`kobbin_investida_de_ferro`, anel 3) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 1–3 · deixa cegueira  
   Nao grita: conta baixinho o que costuma acontecer com quem insiste. O inimigo passa a errar a mira, e o braco dele sai quase pela metade.
@@ -124,9 +127,9 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
   A lâmina entra pelo vão da formação e alcança quem está atrás.
 - **Punhalada Oportuna** (`lu_estocada_longa`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1  
   Entra no instante em que o alvo expoe o flanco, e sai antes de ele fechar. Barata e sem recarga longa: e com ela que a rodada dela comeca.
-- **Varredura Baixa** (`lu_varredura`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1 · deixa lentidao  
+- **Punhal Arremessado** (`lu_varredura`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4  
   Corta abaixo do joelho. Nao derruba, e nao e para derrubar — quem levou continua agindo, so nao alcanca mais quem estava fugindo dela.
-- **Finta** (`lu_bencao_do_alvorecer`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–3 · deixa cegueira  
+- **Mão Leve** (`lu_bencao_do_alvorecer`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1 · rouba vida  
   Um amago de golpe que nao vem. O inimigo se compromete com a defesa errada e passa a bater quase pela metade — o unico alcance longo que ela tem, e ele nao serve para ferir.
 - **Roda de Punhais** (`lu_lanca_do_alvorecer`, anel 5) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 0–0  
   Gira no lugar com as duas laminas abertas e pega todo mundo que estava colado. E o turno em que estar cercada deixa de ser problema e vira conta.
@@ -136,25 +139,25 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
 ### Lucca — Invocador (DPS Mágico) · arma: livro
 - **Página Errada** (`pagina_errada`, assinatura) — GOLPE MÁGICO · alvo tile, losango 1, alcance 1–4  
   Lê o trecho que não devia e alguma coisa acontece.
-- **Duende** (`lucca_chamado_duende`, anel 2) — APOIO (bencao) · alvo tile, cruz 1, alcance 1–4 · deixa bencao  
+- **Duende** (`lucca_chamado_duende`, anel 2) — APOIO (bênção) · alvo tile, cruz 1, alcance 1–4 · deixa bencao  
   Um duende atravessa a linha aliada soprando po de cristal e deixa o braco mais firme — nao fecha ferida, que isso e do Reger. E a pagina mais barata do pacto, e a unica que cabe em todo turno.
-- **Morana** (`lucca_chamado_shiva`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa pes_de_gelo  
+- **Morana** (`lucca_chamado_shiva`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Geada Fina. O ar congela antes de tocar o chao, e quem estava correndo passa a arrastar os pes: nao perde o turno, perde o campo.
-- **Perun** (`lucca_chamado_perun`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa cegueira  
+- **Perun** (`lucca_chamado_perun`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Trovao de Perun. O clarao vem antes do trovao — quem olhou para cima erra a mira, e o golpe fisico dele sai quase pela metade.
-- **Surt** (`lucca_pagina_marcada`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa queimadura  
+- **Surt** (`lucca_pagina_marcada`, anel 2) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Chao em Brasa. A fera de fogo cai sobre a area e deixa o chao queimando. Bate menos que Morana e Perun de proposito: a queimadura cobra a diferenca nos dois turnos seguintes.
 - **Sylph** (`lucca_nota_de_rodape`, anel 3) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa silencio  
   Sopro Calado. O espirito do ar entra pela boca de quem conjura, e a magia do alvo passa a sair pela metade. E a resposta do Lucca a um mago inimigo.
-- **Titan** (`lucca_chamado_titan`, anel 3) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa fragilidade  
+- **Titan** (`lucca_chamado_titan`, anel 3) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Chao Partido. O punho arrebenta o chao sob os pes do inimigo e a guarda dele racha junto: o proximo golpe de qualquer aliado entra vinte por cento mais fundo.
 - **Carbunculo** (`lucca_chamado_carbunculo`, anel 3) — APOIO (foco) · alvo tile, cruz 1, alcance 0–4 · deixa foco  
   Brilho da Joia. Na fonte ela devolve magia, e reflexo este jogo nao tem — aqui a joia empurra o arcano de quem esta perto. Nao cura nada: o que ela entrega e o Foco.
-- **Fada** (`lucca_erro_util`, anel 3) — APOIO (bencao) · alvo tile, losango 1, alcance 1–4 · deixa bencao  
+- **Fada** (`lucca_erro_util`, anel 3) — APOIO (bênção) · alvo tile, losango 1, alcance 1–4 · deixa bencao  
   Po de Asa. Asas de vidro passam raso pela formacao e quem estiver no losango bate mais forte. Nao fecha ferida: a fada anima, e cura e do Reger.
 - **Golem** (`lucca_ultimo_capitulo`, anel 4) — ESCUDO · alvo tile, losango 2, alcance 0–4 · deixa guarda  
   Parede Viva. O colosso nao ataca: senta no meio da formacao e vira parede para todo mundo atras dele. Cobre a maior area de apoio do jogo e soma guarda a quem ja estava inteiro.
-- **Lich** (`lucca_chamado_lich`, anel 4) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4 · deixa veneno  
+- **Lich** (`lucca_chamado_lich`, anel 4) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Podridao Lenta. O que desce nao e golpe, e apodrecimento: o veneno come vida por tres turnos, e e o unico dano do Lucca que continua depois que ele ja andou.
 - **Salamandra** (`lucca_chamado_salamandra`, anel 4) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
   Lingua de Fogo. Sem truque e sem condicao: e a chama mais bruta que o pacto tem, e existe para o turno em que nao ha nada a preparar.
@@ -172,7 +175,7 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
 ### Léo — Paladino Muralha (Tank) · arma: espada_longa
 - **Ronda do Juramento** (`ceifa`, assinatura) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 0–0  
   A espada varre um círculo em volta dos pés: quem está colado nele apanha.
-- **Estocada de Freio** (`leo_corte_faminto`, anel 2) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1 · deixa lentidao  
+- **Clarão do Juramento** (`leo_corte_faminto`, anel 2) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 1–3  
   Nao e para ferir, e para parar: a ponta entra na coxa de quem vinha correndo e o passo seguinte dele encolhe.
 - **Lâmina Arremessada** (`leo_sangria`, anel 3) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–4 · provoca  
   A unica coisa que ele alcanca longe. Solta a lamina, ela vai, e volta para a mao — e a muralha deixa de ser inutil contra quem se recusa a chegar perto.
@@ -197,18 +200,18 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
 - **Queda dos Céus** (`mv_desafinada`, anel 6) — GOLPE FÍSICO · alvo tile, linha 3, alcance 1–4 · deixa cegueira  
   Na fonte ela sai nas quatro direcoes e cobre cinco casas — aqui e uma LINHA aberta a frente, que e a mesma ideia numa grade que ja sabe desenhar linha. O maior golpe dela, e o unico que pega fila inteira.
 
-### Mirim — Alquimista (Healer) · arma: frascos
-- **Antídoto** (`antidoto`, assinatura) — FRASCO de apoio · alvo aliado, alvo único, alcance 0–2  
+### Mirim — Alquimista (Alquimista) · arma: frascos
+- **Antídoto** (`antidoto`, assinatura) — FRASCO de apoio · alvo aliado, alvo único, alcance 0–2 · limpa o mal  
   Um frasco verde jogado em quem precisa. Veneno, queimadura, cegueira: tudo que é ruim sai, e o que era bom fica. Não cura vida.
 - **Éter** (`mirim_eter`, anel 2) — FRASCO de apoio · alvo aliado, alvo único, alcance 1–3  
   Um frasco azul jogado na mao de quem conjura. Devolve vinte de anima. Nao fecha ferida.
-- **Remédio** (`mirim_remedio`, anel 3) — FRASCO de apoio · alvo tile, losango 1, alcance 0–3  
+- **Remédio** (`mirim_remedio`, anel 3) — FRASCO de apoio · alvo tile, losango 1, alcance 0–3 · limpa o mal  
   Estoura um frasco de ervas amargas no meio da formacao. Veneno, queimadura, cegueira: tudo que e ruim sai de quem esta no losango, e o que era bom fica. Nao cura vida.
-- **Água Benta** (`mirim_agua_benta`, anel 4) — FRASCO de apoio · alvo aliado, alvo único, alcance 0–3 · deixa foco  
+- **Água Benta** (`mirim_agua_benta`, anel 4) — FRASCO de apoio · alvo aliado, alvo único, alcance 0–3 · limpa o mal  
   Na fonte, a agua benta devolve a voz a quem foi calado. Tira o mal de um aliado e deixa a magia dele vinte por cento maior por tres turnos. Nao cura vida.
 - **Éter Concentrado** (`mirim_eter_concentrado`, anel 5) — FRASCO de apoio · alvo aliado, alvo único, alcance 1–3  
   O mesmo eter, destilado tres vezes. Devolve cinquenta de anima de uma vez. Nao fecha ferida.
-- **Quintessência** (`mirim_elixir`, anel 6) — FRASCO de apoio · alvo aliado, alvo único, alcance 1–3  
+- **Quintessência** (`mirim_elixir`, anel 6) — FRASCO de apoio · alvo aliado, alvo único, alcance 1–3 · limpa o mal  
   O frasco guardado para o pior momento. Enche a anima inteira de um aliado e tira todo mal de cima dele. Nao cura vida: cura e so do Reger.
 
 ### Niwa — Samurai (DPS Físico) · arma: katana
@@ -253,10 +256,10 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
 - **Queda da Serpe** (`ronin_lamina_erguida`, anel 6) — GOLPE FÍSICO · alvo tile, losango 1, alcance 2–4 · deixa queimadura  
   Salta alto e desce em fogo sobre o alvo e sobre quem estiver em volta dele. O golpe maior do lanceiro, e o unico de area que cai a distancia.
 
-### Thauan — Bardo de Suporte (Healer) · arma: violao
+### Thauan — Bardo de Suporte (Suporte) · arma: violao
 - **Acorde Medido** (`acorde_medido`, assinatura) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 2–4  
   Dedilha uma nota seca que atravessa o campo e quebra a concentração do alvo.
-- **Balada de Coragem** (`thauan_tiro_medido`, anel 2) — APOIO (bencao) · alvo tile, cruz 1, alcance 0–3 · deixa bencao  
+- **Balada de Coragem** (`thauan_tiro_medido`, anel 2) — APOIO (bênção) · alvo tile, cruz 1, alcance 0–3 · deixa bencao  
   O refrao que a tropa canta junto. Quem esta na cruz em volta do alvo bate vinte por cento mais forte, e ninguem ganha vida com isso: a cancao anima, nao fecha ferida.
 - **Acorde Dissonante** (`thauan_flecha_dupla`, anel 3) — GOLPE MÁGICO · alvo inimigo, alvo único, alcance 2–4 · deixa veneno  
   A nota errada de proposito, tocada na cara de quem nao devia ouvir. Bate pouco na hora e continua doendo por tres turnos.
@@ -274,10 +277,9 @@ Legenda da família: CURA · ESCUDO · APOIO (bênção/foco) · LIMPEZA + ESCUD
   O primeiro golpe da primeira forma: rapido, barato e sem recarga longa. E com ele que a sequencia do monge comeca.
 - **Postura da Terra** (`tico_aurora`, anel 3) — ESCUDO · alvo aliado, alvo único, alcance 0–0 · deixa guarda  
   Planta os pes, fecha a guarda e deixa o golpe vir. Nao cura: e o turno em que o monge decide apanhar menos em vez de bater.
-- **Punho Demolidor** (`tico_mao_que_fecha`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1 · deixa fragilidade  
+- **Punho Demolidor** (`tico_mao_que_fecha`, anel 4) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1 · deixa veneno  
   O golpe que desmonta a guarda: entra onde a armadura cede e deixa a guarda aberta para quem vier depois.
 - **Quebra-Rocha** (`tico_julgamento_claro`, anel 5) — GOLPE FÍSICO · alvo tile, cruz 1, alcance 0–0  
   Bate o punho no chao e a onda pega todo mundo que estava colado nele. E o que tira o monge de um cerco.
-- **Chute Tornado** (`tico_manto_de_manha`, anel 6) — GOLPE FÍSICO · alvo tile, losango 1, alcance 1–1  
+- **Chute Tornado** (`tico_manto_de_manha`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1  
   O golpe final da sequencia: gira e acerta o alvo e quem estiver em volta dele. O maior numero do monge, e a recarga mais longa.
-

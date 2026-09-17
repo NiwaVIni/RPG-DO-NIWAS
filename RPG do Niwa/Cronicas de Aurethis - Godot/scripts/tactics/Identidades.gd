@@ -288,8 +288,8 @@ const HEROIS := {
 			"id": "nota_sustentada", "nome": "Luz de Amparo", "elemento": Elements.LUZ,
 			"descricao": "A luz abre em volta dela e endurece diante de quem está ao alcance do escudo.",
 			"custo_mp": 10.0, "alcance_min": 0, "alcance_max": 2, "recarga": 2,
-			"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "mp",
-			"poder": 0.10, "condicao": "guarda", "fx": "cura", "cor": Color(0.96, 0.90, 0.62),
+			"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "apoio",
+			"poder": 0.0, "condicao": "guarda", "fx": "escudo", "cor": Color(0.96, 0.90, 0.62),
 		},
 	},
 	"Lucca": {

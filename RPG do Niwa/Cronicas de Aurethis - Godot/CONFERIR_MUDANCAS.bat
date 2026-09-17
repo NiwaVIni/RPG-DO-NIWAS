@@ -28,8 +28,8 @@ echo   ================================================================
 echo    CRONICAS DE AURETHIS - conferir as mudancas de 11 e 12/09
 echo   ================================================================
 echo.
-echo    [1]  As cinco suites de teste                 (~5 min)
-echo         Deve dar 1336 e ZERO falhas.
+echo    [1]  As sete suites de teste                  (~6 min)
+echo         Deve dar 1373 e ZERO falhas.
 echo.
 echo    [2]  O BILL aparece? O retrato do RONIN e o rosto?   (~1 min)
 echo         Folha do elenco: os dezesseis, com retrato e poses.
@@ -73,15 +73,17 @@ rem ---------------------------------------------------------------------------
 :SUITES
 cls
 echo.
-echo   As seis suites. Cada uma termina com "N passou, M falhou".
+echo   As sete suites. Cada uma termina com "N passou, M falhou".
 echo   Qualquer FALHA aparece no texto com o nome do que falhou.
 echo.
-for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests) do (
+for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests) do (
   echo   ---------------- %%S ----------------
   "%GODOT%" --headless --path . res://tests/%%S.tscn 2>nul | findstr /C:"passou" /C:"FALHA"
   echo.
 )
-echo   Esperado em 15/09: 429 + 344 + 45 + 449 + 37 + 32 = 1336, e ZERO falhas.
+echo   Esperado em 17/09: 434 + 344 + 59 + 449 + 37 + 32 + 18 = 1373, sem falha.
+echo   A AnimacoesTests entrou nesta lista hoje: e ela que pega quando um
+echo   desenho de habilidade deixa de bater com o que a habilidade faz.
 echo   Se aparecer um numero diferente com zero falhas, alguem acrescentou
 echo   teste - o que importa e o ZERO.
 echo.

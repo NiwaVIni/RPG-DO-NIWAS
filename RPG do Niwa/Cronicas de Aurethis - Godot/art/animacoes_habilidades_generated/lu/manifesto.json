@@ -17,7 +17,11 @@
       ],
       "alvo": "tile",
       "area": "linha 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "lu_estocada_longa": {
       "id": "lu_estocada_longa",
@@ -34,11 +38,15 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "lu_varredura": {
       "id": "lu_varredura",
-      "nome": "Varredura Baixa",
+      "nome": "Punhal Arremessado",
       "arquivo": "lu_varredura.png",
       "familia": "golpe_fisico",
       "quadros": 8,
@@ -51,11 +59,15 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "lu_bencao_do_alvorecer": {
       "id": "lu_bencao_do_alvorecer",
-      "nome": "Finta",
+      "nome": "Mão Leve",
       "arquivo": "lu_bencao_do_alvorecer.png",
       "familia": "golpe_fisico",
       "quadros": 8,
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "lu_lanca_do_alvorecer": {
       "id": "lu_lanca_do_alvorecer",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "lu_estandarte": {
       "id": "lu_estandarte",
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     }
   }
 }

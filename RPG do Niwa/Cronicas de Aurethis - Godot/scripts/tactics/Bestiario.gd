@@ -146,6 +146,9 @@ const USOS_DE_HABILIDADE := 3
 ## Eco. Se fosse ao contrário, criar um suporte exigiria uma família nova só
 ## para ele, e o bestiario cresceria por fora em vez de por dentro.
 static func habilidade_de(ed: EnemyData) -> TacticalSkill:
+	var propria := TacticalSkillbook.do_inimigo(ed.enemy_name)
+	if propria != null:
+		return propria
 	var s := TacticalSkillbook.do_papel(papel_de(ed))
 	return s if s != null else TacticalSkillbook.da_familia(ed.family)
 
@@ -156,10 +159,19 @@ static func habilidade_de(ed: EnemyData) -> TacticalSkill:
 ## de tudo, senão o papel volta a ser etiqueta na ficha.
 static func habilidades_de(ed: EnemyData) -> Array[TacticalSkill]:
 	var saida: Array[TacticalSkill] = []
+	## A própria vem na frente de tudo: ela é o que separa este bicho dos irmãos
+	## de ficha igual.
+	var propria := TacticalSkillbook.do_inimigo(ed.enemy_name)
+	if propria != null:
+		saida.append(propria)
 	var p := TacticalSkillbook.do_papel(papel_de(ed))
 	if p != null:
 		saida.append(p)
 	for s: TacticalSkill in TacticalSkillbook.todas_da_familia(ed.family):
+		saida.append(s)
+	## E as magias do papel por último: elas ampliam o repertório, não substituem
+	## o que o bicho já era.
+	for s: TacticalSkill in TacticalSkillbook.magias_do_papel(papel_de(ed)):
 		saida.append(s)
 	return saida
 

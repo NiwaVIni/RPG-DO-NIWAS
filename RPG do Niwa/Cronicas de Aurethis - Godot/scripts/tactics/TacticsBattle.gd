@@ -500,7 +500,7 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		if quem == null or not quem.is_alive():
 			continue
 		var aliado_meu := quem.is_ally == atual.is_ally
-		if s.tipo == "cura" or s.tipo == "mp":
+		if s.eh_apoio():
 			if aliado_meu:
 				atingidos.append(quem)
 		elif not aliado_meu or s.fogo_amigo:
@@ -519,13 +519,15 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		if alvo == null or not alvo.is_alive():
 			continue
 		var mesmo_time := alvo.is_ally == atual.is_ally
-		if s.tipo == "cura" or s.tipo == "mp":
+		if s.eh_apoio():
 			## Apoio só pega o próprio time — mirar num inimigo com Bálsamo é
 			## erro de mira, não uma jogada.
 			if not mesmo_time:
 				continue
 			var gc: TacticalCombat.Golpe
-			if s.tipo == "mp":
+			if s.tipo == "apoio":
+				gc = TacticalCombat.resolver_apoio(alvo)
+			elif s.tipo == "mp":
 				gc = TacticalCombat.resolver_mp(alvo, s.poder)
 			elif s.enche_vida:
 				gc = TacticalCombat.resolver_cura_fixa(alvo, alvo.max_hp)

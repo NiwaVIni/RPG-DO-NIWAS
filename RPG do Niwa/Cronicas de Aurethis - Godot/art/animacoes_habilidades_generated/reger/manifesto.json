@@ -17,7 +17,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        4
+      ]
     },
     "duas_luas": {
       "id": "duas_luas",
@@ -34,7 +38,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        3
+      ]
     },
     "reger_passo_de_sombra": {
       "id": "reger_passo_de_sombra",
@@ -51,7 +59,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "reger_gume_duplo": {
       "id": "reger_gume_duplo",
@@ -68,7 +80,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "reger_noite_curta": {
       "id": "reger_noite_curta",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "losango 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
     },
     "reger_carteada": {
       "id": "reger_carteada",
@@ -102,7 +122,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        4
+      ]
     }
   }
 }

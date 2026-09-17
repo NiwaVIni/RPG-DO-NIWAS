@@ -17,7 +17,11 @@
       ],
       "alvo": "tile",
       "area": "linha 3",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
     },
     "niwa_lasca": {
       "id": "niwa_lasca",
@@ -34,7 +38,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "niwa_geada": {
       "id": "niwa_geada",
@@ -51,7 +59,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "niwa_estilhaco": {
       "id": "niwa_estilhaco",
@@ -68,7 +80,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "niwa_inverno": {
       "id": "niwa_inverno",
@@ -85,7 +101,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        0
+      ]
     },
     "niwa_mudez_branca": {
       "id": "niwa_mudez_branca",
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
     }
   }
 }

@@ -17,7 +17,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "corte_de_passagem": {
       "id": "corte_de_passagem",
@@ -34,7 +38,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
     },
     "bill_meia_lua": {
       "id": "bill_meia_lua",
@@ -51,7 +59,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "bill_repique": {
       "id": "bill_repique",
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "bill_crescente_dobrado": {
       "id": "bill_crescente_dobrado",
@@ -85,7 +101,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "bill_lua_nova": {
       "id": "bill_lua_nova",
@@ -102,7 +122,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 2",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        0,
+        3
+      ]
     }
   }
 }

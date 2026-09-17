@@ -56,6 +56,42 @@ static func recarregar() -> void:
 	_lido = false
 
 
+## A FAMÍLIA de desenho de uma habilidade, e a ÁREA que ela cobre, ditas em uma
+## só regra. Moram aqui, e não na ferramenta que desenha, porque duas pessoas
+## precisam da mesma resposta: a ferramenta, quando escolhe o pincel, e a suíte,
+## quando cobra que a folha ainda conte o que a habilidade faz. Enquanto a regra
+## esteve escrita só do lado de fora (na lista de `CLAUDE_ANIMACOES_HABILIDADES.md`),
+## vinte e uma folhas envelheceram caladas.
+static func familia_de_desenho(s: TacticalSkill, arma: String) -> String:
+	if s == null:
+		return ""
+	if s.tipo == "cura":
+		return "cura"
+	## O frasco é a ARMA do alquimista: a roda inteira dele sai do vidro, mesmo
+	## a parte que hoje só limpa condição. Sem esta linha, metade da roda perde
+	## o frasco e vira um anel de apoio genérico.
+	if s.fx == "frasco" or (arma == "frascos" and s.eh_apoio()):
+		return "frasco"
+	if s.fx == "escudo":
+		return "limpeza_escudo" if s.limpa else "escudo"
+	if s.fx == "apoio":
+		return s.condicao if s.condicao in ["bencao", "foco"] else "apoio"
+	return "golpe_magico" if s.tipo == "magico" else "golpe_fisico"
+
+
+## Em texto, do jeito que o manifesto guarda. As formas do Aritmético do
+## Bradesko (`regra_*`) escolhem as casas por uma conta, e não por um desenho
+## fixo: não têm tamanho, e por isso saem sem número.
+static func area_de_desenho(s: TacticalSkill) -> String:
+	if s == null:
+		return ""
+	if s.forma == "unico":
+		return "alvo único"
+	if s.forma.begins_with("regra_"):
+		return s.forma
+	return "%s %d" % [s.forma, s.tamanho]
+
+
 static func tem(id: String) -> bool:
 	return id != "" and indice().has(id)
 

@@ -17,7 +17,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "kobbin_broquel_erguido": {
       "id": "kobbin_broquel_erguido",
@@ -34,7 +38,11 @@
       ],
       "alvo": "aliado",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "grito_de_praca": {
       "id": "grito_de_praca",
@@ -51,7 +59,11 @@
       ],
       "alvo": "tile",
       "area": "cruz 1",
-      "por_casa": true
+      "por_casa": true,
+      "alcance": [
+        1,
+        2
+      ]
     },
     "kobbin_investida_de_ferro": {
       "id": "kobbin_investida_de_ferro",
@@ -68,7 +80,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "kobbin_juramento_de_pedra": {
       "id": "kobbin_juramento_de_pedra",
@@ -85,7 +101,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     },
     "kobbin_ferro_batido": {
       "id": "kobbin_ferro_batido",
@@ -102,7 +122,11 @@
       ],
       "alvo": "inimigo",
       "area": "alvo único",
-      "por_casa": false
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
     }
   }
 }
