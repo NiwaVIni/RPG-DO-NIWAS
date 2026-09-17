@@ -48,6 +48,7 @@ func _ready() -> void:
 	_teste_recarga_bloqueia_e_libera()
 	_teste_itens_da_bolsa()
 	_teste_efeito_diz_o_que_a_habilidade_faz()
+	_teste_as_habilidades_seguem_a_fonte()
 	_teste_elenco_de_dezesseis()
 	_teste_substituicao_em_campo()
 	_teste_orcamento_das_armas()
@@ -1324,6 +1325,113 @@ func _condicoes_apos_cancao(s: TacticalSkill) -> Array[String]:
 	for a: Condicoes.Ativa in ferido.condicoes:
 		ids.append(a.id)
 	return ids
+
+
+func _teste_as_habilidades_seguem_a_fonte() -> void:
+	print("\n[as habilidades fazem o que a classe faz no Final Fantasy]")
+
+	## Cliente, 16/09/2026: cada habilidade faz o que a classe faz na fonte (XIV,
+	## ou Tactics quando so existe la), com nome proprio e sem cura fora do Reger.
+	## Tres delas pediram regra nova no motor, e e isso que se cobra aqui.
+
+	## O ARITMETICO de Tactics nao mira: a magia cai em TODO MUNDO que cumpre a
+	## regra, amigo ou inimigo, e em mais ninguem.
+	var g := _grade([".....", ".....", "....."])
+	var b := TacticsBattle.new(SEMENTE)
+	b.grid = g
+	b.mapa = {"segredos": {}}
+	var conta := _unidade("Conta", true, Vector2i(0, 1))
+	conta.level = 7
+	conta.mp = 99.0
+	conta.max_mp = 99.0
+	var amigo_8 := _unidade("Amigo8", true, Vector2i(4, 0))
+	amigo_8.level = 8
+	var amigo_9 := _unidade("Amigo9", true, Vector2i(4, 2))
+	amigo_9.level = 9
+	var rival_12 := _unidade("Rival12", false, Vector2i(2, 0))
+	rival_12.level = 12
+	var rival_7 := _unidade("Rival7", false, Vector2i(2, 2))
+	rival_7.level = 7
+	for u in [conta, amigo_8, amigo_9, rival_12, rival_7]:
+		g.colocar(u, u.cell)
+	b.aliados = [conta, amigo_8, amigo_9]
+	b.inimigos = [rival_12, rival_7]
+	b.atual = conta
+	conta.iniciar_turno()
+	var quatro := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("bradesco_bote_reto"))
+	var casas := GridPathfinder.area(g, conta.cell, quatro.forma, quatro.tamanho)
+	casas.sort()
+	var esperadas: Array[Vector2i] = [amigo_8.cell, rival_12.cell]
+	esperadas.sort()
+	_ok(casas == esperadas, "o múltiplo de quatro pega o nível 8 e o 12, e só eles (%s)" % str(casas))
+	var hp_amigo := amigo_8.hp
+	var hp_fora := amigo_9.hp
+	var golpes := b.usar_habilidade(quatro, conta.cell)
+	_ok(golpes.size() == 2 and amigo_8.hp < hp_amigo and amigo_9.hp == hp_fora,
+		"e a conta acerta o aliado que cumpre a regra, e não o que não cumpre")
+	var primos := GridPathfinder.area(g, conta.cell, "regra_nivel_primo", 0)
+	primos.sort()
+	var com_primo: Array[Vector2i] = [conta.cell, rival_7.cell]
+	com_primo.sort()
+	_ok(primos == com_primo, "a regra do primo inclui quem conjura, se ele cumprir (%s)" % str(primos))
+
+	## A LICH de Tactics tira METADE da vida que resta, e nao sai de atributo.
+	var b2 := TacticsBattle.new(SEMENTE)
+	var g2 := _grade([".....", ".....", "....."])
+	b2.grid = g2
+	b2.mapa = {"segredos": {}}
+	var invocador := _unidade("Invocador", true, Vector2i(0, 1))
+	invocador.mp = 99.0
+	invocador.max_mp = 99.0
+	invocador.mat = 999.0
+	var morto_vivo := _unidade("Alvo", false, Vector2i(3, 1))
+	morto_vivo.hp = 80.0
+	for u in [invocador, morto_vivo]:
+		g2.colocar(u, u.cell)
+	b2.aliados = [invocador]
+	b2.inimigos = [morto_vivo]
+	b2.atual = invocador
+	invocador.iniciar_turno()
+	var lich := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("lucca_chamado_lich"))
+	b2.usar_habilidade(lich, morto_vivo.cell)
+	_ok(is_equal_approx(morto_vivo.hp, 40.0),
+		"a Lich tira metade da vida que resta, mesmo de quem conjura forte (ficou %.0f de 80)" % morto_vivo.hp)
+
+	## A GRACA PLENA (Benediction) enche a vida inteira, e nao sai do arcano.
+	var b3 := TacticsBattle.new(SEMENTE)
+	var g3 := _grade([".....", ".....", "....."])
+	b3.grid = g3
+	b3.mapa = {"segredos": {}}
+	var clerigo := _unidade("Clerigo", true, Vector2i(0, 1))
+	clerigo.mp = 99.0
+	clerigo.max_mp = 99.0
+	clerigo.mat = 1.0
+	var caido := _unidade("Caido", true, Vector2i(2, 1))
+	caido.max_hp = 500.0
+	caido.hp = 3.0
+	var rival := _unidade("Rival", false, Vector2i(4, 2))
+	for u in [clerigo, caido, rival]:
+		g3.colocar(u, u.cell)
+	b3.aliados = [clerigo, caido]
+	b3.inimigos = [rival]
+	b3.atual = clerigo
+	clerigo.iniciar_turno()
+	var graca := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("reger_carteada"))
+	b3.usar_habilidade(graca, caido.cell)
+	_ok(is_equal_approx(caido.hp, caido.max_hp),
+		"a Graça Plena enche a vida inteira, com arcano nenhum (%.0f de %.0f)" % [caido.hp, caido.max_hp])
+
+	## E as condicoes que a fonte nao tem sairam: as invocacoes de ataque do
+	## Tactics so dao dano, a Broca do Machinist nao fragiliza, a agua benta do
+	## Chemist nao da magia.
+	var sem_condicao: Array[String] = []
+	for id in ["lucca_chamado_shiva", "lucca_chamado_perun", "lucca_pagina_marcada",
+			"lucca_chamado_titan", "lucca_chamado_lich", "alan_asa_de_brasa",
+			"mirim_agua_benta", "tico_manto_de_manha"]:
+		if String(NodeCatalog.habilidade_do_grid(id).get("condicao", "")) != "":
+			sem_condicao.append(id)
+	_ok(sem_condicao.is_empty(), "o que a fonte não dá, a habilidade não dá%s" % (
+		"" if sem_condicao.is_empty() else " — " + ", ".join(sem_condicao)))
 
 
 func _teste_golpe_nao_abencoa_inimigo() -> void:

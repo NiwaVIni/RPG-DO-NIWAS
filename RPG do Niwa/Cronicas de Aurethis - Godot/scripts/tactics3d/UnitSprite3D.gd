@@ -117,6 +117,17 @@ const BOB_ATIVO := 2.6
 ## (`ArteImportada.COLUNA_DA_CAMINHADA`), e 6,6 passos por segundo lia como
 ## gente apressada, não como alguém se reposicionando.
 const VEL_PASSO := 4.6
+## O pulinho de cada casa em chão plano (o degrau soma por cima). `escala_arco`
+## existe para o filme de comparação do desfile medir a fluidez com e sem ele;
+## o jogo usa 1.
+## Metade do original (0,075) a pedido do cliente (17/09/2026): o balanço já
+## está no desenho da caminhada, e o pulinho inteiro saltitava de lado.
+const ARCO_PASSO := 0.0375
+## Quanto tempo o quadro de caminhada segura depois de um passo ENCADEADO (seta
+## segurada). Se o passo seguinte começa dentro dele, a passada continua; se não,
+## o boneco para. Ver `andar`.
+const EMENDA := 0.12
+static var escala_arco := 1.0
 ## Velocidade com que o corpo gira para a direção nova. Rápido, mas não
 ## instantâneo: ver o personagem VIRAR é o que denuncia que ele foi pego pelas
 ## costas.
@@ -170,6 +181,10 @@ var _fade := 1.0
 var _empurrao := Vector3.ZERO
 ## Arco vertical do passo: o pé sai do chão entre um tile e o seguinte.
 var _arco := 0.0
+## Passada contínua entre passos encadeados: qual pé lidera o próximo, e quanto
+## resta da emenda do último passo.
+var _proximo_par := true
+var _emenda := 0.0
 ## Fase do passo atual, de 0 a 1 dentro da casa que está sendo cruzada.
 ## É daqui que sai o quadro da caminhada.
 var _passo_t := 0.0
@@ -450,7 +465,19 @@ func andar(rota: Array, encadeado := false) -> void:
 	## concordar entre si para sempre.
 	_correndo = rota.size() - 1 >= CASAS_PARA_CORRER
 	var vel := VEL_PASSO * (CORRIDA_VEL if _correndo else 1.0)
-	definir_pose("correr_a" if _correndo else "andar_a")
+	## PASSADA CONTÍNUA (cliente, 17/09/2026: "movimentos laterais mais fluidos").
+	##
+	## Pela seta o jogo anda UMA casa por chamada. Cada chamada recomeçava o ciclo
+	## no pé par: contato A, passagem, contato B — e na casa seguinte o contato A de
+	## novo. O quarto desenho da passada nunca aparecia, a perna voltava para trás a
+	## cada casa, e no fim de cada uma o boneco piscava parado. Agora, se o passo
+	## emenda no anterior (dentro de `EMENDA`), o pé continua de onde parou e o
+	## quadro não é trocado na largada.
+	var continua := encadeado and _emenda > 0.0
+	_emenda = 0.0
+	if not continua:
+		_proximo_par = true
+		definir_pose("correr_a" if _correndo else "andar_a")
 	var tw := create_tween()
 
 	## Antecipação da partida: agacha um instante antes do primeiro passo.
@@ -470,11 +497,12 @@ func andar(rota: Array, encadeado := false) -> void:
 		if degrau:
 			tempo *= 1.45
 		## Degrau também pede mais ar: quem sobe um nível salta, não pisa.
-		var alto := 0.075 + absf(passo.y) * 0.22
+		var alto := ARCO_PASSO * escala_arco + absf(passo.y) * 0.22
 		var meio := origem + passo * 0.5
 
 		## A perna que lidera troca a cada casa. Sem isto o personagem manca.
-		var par := i % 2 == 1
+		var par := _proximo_par
+		_proximo_par = not _proximo_par
 		tw.tween_callback(func():
 			## NINGUÉM vira durante a caminhada.
 			##
@@ -550,7 +578,10 @@ func andar(rota: Array, encadeado := false) -> void:
 		_andando = false
 		_correndo = false
 		_escalando = false
-		definir_pose("parado")
+		if encadeado:
+			_emenda = EMENDA
+		else:
+			definir_pose("parado")
 		animacao_terminou.emit())
 
 
@@ -1276,6 +1307,12 @@ func _atualizar_pose(delta: float) -> void:
 		definir_pose("defesa" if _guarda else "parado")
 		return
 
+	## Emenda de passo encadeado: segura o quadro de caminhada um instante.
+	if not _andando and _emenda > 0.0:
+		_emenda = maxf(0.0, _emenda - delta)
+		if _emenda > 0.0:
+			return
+		_proximo_par = true
 	var alvo := ""
 	if _andando:
 		## No alto do arco o quadro é o de SALTO, com as duas pernas

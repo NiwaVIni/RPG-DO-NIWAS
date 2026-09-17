@@ -70,40 +70,6 @@
       "area": "alvo único",
       "por_casa": false
     },
-    "bill_danca_curva": {
-      "id": "bill_danca_curva",
-      "nome": "Danca Curva",
-      "arquivo": "bill_danca_curva.png",
-      "familia": "escudo",
-      "quadros": 8,
-      "largura": 192,
-      "altura": 192,
-      "quadro_de_impacto": 4,
-      "ancora": [
-        96,
-        168
-      ],
-      "alvo": "tile",
-      "area": "cruz 1",
-      "por_casa": true
-    },
-    "bill_lua_cheia": {
-      "id": "bill_lua_cheia",
-      "nome": "Lua Cheia",
-      "arquivo": "bill_lua_cheia.png",
-      "familia": "escudo",
-      "quadros": 8,
-      "largura": 192,
-      "altura": 192,
-      "quadro_de_impacto": 4,
-      "ancora": [
-        96,
-        168
-      ],
-      "alvo": "tile",
-      "area": "losango 1",
-      "por_casa": true
-    },
     "bill_crescente_dobrado": {
       "id": "bill_crescente_dobrado",
       "nome": "Crescente Dobrado",

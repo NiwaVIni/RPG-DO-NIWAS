@@ -1,0 +1,142 @@
+{
+  "heroi": "Bill",
+  "arma": "espada_curva",
+  "habilidades": {
+    "bill_fio_torto": {
+      "id": "bill_fio_torto",
+      "nome": "Fio Torto",
+      "arquivo": "bill_fio_torto.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "corte_de_passagem": {
+      "id": "corte_de_passagem",
+      "nome": "Corte de Passagem",
+      "arquivo": "corte_de_passagem.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bill_meia_lua": {
+      "id": "bill_meia_lua",
+      "nome": "Meia-Lua de Guarda",
+      "arquivo": "bill_meia_lua.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bill_repique": {
+      "id": "bill_repique",
+      "nome": "Repique",
+      "arquivo": "bill_repique.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bill_danca_curva": {
+      "id": "bill_danca_curva",
+      "nome": "Danca Curva",
+      "arquivo": "bill_danca_curva.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 1",
+      "por_casa": true
+    },
+    "bill_lua_cheia": {
+      "id": "bill_lua_cheia",
+      "nome": "Lua Cheia",
+      "arquivo": "bill_lua_cheia.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true
+    },
+    "bill_crescente_dobrado": {
+      "id": "bill_crescente_dobrado",
+      "nome": "Crescente Dobrado",
+      "arquivo": "bill_crescente_dobrado.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false
+    },
+    "bill_lua_nova": {
+      "id": "bill_lua_nova",
+      "nome": "Anteparo de Lua Nova",
+      "arquivo": "bill_lua_nova.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "cruz 2",
+      "por_casa": true
+    }
+  }
+}

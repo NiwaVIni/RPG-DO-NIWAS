@@ -503,7 +503,7 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		if s.tipo == "cura" or s.tipo == "mp":
 			if aliado_meu:
 				atingidos.append(quem)
-		elif not aliado_meu:
+		elif not aliado_meu or s.fogo_amigo:
 			atingidos.append(quem)
 
 	if atingidos.is_empty():
@@ -527,6 +527,8 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 			var gc: TacticalCombat.Golpe
 			if s.tipo == "mp":
 				gc = TacticalCombat.resolver_mp(alvo, s.poder)
+			elif s.enche_vida:
+				gc = TacticalCombat.resolver_cura_fixa(alvo, alvo.max_hp)
 			elif s.eh_item:
 				gc = TacticalCombat.resolver_cura_fixa(alvo, s.poder)
 			else:
@@ -548,7 +550,7 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 			continue
 		## Fogo amigo fica de fora no protótipo: a leitura da área ainda não é
 		## clara o bastante para punir o jogador por um tile mal escolhido.
-		if mesmo_time:
+		if mesmo_time and not s.fogo_amigo:
 			continue
 		## RAJADA: `golpes` disparos de uma vez, cada um levando `poder/golpes`.
 		## A soma dos quatro e o dano da habilidade — o total nao mudou; o que
@@ -566,7 +568,9 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		for _tiro in range(quantos):
 			if not alvo.is_alive():
 				break
-			if s.tipo == "dano":
+			if s.fracao_da_vida > 0.0:
+				g = TacticalCombat.resolver_fracao(alvo, s.fracao_da_vida)
+			elif s.tipo == "dano":
 				## Item: valor fixo, sem atributo no meio.
 				g = TacticalCombat.resolver_fixo(alvo, poder_por_tiro, s.elemento, rng)
 			else:

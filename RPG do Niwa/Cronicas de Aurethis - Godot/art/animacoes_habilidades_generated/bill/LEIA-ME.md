@@ -8,7 +8,5 @@ Desenhadas por codigo (`tools/gera_animacoes_habilidades.py`), a partir de `CLAU
 | `corte_de_passagem` | Corte de Passagem | golpe_fisico | 8 | 3 |
 | `bill_meia_lua` | Meia-Lua de Guarda | escudo | 8 | 4 |
 | `bill_repique` | Repique | golpe_fisico | 8 | 3 |
-| `bill_danca_curva` | Danca Curva | escudo | 8 | 4 |
-| `bill_lua_cheia` | Lua Cheia | escudo | 8 | 4 |
 | `bill_crescente_dobrado` | Crescente Dobrado | escudo | 8 | 4 |
 | `bill_lua_nova` | Anteparo de Lua Nova | escudo | 8 | 4 |

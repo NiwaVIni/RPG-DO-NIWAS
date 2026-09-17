@@ -108,7 +108,25 @@ def ler_pedido():
                     "familia_texto": m.group(4).strip(), "alvo": m.group(5),
                     "area": m.group(6).strip(), "alcance": [int(m.group(7)), int(m.group(8))],
                     "extra": (m.group(9) or "").strip()})
+    for heroi in herois:
+        heroi["habilidades"] = [h for h in heroi["habilidades"] if h["id"] not in FORA_DO_JOGO]
+        for h in heroi["habilidades"]:
+            h.update(ATUALIZACAO_DE_KIT.get(h["id"], {}))
     return herois
+
+
+## Kits refeitos pela fonte FF (sessão HERÓIS GIRD, 16/09/2026) que o pedido em
+## `CLAUDE_ANIMACOES_HABILIDADES.md` ainda não traz. Valem os dados do jogo
+## (`NodeCatalog`). Juka: o antigo escudo lançado virou tiro de 2–3 casas que
+## deixa fragilidade — folha de escudo contaria outra coisa.
+ATUALIZACAO_DE_KIT = {
+    "juka_escudo_lancado": {"nome": "Saque de Couraça", "familia_texto": "FÍSICO",
+                            "alvo": "inimigo", "area": "alvo único", "alcance": [2, 3],
+                            "extra": "deixa fragilidade"},
+}
+## Saíram do jogo no mesmo refazimento: não são desenhadas nem entram no manifesto.
+## As folhas antigas estão em `art/animacoes_habilidades_arquivo_20260917/`.
+FORA_DO_JOGO = {"bill_danca_curva", "bill_lua_cheia"}
 
 
 def familia(h):

@@ -13,6 +13,7 @@ extends CanvasLayer
 ## resolução baixa e ampliado, o texto não.
 
 var caixa: CaixaDeDialogo = null
+var loja: LojaPainel = null
 
 var _titulo: Label
 var _dica: Label
@@ -94,6 +95,10 @@ func _montar() -> void:
 	caixa = CaixaDeDialogo.new()
 	caixa.name = "CaixaDeDialogo"
 	raiz.add_child(caixa)
+
+	loja = LojaPainel.new()
+	loja.name = "Loja"
+	raiz.add_child(loja)
 
 
 func nomear(texto: String) -> void:

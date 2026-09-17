@@ -35,9 +35,22 @@ const PROVISAO_MAXIMA := 24
 ## mais do que se gasta transformaria a provisão em número decorativo.
 const PROVISAO_POR_VITORIA := 2
 
+## Moedas, gastas nas lojas das vilas (ver `Lojas`). Sessenta compram dez
+## provisoes ou duas essencias: o bastante para o jogador entrar numa loja e
+## sair com alguma coisa antes da primeira vitoria, e pouco para esvaziar o balcao.
+const MOEDAS_INICIAIS := 60
+const MOEDAS_POR_VITORIA := 25
+const MOEDAS_MAXIMAS := 9999
+## Quanto de cada item a bolsa salva leva. O mesmo espirito de `Inventory`:
+## item raro e decisao, item abundante e botao.
+const BOLSA_MAXIMA_POR_ITEM := 9
+
 var regiao := MundoMapa.INICIO
 var vencidos: Array[String] = []
 var provisoes := PROVISAO_INICIAL
+var moedas := MOEDAS_INICIAIS
+## id de `Inventory.CATALOGO` -> quantidade. O que foi comprado nas lojas.
+var bolsa := {}
 
 
 static func inicial() -> ProgressoMundo:
@@ -91,6 +104,30 @@ func vencer(campo: String) -> void:
 	if not vencidos.has(campo):
 		vencidos.append(campo)
 	provisoes = mini(PROVISAO_MAXIMA, provisoes + PROVISAO_POR_VITORIA)
+	moedas = mini(MOEDAS_MAXIMAS, moedas + MOEDAS_POR_VITORIA)
+
+
+## A bolsa com que o grupo entra numa batalha: a de sempre (`Inventory.inicial`)
+## mais o que foi comprado nas lojas.
+func bolsa_de_batalha() -> Inventory:
+	var inv := Inventory.inicial()
+	for item: String in bolsa:
+		inv.guardar(item, int(bolsa[item]))
+	return inv
+
+
+## Depois da batalha, o que sobrou da bolsa comprada. Gasta-se primeiro o que
+## veio de graça: o comprado so diminui quando a batalha usou mais do que a bolsa
+## inicial tinha. Espolio achado em campo nao entra na bolsa salva.
+func acertar_bolsa(inv: Inventory) -> void:
+	if inv == null:
+		return
+	for item: String in bolsa.keys():
+		var resta := mini(int(bolsa[item]), inv.quantidade(item))
+		if resta > 0:
+			bolsa[item] = resta
+		else:
+			bolsa.erase(item)
 
 
 func venceu(campo: String) -> bool:
@@ -111,7 +148,8 @@ func campos_pendentes() -> Array[String]:
 ## --- Serialização -------------------------------------------------------
 
 func para_dicionario() -> Dictionary:
-	return {"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes}
+	return {"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes,
+		"moedas": moedas, "bolsa": bolsa.duplicate()}
 
 
 ## Nunca falha. Chave faltando, tipo errado, região que não existe mais depois
@@ -143,4 +181,19 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 	var prov: Variant = dic.get("provisoes", PROVISAO_INICIAL)
 	p.provisoes = clampi(int(prov) if typeof(prov) in [TYPE_INT, TYPE_FLOAT]
 		else PROVISAO_INICIAL, 0, PROVISAO_MAXIMA)
+
+	## Save de antes das lojas nao tem `moedas` nem `bolsa`: cai no comeco.
+	var din: Variant = dic.get("moedas", MOEDAS_INICIAIS)
+	p.moedas = clampi(int(din) if typeof(din) in [TYPE_INT, TYPE_FLOAT]
+		else MOEDAS_INICIAIS, 0, MOEDAS_MAXIMAS)
+
+	var sacola: Variant = dic.get("bolsa", {})
+	if typeof(sacola) == TYPE_DICTIONARY:
+		for k: Variant in sacola:
+			var item := String(k)
+			var q: Variant = sacola[k]
+			## Item que saiu do catalogo, ou que passou a curar, e descartado:
+			## guarda-lo poria na batalha algo que a loja nao venderia mais.
+			if Lojas.pode_vender(item) and item != Lojas.PROVISAO 					and typeof(q) in [TYPE_INT, TYPE_FLOAT] and int(q) > 0:
+				p.bolsa[item] = mini(int(q), BOLSA_MAXIMA_POR_ITEM)
 	return p

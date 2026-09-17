@@ -92,7 +92,7 @@ de achar esta ADR primeiro.
 | 11 | Niwa | DPS Físico | Samurai |
 | 12 | Reger | Healer | White Mage — cura massiva |
 | 13 | Ronin | DPS Físico | Lancer |
-| 14 | Thauan | Healer | Bardo — só buffs e debuffs |
+| 14 | Thauan | Suporte | Bardo — só buffs e debuffs (era Healer; ADR-021) |
 | 15 | Tico | DPS Físico | Monge |
 | 16 | Mirim | Alquimista | Alquimista — itens e arremesso, não cura (ADR-018; era Vicent · Tank · Dark Knight) |
 
@@ -465,6 +465,30 @@ Kernvalt...) foi recusado: o mapa tem de ser o que o Codex pintou em
   castelo que falta vencer.
 
 Cobrado em `CenariosTests._teste_mundo_do_codex`, verificado por reversão.
+
+---
+
+## ADR-021 — Habilidades fazem o que fazem na classe do Final Fantasy, sem cura fora do Reger
+
+**Data:** 16–17/09/2026 · **Decidido por:** cliente
+
+- **Efeito:** cada habilidade faz exatamente o que faz na classe de referência
+  do Final Fantasy (XIV; Tactics quando a classe só existe lá).
+- **Nomes:** continuam próprios. A ADR-002 se mantém, e o cliente confirmou isso
+  explicitamente.
+- **Quantidade:** 5 habilidades por herói, as mais marcantes da classe. As
+  exceções aprovadas são o Lucca, com as 16 invocações, e o Bill, que fecha em 5
+  com o fim do anel 7.
+- **Cura:** "só o Reger cura" continua (confirmado ao Diretor em 16/09/2026),
+  e a ADR-018 também: o Mirim não cura. Onde a classe do FF cura (Léo, Bill,
+  Mirim, Lucca, Gabideus), a habilidade ganhou outro efeito. `enche_vida` existe
+  só na Graça Plena do Reger.
+- **Thauan:** categoria **Suporte** (era Healer).
+- **Aritmético (Bradesko):** as habilidades acertam aliados também
+  (`fogo_amigo`), como no FF Tactics.
+- **Lich (Lucca):** tira uma fração da vida (`resolver_fracao`).
+
+Aplicado pela sessão HERÓIS GIRD em 17/09/2026 e verificado por reversão.
 
 ---
 

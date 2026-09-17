@@ -159,6 +159,34 @@ static func anel(grid: BattleGrid, centro: Vector2i, minimo: int, maximo: int) -
 
 
 ## Forma da área de efeito, centrada no tile confirmado.
+## As regras do Aritmetico de Tactics, lidas na grade: o NIVEL de quem esta na
+## casa, ou a ALTURA da casa. Altura zero nao conta como multiplo — chao plano e
+## quase o mapa inteiro, e a conta viraria area sem escolha.
+static func cumpre_regra(grid: BattleGrid, c: Vector2i, quem: TacticalUnit, regra: String) -> bool:
+	match regra:
+		"regra_nivel_primo":
+			return _primo(quem.level)
+		"regra_nivel_3":
+			return quem.level % 3 == 0
+		"regra_nivel_4":
+			return quem.level % 4 == 0
+		"regra_nivel_5":
+			return quem.level % 5 == 0
+		"regra_altura_3":
+			var a := grid.altura(c)
+			return a > 0 and a % 3 == 0
+	return false
+
+
+static func _primo(n: int) -> bool:
+	if n < 2:
+		return false
+	for i in range(2, int(sqrt(float(n))) + 1):
+		if n % i == 0:
+			return false
+	return true
+
+
 static func area(grid: BattleGrid, centro: Vector2i, forma: String, tamanho: int) -> Array[Vector2i]:
 	var saida: Array[Vector2i] = []
 	match forma:
@@ -171,6 +199,15 @@ static func area(grid: BattleGrid, centro: Vector2i, forma: String, tamanho: int
 					saida.append(centro + d * i)
 		"losango":
 			saida = anel(grid, centro, 0, tamanho)
+		_ when forma.begins_with("regra_"):
+			## A conta do Aritmetico: o campo inteiro, e so quem cumpre a regra.
+			## O centro nao importa — ela cai onde a regra manda.
+			for y in range(grid.height):
+				for x in range(grid.width):
+					var c := Vector2i(x, y)
+					var quem := grid.ocupante(c)
+					if quem != null and quem.is_alive() and cumpre_regra(grid, c, quem, forma):
+						saida.append(c)
 		"linha":
 			## Reta para o norte a partir do centro. Quem conjura gira a forma
 			## antes de mandar, então aqui basta a versão canônica.

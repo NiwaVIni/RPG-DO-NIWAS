@@ -343,6 +343,29 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 				saida["alvo"] = alvo_apoio.cell
 				saida["habilidade"] = skill
 
+	## A conta do Aritmetico nao mira ninguem: cai em quem cumpre a regra, dos
+	## dois lados. Vale a soma do que faz no inimigo MENOS o que faz no proprio
+	## time — e so entra se o saldo for a favor.
+	for skill: TacticalSkill in repertorio:
+		if skill == null or not skill.forma.begins_with("regra_"):
+			continue
+		var saldo := 0.0
+		for c in GridPathfinder.area(b.grid, destino, skill.forma, skill.tamanho):
+			var quem_leva := b.grid.ocupante(c)
+			if quem_leva == null or not quem_leva.is_alive():
+				continue
+			var nota_c := _nota_golpe(b, u, quem_leva, skill.poder,
+				skill.tipo == "magico", skill.elemento)
+			saldo += nota_c if quem_leva.is_ally != u.is_ally else -nota_c
+		if saldo <= 0.0:
+			continue
+		saldo += PESO_PODER_ATACAR
+		if saldo > melhor:
+			melhor = saldo
+			saida["acao"] = "habilidade"
+			saida["alvo"] = destino
+			saida["habilidade"] = skill
+
 	for alvo in alvos:
 		var d := BattleGrid.distancia(destino, alvo.cell)
 		perto = mini(perto, d)

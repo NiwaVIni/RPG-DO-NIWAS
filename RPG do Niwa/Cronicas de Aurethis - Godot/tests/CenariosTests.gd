@@ -61,6 +61,7 @@ func _ready() -> void:
 	_teste_o_recheio_das_salas()
 	_teste_os_moradores_passeiam()
 	_teste_morador_da_passagem()
+	_teste_as_lojas_das_vilas()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -1670,12 +1671,16 @@ func _teste_os_moradores_passeiam() -> void:
 ## bloqueiem a passagem"). Em cada vila o jogador é posto de frente para um
 ## morador e anda para cima dele: tem de chegar à casa do morador, e o morador
 ## tem de ir para outra casa que não seja porta, saída ou entrada.
+## Sem body block (cliente, 17/09/2026). Antes o morador saía da frente; agora
+## o jogador passa por dentro dele, o morador fica onde está, e o Enter em cima
+## dele ainda puxa conversa.
 func _teste_morador_da_passagem() -> void:
 	print("
-[o morador dá passagem]")
+[o morador não bloqueia a passagem]")
 	var lider := UnitFactory.do_personagem("Lu", 8)
 	var travados: Array[String] = []
 	var mal_postos: Array[String] = []
+	var mudos: Array[String] = []
 	var testados := 0
 	for id: String in Vilas.ordem():
 		var cena := VilaCena.new()
@@ -1705,14 +1710,16 @@ func _teste_morador_da_passagem() -> void:
 			if cena.celula_do_grupo() != m:
 				travados.append("%s/%s" % [id, quem])
 			var agora: Vector2i = cena.celulas_dos_moradores()[quem]
-			if agora == m or agora == Vector2i(v["saida"]) or agora == Vector2i(v["entrada"]) \
-					or not Vilas.porta_em(id, agora).is_empty():
+			if agora != m:
 				mal_postos.append("%s/%s em %s" % [id, quem, agora])
+			if String(cena._npc_para_falar().get("id", "")) != quem:
+				mudos.append("%s/%s" % [id, quem])
 			break
 		cena.queue_free()
 	_ok(testados >= 3, "houve morador para testar em %d vilas" % testados)
 	_ok(travados.is_empty(), "andar para cima de um morador não trava o jogador%s" % _poucos(travados))
-	_ok(mal_postos.is_empty(), "e o morador sai para uma casa livre, fora de porta e saída%s" % _poucos(mal_postos))
+	_ok(mal_postos.is_empty(), "e o morador não é empurrado: fica na casa dele%s" % _poucos(mal_postos))
+	_ok(mudos.is_empty(), "e o Enter em cima do morador fala com ele%s" % _poucos(mudos))
 
 ## Os `UnitSprite3D` de uma vila montada: o lider e os moradores.
 ##
@@ -1726,6 +1733,86 @@ func _bonecos_da(no: Node) -> Array[UnitSprite3D]:
 	for f: Node in no.get_children():
 		achados.append_array(_bonecos_da(f))
 	return achados
+
+
+## As vilas cresceram, e toda vila tem loja (cliente, 17/09/2026).
+##
+## Cobra: tamanho minimo; um lojista por povoado, alcancavel a pe, vendendo so o
+## que existe e nada que cure HP (so o Reger cura); a compra gasta moeda, recusa
+## sem dinheiro e sobrevive ao save; save antigo sem moedas carrega; a bolsa
+## comprada entra na batalha e volta descontada; e, na cena montada, falar com o
+## lojista abre o balcao.
+func _teste_as_lojas_das_vilas() -> void:
+	print("
+[as lojas das vilas]")
+	var pequenas: Array[String] = []
+	var sem_loja: Array[String] = []
+	var longe: Array[String] = []
+	var cura: Array[String] = []
+	for id: String in Vilas.ordem():
+		var g := Vilas.grade(id)
+		if g.width < 13 or g.height < 10:
+			pequenas.append("%s %dx%d" % [id, g.width, g.height])
+		var lojistas := (Vilas.obter(id)["npcs"] as Array).filter(
+			func(n: Dictionary) -> bool: return n.has("loja"))
+		if lojistas.size() != 1:
+			sem_loja.append("%s (%d)" % [id, lojistas.size()])
+			continue
+		var n: Dictionary = lojistas[0]
+		if not _andar_de(g, Vector2i(Vilas.obter(id)["entrada"])).has(Vector2i(n["cell"])):
+			longe.append(id)
+		for item: Variant in n["loja"]:
+			if not Lojas.existe(String(item)):
+				cura.append("%s/%s" % [id, item])
+	_ok(pequenas.is_empty(), "toda vila tem pelo menos 13x10%s" % _poucos(pequenas))
+	_ok(sem_loja.is_empty(), "toda vila tem exatamente um lojista%s" % _poucos(sem_loja))
+	_ok(longe.is_empty(), "e da para chegar nele a pe da entrada%s" % _poucos(longe))
+	_ok(cura.is_empty(), "e ele so vende o que existe e nao cura HP%s" % _poucos(cura))
+
+	var p := ProgressoMundo.inicial()
+	var antes := p.moedas
+	var prov := p.provisoes
+	_ok(Lojas.comprar(p, Lojas.PROVISAO) == "" and p.provisoes == prov + 1
+		and p.moedas == antes - Lojas.preco(Lojas.PROVISAO), "comprar provisão gasta a moeda e soma a provisão")
+	_ok(Lojas.comprar(p, "essencia_clara") == "" and int(p.bolsa.get("essencia_clara", 0)) == 1,
+		"comprar item põe o item na bolsa")
+	_ok(Lojas.comprar(p, "erva_vaelthar") != "" and not p.bolsa.has("erva_vaelthar"),
+		"a loja recusa item que cura HP")
+	p.moedas = 1
+	_ok(Lojas.comprar(p, "pedra_brasa") != "" and p.moedas == 1, "sem moeda não compra e não cobra")
+	var volta := ProgressoMundo.de_dicionario(JSON.parse_string(JSON.stringify(p.para_dicionario())))
+	_ok(volta.moedas == 1 and int(volta.bolsa.get("essencia_clara", 0)) == 1,
+		"moedas e bolsa voltam do save")
+	var velho := ProgressoMundo.de_dicionario({"regiao": MundoMapa.INICIO, "vencidos": [], "provisoes": 5})
+	_ok(velho.moedas == ProgressoMundo.MOEDAS_INICIAIS and velho.bolsa.is_empty(),
+		"save de antes das lojas carrega com moedas iniciais e bolsa vazia")
+
+	var q := ProgressoMundo.inicial()
+	q.bolsa = {"pedra_brasa": 3}
+	var inv := q.bolsa_de_batalha()
+	var base := Inventory.inicial().quantidade("pedra_brasa")
+	_ok(inv.quantidade("pedra_brasa") == base + 3, "a bolsa comprada entra na batalha")
+	for i in base + 1:
+		inv.consumir("pedra_brasa")
+	q.acertar_bolsa(inv)
+	_ok(int(q.bolsa.get("pedra_brasa", 0)) == 2, "e volta descontada, gastando primeiro a de graça")
+
+	var cena := VilaCena.new()
+	add_child(cena)
+	cena.montar("ravena_praca", UnitFactory.do_personagem("Lu", 8))
+	var dono: Dictionary = (Vilas.obter("ravena_praca")["npcs"] as Array).filter(
+		func(n: Dictionary) -> bool: return n.has("loja"))[0]
+	cena._falando = null
+	cena._loja_pendente = dono
+	cena._fala_terminou()
+	_ok(cena.hud.loja.aberta() and cena.hud.loja.itens().size() == (dono["loja"] as Array).size(),
+		"quando a conversa com o lojista termina, o balcão abre com o estoque dele")
+	var m0 := cena.progresso.moedas
+	cena.hud.loja.tecla(KEY_ENTER)
+	_ok(cena.progresso.moedas < m0, "Enter no balcão compra")
+	cena.hud.loja.tecla(KEY_ESCAPE)
+	_ok(not cena.hud.loja.aberta(), "Esc fecha o balcão")
+	cena.queue_free()
 
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.

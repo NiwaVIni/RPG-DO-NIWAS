@@ -959,26 +959,20 @@ func _teste_a_arvore_sai_da_arma() -> void:
 				quantas += 1
 				if not String(spec[1]).begins_with(prefixo + "_"):
 					fora_do_dono.append("%s: %s" % [quem, String(spec[1])])
-		## Cinco por roda, e o Bill e a excecao declarada: o cliente pediu em
-		## 11/09/2026 que o kit dele fosse "todas as habilidades de escudo e
-		## apenas uma ou duas de ataque", e sete e o que cabe no anel proprio
-		## dele sem estourar os 35 nos da ADR-004. A excecao esta escrita como
-		## NUMERO e nao como "pula o Bill" — se a roda dele andar para seis ou
-		## oito, este teste reprova igual.
-		## E o Lucca e a segunda excecao declarada: em 12/09/2026 o cliente
-		## pediu a lista INTEIRA de invocacoes do Summoner de Tactics, que sao
-		## dezesseis. Mesma forma da excecao do Bill — NUMERO, e nao "pula o
-		## Lucca" —, e ela so fecha porque `HABILIDADES_POR_ANEL` reparte as
+		## Cinco por roda. O Bill tinha sete, e em 16/09/2026 o cliente o trouxe
+		## de volta para cinco, como os outros.
+		## O Lucca e a excecao declarada: em 12/09/2026 o cliente pediu a lista
+		## INTEIRA de invocacoes do Summoner de Tactics, que sao dezesseis, e
+		## confirmou em 16/09/2026. A excecao esta escrita como NUMERO e nao como
+		## "pula o Lucca" — e ela so fecha porque `HABILIDADES_POR_ANEL` reparte as
 		## dezesseis sem esticar anel nenhum.
 		var esperado := 5
-		if quem == "Bill":
-			esperado = 7
-		elif quem == "Lucca":
+		if quem == "Lucca":
 			esperado = 16
 		if quantas != esperado:
 			contagem_errada.append("%s tem %d, esperado %d" % [quem, quantas, esperado])
 	_ok(contagem_errada.is_empty(),
-		"toda roda pessoal entrega cinco habilidades, o Bill sete e o Lucca dezesseis%s" % (
+		"toda roda pessoal entrega cinco habilidades, e o Lucca dezesseis%s" % (
 			"" if contagem_errada.is_empty() else " — " + ", ".join(contagem_errada)))
 	_ok(fora_do_dono.is_empty(), "e toda uma delas leva o nome do dono%s" % (
 		"" if fora_do_dono.is_empty() else " — " + ", ".join(fora_do_dono)))
@@ -1082,7 +1076,7 @@ func _teste_as_quatorze_arvores_pessoais() -> void:
 		"MV": ["DPS Físico", "Cavaleiro Sagrado"],
 		"Niwa": ["DPS Físico", "Samurai"], "Reger": ["Healer", "White Mage"],
 		"Ronin": ["DPS Físico", "Lancer"],
-		"Thauan": ["Healer", "Bardo de Suporte"],
+		"Thauan": ["Suporte", "Bardo de Suporte"],
 		"Tico": ["DPS Físico", "Monge"],
 		"Mirim": ["Alquimista", "Alquimista"],
 	}

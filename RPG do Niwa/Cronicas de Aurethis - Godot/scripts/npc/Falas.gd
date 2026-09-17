@@ -362,6 +362,72 @@ const CONVERSAS := {
 		{"quem": "Mestre vidreiro", "texto": "O forno não apaga desde que meu avô acendeu.{p} Se apagar, eu apago junto."},
 		{"quem": "Mestre vidreiro", "texto": "O bastião encomendou lentes do tamanho de uma porta. Para ver o quê, de tão longe?"},
 	],
+	## Os lojistas (17/09/2026). A conversa e curta porque o balcao abre
+	## logo depois dela.
+	"selane_docas_loja": [
+		{"quem": "Vendedora do cais", "texto":
+			"Corda, pão seco e o que a maré deixou.{p} Paga-se em moeda, não em conversa."},
+	],
+	"ravena_praca_loja": [
+		{"quem": "Merceeiro", "texto":
+			"Da campina sai trigo e sai gente.{p} O trigo eu vendo; a gente, deixo ir."},
+	],
+	"marcos_posto_loja": [
+		{"quem": "Tropeiro", "texto":
+			"Caravana que para aqui leva ração.{p} Quem não leva, eu encontro na volta."},
+	],
+	"kernvalt_guarda_loja": [
+		{"quem": "Intendente", "texto":
+			"Sobra do paiol da guarda.{p} Não pergunte de onde saiu, pergunte quanto custa."},
+	],
+	"corvan_bocamina_loja": [
+		{"quem": "Vendeiro da mina", "texto":
+			"Estilhaço de veio quente.{p} Embrulhe em pano, que ele não gosta de bolso."},
+	],
+	"pomar_alto_loja": [
+		{"quem": "Quitandeira", "texto":
+			"Fruta que aguenta estrada e água de calha.{p} O resto apodrece antes de você chegar."},
+	],
+	"aguas_claras_loja": [
+		{"quem": "Aguadeiro", "texto":
+			"Esta água foi decantada três vezes.{p} Por isso custa três vezes mais."},
+	],
+	"oasis_tamara_loja": [
+		{"quem": "Mascate das dunas", "texto":
+			"No deserto o preço sobe com o sol.{p} Compre agora, que ainda é de manhã."},
+	],
+	"pedra_clara_loja": [
+		{"quem": "Vendedora de sal", "texto":
+			"Sal e carne seca.{p} Pouco, mas é o que chega vivo até o próximo poço."},
+	],
+	"terracos_nascente_loja": [
+		{"quem": "Feirante dos terraços", "texto":
+			"Subiu os degraus todos?{p} Então merece desconto nenhum, mas merece sentar."},
+	],
+	"porto_aurora_loja": [
+		{"quem": "Peleiro", "texto":
+			"Peixe defumado e pedra que esquenta a mão.{p} No frio, as duas coisas salvam."},
+	],
+	"pinho_branco_loja": [
+		{"quem": "Lenhadora", "texto":
+			"Pão de centeio e toucinho.{p} Estrada de neve come mais do que a de terra."},
+	],
+	"aguas_bruma_loja": [
+		{"quem": "Vendedor da bruma", "texto":
+			"Na névoa ninguém vê o balcão.{p} Quem acha, compra; quem não acha, volta amanhã."},
+	],
+	"enxofre_baixo_loja": [
+		{"quem": "Boticária do enxofre", "texto":
+			"Pó que arde e água que acalma o fôlego.{p} Não confunda os frascos."},
+	],
+	"terracos_cinza_loja": [
+		{"quem": "Trocador de cinza", "texto":
+			"Aqui se troca o que o vulcão deixa.{p} Hoje ele deixou brasa."},
+	],
+	"lago_de_vidro_loja": [
+		{"quem": "Vidreira do balcão", "texto":
+			"Frasco de vidro do lago, e o que vai dentro.{p} O vidro sai caro, o resto é brinde."},
+	],
 }
 
 

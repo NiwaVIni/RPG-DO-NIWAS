@@ -84,6 +84,20 @@ var provoca: int = 0
 ## existia e ninguem a chamava. Este campo e so o gatilho dela.
 var limpa: bool = false
 
+## Dano que tira uma FRACAO da vida atual do alvo, em vez de sair de atributo.
+## Zero = golpe comum. Existe pela Lich do Summoner de Tactics, que tira metade
+## da vida de quem ela alcanca: por ser fracao do que resta, nunca mata sozinha.
+var fracao_da_vida: float = 0.0
+
+## Cura que ENCHE a vida do alvo, em vez de sair do arcano. Existe pela
+## Benediction do White Mage de XIV — e so o Reger cura, entao so ele a tem.
+var enche_vida: bool = false
+
+## Se o golpe acerta TAMBEM o proprio time. Existe pelo Aritmetico de Tactics:
+## a conta cai em todo mundo que cumpre a regra, amigo ou inimigo, e e isso que
+## faz dela uma aposta e nao um botao.
+var fogo_amigo: bool = false
+
 
 static func criar(d: Dictionary) -> TacticalSkill:
 	var s := TacticalSkill.new()
@@ -116,7 +130,9 @@ func resumo() -> String:
 	if not eh_item and custo_mp > 0.0:
 		partes.append("MP %d" % int(custo_mp))
 	partes.append("Alcance %d" % alcance_max)
-	if area_ativa():
+	if forma.begins_with("regra_"):
+		partes.append("Todo o campo")
+	elif area_ativa():
 		partes.append("Área %s %d" % [forma, tamanho])
 	## Sem elemento: o cliente tirou o elemento do menu em 13/09/2026. O dado
 	## continua na habilidade (as invocações do Lucca ainda o usam); a tela é que

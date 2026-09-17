@@ -345,6 +345,16 @@ static func resolver_mp(alvo: TacticalUnit, quanto: float) -> Golpe:
 
 
 ## Cura de valor fixo (itens), sem escalar com MAT.
+## Tira uma fracao da vida ATUAL do alvo. Sem atributo, sem erro e sem critico:
+## e a Lich, e o que ela cobra e proporcao, nao forca.
+static func resolver_fracao(alvo: TacticalUnit, fracao: float) -> Golpe:
+	var g := Golpe.new()
+	g.alvo = alvo
+	g.acertou = true
+	g.dano = maxf(DANO_MINIMO, floor(alvo.hp * fracao))
+	return g
+
+
 static func resolver_cura_fixa(alvo: TacticalUnit, quanto: float) -> Golpe:
 	var g := Golpe.new()
 	g.alvo = alvo

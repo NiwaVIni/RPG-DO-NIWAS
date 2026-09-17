@@ -374,14 +374,6 @@ const HABILIDADES := {
 		"poder": 1.48, "recarga": 2, "elemento": Elements.FISICO,
 		"fx": "arco", "cor": Color(0.94, 0.44, 0.48),
 	},
-	"bill_danca_curva": {
-		"id": "bill_danca_curva", "nome": "Danca Curva", "tipo_no": ESPECIAL,
-		"descricao": "Ele atravessa o grupo inteiro e a lamina nao para.",
-		"custo_mp": 23.0, "alcance_min": 1, "alcance_max": 2,
-		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
-		"poder": 1.50, "recarga": 4, "elemento": Elements.FISICO,
-		"fx": "arco", "cor": Color(0.96, 0.38, 0.44),
-	},
 
 	## Bradesko
 	"bradesco_estocada_quente": {
@@ -761,14 +753,6 @@ const HABILIDADES := {
 		"fx": "arco", "cor": Color(0.72, 0.56, 0.86),
 		"condicao": "veneno",
 	},
-	"bill_lua_cheia": {
-		"id": "bill_lua_cheia", "nome": "Lua Cheia", "tipo_no": FISICO,
-		"descricao": "A meia-lua fecha o circulo, e ninguem colado fica de fora.",
-		"custo_mp": 20.0, "alcance_min": 0, "alcance_max": 0,
-		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
-		"poder": 1.20, "recarga": 3, "elemento": Elements.SOMBRA,
-		"fx": "arco", "cor": Color(0.66, 0.50, 0.88),
-	},
 
 	## Bradesko — o estoque, que so sabe ir reto
 	"bradesco_bote_reto": {
@@ -1127,8 +1111,8 @@ const AJUSTES_DE_IDENTIDADE := {
 	## o traço. O anel 6 é escolha de verdade: área que sangra ao longo dos
 	## turnos contra um alvo e um número grande. O poder da área caiu de 1,62
 	## para 1,45 porque ela passou a queimar também.
-	"alan_labareda": {"nome": "Tiro em Cadência", "descricao": "Dois disparos secos, um atrás do outro, sem tirar o olho da mira.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 1.20, "recarga": 0, "elemento": Elements.FISICO, "condicao": ""},
-	"alan_asa_de_brasa": {"nome": "Broca de Ar", "descricao": "A ferramenta pesada morde a placa de perto e deixa o rombo aberto.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 3, "custo_mp": 16.0, "poder": 1.55, "recarga": 2, "elemento": Elements.FISICO, "condicao": "fragilidade"},
+	"alan_labareda": {"nome": "Tiro em Cadência", "descricao": "Um disparo seco e rápido, o primeiro da sequência da oficina. Barato e sem recarga: é o tiro que abre o turno.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 1.20, "recarga": 0, "elemento": Elements.FISICO, "condicao": ""},
+	"alan_asa_de_brasa": {"nome": "Broca de Ar", "descricao": "A broca gira presa ao cano e fura a placa de uma vez. Dano puro e pesado, sem truque nenhum.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 3, "custo_mp": 16.0, "poder": 1.55, "recarga": 2, "elemento": Elements.FISICO, "condicao": ""},
 	"alan_bafo": {"nome": "Dispersor Tóxico", "descricao": "Um leque de carga suja que fica no ar e entra por onde der.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 17.0, "poder": 1.05, "recarga": 2, "elemento": Elements.FISICO, "condicao": "veneno"},
 "alan_forno": {"nome": "Fogo Cruzado", "descricao": "Marca a área e despeja a câmara inteira até o ar ondular.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 26.0, "poder": 1.45, "recarga": 4, "elemento": Elements.FISICO, "condicao": "queimadura"},
 
@@ -1156,8 +1140,6 @@ const AJUSTES_DE_IDENTIDADE := {
 	"bill_meia_lua": {"nome": "Meia-Lua de Guarda", "descricao": "Risca uma meia-lua na frente de um aliado e deixa a marca acesa: enquanto ela durar, todo golpe que o Bill acertar vira guarda em quem foi marcado.", "tipo_no": SUPORTE, "alcance_min": 1, "alcance_max": 3, "forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "mp", "poder": 0.20, "custo_mp": 8.0, "recarga": 1, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
 	"bill_fio_torto": {"nome": "Fio Torto", "descricao": "Um corte de esguelha que nao fere ninguem: para no ar e endurece diante de um aliado.", "tipo_no": DEFESA, "alcance_min": 1, "alcance_max": 3, "forma": "unico", "tamanho": 1, "alvo": "aliado", "tipo": "mp", "poder": 0.45, "custo_mp": 16.0, "recarga": 2, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
 	"bill_repique": {"nome": "Repique", "descricao": "A lamina bate de chapa e volta pelo mesmo caminho. E o unico ataque da roda dele, e e o que acende a marca da Meia-Lua.", "tipo_no": FISICO, "alcance_min": 1, "alcance_max": 2, "forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico", "poder": 1.30, "custo_mp": 12.0, "recarga": 1, "elemento": Elements.FISICO, "condicao": ""},
-	"bill_danca_curva": {"nome": "Danca Curva", "descricao": "Gira com o gume baixo e fecha um circulo de guarda em volta de si e de quem estiver colado nele.", "tipo_no": DEFESA, "alcance_min": 0, "alcance_max": 1, "forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "mp", "poder": 0.50, "custo_mp": 20.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
-	"bill_lua_cheia": {"nome": "Lua Cheia", "descricao": "O arco inteiro, aberto de longe: cobre um grupo de aliados que esteja longe dele.", "tipo_no": DEFESA, "alcance_min": 0, "alcance_max": 3, "forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "mp", "poder": 0.55, "custo_mp": 26.0, "recarga": 4, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
 	## As duas do anel 7 nascem ja certas la embaixo, em `HABILIDADES`. Ainda
 	## assim passam por aqui: ha teste que cobra que TODA tecnica da roda tenha
 	## linha na identidade oficial, e e essa linha que alguem le para saber o
@@ -1189,11 +1171,11 @@ const AJUSTES_DE_IDENTIDADE := {
 	## O kit era inteiro de fogo, cinco tecnicas com queimadura. Elementos sairam
 	## do jogo por decisao do cliente em 11/09/2026 (so as invocacoes do Lucca
 	## tem), entao sai o fogo e fica a conta.
-	"bradesco_estocada_quente": {"nome": "Contagem Simples", "descricao": "A conta mais barata que ele sabe, e por isso a que ele nunca para de fazer.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 4.0, "poder": 1.10, "recarga": 0, "elemento": Elements.FISICO, "condicao": ""},
-	"bradesco_faisca": {"nome": "Múltiplo de Três", "descricao": "Resolve para os três lados de uma vez.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 9.0, "poder": 1.05, "recarga": 2, "elemento": Elements.FISICO, "condicao": ""},
-	"bradesco_bote_reto": {"nome": "Progressão Reta", "descricao": "A sequência entra pela fila e não para no primeiro.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "linha", "tamanho": 3, "alcance_min": 1, "alcance_max": 4, "custo_mp": 12.0, "poder": 1.10, "recarga": 2, "elemento": Elements.FISICO, "condicao": ""},
-	"bradesco_incendio_curto": {"nome": "Teorema do Campo", "descricao": "Cobre tanto chão quanto a maior invocação do jogo, por menos da metade do preço — e acerta fraco em cada um. A conta vale pela largura, não pelo número.", "tipo_no": ESPECIAL, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 2, "alcance_min": 1, "alcance_max": 4, "custo_mp": 18.0, "poder": 0.95, "recarga": 5, "elemento": Elements.FISICO, "condicao": ""},
-	"bradesco_gume_branco": {"nome": "Resto Zero", "descricao": "A única vez que ele concentra a conta num alvo só — e para isso precisa chegar perto.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 2, "custo_mp": 16.0, "poder": 1.65, "recarga": 3, "elemento": Elements.FISICO, "condicao": "fragilidade"},
+	"bradesco_estocada_quente": {"nome": "Conta dos Primos", "descricao": "A magia cai em todo mundo do campo cujo nível é primo — amigo ou inimigo. Ele não mira: escolhe a regra.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "regra_nivel_primo", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "custo_mp": 10.0, "poder": 1.00, "recarga": 2, "elemento": Elements.FISICO, "condicao": "", "fogo_amigo": true},
+	"bradesco_faisca": {"nome": "Múltiplo de Três", "descricao": "A magia cai em todo mundo do campo cujo nível é múltiplo de três, dos dois lados. Antes de usar, conte os seus.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "regra_nivel_3", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "custo_mp": 12.0, "poder": 1.10, "recarga": 2, "elemento": Elements.FISICO, "condicao": "", "fogo_amigo": true},
+	"bradesco_bote_reto": {"nome": "Múltiplo de Quatro", "descricao": "A magia cai em todo mundo do campo cujo nível é múltiplo de quatro, dos dois lados. A mesma conta que derruba o inimigo pode derrubar o grupo.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "regra_nivel_4", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "custo_mp": 14.0, "poder": 1.20, "recarga": 3, "elemento": Elements.FISICO, "condicao": "", "fogo_amigo": true},
+	"bradesco_incendio_curto": {"nome": "Múltiplo de Cinco", "descricao": "A magia cai em todo mundo do campo cujo nível é múltiplo de cinco, dos dois lados. A regra mais rara, e por isso a que bate mais.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "regra_nivel_5", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "custo_mp": 16.0, "poder": 1.35, "recarga": 3, "elemento": Elements.FISICO, "condicao": "", "fogo_amigo": true},
+	"bradesco_gume_branco": {"nome": "Medida da Altura", "descricao": "A magia cai em todo mundo que está numa casa de altura múltipla de três. Quem sobe para ganhar vantagem entra na conta.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "regra_altura_3", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "custo_mp": 16.0, "poder": 1.30, "recarga": 3, "elemento": Elements.FISICO, "condicao": "", "fogo_amigo": true},
 
 	## Gabideus — Marauder Tank de Retalhacao
 	## Gabideus — Marauder, o tanque que aguenta e devolve. Duas coisas estavam
@@ -1210,11 +1192,11 @@ const AJUSTES_DE_IDENTIDADE := {
 	## unico que QUER estar cercado: puxa com o laco, se planta com a guarda, e
 	## a area dele bate em tudo que esta colado. Quem o cerca e quem apanha. O
 	## revide de verdade veio pelo traco, que passou a ser o Contragolpe.
-	"gabideus_estalo": {"nome": "Estalo de Aviso", "descricao": "O estalo que chama a briga para ele, e abre a guarda de quem atende.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 2, "custo_mp": 8.0, "poder": 1.25, "recarga": 1, "elemento": Elements.FISICO, "condicao": "fragilidade"},
-	"gabideus_laco": {"nome": "Laço de Puxada", "descricao": "O acoite enrola e segura: o alvo fica preso onde ele quer.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 14.0, "poder": 1.30, "recarga": 2, "elemento": Elements.FISICO, "condicao": "lentidao"},
-	"gabideus_chibata": {"nome": "Couro Tensionado", "descricao": "Ele se planta e endurece antes de levar. A guarda e nele mesmo.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 1, "custo_mp": 12.0, "poder": 0.60, "recarga": 3, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
+	"gabideus_estalo": {"nome": "Laçada de Aviso", "descricao": "O açoite estala de longe e chama a briga para ele. Bate pouco: o que ele compra é a atenção de quem levou.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 8.0, "poder": 1.00, "recarga": 1, "elemento": Elements.FISICO, "condicao": "", "provoca": 2},
+	"gabideus_laco": {"nome": "Fúria de Couro", "descricao": "Ele solta a raiva que estava segurando e o próximo golpe sai mais forte. Não cura nada: é só força.", "tipo_no": ESPECIAL, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 10.0, "poder": 0.00, "recarga": 3, "elemento": Elements.FISICO, "fx": "apoio", "condicao": "bencao"},
+	"gabideus_chibata": {"nome": "Couro Tensionado", "descricao": "Ele se planta e endurece antes de levar. A guarda é só nele, e quem bater de perto ainda leva o revide.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 12.0, "poder": 0.00, "recarga": 3, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
 	"gabideus_vendaval": {"nome": "Rodada de Açoite", "descricao": "Gira o chicote na altura da cintura e acerta todos em volta de uma vez.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 1, "alcance_max": 2, "custo_mp": 23.0, "poder": 1.45, "recarga": 4, "elemento": Elements.FISICO, "condicao": ""},
-	"gabideus_rodopio": {"nome": "Troco em Dobro", "descricao": "O revide, e o maior numero dele — cobrado de perto, de quem chegou perto.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 2, "custo_mp": 20.0, "poder": 1.70, "recarga": 3, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"gabideus_rodopio": {"nome": "Açoite de Tormenta", "descricao": "O golpe mais pesado do chicote, dado inteiro num alvo só. Não devolve vida: só cobra.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 2, "custo_mp": 20.0, "poder": 1.70, "recarga": 3, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
 
 	## Juka — Ranger
 	## Juka — Atirador, lido pelo Sky Pirate de Tactics (decisao do cliente em
@@ -1232,8 +1214,8 @@ const AJUSTES_DE_IDENTIDADE := {
 	## `Espolio`, poe na bolsa do grupo — e a tabela e que nasce vazia. Ver o
 	## cabecalho de `Espolio.gd` para o porque de nao ser um campo de enfeite.
 	"juka_encontrao": {"nome": "Tiro na Perna", "descricao": "O tiro entra na coxa e tira o passo: o alvo continua de pé, mas não chega a lugar nenhum.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 1.15, "recarga": 1, "elemento": Elements.FISICO, "fx": "impacto", "condicao": "lentidao"},
-	"juka_muro_vivo": {"nome": "Tiro no Braço", "descricao": "Acerta o braço que segura a guarda. O alvo passa a se defender pior do que sabe.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 13.0, "poder": 1.20, "recarga": 2, "elemento": Elements.FISICO, "fx": "impacto", "condicao": "fragilidade"},
-	"juka_escudo_lancado": {"nome": "Passo de Contrabandista", "descricao": "Escolhe a pedra certa antes de trocar tiro. Quem atira de abrigo apanha menos.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 1, "custo_mp": 12.0, "poder": 0.50, "recarga": 3, "elemento": Elements.FISICO, "fx": "cura", "condicao": "guarda"},
+	"juka_muro_vivo": {"nome": "Tiro no Braço", "descricao": "Acerta o braço armado. O alvo continua de pé, mas passa a errar a mira e bate quase pela metade.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 13.0, "poder": 1.20, "recarga": 2, "elemento": Elements.FISICO, "fx": "impacto", "condicao": "cegueira"},
+	"juka_escudo_lancado": {"nome": "Saque de Couraça", "descricao": "O tiro arranca a proteção do alvo. Sem ela, todo golpe seguinte entra mais fundo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 3, "custo_mp": 12.0, "poder": 1.00, "recarga": 3, "elemento": Elements.FISICO, "fx": "impacto", "condicao": "fragilidade"},
 	"juka_pedra_angular": {"nome": "Saque de Estrada", "descricao": "O tiro serve para abrir a bolsa alheia: acertou, o que o alvo carregava passa a ser do grupo.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 3, "custo_mp": 14.0, "poder": 1.20, "recarga": 3, "elemento": Elements.FISICO, "fx": "impacto", "rouba": true, "condicao": ""},
 	"juka_baluarte": {"nome": "Rajada", "descricao": "Quatro tiros no mesmo fôlego, cada um levando um quarto do estrago. Cada tiro acerta por conta própria — é raro errar tudo, e o crítico aparece quatro vezes mais fácil.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 20.0, "poder": 1.75, "recarga": 3, "golpes": 4, "elemento": Elements.FISICO, "fx": "impacto", "condicao": ""},
 
@@ -1304,7 +1286,7 @@ const AJUSTES_DE_IDENTIDADE := {
 	##
 	## O `fx` das duas que batem virou "terra" e "arco". Estava "cura" nas tres,
 	## herdado — um golpe no inimigo saia com o brilho de cura em cima dele.
-	"leo_corte_faminto": {"nome": "Estocada de Freio", "descricao": "Nao e para ferir, e para parar: a ponta entra na coxa de quem vinha correndo e o passo seguinte dele encolhe.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 6.0, "poder": 1.05, "recarga": 2, "elemento": Elements.LUZ, "fx": "terra", "condicao": "lentidao"},
+	"leo_corte_faminto": {"nome": "Clarão do Juramento", "descricao": "A lâmina ergue a luz e ela voa até três casas. É a única magia do paladino, e o jeito de ele ferir quem não chega perto.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 10.0, "poder": 1.20, "recarga": 2, "elemento": Elements.LUZ, "fx": "terra", "condicao": ""},
 	"leo_sangria": {"nome": "Lâmina Arremessada", "descricao": "A unica coisa que ele alcanca longe. Solta a lamina, ela vai, e volta para a mao — e a muralha deixa de ser inutil contra quem se recusa a chegar perto.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 0.90, "recarga": 2, "elemento": Elements.LUZ, "fx": "arco", "condicao": "", "provoca": 2},
 	"leo_fio_de_luto": {"nome": "Manto do Juramento", "descricao": "Ergue a lamina e a luz abre em volta: todo mundo que estava atras dele amanhece coberto. E a fala inteira da classe em uma habilidade so.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 0, "alcance_max": 2, "custo_mp": 14.0, "poder": 0.55, "recarga": 4, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
 	"leo_ceifa": {"nome": "Clemência", "descricao": "Estende o juramento sobre um aliado a ate tres casas, e o golpe seguinte nele entra raso. Nao fecha ferida, que isso e do Reger: o paladino protege quem o corpo dele nao alcanca.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 16.0, "poder": 0.80, "recarga": 3, "elemento": Elements.LUZ, "fx": "cura", "condicao": "guarda"},
@@ -1338,8 +1320,8 @@ const AJUSTES_DE_IDENTIDADE := {
 	## gatunos, sao um repetido. Da Mug ficou o OUTRO efeito dela, que e o que
 	## importa numa grade: o alvo passa a receber mais dano de todo mundo.
 	"lu_estocada_longa": {"nome": "Punhalada Oportuna", "descricao": "Entra no instante em que o alvo expoe o flanco, e sai antes de ele fechar. Barata e sem recarga longa: e com ela que a rodada dela comeca.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 5.0, "poder": 1.20, "recarga": 1, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
-	"lu_varredura": {"nome": "Varredura Baixa", "descricao": "Corta abaixo do joelho. Nao derruba, e nao e para derrubar — quem levou continua agindo, so nao alcanca mais quem estava fugindo dela.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 8.0, "poder": 1.00, "recarga": 2, "elemento": Elements.FISICO, "fx": "arco", "condicao": "lentidao"},
-	"lu_bencao_do_alvorecer": {"nome": "Finta", "descricao": "Um amago de golpe que nao vem. O inimigo se compromete com a defesa errada e passa a bater quase pela metade — o unico alcance longo que ela tem, e ele nao serve para ferir.", "tipo_no": SUPORTE, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 10.0, "poder": 0.45, "recarga": 3, "elemento": Elements.FISICO, "fx": "arco", "condicao": "cegueira"},
+	"lu_varredura": {"nome": "Punhal Arremessado", "descricao": "Solta um punhal de longe em quem tentou fugir dela. Bate pouco, e é o único golpe dela que não precisa encostar.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 0.90, "recarga": 1, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
+	"lu_bencao_do_alvorecer": {"nome": "Mão Leve", "descricao": "O corte e o bolso no mesmo gesto: acertou, o que o alvo carregava passa a ser do grupo.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 10.0, "poder": 1.10, "recarga": 3, "elemento": Elements.FISICO, "fx": "arco", "condicao": "", "rouba": true},
 	"lu_lanca_do_alvorecer": {"nome": "Roda de Punhais", "descricao": "Gira no lugar com as duas laminas abertas e pega todo mundo que estava colado. E o turno em que estar cercada deixa de ser problema e vira conta.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 14.0, "poder": 1.00, "recarga": 3, "elemento": Elements.FISICO, "fx": "arco", "condicao": ""},
 	"lu_estandarte": {"nome": "Golpe Traiçoeiro", "descricao": "O maior numero do kit dela, e ele fica maior ainda pelas costas — o bonus nao esta escrito aqui porque o jogo ja o da a quem chega por tras. Com Primeiro Sangue em cima de um alvo intacto, e o golpe de abertura mais pesado do elenco.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 16.0, "poder": 1.90, "recarga": 4, "elemento": Elements.SOMBRA, "fx": "eco", "condicao": "fragilidade"},
 
@@ -1367,15 +1349,15 @@ const AJUSTES_DE_IDENTIDADE := {
 	## INTEIRO. As onze novas ja nascem certas la embaixo e so precisam de nome
 	## e descricao.
 	"lucca_chamado_duende": {"nome": "Duende", "descricao": "Um duende atravessa a linha aliada soprando po de cristal e deixa o braco mais firme — nao fecha ferida, que isso e do Reger. E a pagina mais barata do pacto, e a unica que cabe em todo turno.", "tipo": "mp"},
-	"lucca_chamado_shiva": {"nome": "Morana", "descricao": "Geada Fina. O ar congela antes de tocar o chao, e quem estava correndo passa a arrastar os pes: nao perde o turno, perde o campo."},
-	"lucca_chamado_perun": {"nome": "Perun", "descricao": "Trovao de Perun. O clarao vem antes do trovao — quem olhou para cima erra a mira, e o golpe fisico dele sai quase pela metade."},
-	"lucca_pagina_marcada": {"nome": "Surt", "descricao": "Chao em Brasa. A fera de fogo cai sobre a area e deixa o chao queimando. Bate menos que Morana e Perun de proposito: a queimadura cobra a diferenca nos dois turnos seguintes.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 16.0, "poder": 0.85, "recarga": 2, "elemento": Elements.BRASA, "fx": "chama", "condicao": "queimadura"},
+	"lucca_chamado_shiva": {"nome": "Morana", "descricao": "Geada Fina. O ar congela antes de tocar o chão e cai em cheio sobre a área. É gelo e só gelo: dano, sem truque.", "condicao": ""},
+	"lucca_chamado_perun": {"nome": "Perun", "descricao": "Trovão de Perun. O raio desce sobre a área inteira de uma vez. É trovão e só trovão: dano, sem truque.", "condicao": ""},
+	"lucca_pagina_marcada": {"nome": "Surt", "descricao": "Chão em Brasa. A fera de fogo cai sobre a área e queima todo mundo dentro dela. É fogo e só fogo: dano, sem truque.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 16.0, "poder": 1.05, "recarga": 2, "elemento": Elements.BRASA, "fx": "chama", "condicao": ""},
 	"lucca_nota_de_rodape": {"nome": "Sylph", "descricao": "Sopro Calado. O espirito do ar entra pela boca de quem conjura, e a magia do alvo passa a sair pela metade. E a resposta do Lucca a um mago inimigo.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 18.0, "poder": 0.90, "recarga": 2, "elemento": Elements.ECO, "fx": "eco", "condicao": "silencio"},
-	"lucca_chamado_titan": {"nome": "Titan", "descricao": "Chao Partido. O punho arrebenta o chao sob os pes do inimigo e a guarda dele racha junto: o proximo golpe de qualquer aliado entra vinte por cento mais fundo."},
+	"lucca_chamado_titan": {"nome": "Titan", "descricao": "Chão Partido. O punho arrebenta o chão sob os pés do inimigo e acerta todo mundo em volta. É terra e só terra: dano, sem truque.", "condicao": ""},
 	"lucca_chamado_carbunculo": {"nome": "Carbunculo", "descricao": "Brilho da Joia. Na fonte ela devolve magia, e reflexo este jogo nao tem — aqui a joia empurra o arcano de quem esta perto. Nao cura nada: o que ela entrega e o Foco.", "tipo": "mp"},
 	"lucca_erro_util": {"nome": "Fada", "descricao": "Po de Asa. Asas de vidro passam raso pela formacao e quem estiver no losango bate mais forte. Nao fecha ferida: a fada anima, e cura e do Reger.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 22.0, "poder": 0.85, "recarga": 3, "elemento": Elements.LUZ, "fx": "cura", "condicao": "bencao"},
 	"lucca_ultimo_capitulo": {"nome": "Golem", "descricao": "Parede Viva. O colosso nao ataca: senta no meio da formacao e vira parede para todo mundo atras dele. Cobre a maior area de apoio do jogo e soma guarda a quem ja estava inteiro.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "tile", "forma": "losango", "tamanho": 2, "alcance_min": 0, "alcance_max": 4, "custo_mp": 26.0, "poder": 0.55, "recarga": 4, "elemento": Elements.TERRA, "fx": "cura", "condicao": "guarda"},
-	"lucca_chamado_lich": {"nome": "Lich", "descricao": "Podridao Lenta. O que desce nao e golpe, e apodrecimento: o veneno come vida por tres turnos, e e o unico dano do Lucca que continua depois que ele ja andou."},
+	"lucca_chamado_lich": {"nome": "Lich", "descricao": "Metade. O que desce não é golpe, é apodrecimento: cada inimigo na área perde metade da vida que ainda tem. Nunca mata sozinha.", "condicao": "", "fracao_da_vida": 0.5},
 	"lucca_chamado_salamandra": {"nome": "Salamandra", "descricao": "Lingua de Fogo. Sem truque e sem condicao: e a chama mais bruta que o pacto tem, e existe para o turno em que nao ha nada a preparar."},
 	"lucca_chamado_leviata": {"nome": "Leviata", "descricao": "Maremoto. A onda cobre a maior area do jogo e leva o chao dos pes de quem estava em pe. Bate menos que Salamandra por causa do tamanho — treze casas contra cinco."},
 	"lucca_chamado_odin": {"nome": "Wotan", "descricao": "Corte do Ceu. Uma lamina so, do ceu ao chao, e a area inteira dentro do corte. Nao carrega elemento nem condicao: e o corte limpo."},
@@ -1492,7 +1474,7 @@ const AJUSTES_DE_IDENTIDADE := {
 	"reger_passo_de_sombra": {"nome": "Luz que Fere", "descricao": "O ataque de quem nao tem ninguem para curar neste turno. Bate pouco na hora e continua queimando por tres turnos — ele nao precisa voltar ao alvo para o dano seguir.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 8.0, "poder": 0.80, "recarga": 1, "elemento": Elements.LUZ, "fx": "eco", "condicao": "veneno"},
 	"reger_gume_duplo": {"nome": "Clarão Santo", "descricao": "A luz abre em volta DELE, e nao a distancia: e a resposta do curandeiro a quem chegou perto demais. Quem estava colado para de andar, e a linha de tras respira.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 16.0, "poder": 1.00, "recarga": 3, "elemento": Elements.LUZ, "fx": "eco", "condicao": "pes_de_gelo"},
 	"reger_noite_curta": {"nome": "Cura em Círculo", "descricao": "Cai no meio da formacao e fecha todo mundo que estiver ali. Cura em area de curandeiro de verdade: mais que a Fada do Lucca, e mais barata.", "tipo_no": SUPORTE, "tipo": "cura", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 20.0, "poder": 1.00, "recarga": 3, "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
-	"reger_carteada": {"nome": "Graça Plena", "descricao": "Na fonte devolve a vida inteira de uma vez. Aqui e a maior cura do jogo, com a recarga mais longa dele: e o turno em que alguem estava a um golpe de cair e deixou de estar.", "tipo_no": ESPECIAL, "tipo": "cura", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 30.0, "poder": 2.00, "recarga": 5, "elemento": Elements.LUZ, "fx": "cura", "condicao": ""},
+	"reger_carteada": {"nome": "Graça Plena", "descricao": "Devolve a vida inteira de um aliado de uma vez. A recarga mais longa dele: é o turno em que alguém estava a um golpe de cair e deixou de estar.", "tipo_no": ESPECIAL, "tipo": "cura", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 30.0, "poder": 1.00, "recarga": 5, "elemento": Elements.LUZ, "fx": "cura", "condicao": "", "enche_vida": true},
 
 	## Ronin — Lancer
 	## --- Ronin, o lanceiro ------------------------------------------------
@@ -1583,9 +1565,9 @@ const AJUSTES_DE_IDENTIDADE := {
 	## medidor por inteiro; deles ficou o golpe final, no Chute Tornado.
 	"tico_lanca_de_luz": {"nome": "Punho do Macaco", "descricao": "O primeiro golpe da primeira forma: rapido, barato e sem recarga longa. E com ele que a sequencia do monge comeca.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 5.0, "poder": 1.15, "recarga": 1, "elemento": Elements.FISICO, "fx": "terra", "condicao": ""},
 	"tico_aurora": {"nome": "Postura da Terra", "descricao": "Planta os pes, fecha a guarda e deixa o golpe vir. Nao cura: e o turno em que o monge decide apanhar menos em vez de bater.", "tipo_no": DEFESA, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 8.0, "poder": 0.10, "recarga": 3, "elemento": Elements.FISICO, "fx": "terra", "condicao": "guarda"},
-	"tico_mao_que_fecha": {"nome": "Punho Demolidor", "descricao": "O golpe que desmonta a guarda: entra onde a armadura cede e deixa a guarda aberta para quem vier depois.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 12.0, "poder": 1.40, "recarga": 2, "elemento": Elements.FISICO, "fx": "terra", "condicao": "fragilidade"},
+	"tico_mao_que_fecha": {"nome": "Punho Demolidor", "descricao": "Entra onde a armadura cede e deixa o estrago trabalhando por dentro: o alvo continua perdendo vida por três turnos.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 12.0, "poder": 1.40, "recarga": 2, "elemento": Elements.FISICO, "fx": "terra", "condicao": "veneno"},
 	"tico_julgamento_claro": {"nome": "Quebra-Rocha", "descricao": "Bate o punho no chao e a onda pega todo mundo que estava colado nele. E o que tira o monge de um cerco.", "tipo_no": FISICO, "tipo": "fisico", "alvo": "tile", "forma": "cruz", "tamanho": 1, "alcance_min": 0, "alcance_max": 0, "custo_mp": 14.0, "poder": 1.15, "recarga": 3, "elemento": Elements.FISICO, "fx": "terra", "condicao": ""},
-	"tico_manto_de_manha": {"nome": "Chute Tornado", "descricao": "O golpe final da sequencia: gira e acerta o alvo e quem estiver em volta dele. O maior numero do monge, e a recarga mais longa.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 16.0, "poder": 1.80, "recarga": 5, "elemento": Elements.FISICO, "fx": "terra", "condicao": ""},
+	"tico_manto_de_manha": {"nome": "Chute Tornado", "descricao": "O golpe final da sequência: gira o corpo inteiro num chute só, num alvo só. O maior número do monge, e a recarga mais longa.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 1, "custo_mp": 16.0, "poder": 1.80, "recarga": 5, "elemento": Elements.FISICO, "fx": "terra", "condicao": ""},
 
 	## --- Mirim, o alquimista ------------------------------------------------
 	##
@@ -1621,7 +1603,7 @@ const AJUSTES_DE_IDENTIDADE := {
 	## ja e a identidade do Juka.
 	"mirim_eter": {"id": "mirim_eter", "nome": "Éter", "descricao": "Um frasco azul jogado na mao de quem conjura. Devolve vinte de anima. Nao fecha ferida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 6.0, "poder": 20.0, "recarga": 2, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.52, 0.74, 0.98), "condicao": ""},
 	"mirim_remedio": {"id": "mirim_remedio", "nome": "Remédio", "descricao": "Estoura um frasco de ervas amargas no meio da formacao. Veneno, queimadura, cegueira: tudo que e ruim sai de quem esta no losango, e o que era bom fica. Nao cura vida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 0, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.62, 0.82, 0.52), "condicao": "", "limpa": true},
-	"mirim_agua_benta": {"id": "mirim_agua_benta", "nome": "Água Benta", "descricao": "Na fonte, a agua benta devolve a voz a quem foi calado. Tira o mal de um aliado e deixa a magia dele vinte por cento maior por tres turnos. Nao cura vida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.80, 0.90, 1.00), "condicao": "foco", "limpa": true},
+	"mirim_agua_benta": {"id": "mirim_agua_benta", "nome": "Água Benta", "descricao": "Um frasco de água benta jogado num aliado. Tira o mal de cima dele: veneno, queimadura, cegueira, silêncio. Não cura vida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.80, 0.90, 1.00), "condicao": "", "limpa": true},
 	"mirim_eter_concentrado": {"id": "mirim_eter_concentrado", "nome": "Éter Concentrado", "descricao": "O mesmo eter, destilado tres vezes. Devolve cinquenta de anima de uma vez. Nao fecha ferida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 16.0, "poder": 50.0, "recarga": 4, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.52, 0.74, 0.98), "condicao": ""},
 	"mirim_elixir": {"id": "mirim_elixir", "nome": "Quintessência", "descricao": "O frasco guardado para o pior momento. Enche a anima inteira de um aliado e tira todo mal de cima dele. Nao cura vida: cura e so do Reger.", "tipo_no": ESPECIAL, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 24.0, "poder": 999.0, "recarga": 5, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.98, 0.84, 0.46), "condicao": "", "limpa": true},
 }
@@ -1877,11 +1859,6 @@ const HABILIDADES_POR_ANEL := {
 	"Lucca": [0, 0, 4, 4, 3, 3, 2],
 }
 
-const ARVORE_ANEIS_BILL := [0, 5, 6, 6, 6, 5, 4, 2]
-## O remate comum (anel 6) custa os mesmos 10 BP dos outros quinze; o anel 7
-## fecha em 13, no nivel 9. A roda mais funda do elenco continua alcancavel.
-const CUSTO_POR_ANEL_BILL := [0, 1, 1, 1, 2, 2, 3, 3]
-
 ## Os dezesseis personagens jogaveis tem uma roda privada. As rodas nunca
 ## compartilham nos, arestas, BP ou habilidades.
 const PERSONAGENS_COM_GRID := [
@@ -1944,8 +1921,9 @@ const ARVORES := {
 			[FISICO, "atk", 8]],
 	],
 	## A ORDEM aqui e o que decide o anel de cada tecnica: a lista e achatada e
-	## lida em sequencia a partir do anel 2. No Bill sao SETE, e as duas ultimas
-	## caem juntas no anel 7, que e o anel proprio dele.
+	## lida em sequencia a partir do anel 2. Cinco, como os outros quinze
+	## (cliente, 16/09/2026): o Sage de XIV sem cura — marca, escudo, ataque e
+	## as duas cascas.
 	"Bill": [
 		[],
 		[[MOBILIDADE, "agi", 3], [FISICO, "atk", 3],
@@ -1955,9 +1933,8 @@ const ARVORES := {
 		[[MOBILIDADE, "agi", 5], ["skill", "bill_fio_torto"], [FISICO, "atk", 5],
 			[ESPECIAL, "luk", 5], [DEFESA, "mhp", 26]],
 		[[MOBILIDADE, "agi", 6], ["skill", "bill_repique"],
-			[FISICO, "atk", 6], [ESPECIAL, "luk", 6]],
-		[["skill", "bill_danca_curva"], ["skill", "bill_lua_cheia"],
-			["skill", "bill_crescente_dobrado"], ["skill", "bill_lua_nova"],
+			[FISICO, "atk", 6], [DEFESA, "mhp", 30]],
+		[["skill", "bill_crescente_dobrado"], ["skill", "bill_lua_nova"],
 			[MOBILIDADE, "agi", 8]],
 	],
 	"Bradesko": [
@@ -2134,7 +2111,7 @@ const CATEGORIA_DO_GRID := {
 	"Gabideus": "Tank", "Juka": "DPS Ranged", "Kobbin": "DPS Ranged",
 	"Léo": "Tank", "Lu": "DPS Físico", "Lucca": "DPS Mágico",
 	"MV": "DPS Físico", "Niwa": "DPS Físico", "Reger": "Healer",
-	"Ronin": "DPS Físico", "Thauan": "Healer", "Tico": "DPS Físico",
+	"Ronin": "DPS Físico", "Thauan": "Suporte", "Tico": "DPS Físico",
 	"Mirim": "Alquimista",
 }
 
@@ -2211,10 +2188,10 @@ static func nome_do_formato(quem: String) -> String:
 	return String(perfil.get("nome", "Roda"))
 
 static func aneis_do_grid(quem: String) -> Array:
-	return ARVORE_ANEIS_BILL if quem == "Bill" else ARVORE_ANEIS
+	return ARVORE_ANEIS
 
 static func custo_do_anel(quem: String, anel: int) -> int:
-	var tabela: Array = CUSTO_POR_ANEL_BILL if quem == "Bill" else CUSTO_POR_ANEL
+	var tabela: Array = CUSTO_POR_ANEL
 	return int(tabela[anel]) if anel >= 0 and anel < tabela.size() else int(tabela[-1])
 
 

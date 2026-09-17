@@ -55,18 +55,18 @@
     },
     "juka_escudo_lancado": {
       "id": "juka_escudo_lancado",
-      "nome": "Passo de Contrabandista",
+      "nome": "Saque de Couraça",
       "arquivo": "juka_escudo_lancado.png",
-      "familia": "escudo",
+      "familia": "golpe_fisico",
       "quadros": 8,
       "largura": 192,
       "altura": 192,
-      "quadro_de_impacto": 4,
+      "quadro_de_impacto": 3,
       "ancora": [
         96,
         168
       ],
-      "alvo": "aliado",
+      "alvo": "inimigo",
       "area": "alvo único",
       "por_casa": false
     },

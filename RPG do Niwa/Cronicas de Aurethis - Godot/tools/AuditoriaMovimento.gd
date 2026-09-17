@@ -223,6 +223,15 @@ func _auditar(grupo: String, rotulo: String, u: TacticalUnit, na_folha := true) 
 					pes[pe] = true
 		if not pes.is_empty():
 			erros.append("pé fora do chão (linha 152): quadro(s) com o pé em %s" % str(pes.keys()))
+	## PASSADA PELA SETA (cliente, 17/09/2026). O jogador anda uma casa por chamada
+	## encadeada. Não pode aparecer quadro de parado entre as casas, e as pernas
+	## têm de alternar: o ciclo ímpar (`salto2`) tem de tocar.
+	if grupo in ["herois", "moradores"]:
+		var r_seta: Dictionary = await _andar_pela_seta(s, u, DIRECOES["direita"], CASAS_CORRER)
+		if int(r_seta["paradas"]) > 0:
+			erros.append("seta: %d quadro(s) PARADO no meio da caminhada" % r_seta["paradas"])
+		if not bool(r_seta["alterna"]):
+			erros.append("seta: a passada não alterna o pé (poses %s)" % str(r_seta["poses"]))
 	for dir: String in DIRECOES:
 		if (por_modo["andar"] as Dictionary)[dir] == (por_modo["correr"] as Dictionary)[dir]:
 			avisos.append("andar e correr mostram os MESMOS desenhos em %s" % dir)
@@ -264,6 +273,36 @@ static func _sombra_pintada(img: Image) -> bool:
 			if absi(p.r8 - 74) <= 6 and absi(p.g8 - 81) <= 6 and absi(p.b8 - 79) <= 6:
 				miolo += 1
 	return borda >= 4 and miolo >= 20
+
+
+## Anda `casas` casas UMA POR CHAMADA encadeada, como a seta segurada, e conta
+## os quadros parados no meio e as poses de caminhada vistas.
+func _andar_pela_seta(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictionary:
+	u.facing = f
+	u.cell = _inicio
+	s.ir_para(_inicio, true)
+	s.definir_pose("parado")
+	await _quadros(20)
+	var dados := 0
+	var paradas := 0
+	var poses := {}
+	var q := 0
+	while q < LIMITE:
+		if not s.andando() and dados < casas:
+			s.andar([u.cell, u.cell + f], true)
+			u.cell += f
+			dados += 1
+		await get_tree().process_frame
+		q += 1
+		var p := s.pose_atual()
+		if dados >= casas and not s.andando():
+			break
+		poses[p] = true
+		if p.begins_with("parado"):
+			paradas += 1
+	await _quadros(30)
+	return {"paradas": paradas, "poses": poses.keys(),
+		"alterna": poses.has("salto2") or poses.has("andar_b2") or poses.has("correr_ar")}
 
 
 func _andar(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictionary:

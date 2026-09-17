@@ -23,12 +23,14 @@ extends Node
 ##
 ## ## O que a vila NÃO tem
 ##
-## Loja e missão ficaram fora desta rodada por decisão do cliente. Não há
-## esboço delas aqui: código de loja desligado é código que ninguém testa e que
-## alguém acha ligado depois.
+## Missão ficou fora por decisão do cliente. A LOJA entrou em 17/09/2026: é um
+## morador com a chave `loja` (ver `Lojas`), e o balcão abre quando a conversa
+## com ele termina.
 
 ## O jogador saiu da vila — pela casa de saída ou desistindo.
 signal saiu
+## Uma compra mudou o `progresso`. Quem montou a vila salva o jogo aqui.
+signal progresso_mudou
 
 ## Altura alvo do render 3D, em linhas. O mesmo número da batalha
 ## (`TacticsScene.ALTURA_RETRO`), e escrito aqui de novo em vez de importado
@@ -63,10 +65,11 @@ var _passeio := {}
 ##
 ## UM. Nao e timidez de programador: e o que a referencia mostra. Os moradores
 ## dela nao atravessam a rua — eles trocam de pe, dao um passo para o lado e
-## voltam. Movimento que LEVA a pessoa embora quebra duas coisas de uma vez: o
+## voltam (duas casas desde 17/09/2026, quando as vilas cresceram e a praca de
+## um passo so ficou parada demais). Movimento que LEVA a pessoa embora quebra duas coisas de uma vez: o
 ## jogador que voltou para falar com alguem nao o acha mais, e um morador
 ## colocado ao lado da bigorna deixa de estar ao lado da bigorna.
-const RAIO_PASSEIO := 1
+const RAIO_PASSEIO := 2
 ## A pausa entre um passo e o outro, sorteada nesta faixa.
 ##
 ## Longa de proposito. Morador que anda sem parar vira formiga; o que se quer e
@@ -83,6 +86,13 @@ const PAUSA_MAX := 4.2
 ## direto para a rua, pulando a sala do meio. Custa uma linha agora e nao custa
 ## um defeito depois.
 var _pilha: Array[Dictionary] = []
+
+## O progresso do grupo, para a loja gastar moedas e guardar o que comprou.
+## Quem monta a vila passa o do save; sem ele (teste, captura) a loja usa um
+## começo de campanha, e comprar não salva nada.
+var progresso: ProgressoMundo = null
+## O lojista com quem se está falando: quando a conversa termina, abre o balcão.
+var _loja_pendente := {}
 
 
 ## Monta a vila `qual`. `quem` é o líder do grupo, para o boneco que anda pela
@@ -275,8 +285,14 @@ func _montar_gente() -> void:
 		b.camera = cam
 		_mundo.add_child(b)
 		b.montar(u, terreno)
-		grade.colocar(u, u.cell)
+		## O morador NAO entra na grade (cliente, 17/09/2026: "npcs sem body
+		## block"). O jogador atravessa gente; quem sabe onde cada um esta e
+		## `_bonecos`, e a conversa acontece so quando o jogador aperta Enter.
 		_bonecos[String(n["id"])] = b
+		## O lojista fica no balcao: quem volta para comprar tem de acha-lo onde
+		## o deixou.
+		if n.has("loja"):
+			continue
 		## Cada um comeca com uma espera propria, tirada do id: sem isso os
 		## quatro moradores da praca dariam o primeiro passo no mesmo quadro, e
 		## quatro pessoas se mexendo em sincronia le como maquina, nao como gente.
@@ -302,10 +318,8 @@ func _montar_gente() -> void:
 
 
 ## O morador como `TacticalUnit`. Ele nunca luta: não tem perícia, não entra em
-## ordem de turno e ninguém lhe pergunta o HP. Ser uma `TacticalUnit` mesmo
-## assim é o que o faz ocupar casa no `BattleGrid` — e ocupar casa é o que
-## impede o jogador de atravessar uma pessoa, sem uma segunda regra de colisão
-## escrita só para a vila.
+## ordem de turno e ninguém lhe pergunta o HP. É `TacticalUnit` porque é isso que
+## o `UnitSprite3D` desenha. Não ocupa casa na grade: o jogador passa por ele.
 func _morador(n: Dictionary) -> TacticalUnit:
 	## Todo morador sai de `Moradores`, que é arte DESENHADA. Não há mais
 	## boneco gerado de recuo: o cliente decidiu em 13/09/2026 que gente só
@@ -353,6 +367,8 @@ func _montar_hud() -> void:
 		var regiao := MundoMapa.regiao_da_vila(id)
 		hud.nomear(String(MundoMapa.vila_de(regiao).get("nome", id)))
 	hud.caixa.terminou.connect(_fala_terminou)
+	hud.loja.fechou.connect(_loja_fechou)
+	hud.loja.comprou.connect(func(_item: String) -> void: progresso_mudou.emit())
 
 
 ## --- Entrada ---
@@ -414,6 +430,8 @@ func _process(delta: float) -> void:
 	if hud.caixa.aberta():
 		_ancorar_fala()
 		return
+	if hud.loja.aberta():
+		return
 
 	var passo := Vector2i.ZERO
 	for tecla: int in SETAS:
@@ -429,6 +447,10 @@ func _process(delta: float) -> void:
 
 
 func _tecla(e: InputEventKey) -> void:
+	if hud.loja.aberta():
+		hud.loja.tecla(e.keycode)
+		get_viewport().set_input_as_handled()
+		return
 	## Enquanto alguém fala, o teclado inteiro pertence à caixa. Deixar o grupo
 	## andar durante a fala poria o jogador longe de quem está falando com ele,
 	## e a conversa seguiria vinda do outro lado da praça.
@@ -468,18 +490,12 @@ func andar_para(dir: Vector2i) -> void:
 	_unidade.facing = dir
 	var destino := _unidade.cell + dir
 	var origem := _unidade.cell
-	## Morador no caminho DÁ PASSAGEM. Ver `_dar_passagem`.
-	var troca := _dar_passagem(destino, dir, origem)
-	if troca == null and not _pode_pisar(destino):
+	## Morador no caminho não trava nada: ele não está na grade, e o jogador
+	## passa por dentro dele. Ver `_montar_gente`.
+	if not _pode_pisar(destino):
 		_atualizar_dica()
 		return
 	grade.remover(_unidade)
-	if troca != null:
-		grade.remover(troca.unidade)
-		troca.unidade.cell = origem
-		troca.unidade.facing = -dir
-		grade.colocar(troca.unidade, origem)
-		troca.andar([destino, origem], true)
 	_unidade.cell = destino
 	grade.colocar(_unidade, destino)
 	## `andar` e nao `ir_para`: `ir_para` assenta o corpo na casa nova no mesmo
@@ -588,49 +604,10 @@ func _dar_um_passo(b: UnitSprite3D, casa: Vector2i) -> void:
 	var d2: Vector2i = opcoes[randi() % opcoes.size()]
 	u.facing = d2
 	var destino := u.cell + d2
-	grade.remover(u)
 	u.cell = destino
-	grade.colocar(u, destino)
 	b.andar([destino - d2, destino], true)
 	## O rodape diz com quem se fala daqui, e quem esta ali acabou de mudar.
 	_atualizar_dica()
-
-
-## O morador DÁ PASSAGEM (cliente, 16/09/2026: "os npcs não bloqueiem a
-## passagem").
-##
-## Quem está na casa em que o jogador quer pisar sai para uma LATERAL do passo
-## — ou para a frente, se não houver lateral — e o caminho fica livre. Sem
-## lado nenhum, devolve o boneco para TROCAR de lugar com o jogador. Antes, em
-## corredor de uma casa de largura, um morador parado tapava a rua inteira, e
-## empurrar contra ele só virava o jogador.
-##
-## Quem está conversando não se mexe, e o desvio obedece às mesmas regras do
-## passeio (sem porta, sem saída, sem entrada, sem degrau alto), exceto o raio
-## do quarteirão: dar passagem vale mais que ficar em casa.
-func _dar_passagem(c: Vector2i, dir: Vector2i, origem: Vector2i) -> UnitSprite3D:
-	var b := _boneco_em(c)
-	if b == null or b == _falando or b.andando():
-		return null
-	if not grade.dentro(c) or not grade.pisavel(c) \
-			or absi(grade.altura(c) - grade.altura(origem)) > BattleGrid.DEGRAU_MAXIMO:
-		return null
-	var u := b.unidade
-	for d: Vector2i in [Vector2i(dir.y, dir.x), Vector2i(-dir.y, -dir.x), dir]:
-		if _morador_pode_pisar(u, c + d, c + d):
-			grade.remover(u)
-			u.cell = c + d
-			u.facing = d
-			grade.colocar(u, c + d)
-			b.andar([c, c + d], true)
-			return null
-	## Troca: o morador vai para onde o jogador estava. Não pode ser porta nem
-	## saída — um morador parado ali trancaria a vila.
-	var v := Vilas.obter(id)
-	if origem == Vector2i(v["saida"]) or origem == Vector2i(v["entrada"]) \
-			or not Vilas.porta_em(id, origem).is_empty():
-		return null
-	return b
 
 
 ## O boneco de morador que está nesta casa agora, ou null.
@@ -645,6 +622,10 @@ func _boneco_em(c: Vector2i) -> UnitSprite3D:
 ## Onde um morador pode pisar. Mais restrito que o do jogador de proposito.
 func _morador_pode_pisar(u: TacticalUnit, casa: Vector2i, c: Vector2i) -> bool:
 	if not grade.dentro(c) or not grade.pisavel(c) or not grade.livre(c):
+		return false
+	## `livre` já recusa a casa do jogador, que é o único na grade. Os outros
+	## moradores não estão nela, então quem evita dois na mesma casa é isto.
+	if _boneco_em(c) != null:
 		return false
 	if absi(grade.altura(c) - grade.altura(u.cell)) > BattleGrid.DEGRAU_MAXIMO:
 		return false
@@ -682,8 +663,7 @@ func _npc_em(c: Vector2i) -> Dictionary:
 ## vizinho faria o jogador puxar conversa de costas, e a direção é justamente o
 ## que ele acabou de escolher com a seta.
 func _falar() -> void:
-	var alvo := _unidade.cell + _unidade.facing
-	var n := _npc_em(alvo)
+	var n := _npc_para_falar()
 	if n.is_empty():
 		return
 	var b: UnitSprite3D = _bonecos.get(String(n["id"]))
@@ -692,6 +672,7 @@ func _falar() -> void:
 		## mexe, e é o que separa "cenário com gente pintada" de "gente".
 		b.unidade.facing = _rumo(b.unidade.cell, _unidade.cell)
 	_falando = b
+	_loja_pendente = n if n.has("loja") else {}
 	hud.esconder_dica(true)
 	hud.caixa.abrir(Falas.conversa(String(n["dialogo"])))
 	_ancorar_fala()
@@ -700,6 +681,31 @@ func _falar() -> void:
 func _fala_terminou() -> void:
 	_falando = null
 	hud.caixa.ancorar(Vector2.INF)
+	if not _loja_pendente.is_empty():
+		abrir_loja(_loja_pendente)
+		_loja_pendente = {}
+		return
+	hud.esconder_dica(false)
+	_atualizar_dica()
+
+
+## Com quem o Enter fala: o morador da casa da frente e, se não houver, o que
+## está na MESMA casa do jogador — sem body block os dois podem se sobrepor, e
+## apertar Enter em cima de alguém tem de puxar conversa.
+func _npc_para_falar() -> Dictionary:
+	var n := _npc_em(_unidade.cell + _unidade.facing)
+	return n if not n.is_empty() else _npc_em(_unidade.cell)
+
+
+## Abre o balcão deste lojista. Pública para o teste comprar sem conversar.
+func abrir_loja(n: Dictionary) -> void:
+	if progresso == null:
+		progresso = ProgressoMundo.inicial()
+	hud.esconder_dica(true)
+	hud.loja.abrir(String(n["nome"]), n.get("loja", []), progresso)
+
+
+func _loja_fechou() -> void:
 	hud.esconder_dica(false)
 	_atualizar_dica()
 
@@ -743,9 +749,10 @@ func _ponto_de_tela(p: Vector3) -> Vector2:
 ## linha de comandos fixa é decoração; esta é informação.
 func _atualizar_dica() -> void:
 	var frente := _unidade.cell + _unidade.facing
-	var n := _npc_em(frente)
+	var n := _npc_para_falar()
 	if not n.is_empty():
-		hud.dizer("Enter falar com %s   ·   Esc sair" % String(n["nome"]))
+		hud.dizer("Enter %s %s   ·   Esc sair" % [
+			"comprar com" if n.has("loja") else "falar com", String(n["nome"])])
 		return
 	var porta := Vilas.porta_em(id, frente)
 	if not porta.is_empty():

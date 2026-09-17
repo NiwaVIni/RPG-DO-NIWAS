@@ -654,6 +654,8 @@ func _montar_batalha() -> void:
 	var inimigos := _grupo_inimigo()
 
 	batalha = TacticsBattle.new()
+	## A bolsa leva o que foi comprado nas lojas das vilas (ver `Lojas`).
+	batalha.inventario = _loadout.mundo.bolsa_de_batalha()
 	## O campo da batalha. Enquanto não houver roteiro escolhendo, o padrão
 	## é Vaelthar e `-- --mapa <id>` troca pela linha de comando — é assim
 	## que cada cenário é capturado sem editar a cena.
@@ -2384,6 +2386,7 @@ func _guardar_recompensa() -> void:
 
 func _ao_fim(vitoria: bool) -> void:
 	_estado = Estado.FIM
+	_loadout.mundo.acertar_bolsa(batalha.inventario)
 	overlay.limpar_tudo()
 	overlay.mostrar_cursor(false)
 	hud.fechar_menu()
@@ -2519,6 +2522,8 @@ func _ao_escolher_vila(id: String) -> void:
 	_vila.name = "Vila"
 	add_child(_vila)
 	_vila.saiu.connect(_ao_sair_da_vila)
+	_vila.progresso = _loadout.mundo
+	_vila.progresso_mudou.connect(func() -> void: _loadout.salvar())
 	_vila.montar(id, _lider_do_grupo())
 
 

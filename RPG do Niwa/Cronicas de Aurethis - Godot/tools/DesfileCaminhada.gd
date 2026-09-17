@@ -61,7 +61,20 @@ func _ready() -> void:
 	if i_foto >= 0 and i_foto + 1 < args.size():
 		foto = float(args[i_foto + 1])
 
+	## `--so A,B`: só estes heróis (a câmera enquadra só os quadrados deles).
 	var nomes := Identidades.nomes()
+	var i_so := args.find("--so")
+	if i_so >= 0 and i_so + 1 < args.size():
+		var pedidos := args[i_so + 1].split(",")
+		nomes = nomes.filter(func(n: String) -> bool: return pedidos.has(n))
+	## `--arco X`: escala do pulinho de cada casa, só para comparar.
+	var i_arco := args.find("--arco")
+	if i_arco >= 0 and i_arco + 1 < args.size():
+		UnitSprite3D.escala_arco = float(args[i_arco + 1])
+	var filme := -1.0
+	var i_filme := args.find("--filme")
+	if i_filme >= 0 and i_filme + 1 < args.size():
+		filme = float(args[i_filme + 1])
 	var precisa := ceili(nomes.size() / 2.0)
 	var mapa_id := _escolher_mapa(precisa)
 	if mapa_id == "":
@@ -107,6 +120,22 @@ func _ready() -> void:
 		_tropa.append({"nome": nome, "u": u, "s": s, "perimetro": perimetro, "rotulo": rotulo,
 			"lado": comeco / _lado, "arq": ArteImportada.arquetipo_de(u)})
 
+	## `--filme SEG`: grava um quadro a cada dois, por SEG segundos, em
+	## capturas/_desfile/filme/ (use com --fixed-fps 30 e janela).
+	if filme > 0.0:
+		var pasta := ProjectSettings.globalize_path(PASTA + "filme")
+		DirAccess.make_dir_recursive_absolute(pasta)
+		for f in DirAccess.get_files_at(pasta):
+			if f.ends_with(".png"):
+				DirAccess.remove_absolute(pasta + "/" + f)
+		FileAccess.open(pasta + "/.gdignore", FileAccess.WRITE).close()
+		_marchar()
+		for q in int(filme * 30.0):
+			await get_tree().process_frame
+			if q % 2 == 0:
+				get_viewport().get_texture().get_image().save_png("%s/q%04d.png" % [pasta, q / 2])
+		get_tree().quit()
+		return
 	if foto > 0.0:
 		_marchar()
 		await get_tree().create_timer(foto).timeout
