@@ -29,7 +29,7 @@ echo    CRONICAS DE AURETHIS - conferir as mudancas de 11 e 12/09
 echo   ================================================================
 echo.
 echo    [1]  As cinco suites de teste                 (~5 min)
-echo         Deve dar 1316 e ZERO falhas.
+echo         Deve dar 1318 e ZERO falhas.
 echo.
 echo    [2]  O BILL aparece? O retrato do RONIN e o rosto?   (~1 min)
 echo         Folha do elenco: os dezesseis, com retrato e poses.
@@ -81,7 +81,7 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests Invoc
   "%GODOT%" --headless --path . res://tests/%%S.tscn 2>nul | findstr /C:"passou" /C:"FALHA"
   echo.
 )
-echo   Esperado em 15/09: 421 + 348 + 45 + 433 + 37 + 32 = 1316, e ZERO falhas.
+echo   Esperado em 15/09: 423 + 348 + 45 + 433 + 37 + 32 = 1318, e ZERO falhas.
 echo   Se aparecer um numero diferente com zero falhas, alguem acrescentou
 echo   teste - o que importa e o ZERO.
 echo.

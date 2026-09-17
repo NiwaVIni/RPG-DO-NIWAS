@@ -20,6 +20,8 @@ func _ready() -> void:
 	_teste_a_queda_do_reger_deita()
 	_teste_o_pe_de_todo_heroi_fica_no_152()
 	_teste_o_ronin_nao_tem_sombra_pintada()
+	_teste_leo_e_gabideus_sem_sombra_pintada()
+	_teste_guarda_e_golpe_sem_fiapo_embaixo()
 	_teste_a_caminhada_abre_as_pernas()
 	_teste_nenhuma_folha_some_no_recorte()
 	_teste_o_retrato_mostra_a_cara()
@@ -278,6 +280,141 @@ func _teste_o_pe_de_todo_heroi_fica_no_152() -> void:
 ## O Ronin não traz sombra pintada em pose nenhuma (cliente, 15/09/2026): o jogo
 ## já desenha a sombra dele. No chão o pé fica no 152; dano (6) e magia (8) estão
 ## no ar e continuam no ar — só a sombra saiu.
+## Na guarda e no golpe o CORPO pisa onde o desenho termina (16/09/2026).
+##
+## A placa assenta a célula pela última linha com desenho. Um fiapo solto abaixo
+## do corpo vira o "chão" e o herói flutua: o Léo ficava 29 px no ar na guarda
+## por um pedaço de 22 px na linha 151. Aqui o fundo do maior componente (o
+## corpo) tem de coincidir com o fundo do desenho inteiro.
+func _teste_guarda_e_golpe_sem_fiapo_embaixo() -> void:
+	print("
+[guarda e golpe sem fiapo embaixo do corpo]")
+	var flutuam: Array[String] = []
+	for nome: String in Identidades.HEROIS.keys():
+		var arq := ArteImportada.arquetipo_de(UnitFactory.do_personagem(nome, 8))
+		if ArteImportada.FOLHA_COMPLETA.has(arq):
+			continue
+		for c in [ArteImportada.GUARDA, ArteImportada.GOLPE]:
+			var t := load(ArteImportada.PASTA + "%s_%d.png" % [arq, c]) as Texture2D
+			if t == null:
+				continue
+			var img := t.get_image()
+			img.decompress()
+			var corpo := _fundo_do_maior_componente(img)
+			var desenho := img.get_used_rect().end.y
+			if desenho - corpo > 2:
+				flutuam.append("%s célula %d: corpo termina em %d, desenho em %d" % [nome, c, corpo, desenho])
+	_ok(flutuam.is_empty(), "o corpo pisa onde o desenho termina na guarda e no golpe%s" % (
+		"" if flutuam.is_empty() else " — " + ", ".join(flutuam)))
+
+
+func _fundo_do_maior_componente(img: Image) -> int:
+	var w := img.get_width()
+	var h := img.get_height()
+	var visto := PackedByteArray()
+	visto.resize(w * h)
+	var melhor := 0
+	var fundo := 0
+	for y in h:
+		for x in w:
+			if visto[y * w + x] or img.get_pixel(x, y).a < 0.5:
+				continue
+			var pilha: Array[Vector2i] = [Vector2i(x, y)]
+			visto[y * w + x] = 1
+			var n := 0
+			var baixo := 0
+			while not pilha.is_empty():
+				var p: Vector2i = pilha.pop_back()
+				n += 1
+				baixo = maxi(baixo, p.y)
+				for dy in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						var q := p + Vector2i(dx, dy)
+						if q.x >= 0 and q.y >= 0 and q.x < w and q.y < h and not visto[q.y * w + q.x] \
+								and img.get_pixel(q.x, q.y).a >= 0.5:
+							visto[q.y * w + q.x] = 1
+							pilha.append(q)
+			if n > melhor:
+				melhor = n
+				fundo = baixo + 1
+	return fundo
+
+
+## Léo e Gabideus sem sombra pintada nas células 0 a 6 (cliente, 16/09/2026).
+##
+## A sombra dessas folhas é uma elipse CINZA NEUTRA embaixo dos pés, não a
+## paleta azulada do Ronin, então a conta do Ronin não a enxerga. Aqui: na
+## faixa das 14 linhas de baixo, nenhuma mancha neutra (saturação < 0,10,
+## valor > 0,33) ligada em 4 vizinhos com 40 px de largura e 150 px de área. A
+## bota fica separada da elipse pelo contorno escuro, então armadura prateada
+## não conta. E o pé visível pisa no 152.
+func _teste_leo_e_gabideus_sem_sombra_pintada() -> void:
+	print("
+[sem sombra pintada: Léo, Gabideus e os sete limpos sem esperar o Codex]")
+	var achados: Array[String] = []
+	## Células por herói, e o piso de valor: Thauan e Niwa têm sombra ESCURA.
+	var celulas := {"leo_final": 7, "gabideus_final": 7, "lu_final": 8, "kobbin_final": 8,
+		"reger_final": 9, "tico_final": 9, "bradesko_final": 9, "thauan_final": 9, "niwa_final": 8}
+	var escuras := {"thauan_final": 0.15, "niwa_final": 0.15}
+	for arq: String in celulas:
+		for c in int(celulas[arq]):
+			var t := load(ArteImportada.PASTA + "%s_%d.png" % [arq, c]) as Texture2D
+			if t == null:
+				achados.append("%s_%d sumiu" % [arq, c])
+				continue
+			var img := t.get_image()
+			img.decompress()
+			var fundo := _fundo_visivel(img)
+			if absi(fundo - 152) > 1:
+				achados.append("%s_%d pé em %d" % [arq, c, fundo])
+			var maior := _maior_mancha_neutra(img, fundo - 14, fundo, float(escuras.get(arq, 0.33)))
+			if maior.x >= 40 and maior.y >= 150:
+				achados.append("%s_%d sombra %d px" % [arq, c, maior.y])
+	_ok(achados.is_empty(), "nove heróis sem elipse cinza embaixo dos pés, pisando no 152%s" % (
+		"" if achados.is_empty() else " — " + ", ".join(achados)))
+
+
+func _fundo_visivel(img: Image) -> int:
+	for y in range(img.get_height() - 1, -1, -1):
+		for x in img.get_width():
+			if img.get_pixel(x, y).a >= 0.5:
+				return y + 1
+	return 0
+
+
+## (largura, área) da maior mancha neutra e não escura entre as linhas y0 e y1.
+func _maior_mancha_neutra(img: Image, y0: int, y1: int, valor_minimo := 0.33) -> Vector2i:
+	var w := img.get_width()
+	var e_neutro := func(x: int, y: int) -> bool:
+		var p := img.get_pixel(x, y)
+		return p.a >= 0.5 and p.s < 0.10 and p.v > valor_minimo
+	var visto := {}
+	var melhor := Vector2i.ZERO
+	for y in range(maxi(0, y0), y1):
+		for x in w:
+			var k := Vector2i(x, y)
+			if visto.has(k) or not e_neutro.call(x, y):
+				continue
+			var pilha: Array[Vector2i] = [k]
+			visto[k] = true
+			var n := 0
+			var xmin := x
+			var xmax := x
+			while not pilha.is_empty():
+				var p: Vector2i = pilha.pop_back()
+				n += 1
+				xmin = mini(xmin, p.x)
+				xmax = maxi(xmax, p.x)
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q := p + d
+					if q.x >= 0 and q.x < w and q.y >= maxi(0, y0) and q.y < y1 and not visto.has(q) and e_neutro.call(q.x, q.y):
+						visto[q] = true
+						pilha.append(q)
+			if n > melhor.y:
+				melhor = Vector2i(xmax - xmin, n)
+	return melhor
+
+
 func _teste_o_ronin_nao_tem_sombra_pintada() -> void:
 	print("\n[o Ronin sem sombra pintada]")
 	var fora: Array[String] = []

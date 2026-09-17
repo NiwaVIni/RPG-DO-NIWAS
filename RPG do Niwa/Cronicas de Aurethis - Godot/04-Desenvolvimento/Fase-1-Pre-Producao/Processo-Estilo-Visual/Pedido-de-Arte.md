@@ -8,6 +8,18 @@
 
 ---
 
+## Pedidos em aberto ao Codex (16/09/2026)
+
+Os pedidos atuais ficam na raiz do projeto, um arquivo por pedido. O texto
+abaixo desta seção é de 02/09/2026 e fica como histórico.
+
+| Prioridade | Pedido | O que é |
+|---|---|---|
+| 1 | [Poses de combate em HD](../../../CODEX_PEDIDO_POSES_COMBATE_HD.md) | 15 heróis, 3 folhas 4x4 cada (guarda-dano, golpe-magia, queda-vitória), ~310 px por quadro, com 10 regras. Ordem: Ronin, Lu, Reger, Bradesko, Tico e o resto. |
+| 2 | [Caminhada de frente e costas](../../../CODEX_PEDIDO_CAMINHADA_FRENTE_COSTAS.md) | MV, Reger, Lucca, Niwa, Juka e Gabideus: a túnica ou a capa esconde o passo. |
+
+---
+
 # Pedido de arte — o que ainda melhoraria as animações dos dezesseis
 
 Estado em 02/09/2026. Referência visual de quem é cada um:
