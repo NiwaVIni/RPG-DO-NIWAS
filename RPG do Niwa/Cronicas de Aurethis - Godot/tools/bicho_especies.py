@@ -63,21 +63,21 @@ ESPECIES = {
 
     # --- Alcateia da Névoa: lobos cinza-azulados da mata alta.
     "bicho_filhote_faminto": _e(
-        "quadrupede", 0.58, semente=111, material="pelo", cranio=0.108,
+        "quadrupede", 0.51, semente=111, material="pelo", cranio=0.108,
         lombo=0.56, comprimento=0.54, largura=1.05, orelha=True,
         cores={"corpo": "#6d707a", "ventre": "#565a63", "cabeca": "#73767f",
                "focinho": "#5b5e66", "olho": "#ffd166", "pupila": "#1a1712",
                "cauda": "#5f636c", "pata": "#4a4d55", "presa": "#f3eee2",
                "orelha": "#5f636c"}),
     "bicho_lobo_nevoa": _e(
-        "quadrupede", 0.88, semente=112, material="pelo", cranio=0.098,
+        "quadrupede", 0.79, semente=112, material="pelo", cranio=0.098,
         crista=True, cores={
             "corpo": "#6b6e78", "ventre": "#4e525a", "cabeca": "#71747e",
             "focinho": "#565961", "olho": "#ffd166", "pupila": "#1a1712",
             "cauda": "#5c606a", "pata": "#43464d", "presa": "#f3eee2",
             "crista": "#8d919b", "orelha": "#5c606a"}),
     "bicho_alfa_nevoa": _e(
-        "quadrupede", 1.12, semente=113, material="pelo", cranio=0.104,
+        "quadrupede", 1.00, semente=113, material="pelo", cranio=0.104,
         crista=True, chifre_bicho=True, largura=1.12, lombo=0.58,
         cores={"corpo": "#575b66", "ventre": "#3f434b", "cabeca": "#5d6169",
                "focinho": "#484c53", "olho": "#ff9a3c", "pupila": "#160f0a",
@@ -86,22 +86,22 @@ ESPECIES = {
 
     # --- Asas da Falésia: o que voa no paredão.
     "bicho_morcego_sanguineo": _e(
-        "alado", 0.64, semente=121, material="pelo", asa="membrana", voo=0.32,
+        "alado", 1.03, semente=121, material="pelo", asa="membrana", voo=0.32,
         cranio=0.082, envergadura=0.46, orelha=True, largura=0.95,
         cores={"corpo": "#5c3f46", "ventre": "#73525a", "cabeca": "#63454c",
                "focinho": "#4e3238", "asa": "#432c33", "osso_asa": "#7a5a60",
                "olho": "#ff7b52", "pupila": "#1a0d0c", "presa": "#f4ece0",
                "orelha": "#4e3238", "perna": "#4e3238"}),
     "bicho_estrige_falesia": _e(
-        "alado", 0.98, semente=122, material="pelo", asa="pena", voo=0.26,
-        cranio=0.090, envergadura=0.50, orelha=False, focinho=0.55,
+        "alado", 2.00, semente=122, material="pelo", asa="pena", voo=0.26,
+        cranio=0.090, envergadura=0.40, orelha=False, focinho=0.55,
         cores={"corpo": "#6b5566", "ventre": "#8a7182", "cabeca": "#735c6e",
                "focinho": "#c8a05c", "asa": "#5a4552", "olho": "#ffce6b",
                "pupila": "#1c1018", "garra": "#d9c39a", "perna": "#5a4552",
                "presa": "#f2e7d6"}),
     "bicho_grito_de_asa": _e(
-        "alado", 1.20, semente=123, material="pelo", asa="membrana", voo=0.30,
-        cranio=0.098, envergadura=0.58, chifre_bicho=True, largura=1.12,
+        "alado", 1.82, semente=123, material="pelo", asa="membrana", voo=0.30,
+        cranio=0.098, envergadura=0.44, chifre_bicho=True, largura=1.12,
         cores={"corpo": "#4d3140", "ventre": "#68455a", "cabeca": "#563648",
                "focinho": "#402634", "asa": "#3a2330", "osso_asa": "#73505f",
                "olho": "#ffa14f", "pupila": "#170c0f", "chifre": "#d6c3a6",
@@ -109,16 +109,16 @@ ESPECIES = {
 
     # --- Cardume: o que sobe do raso.
     "bicho_lambedor_casco": _e(
-        "larva", 0.56, semente=131, material="carne", aneis=7, largura=1.05,
+        "larva", 1.12, semente=131, material="carne", aneis=7, largura=1.05,
         cores={"corpo": "#5a8290", "anel": "#486b78", "cabeca": "#6b94a1",
                "olho": "#10191c", "presa": "#e8f2f4", "goela": "#5b2430"}),
     "bicho_bote_prateado": _e(
-        "peixe", 0.78, semente=132, material="escama", voo=0.20, largura=1.05,
+        "peixe", 1.24, semente=132, material="escama", voo=0.20, largura=1.05,
         dentes_peixe=True,
         cores={"corpo": "#7d93a0", "ventre": "#cfdde3", "barbatana": "#9fc3d2",
                "olho": "#f4f7f8", "pupila": "#12181c", "goela": "#5b1f25"}),
     "bicho_peixe_lanterna": _e(
-        "peixe", 0.88, semente=133, material="escama", voo=0.22, lanterna=True,
+        "peixe", 1.52, semente=133, material="escama", voo=0.22, lanterna=True,
         dentes_peixe=True, largura=1.10,
         cores={"corpo": "#2e5a6b", "ventre": "#8fb6c2", "barbatana": "#79b8cc",
                "olho": "#f4f7f8", "pupila": "#12181c", "luz": "#ffe9a6",
@@ -189,7 +189,7 @@ ESPECIES = {
 
     # --- Feras da Maré: o que caça na arrebentação.
     "bicho_fera_mare": _e(
-        "quadrupede", 0.92, semente=171, material="pele", cranio=0.100,
+        "quadrupede", 0.85, semente=171, material="pele", cranio=0.100,
         barbatana=True, crista=True, largura=1.05,
         cores={"corpo": "#3f7a72", "ventre": "#7fb3a6", "cabeca": "#44847b",
                "focinho": "#356a63", "olho": "#d8ffe8", "pupila": "#0e2320",
@@ -203,7 +203,7 @@ ESPECIES = {
                "cauda": "#2e5f65", "pata": "#24484d", "presa": "#f2fbf7",
                "crista": "#8fd0d8", "chifre": "#d9e8e2", "orelha": "#2e5f65"}),
     "bicho_fera_mare_ancestral": _e(
-        "quadrupede", 1.26, semente=173, material="pele", cranio=0.110,
+        "quadrupede", 1.18, semente=173, material="pele", cranio=0.110,
         crista=True, chifre_bicho=True, largura=1.20, lombo=0.60,
         comprimento=0.66,
         cores={"corpo": "#2b5b64", "ventre": "#5e929b", "cabeca": "#2f636c",
@@ -213,7 +213,7 @@ ESPECIES = {
 
     # --- Fungos da Mata.
     "bicho_chapeu_cinzento": _e(
-        "fungo", 0.74, semente=181, chapeu=0.34, lamela=True,
+        "fungo", 0.80, semente=181, chapeu=0.34, lamela=True,
         pintas=[(-0.30, 0.20, 0.13), (0.28, 0.30, 0.11), (0.02, 0.42, 0.09)],
         cores={"corpo": "#cdbba0", "talo": "#dbcbb0", "chapeu": "#8a8478",
                "pinta": "#efe3cf", "olho": "#2b2118", "lamela": "#c9b79b",
@@ -273,7 +273,7 @@ ESPECIES = {
 
     # --- Ossada: esqueleto que se levanta com o que achou no fundo.
     "bicho_ossada_rasa": _e(
-        "bipede", 0.88, semente=211, material="osso", largura=0.92,
+        "bipede", 0.95, semente=211, material="osso", largura=0.92,
         grossura=0.86, rosto="dentes", arma=None,
         cores={"corpo": "#c9c3b1", "cabeca": "#d3cdbb", "braco": "#c9c3b1",
                "perna": "#bdb7a6", "olho": "#5ce0b0", "pupila": "#0d2a22",
@@ -299,7 +299,7 @@ ESPECIES = {
 
     # --- Salteadores da Enseada: gente viva, e a única que usa arma de gente.
     "bicho_rapina": _e(
-        "bipede", 0.92, semente=221, material="pele", roupa=True, capuz=True,
+        "bipede", 0.97, semente=221, material="pele", roupa=True, capuz=True,
         bota=True, arma="adaga", largura=0.96, grossura=0.94,
         cores={"corpo": "#b08a6a", "cabeca": "#bd9576", "braco": "#b08a6a",
                "perna": "#4a4238", "roupa": "#5c5243", "capuz": "#4e4436",
@@ -361,11 +361,11 @@ ESPECIES = {
 
     # --- Vespário.
     "bicho_larva_de_casca": _e(
-        "larva", 0.54, semente=241, material="carne", aneis=6, largura=1.00,
+        "larva", 0.98, semente=241, material="carne", aneis=6, largura=1.00,
         cores={"corpo": "#d8c08a", "anel": "#c2a771", "cabeca": "#b89a63",
                "olho": "#1d1a12", "presa": "#f4ecd8", "goela": "#5b2a20"}),
     "bicho_vespa_batedora": _e(
-        "alado", 0.76, semente=242, material="quitina", asa="inseto",
+        "alado", 1.08, semente=242, material="quitina", asa="inseto",
         segmentos=True, ferrao=True, antena=True, voo=0.34, cranio=0.074, orelha=False,
         envergadura=0.42, focinho=0.30,
         cores={"corpo": "#d6a12c", "abdomen": "#e0b23c", "cintura": "#3a2c18",
@@ -373,9 +373,9 @@ ESPECIES = {
                "asa": "#dbeef7", "ferrao": "#2b2118", "perna": "#3a2c18",
                "garra": "#c9b06a", "presa": "#f2e6c8"}),
     "bicho_vespa_rainha": _e(
-        "alado", 1.08, semente=243, material="quitina", asa="inseto",
+        "alado", 1.63, semente=243, material="quitina", asa="inseto",
         segmentos=True, ferrao=True, antena=True, voo=0.30, cranio=0.086, orelha=False,
-        envergadura=0.54, largura=1.16, chifre_bicho=True, focinho=0.30,
+        envergadura=0.46, largura=1.16, chifre_bicho=True, focinho=0.30,
         cores={"corpo": "#c88c1e", "abdomen": "#e2b02c", "cintura": "#2f2412",
                "cabeca": "#40301a", "focinho": "#2f2412", "olho": "#ff6a3c",
                "asa": "#e2f3fa", "ferrao": "#241c12", "perna": "#2f2412",
@@ -397,7 +397,7 @@ ESPECIES = {
                "asa": "#5e2a24", "osso_asa": "#8f5346", "presa": "#f8efe4",
                "goela": "#450f16"}),
     "bicho_wyrm_ancestral": _e(
-        "serpente", 1.32, semente=253, material="escama", ergue=0.74,
+        "serpente", 1.25, semente=253, material="escama", ergue=0.74,
         cranio=0.112, orelha=False, barbatana=True, asa_wyrm=True,
         envergadura=0.50, grossura=1.16, chifre_bicho=True, focinho=0.8,
         cores={"corpo": "#6e2f2a", "cabeca": "#7a362e", "focinho": "#5f2823",

@@ -58,7 +58,7 @@ def quadrupede(esp, pose, vista, fase=0.0):
     curto = 0.22 if vista != PERFIL else 1.0
     cena = Cena(esp["altura"], semente=esp.get("semente", 0),
                 centro=avanca * (1 if vista == PERFIL else 0.3),
-                alto=alto if alto else None)
+                alto=None)
     y = alto_lombo - agacha
     garupa = (-comp * 0.5 * curto * frente, y - 0.015 + incl * 0.5)
     cernelha = (comp * 0.42 * curto * frente, y + 0.02 - incl * 0.5)
@@ -70,15 +70,15 @@ def quadrupede(esp, pose, vista, fase=0.0):
         joelho = _proj(vista, base, ang, coxa, lado)
         pe = _proj(vista, joelho, ang - 0.55 * _sinal(ang), canela, lado)
         pe = (pe[0], max(0.0, pe[1]))
-        cena.capsula(base, joelho, 0.062 * largura, 0.048 * largura, mat, cor_p, z=z)
-        cena.capsula(joelho, pe, 0.046 * largura, 0.034 * largura, mat, cor_p, z=z + 0.05)
+        cena.capsula(base, joelho, 0.076 * largura, 0.058 * largura, mat, cor_p, z=z)
+        cena.capsula(joelho, pe, 0.056 * largura, 0.040 * largura, mat, cor_p, z=z + 0.05)
         cena.capsula(pe, (pe[0] + 0.044 * frente * (vista == PERFIL), max(0.010, pe[1])),
                      0.034, 0.036, mat, cor.get("pata", cor_p), z=z + 0.1)
         return pe
 
     abre = esp.get("passada", 0.55)
     if pose == "andar":
-        a1, a2 = _seno(fase) * abre, _seno(fase, 0.5) * abre
+        a1, a2 = _cos(fase) * abre, -_cos(fase) * abre
     elif pose == "golpe":
         a1, a2 = 0.55, -0.35
     elif pose == "dano":
@@ -98,6 +98,12 @@ def quadrupede(esp, pose, vista, fase=0.0):
              z0, corpo_c)
 
     # --- tronco
+    ## Anca e paleta: dois volumes onde a perna nasce. Sem eles a perna sai do
+    ## tronco como um graveto espetado e o bicho lê como brinquedo de montar.
+    cena.elipse((garupa[0], garupa[1] - 0.015), 0.115 * largura, 0.105 * largura,
+                mat, cor.get("anca", corpo_c), z=-0.05)
+    cena.elipse((cernelha[0], cernelha[1] - 0.020), 0.105 * largura, 0.098 * largura,
+                mat, cor.get("anca", corpo_c), z=-0.05)
     cena.capsula(garupa, cernelha, 0.135 * largura, 0.125 * largura, mat, corpo_c, z=0.0)
     cena.capsula(cernelha, peito, 0.125 * largura, 0.108 * largura, mat, corpo_c, z=0.1)
     cena.capsula((garupa[0], garupa[1] - 0.050), (cernelha[0], cernelha[1] - 0.055),
@@ -133,27 +139,14 @@ def _sinal(v):
     return 1.0 if v >= 0 else -1.0
 
 
-def _bloco(cena, a, b, la, lb, mat, cor, z, esp=0.9):
-    """Um segmento com LADO RETO, e não uma cápsula.
-
-    Pedra não tem contorno de salsicha. Com cápsulas o colosso saiu como uma
-    pilha de bolas — o defeito mais gritante da primeira folha de contato —, e
-    o que conserta não é engrossar: é a quina. Quatro pontos e o relevo do
-    polígono dão a face chapada que faz o bicho ler como talhado.
-    """
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    n = math.hypot(dx, dy) or 1e-6
-    px, py = -dy / n, dx / n
-    pts = [(a[0] + px * la, a[1] + py * la), (b[0] + px * lb, b[1] + py * lb),
-           (b[0] - px * lb, b[1] - py * lb), (a[0] - px * la, a[1] - py * la)]
-    cena.poligono(pts, mat, cor, z=z, esp=esp, raio=min(la, lb) * 0.85)
-
-
 def _proj(vista, base, ang, comp, lado, achata=0.30):
     if vista == PERFIL:
         return _gira(base, ang, comp)
-    return (base[0] + lado * math.sin(abs(ang)) * comp * achata,
-            base[1] - math.cos(ang * 0.62) * comp)
+    dy = math.cos(ang * 0.62) * comp
+    ## A pata que ficou para trás sobe o calcanhar — ver `bicho_corpos._membro`.
+    if ang < 0:
+        dy *= 1.0 - 0.16 * math.sin(-ang)
+    return (base[0] + lado * math.sin(abs(ang)) * comp * achata, base[1] - dy)
 
 
 def _cabeca_bicho(cena, esp, c, vista, frente, curto, boca, z=1.0):
@@ -254,7 +247,7 @@ def alado(esp, pose, vista, fase=0.0):
     cena_alto = esp.get("voo", 0.30)
     bate = _seno(fase, 0.0)
     if pose == "andar":
-        bate = _seno(fase)
+        bate = _cos(fase)
         cena_alto += 0.03 * _cos(fase)
     elif pose == "golpe":
         bate, cena_alto = -0.9, cena_alto - 0.06
@@ -269,7 +262,11 @@ def alado(esp, pose, vista, fase=0.0):
 
     frente = 1 if vista != COSTAS else -1
     curto = 0.30 if vista != PERFIL else 1.0
-    cena = Cena(esp["altura"], semente=esp.get("semente", 0), alto=cena_alto)
+    ## Deriva para o lado entre as batidas: as duas passagens (0,25 e 0,75)
+    ## têm a asa no meio do curso e saíam iguais — assentado no chão, o bicho
+    ## que voa não tem o sobe-e-desce para diferenciá-las.
+    deriva = _seno(fase) * 0.03 if pose == "andar" else 0.0
+    cena = Cena(esp["altura"], semente=esp.get("semente", 0), centro=deriva)
     ## O corpo do que voa é DEITADO, não em pé: peito à frente, traseira atrás.
     ## A primeira versão punha o tronco na vertical e a vespa saiu como um
     ## charuto amarelo de pé — de perfil ela precisa apontar para onde voa.
@@ -389,7 +386,8 @@ def serpente(esp, pose, vista, fase=0.0):
     elif pose == "dano":
         ergue, avanca = ergue * 0.72, -0.07
     elif pose == "magia":
-        ergue, boca = ergue * 1.08, 1.0
+        ## Teto: o wyrm ancestral erguido 8% passava da célula (308 px).
+        ergue, boca = min(ergue * 1.08, 0.72), 1.0
     elif pose == "derrota":
         return _serpente_caida(esp, vista)
 
@@ -458,11 +456,15 @@ def amorfo(esp, pose, vista, fase=0.0):
     mat = esp.get("material", "gosma")
     largura = esp.get("largura", 1.0)
     espreme, estica, avanca, alto = 0.0, 0.0, 0.0, 0.0
+    balanca = 0.0
     braco = 0.0
     if pose == "andar":
         ## Espremer no contato e esticar na passagem: é o mesmo tempo da
         ## caminhada dos bípedes, para o grupo andar junto em campo.
         espreme = max(0.0, _cos(fase)) * 0.16
+        ## O balanço para o lado separa as duas passagens (0,25 e 0,75), que
+        ## sem ele eram a mesma imagem — o amorfo não tem perna para trocar.
+        balanca = _seno(fase) * 0.035
         estica = max(0.0, -_cos(fase)) * 0.16
         alto = _sobe(fase, 0.030)
     elif pose == "guarda":
@@ -478,8 +480,8 @@ def amorfo(esp, pose, vista, fase=0.0):
         return _amorfo_caido(esp, vista)
 
     frente = 1 if vista != COSTAS else -1
-    cena = Cena(esp["altura"], semente=esp.get("semente", 0), centro=avanca * 0.5,
-                alto=alto if alto else None)
+    cena = Cena(esp["altura"], semente=esp.get("semente", 0),
+                centro=avanca * 0.5 + balanca, alto=None)
     h = 1.0 - espreme + estica
     larg = (1.0 + espreme * 1.4 - estica * 0.8) * largura
     if esp.get("manto"):
@@ -507,8 +509,8 @@ def amorfo(esp, pose, vista, fase=0.0):
         ## enfeite. Mancha translúcida é o que lê como bolha suspensa na
         ## gelatina, que é o que elas são.
         for i, (dx, dy, rr) in enumerate(esp.get("bolhas", [])):
-            cena.mancha((dx, h * dy), rr * larg, rr, cor.get("bolha", corpo),
-                        alfa=0.42)
+            cena.mancha((dx, h * dy), rr * larg * 0.8, rr * 0.8,
+                        cor.get("bolha", corpo), alfa=0.26)
     if braco:
         for lado in ((1,) if vista == PERFIL else (-1, 1)):
             base = (lado * 0.18 * larg, h * 0.55)
@@ -601,7 +603,7 @@ def fungo(esp, pose, vista, fase=0.0):
         return _fungo_caido(esp, vista)
     frente = 1 if vista != COSTAS else -1
     cena = Cena(esp["altura"], semente=esp.get("semente", 0), centro=avanca * 0.6,
-                alto=alto if alto else None)
+                alto=None)
     ## Talo curto e grosso, perna à mostra: o primeiro fungo saiu com um talo
     ## comprido e fino e lia como um cogumelo de figura, não como bicho que
     ## anda. O chapéu tem de pesar sobre um corpo baixo.
@@ -611,7 +613,7 @@ def fungo(esp, pose, vista, fase=0.0):
     # perninhas
     for lado, z in ((-1, -0.4), (1, 0.6)):
         base = (lado * 0.058 * largura, 0.17)
-        ang = (_seno(fase, 0.0 if lado < 0 else 0.5) * 0.5) if pose == "andar" else lado * 0.12
+        ang = (_cos(fase) * 0.5 * (-lado)) if pose == "andar" else lado * 0.12
         pe = _proj(vista, base, ang * frente, 0.17, lado)
         pe = (pe[0], max(0.0, pe[1]))
         cena.capsula(base, pe, 0.038, 0.032, "fungo", cor.get("talo", cor["corpo"]), z=z)
@@ -665,7 +667,7 @@ def peixe(esp, pose, vista, fase=0.0):
     cor = esp["cores"]
     mat = esp.get("material", "escama")
     alto = esp.get("voo", 0.18)
-    rabo = _seno(fase) * 0.35
+    rabo = _cos(fase) * 0.35
     incl, avanca, boca = 0.0, 0.0, 0.0
     if pose == "andar":
         alto += 0.02 * _cos(fase)
@@ -681,7 +683,11 @@ def peixe(esp, pose, vista, fase=0.0):
         return _peixe_caido(esp, vista)
     frente = 1 if vista != COSTAS else -1
     curto = 0.32 if vista != PERFIL else 1.0
-    cena = Cena(esp["altura"], semente=esp.get("semente", 0), alto=alto)
+    if pose == "andar":
+        ## O corpo embica para cima e para baixo com a cauda: sem isto as duas
+        ## passagens da cauda (no meio do curso) eram a mesma imagem.
+        incl += _seno(fase) * 0.10
+    cena = Cena(esp["altura"], semente=esp.get("semente", 0))
     largura = esp.get("largura", 1.0)
     corpo_y = 0.42
     cauda = (-0.30 * frente * curto, corpo_y + rabo * 0.10 + incl * 0.2)
@@ -820,12 +826,16 @@ def colosso(esp, pose, vista, fase=0.0):
     if pose == "derrota":
         return _colosso_caido(esp, vista)
     frente = 1 if vista != COSTAS else -1
-    agacha, incl, avanca, alto = 0.0, 0.05, 0.0, 0.0
-    b_e, b_d, c_e, c_d = 0.30, -0.25, 0.35, 0.30
+    ## CURVADO, e não ereto. Um colosso em pé com proporção de gente é só uma
+    ## pessoa grande; o que diz "pedra que anda" é o tronco caído para a frente,
+    ## o ombro acima da cabeça e o braço comprido de nó dos dedos na altura do
+    ## joelho. É a mesma silhueta da folha desenhada `mons_golem`.
+    agacha, incl, avanca, alto = 0.0, 0.26, 0.0, 0.0
+    b_e, b_d, c_e, c_d = 0.30, -0.18, 0.22, 0.20
     coxa_e, coxa_d = 0.12, -0.12
     if pose == "andar":
-        coxa_e = _seno(fase) * 0.38
-        coxa_d = _seno(fase, 0.5) * 0.38
+        coxa_e = _cos(fase) * 0.38
+        coxa_d = -_cos(fase) * 0.38
         b_e, b_d = -coxa_d * 0.35, -coxa_e * 0.35
         alto = _sobe(fase, 0.012)
     elif pose == "guarda":
@@ -839,39 +849,47 @@ def colosso(esp, pose, vista, fase=0.0):
         b_e, c_e, b_d, c_d = -0.80, 0.45, -1.00, 0.35
     elif pose == "magia":
         incl, b_e, c_e, b_d, c_d = -0.08, -1.45, 0.30, -1.25, 0.45
+    ## O colosso GINGA de um pé para o outro: peso demais para passar a perna
+    ## reta. É também o que separa as duas passagens, que de outro modo tinham
+    ## as duas pernas no meio e saíam iguais.
+    ginga = _seno(fase) * 0.025 if pose == "andar" else 0.0
     cena = Cena(esp["altura"], semente=esp.get("semente", 0),
-                centro=avanca * (1 if vista == PERFIL else 0.3),
-                alto=alto if alto else None)
+                centro=avanca * (1 if vista == PERFIL else 0.3) + ginga,
+                alto=None)
     fino = 0.86 if vista == PERFIL else 1.0
-    quadril = (0.0, 0.455 - agacha + alto)
-    peito = _gira(quadril, math.pi + incl * frente, 0.215)
-    ombro = _gira(quadril, math.pi + incl * frente, 0.285)
+    quadril = (0.0, 0.420 - agacha + alto)
+    peito = _gira(quadril, math.pi + incl * frente, 0.200)
+    ombro = _gira(quadril, math.pi + incl * frente, 0.300)
     lados = [("e", -1, 0.0), ("d", 1, 2.0)] if vista != PERFIL else \
             [("d", 1, -2.0), ("e", -1, 2.0)]
     for nome, lado, z in lados:
         ang = (coxa_e if nome == "e" else coxa_d) * frente
         base = (quadril[0] + (lado * 0.095 * largura if vista != PERFIL else lado * 0.012),
                 quadril[1])
-        joelho = _proj(vista, base, ang, 0.195, lado)
-        pe = _proj(vista, joelho, ang * 0.4, 0.210, lado)
+        joelho = _proj(vista, base, ang, 0.180, lado)
+        pe = _proj(vista, joelho, ang * 0.4, 0.195, lado)
         pe = (pe[0], max(0.0, pe[1]))
-        _bloco(cena, base, joelho, 0.090 * largura, 0.076 * largura, mat,
-               cor.get("perna", cor["corpo"]), z - 0.4)
-        _bloco(cena, joelho, pe, 0.078 * largura, 0.068 * largura, mat,
-               cor.get("perna", cor["corpo"]), z - 0.3)
-        _bloco(cena, pe, (pe[0] + 0.080 * frente * (vista == PERFIL), max(0.014, pe[1])),
-               0.058, 0.052, mat, cor.get("pe", cor["corpo"]), z - 0.2)
+        ## Cápsula, e não bloco. O bloco foi tentado e reprovado na folha de
+        ## contato: quatro pontos com relevo próprio não ENCOSTAM um no outro, e
+        ## o colosso saiu como um monte de lajes soltas. A pedra volta pela
+        ## textura e pelas lascas do ombro, não pela quina de cada peça.
+        cena.capsula(base, joelho, 0.092 * largura, 0.080 * largura, mat,
+                     cor.get("perna", cor["corpo"]), z=z - 0.4)
+        cena.capsula(joelho, pe, 0.082 * largura, 0.074 * largura, mat,
+                     cor.get("perna", cor["corpo"]), z=z - 0.3)
+        cena.capsula(pe, (pe[0] + 0.080 * frente * (vista == PERFIL), max(0.014, pe[1])),
+                     0.062, 0.058, mat, cor.get("pe", cor["corpo"]), z=z - 0.2)
     ## Tronco em UMA peça do quadril ao ombro: em duas, a emenda aparecia como
-    ## uma linha no meio do peito e o colosso lia como caixas empilhadas.
-    _bloco(cena, quadril, ombro, 0.118 * largura * fino, 0.150 * largura * fino, mat,
-           cor["corpo"], 0.0)
+    ## uma linha no meio do peito.
+    cena.capsula(quadril, ombro, 0.122 * largura * fino, 0.158 * largura * fino, mat,
+                 cor["corpo"], z=0.0)
     if esp.get("nucleo"):
         ## O núcleo é uma JOIA no peito, não um buraco. Na primeira versão ele
         ## tinha o dobro deste raio e um halo forte por cima, e o colosso saía
         ## com um prato branco no lugar do tronco.
         nx = 0.02 * frente if vista == PERFIL else 0.0
         cena.elipse((nx, peito[1] + 0.02), 0.038, 0.038, "agua",
-                    cor.get("nucleo", "#2f8fb8"), z=0.6)
+                    cor.get("nucleo", "#2f8fb8"), z=4.0)
         cena.mancha((nx, peito[1] + 0.028), 0.016, 0.016,
                     cor.get("brilho_nucleo", "#cdf3ff"), alfa=0.85)
     for nome, lado, z in lados:
@@ -879,28 +897,36 @@ def colosso(esp, pose, vista, fase=0.0):
         cot = (c_e if nome == "e" else c_d) * frente
         base = (ombro[0] + (lado * 0.155 * largura if vista != PERFIL else lado * 0.020),
                 ombro[1] - 0.010)
-        cotovelo = _proj(vista, base, ang, 0.190, lado, 0.55)
-        mao = _proj(vista, cotovelo, ang + cot, 0.175, lado, 0.55)
-        _bloco(cena, (base[0], base[1] + 0.055), (base[0], base[1] - 0.030),
-               0.098 * largura, 0.090 * largura, mat,
-               cor.get("ombreira", cor["corpo"]), z + 1.7)
-        _bloco(cena, base, cotovelo, 0.080 * largura, 0.070 * largura, mat,
-               cor.get("braco", cor["corpo"]), z + 1.6)
-        _bloco(cena, cotovelo, mao, 0.072 * largura, 0.064 * largura, mat,
-               cor.get("braco", cor["corpo"]), z + 1.65)
-        _bloco(cena, (mao[0], mao[1] + 0.045), (mao[0], mao[1] - 0.045),
-               0.076 * largura, 0.066 * largura, mat,
-               cor.get("mao", cor["corpo"]), z + 1.8)
-    cab = (ombro[0] + 0.02 * frente * (vista == PERFIL), ombro[1] + 0.098)
+        cotovelo = _proj(vista, base, ang, 0.225, lado, 0.55)
+        mao = _proj(vista, cotovelo, ang + cot, 0.205, lado, 0.55)
+        cena.elipse((base[0], base[1] + 0.022), 0.112 * largura, 0.092 * largura,
+                    mat, cor.get("ombreira", cor["corpo"]), z=z + 1.7)
+        ## As lascas do ombro: três chapas angulares. São ELAS que dizem pedra
+        ## — o corpo pode ser redondo, desde que a quina exista em algum lugar.
+        for i in (-1, 0, 1):
+            a = (base[0] + i * 0.048 * largura, base[1] + 0.062)
+            cena.poligono([a, (a[0] + 0.042 * largura, a[1] - 0.026),
+                           (a[0] - 0.026 * largura, a[1] - 0.038)], mat,
+                          cor.get("lasca", cor.get("ombreira", cor["corpo"])),
+                          z=z + 1.75, esp=0.55, raio=0.018)
+        cena.capsula(base, cotovelo, 0.084 * largura, 0.074 * largura, mat,
+                     cor.get("braco", cor["corpo"]), z=z + 1.6)
+        cena.capsula(cotovelo, mao, 0.076 * largura, 0.068 * largura, mat,
+                     cor.get("braco", cor["corpo"]), z=z + 1.65)
+        cena.elipse(mao, 0.086 * largura, 0.080 * largura, mat,
+                    cor.get("mao", cor["corpo"]), z=z + 1.8)
+    cab = (ombro[0] + 0.02 * frente * (vista == PERFIL), ombro[1] + 0.088)
     r = esp.get("cranio", 0.094)
-    _bloco(cena, (cab[0], cab[1] + r * 0.85), (cab[0], cab[1] - r * 0.85),
-           r * (0.86 if vista == PERFIL else 0.95), r * 0.88, mat,
-           cor.get("cabeca", cor["corpo"]), 3.0)
+    ## A cabeça vem DEPOIS do ombro na profundidade (5.0): com 3.0 ela sumia
+    ## atrás da ombreira do lado de cá no perfil, e o colosso ficava sem cabeça
+    ## justamente na vista que mais aparece em campo.
+    cena.elipse(cab, r * (0.90 if vista == PERFIL else 1.0), r * 0.94, mat,
+                cor.get("cabeca", cor["corpo"]), z=5.0)
     if esp.get("coroa"):
         for i in range(3):
             x = cab[0] + (i - 1) * r * 0.62
             cena.capsula((x, cab[1] + r * 0.55), (x, cab[1] + r * (1.15 + 0.2 * (i == 1))),
-                         r * 0.22, r * 0.10, mat, cor.get("coroa", cor["corpo"]), z=3.2)
+                         r * 0.22, r * 0.10, mat, cor.get("coroa", cor["corpo"]), z=5.2)
     if vista != COSTAS:
         for lado in ((1,) if vista == PERFIL else (-1, 1)):
             cena.olho((cab[0] + (r * 0.35 * frente if vista == PERFIL else lado * r * 0.40),
@@ -926,4 +952,5 @@ def _colosso_caido(esp, vista):
                       (0.05, 0.030, 0.034)):
         cena.elipse((dx, dy), r, r * 0.85, mat, cor.get("entulho", cor["corpo"]), z=-0.2)
     if esp.get("nucleo"):
-        cena.elipse((0.0, 0.110), 0.048, 0.048, "gosma", cor.get("nucle
+        cena.elipse((0.0, 0.110), 0.048, 0.048, "gosma", cor.get("nucleo", "#8fd7ff"), z=0.8)
+    return cena

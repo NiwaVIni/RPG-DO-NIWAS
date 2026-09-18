@@ -1,0 +1,111 @@
+extends SceneTree
+
+## O encontro de masmorra de PONTA A PONTA, no jogo de verdade.
+##
+##   godot --path . --script res://tools/ConfereEncontro.gd -- --demo-tela vila --demo-vila santuario_raizes
+##
+## Monta a `TacticsScene` inteira (a mesma do JOGAR.bat), deixa ela entrar na
+## masmorra pelo atalho de demonstracao, encosta o grupo no primeiro bicho e
+## confere as tres passagens: a masmorra sai de cena e a PREPARACAO abre; a
+## preparacao confirmada monta a batalha no campo da masmorra; e os inimigos em
+## campo sao o grupo daquele bicho. Salva uma foto de cada etapa.
+##
+## Existe porque o teste de cena (`CenariosTests._teste_as_masmorras`) prova o
+## sinal, e nao o jogo: ele monta a `VilaCena` sozinha, sem ninguem escutando.
+## Quem liga o sinal a batalha e a `TacticsScene`, e so isto passa por ela.
+
+var _falhas: Array[String] = []
+
+
+func _initialize() -> void:
+	_rodar.call_deferred()
+
+
+func _ok(cond: bool, texto: String) -> void:
+	print(("  ok   " if cond else "  FALHA ") + texto)
+	if not cond:
+		_falhas.append(texto)
+
+
+func _foto(nome: String) -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://capturas/encontro"))
+	root.get_texture().get_image().save_png("res://capturas/encontro/%s.png" % nome)
+
+
+func _esperar(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _rodar() -> void:
+	## Relogio de seguranca: se alguma etapa travar, a conferencia sai sozinha e
+	## diz onde parou, em vez de deixar uma janela aberta para sempre.
+	create_timer(90.0).timeout.connect(func() -> void:
+		print("  FALHA o tempo acabou antes do fim")
+		_falhas.append("o tempo acabou antes do fim")
+		_sair())
+	root.size = Vector2i(1280, 720)
+	var cena: Node = (load("res://scenes/tactics/TacticsScene.tscn") as PackedScene).instantiate()
+	root.add_child(cena)
+	await _esperar(40)
+
+	var vila: VilaCena = cena.get("_vila")
+	_ok(vila != null and Vilas.e_masmorra(vila.id), "o jogo entrou numa masmorra")
+	if vila == null:
+		_sair()
+		return
+	var id := vila.id
+	print("  masmorra: %s" % id)
+	_foto("1_masmorra")
+
+	var bicho: Dictionary = (Vilas.bichos(id) as Array)[0]
+	## Onde o bicho ESTA, e nao onde nasceu: a ronda ja comecou enquanto a cena
+	## carregava, e mirar a casa de nascimento pos o grupo numa casa vazia na
+	## Necropole — a conferencia reprovava um encontro que estava certo.
+	var onde: Vector2i = vila.celulas_dos_bichos().get(String(bicho["id"]), Vector2i(bicho["cell"]))
+	## A ronda PARA (espera longa) para o bicho nao sair da casa entre a mira e
+	## o passo. Parar pela espera, e nao apagando a ronda: a ronda e estado do
+	## jogo, e a conferencia nao pode desmontar o que ela esta conferindo.
+	for k: String in vila._ronda:
+		(vila._ronda[k] as Dictionary)["espera"] = 999.0
+	## O grupo vai para a casa ao lado do bicho e da UM passo para cima dele. E
+	## o caminho do jogador — andar_para —, e nao a chamada do sinal.
+	var ao_lado := onde + Vector2i(0, 1)
+	for d: Vector2i in BattleGrid.CARDEAIS:
+		if vila.grade.pisavel(onde + d):
+			ao_lado = onde + d
+			break
+	vila._repor_na_casa(ao_lado)
+	await _esperar(2)
+	vila.andar_para(onde - ao_lado)
+	await _esperar(20)
+
+	var prep: CanvasLayer = cena.get("prep")
+	_ok(cena.get("_vila") == null, "encostar no bicho tira a masmorra de cena")
+	_ok(prep != null and prep.visible, "e abre a tela de PREPARACAO da batalha")
+	_ok(String(cena.get("_mapa_id")) == Vilas.campo_de(id),
+		"no campo da masmorra (%s)" % Vilas.campo_de(id))
+	_foto("2_preparacao")
+
+	cena.call("_ao_confirmar_preparacao")
+	await _esperar(60)
+	var batalha: TacticsBattle = cena.get("batalha")
+	_ok(batalha != null, "confirmar a preparacao comeca a batalha")
+	if batalha != null:
+		var esperados: Array[String] = []
+		for q: Variant in bicho["grupo"]:
+			var ed := load("res://data/enemies/%s.tres" % String(q)) as EnemyData
+			esperados.append(ed.enemy_name)
+		var em_campo: Array[String] = []
+		for u: TacticalUnit in batalha.inimigos:
+			em_campo.append(u.unit_name)
+		esperados.sort()
+		em_campo.sort()
+		_ok(em_campo == esperados, "contra o grupo do bicho: %s" % [em_campo])
+	_foto("3_batalha")
+	_sair()
+
+
+func _sair() -> void:
+	print("\n%s" % ("ENCONTRO OK" if _falhas.is_empty() else "ENCONTRO COM %d FALHA(S)" % _falhas.size()))
+	quit(0 if _falhas.is_empty() else 1)

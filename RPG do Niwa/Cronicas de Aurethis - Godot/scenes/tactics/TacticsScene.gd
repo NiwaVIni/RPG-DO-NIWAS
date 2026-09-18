@@ -56,6 +56,8 @@ var mapa_mundi: MundoScreen = null
 ## A vila aberta agora, ou `null`. Existe enquanto o jogador esta dentro de um
 ## povoado e e destruida ao sair — ver `_ao_escolher_vila`.
 var _vila: VilaCena = null
+## Os inimigos que um encontro de masmorra trouxe, para a batalha seguinte.
+var _grupo_do_encontro: Array[String] = []
 
 ## O campo que o jogador escolheu no mapa-mundi. Vazio = ninguem escolheu, e
 ## entao vale o padrao da cena.
@@ -145,6 +147,10 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	## A versão no título da janela: quem testa a alpha relata o defeito com o
+	## número à vista, e o número diz qual código ele jogava.
+	get_window().title = "%s — %s" % [ProjectSettings.get_setting("application/config/name"),
+		ProjectSettings.get_setting("application/config/version", "")]
 	_demo_auto = OS.get_cmdline_user_args().has("--demo-auto")
 	## Sem vsync o jogo passa de 600 quadros por segundo, e a tira de conferencia
 	## conta QUADROS. Sem travar aqui, "a cada 300 quadros" vira meio segundo e a
@@ -418,6 +424,10 @@ func _montar_hud() -> void:
 	acampamento.abrir_mundo.connect(_ao_abrir_mundo)
 	mapa_mundi.entrar_no_campo.connect(_ao_escolher_campo)
 	mapa_mundi.entrar_na_vila.connect(_ao_escolher_vila)
+	## Masmorra monta pela MESMA funcao da vila: e a mesma cena, e o que muda
+	## esta nos dados do lugar. Uma segunda funcao aqui seria uma segunda copia
+	## do desmonta-HUD, esconde-mapa, liga-sinal.
+	mapa_mundi.entrar_na_masmorra.connect(_ao_escolher_vila)
 	mapa_mundi.fechar.connect(_ao_fechar_mundo)
 
 	## O baú de armas. Abre por cima do acampamento e só dele: equipar é
@@ -585,6 +595,14 @@ func _ao_confirmar_preparacao() -> void:
 ## casa: argumento digitado errado que cai calado no padrão faz a pessoa
 ## olhar a captura achando que está vendo outra coisa.
 func _grupo_inimigo() -> Array[TacticalUnit]:
+	## O grupo do ENCONTRO manda em tudo, e e consumido de uma vez: ele veio do
+	## bicho em que o jogador encostou, e usa-lo duas vezes faria a batalha
+	## seguinte, escolhida no mapa, repetir os bichos da masmorra.
+	if not _grupo_do_encontro.is_empty():
+		var doencontro := UnitFactory.carregar_inimigos(_grupo_do_encontro)
+		_grupo_do_encontro.clear()
+		if not doencontro.is_empty():
+			return doencontro
 	var familia := Snapshot.arg("--familia", "")
 	var bicho := Snapshot.arg("--bicho", "")
 	if bicho != "":
@@ -2522,9 +2540,30 @@ func _ao_escolher_vila(id: String) -> void:
 	_vila.name = "Vila"
 	add_child(_vila)
 	_vila.saiu.connect(_ao_sair_da_vila)
+	_vila.encontrou_inimigo.connect(_ao_encontrar_inimigo)
 	_vila.progresso = _loadout.mundo
 	_vila.progresso_mudou.connect(func() -> void: _loadout.salvar())
 	_vila.montar(id, _lider_do_grupo())
+
+
+## Bicho de masmorra encostou no grupo: a masmorra sai de cena e a batalha
+## comeca no campo dela, com o grupo que o bicho trouxe.
+##
+## Passa pela tela de PREPARACAO, como qualquer batalha. Pular a preparacao aqui
+## poria o jogador em campo com a party que ele montou tres telas atras, sem
+## poder trocar ninguem — e a batalha de masmorra e justamente a que ele nao
+## escolheu.
+func _ao_encontrar_inimigo(campo: String, grupo: Array) -> void:
+	if _vila != null:
+		_vila.queue_free()
+		_vila = null
+	if hud != null:
+		hud.visible = true
+	mapa_mundi.visible = false
+	_grupo_do_encontro.assign(grupo)
+	if campo != "":
+		_mapa_id = campo
+	prep.abrir(_loadout)
 
 
 ## Quem anda pela praca e o primeiro da ordem do grupo — o mesmo boneco que o

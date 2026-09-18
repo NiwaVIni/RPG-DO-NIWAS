@@ -391,8 +391,17 @@ const DIST_SALA := 7.4
 ## Dois numeros resolvem. `DIST_POVOADO` afasta a lente um metro; `ALTO_POVOADO`
 ## levanta o ponto de mira meio corpo — e e este que faz o trabalho, porque
 ## afastar sozinho encolhe a pessoa sem mostrar mais telhado.
-const DIST_POVOADO := 10.6
-const ALTO_POVOADO := 0.62
+##
+## 18/09/2026: a referencia MUDOU, e com ela os dois numeros. A foto de rua que o
+## cliente mandou nao mostra telhado nenhum — a fachada sai pelo alto do quadro,
+## e o que ocupa a tela e o terreo, a calcada e a gente, maior do que aqui
+## (boneco de ~90 px em 736 la, ~70 px em 720 aqui). A lente chegou 1,6 mais
+## perto, a mira SUBIU e deixou de puxar para o centro da praca (`_vies` zero):
+## com o vies, o grupo junto das fachadas ficava no alto da tela e a fachada
+## saia do quadro — a captura mostrou isso na primeira tentativa, com a mira
+## baixa. Centrado no grupo, a fachada ocupa o terco de cima, como na foto.
+const DIST_POVOADO := 9.0
+const ALTO_POVOADO := 0.95
 
 var _vies := VIES_CENTRO
 var _dist_jogo := DIST_JOGO
@@ -458,6 +467,7 @@ func enquadrar_mundo() -> void:
 func enquadrar_povoado() -> void:
 	_dist_jogo = DIST_POVOADO
 	_alto = ALTO_POVOADO
+	_vies = 0.0
 	_sem_teto = false
 
 

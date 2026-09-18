@@ -1,0 +1,279 @@
+{
+  "heroi": "Bestiário",
+  "arma": "",
+  "habilidades": {
+    "tragar": {
+      "id": "tragar",
+      "nome": "Tragar",
+      "arquivo": "tragar.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        1
+      ]
+    },
+    "mare_de_coroa": {
+      "id": "mare_de_coroa",
+      "nome": "Maré de Coroa",
+      "arquivo": "mare_de_coroa.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
+    },
+    "manto_de_esporos": {
+      "id": "manto_de_esporos",
+      "nome": "Manto de Esporos",
+      "arquivo": "manto_de_esporos.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true,
+      "alcance": [
+        1,
+        3
+      ]
+    },
+    "terremoto": {
+      "id": "terremoto",
+      "nome": "Terremoto",
+      "arquivo": "terremoto.png",
+      "familia": "golpe_fisico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true,
+      "alcance": [
+        0,
+        2
+      ]
+    },
+    "punho_de_pedra": {
+      "id": "punho_de_pedra",
+      "nome": "Punho de Pedra",
+      "arquivo": "punho_de_pedra.png",
+      "familia": "golpe_fisico",
+      "quadros": 6,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 2,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        2
+      ]
+    },
+    "chamado_da_alcateia": {
+      "id": "chamado_da_alcateia",
+      "nome": "Chamado da Alcateia",
+      "arquivo": "chamado_da_alcateia.png",
+      "familia": "bencao",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true,
+      "alcance": [
+        0,
+        3
+      ]
+    },
+    "gancho_duplo": {
+      "id": "gancho_duplo",
+      "nome": "Gancho Duplo",
+      "arquivo": "gancho_duplo.png",
+      "familia": "golpe_fisico",
+      "quadros": 6,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 2,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        2,
+        3
+      ]
+    },
+    "cantico_fundo": {
+      "id": "cantico_fundo",
+      "nome": "Cântico Fundo",
+      "arquivo": "cantico_fundo.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 2",
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
+    },
+    "enxame_real": {
+      "id": "enxame_real",
+      "nome": "Enxame Real",
+      "arquivo": "enxame_real.png",
+      "familia": "golpe_fisico",
+      "quadros": 6,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 2,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "inimigo",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
+    },
+    "sopro_do_inverno": {
+      "id": "sopro_do_inverno",
+      "nome": "Sopro do Inverno",
+      "arquivo": "sopro_do_inverno.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "linha 4",
+      "por_casa": true,
+      "alcance": [
+        1,
+        4
+      ]
+    },
+    "estouro_arcano": {
+      "id": "estouro_arcano",
+      "nome": "Estouro Arcano",
+      "arquivo": "estouro_arcano.png",
+      "familia": "golpe_magico",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "tile",
+      "area": "losango 1",
+      "por_casa": true,
+      "alcance": [
+        2,
+        4
+      ]
+    },
+    "anteparo_de_bruma": {
+      "id": "anteparo_de_bruma",
+      "nome": "Anteparo de Bruma",
+      "arquivo": "anteparo_de_bruma.png",
+      "familia": "escudo",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 4,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
+    },
+    "sutura_rapida": {
+      "id": "sutura_rapida",
+      "nome": "Sutura Rápida",
+      "arquivo": "sutura_rapida.png",
+      "familia": "cura",
+      "quadros": 8,
+      "largura": 192,
+      "altura": 192,
+      "quadro_de_impacto": 3,
+      "ancora": [
+        96,
+        168
+      ],
+      "alvo": "aliado",
+      "area": "alvo único",
+      "por_casa": false,
+      "alcance": [
+        1,
+        3
+      ]
+    }
+  }
+}

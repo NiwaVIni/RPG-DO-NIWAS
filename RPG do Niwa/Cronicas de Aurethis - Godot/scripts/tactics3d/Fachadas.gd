@@ -52,6 +52,14 @@ const TIPOS := ["casa", "sobrado", "loja"]
 
 ## A cor da veneziana: o único acento frio da rua.
 const VENEZIANA := Color(0.30, 0.44, 0.44)
+## As venezianas de uma rua, uma por predio (ver `montar`). A foto de rua do
+## cliente tem as duas coisas lado a lado — madeira escura num predio, azul
+## acinzentado no vizinho —, e e essa alternancia que faz uma fileira de
+## fachadas iguais ler como predios de gente diferente.
+const VENEZIANAS := [Color(0.46, 0.58, 0.64), Color(0.40, 0.28, 0.20), VENEZIANA]
+## O cano de agua da fachada: a linha vertical que a foto mostra entre um
+## predio e o outro, e que separa fachadas coladas sem precisar de beco.
+const CANO := Color(0.42, 0.42, 0.40)
 ## O pano do toldo. Vermelho queimado, que é a cor que uma loja usa para ser
 ## vista de longe — e é a mesma família da telha, para a rua não virar arlequim.
 const TOLDO := Color(0.42, 0.22, 0.18)
@@ -79,13 +87,14 @@ static func tipo_de(c: Vector2i) -> String:
 ## Um prédio pronto, de pé sobre y = 0, ocupando a célula e subindo para fora
 ## dela. A largura fica dentro do tile; a ALTURA não, e é assim mesmo — prédio
 ## que cabe na própria célula é casinha.
-static func montar(tipo: String, b: Dictionary) -> Node3D:
+static func montar(tipo: String, b: Dictionary, semente := 0) -> Node3D:
 	var no := Node3D.new()
 	no.name = "Predio_" + tipo
 	var andares := 2 if tipo == "casa" else 3
 	_corpo(no, b, andares)
 	_telhado(no, b, andares)
-	_janelas(no, b, andares)
+	_janelas(no, b, andares, VENEZIANAS[absi(semente) % VENEZIANAS.size()])
+	_cano(no, andares, semente)
 	_porta(no, b, tipo == "loja")
 	if tipo == "loja":
 		_placa(no, b)
@@ -93,6 +102,127 @@ static func montar(tipo: String, b: Dictionary) -> Node3D:
 
 
 ## --- As matérias, tiradas da paleta do bioma ---------------------------
+
+## --- A fachada de FILEIRA (18/09/2026) ----------------------------------
+##
+## O predio de uma celula que tem predio dos DOIS lados (ou de um lado, na
+## ponta). E o desenho da foto de rua do cliente: uma parede continua de pedra,
+## alta, sem telhado a vista — a camera olha a fachada de frente e o beiral sai
+## pelo alto do quadro —, com o terreo cheio de coisa (vitrine, porta com placa,
+## cartaz) e os andares de cima so com janela e veneziana.
+##
+## A primeira versao das ruas usava a casa isolada (`montar`) tambem em fileira,
+## e a rua saiu como uma prateleira de casinhas: cada uma com o seu telhado, a
+## sua quina de cantaria e o seu vao entre vizinhos.
+##
+## `grupo` junta celulas vizinhas no mesmo PREDIO (tres por predio): o mesmo tom
+## de pedra e a mesma veneziana. `borda` diz se esta celula comeca um predio
+## novo, e ali desce o cano — e ele que separa um predio do outro na foto.
+
+const ANDARES_FILEIRA := 4
+const TERREOS := ["vitrine", "porta", "cartaz"]
+
+
+static func montar_fileira(b: Dictionary, semente: int, grupo: int,
+		borda: bool) -> Node3D:
+	var no := Node3D.new()
+	no.name = "Fileira"
+	## Marca, e nao so nome: irmaos de mesmo nome sao renomeados pelo Godot ao
+	## entrar na arvore, e quem conta fachada pelo nome acha uma so.
+	no.set_meta("fileira", true)
+	var tom := (float(posmod(grupo, 3)) - 1.0) * 0.07
+	var pedra := _pedra(b).lightened(tom) if tom > 0.0 else _pedra(b).darkened(-tom)
+	var veneziana: Color = VENEZIANAS[posmod(grupo, VENEZIANAS.size())]
+	var alto := PE_DIREITO * float(ANDARES_FILEIRA)
+
+	## Um bloco por andar, e nao um so da altura toda: o UV da caixa cobre a face
+	## inteira, e numa face de quatro andares a pedra esticava quatro vezes na
+	## vertical. Andar a andar, o bloco fica quadrado.
+	var corpo := LowPoly.abrir()
+	for i: int in range(ANDARES_FILEIRA):
+		LowPoly.caixa(corpo, Vector3(0.0, PE_DIREITO * (float(i) + 0.5), 0.0),
+			Vector3(1.0, PE_DIREITO, FUNDO), UV, pedra)
+	_peca(no, corpo, RetroTexture.material(RetroTexture.cantaria(90, pedra)), "Pedra")
+
+	var friso := LowPoly.abrir()
+	var c := _cantaria(b)
+	LowPoly.caixa(friso, Vector3(0.0, 0.07, 0.02), Vector3(1.0, 0.14, FUNDO + 0.04), UV,
+		pedra.darkened(0.22))
+	LowPoly.caixa(friso, Vector3(0.0, PE_DIREITO, 0.03), Vector3(1.0, 0.07, FUNDO + 0.06),
+		UV, c)
+	LowPoly.caixa(friso, Vector3(0.0, alto + 0.05, 0.06), Vector3(1.0, 0.12, FUNDO + 0.12),
+		UV, c.lightened(0.04))
+	LowPoly.caixa(friso, Vector3(0.0, alto + 0.20, 0.0), Vector3(1.0, 0.20, FUNDO), UV,
+		pedra.darkened(0.08))
+	_peca(no, friso, RetroTexture.material(RetroTexture.laje(91, c)), "Frisos")
+
+	var vao := LowPoly.abrir()
+	var moldura := LowPoly.abrir()
+	var folha := LowPoly.abrir()
+	for i2: int in range(1, ANDARES_FILEIRA):
+		var y := PE_DIREITO * float(i2) + PE_DIREITO * 0.55
+		_uma_janela(vao, moldura, folha, Vector3(0.0, y, FUNDO * 0.5), 0.0, c, veneziana)
+	_peca(no, vao, RetroTexture.material(
+		RetroTexture.laje(48, Color(0.10, 0.10, 0.12))), "Vidros")
+	_peca(no, moldura, RetroTexture.material(RetroTexture.laje(49, c)), "Molduras")
+	_peca(no, folha, RetroTexture.material(RetroTexture.tabua(50, veneziana)), "Venezianas")
+
+	_terreo(no, b, String(TERREOS[posmod(semente, TERREOS.size())]), c)
+	if borda:
+		_cano_na_borda(no, alto)
+	return no
+
+
+## O terreo de uma celula de fileira: vitrine, porta com placa, ou parede com
+## cartaz. Tres, e alternados pela semente, porque a foto tem os tres lado a
+## lado e e essa mistura que faz o terreo ler como rua de comercio.
+static func _terreo(no: Node3D, b: Dictionary, tipo: String, c: Color) -> void:
+	var frente := FUNDO * 0.5
+	var escuro := LowPoly.abrir()
+	var quadro := LowPoly.abrir()
+	match tipo:
+		"vitrine":
+			LowPoly.caixa(escuro, Vector3(0.0, 0.46, frente + 0.005), Vector3(0.66, 0.46, 0.04),
+				UV, Color(0.12, 0.13, 0.15))
+			LowPoly.caixa(quadro, Vector3(0.0, 0.72, frente + 0.03), Vector3(0.76, 0.06, 0.06),
+				UV, _madeira(b).lightened(0.18))
+			LowPoly.caixa(quadro, Vector3(0.0, 0.20, frente + 0.04), Vector3(0.76, 0.10, 0.08),
+				UV, _madeira(b).lightened(0.18))
+			for s: float in [-1.0, 0.0, 1.0]:
+				LowPoly.caixa(quadro, Vector3(s * 0.35, 0.46, frente + 0.03),
+					Vector3(0.05, 0.50, 0.06), UV, _madeira(b).lightened(0.18))
+		"porta":
+			LowPoly.caixa(escuro, Vector3(0.0, 0.33, frente + 0.005), Vector3(0.34, 0.62, 0.04),
+				UV, _madeira(b))
+			for s2: float in [-1.0, 1.0]:
+				LowPoly.caixa(quadro, Vector3(s2 * 0.21, 0.34, frente + 0.03),
+					Vector3(0.07, 0.66, 0.07), UV, c)
+			## A placa da loja em cima da porta, a letra so sugerida: o que se
+			## le de longe e o retangulo escuro com borda clara.
+			LowPoly.caixa(quadro, Vector3(0.0, 0.76, frente + 0.04), Vector3(0.52, 0.16, 0.05),
+				UV, Color(0.16, 0.14, 0.13))
+			LowPoly.caixa(quadro, Vector3(0.0, 0.76, frente + 0.07), Vector3(0.38, 0.05, 0.02),
+				UV, Color(0.80, 0.76, 0.66))
+		_:
+			LowPoly.caixa(quadro, Vector3(-0.16, 0.50, frente + 0.02), Vector3(0.30, 0.40, 0.03),
+				UV, Color(0.70, 0.66, 0.54))
+			LowPoly.caixa(escuro, Vector3(-0.16, 0.50, frente + 0.035), Vector3(0.22, 0.30, 0.02),
+				UV, Color(0.42, 0.38, 0.30))
+			LowPoly.caixa(escuro, Vector3(0.24, 0.52, frente + 0.005), Vector3(0.22, 0.30, 0.04),
+				UV, Color(0.12, 0.13, 0.15))
+	_peca(no, escuro, RetroTexture.material(RetroTexture.laje(92, Color(0.14, 0.14, 0.15))),
+		"TerreoVao")
+	_peca(no, quadro, RetroTexture.material(RetroTexture.laje(93, c)), "TerreoMoldura")
+
+
+static func _cano_na_borda(no: Node3D, alto: float) -> void:
+	var st := LowPoly.abrir()
+	var z := FUNDO * 0.5 + 0.05
+	LowPoly.caixa(st, Vector3(-0.49, alto * 0.5, z), Vector3(0.06, alto, 0.06), UV, CANO)
+	LowPoly.caixa(st, Vector3(-0.49, 0.10, z + 0.05), Vector3(0.07, 0.07, 0.14), UV,
+		CANO.darkened(0.10))
+	_peca(no, st, RetroTexture.material(RetroTexture.laje(51, CANO)), "CanoDaBorda")
+
 
 static func _pedra(b: Dictionary) -> Color:
 	return Color(b["parede"])
@@ -194,7 +324,8 @@ static func _telhado(no: Node3D, b: Dictionary, andares: int) -> void:
 ## Uma por pavimento na frente, mais uma na lateral do andar de cima. A lateral
 ## importa mais do que parece: sem ela o prédio vira um cenário de teatro, com
 ## uma face trabalhada e três lisas — e a câmera deste jogo gira.
-static func _janelas(no: Node3D, b: Dictionary, andares: int) -> void:
+static func _janelas(no: Node3D, b: Dictionary, andares: int,
+		veneziana := VENEZIANA) -> void:
 	var vao := LowPoly.abrir()
 	var moldura := LowPoly.abrir()
 	var folha := LowPoly.abrir()
@@ -205,23 +336,23 @@ static func _janelas(no: Node3D, b: Dictionary, andares: int) -> void:
 		## O térreo da casa tem porta no meio, então a janela dele fica de lado.
 		var xs: Array = [0.0] if i > 0 else [-0.28, 0.28]
 		for x: float in xs:
-			_uma_janela(vao, moldura, folha, Vector3(x, y, FUNDO * 0.5), 0.0, c)
+			_uma_janela(vao, moldura, folha, Vector3(x, y, FUNDO * 0.5), 0.0, c, veneziana)
 		## E uma na lateral, a partir do primeiro andar.
 		if i > 0:
 			_uma_janela(vao, moldura, folha,
-				Vector3(LARGURA * 0.5, y, 0.0), -PI * 0.5, c)
+				Vector3(LARGURA * 0.5, y, 0.0), -PI * 0.5, c, veneziana)
 
 	_peca(no, vao, RetroTexture.material(
 		RetroTexture.laje(48, Color(0.10, 0.10, 0.12))), "Vidros")
 	_peca(no, moldura, RetroTexture.material(RetroTexture.laje(49, c)), "Molduras")
 	_peca(no, folha, RetroTexture.material(
-		RetroTexture.tabua(50, VENEZIANA)), "Venezianas")
+		RetroTexture.tabua(50, veneziana)), "Venezianas")
 
 
 ## Uma janela, montada em três malhas ao mesmo tempo. `giro` de zero olha para
 ## +Z; meia volta negativa vira para +X.
 static func _uma_janela(vao: SurfaceTool, moldura: SurfaceTool, folha: SurfaceTool,
-		pos: Vector3, giro: float, c: Color) -> void:
+		pos: Vector3, giro: float, c: Color, veneziana := VENEZIANA) -> void:
 	var frente := Vector3(sin(giro + PI), 0.0, cos(giro + PI)) * -1.0
 	var lado := Vector3(cos(giro), 0.0, -sin(giro))
 
@@ -240,11 +371,28 @@ static func _uma_janela(vao: SurfaceTool, moldura: SurfaceTool, folha: SurfaceTo
 	## As duas venezianas, abertas contra a parede.
 	for s: float in [-1.0, 1.0]:
 		_placa_de(folha, pos + frente * 0.03 + lado * (s * 0.19),
-			lado, 0.14, 0.32, VENEZIANA.darkened(0.05 if s < 0.0 else 0.0))
+			lado, 0.14, 0.32, veneziana.darkened(0.05 if s < 0.0 else 0.0))
 
 
 ## Uma caixa fina orientada por um vetor lateral. Serve para pendurar peças em
 ## qualquer das quatro faces sem escrever quatro versões de cada uma.
+## O cano de agua descendo pela quina da frente, do beiral ao chao, com a
+## curva de saida no pe. Muda de quina pela semente, para dois predios vizinhos
+## nao terem o cano no mesmo lugar.
+static func _cano(no: Node3D, andares: int, semente: int) -> void:
+	var st := LowPoly.abrir()
+	var alto := PE_DIREITO * float(andares)
+	var x := LARGURA * (0.40 if absi(semente) % 2 == 0 else -0.40)
+	var z := FUNDO * 0.5 + 0.05
+	LowPoly.caixa(st, Vector3(x, alto * 0.5 + 0.08, z), Vector3(0.06, alto - 0.16, 0.06),
+		UV, CANO)
+	LowPoly.caixa(st, Vector3(x, 0.10, z + 0.05), Vector3(0.07, 0.07, 0.14), UV,
+		CANO.darkened(0.10))
+	LowPoly.caixa(st, Vector3(x, alto - 0.04, z - 0.02), Vector3(0.12, 0.08, 0.10), UV,
+		CANO.darkened(0.08))
+	_peca(no, st, RetroTexture.material(RetroTexture.laje(51, CANO)), "Cano")
+
+
 static func _placa_de(st: SurfaceTool, centro: Vector3, lado: Vector3,
 		larg: float, alto: float, cor: Color) -> void:
 	var esp := 0.05

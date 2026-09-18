@@ -183,6 +183,75 @@ const BIOMAS := {
 		"nevoa": Color(0.13, 0.15, 0.19), "nevoa_forca": 0.030, "ambiente": 0.92,
 		"anel": Color(0.18, 0.17, 0.19),
 	},
+	## --- As grutas das masmorras (17/09/2026) ---------------------------
+	##
+	## Quatro paletas so de masmorra, e nenhuma mexe na `caverna`, que e a do
+	## campo de batalha do covil. Vem da referencia de gruta que o cliente
+	## mandou: rocha continua e manchada no chao, na parede e no paredao
+	## (`"rocha": true`, ver `_tex_pedra`), luz baixa e nevoa escura comendo as
+	## bordas do quadro. A parede e mais CLARA que o chao, como nas fotos — e o
+	## contraste entre os dois que diz onde a gruta acaba.
+	##
+	## A cor de cada uma vem da pintura do bioma dela no mapa-mundi, e nao de
+	## gosto: verde-cinza no litoral de Valeclaro, areia nas Escarpas de Ambar,
+	## gelo nos Fiordes e cinza avermelhada no Veu Rubro. Quem desce numa
+	## masmorra tem de reconhecer a regiao de onde veio.
+	## Valeclaro: a gruta das fotos, cinza-esverdeada.
+	"gruta_verde": {
+		"piso": "pedra", "rocha": true,
+		"laje": Color(0.30, 0.34, 0.31),
+		"musgo_a": Color(0.28, 0.31, 0.29), "musgo_b": Color(0.26, 0.29, 0.26),
+		"escombro": Color(0.32, 0.37, 0.33),
+		"agua_a": Color(0.05, 0.12, 0.14), "agua_b": Color(0.24, 0.44, 0.46),
+		"parede": Color(0.50, 0.54, 0.50), "coluna": Color(0.56, 0.59, 0.55),
+		"bloqueio": "estalagmite", "tapete": "", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.45,
+		"ceu": [Color(0.05, 0.06, 0.06), Color(0.12, 0.14, 0.13), Color(0.08, 0.09, 0.09), Color(0.03, 0.03, 0.03)],
+		"nevoa": Color(0.08, 0.10, 0.09), "nevoa_forca": 0.045, "ambiente": 0.70,
+		"anel": Color(0.42, 0.46, 0.42),
+	},
+	## Ambar: arenito da necropole, rocha cor de areia.
+	"gruta_areia": {
+		"piso": "pedra", "rocha": true,
+		"laje": Color(0.36, 0.32, 0.26),
+		"musgo_a": Color(0.33, 0.29, 0.24), "musgo_b": Color(0.31, 0.27, 0.22),
+		"escombro": Color(0.39, 0.35, 0.28),
+		"agua_a": Color(0.10, 0.10, 0.08), "agua_b": Color(0.36, 0.34, 0.26),
+		"parede": Color(0.58, 0.52, 0.42), "coluna": Color(0.62, 0.56, 0.46),
+		"bloqueio": "estalagmite", "tapete": "", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.45,
+		"ceu": [Color(0.07, 0.06, 0.05), Color(0.16, 0.13, 0.10), Color(0.10, 0.08, 0.07), Color(0.03, 0.03, 0.02)],
+		"nevoa": Color(0.12, 0.10, 0.08), "nevoa_forca": 0.045, "ambiente": 0.70,
+		"anel": Color(0.48, 0.43, 0.35),
+	},
+	## Fiordes: a forja embaixo da geleira, rocha azulada.
+	"gruta_gelo": {
+		"piso": "pedra", "rocha": true,
+		"laje": Color(0.30, 0.34, 0.38),
+		"musgo_a": Color(0.28, 0.31, 0.35), "musgo_b": Color(0.26, 0.29, 0.32),
+		"escombro": Color(0.32, 0.37, 0.41),
+		"agua_a": Color(0.06, 0.14, 0.22), "agua_b": Color(0.34, 0.54, 0.68),
+		"parede": Color(0.54, 0.60, 0.66), "coluna": Color(0.62, 0.68, 0.74),
+		"bloqueio": "estalagmite", "tapete": "", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.45,
+		"ceu": [Color(0.05, 0.06, 0.08), Color(0.12, 0.15, 0.19), Color(0.08, 0.09, 0.11), Color(0.03, 0.03, 0.04)],
+		"nevoa": Color(0.09, 0.11, 0.14), "nevoa_forca": 0.045, "ambiente": 0.70,
+		"anel": Color(0.44, 0.50, 0.56),
+	},
+	## Veu Rubro: a cidadela escavada na rocha do vulcao.
+	"gruta_rubra": {
+		"piso": "pedra", "rocha": true,
+		"laje": Color(0.30, 0.25, 0.24),
+		"musgo_a": Color(0.28, 0.23, 0.22), "musgo_b": Color(0.26, 0.21, 0.20),
+		"escombro": Color(0.32, 0.27, 0.26),
+		"agua_a": Color(0.20, 0.06, 0.03), "agua_b": Color(0.70, 0.30, 0.12),
+		"parede": Color(0.50, 0.40, 0.37), "coluna": Color(0.56, 0.45, 0.41),
+		"bloqueio": "estalagmite", "tapete": "", "entorno": "gruta", "macico": true,
+		"alto_bloqueio": 1.45,
+		"ceu": [Color(0.07, 0.04, 0.04), Color(0.16, 0.09, 0.08), Color(0.10, 0.06, 0.05), Color(0.03, 0.02, 0.02)],
+		"nevoa": Color(0.12, 0.07, 0.06), "nevoa_forca": 0.045, "ambiente": 0.70,
+		"anel": Color(0.40, 0.32, 0.30),
+	},
 	## Ashkval. O oposto do covil: luz demais, vinda de todo lado.
 	"gelo": {
 		"piso": "gelo",
@@ -342,20 +411,29 @@ const BIOMAS := {
 
 	## Ravena. Terra batida e telha de barro: fim de tarde de lugar onde mora
 	## gente. E o unico bioma quente do jogo em que a pedra nao esta caida.
+	## --- As vilas CLARAS (18/09/2026) ------------------------------------
+	##
+	## As sete paletas de povoado abaixo foram CLAREADAS pela foto de rua que o
+	## cliente mandou, e o numero e medido nela: calcada ~0,46, calcamento ~0,36,
+	## fachada de pedra ~0,64, telha de barro ~0,50 (valor HSV). A medida antiga,
+	## do video, punha a rua a 0,17 — a cidade saia de noite ao meio-dia. Cada
+	## paleta subiu so no VALOR, com o matiz dela: o deserto continua areia, a
+	## neve continua fria e a cinza continua cinza, que e o que as pinturas do
+	## mapa-mundi mostram de cada regiao.
 	"vila": {
 		"piso": "rua",
-		"laje": Color(0.17, 0.15, 0.14),
-		"musgo_a": Color(0.15, 0.13, 0.13), "musgo_b": Color(0.40, 0.50, 0.26),
+		"laje": Color(0.46, 0.45, 0.42),
+		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.40, 0.50, 0.26),
 		"escombro": Color(0.52, 0.44, 0.35),
 		"agua_a": Color(0.18, 0.27, 0.30), "agua_b": Color(0.48, 0.66, 0.68),
-		"parede": Color(0.36, 0.36, 0.33), "coluna": Color(0.40, 0.39, 0.35),
-		"telhado": Color(0.22, 0.14, 0.13),
+		"parede": Color(0.66, 0.62, 0.54), "coluna": Color(0.70, 0.66, 0.58),
+		"telhado": Color(0.50, 0.35, 0.33),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.30,
 		"ceu": [Color(0.22, 0.32, 0.55), Color(0.96, 0.76, 0.52),
 			Color(0.42, 0.36, 0.31), Color(0.14, 0.12, 0.13)],
 		"nevoa": Color(0.72, 0.63, 0.52), "nevoa_forca": 0.010, "ambiente": 1.04,
-		"anel": Color(0.24, 0.22, 0.19),
+		"anel": Color(0.40, 0.37, 0.33),
 	},
 
 	## DENTRO DE CASA. O unico bioma que nao e paisagem.
@@ -442,54 +520,54 @@ const BIOMAS := {
 	## agua clara porque e a primeira coisa que o jogo mostra do mundo.
 	"porto": {
 		"piso": "rua",
-		"laje": Color(0.18, 0.17, 0.16),
-		"musgo_a": Color(0.16, 0.15, 0.15), "musgo_b": Color(0.30, 0.46, 0.38),
+		"laje": Color(0.46, 0.45, 0.42),
+		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.30, 0.46, 0.38),
 		"escombro": Color(0.50, 0.48, 0.44),
 		"agua_a": Color(0.09, 0.25, 0.34), "agua_b": Color(0.44, 0.72, 0.80),
-		"parede": Color(0.38, 0.37, 0.33), "coluna": Color(0.42, 0.40, 0.35),
-		"telhado": Color(0.19, 0.17, 0.16),
+		"parede": Color(0.64, 0.61, 0.55), "coluna": Color(0.69, 0.66, 0.60),
+		"telhado": Color(0.50, 0.46, 0.43),
 		"bloqueio": "casa", "tapete": "junco", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.28,
 		"ceu": [Color(0.22, 0.40, 0.62), Color(0.82, 0.86, 0.86),
 			Color(0.44, 0.52, 0.54), Color(0.14, 0.19, 0.22)],
 		"nevoa": Color(0.68, 0.76, 0.78), "nevoa_forca": 0.014, "ambiente": 1.10,
-		"anel": Color(0.26, 0.25, 0.22),
+		"anel": Color(0.40, 0.39, 0.35),
 	},
 
 	## Marcos e Kernvalt. Posto de fronteira: pedra seca, telha de ardosia, e
 	## nada crescendo em lugar nenhum. Construido para durar um turno de guarda.
 	"posto": {
 		"piso": "rua",
-		"laje": Color(0.18, 0.16, 0.13),
-		"musgo_a": Color(0.16, 0.14, 0.12), "musgo_b": Color(0.42, 0.44, 0.30),
+		"laje": Color(0.46, 0.45, 0.42),
+		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.42, 0.44, 0.30),
 		"escombro": Color(0.53, 0.48, 0.41),
 		"agua_a": Color(0.19, 0.31, 0.33), "agua_b": Color(0.52, 0.68, 0.68),
-		"parede": Color(0.34, 0.33, 0.28), "coluna": Color(0.38, 0.36, 0.30),
-		"telhado": Color(0.20, 0.15, 0.12),
+		"parede": Color(0.65, 0.60, 0.51), "coluna": Color(0.70, 0.65, 0.56),
+		"telhado": Color(0.50, 0.39, 0.33),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.24,
 		"ceu": [Color(0.20, 0.34, 0.58), Color(0.86, 0.80, 0.66),
 			Color(0.40, 0.40, 0.36), Color(0.13, 0.15, 0.16)],
 		"nevoa": Color(0.74, 0.72, 0.62), "nevoa_forca": 0.011, "ambiente": 1.08,
-		"anel": Color(0.24, 0.22, 0.18),
+		"anel": Color(0.40, 0.37, 0.32),
 	},
 
 	## Corvan. Boca da mina: po de carvao em tudo, ate no telhado. E a unica
 	## paleta de povoado que ESCURECE em vez de aquecer.
 	"mineiro": {
 		"piso": "rua",
-		"laje": Color(0.15, 0.13, 0.12),
-		"musgo_a": Color(0.14, 0.12, 0.11), "musgo_b": Color(0.30, 0.36, 0.26),
+		"laje": Color(0.46, 0.45, 0.42),
+		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.30, 0.36, 0.26),
 		"escombro": Color(0.40, 0.38, 0.35),
 		"agua_a": Color(0.08, 0.15, 0.18), "agua_b": Color(0.30, 0.48, 0.52),
-		"parede": Color(0.32, 0.31, 0.29), "coluna": Color(0.36, 0.35, 0.31),
-		"telhado": Color(0.18, 0.13, 0.11),
+		"parede": Color(0.64, 0.62, 0.59), "coluna": Color(0.68, 0.66, 0.60),
+		"telhado": Color(0.50, 0.38, 0.33),
 		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
 		"alto_bloqueio": 1.32,
 		"ceu": [Color(0.14, 0.20, 0.34), Color(0.62, 0.56, 0.48),
 			Color(0.30, 0.28, 0.26), Color(0.09, 0.09, 0.10)],
 		"nevoa": Color(0.50, 0.48, 0.45), "nevoa_forca": 0.018, "ambiente": 0.94,
-		"anel": Color(0.22, 0.20, 0.18),
+		"anel": Color(0.40, 0.37, 0.34),
 	},
 
 	## --- Vilas do mundo do Codex (ADR-020) ---------------------------------
@@ -508,7 +586,7 @@ const BIOMAS := {
 		"escombro": Color(0.62, 0.50, 0.36),
 		"agua_a": Color(0.08, 0.34, 0.36), "agua_b": Color(0.36, 0.78, 0.74),
 		"parede": Color(0.66, 0.54, 0.40), "coluna": Color(0.70, 0.58, 0.42),
-		"telhado": Color(0.46, 0.24, 0.15),
+		"telhado": Color(0.50, 0.30, 0.21),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.20,
 		"ceu": [Color(0.30, 0.50, 0.78), Color(0.98, 0.86, 0.62),
@@ -525,7 +603,7 @@ const BIOMAS := {
 		"musgo_a": Color(0.78, 0.82, 0.86), "musgo_b": Color(0.58, 0.64, 0.66),
 		"escombro": Color(0.66, 0.70, 0.74),
 		"agua_a": Color(0.06, 0.22, 0.34), "agua_b": Color(0.38, 0.62, 0.78),
-		"parede": Color(0.30, 0.24, 0.19), "coluna": Color(0.36, 0.30, 0.24),
+		"parede": Color(0.64, 0.53, 0.44), "coluna": Color(0.68, 0.58, 0.49),
 		"telhado": Color(0.86, 0.89, 0.92),
 		"bloqueio": "casa", "tapete": "lasca", "entorno": "planicie", "macico": false,
 		"alto_bloqueio": 1.28,
@@ -539,18 +617,18 @@ const BIOMAS := {
 	## pela caldeira. O único povoado em que a luz vem de baixo.
 	"vila_cinza": {
 		"piso": "rua",
-		"laje": Color(0.22, 0.19, 0.18),
-		"musgo_a": Color(0.24, 0.20, 0.18), "musgo_b": Color(0.36, 0.30, 0.18),
+		"laje": Color(0.46, 0.41, 0.39),
+		"musgo_a": Color(0.36, 0.31, 0.28), "musgo_b": Color(0.36, 0.30, 0.18),
 		"escombro": Color(0.72, 0.62, 0.22),
 		"agua_a": Color(0.04, 0.16, 0.18), "agua_b": Color(0.20, 0.46, 0.48),
-		"parede": Color(0.30, 0.26, 0.24), "coluna": Color(0.36, 0.30, 0.27),
-		"telhado": Color(0.32, 0.14, 0.10),
+		"parede": Color(0.64, 0.57, 0.53), "coluna": Color(0.68, 0.58, 0.54),
+		"telhado": Color(0.50, 0.26, 0.21),
 		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
 		"alto_bloqueio": 1.26,
 		"ceu": [Color(0.18, 0.09, 0.08), Color(0.74, 0.34, 0.14),
 			Color(0.34, 0.18, 0.12), Color(0.10, 0.06, 0.05)],
 		"nevoa": Color(0.52, 0.30, 0.20), "nevoa_forca": 0.018, "ambiente": 0.98,
-		"anel": Color(0.26, 0.20, 0.18),
+		"anel": Color(0.40, 0.32, 0.30),
 	},
 
 	## Deserto de Sal. Branco por baixo e branco por cima; o que sobra de cor
@@ -846,7 +924,7 @@ func construir(g: BattleGrid) -> void:
 		"agua": RetroTexture.material(
 			RetroTexture.agua(4, _b["agua_a"], _b["agua_b"]), false),
 	}
-	var mat_parede := RetroTexture.material(RetroTexture.parede(5, _b["parede"]))
+	var mat_parede := RetroTexture.material(_tex_parede(5, _b["parede"]))
 	var mat_coluna := _mat_bloqueio()
 
 	## Transformações de bloqueio, por região. Só viram MultiMesh no fim: o
@@ -953,7 +1031,31 @@ func definir_bioma(id: String) -> void:
 	_bioma_pedido = id
 
 
+## A pedra deste bioma: laje, ou rocha de gruta quando a paleta pede
+## `"rocha": true`.
+##
+## Um so desvio, e nao um `if` em cada material: o construtor tem mais de vinte
+## lugares que pintam pedra — chao, pedestal, macico, anel, paredao da gruta — e
+## a referencia de caverna pede que TODOS sejam a mesma rocha. Trocar um por um
+## deixaria sempre um esquecido, e o esquecido e justamente o que aparece como
+## tile quadrado no meio da gruta.
+func _tex_pedra(semente: int, cor: Color) -> ImageTexture:
+	if bool(_b.get("rocha", false)):
+		return RetroTexture.rocha(50 + semente, cor)
+	return RetroTexture.laje(semente, cor)
+
+
+func _tex_parede(semente: int, cor: Color) -> ImageTexture:
+	if bool(_b.get("rocha", false)):
+		return RetroTexture.rocha(80 + semente, cor)
+	return RetroTexture.parede(semente, cor)
+
+
 func _mat_laje() -> Material:
+	## Chao de gruta: a rocha da parede, com metade do contraste. Ver
+	## `RetroTexture.rocha`.
+	if bool(_b.get("rocha", false)):
+		return RetroTexture.material(RetroTexture.rocha(51, _b["laje"], 0.45))
 	if String(_b["piso"]) == "gelo":
 		return RetroTexture.material(RetroTexture.gelo(20, _b["laje"]), false)
 	if String(_b["piso"]) == "tabua":
@@ -965,7 +1067,7 @@ func _mat_laje() -> Material:
 		## pedra irregular so no meio, laje lisa na periferia, que e o desenho
 		## de um patio e nao o de um povoado.
 		return RetroTexture.material(RetroTexture.passeio(44, _b["laje"]))
-	return RetroTexture.material(RetroTexture.laje(1, _b["laje"]))
+	return RetroTexture.material(_tex_pedra(1, _b["laje"]))
 
 
 ## O SEGUNDO piso. Fora, e mato entre as pedras; num povoado, e o PASSEIO.
@@ -996,7 +1098,7 @@ func _mat_bloqueio() -> Material:
 		"arvore":
 			return RetroTexture.material(RetroTexture.casca(21, _b["coluna"]))
 		"estalagmite", "rocha":
-			return RetroTexture.material(RetroTexture.laje(6, _b["coluna"]))
+			return RetroTexture.material(_tex_pedra(6, _b["coluna"]))
 		_:
 			return RetroTexture.material(RetroTexture.coluna(6, _b["coluna"]))
 
@@ -1128,6 +1230,19 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 func _pose_macico(c: Vector2i) -> Transform3D:
 	var k := _chave(c)
 	var alta := 1.15 + float(k % 4) * 0.14
+	## Gruta de masmorra: o macico e PAREDAO, e nao degrau. Nas fotos de
+	## referencia a rocha sobe duas a tres vezes a altura de quem anda e fecha o
+	## quadro dos lados; com a altura da caverna de batalha (1,15 a 1,57) ela
+	## saiu como uma fileira de caixotes, e o jogador via por cima da gruta.
+	##
+	## Mas SO no contorno. A primeira versao subiu tambem os blocos do meio da
+	## sala, e a captura mostrou o problema: a camera olha do sul, e uma rocha
+	## de tres unidades no meio da camara esconde tudo o que esta atras dela —
+	## inclusive o bicho, que e a razao de a masmorra existir. Nas fotos a
+	## rocha alta so fecha os lados; dentro, o que ha e pedra baixa.
+	if bool(_b.get("rocha", false)):
+		var borda := c.x <= 0 or c.y <= 0 or c.x >= grid.width - 1
+		alta = (2.9 + float(k % 5) * 0.28) if borda else (0.95 + float(k % 4) * 0.16)
 	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, alta, 1.0)),
 		Vector3(float(c.x) * TILE, -ESPESSURA, float(c.y) * TILE))
 	return t.rotated_local(Vector3.UP, float(k % 8) * (TAU / 8.0))
@@ -1178,7 +1293,7 @@ func _camada_extra() -> Dictionary:
 			return {
 				"malha": _malha_telhado(),
 				"mat": RetroTexture.material(
-					RetroTexture.laje(23, _b.get("telhado", _b["parede"]))),
+					_tex_pedra(23, _b.get("telhado", _b["parede"]))),
 			}
 		"movel":
 			## A TAMPA do movel, em pano. Mesmo motivo do telhado e da copa: um
@@ -1186,7 +1301,7 @@ func _camada_extra() -> Dictionary:
 			## le como caixote. O pano por cima e o que diz que ali mora gente.
 			return {
 				"malha": _malha_pano(),
-				"mat": RetroTexture.material(RetroTexture.laje(26, _b["anel"])),
+				"mat": RetroTexture.material(_tex_pedra(26, _b["anel"])),
 			}
 		"arvore":
 			return {
@@ -1200,7 +1315,12 @@ func _camada_extra() -> Dictionary:
 ## contra o qual a silhueta das unidades tem de se recortar, e fundo do mesmo
 ## valor que o chão apaga a diferença entre onde se passa e onde não se passa.
 func _mat_macico() -> Material:
-	return RetroTexture.material(RetroTexture.laje(7, _b["coluna"].darkened(0.28)))
+	## Na gruta a parede e mais CLARA que o chao, como nas fotos: e o contraste
+	## entre os dois que desenha onde a gruta acaba. Escurecida (como na caverna
+	## de batalha), a parede sumia no chao e a gruta perdia o contorno.
+	if bool(_b.get("rocha", false)):
+		return RetroTexture.material(RetroTexture.rocha(57, _b["coluna"]))
+	return RetroTexture.material(_tex_pedra(7, _b["coluna"].darkened(0.28)))
 
 
 ## Casa, camada de baixo: as PAREDES.
@@ -1352,6 +1472,17 @@ func _malha_rocha() -> Mesh:
 func _malha_macico() -> Mesh:
 	var st := LowPoly.abrir()
 	var r := Rect2(0.02, 0.02, 0.96, 0.96)
+	## Na gruta de masmorra o bloco tem ESCARPA: uma base cheia e um topo
+	## menor, deslocado e mais estreito. Como cada instancia gira em oitavos de
+	## volta (`_pose_macico`), o topo cai para um lado diferente em cada casa, e
+	## a fileira de blocos vira uma crista irregular — que e o contorno da rocha
+	## nas fotos. Bloco reto de ponta a ponta leu como muro de tijolo.
+	if bool(_b.get("rocha", false)):
+		LowPoly.tronco(st, Vector3(0.0, 0.34, 0.0), Vector3(TILE * 1.04, 0.68, TILE * 1.04),
+			Vector2(0.94, 0.90), r, Color.WHITE)
+		LowPoly.tronco(st, Vector3(0.10, 0.83, 0.06), Vector3(TILE * 0.96, 0.34, TILE * 0.92),
+			Vector2(0.58, 0.66), r, Color(0.94, 0.96, 0.95))
+		return LowPoly.fechar(st)
 	LowPoly.tronco(st, Vector3(0.0, 0.5, 0.0), Vector3(TILE, 1.0, TILE),
 		Vector2(0.86, 0.86), r, Color.WHITE)
 	return LowPoly.fechar(st)
@@ -1477,9 +1608,9 @@ func _mat_tapete(tipo: String) -> Material:
 		"lasca":
 			return RetroTexture.material(RetroTexture.gelo(23, _b["laje"].lightened(0.12)), false)
 		"seixo":
-			return RetroTexture.material(RetroTexture.laje(11, _b["escombro"].darkened(0.12)))
+			return RetroTexture.material(_tex_pedra(11, _b["escombro"].darkened(0.12)))
 		_:
-			return RetroTexture.material(RetroTexture.laje(11, _b["musgo_b"]))
+			return RetroTexture.material(_tex_pedra(11, _b["musgo_b"]))
 
 
 func _malha_tapete(tipo: String) -> Mesh:
@@ -1599,7 +1730,7 @@ func _emitir_unico(pai: Node3D, nome: String, malha: Mesh, mat: Material,
 func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	var meio := centro()
 	var entorno := String(_b["entorno"])
-	var mat_anel := RetroTexture.material(RetroTexture.laje(10, _b["anel"]))
+	var mat_anel := RetroTexture.material(_tex_pedra(10, _b["anel"]))
 
 	## SALA sai por aqui, antes de tudo o que vem depois.
 	##
@@ -1623,7 +1754,7 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	var plano := PlaneMesh.new()
 	plano.size = Vector2(260.0, 260.0)
 	chao.mesh = plano
-	var mat_chao := RetroTexture.material(RetroTexture.laje(9, _b["anel"].darkened(0.45)))
+	var mat_chao := RetroTexture.material(_tex_pedra(9, _b["anel"].darkened(0.45)))
 	chao.mesh.surface_set_material(0, mat_chao)
 	chao.material_override = mat_chao
 	chao.position = Vector3(meio.x, -26.0, meio.z)
@@ -1666,7 +1797,7 @@ func _montar_entorno(mat_pedra: Material, mat_coluna: Material) -> void:
 	tampa_fundo.size = Vector2(float(grid.width) * TILE + 2.0, float(grid.height) * TILE + 2.0)
 	fundo.mesh = tampa_fundo
 	fundo.material_override = RetroTexture.material(
-		RetroTexture.laje(14, _b["anel"].darkened(0.55)))
+		_tex_pedra(14, _b["anel"].darkened(0.55)))
 	fundo.position = Vector3(meio.x, -2.58, meio.z)
 	_raiz_cenario.add_child(fundo)
 
@@ -1888,7 +2019,7 @@ func _montar_sala(mat: Material) -> void:
 	var meio := centro()
 	var larg := float(grid.width) * TILE
 	var alt := float(grid.height) * TILE
-	var mat_parede := RetroTexture.material(RetroTexture.parede(27, _b["anel"]))
+	var mat_parede := RetroTexture.material(_tex_parede(27, _b["anel"]))
 	## Normais para FORA, na mesma ordem de `parede_da_frente`: -Z, +X, +Z, -X.
 	var lados := [
 		{"n": Vector3(0.0, 0.0, -1.0), "tam": Vector3(larg + ESPESSURA_PAREDE * 2.0,
@@ -1944,7 +2075,7 @@ func _montar_sala(mat: Material) -> void:
 	chao.size = Vector2(larg, alt)
 	forro.mesh = chao
 	forro.material_override = RetroTexture.material(
-		RetroTexture.laje(28, _b["anel"].darkened(0.72)))
+		_tex_pedra(28, _b["anel"].darkened(0.72)))
 	forro.position = Vector3(meio.x, -ESPESSURA - 0.05, meio.z)
 	_raiz_cenario.add_child(forro)
 
@@ -2145,7 +2276,13 @@ func _montar_predio(c: Vector2i) -> void:
 	if grid.altura(c) == 0:
 		_montar_objeto(c)
 		return
-	var no := Fachadas.montar(Fachadas.tipo_de(c), _b)
+	var no: Node3D = null
+	var eixo := _eixo_de_fileira(c)
+	if eixo != Vector2i.ZERO:
+		var pos := c.x if eixo.x != 0 else c.y
+		no = Fachadas.montar_fileira(_b, _chave(c), int(pos / 3), pos % 3 == 0)
+	else:
+		no = Fachadas.montar(Fachadas.tipo_de(c), _b, _chave(c))
 	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
 		float(c.y) * TILE)
 	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
@@ -2154,6 +2291,25 @@ func _montar_predio(c: Vector2i) -> void:
 
 ## Uma peca de mobilia de rua. O tipo vem dos dados; celula "o" sem tipo dito
 ## recebe o marco, que e a peca mais neutra e a que menos chama atencao errada.
+## O eixo da FILEIRA de predios em que esta celula esta, ou ZERO se ela e
+## predio solto. So vale na borda da grade — o fundo da rua e as duas laterais
+## —, que e onde a rua tem parede de predio; e so se ha predio vizinho ao longo
+## da borda. Ver `Fachadas.montar_fileira`.
+func _eixo_de_fileira(c: Vector2i) -> Vector2i:
+	var eixo := Vector2i.ZERO
+	if c.y == 0 or c.y == grid.height - 1:
+		eixo = Vector2i(1, 0)
+	elif c.x == 0 or c.x == grid.width - 1:
+		eixo = Vector2i(0, 1)
+	else:
+		return Vector2i.ZERO
+	for d: Vector2i in [eixo, -eixo]:
+		var v := c + d
+		if grid.dentro(v) and grid.terreno(v) == "coluna" and grid.altura(v) > 0:
+			return eixo
+	return Vector2i.ZERO
+
+
 func _montar_objeto(c: Vector2i) -> void:
 	var no := MobiliaRua.montar(String(_objetos.get(c, "marco")), _b)
 	no.position = Vector3(float(c.x) * TILE, 0.0, float(c.y) * TILE)
@@ -2222,7 +2378,7 @@ func _volta_para_dentro(c: Vector2i) -> float:
 func _montar_tapetes_da_sala() -> void:
 	if _tapetes.is_empty():
 		return
-	var mat := RetroTexture.material(RetroTexture.laje(42,
+	var mat := RetroTexture.material(_tex_pedra(42,
 		Color(0.29, 0.26, 0.23)))
 	for c: Vector2i in _tapetes:
 		if not grid.dentro(c):

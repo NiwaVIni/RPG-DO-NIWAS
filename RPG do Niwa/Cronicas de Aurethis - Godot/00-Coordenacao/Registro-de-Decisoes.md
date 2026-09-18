@@ -529,6 +529,16 @@ velha. Quem achou foi uma auditoria à mão.
   `art/animacoes_habilidades_arquivo_20260917/` com o `manifesto_antes.json`.
 - **A regra do cliente continua de pé:** só o Reger cura, e a arte de cura só
   aparece em quem cura de verdade — cobrado nos dois sentidos.
+- **18/09/2026 — o bestiário entrou** (cliente, confirmado direto com a Direção):
+  a assinatura de toda ficha de papel `chefe` e as três magias de papel ganham
+  folha desenhada, 13 hoje. Quem entra é decidido pelo PAPEL da ficha, em
+  `AnimacoesHabilidade.donos_com_folha` — a mesma lista para a ferramenta e para
+  a suíte; chefe novo reprova até ter folha. Bicho não tem arma: o golpe físico
+  sai do corpo (boca, punho de pedra, gancho, ferrão, tremor). A cura do bicho
+  sobe como cura, mas em verde-oliva apagado, para o jogador não confundir com a
+  luz do Reger. Golpe repetido usa ciclo curto (6 quadros), porque a batalha toca
+  a folha uma vez por golpe — vale também para o Baluarte do Juka. Bicho comum e
+  mini-chefe continuam no efeito procedural: não entraram no pedido.
 
 ---
 

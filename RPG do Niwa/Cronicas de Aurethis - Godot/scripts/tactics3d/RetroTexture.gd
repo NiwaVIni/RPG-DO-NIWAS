@@ -64,6 +64,95 @@ static func laje(semente: int = 1, base := Color(0.52, 0.51, 0.48)) -> ImageText
 	return _finalizar(img, chave)
 
 
+## Ruido de valor SUAVE e emendavel: interpolado entre os cantos de uma grade
+## de `escala` pixels, com a grade dando a volta no tamanho do tile.
+##
+## Existe para a rocha. `_mancha` devolve blocos, e bloco de 16 px num tile de
+## 32 saiu como camuflagem quadrada na gruta — que nas fotos e marmore sujo, de
+## contorno mole. E a grade da a volta (`posmod` pelo periodo) para a mancha que
+## sai por um lado do tile entrar pelo outro: sem isso cada casa vira um
+## quadrado com costura, e a rocha deixa de correr de uma casa para a outra.
+static func _suave(x: int, y: int, semente: int, escala: int) -> float:
+	var periodo := maxi(1, TAM / escala)
+	var gx := float(x) / float(escala)
+	var gy := float(y) / float(escala)
+	var x0 := int(floor(gx))
+	var y0 := int(floor(gy))
+	var fx := gx - float(x0)
+	var fy := gy - float(y0)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var a := _grao(posmod(x0, periodo), posmod(y0, periodo), semente)
+	var b := _grao(posmod(x0 + 1, periodo), posmod(y0, periodo), semente)
+	var c := _grao(posmod(x0, periodo), posmod(y0 + 1, periodo), semente)
+	var d := _grao(posmod(x0 + 1, periodo), posmod(y0 + 1, periodo), semente)
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
+
+
+## Rocha de caverna: manchas grandes claras e escuras, sem junta de laje.
+##
+## E a pedra da referencia de gruta que o cliente mandou (17/09/2026): parede e
+## chao da MESMA rocha, manchada como marmore sujo — claro de liquen por cima,
+## veio escuro por baixo — e nenhuma borda de tile. A `laje` escurece o
+## perimetro de cada tile para a grade se ler sozinha; numa gruta isso faz o
+## chao virar piso de cozinha, e foi exatamente a diferenca que as fotos
+## mostraram: la a rocha corre continua de uma casa para a outra.
+##
+## As manchas nao sao quadradas. `_mancha` sozinha da blocos, e bloco de 8 px
+## le como camuflagem de videogame; aqui a coordenada e ENTORTADA por um segundo
+## ruido antes de consultar a mancha, e o contorno sai organico. Continua sendo
+## grao por pixel, sem interpolacao — o aspecto PS1 vem dai.
+## `contraste` abaixo de 1 e o CHAO. Nas fotos o chao da gruta e a mesma rocha
+## da parede, mas gasta: mancha larga e baixa, sem o salpicado fino. Com o mesmo
+## contraste da parede, o chao saiu camuflado — cada casa um mosaico — e brigava
+## com os bonecos por atencao, que e a unica briga que o chao nao pode ganhar.
+static func rocha(semente: int = 50, base := Color(0.40, 0.43, 0.41),
+		contraste := 1.0) -> ImageTexture:
+	var chave := "rocha_%d_%s_%.2f" % [semente, base.to_html(false), contraste]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			## Entorta a coordenada: e o que tira o quadrado das manchas.
+			var wx := posmod(x + int((_suave(x, y, semente + 11, 8) - 0.5) * 8.0), TAM)
+			var wy := posmod(y + int((_suave(y, x, semente + 13, 8) - 0.5) * 8.0), TAM)
+			## Chao: manchas do DOBRO do tamanho. Com 8 px num tile de 32 cabiam
+			## quatro por casa, e a gruta virou mosaico; com 16, a mancha passa
+			## de uma casa para a outra, que e como a rocha corre nas fotos.
+			var largo := 8 if contraste >= 1.0 else 16
+			var fino := 0.15 * contraste
+			var v := _suave(wx, wy, semente, largo) * (0.70 - fino) \
+				+ _suave(wx, wy, semente + 3, largo / 2) * 0.30 \
+				+ _suave(wx, wy, semente + 5, 4) * fino
+			## Puxa para o meio conforme o contraste cai: o liquen e a fenda
+			## continuam la, mas em menos pixels e mais apagados.
+			v = 0.5 + (v - 0.5) * (0.55 + 0.45 * contraste)
+			var c := base
+			## O CHAO nao tem limiar: e a mancha continua, clara e escura em
+			## rampa. Com os mesmos limiares da parede, cada casa ganhava a mesma
+			## virgula escura no mesmo lugar, e o chao inteiro virou papel de
+			## parede — a repeticao do tile ficou a coisa mais visivel da gruta.
+			if contraste < 1.0:
+				c = c.lightened((v - 0.5) * 0.50)
+				c = c.lightened((_grao(x, y, semente) - 0.5) * 0.08)
+				img.set_pixel(x, y, c)
+				continue
+			if v > 0.64:
+				## Liquen claro, puxando para o verde-acinzentado da foto.
+				c = c.lightened(0.20 + (v - 0.64) * 0.9)
+				c = c.lerp(Color(0.62, 0.68, 0.62), 0.18)
+			elif v < 0.36:
+				## Veio e fenda: e o escuro que da volume a rocha.
+				c = c.darkened(0.30 + (0.36 - v) * 1.1)
+			else:
+				c = c.lightened((v - 0.5) * 0.30)
+			c = c.lightened((_grao(x, y, semente) - 0.5) * 0.12 * contraste)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
 ## Musgo: pedra por baixo, tufos verdes por cima, com bordas irregulares.
 ##
 ## As duas cores entram por parametro porque este mesmo desenho serve de chao
@@ -147,6 +236,38 @@ static func parede(semente: int = 5, base := Color(0.34, 0.33, 0.31)) -> ImageTe
 			if (x + deslocamento) % 8 == 0:
 				c = c.darkened(0.18)
 			c = c.lightened((_grao(x, y, semente + 1) - 0.5) * 0.08)
+			img.set_pixel(x, y, c)
+	return _finalizar(img, chave)
+
+
+## Cantaria: pedra de FACHADA em bloco grande, cada bloco com o seu tom.
+##
+## E a parede da foto de rua do cliente (18/09/2026): blocos largos de arenito,
+## dois por tile na largura e quatro na altura, a junta fina e um pouco mais
+## CLARA que a pedra (argamassa de cal), e cada bloco levemente diferente do
+## vizinho. A `parede` antiga tem bloco de 8 px e junta escura — e degrau, e
+## numa fachada de quatro andares virou azulejo.
+static func cantaria(semente: int = 90, base := Color(0.64, 0.61, 0.54)) -> ImageTexture:
+	var chave := "cantaria_%d_%s" % [semente, base.to_html(false)]
+	if _cache.has(chave):
+		return _cache[chave]
+
+	var img := Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+	for y in range(TAM):
+		for x in range(TAM):
+			var fiada := int(y / 8)
+			var desloc := 8 if fiada % 2 == 1 else 0
+			var bx := int(posmod(x + desloc, TAM) / 16)
+			## O tom do bloco inteiro: e o que faz a parede ler como pedras
+			## assentadas uma a uma, e nao como papel de parede listrado.
+			var c := base.lightened((_grao(bx, fiada, semente) - 0.5) * 0.16)
+			c = c.lightened((_suave(x, y, semente + 2, 8) - 0.5) * 0.10)
+			c = c.lightened((_grao(x, y, semente + 1) - 0.5) * 0.07)
+			if y % 8 == 0 or posmod(x + desloc, 16) == 0:
+				c = c.lerp(Color(0.80, 0.78, 0.72), 0.35).darkened(0.08)
+			elif y % 8 == 7:
+				## A sombra embaixo de cada fiada: o bloco tem espessura.
+				c = c.darkened(0.12)
 			img.set_pixel(x, y, c)
 	return _finalizar(img, chave)
 

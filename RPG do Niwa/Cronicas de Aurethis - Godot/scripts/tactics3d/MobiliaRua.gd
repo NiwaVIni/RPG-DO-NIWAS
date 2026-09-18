@@ -28,7 +28,7 @@ extends RefCounted
 
 const UV := Rect2(0.02, 0.02, 0.96, 0.96)
 
-const TIPOS := ["poste", "placa", "banco", "floreira", "marco"]
+const TIPOS := ["poste", "placa", "banco", "floreira", "marco", "arvore"]
 
 ## O ferro de tudo que é forjado na rua: quase preto, e mais frio que a pedra.
 const FERRO := Color(0.14, 0.14, 0.15)
@@ -42,6 +42,7 @@ static func montar(tipo: String, b: Dictionary) -> Node3D:
 		"placa": _placa(no, b)
 		"banco": _banco(no, b)
 		"floreira": _floreira(no, b)
+		"arvore": _arvore(no, b)
 		_: _marco(no, b)
 	return no
 
@@ -166,6 +167,45 @@ static func _floreira(no: Node3D, b: Dictionary) -> void:
 ## Marco de esquina: o bloco de pedra baixo que protege a quina do prédio das
 ## rodas de carroça. Existe em toda cidade velha e quase ninguém repara — que é
 ## exatamente por isso que ele funciona aqui.
+## Arvore de calcada: o canteiro quadrado de pedra, o tronco e a copa de
+## pinheiro em quatro camadas.
+##
+## Vem da foto de rua do cliente (18/09/2026), onde uma arvore no canteiro da
+## calcada e a unica coisa VERDE e alta da cena inteira — e e ela que quebra a
+## fileira de fachadas. Sobe ate o segundo andar dos predios, como la: arvore
+## da altura de uma pessoa leria como vaso.
+##
+## As camadas da copa diminuem para cima e giram um pouco cada uma. Cone liso
+## le como arvore de natal de plastico; camada torta le como galho.
+static func _arvore(no: Node3D, b: Dictionary) -> void:
+	var canteiro := LowPoly.abrir()
+	var p := _pedra(b)
+	LowPoly.caixa(canteiro, Vector3(0.0, 0.08, 0.0), Vector3(0.86, 0.16, 0.86), UV, p)
+	LowPoly.caixa(canteiro, Vector3(0.0, 0.17, 0.0), Vector3(0.70, 0.04, 0.70), UV,
+		Color(0.22, 0.17, 0.12))
+	_peca(no, canteiro, RetroTexture.material(RetroTexture.laje(60, p)), "Canteiro")
+
+	var tronco := LowPoly.abrir()
+	var casca := Color(0.30, 0.22, 0.16)
+	LowPoly.tronco(tronco, Vector3(0.0, 0.52, 0.0), Vector3(0.14, 0.72, 0.14),
+		Vector2(0.75, 0.75), UV, casca)
+	_peca(no, tronco, RetroTexture.material(RetroTexture.casca(61, casca)), "Tronco")
+
+	var copa := LowPoly.abrir()
+	## Verde MEDIO, e nao escuro: na primeira captura a copa saiu quase preta
+	## contra a fachada clara, e arvore escura le como sombra recortada.
+	var verde := Color(0.27, 0.43, 0.25)
+	var camadas := [[0.78, 1.00, 0.62], [1.20, 0.82, 0.56], [1.60, 0.64, 0.52],
+		[1.96, 0.42, 0.50]]
+	for i: int in range(camadas.size()):
+		var c: Array = camadas[i]
+		var d := Vector3(0.03 * float(i % 2 * 2 - 1), 0.0, 0.02 * float(i % 3 - 1))
+		LowPoly.ponta(copa, Vector3(0.0, float(c[0]), 0.0) + d,
+			Vector2(float(c[1]), float(c[1]) * 0.94), float(c[2]), UV,
+			verde.lightened(0.05 * float(i)))
+	_peca(no, copa, RetroTexture.material(RetroTexture.folhagem(62, verde)), "Copa")
+
+
 static func _marco(no: Node3D, b: Dictionary) -> void:
 	var st := LowPoly.abrir()
 	var p := _pedra(b)

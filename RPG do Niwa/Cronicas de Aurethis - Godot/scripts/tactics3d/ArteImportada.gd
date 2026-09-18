@@ -25,6 +25,33 @@ extends RefCounted
 
 const PASTA := "res://art/importado/"
 
+## A pasta do BESTIÁRIO gerado: as folhas dos 50 inimigos comuns que
+## `tools/gera_bichos.py` desenha por código (pedido do cliente, 17/09/2026).
+##
+## Pasta separada de propósito. `art/importado/` é o recorte das folhas que o
+## cliente e o Codex DESENHARAM, e mil e cinquenta arquivos gerados dentro dela
+## apagariam essa diferença — no dia de refazer um recorte, ninguém mais saberia
+## o que veio de desenho e o que veio de código. O formato é idêntico (256×320,
+## pé na linha 304, alfa binário), então nada mais no jogo muda.
+const PASTA_BICHO := "res://art/bichos/"
+const PREFIXO_BICHO := "bicho_"
+
+
+## Onde moram as células deste arquétipo.
+static func pasta_de(arquetipo: String) -> String:
+	return PASTA_BICHO if arquetipo.begins_with(PREFIXO_BICHO) else PASTA
+
+
+## Quem anda com folha de caminhada PRÓPRIA: os dezesseis da lista escrita e
+## todo o bestiário gerado, que nasce com os doze quadros das três vistas.
+##
+## É função, e não mais um `has` na lista, porque cinquenta nomes de bicho
+## dentro de `CAMINHADA_DESENHADA` transformariam uma lista que se lê numa
+## lista que se rola — e a informação seria a mesma do prefixo.
+static func anda_desenhado(arquetipo: String) -> bool:
+	return CAMINHADA_DESENHADA.has(arquetipo) \
+		or arquetipo.begins_with(PREFIXO_BICHO)
+
 ## --- O que a folha cobre ------------------------------------------------------
 ##
 ## Seis arquétipos de pessoa e oito de bicho. Os oito bichos cobrem as OITO
@@ -293,6 +320,91 @@ const ARQUETIPO_DE_FAMILIA := {
 	"Fungos da Mata": "mons_pedregulho",
 	"Mae Esporo": "mons_pedregulho",
 	"Cantor de Pedra": "mons_golem",
+}
+
+## O bestiário GERADO: a folha de cada inimigo comum, por nome de ficha.
+##
+## Pedido do cliente (17/09/2026): cinquenta inimigos comuns variados, animados,
+## no corpo dos heróis, e alguns maiores por serem monstros. São 52 fichas
+## comuns — as oito nomeadas são chefe e continuam nas folhas por família — e
+## 50 espécies, porque DUAS delas servem dois inimigos cada (o Eco e o
+## Trapaceiro, Comum e Elite), que foi o que o cliente autorizou repetir.
+##
+## Este mapa vem ANTES do de família em `arquetipo_de`: quem tem folha própria
+## não cai mais no empréstimo. As oito folhas `mons_*` continuam de pé para os
+## chefes, e nenhuma delas foi apagada.
+##
+## A tabela é gerada por `tools/bicho_especies.py` e copiada aqui; o teste
+## cobra os dois lados (toda ficha comum tem espécie, toda espécie tem célula).
+const ARQUETIPO_DE_INIMIGO := {
+	## Afogados
+	"Afogado Raso": "bicho_afogado_raso",
+	"Afogado de Coral": "bicho_afogado_coral",
+	"Timoneiro Afogado": "bicho_timoneiro_afogado",
+	## Alcateia da Nevoa
+	"Alfa de Nevoa": "bicho_alfa_nevoa",
+	"Filhote Faminto": "bicho_filhote_faminto",
+	"Lobo da Nevoa": "bicho_lobo_nevoa",
+	## Asas da Falesia
+	"Estrige da Falesia": "bicho_estrige_falesia",
+	"Grito de Asa": "bicho_grito_de_asa",
+	"Morcego Sanguineo": "bicho_morcego_sanguineo",
+	## Cardume
+	"Bote Prateado": "bicho_bote_prateado",
+	"Lambedor de Casco": "bicho_lambedor_casco",
+	"Peixe-Lanterna": "bicho_peixe_lanterna",
+	## Chefes
+	"Colosso Ancestral": "bicho_colosso_ancestral",
+	"Colosso Comum": "bicho_colosso",
+	"Colosso Elite": "bicho_colosso_elite",
+	## Ecos
+	"Eco Ancestral": "bicho_eco_ancestral",
+	"Eco Comum": "bicho_eco",
+	"Eco Coral": "bicho_eco_coral",
+	"Eco Elite": "bicho_eco",
+	## Espiritos Elementais
+	"Espirito Eolico": "bicho_espirito_eolico",
+	"Espirito Glacial": "bicho_espirito_glacial",
+	"Espirito Igneo": "bicho_espirito_igneo",
+	"Espirito Telurico": "bicho_espirito_telurico",
+	## Feras da Mare
+	"Fera da Mare Ancestral": "bicho_fera_mare_ancestral",
+	"Fera da Mare Comum": "bicho_fera_mare",
+	"Fera da Mare Elite": "bicho_fera_mare_elite",
+	## Fungos da Mata
+	"Chapeu Cinzento": "bicho_chapeu_cinzento",
+	"Mae-Esporo": "bicho_mae_esporo",
+	"Sopro de Mofo": "bicho_sopro_de_mofo",
+	## Geleiformes
+	"Geleiforme Ancestral": "bicho_geleiforme_ancestral",
+	"Geleiforme Comum": "bicho_geleiforme",
+	"Geleiforme Elite": "bicho_geleiforme_elite",
+	## Guardioes de Pedra
+	"Guardiao de Pedra Ancestral": "bicho_guardiao_ancestral",
+	"Guardiao de Pedra Comum": "bicho_guardiao_pedra",
+	"Guardiao de Pedra Elite": "bicho_guardiao_elite",
+	## Ossada
+	"Ossada Armada": "bicho_ossada_armada",
+	"Ossada Coroada": "bicho_ossada_coroada",
+	"Ossada Rasa": "bicho_ossada_rasa",
+	## Salteadores da Enseada
+	"Besteiro de Enseada": "bicho_besteiro_enseada",
+	"Capanga de Porao": "bicho_capanga_porao",
+	"Rapina": "bicho_rapina",
+	"Rompe-Cais": "bicho_rompe_cais",
+	## Trapaceiros das Sombras
+	"Trapaceiro Ancestral": "bicho_trapaceiro_ancestral",
+	"Trapaceiro Comum": "bicho_trapaceiro",
+	"Trapaceiro Dourado": "bicho_trapaceiro_dourado",
+	"Trapaceiro Elite": "bicho_trapaceiro",
+	## Vespario
+	"Larva de Casca": "bicho_larva_de_casca",
+	"Vespa Batedora": "bicho_vespa_batedora",
+	"Vespa Rainha": "bicho_vespa_rainha",
+	## Wyrms
+	"Wyrm Ancestral": "bicho_wyrm_ancestral",
+	"Wyrm Comum": "bicho_wyrm",
+	"Wyrm Elite": "bicho_wyrm_elite",
 }
 
 ## Famílias que rodam SÓ no gerador, de propósito e por escolha escrita.
@@ -592,7 +704,7 @@ static func celula_da_caminhada(vista: String, coluna: int) -> int:
 ## Quem anda com a passada DESENHADA: a folha completa do Mirim ou a caminhada
 ## dos catorze. As pernas dessas se medem pelo desenho, e não pelo tornozelo.
 static func passada_desenhada(arq: String) -> bool:
-	return FOLHA_COMPLETA.has(arq) or CAMINHADA_DESENHADA.has(arq)
+	return FOLHA_COMPLETA.has(arq) or anda_desenhado(arq)
 
 
 ## Poses que NÃO têm célula própria e são DERIVADAS de outra.
@@ -797,6 +909,13 @@ static func arquetipo_de(u: TacticalUnit) -> String:
 	var ed := u.source as EnemyData
 	if ed == null:
 		return ""
+	## A folha PRÓPRIA do bicho ganha da folha da família. Os 52 inimigos comuns
+	## têm a sua desde 17/09/2026; as oito fichas nomeadas (os chefes) não estão
+	## no mapa e continuam no empréstimo por família, que é onde as oito folhas
+	## `mons_*` desenhadas seguem servindo.
+	var propria := String(ARQUETIPO_DE_INIMIGO.get(ed.enemy_name, ""))
+	if propria != "":
+		return propria
 	return String(ARQUETIPO_DE_FAMILIA.get(ed.family, ""))
 
 
@@ -829,21 +948,22 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 		if da_pose != null:
 			var c: Array = da_pose
 			var quadro := celula_completa(int(c[0]), int(LINHA_DA_VISTA[vista]), int(c[1]))
-			if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quadro]):
+			if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, quadro]):
 				return {"coluna": quadro, "derivada": String(c[2]) if c.size() > 2 else ""}
 	## Caminhada desenhada dos catorze: o quadro da folha, sem derivada.
-	if CAMINHADA_DESENHADA.has(arquetipo) and COLUNA_DA_CAMINHADA.has(pose) \
+	if anda_desenhado(arquetipo) and COLUNA_DA_CAMINHADA.has(pose) \
 			and LINHA_DA_VISTA.has(vista):
 		var passo := celula_da_caminhada(vista, int(COLUNA_DA_CAMINHADA[pose]))
-		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, passo]):
+		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, passo]):
 			return {"coluna": passo, "derivada": ""}
 	## PARADO em HD (cliente, 16/09/2026): quem tem caminhada desenhada fica
 	## parado no quadro de PASSAGEM da própria folha de caminhada, nas quatro
 	## direções — mesma roupa, mesma estatura e a resolução HD dela. O parado das
 	## nove células não tinha fonte maior que a própria célula.
-	if CAMINHADA_DESENHADA.has(arquetipo) and PARADO_DA_CAMINHADA.has(pose) 			and LINHA_DA_VISTA.has(vista):
+	if anda_desenhado(arquetipo) and PARADO_DA_CAMINHADA.has(pose) \
+			and LINHA_DA_VISTA.has(vista):
 		var quieto := celula_da_caminhada(vista, 1)
-		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quieto]):
+		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, quieto]):
 			return {"coluna": quieto, "derivada": String(PARADO_DA_CAMINHADA[pose])}
 	var mapa: Variant = POSE_PARA_COLUNA.get(pose, null)
 	if mapa == null:
@@ -858,7 +978,7 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 	## Morador andando: o quadro desenhado da folha dele, sem derivada.
 	if arquetipo.begins_with(PREFIXO_MORADOR) and CAMINHADA_DE_MORADOR.has(pose):
 		var quadro := int((CAMINHADA_DE_MORADOR[pose] as Dictionary).get(vista, -1))
-		if quadro >= 0 and ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, quadro]):
+		if quadro >= 0 and ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, quadro]):
 			return {"coluna": quadro, "derivada": ""}
 	if desejada < 0:
 		return vazio
@@ -902,7 +1022,7 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 	## `ArteMovimento` cortava a mesma folha na hora em 64x80: metade da
 	## resolução, figura trocando de tamanho entre parado e andando, e o passo de
 	## costas do Lucca e do MV sumindo no tornozelo.
-	if not CAMINHADA_DESENHADA.has(arq):
+	if not anda_desenhado(arq):
 		var movimento := ArteMovimento.textura(arq, pose, vista)
 		if movimento != null:
 			return movimento
@@ -934,7 +1054,7 @@ static func textura(u: TacticalUnit, pose: String, vista: String) -> Texture2D:
 			int(round(float(tinta["claro"]) * 100.0))]
 	if _cache.has(chave):
 		return _cache[chave]
-	var caminho := PASTA + celula + ".png"
+	var caminho := pasta_de(arq) + celula + ".png"
 
 	var origem := load(caminho) as Texture2D
 	if origem == null:
@@ -1063,6 +1183,13 @@ static func tinta_de(u: TacticalUnit) -> Dictionary:
 	if not chave.begins_with("inimigo_"):
 		return {}
 	if chave in FAMILIAS_COM_FOLHA_PROPRIA:
+		return {}
+	## Bicho com folha própria não se retinta. A tinta existe para a folha
+	## EMPRESTADA não servir seis criaturas idênticas; a folha do bestiário
+	## gerado já nasce na cor da espécie, e pintar por cima jogaria fora
+	## justamente a variedade que o cliente pediu — o ferrão amarelo da vespa
+	## viraria amarelo-família, e a lanterna do peixe perderia o miolo quente.
+	if arquetipo_de(u).begins_with(PREFIXO_BICHO):
 		return {}
 	if not SpriteFactory.PALETAS_INIMIGO.has(chave):
 		return {}
@@ -1545,7 +1672,7 @@ static func _caixa_da_cabeca(faixa: Image) -> Rect2i:
 static func celulas_de(arquetipo: String) -> int:
 	var n := 0
 	for i in range(MAGIA + 1):
-		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, i]):
+		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, i]):
 			n += 1
 	return n
 
@@ -1639,14 +1766,14 @@ const RECUO_POR_VISTA := {
 
 
 static func _coluna_existente(arquetipo: String, desejada: int, vista := "") -> int:
-	if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, desejada]):
+	if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, desejada]):
 		return desejada
 	var cadeia: Array = RECUO.get(desejada, [FRENTE])
 	var por_vista: Variant = RECUO_POR_VISTA.get(vista, null)
 	if por_vista != null and (por_vista as Dictionary).has(desejada):
 		cadeia = (por_vista as Dictionary)[desejada]
 	for alternativa: int in cadeia:
-		if ResourceLoader.exists(PASTA + "%s_%d.png" % [arquetipo, alternativa]):
+		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, alternativa]):
 			return alternativa
 	## Nem a de frente existe: o arquétipo está no mapa e não no disco. Isso é
 	## erro de verdade, e a suíte cobra.
@@ -1685,7 +1812,7 @@ static func retrato(u: TacticalUnit, lado: int) -> Texture2D:
 			int(round(float(tinta["claro"]) * 100.0))]
 	if _cache.has(chave):
 		return _cache[chave]
-	var caminho := PASTA + "%s_%d.png" % [arq, FRENTE]
+	var caminho := pasta_de(arq) + "%s_%d.png" % [arq, FRENTE]
 	if not ResourceLoader.exists(caminho):
 		_cache[chave] = null
 		return null

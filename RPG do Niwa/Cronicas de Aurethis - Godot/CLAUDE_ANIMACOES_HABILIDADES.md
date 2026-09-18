@@ -28,7 +28,7 @@ Os efeitos atuais são procedurais (malha + Label3D, aditivos, PS1). Desde 13/09
 - **Prioridade sugerida:** (1) as famílias ESCUDO (15) e CURA (4) e APOIO (6), (2) os remates e golpes de área, (3) o resto por herói.
 - **Antes de qualquer `--import`**, avise as sessões (Direção 1a e classes) e espere o "pode". Não grave em `scripts/` nem em `scenes/`.
 
-## As 107 habilidades, por herói
+## As 120 habilidades, por herói
 
 Refeita por `tools/gera_animacoes_habilidades.py --lista` a partir de
 `tools/kit_das_habilidades.json`, que sai da engine. A linha de dados de cada
@@ -51,6 +51,21 @@ FRASCO de apoio · GOLPE FÍSICO · GOLPE MÁGICO.
   Marca a área e despeja a câmara inteira até o ar ondular.
 - **Bala Calibrada** (`alan_ferro_em_brasa`, anel 6) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–5  
   Um tiro só, medido com calma, do lugar mais longe que ele alcança.
+
+### Bestiário — chefes e magias de papel · arma: 
+- **Tragar** (`tragar`, assinatura de A Boca da Enseada) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1  
+- **Maré de Coroa** (`mare_de_coroa`, assinatura de A Coroa Afogada) — GOLPE MÁGICO · alvo tile, losango 2, alcance 1–4 · deixa lentidao  
+- **Manto de Esporos** (`manto_de_esporos`, assinatura de A Mae-Esporo Antiga) — GOLPE MÁGICO · alvo tile, losango 2, alcance 1–3 · deixa veneno  
+- **Terremoto** (`terremoto`, assinatura de Colosso Ancestral) — GOLPE FÍSICO · alvo tile, losango 2, alcance 0–2 · deixa fragilidade  
+- **Punho de Pedra** (`punho_de_pedra`, assinatura de Colosso Elite) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–2  
+- **Chamado da Alcateia** (`chamado_da_alcateia`, assinatura de Grahl, o Alfa de Nevoa) — APOIO (bênção) · alvo tile, losango 2, alcance 0–3 · deixa bencao  
+- **Gancho Duplo** (`gancho_duplo`, assinatura de Kaelor, o Contramestre) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 2–3 · deixa lentidao  
+- **Cântico Fundo** (`cantico_fundo`, assinatura de O Cantor de Pedra) — GOLPE MÁGICO · alvo tile, losango 2, alcance 1–4 · deixa silencio  
+- **Enxame Real** (`enxame_real`, assinatura de Vhorn, o Rei-Vespa) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–3 · deixa veneno  
+- **Sopro do Inverno** (`sopro_do_inverno`, assinatura de Ysbra, a Wyrm Branca) — GOLPE MÁGICO · alvo tile, linha 4, alcance 1–4 · deixa lentidao  
+- **Estouro Arcano** (`estouro_arcano`, magia de papel) — GOLPE MÁGICO · alvo tile, losango 1, alcance 2–4  
+- **Anteparo de Bruma** (`anteparo_de_bruma`, magia de papel) — ESCUDO · alvo aliado, alvo único, alcance 1–3 · deixa guarda  
+- **Sutura Rápida** (`sutura_rapida`, magia de papel) — CURA · alvo aliado, alvo único, alcance 1–3  
 
 ### Bill — Sage (Healer) · arma: espada_curva
 - **Corte de Passagem** (`corte_de_passagem`, assinatura) — GOLPE FÍSICO · alvo inimigo, alvo único, alcance 1–1  

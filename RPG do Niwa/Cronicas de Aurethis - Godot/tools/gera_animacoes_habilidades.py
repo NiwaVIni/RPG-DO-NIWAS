@@ -77,10 +77,13 @@ PALETAS = {
     "couro": [(62, 30, 18), (150, 84, 48), (214, 150, 96), (250, 222, 186)],
     "terra": [(56, 40, 22), (140, 104, 60), (200, 170, 112), (244, 230, 196)],
     "musica": [(84, 52, 20), (206, 146, 64), (250, 208, 128), (255, 244, 214)],
+    ## Bestiario: a barreira de nevoa e a costura do inimigo.
+    "bruma": [(40, 52, 66), (120, 140, 160), (190, 206, 220), (238, 244, 250)],
+    "sutura": [(30, 48, 24), (96, 128, 60), (160, 186, 104), (220, 232, 190)],
 }
 
 ## Tinta do escudo por dono: a mesma forma, a cor da escola de quem protege.
-ESCUDO_POR_HEROI = {"Bill": "lua", "Léo": "ouro", "MV": "ouro", "Gabideus": "couro",
+ESCUDO_POR_HEROI = {"Bestiário": "bruma", "Bill": "lua", "Léo": "ouro", "MV": "ouro", "Gabideus": "couro",
                     "Juka": "terra", "Lucca": "terra", "Niwa": "lua", "Tico": "terra",
                     "Thauan": "musica"}
 FRASCO_POR_ID = {"antidoto": "antidoto", "mirim_eter": "eter", "mirim_remedio": "remedio",
@@ -246,6 +249,26 @@ def marca_da_arma(arma, cx, cy, p, tam=1.0):
     elif arma == "chicote":
         pts = [(cx - 10 * s + k * 2 * s, cy + math.sin(k * 0.9) * 4 * s) for k in range(11)]
         d.line(pts, fill=claro, width=2)
+    ## --- Corpo de bicho (18/09/2026): o golpe de chefe sai do corpo, nao da arma.
+    elif arma == "boca":
+        d.polygon([(cx - 10 * s, cy - 2 * s), (cx + 10 * s, cy - 2 * s), (cx, cy - 10 * s)], fill=claro)
+        d.polygon([(cx - 10 * s, cy + 2 * s), (cx + 10 * s, cy + 2 * s), (cx, cy + 9 * s)], fill=claro)
+        for k in range(4):
+            x = cx - 7 * s + k * 5 * s
+            d.polygon([(x, cy - 2 * s), (x + 2 * s, cy - 2 * s), (x + 1 * s, cy + 1)], fill=medio)
+    elif arma == "punho_pedra":
+        d.rectangle([cx - 8 * s, cy - 7 * s, cx + 8 * s, cy + 7 * s], fill=claro)
+        d.line([(cx - 3 * s, cy - 7 * s), (cx - 1 * s, cy), (cx - 4 * s, cy + 7 * s)], fill=medio)
+        d.line([(cx + 4 * s, cy - 7 * s), (cx + 2 * s, cy + 3 * s)], fill=medio)
+    elif arma == "tremor":
+        d.rectangle([cx - 12 * s, cy + 1, cx + 12 * s, cy + 5 * s], fill=claro)
+        d.line([(cx - 6 * s, cy + 1), (cx - 2 * s, cy + 4 * s), (cx + 3 * s, cy + 1), (cx + 7 * s, cy + 4 * s)], fill=medio)
+    elif arma == "gancho":
+        d.rectangle([cx - 1, cy - 12 * s, cx + 1, cy + 4 * s], fill=medio)
+        d.arc([cx - 8 * s, cy, cx + 2 * s, cy + 10 * s], 0, 200, fill=claro, width=2)
+    elif arma == "ferrao":
+        d.polygon([(cx - 3 * s, cy - 6 * s), (cx + 3 * s, cy - 6 * s), (cx, cy + 10 * s)], fill=claro)
+        d.ellipse([cx - 4 * s, cy - 10 * s, cx + 4 * s, cy - 4 * s], fill=medio)
     else:
         losango(d, cx, cy, 4 * s, 6 * s, claro)
     return contornar(c, p[0])
@@ -533,6 +556,19 @@ MAGIA = {
     "lucca_indice_remissivo": ("tempo", "tempo"),
     "reger_passo_de_sombra": ("raio", "luz"), "reger_gume_duplo": ("explosao", "luz"),
 }
+## Bestiario (18/09/2026): as magias dos chefes e as de papel.
+MAGIA.update({
+    "mare_de_coroa": ("onda", "agua"), "manto_de_esporos": ("veneno", "veneno"),
+    "cantico_fundo": ("som", "sombra"), "sopro_do_inverno": ("vento", "gelo"),
+    "estouro_arcano": ("explosao", "arcano"),
+})
+## O golpe FISICO de bicho: (motivo do corpo, paleta). Por id, e nao por familia,
+## porque dois chefes dividem a familia "Chefes" e batem de jeitos diferentes.
+MOTIVO_DO_GOLPE = {
+    "tragar": ("boca", "agua"), "terremoto": ("tremor", "terra"),
+    "punho_de_pedra": ("punho_pedra", "terra"), "gancho_duplo": ("gancho", "aco"),
+    "enxame_real": ("ferrao", "ouro"),
+}
 MAGIA_DO_HEROI = {"Bradesko": ("numeros", "numero"), "Kobbin": ("som", "arcano"),
                   "Thauan": ("notas", "musica")}
 ALVO = (48, 56)
@@ -630,6 +666,52 @@ def quadros_golpe_fisico(p, arma, cond, n=8, impacto=3):
                     r = 6 + (f - k) * 10
                     if r > 4:
                         dr.arc([ALVO[0] - 40 + r - 8, ALVO[1] - r, ALVO[0] - 40 + r + 8, ALVO[1] + r], -70, 70, fill=p[2], width=2)
+            ## --- Corpo de bicho.
+            elif arma == "boca":
+                ## Duas mandibulas que FECHAM sobre o alvo: a de cima desce, a
+                ## de baixo sobe, e se encontram no impacto.
+                abre = lerp(26, 2, t)
+                for lado in (-1, 1):
+                    y = ALVO[1] + lado * abre
+                    dr.polygon([(ALVO[0] - 22, y), (ALVO[0] + 22, y), (ALVO[0], y + lado * 12)], fill=p[1], outline=p[2])
+                    for k in range(5):
+                        x = ALVO[0] - 18 + k * 9
+                        dr.polygon([(x, y), (x + 4, y), (x + 2, y - lado * 5)], fill=p[3])
+            elif arma == "punho_pedra":
+                x = lerp(-6, ALVO[0] - 10, t)
+                dr.rectangle([x - 11, ALVO[1] - 10, x + 11, ALVO[1] + 10], fill=p[1], outline=p[2])
+                dr.line([(x - 3, ALVO[1] - 10), (x, ALVO[1]), (x - 4, ALVO[1] + 10)], fill=p[0])
+                for k in range(3):
+                    dr.line([(x - 14 - k * 6, ALVO[1] - 6 + k * 6), (x - 20 - k * 6, ALVO[1] - 6 + k * 6)], fill=p[2])
+            elif arma == "tremor":
+                ## A rachadura corre pelo CHAO, de fora para o centro, e levanta
+                ## lasca. O tremor e da terra, nao de um braco.
+                alcance = lerp(4, 40, t)
+                for lado in (-1, 1):
+                    pts = [(ALVO[0] + lado * a, CHAO[1] - 2 + (3 if (a // 5) % 2 else -1))
+                           for a in range(0, int(alcance) + 1, 5)]
+                    if len(pts) > 1:
+                        dr.line(pts, fill=p[2], width=2)
+                for k in range(4):
+                    x = ALVO[0] - 24 + k * 16
+                    y = CHAO[1] - 4 - t * 14 - (k % 2) * 5
+                    dr.rectangle([x, y, x + 2, y + 2], fill=p[3])
+            elif arma == "gancho":
+                pts = [(ALVO[0] + math.cos(math.radians(a)) * 30, ALVO[1] - 4 + math.sin(math.radians(a)) * 24)
+                       for a in range(200, int(200 + 150 * t) + 1, 6)]
+                if len(pts) > 1:
+                    dr.line(pts, fill=p[2], width=2)
+                    hx, hy = pts[-1]
+                    dr.arc([hx - 7, hy - 2, hx + 3, hy + 8], 0, 200, fill=p[3], width=2)
+            elif arma == "ferrao":
+                ## Varios ferroes chegando de lados diferentes: e um enxame.
+                for k in range(4):
+                    a = math.radians(200 + k * 35)
+                    r = lerp(46, 6, t)
+                    x, y = ALVO[0] + math.cos(a) * r, ALVO[1] + math.sin(a) * r * 0.7
+                    dx, dy = math.cos(a) * 7, math.sin(a) * 5
+                    dr.line([(x, y), (x + dx, y + dy)], fill=p[2], width=2)
+                    dr.rectangle([x - 1, y - 1, x + 1, y + 1], fill=p[3])
             else:
                 dr.line([(20, 30), (lerp(20, 70, t), lerp(30, 76, t))], fill=p[3], width=3)
             contornar(rastro, p[0])
@@ -761,12 +843,20 @@ def folha(quadros):
 def desenhar(heroi, h):
     fam = familia(h)
     arma = heroi["arma"]
+    ## Bicho nao tem arma: o golpe sai do CORPO dele (a boca que traga, o punho
+    ## de pedra, o ferrao). Sem motivo proprio, cai no rastro generico.
+    motivo = MOTIVO_DO_GOLPE.get(h["id"])
+    if motivo:
+        arma = motivo[0]
     if fam == "escudo":
         p = PALETAS[ESCUDO_POR_HEROI.get(heroi["nome"], "ouro")]
         return fam, quadros_escudo(p, arma), 4
     if fam == "cura":
         forte = h["id"] == "reger_carteada"
-        p = PALETAS["graca" if forte else "cura"]
+        ## A cura do BICHO nao pode ter a cara da do Reger: o jogador tem de ler
+        ## de relance que foi o inimigo que fechou a ferida. Mesma forma (sobe),
+        ## outra tinta -- verde doente em vez do verde-dourado da graca.
+        p = PALETAS["sutura" if heroi["nome"] == "Bestiário" else ("graca" if forte else "cura")]
         n = 10 if forte else 8
         return fam, quadros_cura(p, arma, n=n, forca=1.35 if forte else 1.0), 3
     if fam == "bencao":
@@ -779,7 +869,11 @@ def desenhar(heroi, h):
         return fam, quadros_limpeza_escudo(PALETAS[ESCUDO_POR_HEROI.get(heroi["nome"], "ouro")], arma), 6
     cond = condicao_de(h)
     if fam == "golpe_fisico":
-        p = PALETAS[PALETA_DA_CONDICAO.get(cond, "aco")]
+        p = PALETAS[motivo[1] if motivo else PALETA_DA_CONDICAO.get(cond, "aco")]
+        ## Golpe repetido toca uma vez por golpe: ciclo curto, para quatro
+        ## ferroadas nao arrastarem o turno.
+        if h.get("golpes", 1) > 1:
+            return fam, quadros_golpe_fisico(p, arma, cond, n=6, impacto=2), 2
         return fam, quadros_golpe_fisico(p, arma, cond), 3
     if fam == "golpe_magico":
         forma, pal = MAGIA.get(h["id"], MAGIA_DO_HEROI.get(heroi["nome"], ("explosao", PALETA_DA_CONDICAO.get(cond, "arcano"))))

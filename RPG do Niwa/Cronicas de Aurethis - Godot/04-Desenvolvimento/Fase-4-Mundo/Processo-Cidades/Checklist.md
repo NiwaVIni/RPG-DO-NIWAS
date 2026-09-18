@@ -11,7 +11,7 @@ gente, há portas, e atravessar uma porta muda o que se sabe.
 
 - `[x]` **1.** Cena de vila navegável, reaproveitando terreno, câmera e sprites
   do jogo.
-  - prova: `scripts/vila/VilaCena.gd`; `VILA.bat`
+  - prova: `scripts/vila/VilaCena.gd`; `TESTES/VILA.bat`
 - `[x]` **2.** Movimento contínuo de caminhada, com o boneco preso ao **chão** e
   não à tela.
   - prova: captura; o defeito só apareceu no meio do movimento

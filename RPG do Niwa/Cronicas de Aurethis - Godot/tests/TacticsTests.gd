@@ -19,6 +19,7 @@ func _ready() -> void:
 	_teste_a_passada_segue_em_frente()
 	_teste_a_queda_do_reger_deita()
 	_teste_o_pe_de_todo_heroi_fica_no_152()
+	_teste_de_lado_as_pernas_se_cruzam()
 	_teste_o_ronin_nao_tem_sombra_pintada()
 	_teste_leo_e_gabideus_sem_sombra_pintada()
 	_teste_guarda_e_golpe_sem_fiapo_embaixo()
@@ -26,6 +27,12 @@ func _ready() -> void:
 	_teste_nenhuma_folha_some_no_recorte()
 	_teste_o_retrato_mostra_a_cara()
 	_teste_a_folha_invertida_e_endireitada()
+	_teste_todo_inimigo_comum_tem_folha_propria()
+	_teste_as_celulas_do_bestiario_pisam_no_chao()
+	_teste_nenhum_bicho_sai_pelas_laterais()
+	_teste_a_caminhada_do_bestiario_mexe_o_bicho()
+	_teste_o_bestiario_repete_no_maximo_duas_especies()
+	_teste_os_chefes_continuam_na_folha_desenhada()
 	_teste_alcance_respeita_terreno()
 	_teste_alcance_nao_vaza_do_mapa()
 	_teste_caminho_contorna_abismo()
@@ -50,6 +57,7 @@ func _ready() -> void:
 	_teste_efeito_diz_o_que_a_habilidade_faz()
 	_teste_as_habilidades_seguem_a_fonte()
 	_teste_so_o_reger_tem_cara_de_cura()
+	_teste_a_rede_do_acampamento_recebe_as_teclas()
 	_teste_elenco_de_dezesseis()
 	_teste_substituicao_em_campo()
 	_teste_orcamento_das_armas()
@@ -277,6 +285,56 @@ func _teste_o_pe_de_todo_heroi_fica_no_152() -> void:
 					fora.append("%s %s/%s pé %d" % [nome, pose, vista, pe])
 	_ok(fora.is_empty(), "parado e caminhada de todo herói pisam no 152%s" % (
 		"" if fora.is_empty() else " — fora: " + ", ".join(fora)))
+
+
+## De lado, o herói CRUZA as pernas no quadro de passagem (cliente, 18/09/2026).
+##
+## Queixa: "estão se movendo pulando sem mexer de fato os pés". As folhas de
+## caminhada traziam quatro quadros de perfil com a passada ABERTA nos quatro —
+## sem o quadro de pernas juntas, o que se via era o corpo subindo e descendo no
+## arco do passo. `tools/passada_lateral.py` montou a passagem; este teste cobra
+## que a abertura dos pés na passagem (colunas 1 e 3) seja bem menor que no
+## contato (colunas 0 e 2).
+##
+## O MV fica de fora, dito: capa e saiote até o joelho, e o método estragava o
+## desenho nas três tentativas. Espera quadro desenhado pelo Codex.
+const PASSADA_LATERAL_PENDENTE := ["mv_final"]
+
+
+func _teste_de_lado_as_pernas_se_cruzam() -> void:
+	print("
+[de lado, as pernas se cruzam na passagem]")
+	var abertos: Array[String] = []
+	var medidos := 0
+	for nome: String in Identidades.HEROIS.keys():
+		var arq := ArteImportada.arquetipo_de(UnitFactory.do_personagem(nome, 8))
+		if not ArteImportada.CAMINHADA_DESENHADA.has(arq) or arq in PASSADA_LATERAL_PENDENTE:
+			continue
+		var ab: Array[int] = []
+		for coluna in 4:
+			var caminho := ArteImportada.pasta_de(arq) + "%s_%d.png" % [
+				arq, ArteImportada.celula_da_caminhada("perfil", coluna)]
+			if not ResourceLoader.exists(caminho):
+				break
+			ab.append(_abertura_dos_pes((load(caminho) as Texture2D).get_image()))
+		if ab.size() < 4:
+			continue
+		medidos += 1
+		var contato := mini(ab[0], ab[2])
+		var passagem := maxi(ab[1], ab[3])
+		if float(passagem) > 0.80 * float(contato):
+			abertos.append("%s (contato %d, passagem %d)" % [nome, contato, passagem])
+	_ok(abertos.is_empty() and medidos >= 14,
+		"%d heróis cruzam as pernas de lado%s" % [medidos,
+			"" if abertos.is_empty() else " — sempre abertos: " + ", ".join(abertos)])
+
+
+## Distância entre o calcanhar de trás e a ponta do pé da frente, nas doze
+## linhas de baixo do desenho.
+func _abertura_dos_pes(img: Image) -> int:
+	var usado := img.get_used_rect()
+	var faixa := img.get_region(Rect2i(0, usado.end.y - 12, img.get_width(), 12))
+	return faixa.get_used_rect().size.x
 
 
 ## O Ronin não traz sombra pintada em pose nenhuma (cliente, 15/09/2026): o jogo
@@ -1504,6 +1562,46 @@ func _teste_so_o_reger_tem_cara_de_cura() -> void:
 	_ok(is_equal_approx(amparado.hp, 40.0) and is_equal_approx(amparado.mp, 5.0),
 		"e não mexe na vida nem na Ânima dele (%.0f de vida, %.0f de ânima)" % [
 			amparado.hp, amparado.mp])
+
+
+func _teste_a_rede_do_acampamento_recebe_as_teclas() -> void:
+	print("
+[a rede aberta do acampamento não fica presa]")
+
+	## Cliente, 18/09/2026: "toda vez que entro no grid para comprar uma
+	## habilidade fica travado ali e eu não consigo sair do grid e nem comprar".
+	##
+	## As duas telas ficam abertas ao mesmo tempo — o acampamento por baixo, a
+	## rede por cima — e o Godot entrega `_input` do último filho para o
+	## primeiro. O acampamento entra na cena DEPOIS da rede, então recebia cada
+	## tecla antes dela e a consumia: a rede aparecia por cima e não ouvia nada.
+	## A montagem aqui é a mesma ordem da TacticsScene, e a tecla vai pelo
+	## viewport, que é o caminho de verdade — chamar `_input` à mão pularia
+	## exatamente a disputa que travava.
+	var raiz := Node.new()
+	add_child(raiz)
+	var rede := ProgressionScreen.new()
+	raiz.add_child(rede)
+	var acampamento := CampScreen.new()
+	raiz.add_child(acampamento)
+	var l := PartyLoadout.sugestao()
+	acampamento.abrir(l)
+	rede.abrir(l, String(l.elenco[0]), false)
+
+	var quem_antes: int = rede._i
+	var lista_antes: int = acampamento._i
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	get_viewport().push_input(tab)
+	_ok(rede._i != quem_antes, "o Tab chega à rede e troca o herói (%d → %d)" % [quem_antes, rede._i])
+	var baixo := InputEventKey.new()
+	baixo.keycode = KEY_DOWN
+	baixo.pressed = true
+	get_viewport().push_input(baixo)
+	_ok(acampamento._i == lista_antes,
+		"e a lista do acampamento, por baixo, não anda junto (%d → %d)" % [lista_antes, acampamento._i])
+	raiz.queue_free()
 
 
 func _teste_golpe_nao_abencoa_inimigo() -> void:
@@ -4754,3 +4852,199 @@ func _teste_o_cenario_nao_passa_na_frente_da_camera() -> void:
 	_ok(rv + 3.5 < TacticsCamera.raio_maximo_de_orbita(rv),
 		"o antigo r+3.5 de Vaelthar cai DENTRO da orbita (%.1f < %.1f)" % [
 			rv + 3.5, TacticsCamera.raio_maximo_de_orbita(rv)])
+
+
+## --- O bestiário gerado (pedido do cliente, 17/09/2026) -----------------------
+##
+## Cinquenta inimigos comuns animados, no corpo dos heróis, alguns maiores por
+## serem monstros. As folhas saem de `tools/gera_bichos.py` para `art/bichos/`,
+## e o que os testes abaixo cobram é o que o jogo REALMENTE precisa: ficha com
+## folha, célula existindo, pé na linha e passada que mexe o bicho.
+
+const CELULAS_DO_BICHO := [0, 1, 2, 3, 4, 5, 6, 7, 8,
+	200, 201, 202, 203, 208, 209, 210, 211, 212, 213, 214, 215]
+
+
+## Toda ficha de inimigo COMUM chega ao campo com a folha dela, e nenhum chefe
+## foi arrastado junto.
+##
+## O mapa por nome vem antes do mapa por família em `arquetipo_de`; este teste é
+## quem cobra que um nome escrito errado não caia calado no empréstimo antigo —
+## que é exatamente o defeito que o bestiário tinha antes, com dezesseis
+## famílias em oito folhas.
+func _teste_todo_inimigo_comum_tem_folha_propria() -> void:
+	print("
+[todo inimigo comum tem folha própria]")
+	var sem: Array[String] = []
+	var comuns := 0
+	var chefes := 0
+	for arquivo: String in _fichas_de_inimigo():
+		var ed := load(UnitFactory.ENEMY_DIR + arquivo) as EnemyData
+		if ed == null:
+			continue
+		var u := UnitFactory.do_inimigo(ed)
+		var arq := ArteImportada.arquetipo_de(u)
+		if ArteImportada.ARQUETIPO_DE_INIMIGO.has(ed.enemy_name):
+			comuns += 1
+			if not arq.begins_with(ArteImportada.PREFIXO_BICHO):
+				sem.append("%s caiu em '%s'" % [ed.enemy_name, arq])
+		else:
+			chefes += 1
+	_ok(sem.is_empty() and comuns == 52 and chefes == 8,
+		"52 inimigos comuns com folha própria e 8 chefes de fora (comuns %d, chefes %d)%s"
+		% [comuns, chefes, "" if sem.is_empty() else " — " + ", ".join(sem)])
+
+
+## As 21 células de cada espécie existem, têm 320 linhas e pisam na linha 304.
+##
+## A placa ancora pela última linha com QUALQUER alfa: uma célula faltando cai
+## no gerador no meio da animação, e uma célula com o pé em 298 faz o bicho
+## flutuar três pixels. Os dois defeitos já aconteceram com herói.
+func _teste_as_celulas_do_bestiario_pisam_no_chao() -> void:
+	print("
+[as células do bestiário pisam na linha 304]")
+	var faltando: Array[String] = []
+	var fora: Array[String] = []
+	var contadas := 0
+	for arq: String in _especies_do_bestiario():
+		for c: int in CELULAS_DO_BICHO:
+			var caminho := ArteImportada.pasta_de(arq) + "%s_%d.png" % [arq, c]
+			if not ResourceLoader.exists(caminho):
+				faltando.append("%s_%d" % [arq, c])
+				continue
+			contadas += 1
+			var img := (load(caminho) as Texture2D).get_image()
+			var usado := img.get_used_rect()
+			if img.get_height() != 320:
+				fora.append("%s_%d tem %d linhas" % [arq, c, img.get_height()])
+			elif usado.end.y != 304 and fora.size() < 8:
+				fora.append("%s_%d pisa em %d" % [arq, c, usado.end.y])
+	_ok(faltando.is_empty() and fora.is_empty() and contadas == 50 * CELULAS_DO_BICHO.size(),
+		"%d células HD com o pé na linha 304%s%s" % [contadas,
+			"" if faltando.is_empty() else " — faltam: " + ", ".join(faltando),
+			"" if fora.is_empty() else " — fora: " + ", ".join(fora)])
+
+
+## A caminhada de cada espécie MEXE o bicho: os quatro quadros de cada direção
+## são diferentes entre si.
+##
+## Quatro cópias da mesma imagem passariam em todos os outros testes — a folha
+## existe, o pé está na linha — e o bicho andaria patinando pelo mapa. É o mesmo
+## defeito que a auditoria de movimento pegou nos heróis.
+func _teste_a_caminhada_do_bestiario_mexe_o_bicho() -> void:
+	print("
+[a caminhada do bestiário mexe o bicho]")
+	var parados: Array[String] = []
+	for arq: String in _especies_do_bestiario():
+		for vista: String in ["frente", "perfil", "costas"]:
+			var base := ArteImportada.celula_da_caminhada(vista, 0)
+			var quadros: Array[Image] = []
+			for coluna in 4:
+				var caminho := ArteImportada.pasta_de(arq) + "%s_%d.png" % [arq, base + coluna]
+				if ResourceLoader.exists(caminho):
+					quadros.append((load(caminho) as Texture2D).get_image())
+			if quadros.size() < 4:
+				continue
+			for i in 4:
+				for j in range(i + 1, 4):
+					if quadros[i].get_data() == quadros[j].get_data() 							and not parados.has("%s/%s" % [arq, vista]):
+						parados.append("%s/%s" % [arq, vista])
+	_ok(parados.is_empty(), "os quatro quadros de cada direção são diferentes%s" % (
+		"" if parados.is_empty() else " — repetidos: " + ", ".join(parados)))
+
+
+## A conta que o cliente pediu: cinquenta espécies para cinquenta e dois
+## inimigos comuns, com no máximo duas espécies servindo dois inimigos cada.
+func _teste_o_bestiario_repete_no_maximo_duas_especies() -> void:
+	print("
+[o bestiário repete no máximo duas espécies]")
+	var usos := {}
+	for inimigo: String in ArteImportada.ARQUETIPO_DE_INIMIGO:
+		var arq := String(ArteImportada.ARQUETIPO_DE_INIMIGO[inimigo])
+		usos[arq] = int(usos.get(arq, 0)) + 1
+	var repetidas: Array[String] = []
+	var demais: Array[String] = []
+	for arq: String in usos:
+		var n := int(usos[arq])
+		if n > 1:
+			repetidas.append(arq)
+		if n > 2:
+			demais.append("%s serve %d" % [arq, n])
+	_ok(usos.size() == 50 and repetidas.size() == 2 and demais.is_empty(),
+		"50 espécies, 52 fichas, 2 repetidas (%d espécies, %d repetidas)%s"
+		% [usos.size(), repetidas.size(),
+			"" if demais.is_empty() else " — " + ", ".join(demais)])
+
+
+## Os oito chefes continuam nas folhas DESENHADAS por família.
+##
+## O bestiário gerado não pode ter atropelado a arte que veio do cliente e do
+## Codex: apagar `mons_*` seria trocar desenho por código, que é o contrário do
+## que este projeto faz.
+func _teste_os_chefes_continuam_na_folha_desenhada() -> void:
+	print("
+[os chefes continuam na folha desenhada]")
+	var errados: Array[String] = []
+	var achados := 0
+	for arquivo: String in _fichas_de_inimigo():
+		var ed := load(UnitFactory.ENEMY_DIR + arquivo) as EnemyData
+		if ed == null or ArteImportada.ARQUETIPO_DE_INIMIGO.has(ed.enemy_name):
+			continue
+		achados += 1
+		var arq := ArteImportada.arquetipo_de(UnitFactory.do_inimigo(ed))
+		if not arq.begins_with("mons_"):
+			errados.append("%s em '%s'" % [ed.enemy_name, arq])
+		elif not ResourceLoader.exists(ArteImportada.PASTA + "%s_0.png" % arq):
+			errados.append("%s sem folha %s" % [ed.enemy_name, arq])
+	_ok(errados.is_empty() and achados == 8,
+		"os 8 chefes seguem nas folhas mons_* (achados %d)%s" % [achados,
+			"" if errados.is_empty() else " — " + ", ".join(errados)])
+
+
+## Nenhum bicho encosta na borda lateral da célula (DIRETOR, 18/09/2026).
+##
+## O teste do pé e o do teto passavam, e mesmo assim 24 espécies saíam CORTADAS
+## dos lados: asa da vespa-rainha, ponta da wyrm, chifre da fera. Desenho que
+## encosta na coluna 0 ou na 255 foi cortado pela moldura — a célula não mostra
+## o que passou dela, então a única prova de que nada passou é nada encostar.
+func _teste_nenhum_bicho_sai_pelas_laterais() -> void:
+	print("
+[nenhum bicho sai pelas laterais da célula]")
+	var cortados: Array[String] = []
+	var n := 0
+	for arq: String in _especies_do_bestiario():
+		var ruins := 0
+		for c: int in CELULAS_DO_BICHO:
+			var caminho := ArteImportada.pasta_de(arq) + "%s_%d.png" % [arq, c]
+			if not ResourceLoader.exists(caminho):
+				continue
+			var img := (load(caminho) as Texture2D).get_image()
+			var usado := img.get_used_rect()
+			n += 1
+			if usado.position.x <= 0 or usado.end.x >= img.get_width():
+				ruins += 1
+		if ruins > 0:
+			cortados.append("%s %d/%d" % [arq, ruins, CELULAS_DO_BICHO.size()])
+	_ok(cortados.is_empty() and n > 0, "%d células sem desenho na primeira nem na última coluna%s" % [n,
+		"" if cortados.is_empty() else " — cortados: " + ", ".join(cortados)])
+
+
+func _fichas_de_inimigo() -> PackedStringArray:
+	var saida := PackedStringArray()
+	var dir := DirAccess.open(UnitFactory.ENEMY_DIR)
+	if dir == null:
+		return saida
+	for arquivo: String in dir.get_files():
+		if arquivo.ends_with(".tres"):
+			saida.append(arquivo)
+	return saida
+
+
+func _especies_do_bestiario() -> Array[String]:
+	var saida: Array[String] = []
+	for inimigo: String in ArteImportada.ARQUETIPO_DE_INIMIGO:
+		var arq := String(ArteImportada.ARQUETIPO_DE_INIMIGO[inimigo])
+		if not saida.has(arq):
+			saida.append(arq)
+	saida.sort()
+	return saida

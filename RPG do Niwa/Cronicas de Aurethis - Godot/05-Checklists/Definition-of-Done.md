@@ -28,7 +28,7 @@ godot --headless --path . tests/BalancoTests.tscn
 godot --headless --path . tests/CenariosTests.tscn
 ```
 
-Ou `TESTAR.bat`, que é o roteiro de conferência do cliente.
+Ou `TESTES/TESTAR.bat`, que é o roteiro de conferência do cliente.
 
 ### 3. Existe prova visual ou numérica
 

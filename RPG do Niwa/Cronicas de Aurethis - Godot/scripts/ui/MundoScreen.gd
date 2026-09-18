@@ -33,6 +33,9 @@ signal entrar_no_campo(id: String)
 ## desempacotar o tipo antes de saber o que fazer, e é exatamente aí que um dia
 ## alguém esquece um caso.
 signal entrar_na_vila(id: String)
+## O jogador vai DESCER numa das cinco masmorras. E a mesma cena da vila: um
+## lugar por onde se anda. O que muda e quem mora nele (ver `Vilas.bichos`).
+signal entrar_na_masmorra(id: String)
 ## O jogador fechou o mapa.
 signal fechar()
 
@@ -71,6 +74,14 @@ var _vila: VBoxContainer = null
 var _campos: VBoxContainer = null
 var _destinos: VBoxContainer = null
 var _dica: Label = null
+
+## MODO LIVRE, so para teste: qualquer regiao do mapa e alcancavel com um
+## clique, sem estrada, sem provisao e sem o castelo do bioma anterior. Liga com
+## `-- --mundo-livre` na linha de comando (ver TESTES/MUNDO_LIVRE.bat). O jogo
+## normal nao tem como ligar isto: a trava de bioma e decisao do cliente
+## (ADR-020), e o modo livre existe para ele conferir cidade e masmorra sem
+## precisar vencer a campanha ate la.
+var livre := OS.get_cmdline_user_args().has("--mundo-livre")
 
 
 func _ready() -> void:
@@ -126,6 +137,12 @@ func _montar() -> void:
 	_mapa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mapa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_mapa.draw.connect(_desenhar_mapa)
+	## O mapa aceita CLIQUE nos marcadores (cliente, 18/09/2026: "no mapa mundi
+	## eu consiga selecionar as outras cidades e dungeons"). Antes a unica porta
+	## era a lista de destinos ao lado, e o jogador clicava na cidade pintada e
+	## nada acontecia.
+	_mapa.mouse_filter = Control.MOUSE_FILTER_STOP
+	_mapa.gui_input.connect(_clique_no_mapa)
 	miolo.add_child(_mapa)
 
 	var lado := VBoxContainer.new()
@@ -188,6 +205,21 @@ func _remontar() -> void:
 			func() -> void: entrar_na_vila.emit(id_vila))
 		b.tooltip_text = String(v.get("descricao", ""))
 		_vila.add_child(b)
+		_vila.add_child(TelaEstilo.separador())
+
+	## Masmorra da regiao atual. Nao e "vila" e nao e "campo": entrar nela nao
+	## comeca batalha nenhuma — a batalha comeca quando o jogador encosta num
+	## bicho la dentro. Por isso ela tem secao propria e nao entra na lista de
+	## campos, onde todo botao abre uma luta.
+	if Vilas.e_masmorra(_progresso.regiao):
+		_vila.add_child(TelaEstilo.rotulo_hud("Masmorra",
+			int(15.0 * _escala), TelaEstilo.TEXTO))
+		var id_masmorra := _progresso.regiao
+		var bm := TelaEstilo.botao("✦  %s" % Vilas.nome(id_masmorra),
+			int(13.0 * _escala),
+			func() -> void: entrar_na_masmorra.emit(id_masmorra))
+		bm.tooltip_text = String(r.get("descricao", ""))
+		_vila.add_child(bm)
 		_vila.add_child(TelaEstilo.separador())
 
 	for filho in _campos.get_children():
@@ -253,6 +285,64 @@ func _linha_de_destino(d: Dictionary) -> Control:
 	return caixa
 
 
+func _clique_no_mapa(evento: InputEvent) -> void:
+	if not (evento is InputEventMouseButton):
+		return
+	var m := evento as InputEventMouseButton
+	if not m.pressed or m.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var id := regiao_no_ponto(m.position)
+	if id == "":
+		return
+	var motivo := escolher(id)
+	if motivo != "" and _dica != null:
+		_dica.text = motivo
+
+
+## A regiao cujo marcador esta sob este ponto do mapa, ou "". So as do bioma
+## que esta na tela, e com folga de dois raios: marcador pequeno e alvo ruim
+## para o mouse, e o jogador clica no desenho da cidade, nao no centro exato.
+func regiao_no_ponto(p: Vector2) -> String:
+	if _mapa == null:
+		return ""
+	var area := retangulo_da_arte(_mapa.size)
+	var melhor := ""
+	var perto := RAIO_PONTO * _escala * 2.2
+	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
+		var d := _ponto(id, area).distance_to(p)
+		if d <= perto:
+			perto = d
+			melhor = id
+	return melhor
+
+
+## Vai para a regiao escolhida no mapa. Devolve "" quando foi, ou o motivo
+## escrito de nao ter ido.
+##
+## Fora do modo livre valem as MESMAS regras da lista de destinos, e nao outras:
+## estrada direta, meio de transporte e provisao. Um clique que teletransportasse
+## pelo mapa seria uma segunda regra de viagem, e a lista ao lado passaria a
+## mentir sobre o que custa ir.
+func escolher(id: String) -> String:
+	if _progresso == null or not MundoMapa.existe(id):
+		return "Lugar desconhecido."
+	if id == _progresso.regiao:
+		return ""
+	if livre:
+		_progresso.regiao = id
+		_bioma_visto = MundoMapa.bioma_de(id)
+		_remontar()
+		return ""
+	for d: Dictionary in _progresso.destinos():
+		if String(d["para"]) == id:
+			if bool(d["pode"]):
+				_viajar(id)
+				return ""
+			return "%s: %s" % [String(MundoMapa.REGIOES[id]["nome"]), String(d["motivo"])]
+	return "%s: sem estrada direta daqui — vá por um destino da lista." % String(
+		MundoMapa.REGIOES[id]["nome"])
+
+
 func _viajar(para: String) -> void:
 	if _progresso != null and _progresso.viajar(para):
 		## Viajar para outro macrobioma troca a pintura: o mapa acompanha o grupo.
@@ -314,6 +404,11 @@ func _desenhar_mapa() -> void:
 	## Região ainda fechada: a pintura aparece, escurecida, com o motivo.
 	## Esconder o mundo que falta não ensina nada; mostrar e dizer o que abre
 	## é o que faz o jogador querer chegar lá.
+	if livre:
+		aberto = true
+		_rotulo_com_fundo(area.position + Vector2(10.0 * _escala, 10.0 * _escala),
+			"MODO LIVRE (teste) — clique em qualquer lugar", int(13.0 * _escala),
+			TelaEstilo.PONTO)
 	if not aberto:
 		_mapa.draw_rect(area, Color(0, 0, 0, 0.55))
 		_texto_centrado(area.get_center(), _motivo_do_bloqueio(), int(16.0 * _escala),

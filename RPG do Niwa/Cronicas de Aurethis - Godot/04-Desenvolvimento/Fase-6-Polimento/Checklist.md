@@ -57,5 +57,5 @@ explique nada, e nada na tela o atrapalha.
 
 - `[ ]` `godot --path . --headless --import` sem erro
 - `[ ]` as 5 suítes verdes
-- `[ ]` `TESTAR.bat` percorrido inteiro pelo cliente
+- `[ ]` `TESTES/TESTAR.bat` percorrido inteiro pelo cliente
 - `[ ]` [TERCEIROS.md](../../TERCEIROS.md) conferido para publicação

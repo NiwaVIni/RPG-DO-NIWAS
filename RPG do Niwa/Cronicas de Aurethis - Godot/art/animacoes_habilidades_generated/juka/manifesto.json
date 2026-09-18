@@ -112,10 +112,10 @@
       "nome": "Rajada",
       "arquivo": "juka_baluarte.png",
       "familia": "golpe_fisico",
-      "quadros": 8,
+      "quadros": 6,
       "largura": 192,
       "altura": 192,
-      "quadro_de_impacto": 3,
+      "quadro_de_impacto": 2,
       "ancora": [
         96,
         168

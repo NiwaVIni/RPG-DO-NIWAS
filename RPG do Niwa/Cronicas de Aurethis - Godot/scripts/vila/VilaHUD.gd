@@ -114,6 +114,18 @@ func dizer(texto: String) -> void:
 		_dica.text = texto
 
 
+## O que o rodape esta dizendo agora. Existe para o teste poder LER a tela: a
+## dica e a unica coisa que diz ao jogador o que fazer naquele lugar, e conferir
+## o texto no rotulo e a unica prova de que ele nao ficou no padrao.
+## O nome na tarja de cima, para o teste poder ler a tela junto com a dica.
+func nome_escrito() -> String:
+	return _titulo.text if _titulo != null else ""
+
+
+func dica_escrita() -> String:
+	return _dica.text if _dica != null else ""
+
+
 func esconder_dica(v: bool) -> void:
 	if _rodape != null:
 		_rodape.visible = not v

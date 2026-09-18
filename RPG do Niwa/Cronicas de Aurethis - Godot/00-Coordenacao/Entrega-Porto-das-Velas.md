@@ -4,7 +4,7 @@ Pedido atual ao Claude Diretor: [testar movimentação de heróis e NPCs](../CLA
 
 Referência visual atual: [cidade com sete destinos e efeitos](../art/areas_conectadas/porto_v2/EXPLORAR.html).
 
-Status (15/09/2026): cena Godot atualizada e os 8 cenários testados com os 36 do cadastro (16 heróis e 20 moradores); `tests/porto_continuo_test.gd` 79/0. GIFs em `capturas/porto/` conferidos pelo Diretor. Abre pelo `PORTO.bat` ou pela opção 5 do `TESTAR_TUDO.bat`. Escala contra as portas (cenário 2): o cliente decidiu MANTER os 22,5% em 15/09/2026.
+Status (15/09/2026): cena Godot atualizada e os 8 cenários testados com os 36 do cadastro (16 heróis e 20 moradores); `tests/porto_continuo_test.gd` 79/0. GIFs em `capturas/porto/` conferidos pelo Diretor. Abre pelo `TESTES/PORTO.bat` ou pela opção 5 do `TESTES/TESTAR_TUDO.bat`. Escala contra as portas (cenário 2): o cliente decidiu MANTER os 22,5% em 15/09/2026.
 
 ## Correções do piso feitas pela Arte (15/09/2026)
 
@@ -22,7 +22,7 @@ Poço, barril e caixote junto ao poço e postes de amarração não mudam o piso
 
 ## Cena Godot e testes do elenco — terminado pela Arte (15/09/2026)
 
-A cena `scenes/previews/PortoContinuo.tscn` foi refeita e abre pelo `PORTO.bat`. Ela reproduz a referência: sete destinos, a rua contínua com as três câmeras e a escala de 22,5%, com água, lanternas, fogo, vapor e poeira. Andam nela os 16 heróis de `Identidades.HEROIS` e os 20 moradores de `Moradores.LISTA`, com as células de caminhada do jogo.
+A cena `scenes/previews/PortoContinuo.tscn` foi refeita e abre pelo `TESTES/PORTO.bat`. Ela reproduz a referência: sete destinos, a rua contínua com as três câmeras e a escala de 22,5%, com água, lanternas, fogo, vapor e poeira. Andam nela os 16 heróis de `Identidades.HEROIS` e os 20 moradores de `Moradores.LISTA`, com as células de caminhada do jogo.
 
 A regra de piso, rota, portas e passo fica em `scripts/previews/PortoModelo.gd`; a oclusão, em `scripts/previews/porto_oclusao.json`. O teste é `tests/porto_continuo_test.gd` e termina com 79 verificações passando e nenhuma falhando. As evidências em movimento estão em `capturas/porto/*.gif`, geradas por `tools/FotoPorto.tscn` e `tools/porto_gif.py`.
 

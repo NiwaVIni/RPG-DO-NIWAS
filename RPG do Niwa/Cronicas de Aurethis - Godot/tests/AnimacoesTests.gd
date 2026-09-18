@@ -51,32 +51,27 @@ func _ok(cond: bool, texto: String) -> void:
 		print("  FALHA " + texto)
 
 
-## A habilidade de um id: da roda (NodeCatalog) ou a assinatura de alguém.
-func _habilidade(id: String) -> TacticalSkill:
-	var h := NodeCatalog.habilidade_do_grid(id)
-	if not h.is_empty():
-		return TacticalSkill.criar(h)
-	for quem: String in Identidades.HEROIS:
-		var ass: Dictionary = (Identidades.HEROIS[quem] as Dictionary).get("assinatura", {})
-		if String(ass.get("id", "")) == id:
-			return TacticalSkill.criar(ass)
-	return null
+## id -> {"quem", "arma", "dados"}: tudo o que tem de ter folha, e de quem é.
+## Sai de `Animacoes.donos_com_folha`, a MESMA lista que a ferramenta de desenho
+## lê — heróis e, desde 18/09/2026, os chefes e as magias de papel do bestiário.
+## Chefe novo ou habilidade nova entra aqui sozinho, e reprova até ter folha.
+var _com_folha := {}
 
 
-## id da habilidade -> nome do herói dono. Montado como a roda é montada, e
-## não por uma lista escrita: herói que ganhar uma técnica amanhã entra aqui
-## sozinho.
 func _dono_de_cada_id() -> Dictionary:
-	var dono := {}
-	for quem: String in Identidades.HEROIS:
-		var ass: Dictionary = (Identidades.HEROIS[quem] as Dictionary).get("assinatura", {})
-		if not ass.is_empty():
-			dono[String(ass.get("id", ""))] = quem
-		for anel in range(1, NodeCatalog.aneis_do_grid(quem).size()):
-			for spec: Array in NodeCatalog.conteudo_pessoal(quem, anel):
-				if spec.size() >= 2 and String(spec[0]) == "skill":
-					dono[String(spec[1])] = quem
-	return dono
+	if _com_folha.is_empty():
+		for dono: Dictionary in Animacoes.donos_com_folha():
+			for h: Dictionary in dono["habilidades"]:
+				var d: Dictionary = h["dados"]
+				_com_folha[String(d.get("id", ""))] = {
+					"quem": dono["quem"], "arma": dono["arma"], "dados": d}
+	return _com_folha
+
+
+## A habilidade de um id, montada como o jogo monta.
+func _habilidade(id: String) -> TacticalSkill:
+	var e: Dictionary = _dono_de_cada_id().get(id, {})
+	return TacticalSkill.criar(e["dados"]) if not e.is_empty() else null
 
 
 func _teste_folhas_batem_com_o_manifesto() -> void:
@@ -162,7 +157,7 @@ func _teste_folha_e_da_habilidade_de_hoje() -> void:
 	var sem_folha: Array[String] = []
 	for id: String in dono:
 		if not idx.has(id):
-			sem_folha.append("%s (%s)" % [id, dono[id]])
+			sem_folha.append("%s (%s)" % [id, dono[id]["quem"]])
 	var sem_habilidade: Array[String] = []
 	for id: String in idx:
 		if not dono.has(id):
@@ -181,7 +176,7 @@ func _teste_folha_e_da_habilidade_de_hoje() -> void:
 		var s := _habilidade(id)
 		if s == null:
 			continue
-		var arma := String((Identidades.HEROIS[dono[id]] as Dictionary).get("arma", ""))
+		var arma := String(dono[id]["arma"])
 		var d: Dictionary = idx[id]
 		var dif: Array[String] = []
 		if String(d.get("nome", "")) != s.nome:

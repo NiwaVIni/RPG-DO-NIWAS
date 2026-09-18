@@ -120,14 +120,32 @@ class Cena:
 
     def __init__(self, altura, semente=0, centro=0.0, alto=None):
         self.k = float(altura) * SS            # pixels de trabalho por altura
-        self.w, self.h = LARG * SS, ALT * SS
+        ## A tela de trabalho tem o DOBRO da largura da célula. Na largura exata
+        ## o que passava da moldura era cortado calado — asa da vespa-rainha,
+        ## ponta da wyrm, chifre da fera (achado pelo DIRETOR em 18/09/2026 na
+        ## folha de contato). Com folga, `_fechar` MEDE quanto o desenho ocupa
+        ## e `gera_bichos` reduz a espécie inteira até caber.
+        self.w, self.h = LARG * SS * 2, ALT * SS
         self.chao = CHAO * SS
-        self.cx = LARG * 0.5 * SS + centro * self.k
+        self.cx = LARG * SS + centro * self.k
+        ## Meia largura ocupada, em pixels da célula final, a partir do eixo.
+        self.meia_largura = 0.0
         self.rng = np.random.default_rng(semente)
         self.partes = []
         self.detalhes = []
-        ## `alto` em ALTURAS: quanto o bicho fica acima da linha do chão. É o
-        ## que sustenta o que voa e o quadro de passagem da caminhada.
+        ## `alto` foi a tentativa de deixar o que voa PAIRANDO na célula, e ela
+        ## não funciona: `UnitSprite3D.escala_da_placa` ancora o boneco pela
+        ## última linha com QUALQUER alfa, então o vão embaixo é descartado e a
+        ## criatura desce para o chão do mesmo jeito — só que menor, porque o
+        ## desenho ficou espremido no alto do quadro.
+        ##
+        ## Então todo bicho é ASSENTADO na linha 304, como as folhas dos heróis
+        ## (ver `tools/recorta_caminhada_herois.py`, que assenta quadro a
+        ## quadro). Quem voa mostra isso pela asa e pela perna pendurada, e o
+        ## sobe-e-desce do passo quem faz é o jogo, no `ARCO_PASSO`.
+        ##
+        ## O campo continua aqui para o caso raro de uma pose precisar sair do
+        ## chão de propósito (a derrota de quem cai de costas, por exemplo).
         self.alto = alto
 
     # --- conversão ------------------------------------------------------------
@@ -398,19 +416,34 @@ class Cena:
         a = np.asarray(pil).astype(np.float32) / 255.0
         a[..., :3] *= a[..., 3:4]
         red = Image.fromarray((a * 255).astype(np.uint8), "RGBA").resize(
-            (LARG, ALT), Image.LANCZOS)
+            (LARG * 2, ALT), Image.LANCZOS)
         b = np.asarray(red).astype(np.float32) / 255.0
         af = b[..., 3]
         rgb = np.where(af[..., None] > 0.004, b[..., :3] / np.maximum(af[..., None], 1e-3), 0)
         duro = af >= 0.5
-        fim = np.zeros((ALT, LARG, 4), np.uint8)
+        fim = np.zeros((ALT, LARG * 2, 4), np.uint8)
         fim[..., :3] = np.clip(rgb * 255, 0, 255).astype(np.uint8)
         fim[..., 3] = np.where(duro, 255, 0)
         fim[~duro] = 0
-        img = Image.fromarray(fim, "RGBA")
-        caixa = img.getbbox()
+        larga = Image.fromarray(fim, "RGBA")
+        caixa = larga.getbbox()
         if caixa is None:
-            return img
+            self.larga = larga
+            return larga.crop((LARG // 2, 0, LARG // 2 + LARG, ALT))
+        self.meia_largura = float(max(LARG - caixa[0], caixa[2] - LARG))
+        alvo = CHAO if self.alto is None else CHAO - int(round(self.alto * self.k / SS))
+        dy = int(alvo - caixa[3])
+        if dy:
+            dy = max(-caixa[1], min(dy, ALT - caixa[3]))
+            novo = Image.new("RGBA", larga.size, (0, 0, 0, 0))
+            novo.alpha_composite(larga, (0, dy))
+            larga = novo
+        ## A imagem larga fica guardada: é dela que `gera_bichos` recorta a
+        ## célula na largura que a espécie precisa. O jogo tira a escala da placa
+        ## da ALTURA da célula, então uma célula mais larga não muda o tamanho do
+        ## bicho — só deixa de cortar a asa e a cauda.
+        self.larga = larga
+        return larga.crop((LARG // 2, 0, LARG // 2 + LARG, ALT))
         alvo = CHAO if self.alto is None else CHAO - int(round(self.alto * self.k / SS))
         dy = int(alvo - caixa[3])
         if dy:

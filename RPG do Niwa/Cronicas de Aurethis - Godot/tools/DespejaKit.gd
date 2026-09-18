@@ -22,24 +22,16 @@ const Animacoes := preload("res://scripts/tactics3d/AnimacoesHabilidade.gd")
 
 
 func _ready() -> void:
+	## Quem entra, e com quê, é decidido em `AnimacoesHabilidade.donos_com_folha`
+	## — a mesma lista que a suíte cobra. Aqui só se escreve.
 	var saida := {}
-	for quem: String in Identidades.HEROIS:
-		var ident: Dictionary = Identidades.HEROIS[quem]
+	for dono: Dictionary in Animacoes.donos_com_folha():
 		var lista: Array = []
-		var ass: Dictionary = ident.get("assinatura", {})
-		if not ass.is_empty():
-			lista.append(_ficha(ass, "assinatura", String(ident.get("arma", ""))))
-		for anel in range(1, NodeCatalog.aneis_do_grid(quem).size()):
-			for spec: Array in NodeCatalog.conteudo_pessoal(quem, anel):
-				if spec.size() >= 2 and String(spec[0]) == "skill":
-					var d := NodeCatalog.habilidade_do_grid(String(spec[1]))
-					if not d.is_empty():
-						lista.append(_ficha(d, "anel %d" % anel, String(ident.get("arma", ""))))
-		saida[quem] = {
-			"classe": "%s (%s)" % [NodeCatalog.classe_do_grid(quem), NodeCatalog.categoria_do_grid(quem)],
-			"arma": String(ident.get("arma", "")),
-			"habilidades": lista,
-		}
+		for h: Dictionary in dono["habilidades"]:
+			var ficha := _ficha(h["dados"], String(h["anel"]), String(dono["arma"]))
+			ficha["bicho"] = String(h["bicho"])
+			lista.append(ficha)
+		saida[dono["quem"]] = {"classe": dono["classe"], "arma": dono["arma"], "habilidades": lista}
 
 	var f := FileAccess.open(DESTINO, FileAccess.WRITE)
 	f.store_string(JSON.stringify(saida, "\t", false) + "\n")
@@ -64,6 +56,7 @@ func _ficha(d: Dictionary, anel: String, arma: String) -> Dictionary:
 		"forma": s.forma, "tamanho": s.tamanho,
 		"alcance_min": s.alcance_min, "alcance_max": s.alcance_max,
 		"condicao": s.condicao, "limpa": s.limpa, "rouba": s.rouba, "provoca": s.provoca,
+		"golpes": s.golpes,
 		"elemento": s.elemento,
 		"descricao": s.descricao,
 	}

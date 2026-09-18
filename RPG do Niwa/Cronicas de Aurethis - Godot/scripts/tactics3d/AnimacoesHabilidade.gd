@@ -56,6 +56,59 @@ static func recarregar() -> void:
 	_lido = false
 
 
+## QUEM tem folha desenhada, e quais habilidades de cada um. Uma lista de donos:
+## `{"quem", "classe", "arma", "habilidades": [{"anel", "dados", "bicho"}]}`,
+## com `dados` no formato que `TacticalSkill.criar` aceita.
+##
+## Mora aqui pelo mesmo motivo da família logo abaixo: a ferramenta que desenha
+## e a suíte que cobra precisam da MESMA resposta, e cada uma com a sua lista foi
+## exatamente o que deixou vinte folhas envelhecerem caladas (ADR-022).
+##
+## Os dezesseis heróis, e desde 18/09/2026 o BESTIÁRIO, por pedido do cliente: a
+## assinatura de cada ficha de papel "chefe" e as magias de papel. O critério é o
+## papel da ficha, e não uma lista de nomes — um chefe novo ganha a vez de ser
+## desenhado no dia em que nasce, e a suíte reprova até a folha dele existir.
+## Bicho comum e mini-chefe ficam no efeito procedural: não entraram no pedido.
+static func donos_com_folha() -> Array:
+	var donos: Array = []
+	for quem: String in Identidades.HEROIS:
+		var ident: Dictionary = Identidades.HEROIS[quem]
+		var lista: Array = []
+		var ass: Dictionary = ident.get("assinatura", {})
+		if not ass.is_empty():
+			lista.append({"anel": "assinatura", "dados": ass, "bicho": ""})
+		for anel in range(1, NodeCatalog.aneis_do_grid(quem).size()):
+			for spec: Array in NodeCatalog.conteudo_pessoal(quem, anel):
+				if spec.size() >= 2 and String(spec[0]) == "skill":
+					var d := NodeCatalog.habilidade_do_grid(String(spec[1]))
+					if not d.is_empty():
+						lista.append({"anel": "anel %d" % anel, "dados": d, "bicho": ""})
+		donos.append({
+			"quem": quem, "arma": String(ident.get("arma", "")),
+			"classe": "%s (%s)" % [NodeCatalog.classe_do_grid(quem), NodeCatalog.categoria_do_grid(quem)],
+			"habilidades": lista,
+		})
+
+	var bicho: Array = []
+	var pasta := "res://data/enemies/"
+	var arquivos := Array(DirAccess.get_files_at(pasta))
+	arquivos.sort()
+	for arq: String in arquivos:
+		if not arq.ends_with(".tres"):
+			continue
+		var ed := load(pasta + arq) as EnemyData
+		if ed == null or ed.papel != "chefe":
+			continue
+		var d: Variant = TacticalSkillbook.POR_INIMIGO.get(ed.enemy_name, null)
+		if d != null:
+			bicho.append({"anel": "assinatura de %s" % ed.enemy_name, "dados": d, "bicho": ed.family})
+	for id: String in TacticalSkillbook.MAGIAS:
+		bicho.append({"anel": "magia de papel", "dados": TacticalSkillbook.MAGIAS[id], "bicho": ""})
+	donos.append({"quem": "Bestiário", "arma": "", "classe": "chefes e magias de papel",
+		"habilidades": bicho})
+	return donos
+
+
 ## A FAMÍLIA de desenho de uma habilidade, e a ÁREA que ela cobre, ditas em uma
 ## só regra. Moram aqui, e não na ferramenta que desenha, porque duas pessoas
 ## precisam da mesma resposta: a ferramenta, quando escolhe o pincel, e a suíte,

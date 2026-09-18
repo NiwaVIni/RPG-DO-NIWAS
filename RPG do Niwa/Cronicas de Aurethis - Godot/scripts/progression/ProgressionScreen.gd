@@ -244,6 +244,13 @@ func abrir(l: PartyLoadout, nome_inicial := "", so_leitura := false) -> void:
 		push_warning("Loadout sem ninguém; a tela de progressão não tem o que mostrar.")
 		return
 
+	## A rede passa a ser a ÚLTIMA entre as irmãs antes de abrir. O Godot entrega
+	## `_input` de trás para a frente na árvore, e o acampamento entrou na cena
+	## depois dela: aberto por baixo, ele recebia cada tecla primeiro, consumia, e
+	## a rede nunca via o Enter nem o Esc. O jogador entrava para comprar e ficava
+	## preso — não comprava, não saía, e o Enter reabria a própria rede.
+	if get_parent() != null:
+		get_parent().move_child(self, -1)
 	_i = maxi(0, _nomes.find(nome_inicial))
 	_modo = "rede"
 	_mudou = false

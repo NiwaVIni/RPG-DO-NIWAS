@@ -55,14 +55,21 @@ def _cos(fase, desloca=0.0):
 # pé e 3 é a passagem de volta. A fase 0..1 percorre os quatro.
 
 def _passada(fase, abertura=0.62, joelho=0.85):
-    """Ângulos de coxa e joelho das duas pernas nesta fase."""
-    coxa_a = _seno(fase) * abertura
-    coxa_b = _seno(fase, 0.5) * abertura
-    ## O joelho só dobra na perna que está VOLTANDO (a de trás), e dobra no
-    ## meio do retorno. Dobrar as duas o tempo todo dá o andar agachado que a
+    """Ângulos de coxa e joelho das duas pernas nesta fase.
+
+    COSSENO, e não seno: a fase 0 tem de ser o CONTATO (passada aberta) e a
+    0,25 a PASSAGEM (pernas juntas), porque é assim que o jogo numera as
+    colunas e porque o parado usa a coluna 1. Com seno a abertura máxima caía
+    em 0,25 e o bicho ficava PARADO no meio de uma passada — e o teste dos
+    quatro quadros pegou contato A e contato B saindo idênticos.
+    """
+    coxa_a = _cos(fase) * abertura
+    coxa_b = -_cos(fase) * abertura
+    ## O joelho dobra na perna que está VINDO para a frente, e dobra no meio da
+    ## vinda (a passagem). Dobrar as duas o tempo todo dá o andar agachado que a
     ## primeira versão da caminhada dos heróis tinha.
-    dobra_a = max(0.0, -_cos(fase)) * joelho
-    dobra_b = max(0.0, -_cos(fase, 0.5)) * joelho
+    dobra_a = max(0.0, -_seno(fase)) * joelho
+    dobra_b = max(0.0, _seno(fase)) * joelho
     return coxa_a, dobra_a, coxa_b, dobra_b
 
 
@@ -81,7 +88,7 @@ def _sobe(fase, arco=0.018):
 ## A primeira versão destes números dava perna de manequim e cabeça de ovo — a
 ## proporção curta é o que faz o desenho ler como o elenco e não como outro jogo.
 MARCOS = {
-    "cabeca_r": 0.100,      # raio da cabeça
+    "cabeca_r": 0.107,      # raio da cabeça
     "cabeca_y": 0.878,
     "pescoco_y": 0.780,
     "ombro_y": 0.755,
@@ -159,6 +166,12 @@ def _membro(vista, base, ang, comp, lado, achata_frente=0.30):
         return _gira(base, ang, comp)
     dx = lado * math.sin(abs(ang)) * comp * achata_frente
     dy = math.cos(ang * 0.62) * comp
+    ## A perna que ficou para TRÁS sobe o calcanhar. Sem isto a projeção era
+    ## simétrica no sinal do ângulo, e de frente a perna esquerda adiantada
+    ## saía igual à direita adiantada: contato A e contato B idênticos, o bicho
+    ## andando de frente sem trocar de pé.
+    if ang < 0:
+        dy *= 1.0 - 0.16 * math.sin(-ang)
     return (base[0] + dx, base[1] - dy)
 
 
@@ -176,7 +189,7 @@ def bipede(esp, pose, vista, fase=0.0):
     alt_px = esp["altura"]
     cena = Cena(alt_px, semente=esp.get("semente", 0),
                 centro=p["desloca"] * (1 if vista == PERFIL else 0.4),
-                alto=p["alto"] if p["alto"] else None)
+                alto=None)
 
     if p["deitado"]:
         _bipede_caido(cena, esp, m, vista)
@@ -241,6 +254,13 @@ def bipede(esp, pose, vista, fase=0.0):
                      achata=0.55)
     cena.capsula(pescoco, (pescoco[0], pescoco[1] + 0.014), 0.048, 0.046,
                  mat, cor["corpo"], z=0.1)
+    ## O deltoide: um volume em cada ombro, na cor do corpo. Sem ele o braço
+    ## sai do tronco como um cano e o bicho lê como manequim de vitrine — foi o
+    ## que a comparação lado a lado com o herói mostrou.
+    for lado_o in ((-1, 1) if vista != PERFIL else (1,)):
+        cena.elipse((ombro[0] + lado_o * m["ombro_x"] * 0.86, ombro[1] + 0.004),
+                    0.062 * grosso, 0.054 * grosso, mat,
+                    cor.get("braco", cor["corpo"]), z=0.6)
 
     # --- braços
     for nome, lado, z in lados:
@@ -283,14 +303,17 @@ def _cabeca_bipede(cena, esp, m, c, vista, frente, incl, pose):
         cena.capsula(c, ponta, r * 0.62, r * 0.36, mat,
                      cor.get("focinho", cor.get("cabeca", cor["corpo"])), z=3.1)
     if esp.get("capuz"):
-        cena.elipse((c[0] - frente * r * 0.10, c[1] + r * 0.12), r * 1.24, r * 1.24,
+        ## O capuz cresceu demais na primeira versão (1,24 de raio mais um manto
+        ## atrás) e a cabeça virou uma bola maior que o tronco. Aqui ele sobra
+        ## pouco da cabeça, e quem dá o volume de trás é o manto, mais estreito.
+        cena.elipse((c[0] - frente * r * 0.08, c[1] + r * 0.10), r * 1.10, r * 1.12,
                     "pano", cor.get("capuz", cor.get("roupa", "#3a3a44")), z=3.4)
-        cena.capsula((c[0] - frente * r * 0.25, c[1] - r * 0.2),
-                     (c[0] - frente * r * 0.6, c[1] - r * 1.5), r * 0.9, r * 1.1,
+        cena.capsula((c[0] - frente * r * 0.30, c[1] - r * 0.30),
+                     (c[0] - frente * r * 0.55, c[1] - r * 1.45), r * 0.72, r * 0.95,
                      "pano", cor.get("capuz", cor.get("roupa", "#3a3a44")), z=2.0)
         ## O vão escuro do capuz: é ele que faz o rosto sumir e o olho brilhar.
         if vista != COSTAS:
-            cena.mancha((c[0] + frente * r * 0.22, c[1] - r * 0.02), r * 0.62, r * 0.72,
+            cena.mancha((c[0] + frente * r * 0.26, c[1] - r * 0.04), r * 0.52, r * 0.62,
                         cor.get("vao", "#0d1016"))
     elif esp.get("cabelo"):
         ## O cabelo em DUAS peças: a massa de trás, atrás da cabeça, e a touca
@@ -318,10 +341,10 @@ def _cabeca_bipede(cena, esp, m, c, vista, frente, incl, pose):
     olho_c = cor.get("olho", "#f2e3b0")
     pup = cor.get("pupila")
     if vista == PERFIL:
-        cena.olho((c[0] + frente * r * 0.44, c[1] + r * 0.10), r * 0.20, olho_c, pup)
+        cena.olho((c[0] + frente * r * 0.44, c[1] + r * 0.10), r * 0.17, olho_c, pup)
     else:
         for lado in (-1, 1):
-            cena.olho((c[0] + lado * r * 0.36, c[1] + r * 0.10), r * 0.19, olho_c, pup)
+            cena.olho((c[0] + lado * r * 0.32, c[1] + r * 0.10), r * 0.16, olho_c, pup)
     if tipo == "dentes":
         boca_y = c[1] - r * (0.45 + focinho * 0.6)
         larg = r * (0.5 if vista == PERFIL else 0.62)

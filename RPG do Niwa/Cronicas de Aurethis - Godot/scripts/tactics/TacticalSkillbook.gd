@@ -31,7 +31,10 @@ const POR_PAPEL := {
 		"descricao": "Costura de volta o que ainda dá para costurar.",
 		"custo_mp": 12.0, "alcance_min": 0, "alcance_max": 3,
 		"forma": "losango", "tamanho": 1, "alvo": "aliado", "tipo": "cura",
-		"poder": 1.10, "fx": "cura", "cor": Color(0.72, 0.95, 0.80),
+		"poder": 1.35, "fx": "cura", "cor": Color(0.72, 0.95, 0.80),
+		## 1,35 e nao 1,10: os ancestrais ficaram mais duros em 17/09/2026 (um
+		## mini-chefe que caia em cinco golpes nao era mini-chefe), a vida tipica
+		## da familia subiu junto, e uma cura que nao acompanha vira so demora.
 	},
 	## O TANQUE aguentava o dobro e não fazia nada com isso: o grupo passava por
 	## ele e batia em quem cai fácil. Aguentar só vale se ALGUÉM tiver de bater

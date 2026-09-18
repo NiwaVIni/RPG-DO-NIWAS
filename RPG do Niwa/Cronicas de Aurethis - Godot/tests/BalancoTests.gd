@@ -27,7 +27,7 @@ const FAIXAS := {
 	"suporte": [5, 14],
 	"raro": [1, 3],
 	"tanque": [10, 30],
-	"mini_chefe": [5, 30],
+	"mini_chefe": [12, 30],
 	"chefe": [25, 60],
 }
 
@@ -53,6 +53,9 @@ func _ready() -> void:
 	_teste_cada_espirito_tem_o_proprio_elemento()
 	_teste_o_bestiario_conjura_as_tres_coisas()
 	_teste_a_barreira_do_inimigo_nao_cura()
+	_teste_todo_chefe_tem_assinatura()
+	_teste_o_chefe_nao_age_sempre_por_ultimo()
+	_teste_o_mini_chefe_nao_cai_como_bicho_comum()
 	_teste_todo_inimigo_pode_usar_a_habilidade()
 	_teste_o_grupo_de_abertura_paga_o_ritmo()
 	_teste_exp_vira_nivel_e_nivel_vira_bp()
@@ -466,6 +469,71 @@ func _teste_a_barreira_do_inimigo_nao_cura() -> void:
 	_ok(is_equal_approx(ferido.hp, 40.0) and is_equal_approx(ferido.mp, 5.0),
 		"e não fecha ferida nem devolve Ânima (%.0f de vida, %.0f de ânima)" % [
 			ferido.hp, ferido.mp])
+
+
+func _teste_todo_chefe_tem_assinatura() -> void:
+	print("\n[cada chefe tem a habilidade que faz dele aquele chefe]")
+
+	## Os dez chefes levavam para o campo os MESMOS dois golpes do bicho comum
+	## da família deles. O encontro final do capítulo era o encontro do corredor
+	## com mais vida: nada no turno dizia que aquilo era um chefe.
+	var sem_assinatura: Array[String] = []
+	var sem_magia: Array[String] = []
+	var ids_usados := {}
+	for ed: EnemyData in _fichas:
+		if Bestiario.papel_de(ed) != Bestiario.CHEFE:
+			continue
+		var propria := TacticalSkillbook.do_inimigo(ed.enemy_name)
+		if propria == null:
+			sem_assinatura.append(ed.enemy_name)
+		else:
+			ids_usados[propria.id] = ed.enemy_name
+		var tipos := {}
+		for s: TacticalSkill in Bestiario.habilidades_de(ed):
+			if s.tipo == "cura":
+				tipos["cura"] = true
+			elif s.tipo == "apoio" and s.condicao == "guarda":
+				tipos["barreira"] = true
+			elif s.area_ativa() and (s.tipo == "magico" or s.tipo == "fisico"):
+				tipos["area"] = true
+		if tipos.size() < 3:
+			sem_magia.append("%s (%d de 3)" % [ed.enemy_name, tipos.size()])
+	_ok(sem_assinatura.is_empty(), "todo chefe tem assinatura própria%s" % (
+		"" if sem_assinatura.is_empty() else " — sem: " + ", ".join(sem_assinatura)))
+	_ok(ids_usados.size() == 10, "e são dez assinaturas diferentes, uma por chefe (%d)" % ids_usados.size())
+	_ok(sem_magia.is_empty(), "e todo chefe sabe ferir em área, curar e proteger%s" % (
+		"" if sem_magia.is_empty() else " — " + ", ".join(sem_magia)))
+
+
+func _teste_o_chefe_nao_age_sempre_por_ultimo() -> void:
+	print("\n[chefe: %s]" % Bestiario.PROMESSAS[Bestiario.CHEFE])
+
+	## Um chefe é um contra cinco. Se ele ainda age DEPOIS dos cinco, o grupo
+	## joga um turno inteiro de graça antes de ele abrir a boca — e a promessa
+	## "páreo para o grupo inteiro" vira vida alta e mais nada. Sete dos dez
+	## estavam entre 41% e 72% da régua de agilidade do nível deles.
+	var lentos: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.CHEFE):
+		var regua := Bestiario.agi_ref(ed.level)
+		if ed.agi < regua * 0.9:
+			lentos.append("%s (%d contra %d)" % [ed.enemy_name, int(ed.agi), int(regua)])
+	_ok(lentos.is_empty(), "todo chefe age no ritmo do grupo, e não depois dele%s" % (
+		"" if lentos.is_empty() else " — " + ", ".join(lentos)))
+
+
+func _teste_o_mini_chefe_nao_cai_como_bicho_comum() -> void:
+	print("\n[mini-chefe: o tenente aguenta mais que a tropa]")
+
+	## Quatro ancestrais de nível 20 caíam em cinco, seis, nove e dez golpes —
+	## menos que um bicho COMUM de nível 8. "Mini-chefe" era só a palavra na
+	## ficha: o encontro terminava antes de o jogador perceber quem era.
+	var fracos: Array[String] = []
+	for ed: EnemyData in _do_papel(Bestiario.MINI_CHEFE):
+		var golpes := Bestiario.golpes_para_cair(ed)
+		if golpes < 12:
+			fracos.append("%s (%d)" % [ed.enemy_name, golpes])
+	_ok(fracos.is_empty(), "todo mini-chefe aguenta pelo menos 12 golpes%s" % (
+		"" if fracos.is_empty() else " — " + ", ".join(fracos)))
 
 
 func _teste_todo_inimigo_pode_usar_a_habilidade() -> void:

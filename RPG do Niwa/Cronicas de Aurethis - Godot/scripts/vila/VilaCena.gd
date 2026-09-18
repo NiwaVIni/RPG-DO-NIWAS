@@ -106,6 +106,8 @@ var _ronda := {}
 ## Um encontro ja disparou. Sem esta trava o mesmo toque dispara duas vezes —
 ## uma pelo passo do jogador e outra pelo passo do bicho no mesmo quadro.
 var _encontro := false
+## O foco que acompanha o grupo numa masmorra. Nulo em vila e em sala.
+var _tocha: OmniLight3D = null
 
 ## O bicho anda mais que o morador, e espera menos: ele nao esta cuidando da
 ## casa, esta rondando. Com a pausa do morador (1,6 a 4,2) a masmorra parecia
@@ -145,11 +147,19 @@ func _montar_lugar(qual: String) -> void:
 	_bichos.clear()
 	_ronda.clear()
 	_encontro = false
+	_tocha = null
 	_lider = null
 	_montar_render()
 	_montar_mundo()
 	_montar_gente()
 	_montar_hud()
+	## A dica do rodape e escrita AGORA, e nao no primeiro passo.
+	##
+	## Ela nascia com o texto padrao da `VilaHUD` — "Enter falar" — e a captura
+	## mostrou isso numa masmorra, onde nao ha ninguem com quem falar: o jogador
+	## entrava numa caverna e o rodape oferecia conversa. Nada no estado estava
+	## errado; so ninguem havia perguntado ao lugar o que ele oferece.
+	_atualizar_dica()
 	_ajustar_render()
 
 
@@ -292,6 +302,43 @@ func _montar_luz() -> void:
 	amb.environment = env
 	_mundo.add_child(amb)
 
+	if Vilas.e_masmorra(id):
+		_escurecer_gruta(sol, preenche, env)
+
+
+## A luz de masmorra: meia-luz de cima, fundo preto, nevoa e um foco no grupo.
+##
+## Vem das fotos de gruta que o cliente mandou (17/09/2026). Nelas o centro do
+## quadro e claro e as bordas somem no escuro — a rocha e iluminada so perto de
+## quem anda. Com a luz de dia da vila a masmorra saia como um patio de pedra a
+## pino, e nenhuma troca de textura resolvia isso: o que faltava era o escuro.
+##
+## O foco segue o grupo em `_process` (ver `_tocha`). E luz de verdade, com
+## alcance curto, e nao uma vinheta pintada por cima da tela: vinheta nao sabe
+## onde esta a parede, e o foco ilumina a parede perto do grupo e deixa a de
+## longe apagada, que e exatamente o que as fotos mostram.
+func _escurecer_gruta(sol: DirectionalLight3D, preenche: DirectionalLight3D,
+		env: Environment) -> void:
+	var b: Dictionary = TerrainBuilder.BIOMAS.get(Vilas.bioma(id), {})
+	var nevoa: Color = b.get("nevoa", Color(0.08, 0.09, 0.10))
+	sol.light_energy = 0.42
+	sol.light_color = Color(0.86, 0.90, 0.92)
+	preenche.light_energy = 0.10
+	env.background_color = Color(0.0, 0.0, 0.0)
+	env.ambient_light_color = nevoa.lightened(0.35)
+	env.ambient_light_energy = 0.30
+	env.fog_enabled = true
+	env.fog_light_color = nevoa
+	env.fog_density = 0.035
+	_tocha = OmniLight3D.new()
+	_tocha.name = "FocoDoGrupo"
+	_tocha.light_color = Color(1.0, 0.93, 0.80)
+	_tocha.light_energy = 2.4
+	_tocha.omni_range = 7.5
+	_tocha.omni_attenuation = 1.2
+	_tocha.shadow_enabled = false
+	_mundo.add_child(_tocha)
+
 
 func _montar_gente() -> void:
 	var v := Vilas.obter(id)
@@ -423,7 +470,12 @@ func _montar_hud() -> void:
 	## Sala guarda o proprio nome; povoado nao. Quem tem o nome de um povoado e o
 	## `MundoMapa`, porque ele aparece na lista de viagem antes de o lugar
 	## existir — e o `MundoMapa` nao conhece interior nenhum.
-	if Vilas.e_dentro(id):
+	## Sala e MASMORRA guardam o proprio nome; povoado nao.
+	##
+	## A masmorra entrou nesta lista depois da captura: o `MundoMapa` conhece a
+	## regiao dela, mas nao tem `vila` nenhuma ali, entao a busca voltava vazia e
+	## a tarja mostrava o id cru — "forja_geleira" escrito no alto da tela.
+	if Vilas.e_dentro(id) or Vilas.e_masmorra(id):
 		hud.nomear(Vilas.nome(id))
 	else:
 		var regiao := MundoMapa.regiao_da_vila(id)
@@ -477,6 +529,8 @@ func _process(delta: float) -> void:
 	## nova reaparecia no primeiro quadro do giro e ficava atravessada na frente
 	## do comodo durante a varredura inteira.
 	terreno.mostrar_paredes(cam.angulo())
+	if _tocha != null and is_instance_valid(_tocha):
+		_tocha.position = _lider.base_no_chao() + Vector3(0.0, 2.6, 0.6)
 
 	## Os moradores passeiam mesmo enquanto o grupo anda: uma vila em que a vida
 	## para quando o jogador se mexe e um diorama.
@@ -741,7 +795,12 @@ func _conferir_encontro() -> bool:
 		var sp: UnitSprite3D = _bichos[chave]
 		if sp == null or sp.unidade == null or sp.unidade.cell != _unidade.cell:
 			continue
-		var b := Vilas.bicho_em(id, Vector2i((_ronda[chave] as Dictionary)["casa"]))
+		## O grupo sai do ID do bicho, e nao da casa em que ele nasceu. A
+		## primeira versao buscava pela casa de nascimento guardada na ronda, e
+		## a conferencia de ponta a ponta (tools/ConfereEncontro.gd) mostrou o
+		## defeito: sem a ronda, o encontro quebrava no meio, com a masmorra ja
+		## fora de cena e a batalha nunca aberta.
+		var b := Vilas.bicho_por_id(id, chave)
 		var grupo: Array = b.get("grupo", [String(sp.unidade.unit_name)])
 		_encontro = true
 		hud.dizer("%s vem para cima!" % String(sp.unidade.unit_name))
@@ -947,8 +1006,16 @@ func _atualizar_dica() -> void:
 			% String(porta["nome"]))
 		return
 	if frente == Vector2i(Vilas.obter(id)["saida"]):
-		hud.dizer("Um passo à frente %s   ·   Esc sair"
-			% ("volta para a rua" if not _pilha.is_empty() else "sai da vila"))
+		## O nome do lugar de onde se sai muda com o lugar. "Sai da vila" numa
+		## caverna foi o que a captura mostrou, e foi ela quem pegou: o grupo
+		## nasce de frente para a soleira, entao essa e a PRIMEIRA linha que o
+		## jogador le ao entrar numa masmorra.
+		var de_onde := "sai da vila"
+		if not _pilha.is_empty():
+			de_onde = "volta para a rua"
+		elif Vilas.e_masmorra(id):
+			de_onde = "sai da masmorra"
+		hud.dizer("Um passo à frente %s   ·   Esc sair" % de_onde)
 		return
 	if Vilas.e_masmorra(id):
 		hud.dizer("Setas/WASD andar   ·   encostar num bicho começa a luta   ·   Esc sair")

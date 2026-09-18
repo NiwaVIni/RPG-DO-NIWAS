@@ -62,6 +62,9 @@ func _ready() -> void:
 	_teste_os_moradores_passeiam()
 	_teste_morador_da_passagem()
 	_teste_as_lojas_das_vilas()
+	_teste_as_masmorras()
+	_teste_a_rua_da_foto()
+	_teste_o_clique_no_mapa()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -1835,6 +1838,312 @@ func _teste_as_lojas_das_vilas() -> void:
 	cena.hud.loja.tecla(KEY_ESCAPE)
 	_ok(not cena.hud.loja.aberta(), "Esc fecha o balcão")
 	cena.queue_free()
+
+
+## As cinco masmorras, com o bicho a vista (cliente, 17/09/2026).
+##
+## Cobra: que sejam as cinco regioes de tipo "dungeon" do `MundoMapa`, e nao
+## seis; que se ande da entrada a saida; que todo bicho exista como `.tres` e
+## esteja ao alcance; que o campo que o encontro abre seja um campo daquela
+## regiao; e, na cena montada, que encostar num bicho peca a batalha com o grupo
+## dele — pelos dois lados, o passo do jogador e o passo do bicho.
+func _teste_as_masmorras() -> void:
+	print("\n[as cinco masmorras]")
+	var do_mundo: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		if String(MundoMapa.REGIOES[id].get("tipo", "")) == "dungeon":
+			do_mundo.append(id)
+	var nossas := Vilas.masmorras()
+	nossas.sort()
+	do_mundo.sort()
+	_ok(nossas == do_mundo, "as masmorras sao as cinco do mapa-mundi — %s" % [nossas])
+
+	var presas: Array[String] = []
+	var bicho_torto: Array[String] = []
+	var bicho_ilhado: Array[String] = []
+	var campo_torto: Array[String] = []
+	var na_lista_de_vilas: Array[String] = []
+	for id: String in Vilas.masmorras():
+		if Vilas.ordem().has(id):
+			na_lista_de_vilas.append(id)
+		var g := Vilas.grade(id)
+		var entrada := Vector2i(Vilas.obter(id)["entrada"])
+		var alcance := _andar_de(g, entrada)
+		if not alcance.has(Vector2i(Vilas.obter(id)["saida"])):
+			presas.append(id)
+		var campo := Vilas.campo_de(id)
+		if not TerrainMaps.existe(campo) \
+				or not (MundoMapa.REGIOES[id]["campos"] as Array).has(campo):
+			campo_torto.append("%s: %s" % [id, campo])
+		for b: Dictionary in Vilas.bichos(id):
+			if not alcance.has(Vector2i(b["cell"])):
+				bicho_ilhado.append("%s/%s" % [id, b["id"]])
+			var grupo: Array = b.get("grupo", [])
+			if grupo.is_empty():
+				bicho_torto.append("%s/%s sem grupo" % [id, b["id"]])
+			for quem: Variant in grupo + [b["bicho"]]:
+				if not ResourceLoader.exists("res://data/enemies/%s.tres" % String(quem)):
+					bicho_torto.append("%s/%s: %s" % [id, b["id"], quem])
+	_ok(na_lista_de_vilas.is_empty(), "masmorra nao entra na lista de povoados%s" % _poucos(na_lista_de_vilas))
+	_ok(presas.is_empty(), "de dentro de toda masmorra da para chegar na saida%s" % _poucos(presas))
+	_ok(bicho_ilhado.is_empty(), "todo bicho esta ao alcance de quem anda%s" % _poucos(bicho_ilhado))
+	_ok(bicho_torto.is_empty(), "e todo bicho existe como .tres, com grupo%s" % _poucos(bicho_torto))
+	_ok(campo_torto.is_empty(), "o campo do encontro e um campo daquela regiao%s" % _poucos(campo_torto))
+
+	## Toda masmorra e GRUTA FECHADA, de rocha continua (referencia do cliente,
+	## 17/09/2026): paleta com `"rocha": true` e entorno "gruta". A primeira
+	## versao do Santuario saiu com a paleta de ruina, a ceu aberto, e lia como
+	## um campo de colunas — nada no estado estava errado, so a cara.
+	var ceu_aberto: Array[String] = []
+	for id4: String in Vilas.masmorras():
+		var b4: Dictionary = TerrainBuilder.BIOMAS.get(Vilas.bioma(id4), {})
+		if not bool(b4.get("rocha", false)) or String(b4.get("entorno", "")) != "gruta":
+			ceu_aberto.append("%s (%s)" % [id4, Vilas.bioma(id4)])
+	_ok(ceu_aberto.is_empty(), "toda masmorra e gruta fechada de rocha%s" % _poucos(ceu_aberto))
+
+	## NINGUEM nasce perto da entrada, e a distancia e a da VISTA do bicho mais
+	## uma casa. Foi defeito achado na captura: na Necropole um bicho nascia a
+	## uma casa da soleira, entao entrar na masmorra ja era comecar a batalha —
+	## o jogador nem via a caverna. E ninguem nasce nas duas fileiras da entrada,
+	## que e a faixa por onde se entra e se sai.
+	var perto_da_entrada: Array[String] = []
+	for id3: String in Vilas.masmorras():
+		var g2 := Vilas.grade(id3)
+		var ent2 := Vector2i(Vilas.obter(id3)["entrada"])
+		for b2: Dictionary in Vilas.bichos(id3):
+			var c2 := Vector2i(b2["cell"])
+			var dist := maxi(absi(c2.x - ent2.x), absi(c2.y - ent2.y))
+			if dist <= VilaCena.VISTA_BICHO or c2.y > g2.height - 4:
+				perto_da_entrada.append("%s/%s em %s (d=%d)" % [id3, b2["id"], c2, dist])
+	_ok(perto_da_entrada.is_empty(),
+		"nenhum bicho nasce a menos de cinco casas da entrada%s" % _poucos(perto_da_entrada))
+
+	## E o rodape de masmorra nao oferece conversa: nao ha com quem.
+	var cena0 := VilaCena.new()
+	add_child(cena0)
+	cena0.montar("forja_geleira", UnitFactory.do_personagem("Lu", 8))
+	## Ao NASCER o grupo esta de frente para a soleira, e a linha certa ali e a
+	## da saida; um passo para dentro e a linha passa a ser a do bicho. As duas
+	## sao cobradas, e nenhuma delas pode oferecer conversa: nao ha com quem.
+	## O nome ESCRITO na tarja, e nao o id. A captura pegou "forja_geleira" no
+	## alto da tela: o `MundoMapa` nao tem vila na regiao da masmorra, e a busca
+	## caia no id. Nada no estado estava errado — so na tela.
+	_ok(cena0.hud.nome_escrito() == Vilas.nome("forja_geleira"),
+		"a tarja da masmorra mostra o nome escrito — \"%s\"" % cena0.hud.nome_escrito())
+
+	var na_soleira := cena0.hud.dica_escrita()
+	cena0.andar_para(Vector2i(0, -1))
+	var dentro_da_cova := cena0.hud.dica_escrita()
+	_ok(na_soleira.contains("masmorra") and not na_soleira.contains("falar"),
+		"na soleira o rodape diz que se sai da masmorra — \"%s\"" % na_soleira)
+	_ok(dentro_da_cova.contains("bicho") and not dentro_da_cova.contains("falar"),
+		"e um passo dentro ele fala de bicho, e nao de conversa — \"%s\"" % dentro_da_cova)
+	cena0.queue_free()
+
+	## A cena montada: bicho na tela, ronda que anda, e o encontro pelos dois lados.
+	var lider := UnitFactory.do_personagem("Lu", 8)
+	var sem_boneco: Array[String] = []
+	var empilhados: Array[String] = []
+	var paradas: Array[String] = []
+	for id2: String in Vilas.masmorras():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id2, lider)
+		var quantos: int = (Vilas.bichos(id2) as Array).size()
+		if cena.celulas_dos_bichos().size() != quantos:
+			sem_boneco.append("%s: %d de %d" % [id2, cena.celulas_dos_bichos().size(), quantos])
+		var antes: Dictionary = cena.celulas_dos_bichos().duplicate()
+		var mexeu := false
+		for i in 12:
+			cena.rondar_conferencia()
+			var agora := cena.celulas_dos_bichos()
+			var vistas: Array[Vector2i] = []
+			for chave: String in agora:
+				var c: Vector2i = agora[chave]
+				if vistas.has(c):
+					empilhados.append("%s/%s em %s" % [id2, chave, c])
+				vistas.append(c)
+				if antes.get(chave, c) != c:
+					mexeu = true
+		if not mexeu:
+			paradas.append(id2)
+		cena.queue_free()
+	_ok(sem_boneco.is_empty(), "todo bicho declarado aparece como boneco na cena%s" % _poucos(sem_boneco))
+	_ok(paradas.is_empty(), "e a ronda tira os bichos do lugar%s" % _poucos(paradas))
+	_ok(empilhados.is_empty(), "sem dois bichos na mesma casa%s" % _poucos(empilhados))
+
+	## O ENCONTRO, dos dois lados. Andar para cima do bicho e o bicho andar para
+	## cima do grupo tem de dar na mesma coisa; se so um dos dois disparasse, o
+	## jogador aprenderia a empurrar o bicho de lado para atravessar de graca.
+	var pedidos: Array = []
+	var cena2 := VilaCena.new()
+	add_child(cena2)
+	cena2.montar("santuario_raizes", lider)
+	cena2.encontrou_inimigo.connect(
+		func(campo: String, grupo: Array) -> void: pedidos.append([campo, grupo]))
+	var primeiro: Dictionary = (Vilas.bichos("santuario_raizes") as Array)[0]
+	var onde := Vector2i(primeiro["cell"])
+	cena2.grade.remover(cena2._unidade)
+	cena2._unidade.cell = onde + Vector2i(0, 1)
+	cena2.grade.colocar(cena2._unidade, cena2._unidade.cell)
+	cena2.andar_para(Vector2i(0, -1))
+	_ok(pedidos.size() == 1, "andar para cima do bicho pede a batalha")
+	if pedidos.size() == 1:
+		_ok(String(pedidos[0][0]) == Vilas.campo_de("santuario_raizes")
+			and (pedidos[0][1] as Array) == (primeiro["grupo"] as Array),
+			"com o campo da masmorra e o grupo daquele bicho")
+	cena2.queue_free()
+
+	## A PERSEGUICAO, medida: o grupo fica parado a QUATRO casas do bicho, na
+	## fileira aberta, e a ronda tem quatro passos para chegar nele.
+	##
+	## A primeira versao deste teste punha o grupo na casa vizinha e pedia um
+	## encontro em oito rondas — e ele passava com a perseguicao DESLIGADA, por
+	## sorte de passo aleatorio. Um teste que passa sem o conserto nao esta
+	## medindo o conserto: de quatro casas, andar ao acaso nao chega.
+	var cena3 := VilaCena.new()
+	add_child(cena3)
+	cena3.montar("santuario_raizes", lider)
+	var pedidos2: Array = []
+	cena3.encontrou_inimigo.connect(
+		func(_c: String, _g: Array) -> void: pedidos2.append(1))
+	## A casa sai do DADO, e nao escrita a mao: os bichos ja mudaram de lugar uma
+	## vez (nasciam perto da entrada), e um teste com a casa decorada passa a
+	## medir uma caverna que nao existe mais.
+	var caminhante := Vector2i.ZERO
+	var grade0 := Vilas.grade("santuario_raizes")
+	for b3: Dictionary in Vilas.bichos("santuario_raizes"):
+		var c3 := Vector2i(b3["cell"])
+		var livre := true
+		for k in range(1, 5):
+			if not grade0.pisavel(c3 + Vector2i(k, 0)):
+				livre = false
+		if livre:
+			caminhante = c3
+			break
+	_ok(caminhante != Vector2i.ZERO,
+		"ha bicho com quatro casas livres a frente no Santuario, em %s" % caminhante)
+	cena3.grade.remover(cena3._unidade)
+	cena3._unidade.cell = caminhante + Vector2i(4, 0)
+	cena3.grade.colocar(cena3._unidade, cena3._unidade.cell)
+	for i2 in 4:
+		cena3.rondar_conferencia()
+	_ok(not pedidos2.is_empty(), "e o bicho ve o grupo a quatro casas, vem atras e alcanca")
+	cena3.queue_free()
+
+
+## A rua com a cara da foto que o cliente mandou (18/09/2026).
+##
+## Duas regras de desenho e uma de luz, todas medidas na foto:
+##   - a CALCADA ("." no mapa) corre colada nos predios, e o CALCAMENTO (",")
+##     fica no meio da rua. Quando as vilas cresceram (17/09) o miolo virou um
+##     laje so, e a rua passou a ler como patio;
+##   - a fachada e clara e a rua e cinza medio: valor minimo 0,60 na pedra do
+##     predio e 0,30 no calcamento. A paleta antiga punha a rua a 0,17 e a
+##     cidade saia de noite ao meio-dia.
+func _teste_a_rua_da_foto() -> void:
+	print("\n[a rua da foto]")
+	var calcada_solta: Array[String] = []
+	var calcamento_colado: Array[String] = []
+	for id: String in Vilas.ordem():
+		var mapa: Array = Vilas.obter(id)["mapa"]
+		var h := mapa.size()
+		var w := String(mapa[0]).length()
+		for y in range(h - 1):
+			for x in range(w):
+				var ch := String(mapa[y])[x]
+				if ch != "." and ch != ",":
+					continue
+				var predio := false
+				for dy in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						var xx: int = x + dx
+						var yy: int = y + dy
+						if xx >= 0 and yy >= 0 and xx < w and yy < h \
+								and "#H".contains(String(mapa[yy])[xx]):
+							predio = true
+				if ch == "." and not predio:
+					calcada_solta.append("%s (%d, %d)" % [id, x, y])
+				elif ch == "," and predio:
+					calcamento_colado.append("%s (%d, %d)" % [id, x, y])
+	_ok(calcada_solta.is_empty(), "toda calcada encosta num predio%s" % _poucos(calcada_solta))
+	_ok(calcamento_colado.is_empty(), "e o calcamento fica no meio da rua%s" % _poucos(calcamento_colado))
+
+	var escuras: Array[String] = []
+	for id2: String in Vilas.ordem():
+		var b: Dictionary = TerrainBuilder.BIOMAS.get(Vilas.bioma(id2), {})
+		var fachada: Color = b.get("parede", Color.BLACK)
+		var rua: Color = b.get("musgo_a", Color.BLACK)
+		if fachada.v < 0.60 or rua.v < 0.30:
+			escuras.append("%s/%s (fachada %.2f, rua %.2f)" % [
+				id2, Vilas.bioma(id2), fachada.v, rua.v])
+	_ok(escuras.is_empty(), "fachada clara e rua cinza medio, como na foto%s" % _poucos(escuras))
+
+	## A parede do fundo e FACHADA CONTINUA, e nao fileira de casinhas. Conta os
+	## predios de fileira montados de verdade na cena: tantos quantos predios
+	## vizinhos houver no fundo do mapa. Com a casa isolada, cada celula ganhava
+	## telhado e quina proprios e a rua virava prateleira de casinhas.
+	var sem_fileira: Array[String] = []
+	var lider := UnitFactory.do_personagem("Lu", 8)
+	for id3: String in ["ravena_praca", "pomar_alto", "porto_aurora"]:
+		var topo := String((Vilas.obter(id3)["mapa"] as Array)[0])
+		var esperado := 0
+		for x in topo.length():
+			var vizinho := (x > 0 and topo[x - 1] == "#") or (x < topo.length() - 1 and topo[x + 1] == "#")
+			if topo[x] == "#" and vizinho:
+				esperado += 1
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id3, lider)
+		var achadas := 0
+		for n: Node in cena.terreno.find_children("*", "Node3D", true, false):
+			if n.has_meta("fileira"):
+				achadas += 1
+		if achadas < esperado:
+			sem_fileira.append("%s: %d de %d" % [id3, achadas, esperado])
+		cena.queue_free()
+	_ok(sem_fileira.is_empty(), "o fundo da rua e fachada continua de pedra%s" % _poucos(sem_fileira))
+
+
+## Clicar no mapa-mundi escolhe a cidade ou a masmorra (cliente, 18/09/2026).
+##
+## No jogo normal o clique segue a MESMA regra da lista de destinos — estrada
+## direta, meio e provisao —, e para longe responde o motivo em vez de ir. No
+## modo livre (TESTES/MUNDO_LIVRE.bat) vai para qualquer lugar, inclusive uma
+## masmorra de outro bioma. E o marcador pintado e achado pelo ponto na tela,
+## que e o que o mouse entrega.
+func _teste_o_clique_no_mapa() -> void:
+	print("\n[o clique no mapa-mundi]")
+	var tela := MundoScreen.new()
+	add_child(tela)
+	var p := ProgressoMundo.inicial()
+	tela.livre = false
+	tela.abrir(p)
+	var inicio := p.regiao
+	var longe := "cidadela_cinza"
+	var motivo := tela.escolher(longe)
+	_ok(motivo != "" and p.regiao == inicio,
+		"no jogo normal, clicar longe nao teletransporta — \"%s\"" % motivo)
+	var perto := ""
+	for d: Dictionary in p.destinos():
+		if bool(d["pode"]):
+			perto = String(d["para"])
+			break
+	_ok(perto != "" and tela.escolher(perto) == "" and p.regiao == perto,
+		"clicar num destino com estrada aberta viaja ate ele (%s)" % perto)
+
+	var q := ProgressoMundo.inicial()
+	tela.livre = true
+	tela.abrir(q)
+	_ok(tela.escolher(longe) == "" and q.regiao == longe,
+		"no modo livre, clicar na masmorra de outro bioma vai direto")
+
+	tela._mapa.size = Vector2(800, 600)
+	var area := tela.retangulo_da_arte(tela._mapa.size)
+	var ponto := area.position + area.size * Vector2(MundoMapa.REGIOES[longe]["pos"])
+	_ok(tela.regiao_no_ponto(ponto + Vector2(3, -2)) == longe,
+		"o clique perto do marcador acha a regiao pintada ali")
+	tela.queue_free()
 
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.

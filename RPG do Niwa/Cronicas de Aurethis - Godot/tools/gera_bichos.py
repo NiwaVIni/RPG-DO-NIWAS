@@ -31,7 +31,7 @@ from PIL import Image
 import bicho_corpos as b1
 import bicho_corpos2 as b2
 from bicho_especies import ESPECIES, INIMIGOS
-from bicho_pincel import ALTURA_MAXIMA, CHAO, ESTATURA_HEROI
+from bicho_pincel import ALT, ALTURA_MAXIMA, CHAO, ESTATURA_HEROI, LARG
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, "art", "bichos")
@@ -79,24 +79,57 @@ def desenhar(nome, esp, indice, pose, vista, fase):
     return plano(esp, pose, vista, fase).desenhar(esp.get("contorno"))
 
 
-def celulas_de(nome, esp):
-    """Todas as células desta espécie: {indice: imagem}."""
-    saida = {}
-    for indice, pose, vista, fase in CELULAS_POSE:
-        saida[indice] = desenhar(nome, esp, indice, pose, vista, fase)
+## A meia largura que cabe numa célula de 256: 128 de cada lado do eixo, menos
+## dois pixels de respiro para o contorno não encostar na moldura.
+MEIA_LARGURA_MAXIMA = 126.0
+
+
+def largura_da_celula(meia):
+    """A célula mais estreita (múltiplo de 32, mínimo 256) onde o bicho cabe.
+
+    Primeiro tentei REDUZIR a espécie até caber em 256, e o pedido do cliente
+    foi junto: a wyrm ancestral caiu de 1,34 para 0,95 herói e a estrige para
+    0,39 — os monstros que ele queria maiores viraram os menores. A placa do
+    jogo tira a escala da ALTURA da célula (`UnitSprite3D.escala_da_placa`), então
+    alargar a célula não muda o tamanho do bicho: só para de cortar.
+    """
+    if meia <= MEIA_LARGURA_MAXIMA:
+        return LARG
+    return min(2 * LARG, int(-(-(2 * (meia + 2)) // 32)) * 32)
+
+
+def _todas(esp):
+    saida, maior = {}, 0.0
+    pedidos = [(i, p, v, f) for i, p, v, f in CELULAS_POSE]
     for vista in LINHA_DA_VISTA:
         for coluna, fase in enumerate(QUADROS):
-            saida[celula_da_caminhada(vista, coluna)] = desenhar(
-                nome, esp, 0, "andar", vista, fase)
-    return saida
+            pedidos.append((celula_da_caminhada(vista, coluna), "andar", vista, fase))
+    for indice, pose, vista, fase in pedidos:
+        cena = PLANOS[esp["plano"]](esp, pose, vista, fase)
+        cena.desenhar(esp.get("contorno"))
+        saida[indice] = cena.larga
+        maior = max(maior, cena.meia_largura)
+    return saida, maior
+
+
+def celulas_de(nome, esp):
+    """Todas as células desta espécie: {indice: imagem}.
+
+    Uma largura só para as 21 células: se cada quadro tivesse a sua, o eixo do
+    corpo continuaria no meio, mas a folha deixaria de ser uma folha.
+    """
+    largas, maior = _todas(esp)
+    w = largura_da_celula(maior)
+    x0 = (2 * LARG - w) // 2
+    return {i: img.crop((x0, 0, x0 + w, ALT)) for i, img in largas.items()}
 
 
 def medir(img):
-    """Altura desenhada e linha do pé, para conferir estatura e ancoragem."""
+    """Altura desenhada, linha do pé e se o desenho encostou no teto."""
     caixa = img.getbbox()
     if caixa is None:
-        return 0, 0
-    return caixa[3] - caixa[1], caixa[3]
+        return 0, 0, False
+    return caixa[3] - caixa[1], caixa[3], caixa[1] <= 0
 
 
 def gravar(nome, esp, relatorio):
@@ -104,9 +137,9 @@ def gravar(nome, esp, relatorio):
     celulas = celulas_de(nome, esp)
     for indice, img in celulas.items():
         img.save(os.path.join(PASTA, "%s_%d.png" % (nome, indice)))
-    alt, pe = medir(celulas[2])
+    alt, pe, cortado = medir(celulas[2])
     relatorio.append((nome, esp["plano"], alt, alt / ESTATURA_HEROI, pe,
-                      len(celulas)))
+                      len(celulas), cortado))
     return celulas
 
 
@@ -121,14 +154,55 @@ def folha_de_contato(destino, nomes=None, colunas=10):
     ## A célula inteira reduzida, e não recortada: recortar escondia justamente
     ## quem passa do quadro (os colossos saíam sem cabeça na folha e inteiros no
     ## jogo, que é a folha de contato mentindo).
-    larg, alt = 160, 200
+    imgs = [_celula_gravada(nome, 2) for nome in nomes]
+    ## Uma escala só para todas (a da célula de 256 em 160), e o ladrilho na
+    ## largura da célula MAIS larga: bicho de célula larga aparece inteiro e no
+    ## mesmo tamanho dos outros, e não espremido para caber.
+    k = 160.0 / LARG
+    larg = int(max(im.width for im in imgs) * k)
+    alt = int(ALT * k)
     folha = Image.new("RGBA", (larg * colunas, alt * linhas), (247, 247, 250, 255))
-    for i, nome in enumerate(nomes):
-        esp = ESPECIES[nome]
-        img = PLANOS[esp["plano"]](esp, "parado", "perfil", 0.0).desenhar(
-            esp.get("contorno")).resize((larg, alt), Image.LANCZOS)
-        folha.alpha_composite(img, (larg * (i % colunas), alt * (i // colunas)))
+    for i, img in enumerate(imgs):
+        img = img.resize((int(img.width * k), alt), Image.LANCZOS)
+        folha.alpha_composite(img, (larg * (i % colunas) + (larg - img.width) // 2,
+                                    alt * (i // colunas)))
     os.makedirs(os.path.dirname(destino), exist_ok=True)
+    folha.convert("RGB").save(destino)
+    return destino
+
+
+def _celula_gravada(nome, indice):
+    """A célula que o JOGO vai ler. A folha de contato e a escala saem do disco,
+    e não de um desenho refeito na hora: desenhar de novo pulava o encaixe na
+    largura, e a escala de 17/09 mostrava bichos que o jogo já não tinha."""
+    caminho = os.path.join(PASTA, "%s_%d.png" % (nome, indice))
+    if os.path.exists(caminho):
+        return Image.open(caminho).convert("RGBA")
+    return celulas_de(nome, ESPECIES[nome])[indice]
+
+
+## A fila da comparação de tamanho: do menor ao maior, com um herói no meio.
+FILA_DA_ESCALA = [
+    "bicho_larva_de_casca", "bicho_filhote_faminto", "bicho_vespa_batedora",
+    "bicho_lobo_nevoa", "bicho_chapeu_cinzento", "bicho_geleiforme", "HEROI",
+    "bicho_afogado_coral", "bicho_ossada_armada", "bicho_rompe_cais",
+    "bicho_fera_mare_ancestral", "bicho_colosso_ancestral", "bicho_wyrm_ancestral"]
+
+
+def escala(destino):
+    """Bichos ao lado de um herói, no mesmo chão e na mesma escala do jogo."""
+    from PIL import ImageDraw
+    larg = 176
+    folha = Image.new("RGBA", (larg * len(FILA_DA_ESCALA), 330), (250, 250, 252, 255))
+    ImageDraw.Draw(folha).line([(0, CHAO), (folha.width, CHAO)], fill=(210, 214, 222),
+                               width=2)
+    for i, nome in enumerate(FILA_DA_ESCALA):
+        if nome == "HEROI":
+            img = Image.open(os.path.join(RAIZ, "art", "importado",
+                                          "ronin_hd_v2_202.png")).convert("RGBA")
+        else:
+            img = _celula_gravada(nome, 2)
+        folha.alpha_composite(img, (larg * i - (img.width - larg) // 2, 0))
     folha.convert("RGB").save(destino)
     return destino
 
@@ -175,9 +249,11 @@ def conferir():
     for nome, esp in ESPECIES.items():
         if esp["plano"] not in PLANOS:
             erros.append("%s usa plano desconhecido %s" % (nome, esp["plano"]))
-        if esp["altura"] > ALTURA_MAXIMA:
-            erros.append("%s tem estatura %.0f px (o teto da célula é %.0f)"
-                         % (nome, esp["altura"], ALTURA_MAXIMA))
+        ## A estatura da espécie é a UNIDADE do desenho, não a altura dele: o
+        ## plano alado usa metade da unidade, o serpente três quartos. Medir a
+        ## unidade contra o teto da célula reprovava uma vespa-rainha que cabia
+        ## com folga. Quem cobra o teto é o relatório de `main`, que mede o
+        ## DESENHO (e é onde o corte apareceria).
     return erros, usos, repetidas
 
 
@@ -205,6 +281,7 @@ def main():
         return 0
     if args.folha:
         print(folha_de_contato(os.path.join(CAPTURAS, "bestiario.png")))
+        print(escala(os.path.join(CAPTURAS, "escala.png")))
         return 0
 
     nomes = [args.so] if args.so else sorted(ESPECIES)
@@ -215,12 +292,17 @@ def main():
     print()
     print("%-30s %-11s %6s %6s %5s %s" % ("espécie", "plano", "altura",
                                           "×herói", "pé", "células"))
-    for nome, plano, alt, mult, pe, n in relatorio:
-        aviso = "" if pe == CHAO else "  <-- pé fora da linha %d" % CHAO
+    for nome, plano, alt, mult, pe, n, cortado in relatorio:
+        aviso = ""
+        if pe != CHAO:
+            aviso += "  <-- pé fora da linha %d" % CHAO
+        if cortado or alt > ALTURA_MAXIMA:
+            aviso += "  <-- ENCOSTA NO TETO da célula"
         print("%-30s %-11s %6d %6.2f %5d %7d%s" % (nome, plano, alt, mult, pe, n, aviso))
     if not args.so:
         print()
         print(folha_de_contato(os.path.join(CAPTURAS, "bestiario.png")))
+        print(escala(os.path.join(CAPTURAS, "escala.png")))
     return 0
 
 
