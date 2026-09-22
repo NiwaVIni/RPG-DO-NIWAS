@@ -2277,20 +2277,41 @@ func _montar_predio(c: Vector2i) -> void:
 		_montar_objeto(c)
 		return
 	var no: Node3D = null
+	var giro := giro_para_dentro(c, grid.width, grid.height)
 	var eixo := _eixo_de_fileira(c)
+	var borda := c.x == 0 or c.y == 0 or c.x == grid.width - 1 or c.y == grid.height - 1
 	if eixo != Vector2i.ZERO:
 		var pos := c.x if eixo.x != 0 else c.y
 		no = Fachadas.montar_fileira(_b, _chave(c), int(pos / 3), pos % 3 == 0)
+	elif not borda and _com_fachada():
+		## Casa do MIOLO: terrea, e de frente para a rua que ela tem ao lado —
+		## e nao para o centro da grade, que num quarteirao pode ser a parede da
+		## casa vizinha.
+		no = Fachadas.montar_terrea(_b, _chave(c))
+		giro = _giro_para_a_rua(c, giro)
 	else:
 		no = Fachadas.montar(Fachadas.tipo_de(c), _b, _chave(c))
 	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
 		float(c.y) * TILE)
-	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
+	no.rotation.y = giro
 	_raiz_cenario.add_child(no)
 
 
 ## Uma peca de mobilia de rua. O tipo vem dos dados; celula "o" sem tipo dito
 ## recebe o marco, que e a peca mais neutra e a que menos chama atencao errada.
+## Para onde vira a casa do miolo: para a rua que ela tem ao lado, na ordem
+## sul, leste, oeste, norte. O sul vem primeiro porque e dali que a camera olha:
+## num quarteirao de duas fileiras, a de baixo mostra a frente e a de cima vira
+## para a rua de cima.
+func _giro_para_a_rua(c: Vector2i, padrao: float) -> float:
+	for par: Array in [[Vector2i(0, 1), 0.0], [Vector2i(1, 0), PI * 0.5],
+			[Vector2i(-1, 0), -PI * 0.5], [Vector2i(0, -1), PI]]:
+		var v: Vector2i = c + (par[0] as Vector2i)
+		if grid.dentro(v) and grid.pisavel(v):
+			return float(par[1])
+	return padrao
+
+
 ## O eixo da FILEIRA de predios em que esta celula esta, ou ZERO se ela e
 ## predio solto. So vale na borda da grade — o fundo da rua e as duas laterais
 ## —, que e onde a rua tem parede de predio; e so se ha predio vizinho ao longo

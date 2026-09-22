@@ -123,7 +123,8 @@ func _criar_no(setor: String, anel: int, i: int, n: int, spec: Array,
 	d["angulo"] = graus
 	d["pos"] = (NodeCatalog.posicao_pessoal(personagem, anel, i, n)
 		if personagem != "" else Vector2(sin(rad), -cos(rad)) * raio)
-	d["custo"] = NodeCatalog.custo_do_anel(personagem, anel)
+	d["custo"] = NodeCatalog.custo_do_no(personagem, anel,
+		(d.get("efeito", {}) as Dictionary).has("skill"))
 	_registrar(d)
 
 

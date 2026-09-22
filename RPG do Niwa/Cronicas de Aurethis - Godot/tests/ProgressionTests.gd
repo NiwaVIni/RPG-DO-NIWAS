@@ -878,10 +878,19 @@ func _teste_custo_de_bp_e_coerente() -> void:
 	var fora_da_tabela: Array[String] = []
 	for id in g.ordem:
 		var anel := int(g.no(id).get("anel", 0))
-		if g.custo(id) != int(NodeCatalog.CUSTO_POR_ANEL[anel]):
+		var esperado := int(NodeCatalog.CUSTO_POR_ANEL[anel])
+		## A TÉCNICA custa o dobro do atributo do mesmo anel (cliente, 19/09/2026).
+		if (g.no(id).get("efeito", {}) as Dictionary).has("skill"):
+			esperado *= NodeCatalog.MULTIPLICADOR_DE_HABILIDADE
+		if g.custo(id) != esperado:
 			fora_da_tabela.append(id)
-	_ok(fora_da_tabela.is_empty(), "todo nó custa o do seu anel%s" % (
+	_ok(fora_da_tabela.is_empty(), "todo nó custa o do seu anel, e a técnica o dobro%s" % (
 		"" if fora_da_tabela.is_empty() else " — fora: " + ", ".join(fora_da_tabela)))
+	## E a regra tem de valer de verdade, e nao so bater com a propria
+	## constante: se o multiplicador voltasse a 1, a conta acima passaria igual.
+	_ok(NodeCatalog.custo_do_no("", 2, true) > NodeCatalog.custo_do_no("", 2, false),
+		"a técnica custa mais que o atributo do mesmo anel (%d contra %d)" % [
+			NodeCatalog.custo_do_no("", 2, true), NodeCatalog.custo_do_no("", 2, false)])
 
 	var anterior := -1
 	var cresce := true
@@ -1194,23 +1203,41 @@ func _teste_tico_e_niwa_ficam_para_depois() -> void:
 ## Se o caminho mais curto ate ele custar mais BP do que o jogo da, aquele no
 ## nao e recompensa: e decoracao.
 ##
-## `pontos_totais` da `4 + nivel`. O teste mede o caminho mais barato do nucleo
-## ate o ultimo anel, por Dijkstra sobre o custo dos nos.
-func _teste_arvore_cabe_no_bp() -> void:
-	print("\n[a arvore cabe no BP que o jogo entrega]")
+## Ate 19/09/2026 este teste cobrava o contrario: que o remate coubesse no BP do
+## nivel 8, que e o nivel em que o grupo COMECA. O cliente pediu que avancar
+## custe batalha, e o teto mudou de lugar: o remate tem de ficar FORA do comeco
+## e DENTRO da campanha — o bestiario vai ate o nivel 22, e o nivel 20 e onde
+## o jogador ja enfrentou quase tudo.
+##
+## `pontos_totais` da `1 + nivel`, e a tecnica custa o dobro do atributo. O teste
+## mede o caminho mais barato do nucleo ate o ultimo anel, por Dijkstra.
+const NIVEL_DE_PARTIDA := 8
+const NIVEL_DO_FIM := 20
 
-	var teto := NodeCatalog.pontos_totais(8)
-	var caros: Array[String] = []
-	var pior := 0
+func _teste_arvore_cabe_no_bp() -> void:
+	print("
+[a arvore se conquista batalhando, e cabe na campanha]")
+
+	var teto := NodeCatalog.pontos_totais(NIVEL_DE_PARTIDA)
+	var fim := NodeCatalog.pontos_totais(NIVEL_DO_FIM)
+	var cedo: Array[String] = []
+	var tarde: Array[String] = []
+	var sem_primeira: Array[String] = []
 	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var g := ProgressionGraph.obter(quem)
 		var custo := _custo_ate_anel(g, NodeCatalog.ARVORE_ANEIS.size() - 1)
-		pior = maxi(pior, custo)
-		if custo > teto:
-			caros.append("%s custa %d" % [quem, custo])
-	_ok(caros.is_empty(),
-		"o remate de toda arvore cabe no BP do nivel 8 (pior: %d de %d)%s"
-		% [pior, teto, "" if caros.is_empty() else " — " + ", ".join(caros)])
+		if custo <= teto:
+			cedo.append("%s custa %d" % [quem, custo])
+		if custo > fim:
+			tarde.append("%s custa %d" % [quem, custo])
+		if _custo_ate_tecnica(g) > teto:
+			sem_primeira.append(quem)
+	_ok(sem_primeira.is_empty(), "a primeira técnica cabe no BP do nível %d (%d)%s" % [
+		NIVEL_DE_PARTIDA, teto, "" if sem_primeira.is_empty() else " — sem: " + ", ".join(sem_primeira)])
+	_ok(cedo.is_empty(), "o remate NÃO cabe no nível %d: é preciso batalhar%s" % [
+		NIVEL_DE_PARTIDA, "" if cedo.is_empty() else " — " + ", ".join(cedo)])
+	_ok(tarde.is_empty(), "e cabe até o nível %d (%d BP)%s" % [
+		NIVEL_DO_FIM, fim, "" if tarde.is_empty() else " — " + ", ".join(tarde)])
 
 	## E a arvore INTEIRA nao pode caber: se couber, nao ha escolha nenhuma.
 	var baratas: Array[String] = []
@@ -1223,6 +1250,26 @@ func _teste_arvore_cabe_no_bp() -> void:
 			baratas.append("%s soma %d" % [quem, total])
 	_ok(baratas.is_empty(), "e nenhuma arvore inteira cabe no BP do nivel 8%s" % (
 		"" if baratas.is_empty() else " — " + ", ".join(baratas)))
+
+
+## Caminho mais barato do nucleo ate a tecnica mais proxima.
+func _custo_ate_tecnica(g: ProgressionGraph) -> int:
+	var dist := {NodeCatalog.NUCLEO: 0}
+	var fila: Array[String] = [NodeCatalog.NUCLEO]
+	var melhor := 1 << 30
+	while not fila.is_empty():
+		fila.sort_custom(func(a, b): return int(dist[a]) < int(dist[b]))
+		var atual: String = fila.pop_front()
+		var d: int = dist[atual]
+		if (g.no(atual).get("efeito", {}) as Dictionary).has("skill"):
+			melhor = mini(melhor, d)
+			continue
+		for v: String in g.vizinhos(atual):
+			var nd: int = d + g.custo(v)
+			if nd < int(dist.get(v, 1 << 30)):
+				dist[v] = nd
+				fila.append(v)
+	return melhor
 
 
 ## Caminho mais barato do nucleo ate qualquer no de um anel.

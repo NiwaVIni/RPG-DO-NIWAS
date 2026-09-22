@@ -78,13 +78,14 @@ func _rodar() -> void:
 	vila._repor_na_casa(ao_lado)
 	await _esperar(2)
 	vila.andar_para(onde - ao_lado)
+	var vila_celula := vila.celula_do_grupo()
 	await _esperar(20)
 
 	var prep: CanvasLayer = cena.get("prep")
 	_ok(cena.get("_vila") == null, "encostar no bicho tira a masmorra de cena")
 	_ok(prep != null and prep.visible, "e abre a tela de PREPARACAO da batalha")
-	_ok(String(cena.get("_mapa_id")) == Vilas.campo_de(id),
-		"no campo da masmorra (%s)" % Vilas.campo_de(id))
+	_ok(String(cena.get("_mapa_id")) == "masmorra_" + id,
+		"no mapa da propria masmorra, e nao no campo fixo da regiao (%s)" % String(cena.get("_mapa_id")))
 	_foto("2_preparacao")
 
 	cena.call("_ao_confirmar_preparacao")
@@ -103,6 +104,39 @@ func _rodar() -> void:
 		em_campo.sort()
 		_ok(em_campo == esperados, "contra o grupo do bicho: %s" % [em_campo])
 	_foto("3_batalha")
+
+	## NO LUGAR do encontro (cliente, 22/09/2026): a batalha usa o mapa e a
+	## paleta da propria masmorra, e ninguem comeca colado em ninguem.
+	var ativo := TerrainMaps.ativo()
+	_ok(String(ativo.get("id", "")) == "masmorra_" + id,
+		"a batalha e no mapa da propria masmorra (%s)" % String(ativo.get("id", "")))
+	var terr: TerrainBuilder = cena.get("terreno")
+	_ok(terr != null and terr.bioma() == Vilas.bioma(id),
+		"com a paleta da masmorra (%s)" % (terr.bioma() if terr != null else "?"))
+	var casa_do_grupo := vila_celula
+	var colados := 0
+	if batalha != null:
+		for a: TacticalUnit in batalha.aliados:
+			for e: TacticalUnit in batalha.inimigos:
+				if maxi(absi(a.cell.x - e.cell.x), absi(a.cell.y - e.cell.y)) < 2:
+					colados += 1
+	_ok(colados == 0, "e ninguem comeca colado no inimigo (%d pares)" % colados)
+
+	## A VOLTA: vence e reaparece na masmorra, na mesma casa, sem o bicho.
+	cena.call("_ao_fim", true)
+	for i in 600:
+		await process_frame
+		if cena.get("_vila") != null:
+			break
+	await _esperar(20)
+	var de_volta: VilaCena = cena.get("_vila")
+	_ok(de_volta != null and de_volta.id == id, "vencer devolve o jogo para a masmorra")
+	if de_volta != null:
+		_ok(de_volta.celula_do_grupo() == casa_do_grupo,
+			"na casa em que o grupo estava (%s)" % de_volta.celula_do_grupo())
+		_ok(not de_volta.celulas_dos_bichos().has(String(bicho["id"])),
+			"e o bicho vencido nao esta mais la")
+	_foto("4_volta")
 	_sair()
 
 

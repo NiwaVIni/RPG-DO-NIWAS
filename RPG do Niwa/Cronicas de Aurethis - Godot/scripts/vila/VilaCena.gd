@@ -108,6 +108,12 @@ var _ronda := {}
 var _encontro := false
 ## O foco que acompanha o grupo numa masmorra. Nulo em vila e em sala.
 var _tocha: OmniLight3D = null
+## Os bichos desta masmorra que ja foram vencidos nesta descida: nao nascem de
+## novo. Quem monta a cena passa a lista (ver `TacticsScene`).
+var vencidos: Array = []
+## O ultimo encontro: qual bicho, onde ele estava e de onde saiu. E dele que sai
+## o mapa da batalha (ver `mapa_de_batalha`).
+var _ultimo_encontro := {}
 
 ## O bicho anda mais que o morador, e espera menos: ele nao esta cuidando da
 ## casa, esta rondando. Com a pausa do morador (1,6 a 4,2) a masmorra parecia
@@ -405,6 +411,8 @@ func _montar_gente() -> void:
 ## deixa de parecer com o primeiro.
 func _montar_bichos() -> void:
 	for b: Dictionary in Vilas.bichos(id):
+		if vencidos.has(String(b["id"])):
+			continue
 		var quais := UnitFactory.carregar_inimigos([String(b["bicho"])])
 		if quais.is_empty():
 			push_error("VilaCena: masmorra '%s' pede o bicho '%s', que nao existe" % [
@@ -802,11 +810,80 @@ func _conferir_encontro() -> bool:
 		## fora de cena e a batalha nunca aberta.
 		var b := Vilas.bicho_por_id(id, chave)
 		var grupo: Array = b.get("grupo", [String(sp.unidade.unit_name)])
+		_ultimo_encontro = {"bicho": chave, "cell": sp.unidade.cell,
+			"casa": Vector2i((_ronda[chave] as Dictionary).get("casa", sp.unidade.cell))
+				if _ronda.has(chave) else sp.unidade.cell}
 		_encontro = true
 		hud.dizer("%s vem para cima!" % String(sp.unidade.unit_name))
 		encontrou_inimigo.emit(Vilas.campo_de(id), grupo)
 		return true
 	return false
+
+
+## O bicho do ultimo encontro, ou "".
+func bicho_do_encontro() -> String:
+	return String(_ultimo_encontro.get("bicho", ""))
+
+
+## O MAPA DA BATALHA, tirado desta masmorra: o mesmo desenho, a mesma paleta, o
+## grupo onde o jogador esta e os inimigos do lado de onde o bicho veio.
+##
+## O encontro acontece com os dois na MESMA casa, entao a ancora dos inimigos nao
+## pode ser a casa do bicho — seria em cima do grupo. Ela e a casa de onde o
+## bicho SAIU para perseguir (a casa da ronda): os inimigos entram de cinco a nove
+## passos do grupo, pelo lado de la. O grupo fica a ate dois passos de onde esta.
+## Assim a batalha comeca com a distancia de uma batalha — ninguem colado em
+## ninguem — e no lugar exato em que o jogador estava andando.
+func mapa_de_batalha() -> Dictionary:
+	var v := Vilas.obter(id)
+	var origem := celula_do_grupo()
+	var ancora: Vector2i = _ultimo_encontro.get("casa", origem)
+	var dist := _passos_a_pe(origem)
+	var perto_do_grupo: Array[Vector2i] = []
+	var lado_do_bicho: Array[Vector2i] = []
+	for c: Vector2i in dist:
+		var d := int(dist[c])
+		if d <= 2:
+			perto_do_grupo.append(c)
+		## Cinco passos no MINIMO. Com tres, o ultimo do grupo (a dois passos)
+		## e o primeiro inimigo (a tres) saiam em casas vizinhas — a conferencia
+		## de ponta a ponta achou quatro pares colados no Santuario.
+		elif d >= 5 and d <= 9:
+			lado_do_bicho.append(c)
+	perto_do_grupo.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if int(dist[a]) != int(dist[b]):
+			return int(dist[a]) < int(dist[b])
+		return a.distance_squared_to(ancora) > b.distance_squared_to(ancora))
+	lado_do_bicho.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return a.distance_squared_to(ancora) < b.distance_squared_to(ancora))
+	return {
+		"id": "masmorra_" + id,
+		"nome": Vilas.nome(id),
+		"descricao": "A batalha no lugar do encontro.",
+		"bioma": Vilas.bioma(id),
+		"mapa": v["mapa"],
+		"aliados": perto_do_grupo.slice(0, 9),
+		"inimigos": lado_do_bicho.slice(0, 9),
+		"segredos": {},
+	}
+
+
+## Quantos passos a pe de `de` ate cada casa pisavel, com o mesmo degrau do
+## jogo. So as casas alcancaveis entram.
+func _passos_a_pe(de: Vector2i) -> Dictionary:
+	var dist := {de: 0}
+	var fila: Array[Vector2i] = [de]
+	while not fila.is_empty():
+		var a: Vector2i = fila.pop_front()
+		for d: Vector2i in BattleGrid.CARDEAIS:
+			var c := a + d
+			if dist.has(c) or not grade.dentro(c) or not grade.pisavel(c):
+				continue
+			if absi(grade.altura(c) - grade.altura(a)) > BattleGrid.DEGRAU_MAXIMO:
+				continue
+			dist[c] = int(dist[a]) + 1
+			fila.append(c)
+	return dist
 
 
 ## Um passo em TODO morador, agora, sem esperar relogio nem tween.

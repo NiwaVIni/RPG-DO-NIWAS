@@ -65,6 +65,7 @@ func _ready() -> void:
 	_teste_as_masmorras()
 	_teste_a_rua_da_foto()
 	_teste_o_clique_no_mapa()
+	_teste_a_batalha_no_lugar()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -2144,6 +2145,60 @@ func _teste_o_clique_no_mapa() -> void:
 	_ok(tela.regiao_no_ponto(ponto + Vector2(3, -2)) == longe,
 		"o clique perto do marcador acha a regiao pintada ali")
 	tela.queue_free()
+
+
+## A batalha de masmorra acontece NO LUGAR do encontro (cliente, 22/09/2026).
+##
+## Cobra, nas cinco masmorras: o mapa da batalha e o desenho e a paleta da
+## propria masmorra; o grupo entra perto de onde o jogador estava, e os inimigos
+## a cinco passos ou mais; todas as casas de entrada sao chao; e o bicho vencido
+## nao nasce de novo na mesma descida. A prova da tela inteira — preparacao,
+## batalha e volta — e `tools/ConfereEncontro.gd`.
+func _teste_a_batalha_no_lugar() -> void:
+	print("\n[a batalha no lugar do encontro]")
+	var lider := UnitFactory.do_personagem("Lu", 8)
+	var tortos: Array[String] = []
+	var colados: Array[String] = []
+	var poucos: Array[String] = []
+	for id: String in Vilas.masmorras():
+		var cena := VilaCena.new()
+		add_child(cena)
+		cena.montar(id, lider)
+		var primeiro: Dictionary = (Vilas.bichos(id) as Array)[0]
+		## O grupo NA CASA do bicho, que e como o encontro acontece de verdade.
+		## Com o grupo na entrada, longe dele, o teste passava mesmo com os
+		## inimigos a tres passos — a reversao mostrou que ele nao media nada.
+		cena._repor_na_casa(Vector2i(primeiro["cell"]))
+		cena._ultimo_encontro = {"bicho": String(primeiro["id"]),
+			"cell": Vector2i(primeiro["cell"]), "casa": Vector2i(primeiro["cell"])}
+		var m := cena.mapa_de_batalha()
+		if m["mapa"] != Vilas.obter(id)["mapa"] or String(m["bioma"]) != Vilas.bioma(id):
+			tortos.append("%s: mapa ou paleta de outro lugar" % id)
+		var g := Vilas.grade(id)
+		for c: Vector2i in m["aliados"] + m["inimigos"]:
+			if not g.pisavel(c):
+				tortos.append("%s: entrada em %s nao e chao" % [id, c])
+		if (m["aliados"] as Array).size() < 5 or (m["inimigos"] as Array).size() < 3:
+			poucos.append("%s (%d aliados, %d inimigos)" % [id,
+				(m["aliados"] as Array).size(), (m["inimigos"] as Array).size()])
+		for a: Vector2i in (m["aliados"] as Array).slice(0, 5):
+			for e: Vector2i in (m["inimigos"] as Array).slice(0, 3):
+				if maxi(absi(a.x - e.x), absi(a.y - e.y)) < 2:
+					colados.append("%s %s-%s" % [id, a, e])
+		cena.queue_free()
+	_ok(tortos.is_empty(), "a batalha usa o mapa e a paleta da propria masmorra%s" % _poucos(tortos))
+	_ok(poucos.is_empty(), "com lugar para o grupo e para os inimigos%s" % _poucos(poucos))
+	_ok(colados.is_empty(), "e ninguem comeca colado no inimigo%s" % _poucos(colados))
+
+	var cena2 := VilaCena.new()
+	var vencido := String((Vilas.bichos("santuario_raizes") as Array)[0]["id"])
+	cena2.vencidos = [vencido]
+	add_child(cena2)
+	cena2.montar("santuario_raizes", lider)
+	_ok(not cena2.celulas_dos_bichos().has(vencido)
+		and cena2.celulas_dos_bichos().size() == (Vilas.bichos("santuario_raizes") as Array).size() - 1,
+		"o bicho vencido nao nasce de novo na mesma descida")
+	cena2.queue_free()
 
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.

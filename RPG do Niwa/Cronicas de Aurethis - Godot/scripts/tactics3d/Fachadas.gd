@@ -224,6 +224,58 @@ static func _cano_na_borda(no: Node3D, alto: float) -> void:
 	_peca(no, st, RetroTexture.material(RetroTexture.laje(51, CANO)), "CanoDaBorda")
 
 
+## --- A casa TERREA dos quarteiroes (22/09/2026) --------------------------
+##
+## O predio do MIOLO da cidade: um andar so e o telhado. O cliente pediu mais
+## casas para a vila "parecer mais cidade", e as casas novas moram em
+## quarteiroes no meio da praca — entre a camera e o jogador. Predio alto ali
+## faria o que a rocha alta fazia no meio da gruta: esconderia quem anda atras
+## dele. Terreo, a casa conta como casa e deixa ver a rua de tras; a parede alta
+## de quatro andares fica so na borda (ver `montar_fileira`).
+static func montar_terrea(b: Dictionary, semente: int) -> Node3D:
+	var no := Node3D.new()
+	no.name = "Terrea"
+	no.set_meta("terrea", true)
+	var tom := (float(posmod(semente, 3)) - 1.0) * 0.06
+	var pedra := _pedra(b).lightened(tom) if tom > 0.0 else _pedra(b).darkened(-tom)
+	var veneziana: Color = VENEZIANAS[posmod(semente, VENEZIANAS.size())]
+
+	var corpo := LowPoly.abrir()
+	LowPoly.caixa(corpo, Vector3(0.0, PE_DIREITO * 0.5, 0.0), Vector3(0.96, PE_DIREITO, FUNDO),
+		UV, pedra)
+	_peca(no, corpo, RetroTexture.material(RetroTexture.cantaria(90, pedra)), "Pedra")
+
+	var friso := LowPoly.abrir()
+	var c := _cantaria(b)
+	LowPoly.caixa(friso, Vector3(0.0, 0.07, 0.02), Vector3(0.98, 0.14, FUNDO + 0.04), UV,
+		pedra.darkened(0.22))
+	_peca(no, friso, RetroTexture.material(RetroTexture.laje(91, c)), "Frisos")
+
+	## Telhado BAIXO, de meia agua curta, e nao o de quatro aguas da casa solta.
+	## Com o telhado alto a captura mostrou o morador da rua de tras sumindo
+	## atras do quarteirao — so o chapeu aparecia por cima das telhas.
+	var telha := LowPoly.abrir()
+	var t := _telha(b)
+	LowPoly.caixa(telha, Vector3(0.0, PE_DIREITO + 0.04, 0.02), Vector3(1.02, 0.08, FUNDO + 0.16),
+		UV, t.darkened(0.12))
+	LowPoly.tronco(telha, Vector3(0.0, PE_DIREITO + 0.16, 0.0), Vector3(1.0, 0.18, FUNDO + 0.10),
+		Vector2(0.92, 0.55), UV, t)
+	_peca(no, telha, RetroTexture.material(RetroTexture.telha(47, t)), "Telhado")
+	_terreo(no, b, String(TERREOS[posmod(semente, TERREOS.size())]), c)
+
+	var vao := LowPoly.abrir()
+	var moldura := LowPoly.abrir()
+	var folha := LowPoly.abrir()
+	## Uma janelinha de sotao no oitao, para a casa baixa nao ler como caixote.
+	_uma_janela(vao, moldura, folha, Vector3(0.30, PE_DIREITO * 0.62, FUNDO * 0.5), 0.0, c,
+		veneziana)
+	_peca(no, vao, RetroTexture.material(
+		RetroTexture.laje(48, Color(0.10, 0.10, 0.12))), "Vidros")
+	_peca(no, moldura, RetroTexture.material(RetroTexture.laje(49, c)), "Molduras")
+	_peca(no, folha, RetroTexture.material(RetroTexture.tabua(50, veneziana)), "Venezianas")
+	return no
+
+
 static func _pedra(b: Dictionary) -> Color:
 	return Color(b["parede"])
 

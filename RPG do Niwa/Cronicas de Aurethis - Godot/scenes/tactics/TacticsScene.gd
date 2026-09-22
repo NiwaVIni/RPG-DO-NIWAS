@@ -58,6 +58,13 @@ var mapa_mundi: MundoScreen = null
 var _vila: VilaCena = null
 ## Os inimigos que um encontro de masmorra trouxe, para a batalha seguinte.
 var _grupo_do_encontro: Array[String] = []
+## Para onde a batalha de masmorra VOLTA: {"id", "cell", "bicho"}. Vazio numa
+## batalha escolhida no mapa-mundi.
+var _volta_masmorra := {}
+## Os bichos ja vencidos em cada masmorra, nesta descida: id -> [ids de bicho].
+## Some quando o grupo sai da masmorra pela saida — descer de novo e encontrar
+## a gruta povoada outra vez.
+var _vencidos_na_masmorra := {}
 
 ## O campo que o jogador escolheu no mapa-mundi. Vazio = ninguem escolheu, e
 ## entao vale o padrao da cena.
@@ -2467,7 +2474,51 @@ func _ao_fim(vitoria: bool) -> void:
 	## vitoria, que so acontece depois de uma batalha inteira.
 	if _demo_auto and Snapshot.pedido():
 		Snapshot.capturar_e_sair(self)
+		return
+	if not _volta_masmorra.is_empty():
+		if vitoria:
+			await _animacao_de_vitoria()
+		_voltar_a_masmorra(vitoria)
 
+
+## Depois da batalha de masmorra, de volta para ela (cliente, 22/09/2026: "quando
+## acabar a batalha que volte para o mapa da dungeon em questao onde o jogador
+## esta explorando").
+##
+## Vitoria: o grupo reaparece na casa em que estava, e o bicho vencido nao nasce
+## mais nesta descida. Derrota: o grupo volta para a ENTRADA da masmorra, com o
+## bicho ainda la — perder nao pode deixar o jogador em cima de quem o venceu.
+## A animacao de vitoria, que e da ANIMACOES (cliente, 22/09/2026). O script
+## entra por caminho, e nao por class_name, para nao pedir --import; enquanto
+## ele nao existir, a batalha segue direto para a volta, com a comemoracao que
+## `_ao_fim` ja faz. Quando existir, ele toca aqui e so depois o jogo volta
+## para a masmorra.
+const ANIMACAO_VITORIA := "res://scripts/tactics3d/AnimacaoVitoria.gd"
+
+
+func _animacao_de_vitoria() -> void:
+	if not ResourceLoader.exists(ANIMACAO_VITORIA) or batalha == null:
+		return
+	var roteiro: Script = load(ANIMACAO_VITORIA)
+	if roteiro == null or not roteiro.has_method("tocar"):
+		return
+	var no: Object = roteiro.call("tocar", self, batalha.vivos(batalha.aliados),
+		batalha.exp_da_batalha, [])
+	if no != null and no.has_signal("terminou"):
+		await no.terminou
+
+
+func _voltar_a_masmorra(vitoria: bool) -> void:
+	var volta := _volta_masmorra
+	_volta_masmorra = {}
+	var id := String(volta["id"])
+	if vitoria and String(volta.get("bicho", "")) != "":
+		var lista: Array = _vencidos_na_masmorra.get(id, [])
+		lista.append(String(volta["bicho"]))
+		_vencidos_na_masmorra[id] = lista
+	_ao_escolher_vila(id)
+	if _vila != null and vitoria:
+		_vila._repor_na_casa(Vector2i(volta["cell"]))
 
 ## --- Acampamento e preparação ---
 
@@ -2538,6 +2589,7 @@ func _ao_escolher_vila(id: String) -> void:
 		hud.visible = false
 	_vila = VilaCena.new()
 	_vila.name = "Vila"
+	_vila.vencidos = _vencidos_na_masmorra.get(id, [])
 	add_child(_vila)
 	_vila.saiu.connect(_ao_sair_da_vila)
 	_vila.encontrou_inimigo.connect(_ao_encontrar_inimigo)
@@ -2554,6 +2606,15 @@ func _ao_escolher_vila(id: String) -> void:
 ## poder trocar ninguem — e a batalha de masmorra e justamente a que ele nao
 ## escolheu.
 func _ao_encontrar_inimigo(campo: String, grupo: Array) -> void:
+	## A batalha acontece NO LUGAR do encontro (cliente, 22/09/2026). O mapa sai
+	## da propria masmorra antes de ela ser desmontada, e e ele — e nao o campo
+	## fixo da regiao — que a preparacao vai abrir.
+	if _vila != null and Vilas.e_masmorra(_vila.id):
+		var aqui := _vila.mapa_de_batalha()
+		TerrainMaps.registrar(String(aqui["id"]), aqui)
+		campo = String(aqui["id"])
+		_volta_masmorra = {"id": _vila.id, "cell": _vila.celula_do_grupo(),
+			"bicho": _vila.bicho_do_encontro()}
 	if _vila != null:
 		_vila.queue_free()
 		_vila = null
@@ -2579,6 +2640,10 @@ func _lider_do_grupo() -> TacticalUnit:
 ## por ali e e para la que ele espera voltar. Devolver ao acampamento faria a
 ## visita a uma vila custar duas telas de caminho de volta.
 func _ao_sair_da_vila() -> void:
+	## Sair da masmorra pela saida repovoa a gruta: a proxima descida comeca
+	## cheia de novo.
+	if _vila != null and Vilas.e_masmorra(_vila.id):
+		_vencidos_na_masmorra.erase(_vila.id)
 	if _vila != null:
 		_vila.queue_free()
 		_vila = null

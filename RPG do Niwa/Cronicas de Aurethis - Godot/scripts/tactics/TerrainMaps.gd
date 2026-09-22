@@ -899,6 +899,21 @@ const ORDEM := [
 static var _ativo: Dictionary = VAELTHAR
 
 
+## Mapas de batalha montados NA HORA, fora da tabela fixa: id -> mapa.
+##
+## Existe para a batalha de masmorra (cliente, 22/09/2026: "quando eu encontrar
+## os inimigos eu nao vou ser teleportado para outra area, a batalha acontece no
+## mesmo local"). O mapa e o da propria masmorra, com o grupo onde o jogador
+## estava e os inimigos do lado do bicho — ver `VilaCena.mapa_de_batalha`. Ele
+## entra por aqui para a batalha continuar lendo mapa pelo mesmo `obter`, sem
+## saber de onde ele veio.
+static var _extras := {}
+
+
+static func registrar(id: String, mapa: Dictionary) -> void:
+	_extras[id] = mapa
+
+
 static func obter(id: String) -> Dictionary:
 	var escolhido := id
 	## Atalho de desenvolvimento: `-- --mapa covil` troca o campo sem editar a
@@ -907,7 +922,7 @@ static func obter(id: String) -> Dictionary:
 	var forcado := _forcado()
 	if forcado != "" and MAPAS.has(forcado):
 		escolhido = forcado
-	_ativo = MAPAS.get(escolhido, VAELTHAR)
+	_ativo = MAPAS.get(escolhido, _extras.get(escolhido, VAELTHAR))
 	return _ativo
 
 
@@ -930,7 +945,7 @@ static func ativo() -> Dictionary:
 
 
 static func existe(id: String) -> bool:
-	return MAPAS.has(id)
+	return MAPAS.has(id) or _extras.has(id)
 
 
 static func _forcado() -> String:

@@ -1719,6 +1719,16 @@ const PASSIVAS := {
 ## Custo em pontos por anel.
 const CUSTO_POR_ANEL := [0, 1, 1, 1, 2, 2, 3]
 
+## A HABILIDADE custa o dobro do nó de atributo do mesmo anel (cliente,
+## 19/09/2026: "que os jogadores tenham que batalhar para conseguir avançar").
+##
+## Antes daqui, as cinco técnicas de um herói custavam 10 BP somadas, e o grupo
+## entra em campo no nível 8 com 12: tudo estava comprado antes da primeira
+## luta. O atributo continua barato de propósito — ele é o que se compra
+## enquanto a próxima técnica não cabe, e é o que faz a espera render alguma
+## coisa em vez de ser só espera.
+const MULTIPLICADOR_DE_HABILIDADE := 2
+
 ## Distância entre anéis, em unidades de desenho. A tela normaliza depois.
 const RAIO_ANEL := 92.0
 
@@ -2195,6 +2205,12 @@ static func custo_do_anel(quem: String, anel: int) -> int:
 	return int(tabela[anel]) if anel >= 0 and anel < tabela.size() else int(tabela[-1])
 
 
+## O custo de UM nó: o do anel, e o dobro se ele ensina uma técnica.
+static func custo_do_no(quem: String, anel: int, ensina_habilidade: bool) -> int:
+	var base := custo_do_anel(quem, anel)
+	return base * MULTIPLICADOR_DE_HABILIDADE if ensina_habilidade else base
+
+
 static func posicao_pessoal(quem: String, anel: int, indice: int, quantidade: int) -> Vector2:
 	var perfil: Dictionary = FORMATOS_DE_GRID.get(quem, {})
 	var a := TAU * float(indice) / float(quantidade)
@@ -2341,5 +2357,10 @@ static func nome_da_trilha(id: String) -> String:
 
 ## Pontos que um personagem tem no total, pelo nível. Generoso o bastante para a
 ## primeira escolha acontecer logo, curto o bastante para ela custar algo.
+##
+## Um ponto por nível, mais um. Eram QUATRO a mais, e junto com a técnica barata
+## isso entregava a roda inteira de técnicas no nível 6 — abaixo do nível em
+## que o grupo começa. No nível 8 são 9 BP: a primeira técnica e um pouco de
+## atributo; o remate da roda chega perto do nível 18, depois de batalhar.
 static func pontos_totais(nivel: int) -> int:
-	return 4 + maxi(1, nivel)
+	return 1 + maxi(1, nivel)
