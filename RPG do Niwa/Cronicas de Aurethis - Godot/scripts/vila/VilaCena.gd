@@ -114,6 +114,9 @@ var vencidos: Array = []
 ## O ultimo encontro: qual bicho, onde ele estava e de onde saiu. E dele que sai
 ## o mapa da batalha (ver `mapa_de_batalha`).
 var _ultimo_encontro := {}
+## As celulas que `_abrir_vista_do_grupo` pediu da ultima vez: so repinta quando
+## o grupo muda de casa.
+var _ultima_vista: Array = []
 
 ## O bicho anda mais que o morador, e espera menos: ele nao esta cuidando da
 ## casa, esta rondando. Com a pausa do morador (1,6 a 4,2) a masmorra parecia
@@ -537,6 +540,7 @@ func _process(delta: float) -> void:
 	## nova reaparecia no primeiro quadro do giro e ficava atravessada na frente
 	## do comodo durante a varredura inteira.
 	terreno.mostrar_paredes(cam.angulo())
+	_abrir_vista_do_grupo()
 	if _tocha != null and is_instance_valid(_tocha):
 		_tocha.position = _lider.base_no_chao() + Vector3(0.0, 2.6, 0.6)
 
@@ -884,6 +888,26 @@ func _passos_a_pe(de: Vector2i) -> Dictionary:
 			dist[c] = int(dist[a]) + 1
 			fila.append(c)
 	return dist
+
+
+## As casas terreas que ficam ENTRE a camera e o grupo somem enquanto ele esta
+## atras delas: a casa uma ou duas fileiras ao sul do grupo, na coluna dele e nas
+## vizinhas. Sem isto, quem andava pela rua de tras de um quarteirao sumia atras
+## do telhado — a captura mostrou isso com um morador (so o chapeu aparecia).
+## Vale so para a casa do miolo: a parede alta da borda nunca fica entre a
+## camera e a rua.
+func _abrir_vista_do_grupo() -> void:
+	if terreno == null or _unidade == null:
+		return
+	var c := _unidade.cell
+	var ocultas: Array = []
+	for dy in [1, 2]:
+		for dx in [-1, 0, 1]:
+			ocultas.append(c + Vector2i(dx, dy))
+	if ocultas == _ultima_vista:
+		return
+	_ultima_vista = ocultas
+	terreno.ocultar_terreas(ocultas)
 
 
 ## Um passo em TODO morador, agora, sem esperar relogio nem tween.

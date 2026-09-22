@@ -2105,6 +2105,28 @@ func _teste_a_rua_da_foto() -> void:
 		cena.queue_free()
 	_ok(sem_fileira.is_empty(), "o fundo da rua e fachada continua de pedra%s" % _poucos(sem_fileira))
 
+	## Mais CASAS (cliente, 22/09/2026: "precisa parecer mais como cidade"): o
+	## miolo ganhou quarteiroes de casas terreas. Cobra que eles existam e que a
+	## casa entre a camera e o grupo SUMA quando o grupo passa atras dela —
+	## senao o quarteirao esconde o jogador (a captura pegou isso com um morador).
+	var cena4 := VilaCena.new()
+	add_child(cena4)
+	cena4.montar("ravena_praca", lider)
+	var terreas: Array = cena4.terreno._terreas.keys()
+	_ok(terreas.size() >= 8, "Campina do Sol tem quarteiroes de casas no miolo (%d casas)" % terreas.size())
+	var atras := Vector2i(-1, -1)
+	for tc: Vector2i in terreas:
+		var norte := tc + Vector2i(0, -1)
+		if cena4.grade.pisavel(norte) and not terreas.has(norte):
+			atras = norte
+			break
+	cena4._repor_na_casa(atras)
+	cena4._abrir_vista_do_grupo()
+	var casa_da_frente: Node3D = cena4.terreno._terreas.get(atras + Vector2i(0, 1))
+	_ok(casa_da_frente != null and not casa_da_frente.visible,
+		"e a casa do quarteirao que esconde o grupo some quando ele passa atras dela")
+	cena4.queue_free()
+
 
 ## Clicar no mapa-mundi escolhe a cidade ou a masmorra (cliente, 18/09/2026).
 ##

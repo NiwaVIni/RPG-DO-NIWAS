@@ -781,6 +781,8 @@ var _bioma := BIOMA_PADRAO
 ## Bioma pedido de fora por `definir_bioma`. Vazio = perguntar a `TerrainMaps`,
 ## que continua sendo o caminho de todo campo de batalha.
 var _bioma_pedido := ""
+## As casas terreas do miolo, por celula: e o que `ocultar_terreas` apaga.
+var _terreas := {}
 
 ## As quatro paredes de um interior, na ordem -Z, +X, +Z, -X. Vazio em qualquer
 ## cenario que nao seja sala.
@@ -2294,11 +2296,31 @@ func _montar_predio(c: Vector2i) -> void:
 	no.position = Vector3(float(c.x) * TILE, float(grid.altura(c)) * DEGRAU,
 		float(c.y) * TILE)
 	no.rotation.y = giro
+	if no.has_meta("terrea"):
+		_terreas[c] = no
 	_raiz_cenario.add_child(no)
 
 
 ## Uma peca de mobilia de rua. O tipo vem dos dados; celula "o" sem tipo dito
 ## recebe o marco, que e a peca mais neutra e a que menos chama atencao errada.
+## Some com as casas terreas destas celulas e mostra todas as outras.
+##
+## E a "parede que some" dos interiores, levada para a rua: a camera olha do
+## sul, e a casa de quarteirao que fica entre ela e o grupo esconderia o grupo
+## inteiro atras do telhado. Quem decide QUAIS somem e a `VilaCena`, que sabe
+## onde o grupo esta. Devolve quantas estao escondidas, para o teste conferir.
+func ocultar_terreas(celulas: Array) -> int:
+	var escondidas := 0
+	for c: Vector2i in _terreas:
+		var no: Node3D = _terreas[c]
+		if no == null or not is_instance_valid(no):
+			continue
+		no.visible = not celulas.has(c)
+		if not no.visible:
+			escondidas += 1
+	return escondidas
+
+
 ## Para onde vira a casa do miolo: para a rua que ela tem ao lado, na ordem
 ## sul, leste, oeste, norte. O sul vem primeiro porque e dali que a camera olha:
 ## num quarteirao de duas fileiras, a de baixo mostra a frente e a de cima vira
