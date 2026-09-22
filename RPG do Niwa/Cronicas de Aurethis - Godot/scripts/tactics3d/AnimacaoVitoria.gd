@@ -1,0 +1,172 @@
+extends CanvasLayer
+## Animação de vitória no fim da batalha (cliente, 22/09/2026, pelo DESIGNER MAPS).
+##
+## O TacticsScene carrega este arquivo por CAMINHO, e não por class_name, para
+## não pedir --import. Contrato combinado com o DIRETOR:
+##
+##   var no = load(caminho).call("tocar", cena, aliados_vivos, exp, espolio)
+##   await no.terminou
+##
+## Dura ~2,5 s e termina sozinha; Enter (ou clique) pula. Enquanto toca, os
+## heróis vivos fazem a comemoração que já existe no UnitSprite3D — a mesma
+## pose de vitória desenhada para cada um, e nada de pose nova aqui.
+##
+## Ritmo: o letreiro ESTOURA e assenta (a mesma gramática do `avisar` do HUD),
+## a EXP e o espólio entram em cascata logo depois, e tudo segura parado. Quem
+## ganhou a batalha precisa de tempo para ler, e não de mais movimento.
+
+signal terminou
+
+const DURACAO := 2.5
+## Enter que fechou a batalha não pode pular a vitória no mesmo quadro.
+const TRAVA_DO_PULO := 0.3
+const SAIDA := 0.25
+
+const OURO := Color(1.0, 0.86, 0.38)
+const CLARO := Color(0.96, 0.94, 0.86)
+const CONTORNO := Color(0.06, 0.05, 0.08)
+const FAIXA := Color(0.03, 0.035, 0.06, 0.72)
+
+var _tempo := 0.0
+var _saindo := false
+var _acabou := false
+var _raiz: Control
+var _letreiro: Label
+var _linhas: Array[Label] = []
+
+
+## Monta, liga e devolve o nó. `cena` é o TacticsScene: dele saem os sprites
+## (`_sprites`, TacticalUnit -> UnitSprite3D). Aceita qualquer Node, e sem
+## sprites a animação ainda roda, só sem a comemoração.
+static func tocar(cena: Node, aliados_vivos: Array, ganho := 0, espolio := []) -> Node:
+	var no: CanvasLayer = load("res://scripts/tactics3d/AnimacaoVitoria.gd").new()
+	no.layer = 60
+	no.process_mode = Node.PROCESS_MODE_ALWAYS
+	no._montar(ganho, espolio)
+	cena.add_child(no)
+	no._comemorar(cena, aliados_vivos)
+	no._entrar()
+	return no
+
+
+static func _texto_do_espolio(item: Variant) -> String:
+	if item is Dictionary:
+		var nome := String(item.get("nome", item.get("name", "")))
+		var qtd := int(item.get("qtd", item.get("quantidade", 1)))
+		return nome if qtd <= 1 else "%s ×%d" % [nome, qtd]
+	if item is Object and item.get("nome") != null:
+		return String(item.get("nome"))
+	return String(item)
+
+
+func _montar(ganho: int, espolio: Array) -> void:
+	_raiz = Control.new()
+	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.modulate.a = 0.0
+	add_child(_raiz)
+
+	var caixa := VBoxContainer.new()
+	caixa.alignment = BoxContainer.ALIGNMENT_CENTER
+	caixa.add_theme_constant_override("separation", 6)
+	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## A faixa escura atrás do texto: o campo de batalha continua à vista, mas
+	## o letreiro não briga com o chão claro nem com o céu. Fica no terço de
+	## CIMA: no fim da batalha a câmera enquadra os sobreviventes no centro, e a
+	## faixa no meio da tela tampava justamente quem estava comemorando.
+	var faixa := PanelContainer.new()
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = FAIXA
+	estilo.content_margin_top = 18
+	estilo.content_margin_bottom = 20
+	faixa.add_theme_stylebox_override("panel", estilo)
+	faixa.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	faixa.anchor_top = 0.19
+	faixa.anchor_bottom = 0.19
+	faixa.grow_vertical = Control.GROW_DIRECTION_BOTH
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(faixa)
+	faixa.add_child(caixa)
+
+	_letreiro = _rotulo("VITÓRIA", 64, OURO, 10)
+	caixa.add_child(_letreiro)
+	if ganho > 0:
+		_linhas.append(_rotulo("+%d EXP" % ganho, 26, CLARO, 6))
+	for item in espolio:
+		var texto := _texto_do_espolio(item)
+		if texto != "":
+			_linhas.append(_rotulo(texto, 22, CLARO, 5))
+	for l in _linhas:
+		l.modulate.a = 0.0
+		caixa.add_child(l)
+
+
+func _rotulo(texto: String, tamanho: int, cor: Color, contorno: int) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", tamanho)
+	l.add_theme_color_override("font_color", cor)
+	l.add_theme_color_override("font_outline_color", CONTORNO)
+	l.add_theme_constant_override("outline_size", contorno)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _comemorar(cena: Node, aliados_vivos: Array) -> void:
+	var sprites: Variant = cena.get("_sprites")
+	if not (sprites is Dictionary):
+		return
+	for u in aliados_vivos:
+		var sp: Variant = sprites.get(u, null)
+		if sp is Object and is_instance_valid(sp) and sp.has_method("comemorar"):
+			sp.comemorar()
+
+
+func _entrar() -> void:
+	## O pivô só existe depois do primeiro layout; sem esperar, a escala estoura
+	## a partir do canto esquerdo e o letreiro "voa" em vez de pulsar.
+	await get_tree().process_frame
+	if _acabou:
+		return
+	_letreiro.pivot_offset = _letreiro.size * 0.5
+	_letreiro.scale = Vector2(0.7, 0.7)
+
+	var tw := create_tween()
+	tw.tween_property(_raiz, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(_letreiro, "scale", Vector2(1.15, 1.15), 0.16).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_letreiro, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	for l in _linhas:
+		tw.tween_property(l, "modulate:a", 1.0, 0.14)
+		tw.tween_interval(0.06)
+
+
+func _process(delta: float) -> void:
+	_tempo += delta
+	if _tempo >= DURACAO:
+		_sair()
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if _tempo < TRAVA_DO_PULO:
+		return
+	var pula := ev.is_action_pressed("ui_accept")
+	if ev is InputEventMouseButton and ev.pressed:
+		pula = true
+	if pula:
+		get_viewport().set_input_as_handled()
+		_sair()
+
+
+## Pular e acabar sozinho passam pelo mesmo lugar, e o sinal sai uma vez só.
+func _sair() -> void:
+	if _saindo:
+		return
+	_saindo = true
+	var tw := create_tween()
+	tw.tween_property(_raiz, "modulate:a", 0.0, SAIDA)
+	await tw.finished
+	_acabou = true
+	terminou.emit()
+	queue_free()
