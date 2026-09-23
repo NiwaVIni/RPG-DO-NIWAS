@@ -107,6 +107,48 @@ const CORRIDA_VEL := 1.4
 ## O ativo respira mais forte, e é assim que se acha quem é a vez sem HUD.
 const BOB_ATIVO := 2.6
 
+## CICLO DE OITO QUADROS (pedido do cliente pelo Diretor, 22/09/2026: "a
+## caminhada ainda parece rígida e deslizando").
+##
+## O que estava errado, medido e não suposto:
+##   - o quadro seguia a FASE da casa (4 por casa), e o ciclo par tocava
+##     contato, passagem, passagem, contato: um desenho segurava o dobro do
+##     outro. O tempo entre quadros não era constante;
+##   - cada casa tinha um pulinho próprio (`ARCO_PASSO`) que não casava com
+##     nenhum pé tocando o chão;
+##   - a passada desenhada dos heróis mede 0,8 a 1,0 casa, e o jogo dava
+##     exatamente um passo por casa. O pé de apoio escorregava a diferença.
+##
+## Agora o quadro sai da DISTÂNCIA andada: um passo (meio ciclo, quatro
+## quadros) cobre `ArteImportada.passada_em_casas` — a passada medida no
+## próprio desenho. Com velocidade constante o tempo entre quadros é constante
+## por construção, e o pé de apoio fica onde pisou. A ordem dos oito quadros é
+## a do pedido: contato → recuo → passagem → elevação, uma perna e a outra.
+const QUADROS_DO_CICLO := 8
+## Quem ainda não tem a folha de oito (heróis, NPCs, o gerador de gente) toca a
+## de quatro que já tem, com cada desenho segurado DOIS quadros iguais: 0,0,1,1,
+## 2,2,3,3. É a mesma cadência do ciclo de oito, sem inventar desenho.
+const PASSO_PARA_FOLHA_DE_QUATRO := ["andar_a", "andar_a", "salto", "salto",
+	"andar_b", "andar_b", "salto2", "salto2"]
+const CORRIDA_PARA_FOLHA_DE_QUATRO := ["correr_a", "correr_a", "correr_ar", "correr_ar",
+	"correr_b", "correr_b", "correr_ar", "correr_ar"]
+## O freio de quem não tem o quadro próprio: um último contato, segurado.
+const FREIO_DA_FOLHA_DE_QUATRO := "andar_a"
+## Quanto o quadro de freio segura antes do parado.
+const FREIO_SEG := 0.10
+## Correndo, o passo é mais longo que andando — é o que separa correr de andar
+## depressa. 1,3 vezes a passada medida.
+const CORRIDA_PASSADA := 1.3
+## Sobe-desce do corpo para quem NÃO tem o ciclo de oito: baixo no recuo, alto
+## na elevação. Na folha de oito ele já vem desenhado, e somar os dois dobrava.
+const SOBE_DESCE := 0.016
+## Voo da corrida: os dois pés fora do chão na elevação. Tem de ser do motor,
+## para todos — a placa reassenta o pé na última linha de cada célula, então um
+## desenho no ar dentro da célula voltaria para o chão.
+const VOO_DA_CORRIDA := 0.040
+## Balanço do peso para o lado da perna de apoio, trocando a cada passo.
+const PESO_DE_LADO := 0.026
+
 ## Casas por segundo. Subiu de 5,2: a caminhada estava correta e lenta, e
 ## num tático ela acontece dezenas de vezes por batalha — cada décimo a
 ## mais vira espera acumulada. A fluídez veio dos quadros a mais, não de
@@ -122,7 +164,11 @@ const VEL_PASSO := 4.6
 ## o jogo usa 1.
 ## Metade do original (0,075) a pedido do cliente (17/09/2026): o balanço já
 ## está no desenho da caminhada, e o pulinho inteiro saltitava de lado.
-const ARCO_PASSO := 0.0375
+##
+## ZERADO em 22/09/2026 com o ciclo de oito: o sobe-desce passou a seguir o pé
+## (`SOBE_DESCE`, recuo e elevação), e um pulinho por CASA não casa com passo
+## nenhum. A constante fica porque as ferramentas de filme ainda a leem.
+const ARCO_PASSO := 0.0
 ## Quanto tempo o quadro de caminhada segura depois de um passo ENCADEADO (seta
 ## segurada). Se o passo seguinte começa dentro dele, a passada continua; se não,
 ## o boneco para. Ver `andar`.
@@ -188,6 +234,17 @@ var _emenda := 0.0
 ## Fase do passo atual, de 0 a 1 dentro da casa que está sendo cruzada.
 ## É daqui que sai o quadro da caminhada.
 var _passo_t := 0.0
+## Distância andada no ciclo, em casas, e o ponto de referência da troca de
+## andar para correr (ver `_fase_do_ciclo`).
+var _ciclo_dist := 0.0
+var _ciclo_ref_dist := 0.0
+var _ciclo_ref_fase := 0.0
+var _ciclo_corre := false
+## Casas andadas em sequência pela seta (vila): a partir de
+## `CASAS_PARA_CORRER` a caminhada livre também vira corrida.
+var _casas_seguidas := 0
+var _arq_ciclo := "?"
+var _ciclo_alvo := 0.0
 ## Alterna a cada casa, para a perna que lidera trocar de um passo para o
 ## outro. Sem isto o personagem manca: sempre o mesmo pé à frente.
 var _passo_par := true
@@ -464,7 +521,6 @@ func andar(rota: Array, encadeado := false) -> void:
 	## lugares (turno do jogador, turno da IA, entrada em campo) que teriam de
 	## concordar entre si para sempre.
 	_correndo = rota.size() - 1 >= CASAS_PARA_CORRER
-	var vel := VEL_PASSO * (CORRIDA_VEL if _correndo else 1.0)
 	## PASSADA CONTÍNUA (cliente, 17/09/2026: "movimentos laterais mais fluidos").
 	##
 	## Pela seta o jogo anda UMA casa por chamada. Cada chamada recomeçava o ciclo
@@ -477,7 +533,17 @@ func andar(rota: Array, encadeado := false) -> void:
 	_emenda = 0.0
 	if not continua:
 		_proximo_par = true
-		definir_pose("correr_a" if _correndo else "andar_a")
+		_casas_seguidas = 0
+		_ciclo_dist = 0.0
+		_ciclo_alvo = 0.0
+		_ciclo_ref_dist = 0.0
+		_ciclo_ref_fase = 0.0
+		_ciclo_corre = false
+		definir_pose(pose_do_ciclo(0, false))
+	## Andando livre pela seta, quem segura o passo começa a correr.
+	if encadeado:
+		_casas_seguidas += 1
+		_correndo = _casas_seguidas > CASAS_PARA_CORRER
 	var tw := create_tween()
 
 	## Antecipação da partida: agacha um instante antes do primeiro passo.
@@ -487,11 +553,25 @@ func andar(rota: Array, encadeado := false) -> void:
 		tw.tween_property(self, "_esmaga", Vector2(1.10, 0.90), 0.05).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(self, "_esmaga", Vector2.ONE, 0.04).set_trans(Tween.TRANS_SINE)
 
+	var ultimo := rota.size() - 1
 	for i in range(1, rota.size()):
 		var origem: Vector3 = terreno.topo(rota[i - 1])
 		var destino: Vector3 = terreno.topo(rota[i])
 		var passo: Vector3 = destino - origem
+		## parado → andar → correr → andar → parar: numa rota de corrida a
+		## primeira e a última casa são de CAMINHADA. Quem arranca correndo e
+		## para correndo não acelera nem freia, só liga e desliga.
+		var corre_aqui := _correndo and (encadeado or (i > 1 and i < ultimo))
+		var vel := VEL_PASSO * (CORRIDA_VEL if corre_aqui else 1.0)
 		var tempo := passo.length() / vel
+		var plano := Vector2(passo.x, passo.z).length()
+		## Arranque e chegada: a primeira metade da primeira casa acelera e a
+		## última metade da última desacelera. Em curva quadrática a velocidade
+		## na emenda só casa com a do trecho reto se a metade durar o DOBRO —
+		## e como o quadro sai da distância, o pé continua preso ao chão enquanto
+		## o corpo ganha e perde velocidade.
+		var arranca := i == 1 and not continua
+		var chega := i == ultimo and not encadeado
 		var degrau := absf(passo.y) > 0.01
 		## Subir degrau custa mais tempo que andar no plano — dá peso ao relevo.
 		if degrau:
@@ -504,6 +584,7 @@ func andar(rota: Array, encadeado := false) -> void:
 		var par := _proximo_par
 		_proximo_par = not _proximo_par
 		tw.tween_callback(func():
+			_trocar_modo_do_ciclo(corre_aqui)
 			## NINGUÉM vira durante a caminhada.
 			##
 			## Virava a cada passo, e num caminho que contorna obstáculo isso
@@ -527,8 +608,14 @@ func andar(rota: Array, encadeado := false) -> void:
 		## Primeira metade: sobe. O horizontal segue LINEAR de propósito —
 		## suavizar as pontas de cada célula faria a caminhada engasgar a
 		## cada tile em vez de correr por cima da rota inteira.
-		tw.tween_property(self, "_base", meio, tempo * 0.5).set_trans(Tween.TRANS_LINEAR)
-		tw.parallel().tween_property(self, "_arco", alto, tempo * 0.5) \
+		var t1 := tempo * (1.0 if arranca else 0.5)
+		var d0 := _ciclo_alvo
+		_ciclo_alvo += plano
+		var trans1 := Tween.TRANS_QUAD if arranca else Tween.TRANS_LINEAR
+		tw.tween_property(self, "_base", meio, t1).set_trans(trans1).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "_ciclo_dist", d0 + plano * 0.5, t1) \
+			.from(d0).set_trans(trans1).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "_arco", alto, t1) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		## Subindo, o corpo se ESTICA. É o que faz a escalada aparecer também na
 		## arte desenhada.
@@ -546,34 +633,42 @@ func andar(rota: Array, encadeado := false) -> void:
 		## tem e o motivo de ele estar proibido no ataque.
 		if degrau and passo.y > 0.0:
 			tw.parallel().tween_property(self, "_esmaga", Vector2(0.95, 1.06),
-				tempo * 0.5).set_trans(Tween.TRANS_SINE)
+				t1).set_trans(Tween.TRANS_SINE)
 		## A fase do passo anda JUNTO com a travessia, metade a metade. É ela
 		## que sorteia o quadro da perna (ver `_atualizar_pose`); amarrada ao
 		## deslocamento e não ao relógio, atravessar escombro — que custa o
 		## dobro e demora o dobro — sai com o mesmo número de passadas.
-		tw.parallel().tween_property(self, "_passo_t", 0.5, tempo * 0.5) \
+		tw.parallel().tween_property(self, "_passo_t", 0.5, t1) \
 			.from(0.0).set_trans(Tween.TRANS_LINEAR)
 		## Segunda metade: desce. A escalada acaba no topo do arco — daí para
 		## baixo o corpo já está por cima do degrau e volta a andar.
 		tw.tween_callback(func(): _escalando = false)
-		tw.tween_property(self, "_base", destino, tempo * 0.5).set_trans(Tween.TRANS_LINEAR)
-		tw.parallel().tween_property(self, "_arco", 0.0, tempo * 0.5) \
+		var t2 := tempo * (1.0 if chega else 0.5)
+		var trans2 := Tween.TRANS_QUAD if chega else Tween.TRANS_LINEAR
+		tw.tween_property(self, "_base", destino, t2).set_trans(trans2).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(self, "_ciclo_dist", d0 + plano, t2) \
+			.set_trans(trans2).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(self, "_arco", 0.0, t2) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		## E volta ao normal ao pousar em cima do degrau. Sem esta volta o
 		## estiramento se acumularia degrau após degrau e a unidade chegaria ao
 		## alto da encosta esticada.
 		if degrau and passo.y > 0.0:
 			tw.parallel().tween_property(self, "_esmaga", Vector2.ONE,
-				tempo * 0.5).set_trans(Tween.TRANS_SINE)
-		tw.parallel().tween_property(self, "_passo_t", 1.0, tempo * 0.5) \
+				t2).set_trans(Tween.TRANS_SINE)
+		tw.parallel().tween_property(self, "_passo_t", 1.0, t2) \
 			.set_trans(Tween.TRANS_LINEAR)
 
 	## Chegada: amortece. O corpo achata contra o chão e volta com uma
 	## sobra elástica, que é o que diz que ele PAROU em vez de o tween ter
 	## simplesmente acabado.
+	##
+	## Mais brando desde 22/09/2026 (era 1,13 × 0,87 com volta elástica): a
+	## chegada agora já desacelera e passa pelo quadro de FREIO, e o achatamento
+	## forte em cima disso lia como borracha.
 	if not encadeado:
-		tw.tween_property(self, "_esmaga", Vector2(1.13, 0.87), 0.05).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
-		tw.tween_property(self, "_esmaga", Vector2.ONE, 0.17).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "_esmaga", Vector2(1.05, 0.95), 0.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_property(self, "_esmaga", Vector2.ONE, 0.10).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
 		_andando = false
 		_correndo = false
@@ -581,8 +676,75 @@ func andar(rota: Array, encadeado := false) -> void:
 		if encadeado:
 			_emenda = EMENDA
 		else:
-			definir_pose("parado")
+			## O FREIO entra AQUI, e nao antes do amortecimento de chegada:
+			## enquanto o corpo ainda chegava ele contava como caminhada, e a
+			## ordem saia andar -> parado -> freio. Agora e o primeiro quadro de
+			## quem ja parou de andar, e o parado vem quando ele solta.
+			definir_pose(pose_de_freio(), FREIO_SEG)
 		animacao_terminou.emit())
+
+
+## O arquétipo que decide a folha do ciclo (guardado: é lido a cada quadro).
+func _arquetipo_do_ciclo() -> String:
+	if _arq_ciclo == "?":
+		_arq_ciclo = ArteImportada.arquetipo_de(unidade) if unidade != null else ""
+	return _arq_ciclo
+
+
+## Passos andados desde a largada, em PASSOS (meio ciclo cada).
+func _fase_do_ciclo() -> float:
+	return _ciclo_ref_fase + (_ciclo_dist - _ciclo_ref_dist) / _passada_atual()
+
+
+func _passada_atual() -> float:
+	var p := ArteImportada.passada_em_casas(_arquetipo_do_ciclo())
+	return p * (CORRIDA_PASSADA if _ciclo_corre else 1.0)
+
+
+## Troca andar ↔ correr SEM saltar de quadro: a fase continua de onde estava e
+## só o comprimento do passo muda dali em diante.
+func _trocar_modo_do_ciclo(corre: bool) -> void:
+	if corre == _ciclo_corre:
+		return
+	## A fase continua de onde estava, mas ENCAIXADA na fronteira do quadro
+	## seguinte (um quadro é um quarto de passo). Sem isso a troca caía no meio
+	## de um quadro, o passo novo o cortava, e aparecia um desenho de uma tela
+	## só no meio da corrida — foi assim que a conferência achou "ritmo
+	## desigual" em 28 unidades, com a caminhada inteira certa.
+	_ciclo_ref_fase = ceilf(_fase_do_ciclo() * 4.0) / 4.0
+	_ciclo_ref_dist = _ciclo_dist
+	_ciclo_corre = corre
+
+
+## Qual quadro do ciclo de oito está na tela agora (0..7).
+func quadro_do_ciclo() -> int:
+	return int(fposmod(_fase_do_ciclo(), 2.0) * 4.0) % QUADROS_DO_CICLO
+
+
+## O nome da pose do quadro `n` do ciclo para ESTA unidade: a célula própria
+## de oito quando a folha existe, e a folha de quatro que ela já tem quando não.
+func pose_do_ciclo(n: int, correndo: bool) -> String:
+	var arq := _arquetipo_do_ciclo()
+	if correndo and ArteImportada.tem_ciclo(arq, true):
+		return "corre_%d" % n
+	if ArteImportada.tem_ciclo(arq, false):
+		return "passo_%d" % n
+	## Correndo SEM folha de corrida (os heróis e os NPCs, até o Codex entregar):
+	## vale a folha de andar, com os quatro desenhos dela e a cadência da
+	## corrida. A tabela de corrida antiga usava só três das quatro colunas —
+	## a passagem entrava duas vezes e a quarta coluna nunca aparecia —, e o
+	## desenho repetido ficava o dobro do tempo na tela. A conferência mediu
+	## isso em cinco heróis: "corrida com desenhos de 3 a 7 telas".
+	##
+	## Isto NÃO é a corrida definitiva: correr com a folha de andar é o que o
+	## cliente recusou. É o que dá para tocar sem inventar desenho, e sai assim
+	## que `CODEX_PEDIDO_CAMINHADA_8Q_E_NPCS.md` chegar.
+	return String(PASSO_PARA_FOLHA_DE_QUATRO[n % QUADROS_DO_CICLO])
+
+
+func pose_de_freio() -> String:
+	return "freio" if ArteImportada.tem_ciclo(_arquetipo_do_ciclo(), false) \
+		else FREIO_DA_FOLHA_DE_QUATRO
 
 
 ## O ataque físico, medido quadro a quadro no vídeo de referência.
@@ -1045,12 +1207,21 @@ func _process(delta: float) -> void:
 	## Fora da escalada: subir degrau é um gesto só, com o arco próprio, e
 	## quicar em cima dele faria a subida tremer. E fora de pose presa, pelo
 	## mesmo motivo que o balanço parado sai do golpe.
+	##
+	## Desde 22/09/2026 segue o CICLO, e não a casa: dentro de um passo, 0 é o
+	## contato, 0,25 o recuo (o corpo mais baixo), 0,5 a passagem e 0,75 a
+	## elevação (o mais alto). O peso vai para o lado da perna de apoio e troca
+	## a cada passo.
 	var passo_corpo := Vector3.ZERO
 	if _andando and not _escalando and _pose_presa <= 0.0:
-		var onda := sin(_passo_t * TAU)
-		passo_corpo.y = absf(onda) * PASSO_QUIQUE
+		var fase_passo := _fase_do_ciclo()
+		var p := fposmod(fase_passo, 1.0)
+		if _ciclo_corre:
+			passo_corpo.y = maxf(0.0, sin((p - 0.5) * TAU)) * VOO_DA_CORRIDA
+		elif not ArteImportada.tem_ciclo(_arquetipo_do_ciclo(), false):
+			passo_corpo.y = (0.5 - 0.5 * cos((p - 0.25) * TAU)) * SOBE_DESCE
 		var lado := Vector3(-_dir_passo.z, 0.0, _dir_passo.x)
-		passo_corpo += lado * onda * PASSO_BALANCO
+		passo_corpo += lado * sin(fase_passo * PI) * PESO_DE_LADO
 
 	## O balanço parado NÃO levanta o corpo (cliente, 13/09/2026: "os personagens
 	## flutuam no chão quando estão parados"). Subindo a placa inteira, os PÉS
@@ -1313,6 +1484,10 @@ func _atualizar_pose(delta: float) -> void:
 		if _emenda > 0.0:
 			return
 		_proximo_par = true
+		_casas_seguidas = 0
+		## Soltou a seta: o último pé chega (freio) e só então o parado.
+		definir_pose(pose_de_freio(), FREIO_SEG)
+		return
 	var alvo := ""
 	if _andando:
 		## No alto do arco o quadro é o de SALTO, com as duas pernas
@@ -1330,11 +1505,7 @@ func _atualizar_pose(delta: float) -> void:
 			## é UM gesto, e não um trecho de caminhada com o quadro sorteado.
 			alvo = "escalar"
 		else:
-			var q := clampi(int(_passo_t * float(QUADROS_POR_PASSO)), 0, QUADROS_POR_PASSO - 1)
-			var ciclo: Array = CICLO_PAR if _passo_par else CICLO_IMPAR
-			if _correndo:
-				ciclo = CICLO_CORRIDA_PAR if _passo_par else CICLO_CORRIDA_IMPAR
-			alvo = ciclo[q]
+			alvo = pose_do_ciclo(quadro_do_ciclo(), _ciclo_corre)
 	elif _guarda:
 		## Segurando a posição: mesma cadência do repouso, outra postura. O
 		## respiro continua porque uma guarda congelada lê como jogo travado, e

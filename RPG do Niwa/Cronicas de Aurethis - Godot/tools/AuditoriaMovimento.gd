@@ -302,7 +302,8 @@ func _andar_pela_seta(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int)
 			paradas += 1
 	await _quadros(30)
 	return {"paradas": paradas, "poses": poses.keys(),
-		"alterna": poses.has("salto2") or poses.has("andar_b2") or poses.has("correr_ar")}
+		"alterna": poses.has("salto2") or poses.has("andar_b2") or poses.has("correr_ar")
+			or poses.has("passo_5") or poses.has("corre_5")}
 
 
 func _andar(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictionary:
@@ -343,7 +344,8 @@ func _andar(s: UnitSprite3D, u: TacticalUnit, f: Vector2i, casas: int) -> Dictio
 		if s._vista != String(esperado[0]) or s._espelhado != bool(esperado[1]):
 			vista_errada += 1
 	var terminou := not s.andando()
-	await _quadros(3)
+	## O freio (22/09/2026) segura um quadro antes do parado.
+	await _quadros(3 + ceili(UnitSprite3D.FREIO_SEG * 60.0))
 	var topo := _terreno.topo(fim)
 	var chegou := s._base.distance_to(topo) < 0.01 \
 		and Vector2(s.position.x, s.position.z).distance_to(Vector2(topo.x, topo.z)) < 0.05

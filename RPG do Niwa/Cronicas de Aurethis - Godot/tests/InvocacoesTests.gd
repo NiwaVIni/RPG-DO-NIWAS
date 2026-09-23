@@ -19,6 +19,7 @@ var _falhou := 0
 func _ready() -> void:
 	_teste_tabela_bate_com_o_manifesto()
 	_teste_roda_do_lucca_inteira_invoca()
+	_teste_kit_do_lucca_e_so_invocacao()
 	_teste_nomes_trocados_pelo_cliente()
 	_teste_recortes()
 	_teste_placa_assenta_e_espelha()
@@ -119,6 +120,33 @@ func _teste_roda_do_lucca_inteira_invoca() -> void:
 			fora.append(id)
 	_ok(fora.is_empty(), "nenhuma criatura presa a habilidade fora da roda do Lucca%s" % (
 		"" if fora.is_empty() else " — " + ", ".join(fora)))
+
+
+func _teste_kit_do_lucca_e_so_invocacao() -> void:
+	print("\n[o Lucca entra em campo so com invocacoes, e o Atacar de todo mundo]")
+	## Cliente, 22/09/2026: "no kit e na rede dele ficam so as invocacoes e 1
+	## ataque basico". A roda ja era so invocacao; o que sobrava era o que a
+	## fabrica somava por fora — a assinatura (Pagina Errada) e a habilidade da
+	## ancora. Cobrado na unidade montada, que e o que o menu de campo mostra.
+	var novo := UnitFactory.do_personagem("Lucca", 8)
+	_ok(novo.skills.is_empty(),
+		"de rede intocada ele nao tem habilidade nenhuma alem do Atacar (%d)" % novo.skills.size())
+
+	var cheio := CharacterProgress.inicial("Lucca", 40)
+	cheio.adquiridos.assign(ProgressionGraph.obter("Lucca").ordem)
+	var u := UnitFactory.do_personagem("Lucca", 40, cheio)
+	var intrusas: Array[String] = []
+	for s: TacticalSkill in u.skills:
+		if not Invocacoes.tem(s.id):
+			intrusas.append(s.id)
+	_ok(u.skills.size() == 16 and intrusas.is_empty(),
+		"com a roda inteira sao as 16 invocacoes e nada mais (%d)%s" % [u.skills.size(),
+			"" if intrusas.is_empty() else " — sobrou: " + ", ".join(intrusas)])
+
+	## E a regra e so dele: os outros continuam abrindo o menu pela assinatura.
+	var outro := UnitFactory.do_personagem("Niwa", 8)
+	_ok(not outro.skills.is_empty() and outro.skills[0].id == Identidades.assinatura("Niwa").id,
+		"e a Niwa continua com a assinatura dela na primeira linha")
 
 
 func _teste_nomes_trocados_pelo_cliente() -> void:

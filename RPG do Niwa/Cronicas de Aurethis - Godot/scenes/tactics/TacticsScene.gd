@@ -174,7 +174,7 @@ func _ready() -> void:
 	_demo_andar = OS.get_cmdline_user_args().has("--demo-andar")
 	_demonstracao = OS.get_cmdline_user_args().has("--demonstracao")
 	## Demo e captura NUNCA escrevem no save do jogador. Um roteiro de
-	## conferência gasta BP, troca slot e reordena a party; rodar a captura
+	## conferência anda na rede, troca slot e reordena a party; rodar a captura
 	## não pode custar a build de ninguém. De quebra, partir sempre da
 	## sugestão inicial deixa as capturas iguais entre execuções.
 	if _modo_conferencia() or _demonstracao:
@@ -673,9 +673,7 @@ func _montar_batalha() -> void:
 	## batalha como reserva chamável, não como unidade em campo.
 	var reservas: Array[TacticalUnit] = []
 	for nome in _loadout.banco():
-		reservas.append(UnitFactory.do_personagem(
-			nome, _loadout.nivel,
-			_loadout.progresso_de(nome), _loadout.arma_de(nome)))
+		reservas.append(_loadout.unidade(nome))
 	var inimigos := _grupo_inimigo()
 
 	batalha = TacticsBattle.new()
@@ -1210,7 +1208,7 @@ func _entrar_menu() -> void:
 	## descrição, logo abaixo, que é onde ela sempre esteve.
 	itens.append({"id": "trocar", "texto": "Trocar",
 		"ativo": pode_trocar, "nota": nota_troca if not pode_trocar else "turno"})
-	## "Ver rede", e não "Rede": daqui não se gasta BP. A build inteira é
+	## "Ver rede", e não "Rede": daqui não se anda nela. A build inteira é
 	## montada na preparação, antes de a batalha começar, e em campo o
 	## jogador só confere o que escolheu.
 	itens.append({"id": "rede", "texto": "Ver rede", "ativo": true,
@@ -1317,8 +1315,8 @@ func _ao_navegar_menu(id: String) -> void:
 		"rede":
 			_previa_do_menu(null, false)
 			hud.mostrar_descricao("Ver rede",
-				"Mostra a rede de habilidades. Gastar BP só no acampamento.",
-				"%d BP guardados" % _loadout.progresso_de(u.unit_name).pontos())
+				"Mostra a rede de habilidades. Andar nela só no acampamento.",
+				"%d níveis de grid guardados" % _loadout.progresso_de(u.unit_name).pontos())
 		"aguardar":
 			_previa_do_menu(null, false)
 			hud.mostrar_descricao("Aguardar", "Encerra o turno segurando a posição.", "")
@@ -2382,7 +2380,7 @@ func _executar_habilidade_ia(u: TacticalUnit, s: TacticalSkill, centro: Vector2i
 
 ## --- Fim ---
 
-## O EXP da batalha vira nível do grupo, e o nível vira BP.
+## O que a batalha rendeu entra no save: EXP, AP, moedas, esferas e drops.
 ##
 ## Só na VITÓRIA: perder não paga. Sem isso o jogador aprenderia que dá para
 ## moer meio grupo inimigo, morrer de propósito e voltar mais forte, e a
@@ -2392,21 +2390,39 @@ func _executar_habilidade_ia(u: TacticalUnit, s: TacticalSkill, centro: Vector2i
 ## porque o jogo fechou de um jeito que o save não esperava é a perda que
 ## ninguém perdoa.
 func _guardar_recompensa() -> void:
-	var ganho := batalha.exp_da_batalha
-	if ganho <= 0 or _loadout == null:
+	if _loadout == null:
 		return
-	var subiu := _loadout.ganhar_exp(ganho)
+	## Tudo que a vitoria rende sai de UMA conta (`espolio_da_vitoria`) e entra
+	## por UMA porta (`receber_espolio`): EXP do grupo, AP de quem lutou,
+	## moedas, esferas e o que o chefe deixou. Cliente, 22/09/2026.
+	var espolio := batalha.espolio_da_vitoria()
+	var quem: Array[String] = []
+	for u: TacticalUnit in batalha.vivos(batalha.aliados):
+		quem.append(u.unit_name)
+	var r := _loadout.receber_espolio(espolio, quem)
 	_loadout.salvar()
-	await get_tree().create_timer(0.9).timeout
-	hud.anunciar_turno("+%d EXP para o grupo" % ganho, Color(0.92, 0.76, 0.92))
-	if subiu <= 0:
+	if int(r["exp"]) <= 0 and int(r["moedas"]) <= 0:
 		return
-	## A subida de nível do GRUPO ganha anúncio separado, e diz o que ela vale em
-	## BP: "nível 9" sozinho não significa nada para quem ainda não entendeu que o
-	## nível é o que abre a rede.
-	await get_tree().create_timer(1.0).timeout
-	hud.anunciar_turno("Nível do grupo %d · +%d BP para cada slot" % [
-		_loadout.nivel, subiu], Color(1.0, 0.88, 0.45))
+	await get_tree().create_timer(0.9).timeout
+	hud.anunciar_turno("+%d EXP · +%d AP · +%s" % [int(r["exp"]), int(r["ap"]),
+		Economia.quanto(int(r["moedas"]))], Color(0.92, 0.76, 0.92))
+	if int(r["esferas"]) > 0:
+		await get_tree().create_timer(0.9).timeout
+		hud.anunciar_turno("Esferas recolhidas: %d" % int(r["esferas"]),
+			Color(0.72, 0.92, 1.0))
+	if not (r["itens"] as Array).is_empty():
+		await get_tree().create_timer(0.9).timeout
+		hud.anunciar_turno("O chefe deixou: %s" % ", ".join(r["itens"]),
+			Color(1.0, 0.86, 0.60))
+	if int(r["niveis"]) > 0:
+		## O nivel de grid ganha anuncio proprio: e ele que abre a rede, e
+		## "+120 AP" sozinho nao diz a ninguem que da para andar no tabuleiro.
+		await get_tree().create_timer(1.0).timeout
+		hud.anunciar_turno("+%d nível de grid para quem lutou" % int(r["niveis"]),
+			Color(1.0, 0.88, 0.45))
+	if int(r["subiu"]) > 0:
+		await get_tree().create_timer(1.0).timeout
+		hud.anunciar_turno("Nível do grupo %d" % _loadout.nivel, Color(1.0, 0.88, 0.45))
 
 
 func _ao_fim(vitoria: bool) -> void:
@@ -2675,7 +2691,7 @@ func _voltar_ao_acampamento() -> void:
 ## camada acima da preparação, então voltar dela cai de volta na lista em
 ## vez de cair na batalha que ainda nem começou.
 ## Abre a rede DESTRAVADA, a partir do acampamento. É o único caminho em
-## que o jogador gasta BP: dentro da batalha ela abre em consulta.
+## que o jogador anda na rede: dentro da batalha ela abre em consulta.
 ## O baú deste personagem.
 func _abrir_bau_de(quem: String) -> void:
 	bau.abrir(_loadout, quem)

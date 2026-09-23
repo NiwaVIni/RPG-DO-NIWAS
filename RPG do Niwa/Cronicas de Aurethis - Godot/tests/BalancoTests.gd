@@ -53,6 +53,12 @@ func _ready() -> void:
 	_teste_cada_espirito_tem_o_proprio_elemento()
 	_teste_o_bestiario_conjura_as_tres_coisas()
 	_teste_a_barreira_do_inimigo_nao_cura()
+	_teste_o_inimigo_paga_e_deixa_esfera()
+	_teste_a_loja_e_de_cada_cidade()
+	_teste_a_vitoria_entrega_tudo()
+	_teste_o_inimigo_escala_pela_regiao()
+	_teste_o_chefe_tem_segundo_ato()
+	_teste_o_elite_conjura()
 	_teste_todo_chefe_tem_assinatura()
 	_teste_o_chefe_nao_age_sempre_por_ultimo()
 	_teste_o_mini_chefe_nao_cai_como_bicho_comum()
@@ -443,6 +449,379 @@ func _teste_o_bestiario_conjura_as_tres_coisas() -> void:
 		"" if sem_mp.is_empty() else " — " + ", ".join(sem_mp)))
 
 
+## --- A economia de 22/09/2026 ------------------------------------------------
+
+## Cada inimigo derrubado paga em moeda e deixa uma esfera. É o pedido do
+## cliente, e é o que liga a batalha às duas compras do jogo: o balcão e a rede.
+func _teste_o_inimigo_paga_e_deixa_esfera() -> void:
+	print("\n[todo bicho derrubado paga em moeda e deixa esfera]")
+	var sem_moeda: Array[String] = []
+	var escrito_a_mao: Array[String] = []
+	var sem_esfera: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if Economia.moedas_de(ed) < 1:
+			sem_moeda.append(ed.enemy_name)
+		## A ficha não escreve o valor: quem decide é a conta, para o bestiário
+		## inteiro. Ver `EnemyData.moedas`.
+		if ed.moedas >= 0:
+			escrito_a_mao.append(ed.enemy_name)
+		if Esferas.de_inimigo(ed).is_empty():
+			sem_esfera.append(ed.enemy_name)
+	_ok(sem_moeda.is_empty(), "todo inimigo paga pelo menos uma moeda%s" % (
+		"" if sem_moeda.is_empty() else " — " + ", ".join(sem_moeda)))
+	_ok(escrito_a_mao.is_empty(), "e nenhum tem o valor escrito na ficha%s" % (
+		"" if escrito_a_mao.is_empty() else " — " + ", ".join(escrito_a_mao)))
+	_ok(sem_esfera.is_empty(), "e todo inimigo deixa uma esfera%s" % (
+		"" if sem_esfera.is_empty() else " — " + ", ".join(sem_esfera)))
+
+	## O chefe é o fim do trecho: paga mais que o bicho comum mais caro.
+	var maior_comum := 0
+	var menor_chefe := 1 << 30
+	for ed2: EnemyData in _fichas:
+		if Bestiario.papel_de(ed2) == Bestiario.CHEFE:
+			menor_chefe = mini(menor_chefe, Economia.moedas_de(ed2))
+		elif Bestiario.papel_de(ed2) != Bestiario.MINI_CHEFE:
+			maior_comum = maxi(maior_comum, Economia.moedas_de(ed2))
+	_ok(menor_chefe > maior_comum,
+		"o chefe mais barato (%d) paga mais que o bicho comum mais caro (%d)" % [
+			menor_chefe, maior_comum])
+
+	## A esfera sai do que o bicho É: quem aguenta deixa Defesa, quem corre
+	## deixa Velocidade, e quem é raro ou chefe deixa a de Habilidade, que é a
+	## que abre técnica.
+	var sem_habilidade: Array[String] = []
+	for ed3: EnemyData in _fichas:
+		if not Bestiario.papel_de(ed3) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE, Bestiario.RARO]:
+			continue
+		if not Esferas.de_inimigo(ed3).has(Esferas.HABILIDADE):
+			sem_habilidade.append(ed3.enemy_name)
+	_ok(sem_habilidade.is_empty(),
+		"chefe, mini-chefe e raro deixam a Esfera de Habilidade%s" % (
+			"" if sem_habilidade.is_empty() else " — sem: " + ", ".join(sem_habilidade)))
+	var comum_com_habilidade: Array[String] = []
+	for ed5: EnemyData in _fichas:
+		if Bestiario.papel_de(ed5) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE, Bestiario.RARO]:
+			continue
+		if Esferas.de_inimigo(ed5).has(Esferas.HABILIDADE):
+			comum_com_habilidade.append(ed5.enemy_name)
+	_ok(comum_com_habilidade.is_empty(),
+		"e o bicho comum NÃO deixa: é ela que abre técnica%s" % (
+			"" if comum_com_habilidade.is_empty() else " — " + ", ".join(comum_com_habilidade)))
+	var tipos_de_atributo := {}
+	for ed4: EnemyData in _fichas:
+		if Bestiario.papel_de(ed4) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE, Bestiario.RARO]:
+			continue
+		for tipo2: String in Esferas.de_inimigo(ed4):
+			tipos_de_atributo[tipo2] = true
+	_ok(tipos_de_atributo.size() >= 3,
+		"e o bestiário comum deixa %d tipos diferentes de esfera" % tipos_de_atributo.size())
+
+	## O nome da moeda mora num lugar só, e é placeholder até o cliente batizar.
+	_ok(Economia.quanto(1) == "1 %s" % Economia.NOME_DA_MOEDA
+		and Economia.quanto(2) == "2 %s" % Economia.NOME_DA_MOEDA_PLURAL,
+		"o nome da moeda sai de `Economia`, no singular e no plural")
+	_ok(Lojas.preco("provisao") == Economia.preco("provisao")
+		and Economia.preco("gibao_de_couro") > 0 and Economia.preco("esfera_habilidade") > 0,
+		"e a tabela de preços cobre provisão, equipamento e esfera")
+	_ok(Economia.preco("erva_vaelthar") == 0 and not Lojas.pode_vender("erva_vaelthar"),
+		"a erva que cura continua fora do balcão (só o Reger cura)")
+
+
+## A loja é de cada CIDADE, com estoque e preço próprios — e o NÍVEL de cada
+## uma fica em branco até o cliente dizer qual é inicial e qual é avançada.
+func _teste_a_loja_e_de_cada_cidade() -> void:
+	print("\n[cada cidade tem o balcão dela, e o nível em branco]")
+	var decididas: Array[String] = []
+	var sem_tabela: Array[String] = []
+	for cidade: String in Lojas.POR_CIDADE:
+		if Lojas.nivel_da_cidade(cidade) != Lojas.NIVEL_A_DEFINIR:
+			decididas.append(cidade)
+	for vila: String in Vilas.VILAS:
+		var tem_loja := false
+		for n: Dictionary in (Vilas.VILAS[vila] as Dictionary).get("npcs", []):
+			tem_loja = tem_loja or n.has("loja")
+		if tem_loja and not Lojas.POR_CIDADE.has(vila):
+			sem_tabela.append(vila)
+	_ok(decididas.is_empty(), "nenhuma cidade tem nível decidido: é do cliente%s" % (
+		"" if decididas.is_empty() else " — " + ", ".join(decididas)))
+	_ok(sem_tabela.is_empty(), "toda vila com lojista está na tabela%s" % (
+		"" if sem_tabela.is_empty() else " — " + ", ".join(sem_tabela)))
+
+	var qualquer := String(Lojas.POR_CIDADE.keys()[0])
+	var lista := Lojas.itens_da_cidade(qualquer)
+	_ok(lista.has(Esferas.FORCA) and lista.has("gibao_de_couro"),
+		"o balcão vende esfera e equipamento, e não só provisão")
+	var cura: Array[String] = []
+	for cidade2: String in Lojas.POR_CIDADE:
+		for item: String in Lojas.itens_da_cidade(cidade2):
+			if not Lojas.pode_vender(item):
+				cura.append("%s: %s" % [cidade2, item])
+	_ok(cura.is_empty(), "e nenhuma cidade vende o que não pode ser vendido%s" % (
+		"" if cura.is_empty() else " — " + ", ".join(cura)))
+
+	## Prateleira contada: o que sai não volta, e fica gravado por cidade.
+	var p := ProgressoMundo.inicial()
+	p.moedas = 9999
+	var contado := "gibao_de_couro"
+	var antes := Lojas.restam(p, qualquer, contado)
+	_ok(antes > 0, "o gibão tem estoque contado nesta cidade (%d)" % antes)
+	_ok(Lojas.comprar_em(p, qualquer, contado) == "", "comprou um")
+	_ok(Lojas.restam(p, qualquer, contado) == antes - 1,
+		"e a prateleira desceu (%d)" % Lojas.restam(p, qualquer, contado))
+	var outra := String(Lojas.POR_CIDADE.keys()[1])
+	_ok(Lojas.restam(p, outra, contado) == antes,
+		"a loja da outra cidade continua cheia: o estoque é DELA")
+	_ok(Lojas.restam(p, qualquer, "provisao") == Lojas.ILIMITADO,
+		"e a provisão nunca acaba")
+	while Lojas.comprar_em(p, qualquer, contado) == "":
+		pass
+	_ok(Lojas.comprar_em(p, qualquer, contado) == "Acabou por aqui." and p.moedas > 0,
+		"quando acaba, o balcão diz e não cobra")
+
+	## O preço da cidade manda; sem ele, vale a tabela geral.
+	_ok(Lojas.preco_em(qualquer, "provisao") == Economia.preco("provisao"),
+		"sem preço próprio, a cidade cobra o da tabela")
+
+
+## O que a vitória rende chega ao grupo inteiro: EXP, AP, moeda, esfera e o que
+## o chefe deixou. O caminho do drop de chefe existe HOJE, com a tabela vazia.
+func _teste_a_vitoria_entrega_tudo() -> void:
+	print("\n[a vitória entrega EXP, AP, moeda, esfera e o que o chefe deixou]")
+	var l := PartyLoadout.sugestao()
+	var b := TacticsBattle.new(99)
+	var heroi := UnitFactory.do_personagem("Lu", 8)
+	var bicho := UnitFactory.do_inimigo(load(PASTA + "Eco_Comum.tres") as EnemyData)
+	var outro := UnitFactory.do_inimigo(load(PASTA + "Trapaceiro_Comum.tres") as EnemyData)
+	b.iniciar("vaelthar", [heroi], [bicho, outro])
+	_ok(b.espolio_da_vitoria()["moedas"] == 0,
+		"com os bichos de pé, a vitória não rende nada")
+	bicho.hp = 0.0
+	outro.hp = 0.0
+	var espolio := b.espolio_da_vitoria()
+	var esperado := Economia.moedas_de(bicho.source as EnemyData) \
+		+ Economia.moedas_de(outro.source as EnemyData)
+	_ok(int(espolio["moedas"]) == esperado,
+		"derrubados, pagam a soma das duas fichas (%d)" % int(espolio["moedas"]))
+	_ok(int(espolio["ap"]) > 0 and int(espolio["exp"]) > 0, "e rendem AP e EXP")
+
+	var moedas_antes := l.mundo.moedas
+	var ap_antes := l.progresso_de("Lu").ap_total
+	var parado := l.progresso_de("Tico").ap_total
+	espolio["itens"] = ["cota_de_malha", Esferas.HABILIDADE, "pedra_brasa"]
+	var r := l.receber_espolio(espolio, ["Lu"])
+	_ok(l.mundo.moedas == moedas_antes + int(espolio["moedas"]), "a moeda entra no bolso do grupo")
+	_ok(l.progresso_de("Lu").ap_total == ap_antes + int(espolio["ap"]),
+		"o AP vai para quem lutou")
+	_ok(l.progresso_de("Tico").ap_total == parado, "e não para quem ficou no banco")
+	_ok(int(r["esferas"]) > 0 and Esferas.quantas(l.esferas, Esferas.HABILIDADE) > 0,
+		"as esferas entram na bolsa do grupo")
+	_ok(l.estoque("cota_de_malha") == 1 and int(l.mundo.bolsa.get("pedra_brasa", 0)) == 1,
+		"e o que o chefe deixou vai para o baú e para a bolsa")
+
+	## A tabela de drops foi aprovada inteira em 22/09/2026: os dez chefes, e
+	## nenhum nome inventado — chave errada é drop que nunca cai e ninguém vê.
+	var sem_drop: Array[String] = []
+	var id_morto: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if Bestiario.papel_de(ed) != Bestiario.CHEFE:
+			continue
+		if Espolio.do_chefe(ed).is_empty():
+			sem_drop.append(ed.enemy_name)
+	for nome: String in Espolio.DE_CHEFE:
+		var achou_ficha := false
+		for ed2: EnemyData in _fichas:
+			achou_ficha = achou_ficha or ed2.enemy_name == nome
+		if not achou_ficha:
+			id_morto.append(nome)
+		for id: Variant in Espolio.DE_CHEFE[nome]:
+			var s := String(id)
+			if not (Inventory.CATALOGO.has(s) or Armory.existe(s) or Esferas.eh_esfera(s)):
+				id_morto.append("%s: %s" % [nome, s])
+	_ok(sem_drop.is_empty() and Espolio.DE_CHEFE.size() == 10,
+		"os dez chefes deixam alguma coisa (%d)%s" % [Espolio.DE_CHEFE.size(),
+			"" if sem_drop.is_empty() else " — sem: " + ", ".join(sem_drop)])
+	_ok(id_morto.is_empty(), "e nenhuma linha cita nome ou item que não existe%s" % (
+		"" if id_morto.is_empty() else " — " + ", ".join(id_morto)))
+
+	## As duas peças de chefe não estão à venda em lugar nenhum: é o que as
+	## separa do resto do baú.
+	var a_venda: Array[String] = []
+	for peca: String in ["coroa_afogada", "lamina_de_geada"]:
+		if Economia.preco(peca) > 0 or Lojas.pode_vender(peca):
+			a_venda.append(peca)
+		for cidade: String in Lojas.POR_CIDADE:
+			if Lojas.itens_da_cidade(cidade).has(peca):
+				a_venda.append("%s em %s" % [peca, cidade])
+	_ok(a_venda.is_empty(), "a Coroa Afogada e a Lâmina de Geada não se compram%s" % (
+		"" if a_venda.is_empty() else " — " + ", ".join(a_venda)))
+	_ok(Armory.pontos("coroa_afogada") == Armory.orcamento("coroa_afogada")
+		and Armory.pontos("lamina_de_geada") == Armory.orcamento("lamina_de_geada"),
+		"e as duas fecham a régua do grau delas (%d e %d)" % [
+			Armory.pontos("coroa_afogada"), Armory.pontos("lamina_de_geada")])
+
+	## E o drop do último chefe chega mesmo ao baú, pelo caminho de verdade.
+	var ysbra := load(PASTA + "Ysbra_a_Wyrm_Branca.tres") as EnemyData
+	var l2 := PartyLoadout.sugestao()
+	l2.receber_espolio({"itens": Espolio.do_chefe(ysbra)}, [])
+	_ok(l2.estoque("lamina_de_geada") == 1
+		and Esferas.quantas(l2.esferas, Esferas.HABILIDADE) > Esferas.quantas(Esferas.inicial(), Esferas.HABILIDADE),
+		"vencer a Ysbra põe a Lâmina de Geada no baú e as esferas na bolsa")
+
+
+## --- Escalonamento (cliente, 22/09/2026) -------------------------------------
+
+## A regra que não se quebra: o inimigo escala pela progressão ESPERADA da
+## região, nunca por uma cópia do nível do jogador.
+func _teste_o_inimigo_escala_pela_regiao() -> void:
+	print("\n[o inimigo escala pela região, e nunca pelo nível do jogador]")
+	var fora: Array[String] = []
+	for regiao: String in MundoMapa.REGIOES:
+		if not Escalonamento.tem(regiao):
+			fora.append(regiao)
+	_ok(fora.is_empty(), "toda região do mundo tem trecho e faixa%s" % (
+		"" if fora.is_empty() else " — sem: " + ", ".join(fora)))
+
+	## A faixa nunca desce indo para a frente, e o bicho fica de um a três
+	## níveis abaixo do topo esperado do grupo.
+	var desce: Array[String] = []
+	var margem_errada: Array[String] = []
+	var teto_do_trecho := {}
+	for regiao2: String in Escalonamento.POR_REGIAO:
+		var t := Escalonamento.trecho_de(regiao2)
+		var grupo := Escalonamento.faixa_do_grupo(regiao2)
+		var bichos := Escalonamento.faixa_dos_bichos(regiao2)
+		teto_do_trecho[t] = int(grupo[1])
+		var diferenca := int(grupo[1]) - int(bichos[1])
+		if diferenca < int(Escalonamento.MARGEM_ABAIXO_DO_TOPO[0]) \
+				or diferenca > int(Escalonamento.MARGEM_ABAIXO_DO_TOPO[1]):
+			margem_errada.append("%s (%d)" % [regiao2, diferenca])
+	for t2 in range(1, Escalonamento.TRECHOS.size()):
+		if int(teto_do_trecho.get(t2, 0)) < int(teto_do_trecho.get(t2 - 1, 0)):
+			desce.append(Escalonamento.TRECHOS[t2])
+	_ok(desce.is_empty(), "e a faixa nunca desce indo para a frente%s" % (
+		"" if desce.is_empty() else " — " + ", ".join(desce)))
+	_ok(margem_errada.is_empty(),
+		"o bicho comum fica de %d a %d níveis abaixo do topo do grupo%s" % [
+			int(Escalonamento.MARGEM_ABAIXO_DO_TOPO[0]),
+			int(Escalonamento.MARGEM_ABAIXO_DO_TOPO[1]),
+			"" if margem_errada.is_empty() else " — fora: " + ", ".join(margem_errada)])
+
+	## NADA no caminho do inimigo olha para o nível do grupo. A prova é a ficha
+	## montada: ela tem de sair idêntica à do .tres, com o grupo no nível 8 ou
+	## no 30. Se um dia alguém somar o nível da party aqui, este número muda.
+	var ed := load(PASTA + "Eco_Comum.tres") as EnemyData
+	var l := PartyLoadout.sugestao()
+	l.nivel = 8
+	var com_grupo_fraco := UnitFactory.do_inimigo(ed)
+	l.nivel = 30
+	l.ganhar_exp(100000)
+	var com_grupo_forte := UnitFactory.do_inimigo(ed)
+	_ok(is_equal_approx(com_grupo_fraco.max_hp, com_grupo_forte.max_hp)
+		and is_equal_approx(com_grupo_fraco.atk, com_grupo_forte.atk)
+		and is_equal_approx(com_grupo_fraco.max_hp, ed.mhp),
+		"a ficha do bicho é a do .tres, com o grupo no 8 ou no 30 (%d de vida)" % [
+			int(com_grupo_forte.max_hp)])
+
+	## E quem upou acima do esperado SENTE: derruba o mesmo bicho em menos
+	## golpes. É a outra metade da regra do cliente.
+	var no_esperado := UnitFactory.do_personagem("Lu", 11)
+	var acima := UnitFactory.do_personagem("Lu", 14)
+	var alvo := UnitFactory.do_inimigo(ed)
+	var campo := TacticsBattle.new(11)
+	campo.iniciar("vaelthar", [no_esperado, acima], [alvo])
+	campo.grid.colocar(alvo, Vector2i(3, 3))
+	campo.grid.colocar(no_esperado, Vector2i(3, 4))
+	campo.grid.colocar(acima, Vector2i(2, 3))
+	var dano_esperado := TacticalCombat.dano_esperado(campo.grid, no_esperado, alvo, 1.0, false)
+	var dano_acima := TacticalCombat.dano_esperado(campo.grid, acima, alvo, 1.0, false)
+	_ok(dano_acima > dano_esperado,
+		"três níveis acima do esperado batem mais forte (%d contra %d)" % [
+			int(dano_acima), int(dano_esperado)])
+	_ok(ceili(alvo.max_hp / dano_acima) < ceili(alvo.max_hp / dano_esperado),
+		"e derrubam o bicho em menos golpes (%d contra %d)" % [
+			ceili(alvo.max_hp / dano_acima), ceili(alvo.max_hp / dano_esperado)])
+
+
+## O chefe tem DOIS atos: acima de metade da vida ele bate em quem rende mais;
+## abaixo, caça quem cura e fecha a guarda. Sem isso, chefe é vida alta e o
+## mesmo turno repetido.
+func _teste_o_chefe_tem_segundo_ato() -> void:
+	print("\n[abaixo de metade da vida, o chefe muda de padrão]")
+	var b := TacticsBattle.new(7)
+	var chefe := UnitFactory.do_inimigo(load(PASTA + "Grahl_o_Alfa_de_Nevoa.tres") as EnemyData)
+	## O Reger cura; a Lu não. Os dois entram colados no chefe, para a distância
+	## não ser o que decide.
+	var curandeiro := UnitFactory.do_personagem("Reger", 12,
+		_rede_cheia("Reger"))
+	var espada := UnitFactory.do_personagem("Lu", 12)
+	b.iniciar("vaelthar", [curandeiro, espada], [chefe])
+	b.grid.colocar(chefe, Vector2i(4, 4))
+	b.grid.colocar(espada, Vector2i(5, 4))
+	b.grid.colocar(curandeiro, Vector2i(3, 4))
+	_ok(TacticsAI.cura_o_time(curandeiro) and not TacticsAI.cura_o_time(espada),
+		"o Reger é quem cura o time, e a Lu não")
+
+	chefe.hp = chefe.max_hp
+	_ok(not TacticsAI.chefe_ferido(chefe), "inteiro, o chefe está no primeiro ato")
+	chefe.iniciar_turno()
+	var plano_inteiro := TacticsAI.decidir(b, chefe)
+
+	chefe.hp = chefe.max_hp * 0.3
+	_ok(TacticsAI.chefe_ferido(chefe), "com 30% de vida, ele entra no segundo ato")
+	chefe.iniciar_turno()
+	var plano_ferido := TacticsAI.decidir(b, chefe)
+	_ok(plano_ferido.alvo == curandeiro.cell,
+		"e passa a mirar quem cura (%s)" % str(plano_ferido.alvo))
+	_ok(plano_inteiro.alvo != plano_ferido.alvo,
+		"que não era o alvo dele inteiro (%s)" % str(plano_inteiro.alvo))
+
+	## E o segundo ato é só do CHEFE: bicho comum ferido continua sendo bicho.
+	var comum := UnitFactory.do_inimigo(load(PASTA + "Lobo_da_Nevoa.tres") as EnemyData)
+	comum.hp = comum.max_hp * 0.2
+	_ok(not TacticsAI.chefe_ferido(comum), "um lobo com 20% de vida não vira chefe")
+
+
+## O degrau do meio conjura. Era o único sem nada próprio: mesma habilidade do
+## Comum, números maiores.
+func _teste_o_elite_conjura() -> void:
+	print("\n[o Elite ganha uma magia; o Comum da mesma família, não]")
+	var mudos: Array[String] = []
+	var elites := 0
+	for ed: EnemyData in _fichas:
+		if Bestiario.degrau_de(ed) != Bestiario.DEGRAU_ELITE:
+			continue
+		elites += 1
+		var tem_magia := false
+		for s: TacticalSkill in Bestiario.habilidades_de(ed):
+			tem_magia = tem_magia or TacticalSkillbook.MAGIAS.has(s.id)
+		if not tem_magia:
+			mudos.append(ed.enemy_name)
+	_ok(elites > 0 and mudos.is_empty(), "os %d Elites conjuram%s" % [elites,
+		"" if mudos.is_empty() else " — mudos: " + ", ".join(mudos)])
+
+	## E o Comum de papel sem magia continua sem: se ele também ganhasse, o
+	## degrau não separaria nada.
+	var comuns_com_magia: Array[String] = []
+	for ed2: EnemyData in _fichas:
+		if Bestiario.degrau_de(ed2) != Bestiario.DEGRAU_COMUM:
+			continue
+		if not TacticalSkillbook.MAGIAS_DO_PAPEL.get(Bestiario.papel_de(ed2), []).is_empty():
+			continue
+		for s2: TacticalSkill in Bestiario.habilidades_de(ed2):
+			if TacticalSkillbook.MAGIAS.has(s2.id):
+				comuns_com_magia.append(ed2.enemy_name)
+				break
+	_ok(comuns_com_magia.is_empty(), "e o Comum sem papel de magia continua sem%s" % (
+		"" if comuns_com_magia.is_empty() else " — " + ", ".join(comuns_com_magia)))
+
+
+## Uma rede com tudo aceso, para o herói entrar em campo com o kit completo.
+func _rede_cheia(quem: String) -> CharacterProgress:
+	var p := CharacterProgress.inicial(quem, 12)
+	p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
+	return p
+
+
 func _teste_a_barreira_do_inimigo_nao_cura() -> void:
 	print("\n[a barreira protege, e só isso]")
 
@@ -579,18 +958,28 @@ func _teste_o_grupo_de_abertura_paga_o_ritmo() -> void:
 
 
 func _teste_exp_vira_nivel_e_nivel_vira_bp() -> void:
-	print("\n[o ciclo que não existia: lutar, subir, gastar]")
+	print("\n[o ciclo que não existia: lutar, subir, andar na rede]")
 	## O EXP era um número flutuante e mais nada. `PartyLoadout.nivel` estava
-	## fixo em 8, nunca subia, e como os BP saem do nível, a rede nunca abria.
+	## fixo em 8 e nunca subia. Desde 22/09/2026 o ciclo tem DUAS metades, e as
+	## duas têm de andar: o EXP sobe o nível do grupo (a curva da ficha) e o AP
+	## abre os passos da rede. Medir só uma deixaria a outra parada em silêncio.
 	var l := PartyLoadout.sugestao()
 	var nivel_antes := l.nivel
-	var bp_antes := l.progresso_de("Lu").pontos_totais()
+	var passos_antes := l.progresso_de("Lu").pontos_totais()
 
 	var subiu := l.ganhar_exp(500)
 	_ok(subiu > 0, "500 de EXP subiram %d nível(is), de %d para %d" % [
 		subiu, nivel_antes, l.nivel])
-	var bp_depois := l.progresso_de("Lu").pontos_totais()
-	_ok(bp_depois > bp_antes, "e os BP acompanharam: %d → %d" % [bp_antes, bp_depois])
+	var ficha_antes := UnitFactory.do_personagem("Lu", nivel_antes).max_hp
+	var ficha_depois := UnitFactory.do_personagem("Lu", l.nivel).max_hp
+	_ok(ficha_depois > ficha_antes, "e a ficha acompanhou: %d → %d de vida" % [
+		int(ficha_antes), int(ficha_depois)])
+	_ok(l.progresso_de("Lu").pontos_totais() == passos_antes,
+		"a rede NÃO anda com o nível: ela anda com AP (%d passos)" % passos_antes)
+	l.progresso_de("Lu").ganhar_ap(500)
+	_ok(l.progresso_de("Lu").pontos_totais() > passos_antes,
+		"e com 500 de AP ela anda: %d → %d passos" % [
+			passos_antes, l.progresso_de("Lu").pontos_totais()])
 
 	_ok(l.ganhar_exp(0) == 0, "ganhar zero não muda nada")
 	_ok(l.exp_no_nivel() >= 0 and l.exp_no_nivel() < l.exp_do_nivel(),

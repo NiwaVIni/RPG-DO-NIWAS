@@ -2310,6 +2310,18 @@ static func _valor_do_atributo(stat: String, anel: int) -> int:
 static func tem_grid_pessoal(quem: String) -> bool:
 	return PERSONAGENS_COM_GRID.has(quem) and ARVORES.has(quem)
 
+
+## Quem entra em campo SÓ com as habilidades da rede, mais o Atacar que todo
+## mundo tem. Cliente, 22/09/2026: o Lucca é as dezesseis invocações e um ataque
+## básico, e nada mais — nem a assinatura de identidade (Página Errada), nem a
+## habilidade da âncora. Um feitiço solto no meio das invocações apagava o que
+## faz dele um invocador: cada turno dele é chamar alguém.
+const SO_HABILIDADES_DA_REDE := ["Lucca"]
+
+
+static func so_habilidades_da_rede(quem: String) -> bool:
+	return SO_HABILIDADES_DA_REDE.has(quem)
+
 ## Nó do centro. Já vem adquirido para todo mundo: sem um ponto de partida
 ## comum, o primeiro nó de cada trilha não teria vizinho e nada seria
 ## desbloqueável.
@@ -2355,12 +2367,65 @@ static func nome_da_trilha(id: String) -> String:
 	return id if d == null else String(d["nome"])
 
 
-## Pontos que um personagem tem no total, pelo nível. Generoso o bastante para a
-## primeira escolha acontecer logo, curto o bastante para ela custar algo.
+## --- A rede no estilo do tabuleiro de esferas --------------------------------
 ##
-## Um ponto por nível, mais um. Eram QUATRO a mais, e junto com a técnica barata
-## isso entregava a roda inteira de técnicas no nível 6 — abaixo do nível em
-## que o grupo começa. No nível 8 são 9 BP: a primeira técnica e um pouco de
-## atributo; o remate da roda chega perto do nível 18, depois de batalhar.
+## Cliente, 22/09/2026, confirmado ao Diretor: a progressão passa a ser a do
+## FFX. A batalha dá **AP**, o AP vira **níveis de grid** (um por passo no
+## tabuleiro), e o nó só acende quando se gasta nele uma **esfera** do tipo
+## certo (ver `Esferas`). Isto SUBSTITUI o BP por nível de 19/09.
+##
+## Por que dois recursos, e não um: com só o AP, a rede voltaria a ser uma
+## barra que se enche sozinha; com só as esferas, o jogador iria direto ao
+## melhor nó da roda. Juntos, andar custa batalha e acender custa o que caiu do
+## bicho certo — as duas perguntas que o tabuleiro do FFX faz.
+##
+## O nível do GRUPO continua existindo e continua mandando na curva base da
+## ficha (`BuildLibrary.base_de`). Ele só não manda mais na rede.
+
+## Cada passo do tabuleiro custa um nível de grid, e todo nó custa um passo.
+const CUSTO_EM_NIVEIS := 1
+
+## Com quantos níveis cada herói começa. Quatro é o caminho do núcleo até a
+## primeira técnica da roda: a primeira decisão acontece antes da primeira
+## batalha, que é o que ensina o sistema.
+const NIVEIS_DE_GRID_INICIAIS := 4
+
+## AP do primeiro nível de grid, e quanto cada nível seguinte fica mais caro.
+##
+## Calibrado com o encontro de abertura de Vaelthar, que rende perto de 56 AP:
+## a primeira batalha dá um nível e sobra, e o décimo já custa 84. É a curva
+## "um pouco difícil" que o cliente pediu em 19/09 — a rede inteira de um herói
+## (cerca de trinta nós) pede umas quarenta batalhas, e nenhuma delas é de graça.
+const AP_DO_PRIMEIRO_NIVEL := 30
+const AP_A_MAIS_POR_NIVEL := 6
+
+
+## O AP que ESTE inimigo deixa. É o mesmo peso que decide o EXP dele: um bicho
+## que dá trabalho ensina mais, e manter duas medidas separadas daria um
+## bestiário em que o número certo depende de qual tabela se olha.
+static func ap_de_inimigo(ed: EnemyData) -> int:
+	return Bestiario.exp_de(ed)
+
+
+## Quanto AP, no total, para ter `quantos` níveis de grid ganhos.
+static func ap_para_niveis(quantos: int) -> int:
+	var n := maxi(0, quantos)
+	return n * AP_DO_PRIMEIRO_NIVEL + AP_A_MAIS_POR_NIVEL * (n * (n - 1)) / 2
+
+
+## Quantos níveis de grid esta bolsa de AP já rendeu. Teto de 200 pelo mesmo
+## motivo do nível: bolsa corrompida não pode virar laço infinito.
+static func niveis_de_grid(ap_total: int) -> int:
+	var n := 0
+	while n < 200 and ap_total >= ap_para_niveis(n + 1):
+		n += 1
+	return n
+
+
+## --- Legado: o BP que a rede usava até 19/09 ---------------------------------
+##
+## Fica de pé só para MIGRAR save antigo (`CharacterProgress.de_dicionario`):
+## o que o jogador tinha em BP guardado vira nível de grid, para ninguém perder
+## progresso na travessia. Nada no jogo cobra BP desde 22/09/2026.
 static func pontos_totais(nivel: int) -> int:
 	return 1 + maxi(1, nivel)

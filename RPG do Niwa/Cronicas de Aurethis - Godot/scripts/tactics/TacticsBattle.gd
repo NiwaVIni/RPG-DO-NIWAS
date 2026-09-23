@@ -84,6 +84,28 @@ var exp_da_batalha: int = 0
 ## Bolsa compartilhada do grupo. Ver Inventory para o porque de ser uma so.
 var inventario: Inventory = null
 
+
+## O que a VITÓRIA rende, somado dos inimigos derrubados: EXP, AP, moedas,
+## esferas e o que o chefe deixou (cliente, 22/09/2026).
+##
+## Contado aqui no fim, e não a cada abate, porque nada disto depende de quem
+## deu o golpe — a mesma razão de `exp_da_batalha` existir. A cena entrega tudo
+## ao grupo com `PartyLoadout.receber_espolio`.
+func espolio_da_vitoria() -> Dictionary:
+	var saida := {"exp": 0, "ap": 0, "moedas": 0, "esferas": {}, "itens": []}
+	for u: TacticalUnit in inimigos:
+		if u.is_alive() or not (u.source is EnemyData):
+			continue
+		var ed := u.source as EnemyData
+		saida["exp"] = int(saida["exp"]) + Bestiario.exp_de(ed)
+		saida["ap"] = int(saida["ap"]) + NodeCatalog.ap_de_inimigo(ed)
+		saida["moedas"] = int(saida["moedas"]) + Economia.moedas_de(ed)
+		var caidas := Esferas.de_inimigo(ed)
+		for tipo: String in caidas:
+			Esferas.guardar(saida["esferas"], tipo, int(caidas[tipo]))
+		(saida["itens"] as Array).append_array(Espolio.do_chefe(ed))
+	return saida
+
 ## Alcance recalculado ao entrar em MOVER. Guardado porque o cursor consulta a
 ## cada tile e refazer Dijkstra a cada quadro seria desperdício.
 var alcance: GridPathfinder.Alcance = null

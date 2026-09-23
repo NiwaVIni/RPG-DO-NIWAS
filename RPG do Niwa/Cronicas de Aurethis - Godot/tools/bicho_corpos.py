@@ -54,7 +54,18 @@ def _cos(fase, desloca=0.0):
 # 1 é a passagem (as pernas se cruzam e o corpo sobe), 2 é o contato do outro
 # pé e 3 é a passagem de volta. A fase 0..1 percorre os quatro.
 
-def _passada(fase, abertura=0.62, joelho=0.85):
+def _amp(esp):
+    """Quanto a corrida amplia o gesto da caminhada (22/09/2026).
+
+    A corrida NÃO é a caminhada acelerada: o motor troca de folha e roda a da
+    corrida, que sai daqui com passada mais longa, tronco mais inclinado e
+    braço dobrado. O que é voo (os dois pés fora do chão) fica com o motor,
+    porque a placa do jogo reassenta o pé na última linha de cada célula.
+    """
+    return 1.4 if esp.get("correr") else 1.0
+
+
+def _passada(fase, abertura=0.62, joelho=0.85, recuo=0.30):
     """Ângulos de coxa e joelho das duas pernas nesta fase.
 
     COSSENO, e não seno: a fase 0 tem de ser o CONTATO (passada aberta) e a
@@ -70,6 +81,17 @@ def _passada(fase, abertura=0.62, joelho=0.85):
     ## primeira versão da caminhada dos heróis tinha.
     dobra_a = max(0.0, -_seno(fase)) * joelho
     dobra_b = max(0.0, _seno(fase)) * joelho
+    ## RECUO (22/09/2026, ciclo de oito quadros): logo depois do contato o
+    ## joelho da perna de APOIO cede e o corpo desce; na elevação ela estica e o
+    ## corpo sobe. A perna de apoio é a A na primeira metade do ciclo e a B na
+    ## segunda. Com o pé sempre assentado na linha 304, é esta dobra que faz o
+    ## corpo subir e descer dentro do quadro — deslocar o quadril sozinho não
+    ## faria nada, o assentamento desfaria.
+    cede = max(0.0, math.sin(fase * 2.0 * math.tau)) * recuo
+    if (fase % 1.0) < 0.5:
+        dobra_a += cede
+    else:
+        dobra_b += cede
     return coxa_a, dobra_a, coxa_b, dobra_b
 
 
@@ -117,7 +139,12 @@ def _pose_bipede(pose, fase, vista, esp):
             p["ombro_e"], p["cotov_e"] = -0.55, 0.95
             p["ombro_d"], p["cotov_d"] = 0.50, 0.95
     elif pose == "andar":
-        ca, ja, cb, jb = _passada(fase, esp.get("passada", 0.62))
+        amp = _amp(esp)
+        ## Joelho de 0,70 na caminhada: com 0,85 o pé de trás subia até a altura
+        ## da outra canela no recuo e a passada lia como chute. A corrida dobra
+        ## mais (0,98), que é o calcanhar subindo de quem corre.
+        ca, ja, cb, jb = _passada(fase, esp.get("passada", 0.62) * amp,
+                                  0.70 * amp, 0.38)
         p["coxa_e"], p["joelho_e"] = ca, ja
         p["coxa_d"], p["joelho_d"] = cb, jb
         ## Braço contrário à perna: é o que faz a caminhada parecer andar e
@@ -128,6 +155,14 @@ def _pose_bipede(pose, fase, vista, esp):
         p["cotov_d"] = 0.22 + max(0.0, -ca) * 0.5
         p["alto"] = _sobe(fase)
         p["inclina"] = 0.10
+        if esp.get("correr"):
+            ## Correndo: tronco para a frente e braço dobrado em ângulo, que
+            ## balança curto e rápido — braço esticado balançando é caminhada.
+            p["inclina"] = 0.26
+            p["ombro_e"] = -cb * 0.75
+            p["ombro_d"] = -ca * 0.75
+            p["cotov_e"] = 1.25
+            p["cotov_d"] = 1.25
         if garra == "erguidos":
             p["ombro_e"], p["cotov_e"] = -0.45 + ca * 0.2, 0.85
             p["ombro_d"], p["cotov_d"] = 0.42 - ca * 0.2, 0.85
@@ -198,6 +233,14 @@ def bipede(esp, pose, vista, fase=0.0):
     sobe = p["alto"] - p["agacha"]
     quadril = (0.0, m["quadril_y"] + sobe)
     incl = p["inclina"] * frente
+    ## BALANÇO de quadril e ombro, de frente e de costas: o peso vai para cima
+    ## da perna de apoio (a "e" na primeira metade do ciclo) e o ombro compensa
+    ## para o lado contrário. De perfil o balanço é para dentro da tela e não
+    ## aparece, então não entra.
+    if pose == "andar" and vista != PERFIL:
+        peso = math.sin(fase * math.tau)
+        quadril = (quadril[0] - peso * 0.016, quadril[1])
+        incl = peso * 0.035
     peito = _gira(quadril, math.pi + incl, m["peito_y"] - m["quadril_y"])
     ombro = _gira(quadril, math.pi + incl, m["ombro_y"] - m["quadril_y"])
     pescoco = _gira(quadril, math.pi + incl, m["pescoco_y"] - m["quadril_y"])

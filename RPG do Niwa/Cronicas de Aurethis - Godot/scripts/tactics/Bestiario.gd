@@ -153,6 +153,41 @@ static func habilidade_de(ed: EnemyData) -> TacticalSkill:
 	return s if s != null else TacticalSkillbook.da_familia(ed.family)
 
 
+## --- Os degraus de uma familia -----------------------------------------------
+##
+## Cliente, 22/09/2026 (faixas de evolucao): a mesma criatura aparece em tres
+## degraus — Comum, Elite e Ancestral —, e cada um tem de PARECER o degrau
+## seguinte, e nao tres fichas com o mesmo nome. O degrau sai do nome, que e
+## como o bestiario ja se organiza.
+##
+## O prefixo DEGRAU_ nao e enfeite: "comum" tambem e nome de PAPEL, logo abaixo,
+## e uma constante COMUM solta aqui colidia com a de la e derrubava o arquivo
+## inteiro — e, com ele, todas as suites.
+const DEGRAU_COMUM := "comum"
+const DEGRAU_ELITE := "elite"
+const DEGRAU_ANCESTRAL := "ancestral"
+
+
+static func degrau_de(ed: EnemyData) -> String:
+	if ed == null:
+		return DEGRAU_COMUM
+	var n := ed.enemy_name.to_lower()
+	if n.ends_with("elite"):
+		return DEGRAU_ELITE
+	if n.contains("ancestral"):
+		return DEGRAU_ANCESTRAL
+	return DEGRAU_COMUM
+
+
+## O que o ELITE ganha alem da ficha maior: uma MAGIA.
+##
+## O degrau do meio era o unico sem nada proprio — mesma habilidade do Comum,
+## numeros maiores. Quem tem papel magico, suporte ou tanque ja recebia magia
+## pelo papel; o Elite de papel comum ou rapido nao recebia nada, e a evolucao
+## da familia parava de ser visivel exatamente no meio dela.
+const MAGIA_DO_ELITE := "estouro_arcano"
+
+
 ## Todas as habilidades do bicho: a do PAPEL, se houver, mais as da família.
 ##
 ## O suporte mantém a do papel na frente — um Eco que cura tem de curar antes
@@ -171,8 +206,16 @@ static func habilidades_de(ed: EnemyData) -> Array[TacticalSkill]:
 		saida.append(s)
 	## E as magias do papel por último: elas ampliam o repertório, não substituem
 	## o que o bicho já era.
+	var ids := {}
 	for s: TacticalSkill in TacticalSkillbook.magias_do_papel(papel_de(ed)):
 		saida.append(s)
+		ids[s.id] = true
+	## O degrau ELITE conjura, mesmo quando o papel dele nao conjura nada. Ver
+	## `degrau_de` para o porque.
+	if degrau_de(ed) == DEGRAU_ELITE and ids.is_empty():
+		var extra := TacticalSkillbook.magia(MAGIA_DO_ELITE)
+		if extra != null:
+			saida.append(extra)
 	return saida
 
 

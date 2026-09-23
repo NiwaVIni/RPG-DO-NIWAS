@@ -701,6 +701,93 @@ static func celula_da_caminhada(vista: String, coluna: int) -> int:
 	return CAMINHADA_BASE + int(LINHA_DA_VISTA[vista]) * 4 + coluna
 
 
+## O CICLO DE OITO QUADROS (22/09/2026): contato → recuo → passagem → elevação,
+## uma perna e depois a outra, com folha própria de corrida e um quadro de freio.
+##
+## Numeração: `300 + linha*8 + n` para andar, `340 + linha*8 + n` para correr e
+## `380 + linha` para o freio, com as mesmas linhas de `LINHA_DA_VISTA`. Hoje só
+## o bestiário (`tools/gera_bichos.py`) grava estas células; os heróis e os NPCs
+## esperam a folha do Codex (`CODEX_PEDIDO_CAMINHADA_8Q_E_NPCS.md`) e, até ela
+## chegar, `UnitSprite3D.pose_do_ciclo` traduz o quadro n para a folha de quatro
+## que cada um já tem — o motor é o mesmo, só a arte muda.
+const CICLO_ANDAR_BASE := 300
+const CICLO_CORRER_BASE := 340
+const FREIO_BASE := 380
+const QUADROS_DO_CICLO := 8
+
+
+static func celula_do_ciclo(correndo: bool, vista: String, n: int) -> int:
+	return (CICLO_CORRER_BASE if correndo else CICLO_ANDAR_BASE) 		+ int(LINHA_DA_VISTA[vista]) * QUADROS_DO_CICLO + n
+
+
+static var _tem_ciclo := {}
+
+
+## Se este arquétipo tem a folha de oito quadros (de andar, ou de correr).
+static func tem_ciclo(arquetipo: String, correndo := false) -> bool:
+	if arquetipo == "":
+		return false
+	var chave := "%s|%s" % [arquetipo, correndo]
+	if not _tem_ciclo.has(chave):
+		_tem_ciclo[chave] = ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [
+			arquetipo, celula_do_ciclo(correndo, "perfil", 0)])
+	return bool(_tem_ciclo[chave])
+
+
+## A célula de uma pose do ciclo (`passo_N`, `corre_N`, `freio`), ou -1.
+static func celula_da_pose_do_ciclo(pose: String, vista: String) -> int:
+	if not LINHA_DA_VISTA.has(vista):
+		return -1
+	if pose == "freio":
+		return FREIO_BASE + int(LINHA_DA_VISTA[vista])
+	if pose.begins_with("passo_") or pose.begins_with("corre_"):
+		var n := int(pose.substr(6))
+		if n >= 0 and n < QUADROS_DO_CICLO:
+			return celula_do_ciclo(pose.begins_with("corre_"), vista, n)
+	return -1
+
+
+static var _passada_medida := {}
+
+
+## O comprimento de UM passo desenhado, em casas.
+##
+## É o número que casa a velocidade com a passada: o motor troca de quadro pela
+## DISTÂNCIA andada e não pelo relógio, e um passo (meio ciclo) cobre exatamente
+## esta distância. Se o boneco andasse uma casa por passo com um passo desenhado
+## de 0,8 casa, o pé de apoio escorregaria 0,2 casa a cada pisada.
+##
+## Medido no quadro de contato de perfil: a largura ocupada pelos dois pés
+## menos o comprimento de um pé (12% da altura), convertida pela escala da
+## placa — uma casa vale 55 pixels da célula de 160 linhas.
+static func passada_em_casas(arquetipo: String) -> float:
+	if arquetipo == "":
+		return 1.0
+	if _passada_medida.has(arquetipo):
+		return float(_passada_medida[arquetipo])
+	var medida := 1.0
+	var cel := celula_do_ciclo(false, "perfil", 0) if tem_ciclo(arquetipo) 		else celula_da_caminhada("perfil", 0)
+	var caminho := pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, cel]
+	if ResourceLoader.exists(caminho):
+		var img := (load(caminho) as Texture2D).get_image()
+		var r := img.get_used_rect()
+		if r.size.y > 8:
+			var faixa := maxi(2, int(r.size.y * 0.06))
+			var x0 := img.get_width()
+			var x1 := -1
+			for y in range(r.end.y - faixa, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					if img.get_pixel(x, y).a > 0.5:
+						x0 = mini(x0, x)
+						x1 = maxi(x1, x)
+			if x1 > x0:
+				var px_por_casa := 55.0 * float(img.get_height()) / 160.0
+				var passo_px := float(x1 - x0) - float(r.size.y) * 0.12
+				medida = clampf(passo_px / px_por_casa, 0.55, 1.25)
+	_passada_medida[arquetipo] = medida
+	return medida
+
+
 ## Quem anda com a passada DESENHADA: a folha completa do Mirim ou a caminhada
 ## dos catorze. As pernas dessas se medem pelo desenho, e não pelo tornozelo.
 static func passada_desenhada(arq: String) -> bool:
@@ -940,6 +1027,12 @@ static func cobre(u: TacticalUnit) -> bool:
 static func resolver(arquetipo: String, pose: String, vista: String) -> Dictionary:
 	var vazio := {"coluna": -1, "derivada": ""}
 	if arquetipo == "":
+		return vazio
+	## Ciclo de oito quadros: a célula própria, sem derivada.
+	var do_ciclo := celula_da_pose_do_ciclo(pose, vista)
+	if do_ciclo >= 0:
+		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, do_ciclo]):
+			return {"coluna": do_ciclo, "derivada": ""}
 		return vazio
 	## Herói de folha completa: o quadro desenhado da própria pose, na própria
 	## vista. Nenhum recuo e nenhuma derivada além das escritas na tabela.

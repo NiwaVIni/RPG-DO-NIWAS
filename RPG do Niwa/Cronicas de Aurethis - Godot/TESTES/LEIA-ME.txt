@@ -9,16 +9,26 @@ Esta lista e atualizada a cada .bat novo. O de cima e sempre o mais recente.
 
 O MAIS RECENTE
 --------------
+TESTAR_RODADA_22_09.bat      (22/09/2026)
+    A rodada que voce pediu em 22/09: caminhada sem deslizar e corrida com
+    ciclo proprio, mapa-mundi ANDADO (sem clique), masmorra explorada com
+    baus e patrulha, cidade densa, tabuleiro de esferas no lugar do ponto
+    por nivel, os tres encaixes de equipamento, moeda e espolio, e o Lucca
+    so com invocacoes. Cada opcao diz o que olhar antes de abrir.
+
+
+CAMINHADA.bat        (22/09) so a medida da caminhada, quadro a quadro, com
+                     todo mundo andando de verdade a 60 fps.
+MASMORRAS.bat        (22/09) entra direto em cada uma das 5 masmorras.
+MUNDO_LIVRE.bat      (22/09) mapa-mundi andado com todas as regioes abertas.
+
+
+DA RODADA ANTERIOR
+------------------
 TESTAR_O_QUE_FOI_FEITO.bat   (18/09/2026)
     Tudo o que as quatro sessoes fizeram em 17 e 18/09: animacoes de
     habilidade e dos chefes, guarda so da guarda, bichos com magia, chefes,
     os 50 inimigos desenhados, cidades com a cara das fotos e as masmorras.
-    Cada opcao diz o que olhar antes de abrir.
-
-
-MASMORRAS.bat        (18/09) entra direto em cada uma das 5 masmorras.
-MUNDO_LIVRE.bat      (18/09) mapa-mundi com todas as regioes abertas, para
-                     andar por tudo sem vencer castelo nenhum.
 
 
 PARA JOGAR

@@ -16,6 +16,9 @@ var _cursor := 0
 
 var _titulo: Label
 var _moedas: Label
+## De que cidade e este balcao. Vazio quer dizer balcao sem cidade (teste, ou
+## lojista de um lugar que nao esta na tabela).
+var _cidade := ""
 var _lista: VBoxContainer
 var _descricao: Label
 var _aviso: Label
@@ -65,11 +68,16 @@ func _init() -> void:
 		"↑↓ escolher   ·   Enter comprar   ·   Esc sair", 13, TelaEstilo.TEXTO_FRACO))
 
 
-func abrir(quem: String, itens: Array, progresso: ProgressoMundo) -> void:
+func abrir(quem: String, itens: Array, progresso: ProgressoMundo,
+		cidade := "") -> void:
 	_progresso = progresso
+	_cidade = cidade
 	_itens.clear()
-	for i: Variant in itens:
-		if Lojas.existe(String(i)):
+	## O balcao desta CIDADE manda (cliente, 22/09/2026). A lista do lojista e
+	## a resposta para cidade que ainda nao entrou em `Lojas.POR_CIDADE`.
+	var da_cidade := Lojas.itens_da_cidade(cidade)
+	for i: Variant in (da_cidade if not da_cidade.is_empty() else itens):
+		if Lojas.existe(String(i)) and not _itens.has(String(i)):
 			_itens.append(String(i))
 	_cursor = 0
 	_titulo.text = quem
@@ -113,7 +121,7 @@ func comprar_selecionado() -> String:
 	if _itens.is_empty():
 		return "vazio"
 	var item := _itens[_cursor]
-	var motivo := Lojas.comprar(_progresso, item)
+	var motivo := Lojas.comprar_em(_progresso, _cidade, item) if _cidade != "" 		else Lojas.comprar(_progresso, item)
 	_aviso.text = motivo
 	_redesenhar()
 	if motivo.is_empty():
@@ -130,14 +138,18 @@ func _mover(passo: int) -> void:
 
 
 func _redesenhar() -> void:
-	_moedas.text = "%d moedas" % (_progresso.moedas if _progresso != null else 0)
+	_moedas.text = Economia.quanto(_progresso.moedas if _progresso != null else 0)
 	for f: Node in _lista.get_children():
 		f.free()
 	for i in _itens.size():
 		var item := _itens[i]
-		var linha := "%s %s   (tem %d)" % ["▶" if i == _cursor else "  ",
-			Lojas.nome(item), Lojas.quantos(_progresso, item)]
-		var preco := "%d" % Lojas.preco(item)
+		## "(tem N)" e o que o GRUPO ja tem; "(resta N)" e o que a cidade ainda
+		## vende. Sem o segundo, prateleira contada acaba sem aviso nenhum.
+		var resta := Lojas.restam(_progresso, _cidade, item) if _cidade != "" else Lojas.ILIMITADO
+		var linha := "%s %s   (tem %d)%s" % ["▶" if i == _cursor else "  ",
+			Lojas.nome(item), Lojas.quantos(_progresso, item),
+			"" if resta == Lojas.ILIMITADO else "   (resta %d)" % resta]
+		var preco := "%d" % (Lojas.preco_em(_cidade, item) if _cidade != "" 			else Lojas.preco(item))
 		var h := HBoxContainer.new()
 		var a := TelaEstilo.rotulo_hud(linha, 16,
 			TelaEstilo.TEXTO if i == _cursor else TelaEstilo.TEXTO_FRACO)

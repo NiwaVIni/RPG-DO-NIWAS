@@ -1,7 +1,7 @@
 class_name CampScreen
 extends CanvasLayer
 
-## O acampamento, FORA da batalha: gastar BP na rede de cada um, trocar arma e
+## O acampamento, FORA da batalha: andar na rede de cada um, trocar arma e
 ## decidir quem vai a campo e quem fica no banco.
 ##
 ## Sem slot e sem build desde 13/09/2026 (ADR-004, reafirmada pelo cliente):
@@ -212,14 +212,13 @@ func _seguir_selecao() -> void:
 		_rolagem.ensure_control_visible(_linhas[_i])
 
 
-## Uma linha por personagem: quem é, se vai a campo, a arma e o BP por gastar.
+## Uma linha por personagem: quem é, se vai a campo, a arma e os níveis de grid parados.
 ## Sem slot nem build desde 13/09/2026 (ADR-004, pedido do cliente).
 func _linha(i: int) -> PanelContainer:
 	var nome := _nomes[i]
 	var ativo := i == _i
 	var progresso := _loadout.progresso_de(nome)
-	var u := UnitFactory.do_personagem(nome, _loadout.nivel,
-		progresso, _loadout.arma_de(nome))
+	var u := _loadout.unidade(nome)
 
 	var linha := PanelContainer.new()
 	linha.add_theme_stylebox_override("panel", TelaEstilo.caixa(
@@ -262,7 +261,7 @@ func _linha(i: int) -> PanelContainer:
 
 	var livre := progresso.pontos()
 	v.add_child(TelaEstilo.rotulo_linha(
-		"%s%s" % [u.role_name, "  ·  %d BP por gastar" % livre if livre > 0 else ""],
+		"%s%s" % [u.role_name, "  ·  %d de grid parado" % livre if livre > 0 else ""],
 		int(12.0 * _escala),
 		TelaEstilo.PONTO if livre > 0 else TelaEstilo.TEXTO_FRACO))
 

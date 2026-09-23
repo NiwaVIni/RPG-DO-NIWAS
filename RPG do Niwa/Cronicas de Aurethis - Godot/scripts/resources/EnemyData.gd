@@ -20,6 +20,12 @@ extends Resource
 @export var exp_reward: int = 0
 @export var is_boss: bool = false
 
+## Moedas que este bicho deixa (cliente, 22/09/2026). `-1` é o normal: quem
+## decide é a conta de `Economia.moedas_de`, a mesma para o bestiário inteiro.
+## O campo existe para o encontro que precisar fugir da conta — um bicho de
+## tesouro, um chefe de roteiro — sem abrir exceção no código.
+@export var moedas: int = -1
+
 ## A FUNÇÃO do bicho em campo: comum, rapido, tanque, magico, suporte, raro,
 ## mini_chefe ou chefe (ver `Bestiario.PAPEIS`).
 ##

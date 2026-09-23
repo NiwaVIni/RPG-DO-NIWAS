@@ -397,14 +397,13 @@ func _progresso() -> CharacterProgress:
 func _unidade(extra := "") -> TacticalUnit:
 	var p := _progresso()
 	if extra == "":
-		return UnitFactory.do_personagem(_nome(), _loadout.nivel, p,
-			_loadout.arma_de(_nome()))
+		return _loadout.unidade(_nome())
 	var copia := CharacterProgress.inicial(p.nome, p.nivel, p.trilha)
 	copia.adquiridos = p.adquiridos.duplicate()
 	if not copia.adquiridos.has(extra):
 		copia.adquiridos.append(extra)
 	return UnitFactory.do_personagem(_nome(), _loadout.nivel, copia,
-		_loadout.arma_de(_nome()))
+		_loadout.arma_de(_nome()), _loadout.vestes_de(_nome()))
 
 
 ## --- Atualização da tela -----------------------------------------------------
@@ -415,6 +414,7 @@ func _atualizar() -> void:
 	var p := _progresso()
 	_canvas.grafo = _grafo()
 	_canvas.adquiridos = p.adquiridos
+	_canvas.visitados = p.visitados
 	_canvas.pontos = p.pontos()
 	_canvas.selecionado = _sel
 	## A cor do desenho. Na roda generica e a da trilha; na pessoal, a do tipo
@@ -422,16 +422,29 @@ func _atualizar() -> void:
 	_canvas.cor_da_trilha = _cor_da_roda(p)
 	_canvas.queue_redraw()
 
-	_pontos_rot.text = "BP %d / %d%s" % [
-		p.pontos(), p.pontos_totais(),
+	## Níveis de grid, e as esferas que o grupo tem: são os dois recursos que
+	## o nó cobra, e esconder um deles faria metade das recusas parecer bug.
+	_pontos_rot.text = "Grid %d / %d  ·  %s%s" % [
+		p.pontos(), p.pontos_totais(), _linha_de_esferas(),
 		"  · consulta" if _so_leitura else ""]
 	if _so_leitura:
-		_dica.text = "Setas navegar · Tab personagem · Esc voltar · gastar BP só fora da batalha"
+		_dica.text = "Setas navegar · Tab personagem · Esc voltar · andar na rede só fora da batalha"
 	else:
-		_dica.text = "Setas navegar · Enter adquirir · Tab personagem · R redefinir · Esc voltar"
+		_dica.text = "Setas navegar · Enter acender · M andar sem acender · Tab personagem · R redefinir · Esc voltar"
 	_montar_fita_de_personagens()
 	_montar_detalhe()
 	_ajustar()
+
+
+## "F 3 · M 2 · D 1 · V 4 · H 0": a bolsa do grupo em uma linha. Iniciais
+## porque o contador vive num canto da fita e o nome inteiro de cinco esferas
+## não cabe em tela de celular.
+func _linha_de_esferas() -> String:
+	var partes: Array[String] = []
+	for tipo: String in Esferas.TIPOS:
+		partes.append("%s %d" % [Esferas.nome(tipo).substr(10, 1).to_upper(),
+			Esferas.quantas(_loadout.esferas, tipo)])
+	return " ".join(partes)
 
 
 func _montar_fita_de_personagens() -> void:
@@ -536,25 +549,42 @@ func _montar_detalhe() -> void:
 	if desc != "":
 		_conteudo.add_child(_rotulo(desc, int(12.0 * _escala), TEXTO))
 
-	var motivo := g.motivo_bloqueio(_sel, p.adquiridos, p.pontos())
+	## O que este nó pede: o passo e a esfera. Aparece SEMPRE, aceso ou não —
+	## é por esta linha que o jogador aprende quais esferas precisa caçar.
+	var qual := g.esfera(_sel)
+	if qual != "":
+		_conteudo.add_child(_rotulo("%s · tem %d" % [Esferas.nome(qual),
+			Esferas.quantas(_loadout.esferas, qual)], int(11.0 * _escala), TEXTO_FRACO))
+
+	var motivo := p.motivo(_sel)
 	if p.tem(_sel):
-		_conteudo.add_child(_rotulo("✓ Adquirido", int(13.0 * _escala), BOM))
+		_conteudo.add_child(_rotulo("✓ Aceso", int(13.0 * _escala), BOM))
 	elif motivo == "":
-		## Em consulta a linha não pode dizer "Enter para adquirir": seria
+		## Em consulta a linha não pode dizer "Enter para acender": seria
 		## prometer uma tecla que vai recusar.
 		if _so_leitura:
 			_conteudo.add_child(_rotulo(
-				"Custa %d BP · dá para comprar fora da batalha" % g.custo(_sel),
+				"%d nível de grid e uma esfera · dá para acender fora da batalha" % g.custo(_sel),
 				int(13.0 * _escala), PONTO))
 		else:
-			_conteudo.add_child(_rotulo("Custa %d BP · Enter para adquirir" % g.custo(_sel),
+			_conteudo.add_child(_rotulo(
+				"%d nível de grid e uma esfera · Enter para acender" % g.custo(_sel),
 				int(13.0 * _escala), PONTO))
 	else:
 		_conteudo.add_child(_rotulo(motivo, int(12.0 * _escala), RUIM))
+		## Faltou a esfera, mas o passo dá: então dá para ATRAVESSAR o nó e
+		## seguir para o outro lado da roda. É o andar do tabuleiro da fonte.
+		if not _so_leitura and not p.tem(_sel) and not p.visitados.has(_sel) \
+				and p.andar_daria(_sel):
+			_conteudo.add_child(_rotulo("M para andar por cima sem acender",
+				int(12.0 * _escala), PONTO))
+	if p.visitados.has(_sel):
+		_conteudo.add_child(_rotulo("o tabuleiro já passou por aqui, apagado",
+			int(11.0 * _escala), TEXTO_FRACO))
 
 	## Prévia do efeito. Só aparece para nó que ainda dá para comprar — mostrar
 	## o ganho de um nó inalcançável é convite para frustração.
-	if not p.tem(_sel) and g.na_fronteira(_sel, p.adquiridos):
+	if not p.tem(_sel) and g.na_fronteira(_sel, p.pisados()):
 		var previa := _previa(u, _unidade(_sel))
 		if previa != "":
 			_conteudo.add_child(_separador())
@@ -589,7 +619,8 @@ func _montar_detalhe() -> void:
 		## Em consulta os botões que mudam coisa nem aparecem. Botão que existe
 		## só para recusar é pior do que botão nenhum.
 		if not _so_leitura:
-			botoes.add_child(_botao("Adquirir", _tentar_adquirir))
+			botoes.add_child(_botao("Acender", _tentar_adquirir))
+			botoes.add_child(_botao("Andar", _tentar_andar))
 		botoes.add_child(_botao("Voltar", fechar))
 
 
@@ -715,7 +746,7 @@ func _bloqueado() -> bool:
 	if not _so_leitura:
 		return false
 	_canvas.recusar()
-	_avisar("Em batalha a rede é só consulta. BP se gasta fora da batalha.")
+	_avisar("Em batalha a rede é só consulta. Anda-se nela fora da batalha.")
 	return true
 
 
@@ -724,28 +755,44 @@ func _tentar_adquirir() -> void:
 		return
 	var p := _progresso()
 	var g := _grafo()
-	var motivo := g.motivo_bloqueio(_sel, p.adquiridos, p.pontos())
+	var motivo := p.motivo(_sel)
 	if motivo != "":
 		_canvas.recusar()
 		_avisar(motivo)
 		return
 
-	## Toda compra é confirmada. BP é recurso escasso e a rede é grande: um
-	## Enter a mais custa meio segundo, um nó comprado por engano custa uma
-	## ida ao Redefinir e todo o resto do investimento junto.
+	## Todo acendimento é confirmado. Esfera é recurso escasso e a rede é
+	## grande: um Enter a mais custa meio segundo, um nó aceso por engano custa
+	## uma ida ao Redefinir e todo o resto do investimento junto.
 	##
 	## A caixa mostra o efeito, não só o preço — confirmar sem saber o que se
 	## está confirmando não é confirmar.
 	var d := g.no(_sel)
+	var passo := 0 if p.visitados.has(_sel) else g.custo(_sel)
 	var linhas: Array[String] = [
-		"Custa %d BP. Sobram %d." % [g.custo(_sel), p.pontos() - g.custo(_sel)]]
+		"Gasta %d nível de grid e uma %s. Sobram %d." % [passo,
+			Esferas.nome(g.esfera(_sel)), p.pontos() - passo]]
 	var efeito := _previa(_unidade(), _unidade(_sel))
 	if efeito != "":
 		linhas.append(efeito.replace("\n", "   "))
 	if int(d.get("anel", 0)) >= NodeCatalog.NOS_POR_SETOR.size() - 1:
 		linhas.append("É o remate da roda.")
-	_pedir_confirmacao("Gastar BP em " + String(d.get("rotulo", "este nó")),
+	_pedir_confirmacao("Acender " + String(d.get("rotulo", "este nó")),
 		"\n".join(linhas), _adquirir_agora)
+
+
+## Andar por cima de um nó sem acendê-lo: gasta o passo e nenhuma esfera.
+func _tentar_andar() -> void:
+	if _bloqueado():
+		return
+	var p := _progresso()
+	var motivo := p.andar(_sel)
+	if motivo != "":
+		_canvas.recusar()
+		_avisar(motivo)
+		return
+	_marcar_mudanca()
+	_atualizar()
 
 
 func _adquirir_agora() -> void:
@@ -770,7 +817,7 @@ func _abrir_redefinir() -> void:
 	if _bloqueado():
 		return
 	_pedir_confirmacao("Redefinir rede",
-		"Devolve todos os BP de %s e apaga os nós adquiridos." % _nome(),
+		"Devolve os passos e as esferas de %s e apaga os nós acesos." % _nome(),
 		func():
 			var p := _progresso()
 			p.redefinir()
@@ -878,5 +925,6 @@ func _input(evento: InputEvent) -> void:
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE: _tentar_adquirir()
 		KEY_TAB, KEY_E: _trocar_personagem(1)
 		KEY_Q: _trocar_personagem(-1)
+		KEY_M: _tentar_andar()
 		KEY_R: _abrir_redefinir()
 		KEY_ESCAPE, KEY_BACKSPACE: fechar()

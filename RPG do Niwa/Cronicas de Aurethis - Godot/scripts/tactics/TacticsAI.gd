@@ -50,6 +50,49 @@ const PESO_AMEACA := -45.0
 ## morrer, que é o contrário de segurar dano.
 const PESO_PROVOCADO := 35.0
 
+## --- O segundo ato do chefe --------------------------------------------------
+##
+## Cliente, 22/09/2026: abaixo de METADE da vida o chefe muda de padrão. Acima
+## disso ele é o que sempre foi — bate em quem mais rende. Ferido, ele passa a
+## caçar quem cura o outro lado e a fechar a própria guarda.
+##
+## É a peça que dá dois atos ao encontro sem pedir nada de novo ao motor: a IA
+## já escolhe alvo por nota, e isto é mais uma parcela na mesma conta. Sem ela,
+## um chefe com o dobro de vida é só o mesmo turno repetido mais vezes.
+##
+## 55 fica ACIMA de `PESO_MATAR` (60) por pouco? Não: fica abaixo. Terminar
+## alguém continua valendo mais que perseguir o curandeiro — um chefe que
+## ignorasse um herói prestes a cair para correr atrás do Reger jogaria pior, e
+## o jogador sentiria isso como burrice, não como mudança de padrão.
+const PESO_CHEFE_CACA_CURA := 55.0
+## O quanto ele passa a valorizar erguer guarda quando está ferido. Somado ao
+## proveito do apoio, faz o turno de defesa ganhar do ataque medíocre — e só
+## dele: bicho comum ferido continua atacando.
+const PESO_CHEFE_FECHA_GUARDA := 70.0
+## Abaixo de que fração da vida o segundo padrão entra.
+const CHEFE_FERIDO := 0.5
+
+
+## Este é um CHEFE em segundo ato? Sai da ficha do bestiário (`is_boss`), e não
+## de uma lista de nomes: chefe novo já nasce com os dois padrões.
+static func chefe_ferido(u: TacticalUnit) -> bool:
+	if u == null or u.is_ally or not (u.source is EnemyData):
+		return false
+	if not (u.source as EnemyData).is_boss:
+		return false
+	return u.max_hp > 0.0 and u.hp < u.max_hp * CHEFE_FERIDO
+
+
+## Este alvo é quem levanta os outros? Sai do KIT dele, e não do nome: quem
+## carrega cura é quem desfaz o trabalho do chefe, seja quem for.
+static func cura_o_time(alvo: TacticalUnit) -> bool:
+	if alvo == null:
+		return false
+	for s: TacticalSkill in alvo.skills:
+		if s.tipo == "cura":
+			return true
+	return false
+
 
 static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	var plano := Plano.new()
@@ -337,6 +380,11 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 			if proveito_apoio <= 0.0:
 				continue
 			proveito_apoio += PESO_PODER_ATACAR * 0.55
+			## Segundo ato: ferido, o chefe fecha a guarda antes de trocar
+			## golpe. Só vale para a guarda — encher o campo de bênção com meia
+			## vida não é mudar de padrão, é perder o turno.
+			if chefe_ferido(u) and skill.condicao == "guarda":
+				proveito_apoio += PESO_CHEFE_FECHA_GUARDA
 			if proveito_apoio > melhor:
 				melhor = proveito_apoio
 				saida["acao"] = "habilidade"
@@ -525,4 +573,7 @@ static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
 	## inclusive as de área — sem um segundo lugar para esquecer de conferir.
 	if alvo.provocando > 0:
 		nota += PESO_PROVOCADO
+	## Segundo ato: o chefe ferido caça quem cura. Ver `chefe_ferido`.
+	if chefe_ferido(u) and cura_o_time(alvo):
+		nota += PESO_CHEFE_CACA_CURA
 	return nota

@@ -29,6 +29,50 @@ extends RefCounted
 const POR_FAMILIA := {}
 
 
+## --- O que o CHEFE deixa ao cair ---------------------------------------------
+##
+## O fim da batalha pergunta a esta tabela o que o chefe derrubado deixou, e o
+## que vier vai para o bau, para a bolsa de esferas ou para a bolsa de itens
+## (`PartyLoadout.receber_espolio`). Chefe que nao esteja aqui deixa "nada", e
+## isso continua sendo resposta legitima, como no roubo aqui de cima.
+##
+## Chave: o `enemy_name` do chefe. Valor: lista de ids — de `Inventory.CATALOGO`,
+## de `Armory` (arma, armadura ou acessorio) ou de `Esferas`.
+##
+## A lista foi APROVADA pelo cliente em 22/09/2026, inteira. A regra que a
+## escreveu: a peca combina com o que o chefe E — quem afoga deixa algo de agua,
+## quem e de pedra deixa placa —, e as esferas abaixo vem ALEM das tres de
+## Habilidade que todo chefe ja deixa por `Esferas.de_inimigo`.
+##
+## Duas pecas so existem aqui: a Coroa Afogada e a Lamina de Geada nao entram em
+## balcao nenhum (`Armory.so_de_chefe`). E o que faz o chefe valer a ida.
+const DE_CHEFE := {
+	"Grahl, o Alfa de Nevoa": ["bota_de_estrada", "esfera_velocidade"],
+	"Kaelor, o Contramestre": ["carabina_ferro", "esfera_forca"],
+	"Colosso Elite": ["cota_de_malha", "esfera_defesa"],
+	"Vhorn, o Rei-Vespa": ["anel_de_cobre", "anel_de_cobre", "esfera_velocidade"],
+	"A Boca da Enseada": ["manto_de_eco", "esfera_magia"],
+	"A Mae-Esporo Antiga": ["broche_de_foco", "esfera_magia"],
+	"A Coroa Afogada": ["coroa_afogada", "esfera_defesa"],
+	"O Cantor de Pedra": ["cajado_runico", "esfera_magia", "esfera_magia"],
+	"Colosso Ancestral": ["couraca_de_placas", "esfera_defesa"],
+	"Ysbra, a Wyrm Branca": ["lamina_de_geada", "esfera_habilidade", "esfera_habilidade"],
+}
+
+
+## O que este chefe deixa. Vazio para quem nao e chefe, e para chefe que ainda
+## nao esta na tabela.
+static func do_chefe(ed: EnemyData) -> Array[String]:
+	var saida: Array[String] = []
+	if ed == null or not DE_CHEFE.has(ed.enemy_name):
+		return saida
+	for id: Variant in DE_CHEFE[ed.enemy_name]:
+		var s := String(id)
+		if Inventory.CATALOGO.has(s) or Armory.existe(s) or Esferas.eh_esfera(s):
+			saida.append(s)
+	return saida
+
+
 ## O que este alvo tem no bolso, ou "" se nao tiver nada.
 static func do_alvo(alvo: TacticalUnit) -> String:
 	if alvo == null:

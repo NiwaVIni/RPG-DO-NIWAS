@@ -1,0 +1,139 @@
+class_name Escalonamento
+extends RefCounted
+
+## Quanto vale cada região, e por que o inimigo NÃO copia o nível do jogador.
+##
+## Cliente, 22/09/2026, aprovando a proposta:
+##
+## > O inimigo escala pela progressão **esperada**, nunca por uma cópia do nível
+## > do jogador. Quem upou acima do esperado tem de sentir que está mais forte.
+##
+## Em uma linha de código é a diferença entre `nivel_do_bicho = f(regiao)` e
+## `nivel_do_bicho = party.nivel + k`. A segunda forma apaga a recompensa de
+## jogar bem: cem batalhas depois o jogador encontra exatamente os mesmos
+## inimigos, com números maiores. A primeira deixa a região ser um LUGAR —
+## entrar cedo dói, voltar depois é passeio, e o passeio é o prêmio.
+##
+## O mundo é ABERTO (decisão do cliente na mesma rodada): nada trava rota por
+## nível. O jogador pode entrar cedo numa região e apanhar, e isso é uma escolha
+## dele, não um bug.
+##
+## ## Como ler a tabela
+##
+##   trecho — em que altura da campanha aquela região fica (I a VII).
+##   grupo  — o nível ESPERADO do grupo ao chegar ali.
+##   bichos — o nível dos inimigos comuns daquela região.
+##
+## Os bichos ficam de um a três níveis ABAIXO do topo esperado do grupo, e isso
+## é regra cobrada por teste (`MARGEM_ABAIXO_DO_TOPO`): quem seguiu o roteiro
+## ganha as batalhas comuns com folga e apanha do chefe. É o chefe que cobra o
+## nível cheio.
+##
+## ## O que esta tabela ainda NÃO faz
+##
+## Ela não move bicho nenhum: a colocação de inimigos nos lugares vive em
+## `Vilas.VILAS[...]["bichos"]`, da frente das masmorras e das vilas. Quem quiser
+## conferir uma masmorra contra a faixa chama `fora_da_faixa`, que devolve os
+## que destoam. Ligar as duas coisas é o passo seguinte, e é dela.
+
+const TRECHOS := ["I — Costa", "II — Enseada", "III — Raízes", "IV — Areias",
+	"V — Bronze", "VI — Geleira", "VII — Fim"]
+
+## Quantos níveis abaixo do TOPO esperado do grupo o bicho comum fica.
+const MARGEM_ABAIXO_DO_TOPO := [1, 3]
+
+const POR_REGIAO := {
+	## Trecho I — a costa por onde a campanha começa.
+	"porto_das_velas": {"trecho": 0, "grupo": [8, 11], "bichos": [5, 9]},
+	"campina_do_sol": {"trecho": 0, "grupo": [8, 11], "bichos": [5, 9]},
+
+	## Trecho II — a enseada e o que a maré afogou.
+	"aguas_claras": {"trecho": 1, "grupo": [11, 14], "bichos": [9, 13]},
+	"observatorio_mares": {"trecho": 1, "grupo": [11, 14], "bichos": [9, 13]},
+
+	## Trecho III — as raízes, o pomar e o castelo verde.
+	"pomar_alto": {"trecho": 2, "grupo": [13, 16], "bichos": [12, 15]},
+	"santuario_raizes": {"trecho": 2, "grupo": [13, 16], "bichos": [12, 15]},
+	"vigilia_verde": {"trecho": 2, "grupo": [13, 16], "bichos": [12, 15]},
+
+	## Trecho IV — as areias.
+	"oasis_tamara": {"trecho": 3, "grupo": [16, 19], "bichos": [15, 18]},
+	"pedra_clara": {"trecho": 3, "grupo": [16, 19], "bichos": [15, 18]},
+	"passo_caravanas": {"trecho": 3, "grupo": [16, 19], "bichos": [15, 18]},
+	"necropole_areias": {"trecho": 3, "grupo": [16, 19], "bichos": [15, 18]},
+
+	## Trecho V — o bronze.
+	"sol_de_bronze": {"trecho": 4, "grupo": [18, 21], "bichos": [17, 20]},
+	"terracos_nascente": {"trecho": 4, "grupo": [18, 21], "bichos": [17, 20]},
+	"enxofre_baixo": {"trecho": 4, "grupo": [18, 21], "bichos": [17, 20]},
+	"sentinela_rubra": {"trecho": 4, "grupo": [18, 21], "bichos": [17, 20]},
+
+	## Trecho VI — o norte de gelo.
+	"porto_aurora": {"trecho": 5, "grupo": [20, 23], "bichos": [19, 22]},
+	"pinho_branco": {"trecho": 5, "grupo": [20, 23], "bichos": [19, 22]},
+	"aguas_bruma": {"trecho": 5, "grupo": [20, 23], "bichos": [19, 22]},
+	"veio_de_ferro": {"trecho": 5, "grupo": [20, 23], "bichos": [19, 22]},
+	"terracos_cinza": {"trecho": 5, "grupo": [20, 23], "bichos": [19, 22]},
+
+	## Trecho VII — o fim, que o cliente ainda vai fechar.
+	"mosteiro_aurora": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	"forja_geleira": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	"lago_de_vidro": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	"bastiao_fornalhas": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	"cidadela_cinza": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+}
+
+
+static func tem(regiao: String) -> bool:
+	return POR_REGIAO.has(regiao)
+
+
+static func trecho_de(regiao: String) -> int:
+	return int((POR_REGIAO.get(regiao, {}) as Dictionary).get("trecho", -1))
+
+
+static func nome_do_trecho(regiao: String) -> String:
+	var i := trecho_de(regiao)
+	return String(TRECHOS[i]) if i >= 0 and i < TRECHOS.size() else ""
+
+
+## [mínimo, máximo] do nível esperado do GRUPO nesta região.
+static func faixa_do_grupo(regiao: String) -> Array:
+	return (POR_REGIAO.get(regiao, {}) as Dictionary).get("grupo", [])
+
+
+## [mínimo, máximo] do nível dos BICHOS comuns desta região.
+static func faixa_dos_bichos(regiao: String) -> Array:
+	return (POR_REGIAO.get(regiao, {}) as Dictionary).get("bichos", [])
+
+
+## Este bicho cabe na faixa desta região? Chefe e mini-chefe NÃO são medidos
+## aqui: eles são o teto do trecho, e é deles o direito de passar da faixa.
+static func cabe(ed: EnemyData, regiao: String) -> bool:
+	if ed == null or not tem(regiao):
+		return true
+	if Bestiario.papel_de(ed) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE]:
+		return true
+	var f := faixa_dos_bichos(regiao)
+	return ed.level >= int(f[0]) and ed.level <= int(f[1])
+
+
+## Os bichos COLOCADOS num lugar que destoam da faixa da região dele. Devolve
+## uma lista escrita, pronta para relatório — é a ferramenta que a frente das
+## masmorras usa para acertar as colocações, e é por isso que ela devolve texto
+## e não um booleano.
+static func fora_da_faixa(lugar: String) -> Array[String]:
+	var saida: Array[String] = []
+	var d: Dictionary = Vilas.obter(lugar)
+	if d.is_empty():
+		return saida
+	var regiao := String(d.get("regiao", ""))
+	if not tem(regiao):
+		return saida
+	for b: Variant in d.get("bichos", []):
+		var id := String((b as Dictionary).get("bicho", ""))
+		var ed := load("res://data/enemies/%s.tres" % id) as EnemyData if id != "" else null
+		if ed != null and not cabe(ed, regiao):
+			saida.append("%s (nível %d) em %s, faixa %s" % [ed.enemy_name, ed.level,
+				regiao, str(faixa_dos_bichos(regiao))])
+	return saida

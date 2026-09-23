@@ -38,13 +38,16 @@ func _ready() -> void:
 	_teste_save_com_slots_guarda_o_ativo()
 	_teste_ordem_de_entrada_e_editavel()
 	_teste_toda_habilidade_e_jogavel()
-	_teste_custo_de_bp_e_coerente()
+	_teste_o_no_custa_um_passo_e_uma_esfera()
+	_teste_sem_esfera_o_no_nao_acende()
+	_teste_o_ap_da_batalha_vira_passo()
+	_teste_save_velho_vira_tabuleiro()
 	_teste_todo_no_rende_numero_medido()
 	_teste_os_quatorze_tem_arvore_funcional()
 	_teste_as_quatorze_arvores_pessoais()
 	_teste_tico_e_niwa_ficam_para_depois()
 	_teste_a_arvore_sai_da_arma()
-	_teste_arvore_cabe_no_bp()
+	_teste_arvore_se_conquista_batalhando()
 	_teste_arma_e_no_nao_repetem_o_bonus()
 	_teste_toda_habilidade_pessoal_tem_mp()
 	_teste_toda_tela_e_alcancavel()
@@ -72,8 +75,15 @@ func _grafo(quem := "") -> ProgressionGraph:
 	return ProgressionGraph.obter(quem)
 
 
+## A cobaia ja com o que a rede pede desde 22/09/2026: AP na medida do "nivel"
+## pedido e a bolsa de esferas cheia. Assim os testes de CAMINHO continuam
+## falando de caminho — quem cobra a escassez das esferas e o teste dela,
+## `_teste_sem_esfera_o_no_nao_acende`.
 func _novo(trilha := NodeCatalog.TRILHA_PADRAO, nivel := 8) -> CharacterProgress:
-	return CharacterProgress.inicial("Cobaia", nivel, trilha)
+	var p := CharacterProgress.inicial("Cobaia", nivel, trilha)
+	p.ap_total = NodeCatalog.ap_para_niveis(maxi(0, nivel))
+	p.esferas = Esferas.cheia()
+	return p
 
 
 ## Compra o primeiro nó comprável que encontrar. Devolve o id, ou vazio se não
@@ -206,7 +216,7 @@ func _teste_desbloqueio_valido() -> void:
 			novos += 1
 	_ok(novos > 0, "e destravou %d vizinhos novos" % novos)
 
-	_ok(p.adquirir(id) == "Já adquirido.", "comprar de novo é recusado")
+	_ok(p.adquirir(id) == "Já aceso.", "acender de novo é recusado")
 
 
 func _teste_sem_caminho_e_recusado() -> void:
@@ -247,8 +257,126 @@ func _teste_sem_pontos_e_recusado() -> void:
 			break
 	_ok(candidato != "", "ainda há nó na fronteira")
 	var motivo := p.adquirir(candidato)
-	_ok(motivo.begins_with("Custa"), "a recusa fala do custo: \"%s\"" % motivo)
+	_ok(motivo.contains("nível de grid"), "a recusa fala do passo que falta: \"%s\"" % motivo)
 	_ok(not p.tem(candidato), "e o nó não foi adquirido")
+
+
+## O SEGUNDO recurso do tabuleiro (cliente, 22/09/2026): o passo é do AP, a
+## esfera é do inimigo. Sobrar nível de grid e faltar esfera é o caso normal do
+## jogo, e ele tem de recusar dizendo qual esfera falta — senão o jogador
+## conclui que a rede travou.
+func _teste_sem_esfera_o_no_nao_acende() -> void:
+	print("\n[com passo e sem esfera, o nó não acende — mas dá para atravessar]")
+	var p := _novo(NodeCatalog.TRILHA_PADRAO, 20)
+	p.esferas = {}
+	var g := _grafo()
+	var candidato := ""
+	for id in g.ordem:
+		if g.na_fronteira(id, p.pisados()) and g.esfera(id) != "":
+			candidato = id
+			break
+	_ok(candidato != "", "achou um nó na fronteira que pede esfera")
+	_ok(p.pontos() > 0, "e há nível de grid de sobra (%d)" % p.pontos())
+	var motivo := p.adquirir(candidato)
+	_ok(motivo == "Precisa de uma %s." % Esferas.nome(g.esfera(candidato)),
+		"a recusa diz qual esfera falta: \"%s\"" % motivo)
+	_ok(not p.tem(candidato), "e o nó continua apagado")
+
+	## Sem a esfera ainda dá para ANDAR por cima: é como se atravessa a roda
+	## para chegar ao outro lado, e é o que impede a falta de uma esfera de
+	## trancar o tabuleiro inteiro.
+	var passos_antes := p.pontos()
+	_ok(p.andar(candidato) == "" and p.visitados.has(candidato),
+		"andar por cima é aceito")
+	_ok(p.pontos() == passos_antes - 1, "e custa o passo, não a esfera")
+	_ok(p.adquirir(candidato).begins_with("Precisa de uma"),
+		"acender ainda pede a esfera")
+
+	## Com a esfera na bolsa, acende — e a esfera SAI da bolsa.
+	var qual := g.esfera(candidato)
+	Esferas.guardar(p.esferas, qual, 2)
+	_ok(p.adquirir(candidato) == "" and p.tem(candidato), "com a esfera, acende")
+	_ok(Esferas.quantas(p.esferas, qual) == 1, "e gastou uma (sobrou %d)" % (
+		Esferas.quantas(p.esferas, qual)))
+	_ok(not p.visitados.has(candidato), "o nó andado virou aceso, e não os dois")
+	_ok(p.pontos() == passos_antes - 1, "e não pagou o passo duas vezes")
+
+
+## O save da versão 8 (BP por nível) tem de atravessar para a versão 9 sem o
+## jogador perder nada: os nós comprados continuam acesos, e o BP que sobrava
+## vira passo parado. Migração é o lugar onde o estrago é silencioso — o jogo
+## abre, ninguém vê erro, e a rede de quem salvou ontem está vazia.
+func _teste_save_velho_vira_tabuleiro() -> void:
+	print("\n[o save de BP atravessa para o tabuleiro de esferas]")
+	## Uma rede da versão 8: três nós comprados e NENHUM campo de AP.
+	var velho := CharacterProgress.inicial("Lu", 8)
+	velho.ap_total = NodeCatalog.ap_para_niveis(30)
+	velho.esferas = Esferas.cheia()
+	var comprados: Array[String] = []
+	for _i in range(3):
+		var id := _comprar_qualquer(velho)
+		if id != "":
+			comprados.append(id)
+	_ok(comprados.size() == 3, "a rede da versão 8 tinha três nós comprados")
+	var d := {"nos": comprados.duplicate()}
+
+	var novo := CharacterProgress.de_dicionario("Lu", d, 8)
+	var acesos := true
+	for id2 in comprados:
+		acesos = acesos and novo.tem(id2)
+	_ok(acesos, "os três continuam acesos depois da travessia")
+	_ok(novo.pontos_gastos() == 3, "e contam como três passos dados")
+	## E na conta exata: o que o jogador tinha guardado no nível 8 menos o que
+	## os três nós custavam em BP. "Maior que zero" passaria mesmo se a
+	## travessia jogasse o BP fora — sobrariam os passos iniciais.
+	var gv := _grafo("Lu")
+	var bp_livre := NodeCatalog.pontos_totais(8)
+	for id_bp in comprados:
+		bp_livre -= gv.custo_bp_legado(String(id_bp))
+	_ok(novo.pontos() == bp_livre,
+		"o BP que sobrava virou passo parado: %d de BP viraram %d passos" % [
+			bp_livre, novo.pontos()])
+
+	## Nada de esfera cobrada retroativamente: quem já tinha o nó não paga por
+	## ele de novo.
+	_ok(novo.esferas.is_empty(),
+		"e a travessia não cobrou esfera nenhuma pelo que já estava comprado")
+
+	## O save da versão 9 ida e volta: nós, andados e AP.
+	novo.esferas = Esferas.cheia()
+	var andado := ""
+	var g := _grafo("Lu")
+	for id3 in g.ordem:
+		if novo.andar(String(id3)) == "":
+			andado = String(id3)
+			break
+	_ok(andado != "", "andou por cima de um nó sem acender")
+	var ida_e_volta := CharacterProgress.de_dicionario("Lu", novo.para_dicionario(), 8)
+	_ok(ida_e_volta.visitados.has(andado), "o nó andado volta do save")
+	_ok(ida_e_volta.ap_total == novo.ap_total, "e o AP volta igual (%d)" % ida_e_volta.ap_total)
+	_ok(ida_e_volta.pontos() == novo.pontos(), "com os mesmos passos parados")
+
+
+## O AP vem do inimigo e vira passo no tabuleiro. É o ciclo inteiro da fonte:
+## lutar, andar, acender.
+func _teste_o_ap_da_batalha_vira_passo() -> void:
+	print("\n[a batalha dá AP, e o AP vira nível de grid]")
+	var p := CharacterProgress.inicial("Lu", 8)
+	_ok(p.pontos() == NodeCatalog.NIVEIS_DE_GRID_INICIAIS,
+		"a rede nova começa com %d níveis de grid" % p.pontos())
+	_ok(p.ap_para_o_proximo() == NodeCatalog.AP_DO_PRIMEIRO_NIVEL,
+		"e o primeiro nível custa %d AP" % p.ap_para_o_proximo())
+
+	var falta := p.ap_para_o_proximo()
+	_ok(p.ganhar_ap(falta - 1) == 0, "quase lá não abre nível nenhum")
+	_ok(p.ganhar_ap(1) == 1, "e o último AP abre um")
+	_ok(p.ap_para_o_proximo() > NodeCatalog.AP_DO_PRIMEIRO_NIVEL,
+		"o próximo já custa mais (%d)" % p.ap_para_o_proximo())
+
+	## E o AP sai do bicho, pela mesma medida do EXP.
+	var ed := load("res://data/enemies/Eco_Comum.tres") as EnemyData
+	_ok(NodeCatalog.ap_de_inimigo(ed) == Bestiario.exp_de(ed),
+		"o AP de um bicho é o peso dele (%d)" % NodeCatalog.ap_de_inimigo(ed))
 
 
 func _teste_capstone_exige_investimento() -> void:
@@ -460,6 +588,8 @@ func _teste_passivas_mudam_numero() -> void:
 		if no_id == "":
 			continue
 		var p := CharacterProgress.inicial(dono, 8)
+		p.ap_total = NodeCatalog.ap_para_niveis(40)
+		p.esferas = Esferas.cheia()
 		p.adquiridos.append(no_id)
 
 		var limpo := UnitFactory.do_personagem(dono, 8,null)
@@ -533,6 +663,8 @@ func _teste_a_pessoa_e_a_identidade() -> void:
 func _teste_save_com_slots_guarda_o_ativo() -> void:
 	print("\n[save com slots vira uma rede so: a do slot ativo]")
 	var semente := CharacterProgress.inicial("Alan", 8)
+	semente.ap_total = NodeCatalog.ap_para_niveis(8)
+	semente.esferas = Esferas.cheia()
 	var comprado := _comprar_qualquer(semente)
 	_ok(comprado != "", "montou uma rede com um nó comprado")
 	var no_ativo := semente.para_dicionario()
@@ -708,6 +840,8 @@ func _teste_os_quatorze_tem_arvore_funcional() -> void:
 		## entradas são exercitadas sem multiplicar o teste por três.
 		var trilha := String(trilhas[i % trilhas.size()])
 		var p := CharacterProgress.inicial(nome, 200, trilha)
+		p.ap_total = NodeCatalog.ap_para_niveis(200)
+		p.esferas = Esferas.cheia()
 		var g := _grafo(nome)
 		var custo_total := 0
 		for id in g.ordem:
@@ -718,9 +852,9 @@ func _teste_os_quatorze_tem_arvore_funcional() -> void:
 				nome, p.adquiridos.size(), g.ordem.size()])
 			continue
 
-		## Conta de BP: o gasto tem de ser a rede inteira menos a entrada
-		## gratuita da trilha. Fecha a porta para nó de graça por engano.
-		var esperado := custo_total - g.custo(p._entrada())
+		## Conta de passos: o gasto tem de ser a rede inteira menos o núcleo e a
+		## entrada, que nascem pisados. Fecha a porta para nó de graça por engano.
+		var esperado := custo_total - g.custo(p._entrada()) - g.custo(NodeCatalog.NUCLEO)
 		if p.pontos_gastos() != esperado:
 			falharam.append("%s gastou %d, esperado %d" % [
 				nome, p.pontos_gastos(), esperado])
@@ -869,54 +1003,47 @@ func _dano_maximo(s: TacticalSkill, quem: TacticalUnit) -> float:
 	return maior
 
 
-## O custo de BP tem de ser legível: sai do anel e de mais nada, cresce para
-## fora, e a rede inteira é maior do que os pontos que o jogo dá. Rede que se
-## completa no nível de campanha deixa de ser escolha e vira lista de compras.
-func _teste_custo_de_bp_e_coerente() -> void:
-	print("\n[o custo de BP é coerente com o anel]")
+## O que um nó cobra desde 22/09/2026: UM passo no tabuleiro e UMA esfera do
+## tipo do efeito dele. Antes o custo saía do anel, em BP, e crescia para fora;
+## agora o que cresce é o AP de cada passo (`NodeCatalog.ap_para_niveis`), e o
+## que separa um nó caro de um barato é QUAL esfera ele pede.
+func _teste_o_no_custa_um_passo_e_uma_esfera() -> void:
+	print("\n[todo nó custa um passo, e a esfera sai do efeito dele]")
 	var g := _grafo()
-	var fora_da_tabela: Array[String] = []
+	var fora: Array[String] = []
+	var sem_esfera: Array[String] = []
 	for id in g.ordem:
-		var anel := int(g.no(id).get("anel", 0))
-		var esperado := int(NodeCatalog.CUSTO_POR_ANEL[anel])
-		## A TÉCNICA custa o dobro do atributo do mesmo anel (cliente, 19/09/2026).
-		if (g.no(id).get("efeito", {}) as Dictionary).has("skill"):
-			esperado *= NodeCatalog.MULTIPLICADOR_DE_HABILIDADE
-		if g.custo(id) != esperado:
-			fora_da_tabela.append(id)
-	_ok(fora_da_tabela.is_empty(), "todo nó custa o do seu anel, e a técnica o dobro%s" % (
-		"" if fora_da_tabela.is_empty() else " — fora: " + ", ".join(fora_da_tabela)))
-	## E a regra tem de valer de verdade, e nao so bater com a propria
-	## constante: se o multiplicador voltasse a 1, a conta acima passaria igual.
-	_ok(NodeCatalog.custo_do_no("", 2, true) > NodeCatalog.custo_do_no("", 2, false),
-		"a técnica custa mais que o atributo do mesmo anel (%d contra %d)" % [
-			NodeCatalog.custo_do_no("", 2, true), NodeCatalog.custo_do_no("", 2, false)])
+		## O núcleo é o único de graça: ninguém anda até ele, todo mundo começa
+		## em cima dele.
+		if id != NodeCatalog.NUCLEO and g.custo(id) != NodeCatalog.CUSTO_EM_NIVEIS:
+			fora.append("%s custa %d" % [id, g.custo(id)])
+		var efeito: Dictionary = g.no(id).get("efeito", {})
+		var esperada := Esferas.do_efeito(efeito)
+		if g.esfera(id) != esperada:
+			sem_esfera.append("%s pede %s, devia pedir %s" % [id, g.esfera(id), esperada])
+		if not efeito.is_empty() and g.esfera(id) == "":
+			sem_esfera.append("%s não pede esfera nenhuma" % id)
+	_ok(fora.is_empty(), "todo nó custa um passo%s" % (
+		"" if fora.is_empty() else " — fora: " + ", ".join(fora)))
+	_ok(sem_esfera.is_empty(), "e a esfera de cada um sai do efeito%s" % (
+		"" if sem_esfera.is_empty() else " — " + ", ".join(sem_esfera)))
 
-	var anterior := -1
-	var cresce := true
-	for anel in range(NodeCatalog.CUSTO_POR_ANEL.size()):
-		var c := int(NodeCatalog.CUSTO_POR_ANEL[anel])
-		if c < anterior:
-			cresce = false
-		anterior = c
-	_ok(cresce, "e o custo nunca cai indo para fora")
+	## E o mapa de efeito para esfera tem de ser o do pedido do cliente, e não
+	## um "tudo é Velocidade" que passaria na conta de cima.
+	_ok(Esferas.do_efeito({"skill": "x"}) == Esferas.HABILIDADE
+		and Esferas.do_efeito({"passiva": "y"}) == Esferas.HABILIDADE,
+		"técnica e passiva pedem Esfera de Habilidade")
+	_ok(Esferas.do_efeito({"stat": "atk", "valor": 3}) == Esferas.FORCA
+		and Esferas.do_efeito({"stat": "mat", "valor": 3}) == Esferas.MAGIA
+		and Esferas.do_efeito({"stat": "def", "valor": 3}) == Esferas.DEFESA
+		and Esferas.do_efeito({"stat": "agi", "valor": 3}) == Esferas.VELOCIDADE,
+		"Golpe, Arcano, Guarda e Presteza pedem cada um a sua")
+	_ok(Esferas.do_efeito({}) == "", "e o núcleo, que não faz nada, não pede nada")
 
-	## Um setor inteiro, para comparar com o que o jogo dá de BP.
-	var por_setor := {}
-	for id in g.ordem:
-		var s := String(g.no(id).get("setor", ""))
-		if s != "":
-			por_setor[s] = int(por_setor.get(s, 0)) + g.custo(id)
-	var valores: Array = por_setor.values()
-	var iguais := true
-	for v in valores:
-		if int(v) != int(valores[0]):
-			iguais = false
-	_ok(iguais, "os %d setores custam a mesma coisa (%d BP cada)" % [
-		valores.size(), int(valores[0])])
-	_ok(NodeCatalog.pontos_totais(8) < int(valores[0]),
-		"no nível 8 há %d BP e um setor custa %d: escolher dói" % [
-			NodeCatalog.pontos_totais(8), int(valores[0])])
+	## O núcleo e a entrada nascem pisados: é o que dá vizinho ao primeiro nó.
+	var p := _novo()
+	_ok(p.pontos_gastos() == 0 and p.adquiridos.size() == 2,
+		"a rede nova tem o núcleo e a entrada, e nenhum passo dado")
 
 
 ## --- As dezesseis arvores pessoais -------------------------------------------
@@ -1195,61 +1322,81 @@ func _teste_tico_e_niwa_ficam_para_depois() -> void:
 			"%s nao cai na rede generica" % quem)
 
 
-## Toda arvore e ALCANCAVEL com o BP que o jogo entrega.
+## A arvore se conquista BATALHANDO, e a conta agora tem duas metades: os
+## passos (AP) e as esferas.
 ##
 ## Nao "compravel inteira", e a diferenca e o desenho todo: arvore que se
-## completa deixa de ser escolha e vira lista de compras. O que se cobra e que
-## o REMATE — o no mais fundo — esteja ao alcance de quem jogou o ritmo normal.
-## Se o caminho mais curto ate ele custar mais BP do que o jogo da, aquele no
-## nao e recompensa: e decoracao.
+## completa deixa de ser escolha e vira lista de compras. O que se cobra:
 ##
-## Ate 19/09/2026 este teste cobrava o contrario: que o remate coubesse no BP do
-## nivel 8, que e o nivel em que o grupo COMECA. O cliente pediu que avancar
-## custe batalha, e o teto mudou de lugar: o remate tem de ficar FORA do comeco
-## e DENTRO da campanha — o bestiario vai ate o nivel 22, e o nivel 20 e onde
-## o jogador ja enfrentou quase tudo.
+##   1. a PRIMEIRA tecnica cabe no que o heroi ja tem ao abrir o jogo — a
+##      primeira decisao acontece antes da primeira batalha, e e ela que ensina
+##      o sistema;
+##   2. o REMATE nao cabe: pede batalha, e bastante;
+##   3. a arvore INTEIRA nao cabe na bolsa de esferas inicial, senao o segundo
+##      recurso nao existiria de verdade.
 ##
-## `pontos_totais` da `1 + nivel`, e a tecnica custa o dobro do atributo. O teste
-## mede o caminho mais barato do nucleo ate o ultimo anel, por Dijkstra.
-const NIVEL_DE_PARTIDA := 8
-const NIVEL_DO_FIM := 20
+## Ate 19/09/2026 isto era medido em BP por nivel. O cliente trocou a
+## progressao pelo tabuleiro do FFX em 22/09, e o teste passou a medir PASSOS e
+## AP — a mesma pergunta, na moeda nova.
+const BICHOS_POR_BATALHA := 5
 
-func _teste_arvore_cabe_no_bp() -> void:
-	print("
-[a arvore se conquista batalhando, e cabe na campanha]")
+func _teste_arvore_se_conquista_batalhando() -> void:
+	print("\n[a arvore se conquista batalhando, e cabe na campanha]")
+	var inicio := NodeCatalog.NIVEIS_DE_GRID_INICIAIS
+	var comum := load("res://data/enemies/Eco_Comum.tres") as EnemyData
+	var ap_de_uma_batalha := NodeCatalog.ap_de_inimigo(comum) * BICHOS_POR_BATALHA
 
-	var teto := NodeCatalog.pontos_totais(NIVEL_DE_PARTIDA)
-	var fim := NodeCatalog.pontos_totais(NIVEL_DO_FIM)
-	var cedo: Array[String] = []
-	var tarde: Array[String] = []
 	var sem_primeira: Array[String] = []
+	var cedo: Array[String] = []
+	var batalhas_do_remate := 1 << 30
 	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		var g := ProgressionGraph.obter(quem)
-		var custo := _custo_ate_anel(g, NodeCatalog.ARVORE_ANEIS.size() - 1)
-		if custo <= teto:
-			cedo.append("%s custa %d" % [quem, custo])
-		if custo > fim:
-			tarde.append("%s custa %d" % [quem, custo])
-		if _custo_ate_tecnica(g) > teto:
+		if _custo_ate_tecnica(g) > inicio:
 			sem_primeira.append(quem)
-	_ok(sem_primeira.is_empty(), "a primeira técnica cabe no BP do nível %d (%d)%s" % [
-		NIVEL_DE_PARTIDA, teto, "" if sem_primeira.is_empty() else " — sem: " + ", ".join(sem_primeira)])
-	_ok(cedo.is_empty(), "o remate NÃO cabe no nível %d: é preciso batalhar%s" % [
-		NIVEL_DE_PARTIDA, "" if cedo.is_empty() else " — " + ", ".join(cedo)])
-	_ok(tarde.is_empty(), "e cabe até o nível %d (%d BP)%s" % [
-		NIVEL_DO_FIM, fim, "" if tarde.is_empty() else " — " + ", ".join(tarde)])
+		var ate_o_fim := _custo_ate_anel(g, NodeCatalog.ARVORE_ANEIS.size() - 1)
+		if ate_o_fim <= inicio:
+			cedo.append("%s custa %d" % [quem, ate_o_fim])
+		var ap := NodeCatalog.ap_para_niveis(maxi(0, ate_o_fim - inicio))
+		batalhas_do_remate = mini(batalhas_do_remate,
+			int(ceil(float(ap) / float(ap_de_uma_batalha))))
+	_ok(sem_primeira.is_empty(), "a primeira técnica cabe nos %d passos iniciais%s" % [
+		inicio, "" if sem_primeira.is_empty() else " — sem: " + ", ".join(sem_primeira)])
+	_ok(cedo.is_empty(), "o remate NÃO cabe neles: é preciso batalhar%s" % (
+		"" if cedo.is_empty() else " — " + ", ".join(cedo)))
+	## Duas batalhas é pouco? É o caminho mais CURTO até a borda, e ele ainda
+	## pede cinco nós do setor (`EXIGENCIA_CAPSTONE`) e as esferas de cada um.
+	## O peso da rede está na árvore inteira, medida logo abaixo, e não neste
+	## único fio até a borda.
+	_ok(batalhas_do_remate >= 2,
+		"e o remate mais barato ainda pede %d batalhas de abertura" % batalhas_do_remate)
 
-	## E a arvore INTEIRA nao pode caber: se couber, nao ha escolha nenhuma.
-	var baratas: Array[String] = []
-	for quem: String in NodeCatalog.PERSONAGENS_COM_GRID:
-		var g := ProgressionGraph.obter(quem)
-		var total := 0
-		for id: String in g.nos:
-			total += g.custo(id)
-		if total <= teto:
-			baratas.append("%s soma %d" % [quem, total])
-	_ok(baratas.is_empty(), "e nenhuma arvore inteira cabe no BP do nivel 8%s" % (
-		"" if baratas.is_empty() else " — " + ", ".join(baratas)))
+	## A arvore inteira: passos e esferas. Nenhum dos dois pode chegar pronto.
+	var bolsa := Esferas.inicial()
+	var faltam: Array[String] = []
+	var batalhas_da_arvore := 0
+	for quem2: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		var g2 := ProgressionGraph.obter(quem2)
+		var passos := 0
+		var pedidas := {}
+		for id: String in g2.nos:
+			if id == NodeCatalog.NUCLEO:
+				continue
+			passos += g2.custo(id)
+			var qual := g2.esfera(id)
+			if qual != "":
+				pedidas[qual] = int(pedidas.get(qual, 0)) + 1
+		for tipo: String in pedidas:
+			if int(pedidas[tipo]) > Esferas.quantas(bolsa, tipo):
+				faltam.append(quem2)
+				break
+		var ap2 := NodeCatalog.ap_para_niveis(maxi(0, passos - inicio))
+		batalhas_da_arvore = maxi(batalhas_da_arvore,
+			int(ceil(float(ap2) / float(ap_de_uma_batalha))))
+	_ok(faltam.size() == NodeCatalog.PERSONAGENS_COM_GRID.size(),
+		"nenhuma árvore inteira cabe nas esferas do começo (%d de %d)" % [
+			faltam.size(), NodeCatalog.PERSONAGENS_COM_GRID.size()])
+	_ok(batalhas_da_arvore >= 20,
+		"e a árvore inteira pede %d batalhas de abertura" % batalhas_da_arvore)
 
 
 ## Caminho mais barato do nucleo ate a tecnica mais proxima.

@@ -413,7 +413,21 @@ func _montar_gente() -> void:
 ## de masmorra desenhado por outro caminho seria um segundo Wyrm, que um dia
 ## deixa de parecer com o primeiro.
 func _montar_bichos() -> void:
+	## Bau ja aberto nasce aberto: a tampa sai girada.
+	for bau: Dictionary in Vilas.baus(id):
+		var no := terreno.objeto_em(Vector2i(bau["cell"]))
+		if no != null and progresso != null and progresso.achou("bau:" + String(bau["id"])):
+			MobiliaRua.abrir_bau(no)
 	for b: Dictionary in Vilas.bichos(id):
+		var chave_chefe := "chefe:" + String(b["id"])
+		## O chefe vencido fica vencido: e o fim da masmorra, e nao volta na
+		## proxima descida como o bicho comum volta.
+		if bool(b.get("chefe", false)) and progresso != null:
+			if vencidos.has(String(b["id"])) and not progresso.achou(chave_chefe):
+				progresso.marcar(chave_chefe)
+				progresso_mudou.emit.call_deferred()
+			if progresso.achou(chave_chefe):
+				continue
 		if vencidos.has(String(b["id"])):
 			continue
 		var quais := UnitFactory.carregar_inimigos([String(b["bicho"])])
@@ -434,6 +448,11 @@ func _montar_bichos() -> void:
 			"casa": u.cell,
 			"espera": PAUSA_BICHO_MIN + float(absi(String(b["id"]).hash()) % 100) * 0.01
 				* (PAUSA_BICHO_MAX - PAUSA_BICHO_MIN),
+			## "parado" guarda o posto e so vira para o grupo; "ronda" anda — pela
+			## `rota` quando o lugar da uma, ao acaso em volta da casa quando nao.
+			"parado": String(b.get("modo", "ronda")) == "parado",
+			"rota": b.get("rota", []),
+			"i": 0,
 		}
 
 
@@ -549,8 +568,13 @@ func _process(delta: float) -> void:
 	_passear(delta)
 	_rondar(delta)
 
+	## A camera mira o grupo SEMPRE, e nao so enquanto ele anda.
+	##
+	## Parada, ela ficava no enquadramento da montagem — o lugar inteiro, de
+	## longe. Numa praca de 15 casas quase nao se notava; na masmorra nova, de
+	## 25 por 21, a captura mostrou o mapa inteiro em miniatura.
+	cam.focar_unidade(_lider.base_no_chao())
 	if _lider.andando():
-		cam.focar_unidade(_lider.base_no_chao())
 		return
 
 	## Falando, ninguem anda: o teclado inteiro pertence a caixa. Mas a bolha
@@ -631,6 +655,13 @@ func andar_para(dir: Vector2i) -> void:
 	## quadro, que e teleporte com outro nome. A travessia com arco, quatro
 	## quadros de perna e a troca do pe que lidera ja existia — era usada so no
 	## combate, e a vila a ignorava.
+	##
+	## `true` e o passo ENCADEADO: sem agachada de partida e sem amortecimento de
+	## chegada, para uma casa emendar na seguinte. Desde 22/09/2026 e tambem o
+	## que faz o grupo CORRER — o motor conta as casas seguidas e, passadas
+	## `UnitSprite3D.CASAS_PARA_CORRER`, troca para o ciclo de corrida; soltando
+	## a seta, entra o quadro de freio antes do parado. A cena nao decide nada
+	## disso: ela so continua pedindo UMA casa de cada vez.
 	_lider.andar([origem, destino], true)
 
 	## O bicho nao bloqueia o passo — ele e o encontro. Conferir DEPOIS de andar
@@ -715,7 +746,7 @@ func _rondar(delta: float) -> void:
 		if float(estado["espera"]) > 0.0:
 			continue
 		estado["espera"] = randf_range(PAUSA_BICHO_MIN, PAUSA_BICHO_MAX)
-		_um_passo_de_bicho(sp, Vector2i(estado["casa"]))
+		_um_passo_de_bicho(sp, estado)
 	_conferir_encontro()
 
 
@@ -727,7 +758,7 @@ func rondar_conferencia() -> void:
 		var sp: UnitSprite3D = _bichos.get(chave)
 		if sp == null or sp.unidade == null:
 			continue
-		_um_passo_de_bicho(sp, Vector2i((_ronda[chave] as Dictionary)["casa"]))
+		_um_passo_de_bicho(sp, _ronda[chave] as Dictionary)
 	_conferir_encontro()
 
 
@@ -741,17 +772,43 @@ func celulas_dos_bichos() -> Dictionary:
 	return saida
 
 
-func _um_passo_de_bicho(sp: UnitSprite3D, casa: Vector2i) -> void:
+## Um passo de um bicho, pelo modo dele (masmorras de 22/09/2026):
+## - PARADO (sentinela, chefe): nao sai do posto; so vira para o grupo quando o
+##   ve. A luta com ele comeca por contato ou pelo Enter de frente.
+## - RONDA com `rota`: vai de ponto em ponto da rota, e volta ao comeco.
+## - RONDA sem rota: ao acaso em volta da casa, como antes.
+## Quem anda persegue o grupo quando o ve, e larga a rota enquanto isso.
+func _um_passo_de_bicho(sp: UnitSprite3D, estado: Dictionary) -> void:
 	var u := sp.unidade
+	var casa := Vector2i(estado.get("casa", u.cell))
 	var perto := maxi(absi(u.cell.x - _unidade.cell.x), absi(u.cell.y - _unidade.cell.y))
+	if bool(estado.get("parado", false)):
+		if perto <= VISTA_BICHO:
+			u.facing = _rumo(u.cell, _unidade.cell)
+		return
+	var rota: Array = estado.get("rota", [])
+	var na_rota := not rota.is_empty() and perto > VISTA_BICHO
 	var opcoes: Array[Vector2i] = []
 	for d in BattleGrid.CARDEAIS:
-		if _bicho_pode_pisar(u, casa, u.cell + d, perto <= VISTA_BICHO):
+		if _bicho_pode_pisar(u, casa, u.cell + d, perto <= VISTA_BICHO or na_rota):
 			opcoes.append(d)
 	if opcoes.is_empty():
 		return
 	var d2: Vector2i = opcoes[randi() % opcoes.size()]
-	if perto <= VISTA_BICHO:
+	if na_rota:
+		var i := int(estado.get("i", 0)) % rota.size()
+		if u.cell == Vector2i(rota[i]):
+			i = (i + 1) % rota.size()
+			estado["i"] = i
+		var alvo := Vector2i(rota[i])
+		var menor := 999
+		for d4: Vector2i in opcoes:
+			var c4 := u.cell + d4
+			var dist4 := absi(c4.x - alvo.x) + absi(c4.y - alvo.y)
+			if dist4 < menor:
+				menor = dist4
+				d2 = d4
+	elif perto <= VISTA_BICHO:
 		## Viu: escolhe o passo que mais encurta a distancia. Empate fica com o
 		## primeiro, e isso basta — bicho que calcula rota faz o jogador jogar
 		## contra um caminhador, e aqui a graca e a ameaca simples.
@@ -807,21 +864,41 @@ func _conferir_encontro() -> bool:
 		var sp: UnitSprite3D = _bichos[chave]
 		if sp == null or sp.unidade == null or sp.unidade.cell != _unidade.cell:
 			continue
-		## O grupo sai do ID do bicho, e nao da casa em que ele nasceu. A
-		## primeira versao buscava pela casa de nascimento guardada na ronda, e
-		## a conferencia de ponta a ponta (tools/ConfereEncontro.gd) mostrou o
-		## defeito: sem a ronda, o encontro quebrava no meio, com a masmorra ja
-		## fora de cena e a batalha nunca aberta.
-		var b := Vilas.bicho_por_id(id, chave)
-		var grupo: Array = b.get("grupo", [String(sp.unidade.unit_name)])
-		_ultimo_encontro = {"bicho": chave, "cell": sp.unidade.cell,
-			"casa": Vector2i((_ronda[chave] as Dictionary).get("casa", sp.unidade.cell))
-				if _ronda.has(chave) else sp.unidade.cell}
-		_encontro = true
-		hud.dizer("%s vem para cima!" % String(sp.unidade.unit_name))
-		encontrou_inimigo.emit(Vilas.campo_de(id), grupo)
-		return true
+		return _comecar_encontro(chave, sp)
 	return false
+
+
+## O bicho na casa da FRENTE do grupo, pelo id, ou "". E o Enter que puxa briga.
+func bicho_na_frente() -> String:
+	if _unidade == null:
+		return ""
+	var sp := _bicho_em_casa(_unidade.cell + _unidade.facing)
+	if sp == null:
+		return ""
+	for chave: String in _bichos:
+		if _bichos[chave] == sp:
+			return chave
+	return ""
+
+
+## Abre o encontro com este bicho. Contato e Enter de frente chegam aqui.
+func _comecar_encontro(chave: String, sp: UnitSprite3D) -> bool:
+	if _encontro:
+		return false
+	## O grupo sai do ID do bicho, e nao da casa em que ele nasceu. A
+	## primeira versao buscava pela casa de nascimento guardada na ronda, e
+	## a conferencia de ponta a ponta (tools/ConfereEncontro.gd) mostrou o
+	## defeito: sem a ronda, o encontro quebrava no meio, com a masmorra ja
+	## fora de cena e a batalha nunca aberta.
+	var b := Vilas.bicho_por_id(id, chave)
+	var grupo: Array = b.get("grupo", [String(sp.unidade.unit_name)])
+	_ultimo_encontro = {"bicho": chave, "cell": sp.unidade.cell,
+		"casa": Vector2i((_ronda[chave] as Dictionary).get("casa", sp.unidade.cell))
+			if _ronda.has(chave) else sp.unidade.cell}
+	_encontro = true
+	hud.dizer("%s vem para cima!" % String(sp.unidade.unit_name))
+	encontrou_inimigo.emit(Vilas.campo_de(id), grupo)
+	return true
 
 
 ## O bicho do ultimo encontro, ou "".
@@ -1010,6 +1087,13 @@ func _npc_em(c: Vector2i) -> Dictionary:
 ## vizinho faria o jogador puxar conversa de costas, e a direção é justamente o
 ## que ele acabou de escolher com a seta.
 func _falar() -> void:
+	## Na masmorra o Enter de frente puxa briga com o bicho ou abre o bau.
+	var alvo := bicho_na_frente()
+	if alvo != "":
+		_comecar_encontro(alvo, _bichos[alvo])
+		return
+	if abrir_bau_da_frente() != "":
+		return
 	var n := _npc_para_falar()
 	if n.is_empty():
 		return
@@ -1023,6 +1107,30 @@ func _falar() -> void:
 	hud.esconder_dica(true)
 	hud.caixa.abrir(Falas.conversa(String(n["dialogo"])))
 	_ancorar_fala()
+
+
+## Abre o bau da casa da frente. Devolve o que ele deu, "vazio" se ja estava
+## aberto, ou "" se nao ha bau ali. O que ele da vai para o `progresso` e o jogo
+## salva (sinal `progresso_mudou`), como numa compra.
+func abrir_bau_da_frente() -> String:
+	if _unidade == null:
+		return ""
+	var c := _unidade.cell + _unidade.facing
+	var bau := Vilas.bau_em(id, c)
+	if bau.is_empty():
+		return ""
+	if progresso == null:
+		progresso = ProgressoMundo.inicial()
+	var ganhou := progresso.abrir_bau(bau)
+	var no := terreno.objeto_em(c) if terreno != null else null
+	if no != null:
+		MobiliaRua.abrir_bau(no)
+	if ganhou == "":
+		hud.dizer("O baú está vazio.")
+		return "vazio"
+	hud.dizer("Baú aberto: %s." % ganhou)
+	progresso_mudou.emit()
+	return ganhou
 
 
 func _fala_terminou() -> void:
@@ -1049,7 +1157,9 @@ func abrir_loja(n: Dictionary) -> void:
 	if progresso == null:
 		progresso = ProgressoMundo.inicial()
 	hud.esconder_dica(true)
-	hud.loja.abrir(String(n["nome"]), n.get("loja", []), progresso)
+	## A CIDADE vai junto: o estoque e o preco sao dela (`Lojas.POR_CIDADE`), e
+	## a lista do lojista so vale para cidade que ainda nao esta na tabela.
+	hud.loja.abrir(String(n["nome"]), n.get("loja", []), progresso, id)
 
 
 func _loja_fechou() -> void:
@@ -1119,7 +1229,17 @@ func _atualizar_dica() -> void:
 		hud.dizer("Um passo à frente %s   ·   Esc sair" % de_onde)
 		return
 	if Vilas.e_masmorra(id):
-		hud.dizer("Setas/WASD andar   ·   encostar num bicho começa a luta   ·   Esc sair")
+		var alvo := bicho_na_frente()
+		if alvo != "":
+			hud.dizer("Enter lutar com %s   ·   Esc sair" % String(
+				(_bichos[alvo] as UnitSprite3D).unidade.unit_name))
+			return
+		var bau := Vilas.bau_em(id, frente)
+		if not bau.is_empty():
+			var aberto := progresso != null and progresso.achou("bau:" + String(bau["id"]))
+			hud.dizer(("Baú já aberto" if aberto else "Enter abrir o baú") + "   ·   Esc sair")
+			return
+		hud.dizer("Setas/WASD andar   ·   encostar ou Enter num bicho começa a luta   ·   Esc sair")
 		return
 	hud.dizer("Setas/WASD andar   ·   Enter falar   ·   Esc sair")
 

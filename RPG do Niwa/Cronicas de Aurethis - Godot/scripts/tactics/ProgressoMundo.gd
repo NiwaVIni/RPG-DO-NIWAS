@@ -26,13 +26,21 @@ extends RefCounted
 
 ## Provisão com que a campanha começa, e teto.
 ##
-## Doze porque a rota mais cara do mundo custa 4 e a mais longa encadeia três
-## trechos: com doze o jogador atravessa o mundo conhecido uma vez inteira sem
-## repor, e precisa vencer alguma coisa antes da segunda volta.
+## ## O que mudou em 22/09/2026
+##
+## A provisão DEIXOU de ser gasta para viajar, por decisão do cliente: agora a
+## viagem é a pé, andando pela pintura do mapa, e travar a estrada por comida
+## seria prender o jogador num canto do mundo por dinheiro. O número continua
+## aqui, continua sendo comprado no balcão e continua sendo salvo — o que falta
+## é dizer o que ele FAZ em batalha, e isso é do cliente: comida não pode fechar
+## ferida (só o Reger cura, ADR-018).
+##
+## Doze era a conta da estrada: a rota mais cara custava 4 e a mais longa
+## encadeava três trechos.
 const PROVISAO_INICIAL := 12
 const PROVISAO_MAXIMA := 24
-## Quanto vencer um campo repõe. Menos que a viagem média de propósito: repor
-## mais do que se gasta transformaria a provisão em número decorativo.
+## Quanto vencer um campo repõe. Desde que a viagem deixou de gastar provisão,
+## este é o único jeito de ganhar uma sem comprar.
 const PROVISAO_POR_VITORIA := 2
 
 ## Moedas, gastas nas lojas das vilas (ver `Lojas`). Sessenta compram dez
@@ -51,6 +59,36 @@ var provisoes := PROVISAO_INICIAL
 var moedas := MOEDAS_INICIAIS
 ## id de `Inventory.CATALOGO` -> quantidade. O que foi comprado nas lojas.
 var bolsa := {}
+## O que ja foi achado nas masmorras e nao volta: bau aberto e chefe vencido,
+## pelo id de `Vilas` ("bau:<id>", "chefe:<id>").
+var achados: Array[String] = []
+
+## --- O que se compra e nao e item de batalha ---------------------------------
+##
+## Esfera e equipamento comprados no balcao esperam AQUI ate o grupo voltar ao
+## acampamento: `PartyLoadout.recolher_compras` os leva para a bolsa de esferas
+## e para o bau. Ficam separados da `bolsa` porque a bolsa vira menu de item
+## dentro da batalha, e uma esfera no menu de item seria algo para usar num
+## inimigo.
+var esferas_compradas := {}
+var compras_de_equipamento := {}
+## Quanto cada CIDADE ja vendeu: id da vila -> {item -> quantas}. E o que faz
+## uma prateleira contada acabar (`Lojas.restam`).
+var comprados := {}
+
+
+## Quantas unidades deste item o grupo ja levou desta cidade.
+func ja_comprou(cidade: String, item: String) -> int:
+	var dela: Variant = comprados.get(cidade, {})
+	return int((dela as Dictionary).get(item, 0)) if dela is Dictionary else 0
+
+
+func anotar_compra(cidade: String, item: String) -> void:
+	if cidade == "":
+		return
+	if not (comprados.get(cidade, null) is Dictionary):
+		comprados[cidade] = {}
+	comprados[cidade][item] = ja_comprou(cidade, item) + 1
 
 
 static func inicial() -> ProgressoMundo:
@@ -70,7 +108,11 @@ func destinos() -> Array:
 		saida.append({
 			"para": r["para"], "nome": r["nome"], "meio": m,
 			"custo": int(r["custo"]),
-			"pode": meios().has(m) and provisoes >= int(r["custo"]),
+			## A provisão NÃO trava mais rota nenhuma (cliente, 22/09/2026): a
+			## viagem passou a ser a pé, pela pintura do mapa, e o que decide é
+			## só o MEIO — barca, salvo-conduto. O `custo` das rotas continua na
+			## tabela do mundo como distância escrita, e não é mais cobrado.
+			"pode": meios().has(m),
 			## Por que NÃO pode, para a tela poder dizer em vez de só apagar.
 			## Item cinza mudo é o jeito mais rápido de o jogador achar que o
 			## jogo travou.
@@ -79,21 +121,17 @@ func destinos() -> Array:
 	return saida
 
 
-func _motivo(meio: String, custo: int) -> String:
+func _motivo(meio: String, _custo: int) -> String:
 	if not meios().has(meio):
 		return "Precisa de: %s" % String(MundoMapa.MEIOS[meio]["nome"])
-	if provisoes < custo:
-		return "Provisões: %d de %d" % [provisoes, custo]
 	return ""
 
 
-## Viaja para a região vizinha. Devolve falso e não cobra nada se não puder —
-## a checagem e o gasto ficam juntos de propósito, para não existir caminho em
-## que um acontece sem o outro.
+## Viaja para a região vizinha. Devolve falso quando falta o MEIO — e é a única
+## coisa que pode faltar desde 22/09/2026: a provisão não trava mais estrada.
 func viajar(para: String) -> bool:
 	for d: Dictionary in destinos():
 		if String(d["para"]) == para and bool(d["pode"]):
-			provisoes -= int(d["custo"])
 			regiao = para
 			return true
 	return false
@@ -130,6 +168,40 @@ func acertar_bolsa(inv: Inventory) -> void:
 			bolsa.erase(item)
 
 
+## Abre um bau de masmorra: da o que ele guarda e o marca como aberto. Devolve
+## o que o grupo ganhou, escrito, ou "" se o bau ja estava aberto. Provisao vai
+## para as provisoes e moeda para a bolsa de moedas; o resto entra na bolsa,
+## no mesmo teto da loja. Bau nunca guarda cura: so o Reger cura.
+func abrir_bau(bau: Dictionary) -> String:
+	var chave := "bau:" + String(bau.get("id", ""))
+	if achados.has(chave):
+		return ""
+	achados.append(chave)
+	var ganhos: Array[String] = []
+	var din := int(bau.get("moedas", 0))
+	if din > 0:
+		moedas = mini(MOEDAS_MAXIMAS, moedas + din)
+		ganhos.append("%d moedas" % din)
+	var item := String(bau.get("item", ""))
+	var qtd := int(bau.get("qtd", 1))
+	if item == Lojas.PROVISAO:
+		provisoes = mini(PROVISAO_MAXIMA, provisoes + qtd)
+		ganhos.append("%d provisões" % qtd)
+	elif item != "" and Lojas.pode_vender(item):
+		bolsa[item] = mini(int(bolsa.get(item, 0)) + qtd, BOLSA_MAXIMA_POR_ITEM)
+		ganhos.append("%d× %s" % [qtd, Lojas.nome(item)])
+	return ", ".join(ganhos)
+
+
+func achou(chave: String) -> bool:
+	return achados.has(chave)
+
+
+func marcar(chave: String) -> void:
+	if not achados.has(chave):
+		achados.append(chave)
+
+
 func venceu(campo: String) -> bool:
 	return vencidos.has(campo)
 
@@ -149,7 +221,10 @@ func campos_pendentes() -> Array[String]:
 
 func para_dicionario() -> Dictionary:
 	return {"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes,
-		"moedas": moedas, "bolsa": bolsa.duplicate()}
+		"moedas": moedas, "bolsa": bolsa.duplicate(), "achados": achados.duplicate(),
+		"esferas_compradas": esferas_compradas.duplicate(),
+		"compras_de_equipamento": compras_de_equipamento.duplicate(),
+		"comprados": comprados.duplicate(true)}
 
 
 ## Nunca falha. Chave faltando, tipo errado, região que não existe mais depois
@@ -196,4 +271,34 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 			## guarda-lo poria na batalha algo que a loja nao venderia mais.
 			if Lojas.pode_vender(item) and item != Lojas.PROVISAO 					and typeof(q) in [TYPE_INT, TYPE_FLOAT] and int(q) > 0:
 				p.bolsa[item] = mini(int(q), BOLSA_MAXIMA_POR_ITEM)
+
+	## Save de antes das masmorras novas nao tem `achados`: nada aberto ainda.
+	var ach: Variant = dic.get("achados", [])
+	if typeof(ach) == TYPE_ARRAY:
+		for a: Variant in ach:
+			if not p.achados.has(String(a)):
+				p.achados.append(String(a))
+
+	## Save de antes da economia de 22/09 nao tem compra guardada: nada pendente
+	## e nenhuma prateleira gasta.
+	var esf: Variant = dic.get("esferas_compradas", {})
+	if typeof(esf) == TYPE_DICTIONARY:
+		for k2: Variant in (esf as Dictionary):
+			if Esferas.eh_esfera(String(k2)):
+				p.esferas_compradas[String(k2)] = maxi(0, int((esf as Dictionary)[k2]))
+	var eq: Variant = dic.get("compras_de_equipamento", {})
+	if typeof(eq) == TYPE_DICTIONARY:
+		for k3: Variant in (eq as Dictionary):
+			if Armory.existe(String(k3)):
+				p.compras_de_equipamento[String(k3)] = maxi(0, int((eq as Dictionary)[k3]))
+	var comp: Variant = dic.get("comprados", {})
+	if typeof(comp) == TYPE_DICTIONARY:
+		for cidade: Variant in (comp as Dictionary):
+			var dela: Variant = (comp as Dictionary)[cidade]
+			if typeof(dela) != TYPE_DICTIONARY:
+				continue
+			for item2: Variant in (dela as Dictionary):
+				p.anotar_compra(String(cidade), String(item2))
+				p.comprados[String(cidade)][String(item2)] = maxi(
+					0, int((dela as Dictionary)[item2]))
 	return p

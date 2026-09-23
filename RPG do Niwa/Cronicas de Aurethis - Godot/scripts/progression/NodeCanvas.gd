@@ -36,6 +36,9 @@ const RAIO_NO := 22.0
 
 var grafo: ProgressionGraph = null
 var adquiridos: Array = []
+## Os nós por onde o tabuleiro passou sem acender. Desenhados como pisados, e
+## não como acesos: é o que faz o caminho andado aparecer na roda.
+var visitados: Array = []
 var pontos: int = 0
 var selecionado: String = ""
 var cor_da_trilha: Color = Color(0.7, 0.7, 0.9)
@@ -178,7 +181,7 @@ func _desenhar_arestas() -> void:
 		var pa := tela_de(a)
 		var pb := tela_de(b)
 
-		var ambos := adquiridos.has(a) and adquiridos.has(b)
+		var ambos := _pisado(a) and _pisado(b)
 		var toca_sel := a == selecionado or b == selecionado
 		var vizinho_do_sel := vizinhos_do_sel.has(a) or vizinhos_do_sel.has(b)
 
@@ -221,7 +224,7 @@ func _desenhar_no(id: String) -> void:
 	var suave := 1.0 - pow(1.0 - atraso, 3.0)
 
 	var tem := adquiridos.has(id)
-	var fronteira := grafo.na_fronteira(id, adquiridos)
+	var fronteira := grafo.na_fronteira(id, _pisados())
 	var pode := fronteira and pontos >= grafo.custo(id)
 
 	var raio := RAIO_NO * _escala * suave
@@ -393,3 +396,16 @@ func _gui_input(evento: InputEvent) -> void:
 			if sob2 != "":
 				no_clicado.emit(sob2)
 				accept_event()
+
+
+## Aceso ou andado: os dois contam como pisados para o desenho das ligações.
+func _pisado(id: String) -> bool:
+	return adquiridos.has(id) or visitados.has(id)
+
+
+func _pisados() -> Array:
+	var saida: Array = adquiridos.duplicate()
+	for id in visitados:
+		if not saida.has(id):
+			saida.append(id)
+	return saida

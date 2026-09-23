@@ -25,6 +25,10 @@ signal fechado()
 
 var _loadout: PartyLoadout = null
 var _nome := ""
+## O lugar do corpo que a lista está mostrando: Arma, Armadura ou Acessório
+## (cliente, 22/09/2026). Esquerda e direita trocam; a ficha compara sempre o
+## corpo INTEIRO antes e depois, porque a armadura soma por cima da arma.
+var _lugar := Armory.ARMA
 var _itens: Array[Dictionary] = []
 var _i := 0
 var _escala := 1.0
@@ -118,7 +122,8 @@ func _montar() -> void:
 	caixa_det.add_child(_detalhe)
 
 	_dica = TelaEstilo.rotulo_linha(
-		"Setas escolher · Enter equipar · Esc voltar", 12, TelaEstilo.TEXTO_FRACO)
+		"↑↓ escolher · ←→ Arma / Armadura / Acessório · Enter equipar · Esc voltar",
+		12, TelaEstilo.TEXTO_FRACO)
 	_coluna.add_child(_dica)
 
 
@@ -127,6 +132,7 @@ func _montar() -> void:
 func abrir(l: PartyLoadout, nome: String) -> void:
 	_loadout = l
 	_nome = nome
+	_lugar = Armory.ARMA
 	visible = true
 	set_process(true)
 	_recarregar()
@@ -150,7 +156,7 @@ func aberto() -> bool:
 func _recarregar() -> void:
 	if _loadout == null or _nome == "":
 		return
-	_itens = _loadout.armas_oferecidas(_nome)
+	_itens = _loadout.oferecidos(_nome, _lugar)
 	## A seleção começa na arma que ele JÁ usa, e não no topo. Abrir a tela
 	## sempre na primeira linha faria o jogador ter de procurar onde está para
 	## saber o que ele tem — informação que a tela já sabia.
@@ -177,8 +183,14 @@ func _atualizar() -> void:
 	if _itens.is_empty():
 		return
 	_i = clampi(_i, 0, _itens.size() - 1)
-	_titulo.text = "Baú de armas — %s" % _nome
-	_sub.text = "Agora com: %s" % _loadout.arma_visivel(_nome)
+	var abas: Array[String] = []
+	for lugar: String in Armory.SLOTS:
+		var rotulo := String(Armory.NOMES_DE_SLOT[lugar])
+		abas.append("[%s]" % rotulo if lugar == _lugar else rotulo)
+	_titulo.text = "Equipamento — %s · %s" % [_nome, "  ".join(abas)]
+	_sub.text = "Arma: %s · Armadura: %s · Acessório: %s" % [
+		_loadout.arma_visivel(_nome), _nome_no_lugar(Armory.ARMADURA),
+		_nome_no_lugar(Armory.ACESSORIO)]
 	_montar_ficha()
 	_montar_lista()
 	var d: Dictionary = _itens[_i]
@@ -196,7 +208,7 @@ func _montar_ficha() -> void:
 		_ficha.remove_child(c)
 		c.queue_free()
 
-	var atual := _unidade(_loadout.arma_de(_nome))
+	var atual := _loadout.unidade(_nome)
 	var futuro := _unidade(String(_itens[_i].get("id", "")))
 	if atual == null or futuro == null:
 		return
@@ -230,6 +242,8 @@ func _montar_ficha() -> void:
 	## vê a espada no retrato antes de apertar Enter. É a prova visual mais
 	## barata que existe de que equipar muda o personagem.
 	for par: Array in [
+			["Vida", atual.max_hp, futuro.max_hp],
+			["Ânima", atual.max_mp, futuro.max_mp],
 			["Golpe", atual.atk, futuro.atk],
 			["Dom", atual.mat, futuro.mat],
 			["Guarda", atual.def, futuro.def],
@@ -282,11 +296,30 @@ func _linha_de_stat(rotulo: String, antes: float, depois: float) -> HBoxContaine
 	return h
 
 
-## Monta a unidade como ela ficaria com `arma_id` na mão, sem tocar no loadout.
-## É a prévia: nada aqui é gravado até o jogador apertar Enter.
-func _unidade(arma_id: String) -> TacticalUnit:
-	var p := _loadout.progresso_de(_nome)
-	return UnitFactory.do_personagem(_nome, _loadout.nivel, p, arma_id)
+## Monta a unidade como ela ficaria com `id` no lugar aberto, sem tocar no
+## loadout. É a prévia: nada aqui é gravado até o jogador apertar Enter. Os
+## outros dois lugares continuam com o que já estão — o "depois" é o corpo
+## inteiro, e não a peça sozinha.
+func _unidade(id: String) -> TacticalUnit:
+	if _lugar == Armory.ARMA:
+		return _loadout.unidade(_nome, id)
+	var roupa: Array = []
+	for lugar: String in [Armory.ARMADURA, Armory.ACESSORIO]:
+		var peca := id if lugar == _lugar else _loadout.equipado(_nome, lugar)
+		if peca != "":
+			roupa.append(peca)
+	return _loadout.unidade(_nome, "-", roupa)
+
+
+func _nome_no_lugar(lugar: String) -> String:
+	var id := _loadout.equipado(_nome, lugar)
+	return Armory.nome(id) if id != "" else "nada"
+
+
+func _trocar_lugar(passo: int) -> void:
+	var i := Armory.SLOTS.find(_lugar)
+	_lugar = String(Armory.SLOTS[wrapi(i + passo, 0, Armory.SLOTS.size())])
+	_recarregar()
 
 
 func _montar_lista() -> void:
@@ -373,7 +406,7 @@ func _equipar() -> void:
 	var id := String(d.get("id", ""))
 	var feito := false
 	if id == "":
-		feito = _loadout.desequipar(_nome)
+		feito = _loadout.desequipar(_nome, _lugar)
 	else:
 		feito = _loadout.equipar(_nome, id)
 	if not feito:
@@ -400,6 +433,10 @@ func _input(evento: InputEvent) -> void:
 			_mover(-1)
 		KEY_DOWN, KEY_S:
 			_mover(1)
+		KEY_LEFT, KEY_A, KEY_Q:
+			_trocar_lugar(-1)
+		KEY_RIGHT, KEY_D, KEY_E, KEY_TAB:
+			_trocar_lugar(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_equipar()
 		KEY_ESCAPE, KEY_BACKSPACE:

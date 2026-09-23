@@ -74,6 +74,37 @@ def celula_da_caminhada(vista, coluna):
     return 200 + LINHA_DA_VISTA[vista] * 4 + coluna
 
 
+## O ciclo de OITO quadros (22/09/2026), na numeração de
+## `ArteImportada.celula_do_ciclo`: 300 + linha*8 + n para andar, 340 + linha*8
+## + n para correr, e 380 + linha para o freio. A ordem é a do pedido:
+## contato → recuo → passagem → elevação, uma perna e depois a outra — com a
+## fase em cosseno, n/8 cai exatamente nessas quatro poses duas vezes.
+## Os quatro quadros antigos (200..215) continuam: são os pares deste ciclo, e
+## quem ainda lê a numeração velha não perde nada.
+QUADROS_8 = [n / 8.0 for n in range(8)]
+BASE_ANDAR_8, BASE_CORRER_8, BASE_FREIO = 300, 340, 380
+## O freio é o pé de trás CHEGANDO: entre o recuo e a passagem, com a passada
+## pela metade — o corpo já parou de ir, a perna ainda não.
+FASE_DO_FREIO = 0.20
+
+
+def celula_do_ciclo(base, vista, n):
+    return base + LINHA_DA_VISTA[vista] * 8 + n
+
+
+def _pedidos_do_ciclo(esp):
+    """(célula, espécie, pose, vista, fase) de andar, correr e frear."""
+    correndo = dict(esp, correr=True)
+    freando = dict(esp, passada=esp.get("passada", 0.6) * 0.5)
+    saida = []
+    for vista in LINHA_DA_VISTA:
+        for n, fase in enumerate(QUADROS_8):
+            saida.append((celula_do_ciclo(BASE_ANDAR_8, vista, n), esp, "andar", vista, fase))
+            saida.append((celula_do_ciclo(BASE_CORRER_8, vista, n), correndo, "andar", vista, fase))
+        saida.append((BASE_FREIO + LINHA_DA_VISTA[vista], freando, "andar", vista, FASE_DO_FREIO))
+    return saida
+
+
 def desenhar(nome, esp, indice, pose, vista, fase):
     plano = PLANOS[esp["plano"]]
     return plano(esp, pose, vista, fase).desenhar(esp.get("contorno"))
@@ -104,9 +135,10 @@ def _todas(esp):
     for vista in LINHA_DA_VISTA:
         for coluna, fase in enumerate(QUADROS):
             pedidos.append((celula_da_caminhada(vista, coluna), "andar", vista, fase))
-    for indice, pose, vista, fase in pedidos:
-        cena = PLANOS[esp["plano"]](esp, pose, vista, fase)
-        cena.desenhar(esp.get("contorno"))
+    pedidos = [(i, esp, p, v, f) for i, p, v, f in pedidos] + _pedidos_do_ciclo(esp)
+    for indice, e, pose, vista, fase in pedidos:
+        cena = PLANOS[e["plano"]](e, pose, vista, fase)
+        cena.desenhar(e.get("contorno"))
         saida[indice] = cena.larga
         maior = max(maior, cena.meia_largura)
     return saida, maior
@@ -115,7 +147,7 @@ def _todas(esp):
 def celulas_de(nome, esp):
     """Todas as células desta espécie: {indice: imagem}.
 
-    Uma largura só para as 21 células: se cada quadro tivesse a sua, o eixo do
+    Uma largura só para as 72 células: se cada quadro tivesse a sua, o eixo do
     corpo continuaria no meio, mas a folha deixaria de ser uma folha.
     """
     largas, maior = _todas(esp)
@@ -207,12 +239,14 @@ def escala(destino):
     return destino
 
 
-def gif(nome, destino, vista="perfil"):
-    """O ciclo de caminhada da espécie, para conferir a passada."""
-    esp = ESPECIES[nome]
-    quadros = [PLANOS[esp["plano"]](esp, "andar", vista, f).desenhar(
-        esp.get("contorno")).crop((40, 30, 216, 312)) for f in
-        [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]]
+def gif(nome, destino, vista="perfil", correr=False):
+    """O ciclo gravado da espécie (andar ou correr), para conferir a passada."""
+    base = BASE_CORRER_8 if correr else BASE_ANDAR_8
+    quadros = []
+    for n in range(8):
+        img = _celula_gravada(nome, celula_do_ciclo(base, vista, n))
+        x0 = (img.width - 256) // 2
+        quadros.append(img.crop((x0 + 40, 30, x0 + 216, 312)))
     fundo = [Image.new("RGB", q.size, (247, 247, 250)) for q in quadros]
     for f, q in zip(fundo, quadros):
         f.paste(q, (0, 0), q)

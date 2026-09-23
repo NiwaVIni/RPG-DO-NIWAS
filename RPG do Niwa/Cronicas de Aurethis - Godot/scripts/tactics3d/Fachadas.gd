@@ -232,17 +232,27 @@ static func _cano_na_borda(no: Node3D, alto: float) -> void:
 ## faria o que a rocha alta fazia no meio da gruta: esconderia quem anda atras
 ## dele. Terreo, a casa conta como casa e deixa ver a rua de tras; a parede alta
 ## de quatro andares fica so na borda (ver `montar_fileira`).
-static func montar_terrea(b: Dictionary, semente: int) -> Node3D:
+## `andares` e 1 ou 2: e o telhado em ALTURAS DIFERENTES que o cliente pediu
+## para a cidade densa (22/09/2026). Dois andares ainda ficam abaixo da fachada
+## de quatro da borda, e a casa continua `terrea` para sumir quando o grupo
+## passa atras dela.
+static func montar_terrea(b: Dictionary, semente: int, andares := 1) -> Node3D:
 	var no := Node3D.new()
 	no.name = "Terrea"
+	var alto := PE_DIREITO * float(maxi(1, andares))
 	no.set_meta("terrea", true)
 	var tom := (float(posmod(semente, 3)) - 1.0) * 0.06
 	var pedra := _pedra(b).lightened(tom) if tom > 0.0 else _pedra(b).darkened(-tom)
 	var veneziana: Color = VENEZIANAS[posmod(semente, VENEZIANAS.size())]
 
 	var corpo := LowPoly.abrir()
-	LowPoly.caixa(corpo, Vector3(0.0, PE_DIREITO * 0.5, 0.0), Vector3(0.96, PE_DIREITO, FUNDO),
+	LowPoly.caixa(corpo, Vector3(0.0, alto * 0.5, 0.0), Vector3(0.96, alto, FUNDO),
 		UV, pedra)
+	if andares > 1:
+		## O friso entre os pavimentos: sem ele a casa de dois andares le como
+		## um bloco alto, e nao como duas fileiras de janela.
+		LowPoly.caixa(corpo, Vector3(0.0, PE_DIREITO, 0.02), Vector3(0.99, 0.10, FUNDO + 0.04),
+			UV, pedra.darkened(0.18))
 	_peca(no, corpo, RetroTexture.material(RetroTexture.cantaria(90, pedra)), "Pedra")
 
 	var friso := LowPoly.abrir()
@@ -256,9 +266,9 @@ static func montar_terrea(b: Dictionary, semente: int) -> Node3D:
 	## atras do quarteirao — so o chapeu aparecia por cima das telhas.
 	var telha := LowPoly.abrir()
 	var t := _telha(b)
-	LowPoly.caixa(telha, Vector3(0.0, PE_DIREITO + 0.04, 0.02), Vector3(1.02, 0.08, FUNDO + 0.16),
+	LowPoly.caixa(telha, Vector3(0.0, alto + 0.04, 0.02), Vector3(1.02, 0.08, FUNDO + 0.16),
 		UV, t.darkened(0.12))
-	LowPoly.tronco(telha, Vector3(0.0, PE_DIREITO + 0.16, 0.0), Vector3(1.0, 0.18, FUNDO + 0.10),
+	LowPoly.tronco(telha, Vector3(0.0, alto + 0.16, 0.0), Vector3(1.0, 0.18, FUNDO + 0.10),
 		Vector2(0.92, 0.55), UV, t)
 	_peca(no, telha, RetroTexture.material(RetroTexture.telha(47, t)), "Telhado")
 	_terreo(no, b, String(TERREOS[posmod(semente, TERREOS.size())]), c)
@@ -269,6 +279,10 @@ static func montar_terrea(b: Dictionary, semente: int) -> Node3D:
 	## Uma janelinha de sotao no oitao, para a casa baixa nao ler como caixote.
 	_uma_janela(vao, moldura, folha, Vector3(0.30, PE_DIREITO * 0.62, FUNDO * 0.5), 0.0, c,
 		veneziana)
+	if andares > 1:
+		for dx: float in [-0.26, 0.26]:
+			_uma_janela(vao, moldura, folha,
+				Vector3(dx, PE_DIREITO + PE_DIREITO * 0.55, FUNDO * 0.5), 0.0, c, veneziana)
 	_peca(no, vao, RetroTexture.material(
 		RetroTexture.laje(48, Color(0.10, 0.10, 0.12))), "Vidros")
 	_peca(no, moldura, RetroTexture.material(RetroTexture.laje(49, c)), "Molduras")

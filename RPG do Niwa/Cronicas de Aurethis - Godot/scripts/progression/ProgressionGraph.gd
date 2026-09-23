@@ -123,7 +123,11 @@ func _criar_no(setor: String, anel: int, i: int, n: int, spec: Array,
 	d["angulo"] = graus
 	d["pos"] = (NodeCatalog.posicao_pessoal(personagem, anel, i, n)
 		if personagem != "" else Vector2(sin(rad), -cos(rad)) * raio)
-	d["custo"] = NodeCatalog.custo_do_no(personagem, anel,
+	## Todo no custa UM passo no tabuleiro, e a esfera que ele pede sai do
+	## efeito dele (`Esferas.do_efeito`). Ate 19/09 o custo saia do anel, em BP.
+	d["custo"] = NodeCatalog.CUSTO_EM_NIVEIS
+	d["esfera"] = Esferas.do_efeito(d.get("efeito", {}) as Dictionary)
+	d["custo_bp_legado"] = NodeCatalog.custo_do_no(personagem, anel,
 		(d.get("efeito", {}) as Dictionary).has("skill"))
 	_registrar(d)
 
@@ -265,6 +269,17 @@ func arestas() -> Array:
 	return _arestas
 
 
+## A esfera que este no pede para acender (ver `Esferas`). Vazio no nucleo e
+## na entrada, que nascem acesos.
+func esfera(id: String) -> String:
+	return String(no(id).get("esfera", ""))
+
+
+## O que este no custava em BP ate 19/09. So a migracao de save olha para isto.
+func custo_bp_legado(id: String) -> int:
+	return int(no(id).get("custo_bp_legado", 0))
+
+
 func custo(id: String) -> int:
 	return int(no(id).get("custo", 0))
 
@@ -349,7 +364,7 @@ func motivo_bloqueio(id: String, adquiridos: Array, pontos: int) -> String:
 
 	var c := custo(id)
 	if pontos < c:
-		return "Custa %d BP; você tem %d." % [c, pontos]
+		return "Precisa de %d nível de grid; você tem %d." % [c, pontos]
 	return ""
 
 

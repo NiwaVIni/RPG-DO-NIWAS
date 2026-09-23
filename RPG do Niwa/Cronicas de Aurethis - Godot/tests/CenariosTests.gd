@@ -64,8 +64,10 @@ func _ready() -> void:
 	_teste_as_lojas_das_vilas()
 	_teste_as_masmorras()
 	_teste_a_rua_da_foto()
-	_teste_o_clique_no_mapa()
+	_teste_o_mapa_andado()
 	_teste_a_batalha_no_lugar()
+	_teste_a_masmorra_de_salas()
+	_teste_a_cidade_densa()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -446,9 +448,12 @@ func _teste_mundo() -> void:
 	var p := ProgressoMundo.inicial()
 	var antes := p.provisoes
 	_ok(not p.viajar("bastiao_fornalhas"), "nao da para viajar para uma regiao nao vizinha")
-	_ok(p.provisoes == antes, "e a tentativa falha NAO cobra provisao")
 	_ok(p.viajar("campina_do_sol"), "a primeira rota, a pe, funciona")
-	_ok(p.provisoes == antes - 1, "e ela cobrou o custo dela")
+	## Cliente, 22/09/2026: a viagem virou a pe pela pintura do mapa, e a
+	## provisao PAROU de ser gasta nela. Antes este teste cobrava o contrario
+	## (a rota descontava uma provisao); agora cobra que nao desconta, porque
+	## comida travando estrada prendia o jogador num canto do mundo.
+	_ok(p.provisoes == antes, "e viajar NAO gasta provisao nenhuma")
 
 	## Sem barca nao se atravessa; com barca, sim. E a prova de que o portao
 	## e o meio, e nao a distancia.
@@ -1831,8 +1836,19 @@ func _teste_as_lojas_das_vilas() -> void:
 	cena._falando = null
 	cena._loja_pendente = dono
 	cena._fala_terminou()
-	_ok(cena.hud.loja.aberta() and cena.hud.loja.itens().size() == (dono["loja"] as Array).size(),
-		"quando a conversa com o lojista termina, o balcão abre com o estoque dele")
+	## Desde 22/09/2026 o estoque é da CIDADE (`Lojas.POR_CIDADE`), e não da
+	## lista do lojista: ela só vale para vila que ainda não entrou na tabela.
+	## Quem cobra a tabela é a suíte de balanço; aqui basta que o balcão abra
+	## com o que a cidade vende, e que o do lojista continue dentro.
+	var no_balcao := cena.hud.loja.itens()
+	var faltou := ""
+	for item: Variant in dono["loja"]:
+		if not no_balcao.has(String(item)):
+			faltou = String(item)
+	_ok(cena.hud.loja.aberta() and no_balcao.size() == Lojas.itens_da_cidade("ravena_praca").size()
+		and faltou == "",
+		"quando a conversa com o lojista termina, o balcão abre com o estoque da cidade%s" % (
+			"" if faltou == "" else " — faltou " + faltou))
 	var m0 := cena.progresso.moedas
 	cena.hud.loja.tecla(KEY_ENTER)
 	_ok(cena.progresso.moedas < m0, "Enter no balcão compra")
@@ -2128,44 +2144,66 @@ func _teste_a_rua_da_foto() -> void:
 	cena4.queue_free()
 
 
-## Clicar no mapa-mundi escolhe a cidade ou a masmorra (cliente, 18/09/2026).
+## O mapa-mundi e ANDADO (cliente, 22/09/2026): o boneco anda pela pintura com
+## teclado ou controle, e cidade e masmorra sao pontos em que ele confirma.
 ##
-## No jogo normal o clique segue a MESMA regra da lista de destinos — estrada
-## direta, meio e provisao —, e para longe responde o motivo em vez de ir. No
-## modo livre (TESTES/MUNDO_LIVRE.bat) vai para qualquer lugar, inclusive uma
-## masmorra de outro bioma. E o marcador pintado e achado pelo ponto na tela,
-## que e o que o mouse entrega.
-func _teste_o_clique_no_mapa() -> void:
-	print("\n[o clique no mapa-mundi]")
+## Cobra: nao ha mais clique; andando se chega a cidade vizinha e confirmar
+## entra nela; lugar que pede barca responde o motivo e nao entra; a fronteira
+## do castelo so atravessa com a passagem; no modo livre a masmorra abre direto.
+func _teste_o_mapa_andado() -> void:
+	print("\n[o mapa-mundi andado]")
 	var tela := MundoScreen.new()
 	add_child(tela)
 	var p := ProgressoMundo.inicial()
 	tela.livre = false
 	tela.abrir(p)
-	var inicio := p.regiao
-	var longe := "cidadela_cinza"
-	var motivo := tela.escolher(longe)
-	_ok(motivo != "" and p.regiao == inicio,
-		"no jogo normal, clicar longe nao teletransporta — \"%s\"" % motivo)
-	var perto := ""
-	for d: Dictionary in p.destinos():
-		if bool(d["pode"]):
-			perto = String(d["para"])
-			break
-	_ok(perto != "" and tela.escolher(perto) == "" and p.regiao == perto,
-		"clicar num destino com estrada aberta viaja ate ele (%s)" % perto)
+	_ok(tela._mapa.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and not tela.has_method("regiao_no_ponto"),
+		"o mapa nao aceita mais clique")
+	_ok(tela.lugar_aqui() == p.regiao, "o boneco abre em cima do lugar do grupo (%s)" % p.regiao)
+
+	var vilas: Array[String] = []
+	tela.entrar_na_vila.connect(func(id: String) -> void: vilas.append(id))
+	var masmorras: Array[String] = []
+	tela.entrar_na_masmorra.connect(func(id: String) -> void: masmorras.append(id))
+
+	var alvo := "campina_do_sol"
+	var destino: Vector2 = MundoMapa.REGIOES[alvo]["pos"]
+	var passos := 0
+	while tela.lugar_aqui() != alvo and passos < 600:
+		tela.andar((destino - tela.heroi).normalized(), 1.0 / 30.0)
+		passos += 1
+	_ok(tela.lugar_aqui() == alvo, "andando pela pintura se chega a Campina do Sol (%d quadros)" % passos)
+	_ok(tela.confirmar() == "" and p.regiao == alvo
+		and vilas == [String(MundoMapa.vila_de(alvo)["id"])],
+		"e confirmar ali entra na vila (%s)" % [vilas])
+
+	tela.heroi = MundoMapa.REGIOES["observatorio_mares"]["pos"]
+	var motivo := tela.confirmar()
+	_ok(motivo.contains("precisa") and p.regiao == alvo and masmorras.is_empty(),
+		"lugar que pede barca nao abre, e diz por que — \"%s\"" % motivo)
+
+	tela.heroi = Vector2(0.5, 0.5)
+	while tela.lugar_aqui() != "":
+		tela.heroi.x += 0.05
+	_ok(tela.confirmar() != "" and p.regiao == alvo, "no meio do campo nao ha o que confirmar")
+
+	tela.heroi = MundoMapa.REGIOES["vigilia_verde"]["pos"]
+	var bioma := tela.bioma_visto()
+	_ok(tela.seguir_fronteira() != "" and tela.bioma_visto() == bioma,
+		"a fronteira do castelo nao atravessa sem a passagem")
 
 	var q := ProgressoMundo.inicial()
 	tela.livre = true
 	tela.abrir(q)
-	_ok(tela.escolher(longe) == "" and q.regiao == longe,
-		"no modo livre, clicar na masmorra de outro bioma vai direto")
-
-	tela._mapa.size = Vector2(800, 600)
-	var area := tela.retangulo_da_arte(tela._mapa.size)
-	var ponto := area.position + area.size * Vector2(MundoMapa.REGIOES[longe]["pos"])
-	_ok(tela.regiao_no_ponto(ponto + Vector2(3, -2)) == longe,
-		"o clique perto do marcador acha a regiao pintada ali")
+	tela.heroi = MundoMapa.REGIOES["santuario_raizes"]["pos"]
+	_ok(tela.confirmar() == "" and masmorras == ["santuario_raizes"],
+		"no modo livre, confirmar na masmorra desce nela")
+	tela.heroi = MundoMapa.REGIOES["vigilia_verde"]["pos"]
+	_ok(tela.seguir_fronteira() == "" and q.regiao == "oasis_tamara"
+		and tela.bioma_visto() == MundoMapa.bioma_de("oasis_tamara")
+		and tela.lugar_aqui() == "oasis_tamara",
+		"e a fronteira leva a outra pintura, com o boneco no lugar de chegada")
 	tela.queue_free()
 
 
@@ -2221,6 +2259,197 @@ func _teste_a_batalha_no_lugar() -> void:
 		and cena2.celulas_dos_bichos().size() == (Vilas.bichos("santuario_raizes") as Array).size() - 1,
 		"o bicho vencido nao nasce de novo na mesma descida")
 	cena2.queue_free()
+
+
+## A masmorra e um LUGAR, e nao um salao (cliente, 22/09/2026): salas,
+## corredores, bifurcacoes, baus e a sala do chefe. Os bichos ficam a vista,
+## uns parados e outros patrulhando, e a briga so comeca por contato ou pelo
+## Enter de frente — nao ha encontro ao acaso.
+func _teste_a_masmorra_de_salas() -> void:
+	print("\n[a masmorra de salas e corredores]")
+	var lider := UnitFactory.do_personagem("Lu", 8)
+	var magras: Array[String] = []
+	var perto: Array[String] = []
+	var sem_bau: Array[String] = []
+	var sem_papel: Array[String] = []
+	for id: String in Vilas.masmorras():
+		var v := Vilas.obter(id)
+		var g := Vilas.grade(id)
+		var chao := 0
+		for y in g.height:
+			for x in g.width:
+				if g.pisavel(Vector2i(x, y)):
+					chao += 1
+		if g.width < 20 or g.height < 16 or chao < 120:
+			magras.append("%s (%dx%d, %d casas)" % [id, g.width, g.height, chao])
+		var ent := Vector2i(v["entrada"])
+		var parados := 0
+		var rondas := 0
+		var chefes := 0
+		for b: Dictionary in Vilas.bichos(id):
+			var c := Vector2i(b["cell"])
+			if maxi(absi(c.x - ent.x), absi(c.y - ent.y)) < 5:
+				perto.append("%s: %s em %s" % [id, String(b["id"]), c])
+			if bool(b.get("chefe", false)):
+				chefes += 1
+			elif String(b.get("modo", "ronda")) == "parado":
+				parados += 1
+			elif not (b.get("rota", []) as Array).is_empty():
+				rondas += 1
+		if parados < 1 or rondas < 2 or chefes != 1:
+			sem_papel.append("%s (%d parados, %d patrulhas, %d chefes)" % [id, parados,
+				rondas, chefes])
+		var baus := Vilas.baus(id)
+		var ok_baus := baus.size() >= 3
+		for bau: Dictionary in baus:
+			var c2 := Vector2i(bau["cell"])
+			if g.pisavel(c2) or String(Vilas.objetos(id).get(c2, "")) != "bau":
+				ok_baus = false
+			var vizinho := false
+			for d: Vector2i in BattleGrid.CARDEAIS:
+				if g.dentro(c2 + d) and g.pisavel(c2 + d):
+					vizinho = true
+			if not vizinho:
+				ok_baus = false
+		if not ok_baus:
+			sem_bau.append("%s (%d baus)" % [id, baus.size()])
+	_ok(magras.is_empty(), "as cinco masmorras sao grandes o bastante para ter salas%s"
+		% _poucos(magras))
+	_ok(perto.is_empty(), "e nenhum bicho nasce em cima de quem acabou de descer%s"
+		% _poucos(perto))
+	_ok(sem_papel.is_empty(), "cada uma tem sentinela, patrulhas e UM chefe%s" % _poucos(sem_papel))
+	_ok(sem_bau.is_empty(), "e baus fechados, encostados no chao%s" % _poucos(sem_bau))
+
+	## O que so se ve andando: a patrulha sai do lugar, a sentinela nao.
+	var cena := VilaCena.new()
+	add_child(cena)
+	cena.montar("santuario_raizes", lider)
+	var antes := cena.celulas_dos_bichos()
+	for r in 8:
+		cena.rondar_conferencia()
+	var depois := cena.celulas_dos_bichos()
+	var patrulha := ""
+	var sentinela := ""
+	for b: Dictionary in Vilas.bichos("santuario_raizes"):
+		if not (b.get("rota", []) as Array).is_empty() and patrulha == "":
+			patrulha = String(b["id"])
+		if String(b.get("modo", "")) == "parado" and not bool(b.get("chefe", false)) \
+				and sentinela == "":
+			sentinela = String(b["id"])
+	_ok(patrulha != "" and depois.get(patrulha) != antes.get(patrulha),
+		"a patrulha anda pela rota dela (%s -> %s)" % [antes.get(patrulha), depois.get(patrulha)])
+	_ok(sentinela != "" and depois.get(sentinela) == antes.get(sentinela),
+		"e a sentinela guarda o posto (%s)" % [depois.get(sentinela)])
+
+	## O bau da o que guarda UMA vez, e o Enter de frente e que abre.
+	var bau: Dictionary = (Vilas.baus("santuario_raizes") as Array)[0]
+	var casa := Vector2i(bau["cell"]) + Vector2i(0, 1)
+	var g2 := Vilas.grade("santuario_raizes")
+	for d: Vector2i in BattleGrid.CARDEAIS:
+		if g2.pisavel(Vector2i(bau["cell"]) + d):
+			casa = Vector2i(bau["cell"]) + d
+			break
+	cena.progresso = ProgressoMundo.inicial()
+	var moedas_antes := cena.progresso.moedas
+	cena._repor_na_casa(casa)
+	cena._unidade.facing = Vector2i(bau["cell"]) - casa
+	var ganhou := cena.abrir_bau_da_frente()
+	_ok(ganhou != "" and ganhou != "vazio" and cena.progresso.moedas > moedas_antes,
+		"o baú da o que guarda quando o grupo abre de frente (%s)" % ganhou)
+	_ok(cena.abrir_bau_da_frente() == "vazio"
+		and cena.progresso.achou("bau:" + String(bau["id"])),
+		"e so uma vez: aberto, ele fica aberto no save")
+
+	## Enter de frente num bicho tambem comeca a briga.
+	var pedidos: Array = []
+	cena.encontrou_inimigo.connect(func(_campo: String, grupo: Array) -> void:
+		pedidos.append(grupo))
+	var alvo := cena.celulas_dos_bichos()[sentinela] as Vector2i
+	var lado := alvo + Vector2i(0, 1)
+	for d2: Vector2i in BattleGrid.CARDEAIS:
+		if g2.pisavel(alvo + d2):
+			lado = alvo + d2
+			break
+	cena._repor_na_casa(lado)
+	cena._unidade.facing = alvo - lado
+	_ok(cena.bicho_na_frente() == sentinela, "o grupo ve o bicho na casa da frente")
+	cena._falar()
+	_ok(pedidos.size() == 1, "e o Enter de frente comeca a batalha sem encostar nele")
+	cena.queue_free()
+
+	## Chefe vencido nao volta na proxima descida.
+	var chefe := ""
+	for b2: Dictionary in Vilas.bichos("santuario_raizes"):
+		if bool(b2.get("chefe", false)):
+			chefe = String(b2["id"])
+	var cena2 := VilaCena.new()
+	cena2.progresso = ProgressoMundo.inicial()
+	cena2.progresso.marcar("chefe:" + chefe)
+	add_child(cena2)
+	cena2.montar("santuario_raizes", lider)
+	_ok(chefe != "" and not cena2.celulas_dos_bichos().has(chefe),
+		"o chefe vencido nao nasce de novo (%s)" % chefe)
+	cena2.queue_free()
+
+
+## A cidade DENSA do padrao que o cliente mandou (22/09/2026): ruas estreitas,
+## casas coladas, becos, telhado em duas alturas e coisa de rua. O que se cobra
+## e o que da para medir no mapa — e que nada disso tenha fechado a cidade.
+func _teste_a_cidade_densa() -> void:
+	print("\n[a cidade densa]")
+	var rala: Array[String] = []
+	var sem_coisa: Array[String] = []
+	var sem_beco: Array[String] = []
+	var ilhadas: Array[String] = []
+	var novas := ["barril", "caixas", "banca", "lampiao", "placa", "arvore"]
+	for id: String in Vilas.ordem():
+		var g := Vilas.grade(id)
+		var predios := 0
+		var altos := 0
+		var chao: Array[Vector2i] = []
+		for y in g.height:
+			for x in g.width:
+				var c := Vector2i(x, y)
+				if g.pisavel(c):
+					chao.append(c)
+				elif g.terreno(c) == "coluna" and g.altura(c) > 0:
+					predios += 1
+					if g.altura(c) >= 2:
+						altos += 1
+		if predios < 18 or altos < 2:
+			rala.append("%s (%d predios, %d altos)" % [id, predios, altos])
+		## Beco: casa de chao com predio dos DOIS lados — a rua de uma casa so.
+		var becos := 0
+		for c2: Vector2i in chao:
+			var ns := g.pisavel(c2 + Vector2i(1, 0)) or g.pisavel(c2 - Vector2i(1, 0))
+			var ew := g.pisavel(c2 + Vector2i(0, 1)) or g.pisavel(c2 - Vector2i(0, 1))
+			if not ns or not ew:
+				becos += 1
+		if becos < 3:
+			sem_beco.append("%s (%d)" % [id, becos])
+		var coisas := 0
+		for c3: Vector2i in Vilas.objetos(id):
+			if novas.has(String(Vilas.objetos(id)[c3])):
+				coisas += 1
+		if coisas < 1:
+			sem_coisa.append(id)
+		## Nada ilhado: da entrada se chega a todo o chao, e todo morador, porta
+		## e lojista continua alcancavel.
+		var vistos := _andar_de(g, Vector2i(Vilas.obter(id)["entrada"]))
+		for c4: Vector2i in chao:
+			if not vistos.has(c4):
+				ilhadas.append("%s: %s" % [id, c4])
+				break
+		for n: Dictionary in (Vilas.obter(id).get("npcs", []) as Array):
+			if not vistos.has(Vector2i(n["cell"])):
+				ilhadas.append("%s: %s ilhado" % [id, String(n["id"])])
+	_ok(rala.is_empty(), "toda cidade tem muitas casas, e telhado em duas alturas%s"
+		% _poucos(rala))
+	_ok(sem_beco.is_empty(), "com rua estreita e beco%s" % _poucos(sem_beco))
+	_ok(sem_coisa.is_empty(), "e coisa de rua (barril, caixa, banca, lampiao)%s"
+		% _poucos(sem_coisa))
+	_ok(ilhadas.is_empty(), "e nada disso ilhou morador, porta ou canto da praca%s"
+		% _poucos(ilhadas))
 
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.

@@ -14,7 +14,7 @@ gera a folha não precisa saber com qual plano está falando.
 import math
 
 from bicho_pincel import Cena
-from bicho_corpos import (FRENTE, COSTAS, PERFIL, _gira, _seno, _cos, _sobe)
+from bicho_corpos import (FRENTE, COSTAS, PERFIL, _gira, _seno, _cos, _sobe, _amp)
 
 
 # --- QUADRÚPEDE ------------------------------------------------------------------
@@ -39,6 +39,13 @@ def quadrupede(esp, pose, vista, fase=0.0):
     if pose == "andar":
         alto = _sobe(fase, 0.012)
         incl = -0.02 * _cos(fase)
+        ## Correndo, o corpo inteiro muda de atitude, e não só de amplitude: com
+        ## a amplitude sozinha há fases (as de cruzamento) em que correr sai
+        ## IDÊNTICO a andar — a conferência pegou três espécies assim. O que
+        ## separa os dois em TODO quadro é esta atitude constante.
+        if esp.get("correr"):
+            incl -= 0.07
+            agacha += 0.018
     elif pose == "guarda":
         agacha, incl = 0.075, 0.05
     elif pose == "golpe":
@@ -66,9 +73,9 @@ def quadrupede(esp, pose, vista, fase=0.0):
 
     # --- patas: a diagonal se move junta (trote), que é o andar de bicho de
     # quatro; mover as duas da frente juntas dá coelho.
-    def pata(base, ang, coxa, canela, lado, z, cor_p):
+    def pata(base, ang, coxa, canela, lado, z, cor_p, dobra=0.0):
         joelho = _proj(vista, base, ang, coxa, lado)
-        pe = _proj(vista, joelho, ang - 0.55 * _sinal(ang), canela, lado)
+        pe = _proj(vista, joelho, ang - 0.55 * _sinal(ang) - dobra, canela, lado)
         pe = (pe[0], max(0.0, pe[1]))
         cena.capsula(base, joelho, 0.076 * largura, 0.058 * largura, mat, cor_p, z=z)
         cena.capsula(joelho, pe, 0.056 * largura, 0.040 * largura, mat, cor_p, z=z + 0.05)
@@ -76,7 +83,14 @@ def quadrupede(esp, pose, vista, fase=0.0):
                      0.034, 0.036, mat, cor.get("pata", cor_p), z=z + 0.1)
         return pe
 
-    abre = esp.get("passada", 0.55)
+    abre = esp.get("passada", 0.55) * _amp(esp)
+    ## O JARRETE dobra na perna que vem vindo — e é ele que faz os oito quadros
+    ## serem oito. Só com o cosseno da passada, a fase f e a fase 1-f davam a
+    ## mesma abertura com as pernas trocadas, e em quatro patas isso sai como o
+    ## MESMO desenho: o teste mediu seis imagens distintas em vez de oito no
+    ## alfa de névoa e na fera do mar. O seno distingue ir de voltar.
+    dobra_1 = max(0.0, -_seno(fase)) * 0.55 if pose == "andar" else 0.0
+    dobra_2 = max(0.0, _seno(fase)) * 0.55 if pose == "andar" else 0.0
     if pose == "andar":
         a1, a2 = _cos(fase) * abre, -_cos(fase) * abre
     elif pose == "golpe":
@@ -88,14 +102,15 @@ def quadrupede(esp, pose, vista, fase=0.0):
     corpo_c = cor["corpo"]
     ventre = cor.get("ventre", corpo_c)
     # de trás (z negativo) e da frente (z positivo)
-    for lado, z0, ang_d, ang_t in ((-1, -1.2, a2, a1), (1, 1.2, a1, a2)):
+    for lado, z0, ang_d, ang_t, dob in ((-1, -1.2, a2, a1, dobra_2),
+                                        (1, 1.2, a1, a2, dobra_1)):
         bx = lado * 0.055 * largura if vista != PERFIL else lado * 0.012
         pata((cernelha[0] + bx, cernelha[1] - 0.03), ang_d * frente,
              0.24 * esp.get("perna", 1.0), 0.23 * esp.get("perna", 1.0), lado,
-             z0 + 0.3, corpo_c)
+             z0 + 0.3, corpo_c, dob * frente)
         pata((garupa[0] + bx, garupa[1] - 0.03), -ang_d * frente * 0.9,
              0.26 * esp.get("perna", 1.0), 0.25 * esp.get("perna", 1.0), lado,
-             z0, corpo_c)
+             z0, corpo_c, -dob * frente * 0.8)
 
     # --- tronco
     ## Anca e paleta: dois volumes onde a perna nasce. Sem eles a perna sai do
@@ -249,6 +264,17 @@ def alado(esp, pose, vista, fase=0.0):
     if pose == "andar":
         bate = _cos(fase)
         cena_alto += 0.03 * _cos(fase)
+        ## Correndo, o corpo inteiro muda de atitude, e não só de amplitude: com
+        ## a amplitude sozinha há fases (as de cruzamento) em que correr sai
+        ## IDÊNTICO a andar — a conferência pegou três espécies assim. O que
+        ## separa os dois em TODO quadro é esta atitude constante.
+        if esp.get("correr"):
+            ## A ALTURA nao serve para separar corrida de caminhada em quem
+            ## voa: a placa reassenta o pe na ultima linha da celula, e o bicho
+            ## volta para o chao. O que sobra no desenho e o ANGULO da asa, que
+            ## aqui sai do curso inteiro — bate mais fundo e mais a frente.
+            cena_alto -= 0.035
+            bate = _cos(fase) * 1.25 - 0.22
     elif pose == "golpe":
         bate, cena_alto = -0.9, cena_alto - 0.06
     elif pose == "guarda":
@@ -265,7 +291,7 @@ def alado(esp, pose, vista, fase=0.0):
     ## Deriva para o lado entre as batidas: as duas passagens (0,25 e 0,75)
     ## têm a asa no meio do curso e saíam iguais — assentado no chão, o bicho
     ## que voa não tem o sobe-e-desce para diferenciá-las.
-    deriva = _seno(fase) * 0.03 if pose == "andar" else 0.0
+    deriva = _seno(fase) * 0.03 * _amp(esp) if pose == "andar" else 0.0
     cena = Cena(esp["altura"], semente=esp.get("semente", 0), centro=deriva)
     ## O corpo do que voa é DEITADO, não em pé: peito à frente, traseira atrás.
     ## A primeira versão punha o tronco na vertical e a vespa saiu como um
@@ -374,8 +400,12 @@ def serpente(esp, pose, vista, fase=0.0):
     cor = esp["cores"]
     mat = esp.get("material", "escama")
     ergue = esp.get("ergue", 0.62)
-    onda = esp.get("onda", 0.055)
+    onda = esp.get("onda", 0.055) * _amp(esp)
     avanca = 0.0
+    ## Correndo, a serpente BAIXA o tronco e avanca (ver a nota do quadrupede).
+    if esp.get("correr"):
+        ergue *= 0.88
+        avanca = 0.05
     boca = 0.0
     if pose == "andar":
         pass
@@ -461,7 +491,13 @@ def amorfo(esp, pose, vista, fase=0.0):
     if pose == "andar":
         ## Espremer no contato e esticar na passagem: é o mesmo tempo da
         ## caminhada dos bípedes, para o grupo andar junto em campo.
-        espreme = max(0.0, _cos(fase)) * 0.16
+        espreme = max(0.0, _cos(fase)) * 0.16 * _amp(esp)
+        ## Correndo, o corpo inteiro muda de atitude, e não só de amplitude: com
+        ## a amplitude sozinha há fases (as de cruzamento) em que correr sai
+        ## IDÊNTICO a andar — a conferência pegou três espécies assim. O que
+        ## separa os dois em TODO quadro é esta atitude constante.
+        if esp.get("correr"):
+            avanca += 0.05
         ## O balanço para o lado separa as duas passagens (0,25 e 0,75), que
         ## sem ele eram a mesma imagem — o amorfo não tem perna para trocar.
         balanca = _seno(fase) * 0.035
@@ -589,8 +625,15 @@ def fungo(esp, pose, vista, fase=0.0):
     largura = esp.get("largura", 1.0)
     ging, alto, avanca, agacha, bracos = 0.0, 0.0, 0.0, 0.0, 0.0
     if pose == "andar":
-        ging = _seno(fase) * 0.10
+        ging = _seno(fase) * 0.10 * _amp(esp)
         alto = _sobe(fase, 0.016)
+        ## Correndo, o corpo inteiro muda de atitude, e não só de amplitude: com
+        ## a amplitude sozinha há fases (as de cruzamento) em que correr sai
+        ## IDÊNTICO a andar — a conferência pegou três espécies assim. O que
+        ## separa os dois em TODO quadro é esta atitude constante.
+        if esp.get("correr"):
+            avanca += 0.045
+            agacha += 0.02
     elif pose == "guarda":
         agacha, bracos = 0.06, 0.8
     elif pose == "golpe":
@@ -667,10 +710,17 @@ def peixe(esp, pose, vista, fase=0.0):
     cor = esp["cores"]
     mat = esp.get("material", "escama")
     alto = esp.get("voo", 0.18)
-    rabo = _cos(fase) * 0.35
+    rabo = _cos(fase) * 0.35 * _amp(esp)
     incl, avanca, boca = 0.0, 0.0, 0.0
     if pose == "andar":
         alto += 0.02 * _cos(fase)
+        ## Correndo, o corpo inteiro muda de atitude, e não só de amplitude: com
+        ## a amplitude sozinha há fases (as de cruzamento) em que correr sai
+        ## IDÊNTICO a andar — a conferência pegou três espécies assim. O que
+        ## separa os dois em TODO quadro é esta atitude constante.
+        if esp.get("correr"):
+            incl -= 0.10
+            avanca += 0.04
     elif pose == "golpe":
         incl, avanca, boca = -0.18, 0.07, 1.0
     elif pose == "guarda":
@@ -757,6 +807,8 @@ def larva(esp, pose, vista, fase=0.0):
     cor = esp["cores"]
     mat = esp.get("material", "carne")
     ergue, avanca, boca = 0.0, 0.0, 0.0
+    if esp.get("correr"):
+        ergue, avanca = 0.05, 0.04
     if pose == "golpe":
         ergue, avanca, boca = 0.16, 0.06, 1.0
     elif pose == "guarda":
@@ -774,7 +826,7 @@ def larva(esp, pose, vista, fase=0.0):
     largura = esp.get("largura", 1.0)
     for i in range(n):
         t = i / (n - 1.0)
-        onda = math.sin(t * 3.4 - fase * math.tau) * 0.035
+        onda = math.sin(t * 3.4 - fase * math.tau) * 0.035 * _amp(esp)
         x = (-0.34 + 0.64 * t) * frente * curto
         y = 0.115 + onda * 0.5 + ergue * (t ** 2)
         r = (0.115 + 0.040 * math.sin(t * math.pi)) * largura * (1.0 - 0.22 * t)
@@ -834,8 +886,11 @@ def colosso(esp, pose, vista, fase=0.0):
     b_e, b_d, c_e, c_d = 0.30, -0.18, 0.22, 0.20
     coxa_e, coxa_d = 0.12, -0.12
     if pose == "andar":
-        coxa_e = _cos(fase) * 0.38
-        coxa_d = -_cos(fase) * 0.38
+        if esp.get("correr"):
+            incl += 0.08
+            avanca += 0.05
+        coxa_e = _cos(fase) * 0.38 * _amp(esp)
+        coxa_d = -_cos(fase) * 0.38 * _amp(esp)
         b_e, b_d = -coxa_d * 0.35, -coxa_e * 0.35
         alto = _sobe(fase, 0.012)
     elif pose == "guarda":

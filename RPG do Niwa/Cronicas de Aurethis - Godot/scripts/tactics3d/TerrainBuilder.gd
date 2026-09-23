@@ -799,6 +799,7 @@ var _moveis := {}
 var _deco_parede: Array[Dictionary] = []
 ## O que fica de pe na rua: `Vector2i -> tipo` (ver `MobiliaRua`).
 var _objetos := {}
+var _nos_de_objeto := {}
 
 
 ## A mobilia de rua de um povoado. Fica separada do recheio de sala pelo mesmo
@@ -960,7 +961,11 @@ func construir(g: BattleGrid) -> void:
 				_montar_tile_bruto(c, float(grid.altura(c)) * DEGRAU, mat_parede)
 				## Dentro de casa a celula bloqueada recebe um movel proprio, e
 				## nao mais uma copia da forma unica do bioma.
-				if _mobiliado():
+				## Objeto DITO pelo lugar (o bau da masmorra, o barril da rua) vale
+				## em qualquer bioma: sem isto a gruta trocava o bau por rocha.
+				if _objetos.has(c) and grid.altura(c) == 0 and not _mobiliado():
+					_montar_objeto(c)
+				elif _mobiliado():
 					_montar_movel(c)
 				elif _com_fachada():
 					_montar_predio(c)
@@ -1244,7 +1249,12 @@ func _pose_macico(c: Vector2i) -> Transform3D:
 	## rocha alta so fecha os lados; dentro, o que ha e pedra baixa.
 	if bool(_b.get("rocha", false)):
 		var borda := c.x <= 0 or c.y <= 0 or c.x >= grid.width - 1
-		alta = (2.9 + float(k % 5) * 0.28) if borda else (0.95 + float(k % 4) * 0.16)
+		## 22/09/2026: a masmorra virou planta de SALAS e corredores, e a pedra
+		## baixa do miolo nao separava sala de sala — a captura mostrou entulho
+		## espalhado no lugar de parede. O miolo subiu para uma pessoa e meia:
+		## le como parede, e a camera, que olha de cima e do sul, ainda enxerga
+		## o grupo do outro lado dela.
+		alta = (2.9 + float(k % 5) * 0.28) if borda else (1.55 + float(k % 4) * 0.12)
 	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, alta, 1.0)),
 		Vector3(float(c.x) * TILE, -ESPESSURA, float(c.y) * TILE))
 	return t.rotated_local(Vector3.UP, float(k % 8) * (TAU / 8.0))
@@ -2289,7 +2299,9 @@ func _montar_predio(c: Vector2i) -> void:
 		## Casa do MIOLO: terrea, e de frente para a rua que ela tem ao lado —
 		## e nao para o centro da grade, que num quarteirao pode ser a parede da
 		## casa vizinha.
-		no = Fachadas.montar_terrea(_b, _chave(c))
+		## "H" (altura 2) e a casa de DOIS andares; "#" e a de um. E assim que a
+		## cidade densa ganha telhado em alturas diferentes.
+		no = Fachadas.montar_terrea(_b, _chave(c), 2 if grid.altura(c) >= 2 else 1)
 		giro = _giro_para_a_rua(c, giro)
 	else:
 		no = Fachadas.montar(Fachadas.tipo_de(c), _b, _chave(c))
@@ -2361,6 +2373,14 @@ func _montar_objeto(c: Vector2i) -> void:
 	## virada para a parede nao e placa nenhuma.
 	no.rotation.y = giro_para_dentro(c, grid.width, grid.height)
 	_raiz_cenario.add_child(no)
+	_nos_de_objeto[c] = no
+
+
+## O objeto de rua (ou bau) montado nesta celula, ou null. E por aqui que a
+## masmorra abre a tampa do bau.
+func objeto_em(c: Vector2i) -> Node3D:
+	var no: Node3D = _nos_de_objeto.get(c)
+	return no if no != null and is_instance_valid(no) else null
 
 
 ## Se este cenario tem MOVEL no lugar de bloqueio repetido — isto e, se e um

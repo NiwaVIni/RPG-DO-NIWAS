@@ -240,9 +240,7 @@ func _nome() -> String:
 
 
 func _unidade(nome: String) -> TacticalUnit:
-	var p := _loadout.progresso_de(nome)
-	return UnitFactory.do_personagem(nome, _loadout.nivel, p,
-		_loadout.arma_de(nome))
+	return _loadout.unidade(nome)
 
 
 ## --- Atualização -------------------------------------------------------------

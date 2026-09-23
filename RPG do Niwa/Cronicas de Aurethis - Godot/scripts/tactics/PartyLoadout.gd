@@ -21,6 +21,12 @@ const CAMINHO := "user://loadout.json"
 ## estava ativo.
 const VERSAO_SEM_BUILDS := 8
 
+## Desde a versao 9 (22/09/2026) a rede anda com AP e esferas, no estilo do
+## tabuleiro do FFX, e nao mais com BP por nivel. Save antigo e migrado em
+## `CharacterProgress.de_dicionario`: os nos comprados continuam acesos e o BP
+## que sobrava vira nivel de grid parado.
+const VERSAO_COM_ESFERAS := 9
+
 ## Para onde o loadout é lido e gravado. É `static var` e não constante para os
 ## testes poderem apontar para um arquivo descartável: uma suíte que grava no
 ## save de verdade apaga a party do jogador toda vez que roda.
@@ -81,6 +87,51 @@ func ganhar_exp(quanto: int) -> int:
 	return maxi(0, nivel - antes)
 
 
+## O que a vitória rende, entregue de uma vez: EXP do grupo, AP de quem lutou,
+## moedas, esferas e o que caiu do chefe (cliente, 22/09/2026).
+##
+## `espolio` é o que `TacticsBattle.espolio_da_vitoria` somou, e `quem` é quem
+## estava em campo. O AP vai só para eles: é a regra da fonte, e é o que faz
+## trocar gente no banco ser uma decisão e não um detalhe.
+##
+## Devolve um resumo para a tela anunciar — quem grava é quem chamou, com
+## `salvar()`.
+func receber_espolio(espolio: Dictionary, quem: Array) -> Dictionary:
+	var ganho_exp := int(espolio.get("exp", 0))
+	var ap := int(espolio.get("ap", 0))
+	var resumo := {"exp": ganho_exp, "subiu": ganhar_exp(ganho_exp), "ap": ap,
+		"moedas": 0, "esferas": 0, "itens": [], "niveis": 0}
+	for nome: Variant in quem:
+		var subiu := progresso_de(String(nome)).ganhar_ap(ap)
+		resumo["niveis"] = maxi(int(resumo["niveis"]), subiu)
+
+	var din := int(espolio.get("moedas", 0))
+	if din > 0 and mundo != null:
+		mundo.moedas = mini(ProgressoMundo.MOEDAS_MAXIMAS, mundo.moedas + din)
+		resumo["moedas"] = din
+
+	var caidas: Dictionary = espolio.get("esferas", {})
+	for tipo: String in caidas:
+		Esferas.guardar(esferas, tipo, int(caidas[tipo]))
+		resumo["esferas"] = int(resumo["esferas"]) + int(caidas[tipo])
+
+	## O que o chefe deixou vai para onde aquilo mora: esfera na bolsa de
+	## esferas, equipamento no baú, item na bolsa de batalha salva.
+	for id: Variant in espolio.get("itens", []):
+		var s := String(id)
+		if Esferas.eh_esfera(s):
+			Esferas.guardar(esferas, s)
+		elif Armory.existe(s):
+			arsenal[s] = estoque(s) + 1
+		elif mundo != null and Inventory.CATALOGO.has(s):
+			mundo.bolsa[s] = mini(ProgressoMundo.BOLSA_MAXIMA_POR_ITEM,
+				int(mundo.bolsa.get(s, 0)) + 1)
+		else:
+			continue
+		(resumo["itens"] as Array).append(Economia.nome(s))
+	return resumo
+
+
 ## Quanto falta para o próximo nível. A tela mostra; ninguém recalcula por fora.
 func exp_no_nivel() -> int:
 	return exp_total - TacticalUnit.exp_para_nivel(nivel)
@@ -125,6 +176,16 @@ var mundo: ProgressoMundo = ProgressoMundo.inicial()
 
 var arsenal: Dictionary = {}
 var armas: Dictionary = {}
+## nome -> {"armadura": id, "acessorio": id}. Os outros dois lugares do corpo
+## (cliente, 22/09/2026). A regra do baú é a mesma da arma: vestir tira uma do
+## `arsenal`, despir devolve, e nada é contado nos dois lados. Quem não aparece
+## aqui está com o lugar vazio — armadura e acessório não têm "o de
+## identidade", ao contrário da arma.
+var vestes: Dictionary = {}
+## As esferas da rede, do GRUPO (ver `Esferas`): id da esfera -> quantas. Cada
+## `CharacterProgress` recebe esta MESMA bolsa em `progresso_de`, e é dela que
+## a ativação de um nó tira.
+var esferas: Dictionary = {}
 
 
 ## Sugestão inicial: os DEZESSEIS montados, cinco deles em campo.
@@ -154,6 +215,7 @@ static func sugestao() -> PartyLoadout:
 	l.nivel = 8
 	l.exp_total = TacticalUnit.exp_para_nivel(l.nivel)
 	l.arsenal = Armory.inicial()
+	l.esferas = Esferas.inicial()
 	for nome in Identidades.nomes():
 		if ELENCO_INICIAL.has(nome):
 			l.elenco.append(String(nome))
@@ -233,14 +295,19 @@ func arma_visivel(nome: String) -> String:
 	return "%s de %s" % [Armory.nome_do_desenho(Identidades.arma(nome, "")), nome]
 
 
-## Põe `id` na mão de `nome`. A que estava lá volta para o baú.
+## Põe `id` no lugar dele em `nome`. O que estava lá volta para o baú.
 ##
-## Recusa em silêncio quando não há a arma em estoque — e é o certo: a tela
+## Recusa em silêncio quando não há a peça em estoque — e é o certo: a tela
 ## só oferece o que existe, então um `false` aqui significa que duas telas
 ## discordaram, e não que o jogador fez algo errado.
+##
+## O LUGAR sai da peça (`Armory.slot`), e não de quem chama: uma armadura
+## nunca cai na mão, e a tela não precisa saber a diferença para equipar.
 func equipar(nome: String, id: String) -> bool:
-	if not elenco.has(nome) or not Armory.tem(id):
+	if not elenco.has(nome) or not Armory.existe(id):
 		return false
+	if Armory.slot(id) != Armory.ARMA:
+		return _vestir(nome, id)
 	if estoque(id) <= 0:
 		return false
 	var antiga := arma_de(nome)
@@ -255,16 +322,158 @@ func equipar(nome: String, id: String) -> bool:
 	return true
 
 
-## Tira a arma da mão e devolve ao baú. O personagem volta para a arma de
-## identidade — nunca fica desarmado, porque unidade sem arma no tabuleiro
-## lê como sprite quebrado, e não como escolha.
-func desequipar(nome: String) -> bool:
+## Tira a peça do lugar e devolve ao baú. Na ARMA o personagem volta para a
+## de identidade — nunca fica desarmado, porque unidade sem arma no tabuleiro
+## lê como sprite quebrado, e não como escolha. Armadura e acessório ficam
+## vazios.
+func desequipar(nome: String, lugar := Armory.ARMA) -> bool:
+	if lugar != Armory.ARMA:
+		return _despir(nome, lugar)
 	var antiga := arma_de(nome)
 	if antiga == "":
 		return false
 	arsenal[antiga] = estoque(antiga) + 1
 	armas.erase(nome)
 	return true
+
+
+## --- Armadura e acessório ----------------------------------------------------
+
+## A peça que `nome` usa em `lugar`, ou vazio. Vale para os três lugares.
+func equipado(nome: String, lugar: String) -> String:
+	if lugar == Armory.ARMA:
+		return arma_de(nome)
+	var dele: Variant = vestes.get(nome, {})
+	if not (dele is Dictionary):
+		return ""
+	var id := String((dele as Dictionary).get(lugar, ""))
+	## Save antigo citando peça que saiu do catálogo, ou que mudou de lugar:
+	## vazio, e não uma peça fantasma somando número na ficha.
+	return id if Armory.slot(id) == lugar else ""
+
+
+## Armadura e acessório vestidos, na ordem dos lugares. É o que a fábrica de
+## unidades soma por cima da arma.
+func vestes_de(nome: String) -> Array[String]:
+	var saida: Array[String] = []
+	for lugar: String in Armory.SLOTS:
+		if lugar == Armory.ARMA:
+			continue
+		var id := equipado(nome, lugar)
+		if id != "":
+			saida.append(id)
+	return saida
+
+
+func _vestir(nome: String, id: String) -> bool:
+	if estoque(id) <= 0:
+		return false
+	var lugar := Armory.slot(id)
+	var antiga := equipado(nome, lugar)
+	if antiga == id:
+		return false
+	arsenal[id] = estoque(id) - 1
+	if int(arsenal[id]) <= 0:
+		arsenal.erase(id)
+	if antiga != "":
+		arsenal[antiga] = estoque(antiga) + 1
+	if not (vestes.get(nome, null) is Dictionary):
+		vestes[nome] = {}
+	vestes[nome][lugar] = id
+	return true
+
+
+func _despir(nome: String, lugar: String) -> bool:
+	var antiga := equipado(nome, lugar)
+	if antiga == "":
+		return false
+	arsenal[antiga] = estoque(antiga) + 1
+	(vestes[nome] as Dictionary).erase(lugar)
+	if (vestes[nome] as Dictionary).is_empty():
+		vestes.erase(nome)
+	return true
+
+
+## A unidade como ela entra em campo AGORA: rede, arma, armadura e acessório.
+## Um lugar só para montar, para as telas não discordarem da batalha.
+func unidade(nome: String, arma_no_lugar := "-", vestes_no_lugar: Variant = null) -> TacticalUnit:
+	var arma := arma_de(nome) if arma_no_lugar == "-" else arma_no_lugar
+	var roupa: Array = vestes_de(nome) if vestes_no_lugar == null else vestes_no_lugar
+	return UnitFactory.do_personagem(nome, nivel, progresso_de(nome), arma, roupa)
+
+
+## O que a tela de equipamento lista para `nome` num LUGAR. A arma tem a lista
+## própria (com a de identidade); armadura e acessório oferecem o baú daquele
+## lugar, a peça vestida e a opção de deixar vazio.
+func oferecidos(nome: String, lugar: String) -> Array[Dictionary]:
+	if lugar == Armory.ARMA:
+		return armas_oferecidas(nome)
+	var saida: Array[Dictionary] = []
+	var vestida := equipado(nome, lugar)
+	saida.append({
+		"id": "", "nome": "Nada", "grau": 0, "slot": lugar,
+		"resumo": "lugar vazio", "quantos": 1, "equipada": vestida == "",
+		"descricao": "Tira a peça e devolve ao baú.",
+	})
+	for id in Armory.ids_do_slot(lugar):
+		var quantos := estoque(id)
+		var equipada := id == vestida
+		if quantos <= 0 and not equipada:
+			continue
+		saida.append({
+			"id": id, "nome": Armory.nome(id), "grau": Armory.grau(id), "slot": lugar,
+			"resumo": Armory.resumo(id), "quantos": quantos,
+			"equipada": equipada, "descricao": Armory.descricao(id),
+		})
+	return saida
+
+
+## --- Inventário ----------------------------------------------------------------
+##
+## As TRÊS categorias que o jogador vê (cliente, 22/09/2026):
+##
+##   consumível  — a bolsa de batalha comprada (`mundo.bolsa`) e as esferas da
+##                 rede (`esferas`). Gasta-se.
+##   item-chave  — o que abre caminho e não se gasta nem se vende: os meios de
+##                 travessia que o grupo GANHOU (`MundoMapa.meios_de`, menos o
+##                 "a pé", que todo mundo tem desde o começo).
+##   equipamento — o baú (`arsenal`) mais o que está no corpo de alguém.
+##
+## Cada entrada é {id, nome, quantos}. A tela desenha; ninguém recalcula.
+const CONSUMIVEL := "consumivel"
+const ITEM_CHAVE := "item_chave"
+const EQUIPAMENTO := "equipamento"
+const CATEGORIAS := [CONSUMIVEL, ITEM_CHAVE, EQUIPAMENTO]
+const NOMES_DE_CATEGORIA := {CONSUMIVEL: "Consumíveis", ITEM_CHAVE: "Itens-chave",
+	EQUIPAMENTO: "Equipamentos"}
+
+
+func inventario() -> Dictionary:
+	var saida := {CONSUMIVEL: [], ITEM_CHAVE: [], EQUIPAMENTO: []}
+	for id: String in Inventory.CATALOGO:
+		var q := int(mundo.bolsa.get(id, 0))
+		if q > 0:
+			saida[CONSUMIVEL].append({"id": id, "nome": Inventory.info(id).get("nome", id), "quantos": q})
+	for tipo: String in Esferas.TIPOS:
+		var qe := Esferas.quantas(esferas, tipo)
+		if qe > 0:
+			saida[CONSUMIVEL].append({"id": tipo, "nome": Esferas.nome(tipo), "quantos": qe})
+	for meio: String in mundo.meios():
+		if String((MundoMapa.MEIOS.get(meio, {}) as Dictionary).get("ganha_em", "")) == "":
+			continue
+		saida[ITEM_CHAVE].append({"id": meio,
+			"nome": String((MundoMapa.MEIOS.get(meio, {}) as Dictionary).get("nome", meio)),
+			"quantos": 1})
+	for id2: String in Armory.todos():
+		var no_corpo := 0
+		for quem: String in elenco:
+			if equipado(quem, Armory.slot(id2)) == id2:
+				no_corpo += 1
+		var total := estoque(id2) + no_corpo
+		if total > 0:
+			saida[EQUIPAMENTO].append({"id": id2, "nome": Armory.nome(id2),
+				"quantos": total, "slot": Armory.slot(id2)})
+	return saida
 
 
 ## O que a tela de equipamento lista para `nome`: tudo que está no baú, mais
@@ -304,18 +513,26 @@ func progresso_de(nome: String) -> CharacterProgress:
 	if not redes.has(nome):
 		redes[nome] = CharacterProgress.inicial(nome, nivel)
 	var p: CharacterProgress = redes[nome]
-	## O nível do grupo pode ter mudado desde o save; os BP totais saem dele,
+	## O nível do grupo pode ter mudado desde o save; a curva base sai dele,
 	## então precisa acompanhar.
 	p.nivel = nivel
+	## A bolsa de esferas é do GRUPO, e vai por REFERÊNCIA: acender um nó na
+	## roda do Reger tem de tirar a esfera da mesma bolsa que a do Lucca, senão
+	## cada herói teria uma bolsa própria e a escolha "em quem eu invisto"
+	## desapareceria.
+	p.esferas = esferas
 	return p
 
 
 func remover(nome: String) -> void:
+	## Arma, armadura e acessório voltam ao baú ANTES de a pessoa sair do
+	## elenco: perder o personagem não pode consumir o item.
+	desequipar(nome)
+	for lugar: String in [Armory.ARMADURA, Armory.ACESSORIO]:
+		_despir(nome, lugar)
 	ordem.erase(nome)
 	elenco.erase(nome)
 	redes.erase(nome)
-	## A arma volta ao baú: perder o personagem não pode consumir o item.
-	desequipar(nome)
 
 
 ## Troca duas posições da ordem de entrada. Importa porque a ordem decide de
@@ -331,7 +548,26 @@ func trocar_posicao(a: int, b: int) -> bool:
 
 ## --- Persistência ---
 
+## O que foi comprado no balcao de uma vila entra no bau e na bolsa de esferas.
+##
+## A loja mexe no `mundo` (e so nele: a vila nao conhece o bau), entao a
+## passagem acontece aqui, nos dois pontos em que o save e o jogo se encontram
+## — salvar e carregar. Sem isto a esfera comprada existiria no save e em lugar
+## nenhum da tela.
+func recolher_compras() -> void:
+	if mundo == null:
+		return
+	for tipo: String in mundo.esferas_compradas.keys():
+		Esferas.guardar(esferas, tipo, int(mundo.esferas_compradas[tipo]))
+	mundo.esferas_compradas.clear()
+	for id: String in mundo.compras_de_equipamento.keys():
+		if Armory.existe(id):
+			arsenal[id] = estoque(id) + int(mundo.compras_de_equipamento[id])
+	mundo.compras_de_equipamento.clear()
+
+
 func salvar() -> Error:
+	recolher_compras()
 	var f := FileAccess.open(caminho_ativo, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
@@ -339,10 +575,11 @@ func salvar() -> Error:
 	for nome in redes.keys():
 		gravadas[String(nome)] = (redes[nome] as CharacterProgress).para_dicionario()
 	f.store_string(JSON.stringify({
-		"versao": VERSAO_SEM_BUILDS, "ordem": ordem, "elenco": elenco, "nivel": nivel,
+		"versao": VERSAO_COM_ESFERAS, "ordem": ordem, "elenco": elenco, "nivel": nivel,
 		"exp_total": exp_total,
 		"redes": gravadas,
-		"arsenal": arsenal, "armas": armas,
+		"arsenal": arsenal, "armas": armas, "vestes": vestes,
+		"esferas": esferas,
 		"mundo": mundo.para_dicionario(),
 	}, "  "))
 	f.close()
@@ -426,6 +663,18 @@ static func carregar() -> PartyLoadout:
 	## chave faltando, tipo errado e regiao que nao existe mais, um caso por vez.
 	l.mundo = ProgressoMundo.de_dicionario(dados.get("mundo", null))
 
+	## As esferas da rede. Save de antes delas (versao 8 e menores) recebe as
+	## iniciais: sem esfera nenhuma, a rede daquele save nao andaria mais.
+	var bolsa_esferas: Variant = dados.get("esferas", null)
+	if typeof(bolsa_esferas) == TYPE_DICTIONARY:
+		for tipo: Variant in (bolsa_esferas as Dictionary):
+			if Esferas.eh_esfera(String(tipo)):
+				l.esferas[String(tipo)] = clampi(
+					int((bolsa_esferas as Dictionary)[tipo]), 0, Esferas.TETO)
+	else:
+		l.esferas = Esferas.inicial()
+	l.recolher_compras()
+
 	## Três formatos de rede, do mais novo ao mais velho. Quem não aparece em
 	## nenhum (o Mirim num save de antes dele, por exemplo) nasce com a rede
 	## intocada em `progresso_de`, na primeira vez que alguém perguntar.
@@ -444,9 +693,9 @@ func _ler_arsenal(dados: Dictionary) -> void:
 		arsenal = Armory.inicial()
 		return
 	for id in (bau as Dictionary).keys():
-		## Arma que saiu do catálogo some do baú em vez de virar linha morta
+		## Peça que saiu do catálogo some do baú em vez de virar linha morta
 		## na tela de equipamento.
-		if Armory.tem(String(id)):
+		if Armory.existe(String(id)):
 			arsenal[String(id)] = int((bau as Dictionary)[id])
 	var mao: Variant = dados.get("armas", {})
 	if typeof(mao) != TYPE_DICTIONARY:
@@ -455,6 +704,20 @@ func _ler_arsenal(dados: Dictionary) -> void:
 		var id2 := String((mao as Dictionary)[nome])
 		if Armory.tem(id2):
 			armas[String(nome)] = id2
+	## Save de antes das armaduras não tem `vestes`: todo mundo de lugar vazio.
+	var roupa: Variant = dados.get("vestes", {})
+	if typeof(roupa) != TYPE_DICTIONARY:
+		return
+	for nome2 in (roupa as Dictionary).keys():
+		var dele: Variant = (roupa as Dictionary)[nome2]
+		if typeof(dele) != TYPE_DICTIONARY:
+			continue
+		for lugar: Variant in (dele as Dictionary).keys():
+			var id3 := String((dele as Dictionary)[lugar])
+			if Armory.slot(id3) == String(lugar) and String(lugar) != Armory.ARMA:
+				if not (vestes.get(String(nome2), null) is Dictionary):
+					vestes[String(nome2)] = {}
+				vestes[String(nome2)][String(lugar)] = id3
 
 
 ## Versão 8 em diante: uma rede por nome.

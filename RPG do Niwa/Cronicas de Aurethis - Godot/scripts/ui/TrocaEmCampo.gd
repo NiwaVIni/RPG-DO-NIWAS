@@ -572,7 +572,7 @@ static func banco_falso(l: PartyLoadout) -> Array:
 		## Só LÊ o progresso do loadout: um dado falso que escreve no save do
 		## jogador contamina toda tela aberta depois dele.
 		var p := l.progresso_de(nome)
-		var u := UnitFactory.do_personagem(nome, l.nivel, p, l.arma_de(nome))
+		var u := l.unidade(nome)
 		var d := {
 			"nome": nome,
 			"unidade": u,

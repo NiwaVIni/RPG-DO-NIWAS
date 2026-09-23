@@ -790,6 +790,13 @@ const MAGIAS_DO_PAPEL := {
 }
 
 
+## UMA magia do livro, montada. Vale para quem pede pelo id — o degrau ELITE do
+## bestiario (`Bestiario.MAGIA_DO_ELITE`) e o unico hoje.
+static func magia(id: String) -> TacticalSkill:
+	var d: Variant = MAGIAS.get(id, null)
+	return null if d == null else TacticalSkill.criar(d)
+
+
 ## As magias deste papel, montadas.
 static func magias_do_papel(papel: String) -> Array[TacticalSkill]:
 	var saida: Array[TacticalSkill] = []

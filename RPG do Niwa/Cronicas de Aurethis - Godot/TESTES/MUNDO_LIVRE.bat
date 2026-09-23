@@ -3,13 +3,13 @@ chcp 65001 >nul
 title Cronicas de Aurethis - Mapa-mundi livre (teste)
 cd /d "%~dp0.."
 
-rem Abre o mapa-mundi em MODO LIVRE: clicar em qualquer cidade, castelo ou
-rem masmorra leva o grupo ate la na hora, sem estrada, sem provisao e sem
-rem precisar vencer o castelo do bioma anterior.
+rem Abre o mapa-mundi em MODO LIVRE. Desde 22/09/2026 nao ha mais clique: o
+rem grupo ANDA pela pintura com WASD, setas ou controle, e confirma em cima da
+rem cidade, do castelo ou da masmorra para entrar. No modo livre todo lugar
+rem abre, sem barca e sem precisar vencer o castelo do bioma anterior.
 rem
-rem So existe para TESTE. No jogo normal (JOGAR.bat) o clique no mapa tambem
-rem funciona, mas segue as regras da viagem: estrada direta, meio de
-rem transporte e provisao, e cada bioma so abre depois do castelo do anterior.
+rem So existe para TESTE. No jogo normal (JOGAR.bat) anda-se igual, mas o lugar
+rem so abre com o que o grupo ja ganhou.
 
 set GODOT=godot
 where /q godot || set GODOT="%LOCALAPPDATA%\Microsoft\WinGet\Links\godot.exe"
@@ -19,11 +19,13 @@ echo.
 echo   Cronicas de Aurethis - mapa-mundi livre (teste)
 echo   ------------------------------------------------
 echo.
-echo   Clique      escolhe a cidade, o castelo ou a masmorra no mapa
-echo   Q / E       troca de bioma (as quatro pinturas)
+echo   WASD/setas  andam com o boneco pela pintura (controle tambem)
+echo   Enter / A   entra no lugar em que o boneco esta
+echo   F / Y       segue a fronteira para a pintura vizinha
+echo   Q / E       olham as outras pinturas
 echo   Esc         fecha o mapa
 echo.
-echo   Depois de escolher, use o botao ao lado do mapa:
+echo   Com o lugar escolhido, use o botao ao lado do mapa:
 echo     "Vila"      entra na cidade
 echo     "Masmorra"  desce na masmorra (os bichos estao la dentro)
 echo     os campos   comecam uma batalha direto

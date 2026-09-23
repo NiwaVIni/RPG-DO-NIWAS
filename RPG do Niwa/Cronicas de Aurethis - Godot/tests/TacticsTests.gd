@@ -29,6 +29,7 @@ func _ready() -> void:
 	_teste_a_folha_invertida_e_endireitada()
 	_teste_todo_inimigo_comum_tem_folha_propria()
 	_teste_as_celulas_do_bestiario_pisam_no_chao()
+	_teste_o_ciclo_de_oito_do_bestiario_anda_e_corre()
 	_teste_nenhum_bicho_sai_pelas_laterais()
 	_teste_a_caminhada_do_bestiario_mexe_o_bicho()
 	_teste_o_bestiario_repete_no_maximo_duas_especies()
@@ -61,6 +62,8 @@ func _ready() -> void:
 	_teste_elenco_de_dezesseis()
 	_teste_substituicao_em_campo()
 	_teste_orcamento_das_armas()
+	_teste_tres_lugares_do_corpo()
+	_teste_inventario_em_tres_categorias()
 	_teste_equipar_muda_ficha_e_desenho()
 	_teste_o_bau_nao_duplica_arma()
 	_teste_arte_importada()
@@ -1248,15 +1251,24 @@ func _teste_identidades() -> void:
 		"" if id_repetido == "" else " — PROBLEMA " + id_repetido))
 
 	## --- 2. a assinatura sobrevive à troca de build ---
+	##
+	## O LUCCA é a exceção declarada desde 22/09/2026: o cliente pediu que no
+	## kit dele ficassem só as invocações e o ataque básico, então ele entra em
+	## campo sem assinatura nenhuma. Ver `NodeCatalog.SO_HABILIDADES_DA_REDE` e
+	## o teste da suíte de invocações, que cobra o kit dele inteiro.
 	var sobreviveu := true
 	for n in nomes:
+		if NodeCatalog.so_habilidades_da_rede(n):
+			continue
 		for bid in BuildLibrary.ids():
 			var u := UnitFactory.do_personagem(n, 8)
 			var propria := Identidades.assinatura(n)
 			if u.skills.is_empty() or u.skills[0].id != propria.id:
 				sobreviveu = false
 				print("    faltou em %s/%s" % [n, bid])
-	_ok(sobreviveu, "a assinatura vem primeiro nas 8 builds, para os 16")
+	_ok(sobreviveu, "a assinatura vem primeiro nas 8 builds, para quem tem uma")
+	var so_rede := UnitFactory.do_personagem("Lucca", 8)
+	_ok(so_rede.skills.is_empty(), "e o Lucca, que é só a rede, abre o menu sem nenhuma")
 
 	## --- 3. cada traço muda um número de verdade ---
 	_ok(_mede_traco_alcance(), "Longo Alcance (Reger) estica alcance e habilidade")
@@ -2649,7 +2661,11 @@ func _teste_orcamento_das_armas() -> void:
 	## Nenhum atributo inventado: regra do cliente. Uma chave nova de
 	## atributo entra sem erro nenhum e só aparece quando o jogador reclama
 	## que a ficha não bate.
-	var conhecidas := ["nome", "grau", "tipo", "visual", "elemento", "descricao"]
+	## `so_de_chefe` entra na lista porque NÃO é atributo de ficha: é a marca da
+	## peça que não vai a balcão nenhum (cliente, 22/09/2026). A regra aqui é
+	## sobre número inventado, e esta chave não mexe em número.
+	var conhecidas := ["nome", "grau", "tipo", "visual", "elemento", "descricao",
+		"so_de_chefe"]
 	var intrusas: Array[String] = []
 	for id in lista:
 		for campo in Armory.info(id).keys():
@@ -2812,6 +2828,102 @@ func _teste_o_bau_nao_duplica_arma() -> void:
 		"depois de salvar e carregar, Thauan continua com o arco reforçado")
 	_ok(_total_de_armas(lido) == total,
 		"e o total de armas atravessou o save inteiro")
+
+
+## Cliente, 22/09/2026: cada herói tem Arma, Armadura e Acessório, e a tela de
+## equipar compara a ficha antes e depois. Cobra-se o baú (nada se duplica), a
+## ficha (a peça soma o que diz), o save, a régua de pontos e a TELA — a linha
+## "antes → depois" tem de aparecer para a peça sob o cursor.
+func _teste_tres_lugares_do_corpo() -> void:
+	print("\n[arma, armadura e acessório: três lugares, um baú]")
+	_ok(Armory.SLOTS.size() == 3 and Armory.SLOTS.has(Armory.ARMADURA)
+		and Armory.SLOTS.has(Armory.ACESSORIO), "são três lugares no corpo")
+
+	var fora: Array[String] = []
+	for id: String in Armory.VESTES:
+		if Armory.pontos(id) != Armory.orcamento(id):
+			fora.append("%s (%d de %d)" % [id, Armory.pontos(id), Armory.orcamento(id)])
+	_ok(fora.is_empty() and not Armory.ids_do_slot(Armory.ARMADURA).is_empty()
+		and not Armory.ids_do_slot(Armory.ACESSORIO).is_empty(),
+		"armadura e acessório existem e fecham a régua do grau%s" % (
+			"" if fora.is_empty() else " — " + ", ".join(fora)))
+
+	var l := PartyLoadout.sugestao()
+	var nu := l.unidade("Lu")
+	var no_bau := l.estoque("gibao_de_couro")
+	_ok(l.equipar("Lu", "gibao_de_couro"), "a Lu veste o gibão")
+	_ok(l.equipado("Lu", Armory.ARMADURA) == "gibao_de_couro" and l.arma_de("Lu") == "",
+		"ele vai para a armadura, e a mão continua com a arma dela")
+	_ok(l.estoque("gibao_de_couro") == no_bau - 1, "e saiu uma do baú")
+	var vestida := l.unidade("Lu")
+	_ok(vestida.def - nu.def == 4.0 and vestida.max_hp - nu.max_hp == 8.0,
+		"a ficha ganha o que a peça diz (Guarda +%d, Vida +%d)" % [
+			int(vestida.def - nu.def), int(vestida.max_hp - nu.max_hp)])
+	_ok(is_equal_approx(vestida.hp, vestida.max_hp), "e entra em campo de vida cheia")
+
+	_ok(l.equipar("Lu", "anel_de_cobre"), "o anel vai no acessório")
+	_ok(l.vestes_de("Lu").size() == 2, "e agora são duas peças no corpo")
+	_ok(l.equipar("Lu", "tunica_de_linho") and l.estoque("gibao_de_couro") == no_bau,
+		"trocar a armadura devolve a antiga ao baú")
+	_ok(not l.equipar("Lu", "cota_de_malha"), "peça que não está no baú não entra")
+
+	var caminho_velho := PartyLoadout.caminho_ativo
+	PartyLoadout.caminho_ativo = "user://teste_vestes.json"
+	l.salvar()
+	var lido := PartyLoadout.carregar()
+	PartyLoadout.caminho_ativo = caminho_velho
+	_ok(lido.equipado("Lu", Armory.ARMADURA) == "tunica_de_linho"
+		and lido.equipado("Lu", Armory.ACESSORIO) == "anel_de_cobre",
+		"e as duas atravessam o save")
+	_ok(l.desequipar("Lu", Armory.ACESSORIO) and l.equipado("Lu", Armory.ACESSORIO) == "",
+		"despir o acessório deixa o lugar vazio")
+
+	## A tela: com o cursor numa armadura, a ficha mostra "antes → depois".
+	var tela := ArmoryScreen.new()
+	add_child(tela)
+	tela.abrir(l, "Lu")
+	tela._trocar_lugar(1)
+	_ok(tela._lugar == Armory.ARMADURA, "a seta troca a lista para a armadura")
+	for k in range(tela._itens.size()):
+		if String(tela._itens[k].get("id", "")) == "gibao_de_couro":
+			tela._i = k
+	tela._atualizar()
+	var setas: Array[String] = []
+	for c: Node in tela._ficha.find_children("*", "Label", true, false):
+		if (c as Label).text.contains("→"):
+			setas.append((c as Label).text)
+	_ok(setas.size() >= 2, "e a ficha compara antes e depois da troca (%s)" % ", ".join(setas))
+	tela.queue_free()
+
+
+func _teste_inventario_em_tres_categorias() -> void:
+	print("\n[o inventário tem três categorias]")
+	var l := PartyLoadout.sugestao()
+	l.mundo.bolsa["essencia_clara"] = 2
+	var inv := l.inventario()
+	_ok(inv.size() == 3 and inv.has(PartyLoadout.CONSUMIVEL) and inv.has(PartyLoadout.ITEM_CHAVE)
+		and inv.has(PartyLoadout.EQUIPAMENTO), "consumíveis, itens-chave e equipamentos")
+	var ids := {}
+	for cat: String in inv:
+		for e: Dictionary in inv[cat]:
+			ids[String(e["id"])] = cat
+	_ok(ids.get("essencia_clara", "") == PartyLoadout.CONSUMIVEL
+		and ids.get(Esferas.HABILIDADE, "") == PartyLoadout.CONSUMIVEL,
+		"a bolsa comprada e as esferas são consumíveis")
+	_ok(ids.get("gibao_de_couro", "") == PartyLoadout.EQUIPAMENTO
+		and ids.get("espada_madeira", "") == PartyLoadout.EQUIPAMENTO,
+		"armadura e arma do baú são equipamento")
+	l.equipar("Lu", "fio_de_aurethis")
+	var achou := false
+	for e2: Dictionary in l.inventario()[PartyLoadout.EQUIPAMENTO]:
+		achou = achou or String(e2["id"]) == "fio_de_aurethis"
+	_ok(achou, "e a peça no corpo de alguém continua aparecendo")
+	_ok(not ids.has("a_pe"), "andar a pé não é item")
+	_ok(inv[PartyLoadout.ITEM_CHAVE].is_empty(), "e no começo não há item-chave nenhum")
+	l.mundo.vencer("porto")
+	var chaves: Array = l.inventario()[PartyLoadout.ITEM_CHAVE]
+	_ok(chaves.size() == 1 and String(chaves[0]["id"]) == "barca",
+		"vencer o porto dá a Barca como item-chave (%d)" % chaves.size())
 
 
 ## Quantas armas existem no mundo: as do baú mais as que estão em mãos.
@@ -4862,7 +4974,14 @@ func _teste_o_cenario_nao_passa_na_frente_da_camera() -> void:
 ## folha, célula existindo, pé na linha e passada que mexe o bicho.
 
 const CELULAS_DO_BICHO := [0, 1, 2, 3, 4, 5, 6, 7, 8,
-	200, 201, 202, 203, 208, 209, 210, 211, 212, 213, 214, 215]
+	200, 201, 202, 203, 208, 209, 210, 211, 212, 213, 214, 215,
+	## O ciclo de oito (22/09/2026): andar 300.., correr 340.., freio 380..,
+	## nas linhas 0 (frente), 2 (perfil) e 3 (costas).
+	300, 301, 302, 303, 304, 305, 306, 307, 316, 317, 318, 319, 320, 321, 322, 323,
+	324, 325, 326, 327, 328, 329, 330, 331,
+	340, 341, 342, 343, 344, 345, 346, 347, 356, 357, 358, 359, 360, 361, 362, 363,
+	364, 365, 366, 367, 368, 369, 370, 371,
+	380, 382, 383]
 
 
 ## Toda ficha de inimigo COMUM chega ao campo com a folha dela, e nenhum chefe
@@ -4923,6 +5042,46 @@ func _teste_as_celulas_do_bestiario_pisam_no_chao() -> void:
 		"%d células HD com o pé na linha 304%s%s" % [contadas,
 			"" if faltando.is_empty() else " — faltam: " + ", ".join(faltando),
 			"" if fora.is_empty() else " — fora: " + ", ".join(fora)])
+
+
+## O ciclo de oito de cada espécie (22/09/2026): oito desenhos DIFERENTES por
+## direção, na caminhada e na corrida, e a corrida com desenho próprio.
+##
+## É o que o pedido do cliente cobra e o que nenhum outro teste pega: oito
+## células existindo e pisando no chão passariam mesmo se fossem quatro
+## desenhos repetidos, ou se a corrida fosse a caminhada gravada de novo — que
+## é exatamente "a caminhada acelerada" que o pedido proíbe.
+func _teste_o_ciclo_de_oito_do_bestiario_anda_e_corre() -> void:
+	print("
+[o ciclo de oito do bestiário anda e corre]")
+	var pobres: Array[String] = []
+	var corrida_copiada: Array[String] = []
+	for arq: String in _especies_do_bestiario():
+		for vista: String in ["frente", "perfil", "costas"]:
+			var andar := {}
+			var correr := {}
+			for n in range(8):
+				for correndo in [false, true]:
+					var c := ArteImportada.celula_do_ciclo(correndo, vista, n)
+					var caminho := ArteImportada.pasta_de(arq) + "%s_%d.png" % [arq, c]
+					if not ResourceLoader.exists(caminho):
+						continue
+					var dado := (load(caminho) as Texture2D).get_image().get_data()
+					var chave := Marshalls.raw_to_base64(dado).md5_text()
+					if correndo:
+						correr[chave] = true
+					else:
+						andar[chave] = true
+			if andar.size() < 8 or correr.size() < 8:
+				pobres.append("%s/%s: %d andando, %d correndo" % [arq, vista, andar.size(), correr.size()])
+			for chave in correr:
+				if andar.has(chave):
+					corrida_copiada.append("%s/%s" % [arq, vista])
+					break
+	_ok(pobres.is_empty(), "oito desenhos por direção, andando e correndo%s" % (
+		"" if pobres.is_empty() else " — " + ", ".join(pobres.slice(0, 6))))
+	_ok(corrida_copiada.is_empty(), "e a corrida não repete desenho da caminhada%s" % (
+		"" if corrida_copiada.is_empty() else " — " + ", ".join(corrida_copiada.slice(0, 6))))
 
 
 ## A caminhada de cada espécie MEXE o bicho: os quatro quadros de cada direção

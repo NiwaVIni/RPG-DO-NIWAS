@@ -43,15 +43,21 @@ extends RefCounted
 const PONTOS_POR_GRAU := {1: 6, 2: 12, 3: 18, 4: 20}
 const PESO_ALCANCE := 5
 const PESO_MOBILIDADE := 4
+## Vida e ânima vêm em números maiores que o resto da ficha, então valem menos
+## por unidade: 4 de vida ou 2 de ânima = 1 ponto. Só armadura e acessório
+## mexem nelas.
+const VIDA_POR_PONTO := 4
+const ANIMA_POR_PONTO := 2
 
-## Atributos que uma arma pode mexer. Nenhum é novo: são os mesmos da ficha,
-## mais alcance e mobilidade. Regra do cliente — não inventar atributo.
-const CAMPOS := ["atk", "mat", "def", "mdf", "agi", "luk", "alcance", "mobilidade"]
+## Atributos que um equipamento pode mexer. Nenhum é novo: são os mesmos da
+## ficha, mais alcance e mobilidade. Regra do cliente — não inventar atributo.
+const CAMPOS := ["mhp", "mmp", "atk", "mat", "def", "mdf", "agi", "luk", "alcance", "mobilidade"]
 
 ## Os nomes que o jogador lê. Combinam com os já usados na rede de progressão —
 ## ninguém deveria ter de aprender que "atk" e "Golpe" são a mesma coisa
 ## dependendo da tela em que está.
 const ROTULOS := {
+	"mhp": "Vida", "mmp": "Ânima",
 	"atk": "Golpe", "mat": "Dom", "def": "Guarda", "mdf": "Ânimo",
 	"agi": "Rapidez", "luk": "Sorte", "alcance": "Alcance", "mobilidade": "Passo",
 }
@@ -156,6 +162,19 @@ const CATALOGO := {
 	## dar uma arma forte no começo é ela virar a única resposta certa, então esta
 	## paga com a MOBILIDADE — num jogo tático, andar uma casa a menos é o custo
 	## que mais se sente, e há builds inteiras para as quais ela é um mau negócio.
+	## A segunda de grau 4, a Lâmina de Geada, é o oposto dela: não se acha nem
+	## se compra — cai do último chefe.
+	##
+	## SÓ DE CHEFE (cliente, 22/09/2026): a Lâmina de Geada não está à venda em
+	## balcão nenhum — cai da Ysbra e de mais ninguém. `so_de_chefe` tira o
+	## preço (`Economia.preco` devolve 0) e fecha a porta da loja
+	## (`Lojas.pode_vender`). É o que faz o chefe valer a ida.
+	"lamina_de_geada": {
+		"nome": "Lâmina de Geada", "grau": 4, "tipo": "corte",
+		"visual": "lamina_de_geada", "elemento": Elements.GELO,
+		"descricao": "Arrancada da boca da wyrm, e ainda fria. Corta fundo e pesa: quem a leva chega depois de todo mundo.",
+		"atk": 14, "mat": 6, "agi": -5, "alcance": 1, "so_de_chefe": true,
+	},
 	"fio_de_aurethis": {
 		"nome": "Fio de Aurethis", "grau": 4, "tipo": "corte",
 		"visual": "fio_de_aurethis", "elemento": Elements.LUZ,
@@ -176,12 +195,51 @@ static func ids() -> Array[String]:
 	return saida
 
 
+## Só ARMA. Quem pergunta por arma na mão (`PartyLoadout.arma_de`) não pode
+## aceitar uma armadura por engano; para qualquer equipamento, `existe`.
 static func tem(id: String) -> bool:
 	return CATALOGO.has(id)
 
 
+## Arma, armadura ou acessório.
+static func existe(id: String) -> bool:
+	return CATALOGO.has(id) or VESTES.has(id)
+
+
 static func info(id: String) -> Dictionary:
+	if VESTES.has(id):
+		return VESTES[id]
 	return CATALOGO.get(id, {})
+
+
+## Em que lugar do corpo isto vai. Vazio quando o id não existe.
+static func slot(id: String) -> String:
+	if CATALOGO.has(id):
+		return ARMA
+	if VESTES.has(id):
+		return String((VESTES[id] as Dictionary).get("slot", ""))
+	return ""
+
+
+## Os ids de um slot, em ordem de grau. `ids()` continua sendo as armas.
+static func ids_do_slot(qual: String) -> Array[String]:
+	if qual == ARMA:
+		return ids()
+	var saida: Array[String] = []
+	for g: int in [1, 2, 3, 4]:
+		for id in VESTES.keys():
+			var d: Dictionary = VESTES[id]
+			if String(d.get("slot", "")) == qual and int(d.get("grau", 1)) == g:
+				saida.append(String(id))
+	return saida
+
+
+## Todo equipamento, dos três slots.
+static func todos() -> Array[String]:
+	var saida: Array[String] = []
+	for s: String in SLOTS:
+		saida.append_array(ids_do_slot(s))
+	return saida
 
 
 static func nome(id: String) -> String:
@@ -225,9 +283,18 @@ static func pontos(id: String) -> int:
 				total += v * PESO_ALCANCE
 			"mobilidade":
 				total += v * PESO_MOBILIDADE
+			"mhp":
+				total += v / VIDA_POR_PONTO
+			"mmp":
+				total += v / ANIMA_POR_PONTO
 			_:
 				total += v
 	return total
+
+
+## Esta peça só cai de chefe? Então não tem preço e não entra em balcão.
+static func so_de_chefe(id: String) -> bool:
+	return bool(info(id).get("so_de_chefe", false))
 
 
 static func orcamento(id: String) -> int:
@@ -299,4 +366,77 @@ static func inicial() -> Dictionary:
 		"cajado_runico": 1,
 		"espada_longa": 1,
 		"fio_de_aurethis": 1,
+		## Armadura e acessório: só o grau 1, e pouco. O resto vem das lojas
+		## (`Economia.PRECOS`) — um baú cheio de cota de malha no começo faria
+		## a primeira loja não ter o que vender.
+		"gibao_de_couro": 2, "tunica_de_linho": 2,
+		"anel_de_cobre": 1, "amuleto_de_osso": 1,
 	}
+
+
+## --- Armadura e acessório ----------------------------------------------------
+##
+## Cliente, 22/09/2026: cada herói tem três lugares — Arma, Armadura e
+## Acessório. A arma continua em `CATALOGO` (e `ids()` continua sendo só arma,
+## porque só ela tem etiqueta de desenho); armadura e acessório moram aqui, na
+## mesma régua de pontos por grau. Armadura segura (Guarda, Ânimo, Vida,
+## Ânima); acessório ajeita o que falta (Sorte, Rapidez, Passo, Dom). Nenhum
+## muda o sprite, só a ficha — a mesma regra das armas desde 13/09/2026.
+const ARMA := "arma"
+const ARMADURA := "armadura"
+const ACESSORIO := "acessorio"
+const SLOTS := [ARMA, ARMADURA, ACESSORIO]
+const NOMES_DE_SLOT := {ARMA: "Arma", ARMADURA: "Armadura", ACESSORIO: "Acessório"}
+
+const VESTES := {
+	"gibao_de_couro": {
+		"nome": "Gibão de Couro", "grau": 1, "slot": ARMADURA,
+		"descricao": "Couro cru costurado em camadas. Segura o corte raso e mais nada.",
+		"def": 4, "mhp": 8,
+	},
+	"tunica_de_linho": {
+		"nome": "Túnica de Linho", "grau": 1, "slot": ARMADURA,
+		"descricao": "Leve, benzida no santuário. Não para lâmina; para o resto.",
+		"mdf": 4, "mmp": 4,
+	},
+	"cota_de_malha": {
+		"nome": "Cota de Malha", "grau": 2, "slot": ARMADURA,
+		"descricao": "Anéis de ferro trançados. Pesa no ombro e fecha a guarda.",
+		"def": 8, "mhp": 16,
+	},
+	"manto_de_eco": {
+		"nome": "Manto de Eco", "grau": 2, "slot": ARMADURA,
+		"descricao": "Tecido que devolve o som. A magia alheia chega abafada.",
+		"mdf": 8, "mmp": 8,
+	},
+	"couraca_de_placas": {
+		"nome": "Couraça de Placas", "grau": 3, "slot": ARMADURA,
+		"descricao": "Placas batidas a frio. Quase nada passa, e quem veste chega por último.",
+		"def": 14, "mhp": 24, "agi": -2,
+	},
+	"anel_de_cobre": {
+		"nome": "Anel de Cobre", "grau": 1, "slot": ACESSORIO,
+		"descricao": "Achado no cais. Dizem que dá sorte; ao menos não atrapalha a mão.",
+		"luk": 3, "agi": 3,
+	},
+	"amuleto_de_osso": {
+		"nome": "Amuleto de Osso", "grau": 1, "slot": ACESSORIO,
+		"descricao": "Um dente de fera num cordão. Aguenta um pouco de tudo.",
+		"def": 3, "mdf": 3,
+	},
+	"bota_de_estrada": {
+		"nome": "Bota de Estrada", "grau": 2, "slot": ACESSORIO,
+		"descricao": "Sola dupla e cano alto. Um passo a mais antes do cansaço.",
+		"agi": 8, "mobilidade": 1,
+	},
+	"coroa_afogada": {
+		"nome": "Coroa Afogada", "grau": 3, "slot": ACESSORIO,
+		"descricao": "A coroa que a maré levou, na cabeça de quem a trouxe de volta. Pesada de sal e de história.",
+		"mdf": 8, "mhp": 24, "luk": 4, "so_de_chefe": true,
+	},
+	"broche_de_foco": {
+		"nome": "Broche de Foco", "grau": 2, "slot": ACESSORIO,
+		"descricao": "Uma pedra clara presa no peito. Segura o fôlego de quem conjura.",
+		"mat": 6, "mmp": 12,
+	},
+}

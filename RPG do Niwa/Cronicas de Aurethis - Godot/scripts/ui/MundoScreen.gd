@@ -72,11 +72,10 @@ var _sub: Label = null
 var _mapa: Control = null
 var _vila: VBoxContainer = null
 var _campos: VBoxContainer = null
-var _destinos: VBoxContainer = null
 var _dica: Label = null
 
-## MODO LIVRE, so para teste: qualquer regiao do mapa e alcancavel com um
-## clique, sem estrada, sem provisao e sem o castelo do bioma anterior. Liga com
+## MODO LIVRE, so para teste: qualquer lugar do mapa abre ao confirmar,
+## sem barca, sem provisao e sem o castelo do bioma anterior. Liga com
 ## `-- --mundo-livre` na linha de comando (ver TESTES/MUNDO_LIVRE.bat). O jogo
 ## normal nao tem como ligar isto: a trava de bioma e decisao do cliente
 ## (ADR-020), e o modo livre existe para ele conferir cidade e masmorra sem
@@ -96,8 +95,13 @@ func _ready() -> void:
 func abrir(p: ProgressoMundo) -> void:
 	_progresso = p
 	_bioma_visto = MundoMapa.bioma_de(p.regiao)
+	## O boneco reaparece em cima do lugar onde o grupo esta.
+	if MundoMapa.existe(p.regiao):
+		heroi = MundoMapa.REGIOES[p.regiao]["pos"]
 	visible = true
 	_remontar()
+	if _dica != null:
+		_dica.text = _dica_do_lugar()
 
 
 ## --- Montagem ----------------------------------------------------------------
@@ -137,12 +141,9 @@ func _montar() -> void:
 	_mapa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mapa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_mapa.draw.connect(_desenhar_mapa)
-	## O mapa aceita CLIQUE nos marcadores (cliente, 18/09/2026: "no mapa mundi
-	## eu consiga selecionar as outras cidades e dungeons"). Antes a unica porta
-	## era a lista de destinos ao lado, e o jogador clicava na cidade pintada e
-	## nada acontecia.
-	_mapa.mouse_filter = Control.MOUSE_FILTER_STOP
-	_mapa.gui_input.connect(_clique_no_mapa)
+	## Sem clique (cliente, 22/09/2026): o grupo ANDA pela pintura e confirma
+	## em cima do lugar. O clique nas linhas entre cidades saiu inteiro.
+	_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	miolo.add_child(_mapa)
 
 	var lado := VBoxContainer.new()
@@ -166,14 +167,7 @@ func _montar() -> void:
 	_campos.add_theme_constant_override("separation", int(4.0 * _escala))
 	lado.add_child(_campos)
 
-	lado.add_child(TelaEstilo.separador())
-	lado.add_child(TelaEstilo.rotulo_hud("Viajar para",
-		int(15.0 * _escala), TelaEstilo.TEXTO))
-	_destinos = VBoxContainer.new()
-	_destinos.add_theme_constant_override("separation", int(4.0 * _escala))
-	lado.add_child(_destinos)
-
-	_dica = TelaEstilo.rotulo("Q / E  trocam a região do mapa    ·    Esc fecha o mapa.",
+	_dica = TelaEstilo.rotulo(DICA_ANDAR,
 		int(12.0 * _escala),
 		TelaEstilo.TEXTO_FRACO)
 	_coluna.add_child(_dica)
@@ -227,10 +221,12 @@ func _remontar() -> void:
 	for campo: String in r.get("campos", []):
 		_campos.add_child(_linha_de_campo(campo))
 
-	for filho in _destinos.get_children():
-		filho.queue_free()
-	for d: Dictionary in _progresso.destinos():
-		_destinos.add_child(_linha_de_destino(d))
+	## As setas e o controle pertencem ao boneco: botao com foco comeria a seta
+	## e o Enter antes de o mapa ver.
+	for caixa: Control in [_vila, _campos]:
+		for b in caixa.get_children():
+			if b is BaseButton:
+				(b as BaseButton).focus_mode = Control.FOCUS_NONE
 
 	_mapa.queue_redraw()
 
@@ -259,95 +255,195 @@ func _linha_de_campo(campo: String) -> Control:
 	return b
 
 
-## Um destino. O que não dá para alcançar aparece APAGADO e com o motivo.
-func _linha_de_destino(d: Dictionary) -> Control:
-	var pode := bool(d["pode"])
-	var nome := String(MundoMapa.REGIOES[String(d["para"])]["nome"])
-	var cor: Color = COR_MEIO.get(String(d["meio"]), TelaEstilo.TEXTO)
+## --- O grupo anda pela pintura (cliente, 22/09/2026) -----------------------
+##
+## "O personagem anda livre pelo mapa com WASD, setas e controle. Cidades e
+## masmorras sao pontos: o jogador chega e confirma para entrar." Ir e a pe e
+## sem custo; o que continua valendo e a TRAVA: o lugar so abre se
+## `MundoMapa.alcancaveis` o alcanca com os meios ganhos (barca, passagem do
+## castelo) — a mesma regra de antes, agora lida no lugar e nao na estrada.
+## Pintura nao tem mapa de colisao: o boneco anda por toda a arte.
 
-	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override("separation", 0)
-
-	var alvo := String(d["para"])
-	var b := TelaEstilo.botao("%s   (%d)" % [nome, int(d["custo"])],
-		int(13.0 * _escala), func() -> void: _viajar(alvo))
-	b.disabled = not pode
-	b.tooltip_text = String(d["nome"])
-	b.add_theme_color_override("font_color", cor if pode else TelaEstilo.APAGADO)
-	caixa.add_child(b)
-
-	## O motivo fica SEMPRE que houver: é ele que transforma "não dá" em "ainda
-	## não dá, e é isto que falta".
-	var motivo := String(d["motivo"])
-	if motivo != "":
-		caixa.add_child(TelaEstilo.rotulo("      " + motivo,
-			int(11.0 * _escala), TelaEstilo.APAGADO_FRACO))
-	return caixa
+## A posicao do boneco, na fracao da pintura (0..1), como o `pos` das regioes.
+var heroi := Vector2(-1.0, -1.0)
+## Para onde o boneco olha: baixo, cima, esquerda, direita, na tela.
+var olhar := Vector2i(0, 1)
+## Qual chibi de `art/mundo_herois` anda no mapa (o lider). Quem abre o mapa
+## pode trocar; sem troca e o Niwa.
+var arte_do_heroi := "niwa_final"
+## Fracao da LARGURA da pintura por segundo: atravessa o mapa em uns 5 s.
+const VELOCIDADE_HEROI := 0.20
+## Quao perto do ponto, na fracao da largura, o boneco "esta" no lugar.
+const RAIO_CHEGADA := 0.045
+const DICA_ANDAR := "WASD / setas / controle andam    ·    Enter / A entra    ·    F / Y segue a fronteira    ·    Q / E olham outra região    ·    Esc fecha."
 
 
-func _clique_no_mapa(evento: InputEvent) -> void:
-	if not (evento is InputEventMouseButton):
+func _heroi_na_tela() -> bool:
+	return _progresso != null and _bioma_visto == MundoMapa.bioma_de(_progresso.regiao)
+
+
+## A direcao pedida agora: setas e controle pelas acoes `ui_*`, WASD a parte.
+func _direcao_pedida() -> Vector2:
+	var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if Input.is_physical_key_pressed(KEY_A):
+		v.x -= 1.0
+	if Input.is_physical_key_pressed(KEY_D):
+		v.x += 1.0
+	if Input.is_physical_key_pressed(KEY_W):
+		v.y -= 1.0
+	if Input.is_physical_key_pressed(KEY_S):
+		v.y += 1.0
+	return v.limit_length(1.0)
+
+
+func _process(delta: float) -> void:
+	if not visible or _progresso == null:
 		return
-	var m := evento as InputEventMouseButton
-	if not m.pressed or m.button_index != MOUSE_BUTTON_LEFT:
+	var dir := _direcao_pedida()
+	if dir == Vector2.ZERO:
 		return
-	var id := regiao_no_ponto(m.position)
-	if id == "":
-		return
-	var motivo := escolher(id)
-	if motivo != "" and _dica != null:
-		_dica.text = motivo
+	## Andar olhando outra regiao traz a pintura de volta para onde o grupo esta.
+	if not _heroi_na_tela():
+		_bioma_visto = MundoMapa.bioma_de(_progresso.regiao)
+	andar(dir, delta)
 
 
-## A regiao cujo marcador esta sob este ponto do mapa, ou "". So as do bioma
-## que esta na tela, e com folga de dois raios: marcador pequeno e alvo ruim
-## para o mouse, e o jogador clica no desenho da cidade, nao no centro exato.
-func regiao_no_ponto(p: Vector2) -> String:
-	if _mapa == null:
+## Anda o boneco. Publico para o teste. A pintura e 4:3, entao o passo em Y e
+## corrigido pela proporcao: a mesma velocidade na tela nas duas direcoes.
+func andar(dir: Vector2, delta: float) -> void:
+	if dir == Vector2.ZERO:
+		return
+	heroi += Vector2(dir.x, dir.y * PROPORCAO_ARTE) * VELOCIDADE_HEROI * delta
+	heroi = heroi.clamp(Vector2(0.02, 0.03), Vector2(0.98, 0.97))
+	if absf(dir.x) >= absf(dir.y):
+		olhar = Vector2i(1 if dir.x > 0.0 else -1, 0)
+	else:
+		olhar = Vector2i(0, 1 if dir.y > 0.0 else -1)
+	_dica.text = _dica_do_lugar()
+	_mapa.queue_redraw()
+
+
+## O lugar debaixo do boneco, ou "". So os da pintura em que ele esta.
+func lugar_aqui() -> String:
+	if _progresso == null:
 		return ""
-	var area := retangulo_da_arte(_mapa.size)
 	var melhor := ""
-	var perto := RAIO_PONTO * _escala * 2.2
-	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
-		var d := _ponto(id, area).distance_to(p)
+	var perto := RAIO_CHEGADA
+	for id: String in MundoMapa.regioes_do_bioma(MundoMapa.bioma_de(_progresso.regiao)):
+		var p: Vector2 = MundoMapa.REGIOES[id]["pos"]
+		var d := ((p - heroi) * Vector2(1.0, 1.0 / PROPORCAO_ARTE)).length()
 		if d <= perto:
 			perto = d
 			melhor = id
 	return melhor
 
 
-## Vai para a regiao escolhida no mapa. Devolve "" quando foi, ou o motivo
-## escrito de nao ter ido.
-##
-## Fora do modo livre valem as MESMAS regras da lista de destinos, e nao outras:
-## estrada direta, meio de transporte e provisao. Um clique que teletransportasse
-## pelo mapa seria uma segunda regra de viagem, e a lista ao lado passaria a
-## mentir sobre o que custa ir.
-func escolher(id: String) -> String:
-	if _progresso == null or not MundoMapa.existe(id):
-		return "Lugar desconhecido."
-	if id == _progresso.regiao:
-		return ""
-	if livre:
-		_progresso.regiao = id
-		_bioma_visto = MundoMapa.bioma_de(id)
-		_remontar()
-		return ""
-	for d: Dictionary in _progresso.destinos():
-		if String(d["para"]) == id:
-			if bool(d["pode"]):
-				_viajar(id)
-				return ""
-			return "%s: %s" % [String(MundoMapa.REGIOES[id]["nome"]), String(d["motivo"])]
-	return "%s: sem estrada direta daqui — vá por um destino da lista." % String(
-		MundoMapa.REGIOES[id]["nome"])
+func _aberto(id: String) -> bool:
+	return livre or MundoMapa.alcancaveis(_progresso.vencidos).has(id)
 
 
-func _viajar(para: String) -> void:
-	if _progresso != null and _progresso.viajar(para):
-		## Viajar para outro macrobioma troca a pintura: o mapa acompanha o grupo.
-		_bioma_visto = MundoMapa.bioma_de(_progresso.regiao)
-		_remontar()
+## Por que este lugar ainda nao abre: o bioma trancado, ou o meio que falta.
+func _motivo_de(id: String) -> String:
+	var nome := String(MundoMapa.REGIOES[id]["nome"])
+	for r: Dictionary in MundoMapa.rotas_de(id):
+		var meio := String(r["meio"])
+		if not _progresso.meios().has(meio) and MundoMapa.MEIOS.has(meio):
+			return "%s: precisa de %s." % [nome, String(MundoMapa.MEIOS[meio]["nome"])]
+	return "%s: %s." % [nome, _motivo_do_bloqueio()]
+
+
+## A rota que sai deste lugar para OUTRA pintura, ou vazio.
+func _fronteira(id: String) -> Dictionary:
+	for r: Dictionary in MundoMapa.rotas_de(id):
+		if MundoMapa.bioma_de(String(r["para"])) != MundoMapa.bioma_de(id):
+			return r
+	return {}
+
+
+func _dica_do_lugar() -> String:
+	var id := lugar_aqui()
+	if id == "":
+		return DICA_ANDAR
+	if not _aberto(id):
+		return _motivo_de(id)
+	var o_que := "entrar em %s" % String(MundoMapa.REGIOES[id]["nome"])
+	var v := MundoMapa.vila_de(id)
+	if not v.is_empty():
+		o_que = "entrar em %s" % String(v["nome"])
+	elif Vilas.e_masmorra(id):
+		o_que = "descer em %s" % Vilas.nome(id)
+	var texto := "Enter / A: %s" % o_que
+	var f := _fronteira(id)
+	if not f.is_empty():
+		texto += "    ·    F / Y: seguir para %s" % String(
+			MundoMapa.REGIOES[String(f["para"])]["nome"])
+	return texto
+
+
+## Confirma o lugar debaixo do boneco. Devolve "" quando entrou, ou o motivo.
+## Vila e masmorra abrem direto; lugar so de batalha vira o lugar atual, e as
+## batalhas dele aparecem na lista ao lado.
+func confirmar() -> String:
+	var id := lugar_aqui()
+	if id == "":
+		return "Ande até uma cidade ou masmorra para entrar."
+	if not _aberto(id):
+		return _motivo_de(id)
+	_progresso.regiao = id
+	_remontar()
+	var v := MundoMapa.vila_de(id)
+	if not v.is_empty():
+		entrar_na_vila.emit(String(v["id"]))
+	elif Vilas.e_masmorra(id):
+		entrar_na_masmorra.emit(id)
+	return ""
+
+
+## Atravessa para a outra pintura pela rota de fronteira deste lugar (o castelo
+## vencido abre a passagem). Devolve "" quando foi, ou o motivo.
+func seguir_fronteira() -> String:
+	var id := lugar_aqui()
+	var f := _fronteira(id) if id != "" else {}
+	if f.is_empty():
+		return "Daqui não há fronteira."
+	var para := String(f["para"])
+	if not livre and not _progresso.meios().has(String(f["meio"])):
+		return _motivo_de(para)
+	_progresso.regiao = para
+	_bioma_visto = MundoMapa.bioma_de(para)
+	heroi = MundoMapa.REGIOES[para]["pos"]
+	_remontar()
+	_dica.text = _dica_do_lugar()
+	return ""
+
+
+## O quadro do chibi: 0-3 frente, 4-7 perfil (direita), 8-11 costas; o 1 de
+## cada trio e o parado. A troca de quadro da caminhada e da ANIMACOES: aqui
+## so se escolhe a DIRECAO, com o quadro parado dela.
+func quadro_do_heroi() -> int:
+	if olhar.y < 0:
+		return 9
+	if olhar.x != 0:
+		return 5
+	return 1
+
+
+func _desenhar_heroi(area: Rect2) -> void:
+	if not _heroi_na_tela():
+		return
+	var tex := _textura("res://art/mundo_herois/%s_%d.png" % [arte_do_heroi, quadro_do_heroi()])
+	var pe := area.position + area.size * heroi
+	var alto := 64.0 * _escala
+	var larg := alto * 192.0 / 160.0
+	_mapa.draw_circle(pe, 9.0 * _escala, Color(0, 0, 0, 0.40))
+	if tex == null:
+		_mapa.draw_circle(pe - Vector2(0, 10.0 * _escala), 8.0 * _escala, TelaEstilo.PONTO)
+		return
+	## O pe da folha esta na linha 152 de 160.
+	var r := Rect2(pe - Vector2(larg * 0.5, alto * 152.0 / 160.0), Vector2(larg, alto))
+	if olhar.x < 0:
+		r = Rect2(r.position + Vector2(larg, 0), Vector2(-larg, alto))
+	_mapa.draw_texture_rect(tex, r, false)
 
 
 ## --- A pintura ----------------------------------------------------------------
@@ -379,27 +475,9 @@ func _desenhar_mapa() -> void:
 			aberto = true
 			break
 
-	## Rotas primeiro, para os marcadores ficarem por cima delas. Só as de
-	## dentro desta pintura: a que atravessa para outra região aparece na
-	## lista "Viajar para", e uma linha saindo da borda não diria para onde.
-	for rota: Dictionary in MundoMapa.ROTAS:
-		var de := String(rota["de"])
-		var para := String(rota["para"])
-		if MundoMapa.bioma_de(de) != _bioma_visto or MundoMapa.bioma_de(para) != _bioma_visto:
-			continue
-		var a := _ponto(de, area)
-		var b := _ponto(para, area)
-		var meio := String(rota["meio"])
-		var tem := _progresso.meios().has(meio)
-		var cor: Color = COR_MEIO.get(meio, TelaEstilo.TEXTO)
-		## Contorno escuro por baixo: sobre a pintura, linha clara sem contorno
-		## some nas estradas de terra.
-		_mapa.draw_line(a, b, Color(0, 0, 0, 0.55), 5.0 * _escala, true)
-		_mapa.draw_line(a, b, cor if tem else Color(cor, 0.35),
-			(2.5 if tem else 1.5) * _escala, true)
-
 	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
 		_desenhar_marcador(id, area, alcance.has(id))
+	_desenhar_heroi(area)
 
 	## Região ainda fechada: a pintura aparece, escurecida, com o motivo.
 	## Esconder o mundo que falta não ensina nada; mostrar e dizer o que abre
@@ -407,7 +485,7 @@ func _desenhar_mapa() -> void:
 	if livre:
 		aberto = true
 		_rotulo_com_fundo(area.position + Vector2(10.0 * _escala, 10.0 * _escala),
-			"MODO LIVRE (teste) — clique em qualquer lugar", int(13.0 * _escala),
+			"MODO LIVRE (teste) — todo lugar abre", int(13.0 * _escala),
 			TelaEstilo.PONTO)
 	if not aberto:
 		_mapa.draw_rect(area, Color(0, 0, 0, 0.55))
@@ -553,7 +631,24 @@ func _unhandled_input(evento: InputEvent) -> void:
 			folhear(1)
 			get_viewport().set_input_as_handled()
 			return
+		if evento.physical_keycode == KEY_F:
+			_dica.text = _ou_dica(seguir_fronteira())
+			get_viewport().set_input_as_handled()
+			return
+	if evento is InputEventJoypadButton and evento.pressed \
+			and (evento as InputEventJoypadButton).button_index == JOY_BUTTON_Y:
+		_dica.text = _ou_dica(seguir_fronteira())
+		get_viewport().set_input_as_handled()
+		return
+	if evento.is_action_pressed("ui_accept"):
+		_dica.text = _ou_dica(confirmar())
+		get_viewport().set_input_as_handled()
+		return
 	if evento.is_action_pressed("ui_cancel"):
 		visible = false
 		fechar.emit()
 		get_viewport().set_input_as_handled()
+
+
+func _ou_dica(motivo: String) -> String:
+	return motivo if motivo != "" else _dica_do_lugar()

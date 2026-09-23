@@ -86,7 +86,8 @@ const ALCANCE_BASICO := {
 ## de identidade" — e continua sendo o padrão, para todo chamador antigo
 ## (testes, folhas de contato, prévia de slot) sair exatamente como saía.
 static func do_personagem(nome: String, nivel: int,
-		progresso: CharacterProgress = null, arma_id: String = "") -> TacticalUnit:
+		progresso: CharacterProgress = null, arma_id: String = "",
+		vestes: Array = []) -> TacticalUnit:
 	## O CORPO vem da pessoa, e não do menu.
 	##
 	## Não há mais build para escolher: o cliente tirou o sistema em 13/09/2026
@@ -141,6 +142,12 @@ static func do_personagem(nome: String, nivel: int,
 	## a porcentagem passar — senão equipar tarde renderia menos que equipar
 	## cedo, e nada na tela explicaria por quê.
 	_equipar(u, arma_id)
+	## Armadura e acessório, pela mesma regra e no mesmo ponto da conta: antes
+	## da rede, para as passivas multiplicarem o que eles somam.
+	for veste: Variant in vestes:
+		_vestir(u, String(veste))
+	u.hp = u.max_hp
+	u.mp = u.max_mp
 	u.definir_habilidades(_habilidades(build, progresso, nome))
 	## NINGUÉM do elenco tem resistência elemental. Decisão do cliente,
 	## 11/09/2026: os elementos saem do jogo.
@@ -201,6 +208,24 @@ static func _equipar(u: TacticalUnit, arma_id: String) -> void:
 	## como dizer que a culpa é da espada.
 	u.attack_range = maxi(1, u.attack_range)
 	u.move_range = maxi(1, u.move_range)
+
+
+## Armadura e acessório: só número, nunca desenho. Id de arma aqui é ignorado
+## — a arma tem lugar próprio, e somá-la duas vezes seria o bug do baú.
+static func _vestir(u: TacticalUnit, id: String) -> void:
+	var lugar := Armory.slot(id)
+	if lugar == "" or lugar == Armory.ARMA:
+		return
+	u.max_hp += float(Armory.modificador(id, "mhp"))
+	u.max_mp += float(Armory.modificador(id, "mmp"))
+	u.atk += float(Armory.modificador(id, "atk"))
+	u.mat += float(Armory.modificador(id, "mat"))
+	u.def += float(Armory.modificador(id, "def"))
+	u.mdf += float(Armory.modificador(id, "mdf"))
+	u.agi += float(Armory.modificador(id, "agi"))
+	u.luk += float(Armory.modificador(id, "luk"))
+	u.attack_range = maxi(1, u.attack_range + Armory.modificador(id, "alcance"))
+	u.move_range = maxi(1, u.move_range + Armory.modificador(id, "mobilidade"))
 
 
 ## Armas pessoais não passam pelo `Armory`, porque não ocupam baú. Ainda assim,
@@ -276,12 +301,16 @@ static func _habilidades(build: TacticalBuild,
 	## linha do menu depois de Atacar é sempre a habilidade daquela pessoa.
 	## Se ela viesse depois, uma build com muitos nós de rede empurraria a
 	## assinatura para o fim da lista e o personagem sumiria dentro do papel.
-	var propria := Identidades.assinatura(nome)
-	if propria != null:
-		lista.append(propria)
-	var principal := build.skill()
-	if principal != null:
-		lista.append(principal)
+	##
+	## Quem é só a rede (o Lucca: invocações e Atacar) não leva assinatura nem
+	## a habilidade da âncora. Ver `NodeCatalog.SO_HABILIDADES_DA_REDE`.
+	if not NodeCatalog.so_habilidades_da_rede(nome):
+		var propria := Identidades.assinatura(nome)
+		if propria != null:
+			lista.append(propria)
+		var principal := build.skill()
+		if principal != null:
+			lista.append(principal)
 
 	if progresso != null:
 		for sid in progresso.habilidades():
@@ -391,7 +420,7 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 static func party_do_loadout(l: PartyLoadout) -> Array[TacticalUnit]:
 	var saida: Array[TacticalUnit] = []
 	for nome in l.ordem:
-		saida.append(do_personagem(nome, l.nivel, l.progresso_de(nome), l.arma_de(nome)))
+		saida.append(l.unidade(nome))
 	return saida
 
 

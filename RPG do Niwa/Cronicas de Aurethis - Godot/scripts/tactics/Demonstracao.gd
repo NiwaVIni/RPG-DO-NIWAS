@@ -48,6 +48,13 @@ const VOLTAS := 40
 ## A party como ela abre numa demonstração.
 static func loadout() -> PartyLoadout:
 	var l := PartyLoadout.sugestao()
+	## A demonstração não teve batalhas: o AP e as esferas que ela não ganhou
+	## são dados de graça AQUI, e só aqui. É o mesmo espírito do arquivo — a
+	## vitrine precisa parecer um jogo jogado, sem mentir sobre a economia de
+	## quem realmente joga (cliente, 22/09/2026).
+	l.esferas = Esferas.cheia()
+	for nome in l.elenco:
+		l.progresso_de(String(nome)).ap_total = NodeCatalog.ap_para_niveis(12)
 	for nome in l.elenco:
 		var quem := String(nome)
 		gastar(l.progresso_de(quem), RESERVA)
@@ -75,11 +82,12 @@ static func gastar(p: CharacterProgress, reserva: int) -> int:
 			if p.tem(qual):
 				continue
 			## O custo entra na condição junto com a reserva: sem isto, um
-			## personagem com 4 BP compraria o nó de custo 3 e ficaria com 1,
+			## personagem com 4 níveis compraria o nó de custo 3 e ficaria com 1,
 			## abaixo da reserva que este arquivo promete manter.
 			if p.pontos() - g.custo(qual) < reserva:
 				continue
-			if not g.pode_adquirir(qual, p.adquiridos, p.pontos()):
+			## Quem decide é a rede, com as duas contas: o passo e a esfera.
+			if p.motivo(qual) != "":
 				continue
 			if p.adquirir(qual) == "":
 				n += 1
