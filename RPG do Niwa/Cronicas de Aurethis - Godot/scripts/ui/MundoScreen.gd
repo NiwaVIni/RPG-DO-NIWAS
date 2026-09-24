@@ -1,27 +1,36 @@
 class_name MundoScreen
 extends CanvasLayer
 
-## O mapa-múndi jogável: onde o grupo está, para onde pode ir, e o que falta
-## para ir aonde ainda não pode.
+## O mapa-múndi jogável: a PINTURA em tela cheia, o grupo andando por cima dela.
 ##
-## `MundoMapa` tem as regiões e as rotas; `ProgressoMundo` tem o estado. Esta
-## tela não decide nada — ela desenha o grafo, lista os destinos e devolve por
-## sinal o que o jogador escolheu. A regra de quem pode viajar para onde mora
-## em `ProgressoMundo.destinos()`, e é de propósito: se a tela decidisse, a
-## mesma pergunta teria duas respostas possíveis no projeto.
+## ## O que as fotos do cliente mostram (23/09/2026)
 ##
-## ## A decisão de interface que importa
+## O cliente mandou doze capturas do jogo que ele quer e mandou descartar o que
+## não fosse aquilo. No mapa-múndi as fotos dizem quatro coisas, e as quatro
+## mudaram esta tela:
 ##
-## **Destino que o grupo não pode alcançar aparece assim mesmo, apagado e com o
-## MOTIVO escrito.** Não é enfeite: um mapa que esconde o que ainda não dá para
-## alcançar não é um mapa, é um corredor — o jogador não tem como saber que
-## existe um lugar do outro lado do canal, e muito menos que precisa de uma
-## barca para chegar lá. Esconder também apagaria a única coisa que dá sentido
-## a vencer o Porto das Velas.
+## 1. **A pintura ocupa a tela inteira.** Não há painel ao lado, não há moldura,
+##    não há título em barra. A arte é a tela.
+## 2. **Os lugares já estão DESENHADOS na pintura** — o porto com os píeres, as
+##    roças da campina, o castelo no alto. Marcador geométrico em cima disso é
+##    legenda sobre o desenho: saiu. O nome aparece numa plaquinha pequena
+##    quando o grupo chega perto, como na foto.
+## 3. **A lente acompanha o grupo.** A foto mostra um PEDAÇO da ilha, não a ilha
+##    inteira: o boneco é grande o bastante para se reconhecer quem é. Aqui a
+##    pintura é desenhada ampliada (`ZOOM`) e rola atrás do boneco, presa nas
+##    bordas da arte.
+## 4. **Quase nada de interface.** Uma linha de dica embaixo e, quando há o que
+##    escolher no lugar em que se está, uma listinha curta ali mesmo — e não uma
+##    coluna permanente ocupando um terço da tela.
 ##
-## É a mesma regra que o menu de batalha já segue ("Item desabilitado sempre diz
-## POR QUÊ"), e ela vale mais aqui, onde a distância entre ver e poder é a
-## progressão inteira do jogo.
+## ## O que esta tela NÃO decide
+##
+## Quem pode ir aonde continua sendo `MundoMapa.alcancaveis` com os meios
+## ganhos: a trava de bioma é decisão do cliente (ADR-020) e não muda por causa
+## de aparência. Destino fechado continua DIZENDO o motivo — é a mesma regra do
+## menu de batalha, e ela vale mais aqui, onde a distância entre ver e poder é a
+## progressão inteira do jogo. O que mudou é onde o motivo aparece: na plaquinha
+## do lugar, quando o grupo chega nele, em vez de numa lista que ninguém leu.
 
 ## O jogador escolheu uma batalha desta região.
 signal entrar_no_campo(id: String)
@@ -39,39 +48,48 @@ signal entrar_na_masmorra(id: String)
 ## O jogador fechou o mapa.
 signal fechar()
 
-const RAIO_PONTO := 9.0
-
-## Proporção das pinturas do Codex (1448×1086). O mapa se encaixa nela sem
-## esticar: pintura deformada é pintura errada.
+## Proporção das pinturas do Codex (1448×1086). A arte nunca estica: pintura
+## deformada é pintura errada.
 const PROPORCAO_ARTE := 1448.0 / 1086.0
+const ARTE := Vector2(1448.0, 1086.0)
 
-## Cor por meio de travessia. A mesma da folha de conferência, de propósito:
-## quem olhou a folha reconhece o mapa, e quem olhou o mapa reconhece a folha.
-## As três passagens entre macrobiomas dividem a cor dourada: são a mesma
-## coisa, uma fronteira aberta por um castelo vencido.
-const COR_MEIO := {
-	"a_pe": Color(0.93, 0.90, 0.80),
-	"barca": Color(0.36, 0.78, 0.90),
-	"passagem_ambar": Color(0.98, 0.78, 0.30),
-	"passagem_fiordes": Color(0.98, 0.78, 0.30),
-	"passagem_caldeiras": Color(0.98, 0.78, 0.30),
-}
+## Quanto a pintura é ampliada além de caber na altura da tela.
+##
+## Medido nas fotos: o quadro do cliente mostra cerca de metade da largura da
+## ilha, e o boneco tem uns 12% da altura da tela. Com a pintura apenas caindo
+## dentro da tela (zoom 1), a mesma ilha aparecia inteira e o boneco ficava do
+## tamanho de um marcador — foi o que ele recusou.
+const ZOOM := 1.9
+
+## Altura do boneco, em fração da altura da tela.
+const ALTO_DO_HEROI := 0.13
+
+## A posição do boneco, na fração da pintura (0..1), como o `pos` das regiões.
+var heroi := Vector2(-1.0, -1.0)
+## Para onde o boneco olha: baixo, cima, esquerda, direita, na tela.
+var olhar := Vector2i(0, 1)
+## Qual chibi de `art/mundo_herois` anda no mapa (o líder). Quem abre o mapa
+## pode trocar; sem troca é o Niwa.
+var arte_do_heroi := "niwa_final"
+## Fração da LARGURA da pintura por segundo. Mais devagar que a primeira versão:
+## com a pintura ampliada, 0,20 atravessava a tela em três segundos.
+const VELOCIDADE_HEROI := 0.12
+## Quão perto do lugar, na fração da largura, o boneco "está" nele.
+const RAIO_CHEGADA := 0.045
+const DICA_ANDAR := "WASD / setas / controle andam    ·    Q / E olham outra região    ·    Esc fecha."
 
 var _progresso: ProgressoMundo = null
 var _escala := 1.0
 
 ## Qual das quatro pinturas está na tela. Abre na do lugar onde o grupo está;
-## Q e E folheiam as outras, para o jogador ver o mundo inteiro sem viajar.
+## Q e E folheiam as outras, para o jogador ver o mundo inteiro sem viajar. A
+## pintura FOLHEADA aparece inteira, e não ampliada: ali não há boneco para
+## seguir, e o que se quer é a vista de longe.
 var _bioma_visto := ""
 var _texturas := {}
 
 var _raiz: Control = null
-var _coluna: VBoxContainer = null
-var _titulo: Label = null
-var _sub: Label = null
 var _mapa: Control = null
-var _vila: VBoxContainer = null
-var _campos: VBoxContainer = null
 var _dica: Label = null
 
 ## MODO LIVRE, so para teste: qualquer lugar do mapa abre ao confirmar,
@@ -79,7 +97,9 @@ var _dica: Label = null
 ## `-- --mundo-livre` na linha de comando (ver TESTES/MUNDO_LIVRE.bat). O jogo
 ## normal nao tem como ligar isto: a trava de bioma e decisao do cliente
 ## (ADR-020), e o modo livre existe para ele conferir cidade e masmorra sem
-## precisar vencer a campanha ate la.
+## precisar vencer a campanha ate la. No modo livre os lugares ganham um ponto
+## desenhado, que o jogo normal nao tem: quem testa precisa achar a masmorra sem
+## conhecer a pintura de cor.
 var livre := OS.get_cmdline_user_args().has("--mundo-livre")
 
 
@@ -100,8 +120,6 @@ func abrir(p: ProgressoMundo) -> void:
 		heroi = MundoMapa.REGIOES[p.regiao]["pos"]
 	visible = true
 	_remontar()
-	if _dica != null:
-		_dica.text = _dica_do_lugar()
 
 
 ## --- Montagem ----------------------------------------------------------------
@@ -110,149 +128,42 @@ func _montar() -> void:
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var fundo := ColorRect.new()
-	fundo.color = TelaEstilo.FUNDO_FORTE
+	fundo.color = Color(0.04, 0.05, 0.07)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raiz.add_child(fundo)
 	add_child(_raiz)
 
 	_escala = TelaEstilo.escala_de(_tela())
-	_coluna = TelaEstilo.moldura_de_tela(_raiz, _escala)
 
-	_titulo = TelaEstilo.rotulo_hud("Aurethis", int(24.0 * _escala), TelaEstilo.TITULO)
-	_coluna.add_child(_titulo)
-	_sub = TelaEstilo.rotulo("", int(12.0 * _escala), TelaEstilo.TEXTO_FRACO)
-	_coluna.add_child(_sub)
-	_coluna.add_child(TelaEstilo.separador())
-
-	## O miolo é o mapa à esquerda e as duas listas à direita. Em tela estreita
-	## as listas vão para baixo do mapa — a mesma virada que as outras telas
-	## fazem, e pelo mesmo motivo: coluna dupla em 400 px de largura não é
-	## coluna dupla, é texto espremido.
-	var miolo: BoxContainer = (VBoxContainer.new() if TelaEstilo.estreito(_tela())
-		else HBoxContainer.new())
-	miolo.name = "Miolo"
-	miolo.add_theme_constant_override("separation", int(12.0 * _escala))
-	miolo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_coluna.add_child(miolo)
-
+	## Uma superfície só, do tamanho da tela: pintura, boneco, plaquinha e a
+	## listinha do lugar são desenhados nela, em ordem. Com nós de interface
+	## por cima da arte, cada um traria o próprio fundo e a moldura voltava
+	## pela porta de trás.
 	_mapa = Control.new()
 	_mapa.name = "Mapa"
-	_mapa.custom_minimum_size = Vector2(360.0, 250.0) * _escala
-	_mapa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_mapa.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_mapa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mapa.draw.connect(_desenhar_mapa)
 	## Sem clique (cliente, 22/09/2026): o grupo ANDA pela pintura e confirma
 	## em cima do lugar. O clique nas linhas entre cidades saiu inteiro.
 	_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	miolo.add_child(_mapa)
+	_raiz.add_child(_mapa)
 
-	var lado := VBoxContainer.new()
-	lado.add_theme_constant_override("separation", int(8.0 * _escala))
-	lado.custom_minimum_size = Vector2(300.0 * _escala, 0.0)
-	lado.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	miolo.add_child(lado)
-
-	## A vila vem ANTES das batalhas, e a ordem é a mensagem.
-	##
-	## Chegar num lugar e a primeira coisa oferecida ser uma luta faz do mundo
-	## um menu de combate com mapa desenhado atrás. Quem mora ali vem primeiro;
-	## a batalha continua a um clique de distância, logo abaixo.
-	_vila = VBoxContainer.new()
-	_vila.add_theme_constant_override("separation", int(4.0 * _escala))
-	lado.add_child(_vila)
-
-	lado.add_child(TelaEstilo.rotulo_hud("Batalhas daqui",
-		int(15.0 * _escala), TelaEstilo.TEXTO))
-	_campos = VBoxContainer.new()
-	_campos.add_theme_constant_override("separation", int(4.0 * _escala))
-	lado.add_child(_campos)
-
-	_dica = TelaEstilo.rotulo(DICA_ANDAR,
-		int(12.0 * _escala),
-		TelaEstilo.TEXTO_FRACO)
-	_coluna.add_child(_dica)
+	## A dica é a única coisa que continua sendo texto de interface, porque ela
+	## muda a cada passo e tem de poder ser lida sem esforço.
+	_dica = TelaEstilo.rotulo(DICA_ANDAR, int(12.0 * _escala), TelaEstilo.TEXTO)
+	_dica.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_dica.offset_left = 12.0 * _escala
+	_dica.offset_top = -26.0 * _escala
+	_dica.offset_bottom = -6.0 * _escala
+	_raiz.add_child(_dica)
 
 
 func _remontar() -> void:
 	if _progresso == null:
 		return
-	var r: Dictionary = MundoMapa.REGIOES.get(_progresso.regiao, {})
-	_titulo.text = String(r.get("nome", "Aurethis"))
-	var macro := MundoMapa.macrobioma(String(r.get("bioma", "")))
-	_sub.text = "%s    ·    %s    ·    Provisões %d/%d    ·    %s" % [
-		String(macro.get("nome", "")),
-		String(r.get("descricao", "")), _progresso.provisoes,
-		ProgressoMundo.PROVISAO_MAXIMA, _meios_escritos()]
-
-	for filho in _vila.get_children():
-		filho.queue_free()
-	## Região sem vila não mostra seção nenhuma — nem um título vazio, nem um
-	## botão apagado dizendo "não há". A maioria das doze não tem povoado, e um
-	## aviso repetido em sete telas ensina o jogador a ignorar aquele canto.
-	var v := MundoMapa.vila_de(_progresso.regiao)
-	if not v.is_empty():
-		_vila.add_child(TelaEstilo.rotulo_hud("Vila",
-			int(15.0 * _escala), TelaEstilo.TEXTO))
-		var id_vila := String(v["id"])
-		var b := TelaEstilo.botao("⌂  %s" % String(v["nome"]),
-			int(13.0 * _escala),
-			func() -> void: entrar_na_vila.emit(id_vila))
-		b.tooltip_text = String(v.get("descricao", ""))
-		_vila.add_child(b)
-		_vila.add_child(TelaEstilo.separador())
-
-	## Masmorra da regiao atual. Nao e "vila" e nao e "campo": entrar nela nao
-	## comeca batalha nenhuma — a batalha comeca quando o jogador encosta num
-	## bicho la dentro. Por isso ela tem secao propria e nao entra na lista de
-	## campos, onde todo botao abre uma luta.
-	if Vilas.e_masmorra(_progresso.regiao):
-		_vila.add_child(TelaEstilo.rotulo_hud("Masmorra",
-			int(15.0 * _escala), TelaEstilo.TEXTO))
-		var id_masmorra := _progresso.regiao
-		var bm := TelaEstilo.botao("✦  %s" % Vilas.nome(id_masmorra),
-			int(13.0 * _escala),
-			func() -> void: entrar_na_masmorra.emit(id_masmorra))
-		bm.tooltip_text = String(r.get("descricao", ""))
-		_vila.add_child(bm)
-		_vila.add_child(TelaEstilo.separador())
-
-	for filho in _campos.get_children():
-		filho.queue_free()
-	for campo: String in r.get("campos", []):
-		_campos.add_child(_linha_de_campo(campo))
-
-	## As setas e o controle pertencem ao boneco: botao com foco comeria a seta
-	## e o Enter antes de o mapa ver.
-	for caixa: Control in [_vila, _campos]:
-		for b in caixa.get_children():
-			if b is BaseButton:
-				(b as BaseButton).focus_mode = Control.FOCUS_NONE
-
+	if _dica != null:
+		_dica.text = _dica_do_lugar()
 	_mapa.queue_redraw()
-
-
-func _meios_escritos() -> String:
-	var nomes: Array[String] = []
-	for id: String in _progresso.meios():
-		nomes.append(String(MundoMapa.MEIOS[id]["nome"]))
-	return ", ".join(nomes)
-
-
-## Uma batalha da região. Vencida continua na lista, e continua clicável.
-##
-## Poder repetir é escolha: o grupo precisa de algum lugar para ganhar EXP e
-## repor provisão quando o mundo cobra mais do que ele tem, e um mapa em que
-## toda batalha some depois de vencida é um mapa em que dá para ficar sem
-## nenhuma. O que muda é a marca — vencida diz que já foi.
-func _linha_de_campo(campo: String) -> Control:
-	var venceu := _progresso.venceu(campo)
-	var m := TerrainMaps.obter(campo)
-	var b := TelaEstilo.botao("%s  %s" % ["✓" if venceu else "•", String(m["nome"])],
-		int(13.0 * _escala), func() -> void: entrar_no_campo.emit(campo))
-	b.tooltip_text = String(m.get("descricao", ""))
-	if venceu:
-		b.add_theme_color_override("font_color", TelaEstilo.TEXTO_FRACO)
-	return b
 
 
 ## --- O grupo anda pela pintura (cliente, 22/09/2026) -----------------------
@@ -261,22 +172,7 @@ func _linha_de_campo(campo: String) -> Control:
 ## masmorras sao pontos: o jogador chega e confirma para entrar." Ir e a pe e
 ## sem custo; o que continua valendo e a TRAVA: o lugar so abre se
 ## `MundoMapa.alcancaveis` o alcanca com os meios ganhos (barca, passagem do
-## castelo) — a mesma regra de antes, agora lida no lugar e nao na estrada.
-## Pintura nao tem mapa de colisao: o boneco anda por toda a arte.
-
-## A posicao do boneco, na fracao da pintura (0..1), como o `pos` das regioes.
-var heroi := Vector2(-1.0, -1.0)
-## Para onde o boneco olha: baixo, cima, esquerda, direita, na tela.
-var olhar := Vector2i(0, 1)
-## Qual chibi de `art/mundo_herois` anda no mapa (o lider). Quem abre o mapa
-## pode trocar; sem troca e o Niwa.
-var arte_do_heroi := "niwa_final"
-## Fracao da LARGURA da pintura por segundo: atravessa o mapa em uns 5 s.
-const VELOCIDADE_HEROI := 0.20
-## Quao perto do ponto, na fracao da largura, o boneco "esta" no lugar.
-const RAIO_CHEGADA := 0.045
-const DICA_ANDAR := "WASD / setas / controle andam    ·    Enter / A entra    ·    F / Y segue a fronteira    ·    Q / E olham outra região    ·    Esc fecha."
-
+## castelo). Pintura nao tem mapa de colisao: o boneco anda por toda a arte.
 
 func _heroi_na_tela() -> bool:
 	return _progresso != null and _bioma_visto == MundoMapa.bioma_de(_progresso.regiao)
@@ -366,13 +262,15 @@ func _dica_do_lugar() -> String:
 		return DICA_ANDAR
 	if not _aberto(id):
 		return _motivo_de(id)
-	var o_que := "entrar em %s" % String(MundoMapa.REGIOES[id]["nome"])
+	var o_que := "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"])
 	var v := MundoMapa.vila_de(id)
 	if not v.is_empty():
 		o_que = "entrar em %s" % String(v["nome"])
 	elif Vilas.e_masmorra(id):
 		o_que = "descer em %s" % Vilas.nome(id)
 	var texto := "Enter / A: %s" % o_que
+	if not (MundoMapa.REGIOES[id]["campos"] as Array).is_empty():
+		texto += "    ·    1-%d: batalhas" % (MundoMapa.REGIOES[id]["campos"] as Array).size()
 	var f := _fronteira(id)
 	if not f.is_empty():
 		texto += "    ·    F / Y: seguir para %s" % String(
@@ -382,7 +280,7 @@ func _dica_do_lugar() -> String:
 
 ## Confirma o lugar debaixo do boneco. Devolve "" quando entrou, ou o motivo.
 ## Vila e masmorra abrem direto; lugar so de batalha vira o lugar atual, e as
-## batalhas dele aparecem na lista ao lado.
+## batalhas dele saem pelas teclas de numero.
 func confirmar() -> String:
 	var id := lugar_aqui()
 	if id == "":
@@ -396,6 +294,21 @@ func confirmar() -> String:
 		entrar_na_vila.emit(String(v["id"]))
 	elif Vilas.e_masmorra(id):
 		entrar_na_masmorra.emit(id)
+	return ""
+
+
+## A batalha de número `n` (1 a 9) do lugar em que o grupo está. Devolve "" ao
+## abrir, ou o motivo. As batalhas saíram da coluna lateral para cá: o painel
+## permanente é o que as fotos do cliente não têm.
+func escolher_batalha(n: int) -> String:
+	var id := lugar_aqui()
+	if id == "" or not _aberto(id):
+		return "Ande até um lugar aberto para lutar."
+	var campos: Array = MundoMapa.REGIOES[id]["campos"]
+	if n < 1 or n > campos.size():
+		return "Aqui não há batalha %d." % n
+	_progresso.regiao = id
+	entrar_no_campo.emit(String(campos[n - 1]))
 	return ""
 
 
@@ -413,7 +326,6 @@ func seguir_fronteira() -> String:
 	_bioma_visto = MundoMapa.bioma_de(para)
 	heroi = MundoMapa.REGIOES[para]["pos"]
 	_remontar()
-	_dica.text = _dica_do_lugar()
 	return ""
 
 
@@ -428,29 +340,13 @@ func quadro_do_heroi() -> int:
 	return 1
 
 
-func _desenhar_heroi(area: Rect2) -> void:
-	if not _heroi_na_tela():
-		return
-	var tex := _textura("res://art/mundo_herois/%s_%d.png" % [arte_do_heroi, quadro_do_heroi()])
-	var pe := area.position + area.size * heroi
-	var alto := 64.0 * _escala
-	var larg := alto * 192.0 / 160.0
-	_mapa.draw_circle(pe, 9.0 * _escala, Color(0, 0, 0, 0.40))
-	if tex == null:
-		_mapa.draw_circle(pe - Vector2(0, 10.0 * _escala), 8.0 * _escala, TelaEstilo.PONTO)
-		return
-	## O pe da folha esta na linha 152 de 160.
-	var r := Rect2(pe - Vector2(larg * 0.5, alto * 152.0 / 160.0), Vector2(larg, alto))
-	if olhar.x < 0:
-		r = Rect2(r.position + Vector2(larg, 0), Vector2(-larg, alto))
-	_mapa.draw_texture_rect(tex, r, false)
-
-
 ## --- A pintura ----------------------------------------------------------------
 ##
-## O mapa é a pintura do Codex do macrobioma visto, com os lugares marcados em
-## cima dela. Até 16/09/2026 isto era um grafo de pontos sobre fundo liso, e o
-## cliente o recusou: o mapa do mundo é o que o Codex pintou (ADR-020).
+## O mapa é a pintura do Codex do macrobioma visto. Até 16/09/2026 isto era um
+## grafo de pontos sobre fundo liso, e o cliente o recusou: o mapa do mundo é o
+## que o Codex pintou (ADR-020). Em 23/09 ele recusou a segunda versão pelo
+## motivo oposto — a pintura estava lá, mas encolhida num quadro com painel ao
+## lado. Agora ela é a tela.
 
 func _desenhar_mapa() -> void:
 	if _progresso == null:
@@ -460,13 +356,15 @@ func _desenhar_mapa() -> void:
 		return
 	if _bioma_visto == "":
 		_bioma_visto = MundoMapa.bioma_de(_progresso.regiao)
-	var area := retangulo_da_arte(tam)
+	## Com o grupo nesta pintura, a vista é ampliada e rola atrás dele; olhando
+	## outra região, a pintura aparece inteira.
+	var area := vista_da_arte(tam) if _heroi_na_tela() else retangulo_da_arte(tam)
 	var macro := MundoMapa.macrobioma(_bioma_visto)
 	var tex := _textura(String(macro.get("arte", "")))
 	if tex != null:
 		_mapa.draw_texture_rect(tex, area, false)
 	else:
-		_mapa.draw_rect(area, TelaEstilo.FUNDO_FORTE)
+		_mapa.draw_rect(area, Color(0.10, 0.12, 0.16))
 
 	var alcance := MundoMapa.alcancaveis(_progresso.vencidos)
 	var aberto := false
@@ -475,8 +373,20 @@ func _desenhar_mapa() -> void:
 			aberto = true
 			break
 
+	## Os lugares NÃO ganham marcador: eles já estão pintados na arte. O que
+	## aparece é o nome, e só do que está perto do grupo — é a plaquinha da foto.
+	## No modo livre entra um ponto em cada um, porque quem testa não conhece a
+	## pintura de cor.
 	for id: String in MundoMapa.regioes_do_bioma(_bioma_visto):
-		_desenhar_marcador(id, area, alcance.has(id))
+		var c := _ponto(id, area)
+		if livre:
+			_mapa.draw_circle(c, 5.0 * _escala, Color(1, 1, 1, 0.55))
+		var perto := ((MundoMapa.REGIOES[id]["pos"] as Vector2) - heroi).length()
+		if _heroi_na_tela() and perto <= RAIO_CHEGADA * 3.0:
+			_rotulo_com_fundo(c + Vector2(0.0, 10.0 * _escala),
+				String(MundoMapa.REGIOES[id]["nome"]), int(13.0 * _escala),
+				Color(1, 1, 1) if alcance.has(id) else Color(0.78, 0.74, 0.70), true)
+
 	_desenhar_heroi(area)
 
 	## Região ainda fechada: a pintura aparece, escurecida, com o motivo.
@@ -484,55 +394,73 @@ func _desenhar_mapa() -> void:
 	## é o que faz o jogador querer chegar lá.
 	if livre:
 		aberto = true
-		_rotulo_com_fundo(area.position + Vector2(10.0 * _escala, 10.0 * _escala),
-			"MODO LIVRE (teste) — todo lugar abre", int(13.0 * _escala),
-			TelaEstilo.PONTO)
+		_rotulo_com_fundo(Vector2(12.0, 12.0) * _escala,
+			"MODO LIVRE (teste) — todo lugar abre", int(13.0 * _escala), TelaEstilo.PONTO)
 	if not aberto:
-		_mapa.draw_rect(area, Color(0, 0, 0, 0.55))
-		_texto_centrado(area.get_center(), _motivo_do_bloqueio(), int(16.0 * _escala),
-			TelaEstilo.TITULO)
+		_mapa.draw_rect(Rect2(Vector2.ZERO, tam), Color(0, 0, 0, 0.55))
+		_rotulo_com_fundo(tam * 0.5, _motivo_do_bloqueio(), int(16.0 * _escala),
+			TelaEstilo.TITULO, true)
 
-	## Qual das quatro é esta, no canto de BAIXO: no de cima ficam o santuário e
-	## a necrópole, e a primeira captura mostrou o rótulo em cima do marcador.
-	var i := _indice_do_bioma(_bioma_visto)
-	_rotulo_com_fundo(area.position + Vector2(10.0 * _escala, area.size.y - 32.0 * _escala),
-		"Q ◀   %s  (%d/%d)   ▶ E" % [String(macro.get("nome", "")), i + 1,
-			MundoMapa.MACROBIOMAS.size()],
-		int(14.0 * _escala), TelaEstilo.TITULO)
+	_desenhar_placa(tam)
 
 
-func _desenhar_marcador(id: String, area: Rect2, conhecida: bool) -> void:
-	var c := _ponto(id, area)
-	var r: Dictionary = MundoMapa.REGIOES[id]
-	var aqui := id == _progresso.regiao
-	var cor := TelaEstilo.PONTO if aqui else (
-		Color(1, 1, 1) if conhecida else Color(0.70, 0.70, 0.70))
-	var raio := RAIO_PONTO * _escala
-	var tipo := String(r.get("tipo", "vila"))
-	## Vila é círculo, castelo é losango maior, dungeon é quadrado: dá para ler o
-	## mapa sem abrir nome nenhum.
-	match tipo:
-		"castelo":
-			var pts := PackedVector2Array([c + Vector2(0, -raio * 1.5),
-				c + Vector2(raio * 1.5, 0), c + Vector2(0, raio * 1.5),
-				c + Vector2(-raio * 1.5, 0)])
-			_mapa.draw_colored_polygon(pts, Color(0, 0, 0, 0.65))
-			pts.append(pts[0])
-			_mapa.draw_polyline(pts, cor, 2.5 * _escala, true)
-		"dungeon":
-			var q := Rect2(c - Vector2(raio, raio), Vector2(raio, raio) * 2.0)
-			_mapa.draw_rect(q, Color(0, 0, 0, 0.65))
-			_mapa.draw_rect(q, cor, false, 2.5 * _escala)
-		_:
-			_mapa.draw_circle(c, raio, Color(0, 0, 0, 0.65))
-			_mapa.draw_arc(c, raio, 0.0, TAU, 24, cor, 2.5 * _escala, true)
-	## Onde o grupo está ganha um anel a mais. É a única informação da tela
-	## que o jogador procura toda vez que abre o mapa.
-	if aqui:
-		_mapa.draw_arc(c, raio + 6.0 * _escala, 0.0, TAU, 32, TelaEstilo.PONTO,
-			2.0 * _escala, true)
-	_rotulo_com_fundo(c + Vector2(0, raio * 1.6 + 4.0 * _escala),
-		String(r["nome"]), int(12.0 * _escala), cor, true)
+## A plaquinha do canto: onde o grupo está, a provisão e, quando ele pisa num
+## lugar com batalhas, a lista numerada delas. É o canto de baixo da foto do
+## cliente, e nada mais que isso.
+func _desenhar_placa(tam: Vector2) -> void:
+	var corpo := int(13.0 * _escala)
+	var linha := 22.0 * _escala
+	## A pilha começa ACIMA da linha de dica, e não em cima dela: na primeira
+	## captura a lista de batalhas caiu sobre o texto do rodapé e as duas
+	## ficaram ilegíveis.
+	var y := tam.y - 78.0 * _escala
+	var aqui := lugar_aqui()
+	var campos: Array = MundoMapa.REGIOES[aqui]["campos"] if aqui != "" else []
+	if aqui != "" and _aberto(aqui):
+		for i in range(campos.size() - 1, -1, -1):
+			var campo := String(campos[i])
+			var m := TerrainMaps.obter(campo)
+			_rotulo_com_fundo(Vector2(12.0 * _escala, y),
+				"%d  %s  %s" % [i + 1, "✓" if _progresso.venceu(campo) else "•",
+					String(m["nome"])], corpo,
+				TelaEstilo.TEXTO_FRACO if _progresso.venceu(campo) else TelaEstilo.TEXTO)
+			y -= linha
+	var onde := String(MundoMapa.REGIOES[_progresso.regiao]["nome"]) \
+		if MundoMapa.existe(_progresso.regiao) else "Aurethis"
+	_rotulo_com_fundo(Vector2(12.0 * _escala, y),
+		"Provisões %d/%d    ·    %d moedas" % [_progresso.provisoes,
+			ProgressoMundo.PROVISAO_MAXIMA, _progresso.moedas], corpo,
+		TelaEstilo.TEXTO_FRACO)
+	y -= linha * 1.2
+	_rotulo_com_fundo(Vector2(12.0 * _escala, y), onde, int(16.0 * _escala),
+		TelaEstilo.TITULO)
+	## Qual das quatro pinturas está na tela, no alto à direita: no rodapé ela
+	## disputava lugar com a plaquinha.
+	var macro := MundoMapa.macrobioma(_bioma_visto)
+	var i2 := _indice_do_bioma(_bioma_visto)
+	_rotulo_com_fundo(Vector2(tam.x - 260.0 * _escala, 12.0 * _escala),
+		"Q ◀   %s  (%d/%d)   ▶ E" % [String(macro.get("nome", "")), i2 + 1,
+			MundoMapa.MACROBIOMAS.size()], int(14.0 * _escala), TelaEstilo.TITULO)
+
+
+func _desenhar_heroi(area: Rect2) -> void:
+	if not _heroi_na_tela():
+		return
+	var tex := _textura("res://art/mundo_herois/%s_%d.png" % [arte_do_heroi, quadro_do_heroi()])
+	var pe := area.position + area.size * heroi
+	var alto := _mapa.size.y * ALTO_DO_HEROI
+	var larg := alto * 192.0 / 160.0
+	## A sombra vem primeiro e é o que assenta o boneco na pintura: sem ela ele
+	## flutua sobre a arte, e isso a captura mostra na hora.
+	_mapa.draw_circle(pe, alto * 0.14, Color(0, 0, 0, 0.38))
+	if tex == null:
+		_mapa.draw_circle(pe - Vector2(0.0, alto * 0.2), alto * 0.16, TelaEstilo.PONTO)
+		return
+	## O pe da folha esta na linha 152 de 160.
+	var r := Rect2(pe - Vector2(larg * 0.5, alto * 152.0 / 160.0), Vector2(larg, alto))
+	if olhar.x < 0:
+		r = Rect2(r.position + Vector2(larg, 0), Vector2(-larg, alto))
+	_mapa.draw_texture_rect(tex, r, false)
 
 
 ## Texto com uma faixa escura por trás. Sobre a pintura, texto solto não se lê.
@@ -546,10 +474,6 @@ func _rotulo_com_fundo(onde: Vector2, texto: String, corpo: int, cor: Color,
 		Color(0, 0, 0, 0.62))
 	_mapa.draw_string(fonte, Vector2(x, onde.y + med.y - folga * 0.5), texto,
 		HORIZONTAL_ALIGNMENT_LEFT, -1.0, corpo, cor)
-
-
-func _texto_centrado(centro: Vector2, texto: String, corpo: int, cor: Color) -> void:
-	_rotulo_com_fundo(centro, texto, corpo, cor, true)
 
 
 func _motivo_do_bloqueio() -> String:
@@ -576,8 +500,9 @@ func _textura(caminho: String) -> Texture2D:
 	return _texturas[caminho]
 
 
-## Onde a pintura fica dentro do espaço do mapa: o maior retângulo 4:3 que
-## cabe, centrado. Público para o teste conferir que a arte não estica.
+## Onde a pintura fica quando ela aparece INTEIRA: o maior retângulo 4:3 que
+## cabe, centrado. É a vista de quem folheia outra região — e a prova, no teste,
+## de que a arte não estica.
 func retangulo_da_arte(tam: Vector2) -> Rect2:
 	var larg := tam.x
 	var alt := larg / PROPORCAO_ARTE
@@ -585,6 +510,23 @@ func retangulo_da_arte(tam: Vector2) -> Rect2:
 		alt = tam.y
 		larg = alt * PROPORCAO_ARTE
 	return Rect2((tam - Vector2(larg, alt)) * 0.5, Vector2(larg, alt))
+
+
+## Onde a pintura fica quando o GRUPO está nela: ampliada por `ZOOM` e centrada
+## no boneco, presa nas bordas da arte para não sobrar fundo vazio. Pública para
+## o teste: é ela que garante as duas coisas que a foto exige — a pintura cobre
+## a tela e a arte não estica.
+func vista_da_arte(tam: Vector2) -> Rect2:
+	var s := (tam.y / ARTE.y) * ZOOM
+	var desenho := ARTE * s
+	var pos := tam * 0.5 - heroi * desenho
+	## Presa nas bordas: quando a pintura ampliada é maior que a tela, ela nunca
+	## deixa aparecer o vazio; quando é menor (tela muito larga), ela centra.
+	pos.x = clampf(pos.x, tam.x - desenho.x, 0.0) if desenho.x >= tam.x \
+		else (tam.x - desenho.x) * 0.5
+	pos.y = clampf(pos.y, tam.y - desenho.y, 0.0) if desenho.y >= tam.y \
+		else (tam.y - desenho.y) * 0.5
+	return Rect2(pos, desenho)
 
 
 func _ponto(id: String, area: Rect2) -> Vector2:
@@ -612,10 +554,10 @@ func _tela() -> Vector2:
 
 func _ajustar() -> void:
 	_escala = TelaEstilo.escala_de(_tela())
-	TelaEstilo.remedir_moldura(_coluna, _escala)
-	_titulo.add_theme_font_size_override("font_size", int(24.0 * _escala))
-	_sub.add_theme_font_size_override("font_size", int(12.0 * _escala))
 	_dica.add_theme_font_size_override("font_size", int(12.0 * _escala))
+	_dica.offset_left = 12.0 * _escala
+	_dica.offset_top = -26.0 * _escala
+	_dica.offset_bottom = -6.0 * _escala
 	_remontar()
 
 
@@ -623,15 +565,20 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if not visible:
 		return
 	if evento is InputEventKey and evento.pressed and not evento.echo:
-		if evento.keycode == KEY_Q:
+		var tecla := (evento as InputEventKey).keycode
+		if tecla == KEY_Q:
 			folhear(-1)
 			get_viewport().set_input_as_handled()
 			return
-		if evento.keycode == KEY_E:
+		if tecla == KEY_E:
 			folhear(1)
 			get_viewport().set_input_as_handled()
 			return
-		if evento.physical_keycode == KEY_F:
+		if tecla >= KEY_1 and tecla <= KEY_9:
+			_dica.text = _ou_dica(escolher_batalha(int(tecla) - int(KEY_1) + 1))
+			get_viewport().set_input_as_handled()
+			return
+		if (evento as InputEventKey).physical_keycode == KEY_F:
 			_dica.text = _ou_dica(seguir_fronteira())
 			get_viewport().set_input_as_handled()
 			return

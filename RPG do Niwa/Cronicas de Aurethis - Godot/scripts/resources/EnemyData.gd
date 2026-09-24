@@ -26,6 +26,16 @@ extends Resource
 ## tesouro, um chefe de roteiro — sem abrir exceção no código.
 @export var moedas: int = -1
 
+## Este bicho USA ITEM? "sim" ou "nao" — e vazio quer dizer NAO RESPONDIDO, que
+## a suite reprova (cliente, 23/09/2026).
+##
+## A resposta e por CORPO, e mora na ficha em vez de numa lista dentro da IA:
+## lista em codigo e o lugar onde o bicho novo nasce sem resposta e ninguem
+## percebe. O criterio do cliente: "golem de pedra nao usa item; mago inimigo
+## usa" — quem tem mao e cabeca usa; pedra, gelatina, espirito, fera, inseto,
+## peixe, ave, fungo e dragao, nao.
+@export var usa_item: String = ""
+
 ## A FUNÇÃO do bicho em campo: comum, rapido, tanque, magico, suporte, raro,
 ## mini_chefe ou chefe (ver `Bestiario.PAPEIS`).
 ##

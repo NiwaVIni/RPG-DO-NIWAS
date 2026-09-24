@@ -1,0 +1,15 @@
+CRÔNICAS DE AURETHIS — WALLPAPER EM VÍDEO
+
+1920 × 1080 · 30 fps · 40 segundos · MP4 H.264 com áudio AAC estéreo.
+
+Montagem cinematográfica das artes existentes do jogo, com movimentos de câmera, transições, neve e partículas. Não é gravação de gameplay. Inclui Alan, Mirim, Ronin definitivo e Lucca no pátio.
+
+Trilha original sintetizada: harpa, timbres de flauta, acordes e baixo suaves. Nenhum áudio de Arc the Lad ou Final Fantasy foi utilizado.
+
+Para usar como papel de parede animado, importe o MP4 em um aplicativo compatível e ative repetição. Ajuste o volume dentro do aplicativo. O Windows não aplica vídeos como papel de parede por sua configuração comum.
+
+O começo e o final foram ligados visualmente; a música foi composta em ciclo. A continuidade final também depende da reprodução sem intervalo no aplicativo escolhido.
+
+Aurethis-wallpaper-estatico.jpg: opção de imagem estática.
+Aurethis-trilha-original.wav: música separada sem compressão.
+manifesto.json: fontes e informações da exportação.

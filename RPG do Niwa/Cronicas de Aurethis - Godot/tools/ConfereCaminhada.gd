@@ -14,7 +14,17 @@ extends Node
 ##              6%), que é o que prende o pé de apoio no chão;
 ##   ordem      rota de corrida: andar → correr → andar → freio → parado;
 ##   corrida    quem tem a folha de correr usa desenhos que NÃO são os de andar;
-##   oito       quem tem a folha de oito mostra oito desenhos por ciclo.
+##   oito       quem tem a folha de oito mostra oito desenhos por ciclo;
+##   toque      TOCANDO a seta casa a casa — que e como o jogador anda — o pe
+##              ALTERNA de um toque para o outro, o ritmo continua igual dentro
+##              do toque, e o quadro de freio troca o desenho.
+##
+## O "toque" existe porque em 23/09/2026 o cliente jogou e relatou "as pernas
+## nao se mexem", com esta conferencia em 76 unidades e zero falha. Ela andava
+## 3 e 8 casas numa CHAMADA SO (`andar(rota)`), e a vila e a batalha andam uma
+## casa por chamada (`andar([a, b], true)`) — outro caminho, e era o caminho do
+## jogador que estava quebrado. Medir o que o motor faz nao e medir o que o
+## jogador ve, se a medicao usa uma porta que o jogador nao usa.
 ##
 ## `--fixed-fps 60` é obrigatório: sem ele o delta é o relógio de parede e a
 ## contagem de quadros sai da amostragem, não do motor.
@@ -112,6 +122,7 @@ func _conferir(nome: String, u: TacticalUnit) -> void:
 
 	var andando := await _andar(s, u, CASAS_ANDAR)
 	var correndo := await _andar(s, u, CASAS_CORRER)
+	var toques := await _tocar(s, u, TOQUES)
 	s.queue_free()
 	if _destino_filme != "":
 		_filme[nome] = {"arquetipo": arq, "passada": passada,
@@ -121,6 +132,7 @@ func _conferir(nome: String, u: TacticalUnit) -> void:
 	_cobrar_ritmo(rotulo, andando, passada, false)
 	_cobrar_ritmo(rotulo, correndo, passada * UnitSprite3D.CORRIDA_PASSADA, true)
 	_cobrar_ordem(rotulo, correndo, oito, corre_propria)
+	_cobrar_toques(rotulo, toques, passada, oito)
 	if oito:
 		var desenhos_andar := _desenhos(andando, "passo_")
 		if desenhos_andar.size() < 8:
@@ -266,3 +278,109 @@ func _mesma_textura(u: TacticalUnit, a: String, b: String) -> bool:
 	if ta == null or tb == null:
 		return false
 	return ta.get_image().get_data() == tb.get_image().get_data()
+
+
+## --- O caminho do JOGADOR: a seta tocada, uma casa por chamada ----------------
+
+## Quantos toques de seta a conferencia da.
+const TOQUES := 4
+## Telas de espera entre um toque e o seguinte. E o ritmo de quem anda casa a
+## casa numa batalha tatica, e fica DENTRO de `UnitSprite3D.CICLO_VIVO`: e
+## exatamente o intervalo em que o ciclo tem de continuar de onde parou.
+const TELAS_ENTRE_TOQUES := 18
+
+
+## Toca a seta `quantos` vezes, uma casa por vez, e devolve um registro por
+## toque: os desenhos que passaram na tela enquanto o corpo andava (com quantas
+## telas cada um durou) e o desenho que ficou depois que ele parou.
+func _tocar(s: UnitSprite3D, u: TacticalUnit, quantos: int) -> Array:
+	u.cell = _inicio
+	s.ir_para(_inicio, true)
+	await get_tree().process_frame
+	var saida: Array = []
+	for k in range(quantos):
+		var de := _inicio + Vector2i(k, 0)
+		s.andar([de, de + Vector2i(1, 0)], true)
+		var grupos: Array = []
+		var limite := 60 * 4
+		while s.andando() and limite > 0:
+			await get_tree().process_frame
+			limite -= 1
+			var p := s.pose_atual()
+			if grupos.is_empty() or String((grupos[grupos.size() - 1] as Dictionary)["pose"]) != p:
+				grupos.append({"pose": p, "telas": 0})
+			var g: Dictionary = grupos[grupos.size() - 1]
+			g["telas"] = int(g["telas"]) + 1
+		## O jogador TOCA: solta a seta e aperta de novo um instante depois.
+		var ultimo := String((grupos[grupos.size() - 1] as Dictionary)["pose"]) if not grupos.is_empty() else ""
+		## O quadro de FREIO e o primeiro desenho de CAMINHADA depois que o corpo
+		## para — o repouso nao conta. Aceitar `parado` aqui aceitaria qualquer
+		## coisa: o repouso sempre vem, entao a cobranca nao cobraria nada. Foi
+		## o que aconteceu na primeira versao desta medida, e a reversao do
+		## conserto do freio passou verde.
+		var freio := ""
+		for _i in range(TELAS_ENTRE_TOQUES):
+			await get_tree().process_frame
+			var p2 := s.pose_atual()
+			if freio == "" and p2 != ultimo and not p2.begins_with("parado"):
+				freio = p2
+		u.cell = de + Vector2i(1, 0)
+		saida.append({"grupos": grupos, "freio": freio, "ultimo": ultimo})
+	return saida
+
+
+func _cobrar_toques(rotulo: String, toques: Array, passada: float, oito: bool) -> void:
+	if toques.size() < 2:
+		return
+	## Quantas telas CADA DESENHO deve durar, pela conta e nao por tolerancia:
+	## a casa leva `60 / VEL_PASSO` telas em velocidade constante, o ciclo tem
+	## `4 / passada` quadros por casa, e na folha de quatro cada desenho ocupa
+	## DOIS quadros do ciclo. No Niwa da 6 telas; era 13 no primeiro desenho
+	## antes do conserto de 23/09/2026, e 1 no ultimo.
+	var esperado := (60.0 / UnitSprite3D.VEL_PASSO) / (4.0 / passada) * (1.0 if oito else 2.0)
+	var teto := int(ceilf(esperado)) + 1
+
+	var conjuntos: Array = []
+	for i in range(toques.size()):
+		var t: Dictionary = toques[i]
+		var grupos: Array = t["grupos"]
+		if grupos.size() < 2:
+			_falhas.append("%s: o toque %d mostrou %d desenho(s) — a casa inteira num quadro so" % [
+				rotulo, i + 1, grupos.size()])
+			return
+		## A cobranca e de UM LADO SO: nenhum desenho pode durar mais que o
+		## esperado. Cobrar tambem o piso seria cobrar as pontas, e as pontas de
+		## um toque entram cortadas pela borda da casa — o primeiro grupo e o
+		## rabo do desenho do toque anterior e o ultimo e o comeco do proximo.
+		## Desenho CURTO demais nao e o defeito; desenho SEGURADO e.
+		var maior := 0
+		var pior := ""
+		for g: Dictionary in grupos:
+			if int(g["telas"]) > maior:
+				maior = int(g["telas"])
+				pior = String(g["pose"])
+		if maior > teto:
+			_falhas.append("%s: no toque %d o desenho %s fica %d telas, e a passada pede %d (a perna trava)" % [
+				rotulo, i + 1, pior, maior, teto])
+		var vistos := {}
+		for g: Dictionary in grupos:
+			vistos[String(g["pose"])] = true
+		conjuntos.append(vistos)
+		## Parar tem de TROCAR o desenho: senao o quadro que ja estava na tela
+		## fica segurado a emenda MAIS o freio — quase um quarto de segundo de
+		## perna congelada no fim de cada casa.
+		if String(t["freio"]) == "":
+			_falhas.append("%s: no toque %d o desenho nao muda ao parar (%s segurado)" % [
+				rotulo, i + 1, String(t["ultimo"])])
+
+	## E o PE ALTERNA: dois toques seguidos nao podem mostrar o mesmo conjunto de
+	## desenhos. Era isto que estava quebrado — cada toque recomecava o ciclo no
+	## primeiro contato, e o boneco andava a batalha inteira com o mesmo pe.
+	for i in range(1, conjuntos.size()):
+		var a: Dictionary = conjuntos[i - 1]
+		var b: Dictionary = conjuntos[i]
+		if a.keys() == b.keys():
+			_falhas.append("%s: os toques %d e %d mostram os mesmos desenhos (%s) — o pe nao alterna" % [
+				rotulo, i, i + 1, ", ".join(PackedStringArray(a.keys()))])
+			break
+

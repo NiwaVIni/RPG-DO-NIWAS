@@ -41,6 +41,8 @@ const PRECO_POR_GRAU := {1: 80, 2: 220, 3: 500, 4: 1200}
 
 const PRECOS := {
 	"provisao": 6,
+	"erva_vaelthar": 45,
+	"balsamo_de_aurethis": 120,
 	"essencia_clara": 30,
 	"pedra_brasa": 40,
 	"po_de_ancora": 45,
@@ -67,8 +69,6 @@ static func preco(item: String) -> int:
 
 ## O nome que o balcão mostra, seja item, esfera ou equipamento.
 static func nome(item: String) -> String:
-	if item == "provisao":
-		return "Provisão"
 	if Esferas.eh_esfera(item):
 		return Esferas.nome(item)
 	if Armory.existe(item):
@@ -77,12 +77,8 @@ static func nome(item: String) -> String:
 
 
 static func descricao(item: String) -> String:
-	if item == "provisao":
-		## O texto antigo prometia o que a provisão fazia até 22/09/2026 ("cada
-		## trecho de viagem gasta um pouco"), e a viagem parou de gastá-la. Fica
-		## o que é verdade hoje; o que ela FAZ em batalha é decisão do cliente,
-		## ainda pendente — e comida não pode fechar ferida (ADR-018).
-		return "Comida e água para a estrada. O grupo carrega o que comprar."
+	## A provisão tem entrada no catálogo de itens desde 23/09/2026 (ela virou a
+	## cura fraca do jogo), então nome e descrição saem de lá como os outros.
 	if Esferas.eh_esfera(item):
 		return Esferas.descricao(item)
 	if Armory.existe(item):

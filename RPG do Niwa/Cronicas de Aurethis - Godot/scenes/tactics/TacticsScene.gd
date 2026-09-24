@@ -84,11 +84,14 @@ var _estado := Estado.ESPERA
 ## é o que Esc devolve.
 ## A linha de rodapé. Vira constante porque o passo de escolher a direção troca
 ## ela e precisa saber para o que voltar.
-const DICA_PADRAO := "Setas mover · Enter confirmar · Esc voltar · P ver rede · Shift+setas câmera · Roda zoom · C centraliza"
+const DICA_PADRAO := "Setas mover · Enter confirmar · Esc voltar · P ver rede · Shift+setas câmera · Roda ou +/− aproxima · 0 volta · C centraliza"
 ## Andando pela área azul: o turno só fecha na ação, e a ação abre no herói.
-const DICA_ANDAR := "Setas andam pelo azul · Enter ou Esc abre ações · Shift+setas câmera · C centraliza"
+const DICA_ANDAR := "Setas andam pelo azul · Enter ou Esc abre ações · Shift+setas câmera · Roda ou +/− aproxima · C centraliza"
 ## Quanto um giro da roda do mouse aproxima ou afasta.
 const ZOOM_RODA := 0.6
+## Quanto um toque de `+`, `−`, PageUp ou PageDown aproxima ou afasta. Maior que
+## o da roda: a roda gira várias vezes por gesto, a tecla é um toque.
+const ZOOM_TECLA := 1.2
 const DICA_ENCARAR := "Para onde olhar? · Setas viram · Enter confirma · Esc mantém como estava"
 
 var _encarando: TacticalUnit = null
@@ -194,6 +197,12 @@ func _ready() -> void:
 	_montar_render()
 	_montar_mundo()
 	_montar_hud()
+	## O passeio ocioso da câmera é da DEMONSTRAÇÃO, e não do jogo (cliente,
+	## 24/09/2026): jogando, ele saía sozinho depois de seis segundos parado e
+	## levava embora o que o jogador tinha escolhido olhar. Ver
+	## `TacticsCamera.passeio_ligado`.
+	if cam != null:
+		cam.passeio_ligado = _demonstracao or _demo_ocioso
 	_iniciar_batalha()
 	get_viewport().size_changed.connect(_ajustar_render)
 	_ajustar_render()
@@ -694,6 +703,8 @@ func _montar_batalha() -> void:
 		terreno.aplicar_ambiente(_env)
 	overlay.montar(terreno)
 	cam.montar(_mundo.get_camera_3d(), terreno)
+	## A distância que o jogador escolheu na batalha passada vale nesta também.
+	cam.lembrar_zoom()
 
 	for u in batalha.aliados + batalha.inimigos:
 		var s := UnitSprite3D.new()
@@ -2852,11 +2863,19 @@ func _tecla(e: InputEventKey) -> void:
 		KEY_C, KEY_HOME:
 			_centrar_camera()
 			return
-		KEY_PAGEUP:
-			cam.aproximar(-1.2)
+		KEY_PAGEUP, KEY_EQUAL, KEY_KP_ADD:
+			_mexer_no_zoom(-ZOOM_TECLA)
 			return
-		KEY_PAGEDOWN:
-			cam.aproximar(1.2)
+		KEY_PAGEDOWN, KEY_MINUS, KEY_KP_SUBTRACT:
+			_mexer_no_zoom(ZOOM_TECLA)
+			return
+		KEY_0, KEY_KP_0:
+			## Volta ao enquadramento de jogo sem mexer no arraste. `C` devolve o
+			## olhar a quem joga; isto devolve a DISTÂNCIA. São dois gestos
+			## diferentes e o jogador pode querer um sem o outro.
+			if _pode_mexer_camera():
+				cam.zoom_padrao()
+				hud.avisar(cam.rotulo_do_zoom(), Color(0.80, 0.86, 0.95))
 			return
 		KEY_P:
 			## Atalho direto para CONSULTAR a rede. O menu de ações tem o mesmo
@@ -2987,8 +3006,7 @@ func _clique(e: InputEventMouseButton) -> void:
 	## como clique, e sem esta saída ele cairia no "não é o esquerdo" e seria
 	## jogado fora.
 	if e.button_index == MOUSE_BUTTON_WHEEL_UP or e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		if _pode_mexer_camera():
-			cam.aproximar(-ZOOM_RODA if e.button_index == MOUSE_BUTTON_WHEEL_UP else ZOOM_RODA)
+		_mexer_no_zoom(-ZOOM_RODA if e.button_index == MOUSE_BUTTON_WHEEL_UP else ZOOM_RODA)
 		return
 	if e.button_index == MOUSE_BUTTON_RIGHT:
 		_cancelar()
@@ -3146,6 +3164,21 @@ func _process(delta: float) -> void:
 	## estava antes. A caixa nascia num lugar e o dono dela ia parar noutro.
 	if hud != null and hud.menu_aberto():
 		_ancorar_menu_na_unidade()
+
+
+## Afasta ou aproxima e DIZ na tela em que ponto ficou.
+##
+## O aviso existe porque a faixa do zoom é grande desde 23/09/2026 — vai do
+## corpo inteiro ao campo inteiro — e num gesto de roda o jogador perde a conta
+## de onde está. O texto some sozinho; a câmera, não.
+func _mexer_no_zoom(delta: float) -> void:
+	if not _pode_mexer_camera():
+		return
+	var antes := cam.rotulo_do_zoom()
+	cam.aproximar(delta)
+	var agora := cam.rotulo_do_zoom()
+	if agora != antes:
+		hud.avisar(agora, Color(0.80, 0.86, 0.95))
 
 
 ## Se o jogador pode mexer na câmera agora: batalha de pé, vez de alguém do

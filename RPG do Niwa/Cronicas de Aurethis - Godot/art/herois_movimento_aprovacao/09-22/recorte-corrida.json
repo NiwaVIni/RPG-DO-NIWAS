@@ -1,0 +1,206 @@
+[
+  {
+    "arquetipo": "alan_final",
+    "alvo": 228,
+    "antes": 270,
+    "fator": 0.844,
+    "depois": [
+      201,
+      227
+    ],
+    "gravadas": 24,
+    "cacos": 425
+  },
+  {
+    "arquetipo": "bill_final",
+    "alvo": 229,
+    "antes": 289,
+    "fator": 0.792,
+    "depois": [
+      204,
+      230
+    ],
+    "gravadas": 24,
+    "cacos": 93
+  },
+  {
+    "arquetipo": "bradesko_final",
+    "alvo": 225,
+    "antes": 277,
+    "fator": 0.812,
+    "depois": [
+      208,
+      225
+    ],
+    "gravadas": 24,
+    "cacos": 22
+  },
+  {
+    "arquetipo": "gabideus_final",
+    "alvo": 225,
+    "antes": 270,
+    "fator": 0.833,
+    "depois": [
+      207,
+      225
+    ],
+    "gravadas": 24,
+    "cacos": 747
+  },
+  {
+    "arquetipo": "juka_final",
+    "alvo": 231,
+    "antes": 288,
+    "fator": 0.802,
+    "depois": [
+      208,
+      231
+    ],
+    "gravadas": 24,
+    "cacos": 0
+  },
+  {
+    "arquetipo": "kobbin_final",
+    "alvo": 216,
+    "antes": 289,
+    "fator": 0.747,
+    "depois": [
+      193,
+      216
+    ],
+    "gravadas": 24,
+    "cacos": 160
+  },
+  {
+    "arquetipo": "leo_final",
+    "alvo": 227,
+    "antes": 258,
+    "fator": 0.88,
+    "depois": [
+      202,
+      228
+    ],
+    "gravadas": 24,
+    "cacos": 317
+  },
+  {
+    "arquetipo": "lu_final",
+    "alvo": 216,
+    "antes": 270,
+    "fator": 0.8,
+    "depois": [
+      201,
+      216
+    ],
+    "gravadas": 24,
+    "cacos": 6
+  },
+  {
+    "arquetipo": "lucca_invocador_v2",
+    "alvo": 239,
+    "antes": 311,
+    "fator": 0.768,
+    "depois": [
+      198,
+      239
+    ],
+    "gravadas": 24,
+    "cacos": 711
+  },
+  {
+    "arquetipo": "mirim_alquimista",
+    "alvo": 220,
+    "antes": 293,
+    "fator": 0.751,
+    "depois": [
+      197,
+      220
+    ],
+    "gravadas": 24,
+    "cacos": 12
+  },
+  {
+    "arquetipo": "mv_final",
+    "alvo": 227,
+    "antes": 284,
+    "fator": 0.799,
+    "depois": [
+      205,
+      227
+    ],
+    "gravadas": 24,
+    "cacos": 332
+  },
+  {
+    "arquetipo": "niwa_final",
+    "alvo": 225,
+    "antes": 280,
+    "fator": 0.804,
+    "depois": [
+      204,
+      225
+    ],
+    "gravadas": 24,
+    "cacos": 448
+  },
+  {
+    "arquetipo": "reger_final",
+    "alvo": 221,
+    "antes": 279,
+    "fator": 0.792,
+    "depois": [
+      191,
+      221
+    ],
+    "gravadas": 24,
+    "cacos": 224
+  },
+  {
+    "arquetipo": "ronin_hd_v2",
+    "alvo": 217,
+    "antes": 310,
+    "fator": 0.7,
+    "depois": [
+      202,
+      217
+    ],
+    "gravadas": 24,
+    "cacos": 707
+  },
+  {
+    "arquetipo": "ronin_lancer_hd",
+    "alvo": 133,
+    "antes": 310,
+    "fator": 0.429,
+    "depois": [
+      124,
+      132
+    ],
+    "gravadas": 24,
+    "cacos": 707
+  },
+  {
+    "arquetipo": "thauan_final",
+    "alvo": 228,
+    "antes": 280,
+    "fator": 0.814,
+    "depois": [
+      204,
+      228
+    ],
+    "gravadas": 24,
+    "cacos": 13
+  },
+  {
+    "arquetipo": "tico_final",
+    "alvo": 213,
+    "antes": 302,
+    "fator": 0.705,
+    "depois": [
+      176,
+      213
+    ],
+    "gravadas": 24,
+    "cacos": 3
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "title": "Crônicas de Aurethis",
+  "duration_seconds": 40,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 30,
+  "music": "Composição instrumental sintetizada original, 96 BPM, 16 compassos; não utiliza gravações externas.",
+  "type": "Montagem animada das artes do projeto; não é captura de gameplay.",
+  "sources": [
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\world_maps_conceitos\\v1\\01-costa-de-valeclaro.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\areas_conectadas\\porto_v2\\porto-exterior-continuo.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\world_maps_conceitos\\v1\\02-escarpas-de-ambar.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\world_maps_conceitos\\v1\\03-coroa-dos-fiordes.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\world_maps_conceitos\\v1\\04-caldeiras-do-veu-rubro.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\areas_conectadas\\v1\\castelo-02-patio.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\areas_conectadas\\v1\\santuario-04-altar.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\world_maps_conceitos\\v1\\01-costa-de-valeclaro.png"
+  ],
+  "sprites": [
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\alan_final_0.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\mirim_alquimista_0.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\ronin_definitivo_hd\\ronin_hd_v2_0.png",
+    "C:\\Users\\Jennifer\\Documents\\Codex - Project\\RPG do Niwa\\Cronicas de Aurethis - Godot\\art\\importado\\lucca_invocador_v2_0.png"
+  ],
+  "audio": {
+    "sample_rate": 44100,
+    "peak_dbfs": -2.047458174191171,
+    "rms_dbfs": -13.971136878907163,
+    "seam_sample_jump": 0.011680102624920696
+  },
+  "ffmpeg": "C:\\Users\\Jennifer\\Documents\\Codex\\2026-09-12\\preciso-agora-que-voc-crie-20\\.video_runtime\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe"
+}

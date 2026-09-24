@@ -16,4 +16,5 @@ mdf = 64.0
 agi = 18.0
 luk = 12.0
 exp_reward = 42
+usa_item = "nao"
 papel = "mini_chefe"

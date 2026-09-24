@@ -8,11 +8,14 @@ extends RefCounted
 ## quando ela termina, o balcao. Assim a loja anda pelo mesmo caminho da fala —
 ## a mesma tecla, a mesma casa da frente — e nao ha um segundo jeito de interagir.
 ##
-## ## O que NAO se vende
+## ## O que se vende, e o que mudou em 23/09/2026
 ##
-## Nada que cure HP. So o Reger cura (ADR-018), e uma erva comprada no balcao
-## seria um segundo curandeiro no bolso de qualquer grupo. O teste cobra isso em
-## toda loja de toda vila.
+## Ate aqui o balcao nao vendia NADA que curasse HP: so o Reger curava (ADR-018).
+## O cliente reabriu isso (ADR-024): item pode curar, desde que cure sempre menos
+## que a magia do mesmo nivel de acesso — a regua vive em `Inventory` e a suite a
+## cobra. Entao a Erva de Vaelthar voltou ao balcao, agora curando 28 em vez de
+## 90. O que continua fora e o que nao tem preco (`Economia.preco` igual a zero)
+## e a peca que so cai de chefe (`Armory.so_de_chefe`).
 ##
 ## ## Para onde vai o que se compra
 ##
@@ -36,9 +39,10 @@ static func pode_vender(item: String) -> bool:
 		return true
 	if Armory.existe(item):
 		return not Armory.so_de_chefe(item)
-	if not Inventory.CATALOGO.has(item):
-		return false
-	return String(Inventory.CATALOGO[item].get("tipo", "")) != "cura"
+	## Item de cura voltou a poder ser vendido em 23/09/2026 (ADR-024). Quem
+	## cobra o equilibrio agora nao e esta porta, e sim a regua de
+	## `Inventory.FRACAO_DA_MAGIA`.
+	return Inventory.CATALOGO.has(item)
 
 
 static func preco(item: String) -> int:
@@ -130,6 +134,7 @@ const ILIMITADO := -1
 ## chefe e de bicho raro, e pô-la no balcão de todas as cidades deixaria a
 ## técnica a uma ida à loja de distância.
 const ESTOQUE_COMUM := {
+	"erva_vaelthar": ILIMITADO,
 	Esferas.FORCA: 5, Esferas.MAGIA: 5, Esferas.DEFESA: 5, Esferas.VELOCIDADE: 5,
 	"gibao_de_couro": 2, "tunica_de_linho": 2,
 	"anel_de_cobre": 2, "amuleto_de_osso": 2,

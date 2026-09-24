@@ -129,6 +129,14 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 		if socorro != null:
 			return socorro
 
+	## O ITEM é o ÚLTIMO recurso, e nesta ordem (cliente, 23/09/2026): só quando
+	## a vida já caiu abaixo do limiar E não há magia de cura para lançar. Posto
+	## aqui, DEPOIS da cura, ele nunca rouba o turno de quem sabe curar — que é
+	## a diferença entre "último recurso" e "atalho".
+	var frasco := _plano_de_item(b, u)
+	if frasco != null:
+		return frasco
+
 	var ameaca := _mapa_de_ameaca(b, u, alvos)
 	## Quanto o perigo ENCOLHE se a unidade não sair do lugar. Um para quase
 	## todo mundo; menor para quem tem MURALHA, que ganha quarenta por cento de
@@ -170,6 +178,45 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 ## alguém com 95% de vida queima o MP dos três usos e não muda nada na luta — e
 ## deixa o jogador achando que o bicho é burro, que é pior do que ele ser fraco.
 const LIMIAR_DE_CURA := 0.72
+
+## Abaixo de que fração da vida o bicho apela para o frasco. Mais apertado que
+## `LIMIAR_DE_CURA` de propósito: magia se lança por economia, item se bebe por
+## desespero.
+const LIMIAR_DE_ITEM := 0.35
+
+
+## O plano de beber o próprio frasco, ou nulo quando não é o caso.
+##
+## Três perguntas, nesta ordem: ele TEM item no bolso (`itens_carregados`, que
+## só existe para quem a ficha diz que usa), está ferido o bastante, e não tem
+## magia de cura disponível. A terceira é a que faz do item um último recurso:
+## enquanto houver Ânima para a cura, é a cura que sai.
+static func _plano_de_item(b: TacticsBattle, u: TacticalUnit) -> Plano:
+	if u.itens_carregados.is_empty():
+		return null
+	if u.hp / maxf(1.0, u.max_hp) > LIMIAR_DE_ITEM:
+		return null
+	for s: TacticalSkill in b.habilidades_usaveis(u):
+		if s.tipo == "cura":
+			return null
+
+	var melhor: TacticalSkill = null
+	for id: String in u.itens_carregados:
+		var item := Inventory.como_habilidade(id)
+		if item == null or item.tipo != "cura":
+			continue
+		if melhor == null or item.poder > melhor.poder:
+			melhor = item
+	if melhor == null:
+		return null
+
+	var plano := Plano.new()
+	plano.destino = u.cell
+	plano.acao = "habilidade"
+	plano.alvo = u.cell
+	plano.habilidade = melhor
+	return plano
+
 
 static func _plano_de_cura(b: TacticsBattle, u: TacticalUnit,
 		skill: TacticalSkill) -> Plano:

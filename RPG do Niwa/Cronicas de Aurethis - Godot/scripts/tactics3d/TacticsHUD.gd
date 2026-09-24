@@ -334,9 +334,14 @@ func _montar_painel() -> void:
 	_exp_txt = _rotulo("", 11, TEXTO_FRACO)
 	linha_exp.add_child(_exp_txt)
 
+	## ATQ, DEF, MOV e ALC saem da ficha da BATALHA (cliente, 24/09/2026): ele não
+	## quer esses números na tela enquanto joga. Os rótulos continuam montados e
+	## atualizados — a ficha é a mesma em outras telas, e apagar as linhas espalharia
+	## `if` por todo o painel —, só não aparecem aqui.
 	_col_stats = HBoxContainer.new()
 	_col_stats.add_theme_constant_override("separation", 10)
 	col1.add_child(_col_stats)
+	_col_stats.visible = false
 	_atk = _rotulo("ATQ —", 13, TEXTO)
 	_col_stats.add_child(_atk)
 	_def = _rotulo("DEF —", 13, TEXTO)
@@ -375,6 +380,8 @@ func _montar_painel() -> void:
 
 	_mov = _rotulo("MOV —", 12, TelaEstilo.MOV_COR)
 	_mov.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	## Fora da tela de batalha pelo mesmo motivo do ATQ/DEF acima.
+	_mov.visible = false
 	col2.add_child(_mov)
 
 

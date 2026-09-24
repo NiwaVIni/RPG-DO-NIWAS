@@ -16,4 +16,5 @@ mdf = 50.0
 agi = 16.0
 luk = 11.0
 exp_reward = 30
+usa_item = "sim"
 papel = "magico"

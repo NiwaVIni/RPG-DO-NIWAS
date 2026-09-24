@@ -59,6 +59,9 @@ func _ready() -> void:
 	_teste_o_inimigo_escala_pela_regiao()
 	_teste_o_chefe_tem_segundo_ato()
 	_teste_o_elite_conjura()
+	_teste_todo_bicho_responde_sobre_item()
+	_teste_o_item_e_o_ultimo_recurso_da_ia()
+	_teste_o_item_cura_menos_que_a_magia()
 	_teste_todo_chefe_tem_assinatura()
 	_teste_o_chefe_nao_age_sempre_por_ultimo()
 	_teste_o_mini_chefe_nao_cai_como_bicho_comum()
@@ -523,8 +526,18 @@ func _teste_o_inimigo_paga_e_deixa_esfera() -> void:
 	_ok(Lojas.preco("provisao") == Economia.preco("provisao")
 		and Economia.preco("gibao_de_couro") > 0 and Economia.preco("esfera_habilidade") > 0,
 		"e a tabela de preços cobre provisão, equipamento e esfera")
-	_ok(Economia.preco("erva_vaelthar") == 0 and not Lojas.pode_vender("erva_vaelthar"),
-		"a erva que cura continua fora do balcão (só o Reger cura)")
+	## Até 23/09/2026 isto cobrava o contrário — "a erva que cura continua fora
+	## do balcão (só o Reger cura)". A ADR-024 reabriu o item de cura, e quem
+	## segura o equilíbrio agora é a régua de `Inventory.FRACAO_DA_MAGIA`, não a
+	## porta da loja.
+	_ok(Economia.preco("erva_vaelthar") > 0 and Lojas.pode_vender("erva_vaelthar"),
+		"a erva de cura voltou ao balcão (%s)" % Economia.quanto(Economia.preco("erva_vaelthar")))
+	var so_de_chefe: Array[String] = []
+	for peca: String in ["coroa_afogada", "lamina_de_geada"]:
+		if Lojas.pode_vender(peca):
+			so_de_chefe.append(peca)
+	_ok(so_de_chefe.is_empty(), "e o que só cai de chefe continua fora dele%s" % (
+		"" if so_de_chefe.is_empty() else " — " + ", ".join(so_de_chefe)))
 
 
 ## A loja é de cada CIDADE, com estoque e preço próprios — e o NÍVEL de cada
@@ -820,6 +833,203 @@ func _rede_cheia(quem: String) -> CharacterProgress:
 	var p := CharacterProgress.inicial(quem, 12)
 	p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
 	return p
+
+
+## --- Item na mão do bicho (cliente, 23/09/2026) ------------------------------
+
+## Qualquer um pode usar item, DESDE QUE seja plausível. A resposta é da ficha,
+## e o que se cobra aqui é que ela exista para todo bicho e que a família
+## inteira responda igual — corpo é da família, não do indivíduo.
+func _teste_todo_bicho_responde_sobre_item() -> void:
+	print("\n[todo bicho responde se usa item, e a família responde junta]")
+	var mudos: Array[String] = []
+	var por_familia := {}
+	var discordam: Array[String] = []
+	for ed: EnemyData in _fichas:
+		if not Bestiario.respondeu_sobre_item(ed):
+			mudos.append("%s (%s)" % [ed.enemy_name, ed.usa_item])
+			continue
+		if por_familia.has(ed.family) and por_familia[ed.family] != ed.usa_item:
+			discordam.append("%s: %s contra %s" % [ed.family, ed.enemy_name,
+				por_familia[ed.family]])
+		por_familia[ed.family] = ed.usa_item
+	_ok(mudos.is_empty(), "os %d bichos do bestiário respondem%s" % [_fichas.size(),
+		"" if mudos.is_empty() else " — sem resposta: " + ", ".join(mudos)])
+	_ok(discordam.is_empty(), "e cada família responde uma coisa só%s" % (
+		"" if discordam.is_empty() else " — " + ", ".join(discordam)))
+
+	## E a resposta separa de verdade: há quem use e há quem não use. Um
+	## bestiário todo "nao" passaria nas duas asserções acima sem significar nada.
+	var usam := 0
+	for ed2: EnemyData in _fichas:
+		if Bestiario.usa_item(ed2):
+			usam += 1
+	_ok(usam > 0 and usam < _fichas.size(),
+		"%d de %d usam item: o corpo decide" % [usam, _fichas.size()])
+
+	## O critério, cobrado onde ele é óbvio: pedra não bebe frasco, e gente sim.
+	var pedra := load(PASTA + "Guardiao_de_Pedra_Comum.tres") as EnemyData
+	var gente := load(PASTA + "Capanga_de_Porao.tres") as EnemyData
+	_ok(not Bestiario.usa_item(pedra), "o Guardião de Pedra não usa item")
+	_ok(Bestiario.usa_item(gente), "e o Capanga de Porão usa")
+
+	## Quem não usa item não leva item, MESMO que a tabela da família dele diga
+	## o contrário. A tabela de verdade nasce vazia, então a regra é exercida
+	## com uma tabela de teste — sem isso, esta asserção passaria sozinha.
+	var tabela := {
+		"Guardioes de Pedra": ["erva_vaelthar"],
+		"Salteadores da Enseada": ["erva_vaelthar"],
+	}
+	_ok(Bestiario.itens_de(pedra, tabela).is_empty(),
+		"a pedra não leva frasco nem quando a tabela manda")
+	var do_bandido := Bestiario.itens_de(gente, tabela)
+	_ok(do_bandido.size() == 1 and do_bandido[0] == "erva_vaelthar",
+		"e o bandido leva o que a tabela da família dele diz")
+	## A tabela saiu do vazio em 23/09/2026. E o teste tem de REPROVAR se ela
+	## voltar a esvaziar — foi assim que uma asserção desta suíte passou à toa
+	## antes: com a tabela vazia, "quem não usa item não leva item" nunca era
+	## exercido.
+	var familias_que_usam := {}
+	for ed3: EnemyData in _fichas:
+		if Bestiario.usa_item(ed3):
+			familias_que_usam[ed3.family] = true
+	var sem_frasco: Array[String] = []
+	for fam: String in familias_que_usam:
+		if not Bestiario.ITENS_DO_BICHO.has(fam):
+			sem_frasco.append(fam)
+	_ok(not Bestiario.ITENS_DO_BICHO.is_empty() and sem_frasco.is_empty(),
+		"toda família que usa item carrega alguma coisa (%d famílias)%s" % [
+			familias_que_usam.size(),
+			"" if sem_frasco.is_empty() else " — sem: " + ", ".join(sem_frasco)])
+
+	## E a quantidade sai do PAPEL: chefe leva DOIS, bicho comum leva UM. Os
+	## números vão escritos aqui de propósito — comparar com a própria constante
+	## seria uma tautologia, e foi assim que esta asserção passou à toa uma vez.
+	var comum := load(PASTA + "Capanga_de_Porao.tres") as EnemyData
+	var chefe_com_frasco := load(PASTA + "A_Coroa_Afogada.tres") as EnemyData
+	var n_comum := Bestiario.itens_de(comum).size()
+	var n_chefe := Bestiario.itens_de(chefe_com_frasco).size()
+	_ok(n_comum == 1 and n_chefe == 2,
+		"o comum leva um frasco (%d) e o chefe leva dois (%d)" % [n_comum, n_chefe])
+
+
+## A RÉGUA do cliente (23/09/2026, ADR-024), virada conta: o item cura no máximo
+## 55% do que a magia do Reger devolve no nível em que o item passa a existir.
+##
+## Era o defeito que estava no jogo: a Erva de Vaelthar curava 90 fixo, contra
+## 51 da magia no nível 8 — o item era quase o DOBRO da magia, e quem tivesse
+## dinheiro não precisava do Reger.
+func _teste_o_item_cura_menos_que_a_magia() -> void:
+	print("\n[todo item de cura cura menos que a magia do nível dele]")
+	var magia := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("reger_punhalada"))
+	if magia == null or magia.tipo != "cura":
+		## O id da magia de referência mudou de nome: melhor reprovar do que
+		## medir contra zero e dizer que está tudo bem.
+		_ok(false, "achei a magia de cura de referência do Reger")
+		return
+
+	var fortes: Array[String] = []
+	var sem_nivel: Array[String] = []
+	var longe: Array[String] = []
+	for id: String in Inventory.CATALOGO:
+		var item := TacticalSkill.criar(Inventory.CATALOGO[id])
+		if item.tipo != "cura":
+			continue
+		if not Inventory.NIVEL_DE_ACESSO.has(id):
+			sem_nivel.append(id)
+			continue
+		var nivel := int(Inventory.NIVEL_DE_ACESSO[id])
+		var reger := UnitFactory.do_personagem("Reger", nivel)
+		var teto := reger.mat * magia.poder * Inventory.FRACAO_DA_MAGIA
+		if item.poder > teto:
+			fortes.append("%s cura %d, e o teto do nível %d é %d" % [
+				id, int(item.poder), nivel, int(teto)])
+		## E o alcance: o frasco é de perto, a magia é de longe. É a outra
+		## metade do "menos eficiente", e não aparece em nenhum número de cura.
+		if item.alcance_max >= magia.alcance_max:
+			longe.append(id)
+	_ok(sem_nivel.is_empty(), "todo item de cura declara o nível de acesso dele%s" % (
+		"" if sem_nivel.is_empty() else " — sem: " + ", ".join(sem_nivel)))
+	_ok(fortes.is_empty(), "e nenhum passa de %d%% da magia daquele nível%s" % [
+		int(Inventory.FRACAO_DA_MAGIA * 100.0),
+		"" if fortes.is_empty() else " — " + ", ".join(fortes)])
+	_ok(longe.is_empty(), "e nenhum alcança tão longe quanto ela%s" % (
+		"" if longe.is_empty() else " — " + ", ".join(longe)))
+
+	## A provisão é a mais fraca das três: é a que se compra desde o começo.
+	var provisao := TacticalSkill.criar(Inventory.CATALOGO["provisao"])
+	var balsamo := TacticalSkill.criar(Inventory.CATALOGO["balsamo_de_aurethis"])
+	_ok(provisao.poder < balsamo.poder,
+		"a provisão (%d) cura menos que o bálsamo (%d)" % [
+			int(provisao.poder), int(balsamo.poder)])
+
+	## E a provisão comprada chega à batalha como frasco: era ela que não fazia
+	## nada desde que a viagem parou de gastá-la.
+	var p := ProgressoMundo.inicial()
+	var quantas := p.provisoes
+	var bolsa := p.bolsa_de_batalha()
+	_ok(quantas > 0 and bolsa.quantidade(Lojas.PROVISAO) >= quantas,
+		"e as %d provisões do grupo entram na bolsa da batalha" % quantas)
+	for _i in range(3):
+		bolsa.consumir(Lojas.PROVISAO)
+	p.acertar_bolsa(bolsa)
+	_ok(p.provisoes == quantas - 3, "o que foi comido sai do contador (%d)" % p.provisoes)
+
+
+## O item é o ÚLTIMO recurso: só com a vida baixa e só quando não há magia de
+## cura. Se ele vier antes, deixa de ser desespero e vira atalho.
+func _teste_o_item_e_o_ultimo_recurso_da_ia() -> void:
+	print("\n[a IA só bebe o frasco no aperto, e quando não há magia]")
+	var b := TacticsBattle.new(13)
+	var bandido := UnitFactory.do_inimigo(load(PASTA + "Capanga_de_Porao.tres") as EnemyData)
+	var heroi := UnitFactory.do_personagem("Lu", 10)
+	b.iniciar("vaelthar", [heroi], [bandido])
+	b.grid.colocar(bandido, Vector2i(4, 4))
+	b.grid.colocar(heroi, Vector2i(5, 4))
+
+	## A tabela de itens do bestiário nasce vazia (os números esperam o cliente),
+	## então o frasco entra aqui na mão, que é o que o caminho precisa provar.
+	bandido.itens_carregados = ["erva_vaelthar"]
+
+	bandido.hp = bandido.max_hp
+	bandido.iniciar_turno()
+	var inteiro := TacticsAI.decidir(b, bandido)
+	_ok(inteiro.habilidade == null or not inteiro.habilidade.eh_item,
+		"de vida cheia ele não bebe nada")
+
+	bandido.hp = bandido.max_hp * 0.2
+	bandido.iniciar_turno()
+	var ferido := TacticsAI.decidir(b, bandido)
+	_ok(ferido.habilidade != null and ferido.habilidade.eh_item
+		and ferido.alvo == bandido.cell,
+		"com 20% de vida ele bebe o próprio frasco")
+
+	## E beber GASTA: frasco infinito é frasco que não é decisão de ninguém.
+	b.atual = bandido
+	b.fase = TacticsBattle.Fase.MENU
+	var vida_antes := bandido.hp
+	b.usar_habilidade(ferido.habilidade, bandido.cell)
+	_ok(bandido.hp > vida_antes, "o frasco fecha ferida (%d → %d)" % [
+		int(vida_antes), int(bandido.hp)])
+	_ok(bandido.itens_carregados.is_empty(), "e sai do bolso dele")
+
+	## Com magia de cura no repertório, o frasco NÃO sai — e o caso que prova a
+	## regra é o do CHEFE: a habilidade principal dele é a assinatura, que não
+	## cura, então ele passa direto pelo plano de cura e chega ao do item com a
+	## sutura ainda na manga. Se o item viesse aqui, viraria atalho.
+	var chefe := UnitFactory.do_inimigo(load(PASTA + "Grahl_o_Alfa_de_Nevoa.tres") as EnemyData)
+	var b2 := TacticsBattle.new(13)
+	b2.iniciar("vaelthar", [UnitFactory.do_personagem("Lu", 10)], [chefe])
+	chefe.itens_carregados = ["erva_vaelthar"]
+	chefe.hp = chefe.max_hp * 0.2
+	chefe.iniciar_turno()
+	chefe.mp = chefe.max_mp
+	var tem_cura := false
+	for s: TacticalSkill in b2.habilidades_usaveis(chefe):
+		tem_cura = tem_cura or s.tipo == "cura"
+	_ok(tem_cura, "o chefe tem magia de cura no repertório")
+	_ok(TacticsAI._plano_de_item(b2, chefe) == null,
+		"e por isso não bebe o frasco, mesmo ferido")
 
 
 func _teste_a_barreira_do_inimigo_nao_cura() -> void:

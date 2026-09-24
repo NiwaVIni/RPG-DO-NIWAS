@@ -93,6 +93,8 @@ func _ready() -> void:
 	_teste_a_camera_do_jogador_anda_sem_girar()
 	_teste_o_cenario_nao_passa_na_frente_da_camera()
 	_teste_ficar_parado_nao_trava_o_turno()
+	_teste_quem_comeca_sai_da_velocidade()
+	_teste_a_preparacao_mostra_a_ordem_da_vez()
 	_teste_a_troca_nao_fecha_o_turno_de_quem_entra()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
@@ -1267,8 +1269,21 @@ func _teste_identidades() -> void:
 				sobreviveu = false
 				print("    faltou em %s/%s" % [n, bid])
 	_ok(sobreviveu, "a assinatura vem primeiro nas 8 builds, para quem tem uma")
+	## O Lucca não tem assinatura, e até 23/09/2026 esta linha cobrava que ele
+	## abrisse o menu SEM NADA — que foi exatamente o defeito que o cliente pegou
+	## jogando. Ele chega com a primeira invocação no lugar da assinatura
+	## (`NodeCatalog.HABILIDADE_INICIAL`); o que ele não pode ter é a assinatura
+	## de identidade de volta.
 	var so_rede := UnitFactory.do_personagem("Lucca", 8)
-	_ok(so_rede.skills.is_empty(), "e o Lucca, que é só a rede, abre o menu sem nenhuma")
+	var abre_com: Array[String] = []
+	for s4: TacticalSkill in so_rede.skills:
+		abre_com.append(s4.id)
+	_ok(so_rede.skills.size() == 1
+		and so_rede.skills[0].id == NodeCatalog.habilidade_inicial("Lucca"),
+		"e o Lucca, que é só a rede, abre o menu com a primeira invocação (%s)" % (
+			", ".join(abre_com) if not abre_com.is_empty() else "nenhuma"))
+	_ok(so_rede.skills[0].id != Identidades.assinatura("Lucca").id,
+		"e não com a assinatura de identidade, que o cliente tirou do kit dele")
 
 	## --- 3. cada traço muda um número de verdade ---
 	_ok(_mede_traco_alcance(), "Longo Alcance (Reger) estica alcance e habilidade")
@@ -1547,6 +1562,36 @@ func _teste_so_o_reger_tem_cara_de_cura() -> void:
 				cara_de_cura.append(nome)
 	_ok(devolvem.is_empty(), "fora do Reger, ninguém devolve vida nem Ânima%s" % (
 		"" if devolvem.is_empty() else " — " + ", ".join(devolvem)))
+
+	## E AGORA O QUE FALTAVA: a UNIDADE MONTADA, que é o que entra em campo.
+	##
+	## O cliente pegou jogando, em 23/09/2026, que o Bill curava. As asserções
+	## acima percorrem as TABELAS — roda e assinatura —, e a cura dele não estava
+	## em nenhuma das duas: vinha da ÂNCORA (`vigilia`, o Bálsamo de Vaelthar,
+	## poder 1,50, mais forte que a Cura do Reger), que `UnitFactory` soma a todo
+	## mundo. O Kobbin e o Thauan tinham o mesmo por `cantico`.
+	##
+	## Ficha montada não é o .tres: quem cobra a regra tem de perguntar à
+	## unidade, com a roda inteira acesa, porque é assim que o jogador a vê.
+	var curam_em_campo: Array[String] = []
+	for quem2: String in NodeCatalog.PERSONAGENS_COM_GRID:
+		if quem2 == "Reger":
+			continue
+		var p := CharacterProgress.inicial(quem2, 40)
+		p.adquiridos.assign(ProgressionGraph.obter(quem2).ordem)
+		for s2: TacticalSkill in UnitFactory.do_personagem(quem2, 40, p).skills:
+			if s2.tipo == "cura" or s2.enche_vida:
+				curam_em_campo.append("%s: %s" % [quem2, s2.nome])
+	_ok(curam_em_campo.is_empty(),
+		"e com a roda inteira acesa, ninguém fora do Reger entra em campo curando%s" % (
+			"" if curam_em_campo.is_empty() else " — " + ", ".join(curam_em_campo)))
+	var reger := CharacterProgress.inicial("Reger", 40)
+	reger.adquiridos.assign(ProgressionGraph.obter("Reger").ordem)
+	var curas_do_reger := 0
+	for s3: TacticalSkill in UnitFactory.do_personagem("Reger", 40, reger).skills:
+		if s3.tipo == "cura":
+			curas_do_reger += 1
+	_ok(curas_do_reger >= 3, "e o Reger continua com as curas dele (%d)" % curas_do_reger)
 	_ok(cara_de_cura.is_empty(), "e ninguém acende o efeito de cura%s" % (
 		"" if cara_de_cura.is_empty() else " — " + ", ".join(cara_de_cura)))
 
@@ -3975,15 +4020,71 @@ func _teste_a_camera_do_jogador_anda_sem_girar() -> void:
 	_ok(longe <= teto + 0.001 and longe > teto * 0.9,
 		"o arraste para na borda do anel (%.2f de %.2f)" % [longe, teto])
 
-	## O afastamento também tem teto: a lente não recua para trás das ruínas.
+	## --- AFASTAR ATE O CAMPO INTEIRO (pedido do cliente, 23/09/2026) ---------
+	##
+	## "Uma forma de afastar e aproximar a camera para que o jogador veja o campo
+	## de batalha da forma que preferir." O comando ja existia; o que nao existia
+	## era a FAIXA. O teto era `dist_que_cabe`, que no angulo de jogo da 11,3
+	## contra as 9,4 do padrao: vinte por cento, que na tela e quase nada.
+	cam.zoom_padrao()
+	var padrao: float = cam._dist_alvo
 	cam.aproximar(100.0)
-	var r := terreno.raio()
-	var cabe := TacticsCamera.dist_que_cabe(r, TerrainBuilder.distancia_do_cenario_alto(r))
-	_ok(cam._dist_alvo <= cabe + 0.001,
-		"afastar para antes do cenario alto (%.2f <= %.2f)" % [cam._dist_alvo, cabe])
+	_ok(cam._dist_alvo >= padrao * 1.45,
+		"afastar chega a %.1f, e o enquadramento de jogo e %.1f (era 1,20x)" % [
+			cam._dist_alvo, padrao])
 
-	## Com a câmera na mão, o passeio ocioso não começa; devolvida, começa. As
-	## duas metades juntas provam que é a mão que segura, e não o relógio.
+	## E a lente continua DENTRO do anel de cenario alto. E este o defeito que o
+	## teto antigo evitava, e ele continua evitado — pelo caminho certo: o que o
+	## anel limita e o avanco no CHAO (`dist * cos(pitch)`), e afastando a camera
+	## tambem baixa. Cobrar a distancia crua cobrava a coisa errada.
+	var r := terreno.raio()
+	var meio_do_campo := terreno.centro()
+	var no_chao: float = Vector2(cam._pivo_alvo.x - meio_do_campo.x,
+		cam._pivo_alvo.z - meio_do_campo.z).length() 		+ cam._dist_alvo * cos(deg_to_rad(cam._pitch_alvo))
+	var anel := TerrainBuilder.distancia_do_cenario_alto(r)
+	_ok(no_chao <= anel + 0.01,
+		"afastado ao maximo a lente para antes do cenario alto (%.2f <= %.2f)" % [
+			no_chao, anel])
+
+	## E o campo INTEIRO aparece. A conta e feita aqui, do lado de fora da
+	## camera: onde a lente ficou, projetar os quatro cantos do tabuleiro e ver
+	## se caem dentro do quadro. Sem isto o teste acima aceitaria uma camera que
+	## afasta bastante e mostra meio campo.
+	cam._aplicar_imediato()
+	var olho: Vector3 = cam.global_transform.origin
+	var inv := cam.global_transform.basis.inverse()
+	var tv := tan(deg_to_rad(TacticsCamera.FOV_JOGO) * 0.5)
+	var th := tv * (16.0 / 9.0)
+	var de_fora: Array[String] = []
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(g.width - 1, 0),
+			Vector2i(0, g.height - 1), Vector2i(g.width - 1, g.height - 1)]:
+		var v: Vector3 = inv * (terreno.topo(c) - olho)
+		if v.z > -0.05 or absf(v.x) > -v.z * th or absf(v.y) > -v.z * tv:
+			de_fora.append(str(c))
+	_ok(de_fora.is_empty(), "afastado ao maximo os quatro cantos do campo cabem na tela%s"
+		% ("" if de_fora.is_empty() else " — fora: " + ", ".join(de_fora)))
+
+	## A inclinacao so baixa o que o anel obriga: cada grau a mais achata o
+	## relevo. No enquadramento de jogo ela e a de sempre.
+	cam.zoom_padrao()
+	_ok(is_equal_approx(cam._pitch_alvo, TacticsCamera.PITCH_JOGO),
+		"de volta ao padrao a camera volta ao angulo de jogo (%.1f)" % cam._pitch_alvo)
+	_ok(is_equal_approx(cam._dist_alvo, padrao),
+		"e a distancia de jogo volta inteira (%.2f)" % cam._dist_alvo)
+
+	## O passeio ocioso só roda onde foi LIGADO (cliente, 24/09/2026): na
+	## demonstração, nunca jogando. Três metades, e as três importam — desligado
+	## o relógio não vale nada; ligado, a mão do jogador ainda segura; devolvida a
+	## câmera, o passeio volta.
+	cam.passeio_ligado = false
+	for _i in range(60 * 8):
+		cam._process(1.0 / 60.0)
+	_ok(not cam.esta_passeando(),
+		"desligado, oito segundos parado nao viram passeio")
+
+	cam.passeio_ligado = true
+	cam.acordar()
+	cam.arrastar(Vector2(0.2, 0.0))
 	for _i in range(60 * 8):
 		cam._process(1.0 / 60.0)
 	_ok(not cam.esta_passeando(),
@@ -3993,6 +4094,14 @@ func _teste_a_camera_do_jogador_anda_sem_girar() -> void:
 	for _i in range(60 * 8):
 		cam._process(1.0 / 60.0)
 	_ok(cam.esta_passeando(), "e devolvida, o passeio volta a valer")
+	## Sai do passeio ANTES de seguir. Passeando, a lente reescreve pivô, altura e
+	## distância a cada quadro, e os testes daqui para baixo mediriam o passeio em
+	## vez do comando do jogador — foi assim que o teto de afastamento reprovou com
+	## a câmera parada a vinte e dois do centro.
+	cam.passeio_ligado = false
+	cam.acordar()
+	cam.focar_unidade(meio)
+	cam._process(1.0 / 60.0)
 
 	## A aproximação sobrevive à troca de turno.
 	cam.acordar()
@@ -4020,6 +4129,117 @@ func _teste_a_camera_do_jogador_anda_sem_girar() -> void:
 ## O que se cobra é o contrato: esse sinal nunca sai durante a chamada que o
 ## provoca. Quem conecta antes e marca "ainda estou dentro de andar()" não pode
 ## ser chamado enquanto a marca está ligada.
+## A TELA de preparação mostra a ordem da vez, e não promete escolha.
+##
+## O cliente jogou em 23/09/2026 e disse que dava para escolher quem começa.
+## Não dava: a tela nunca reordenou nada (teclas ↑↓, Esc e Enter). O defeito era
+## de LEITURA — ela listava em ordem alfabética, com a primeira linha destacada
+## em azul e sem mostrar a Presteza, então mover o cursor lia como escolher quem
+## abre a luta. Agora a primeira linha É quem começa.
+##
+## O teste compara a lista da TELA com a fila do MOTOR: se as duas discordarem,
+## a tela voltou a mentir, mesmo que nenhuma delas esteja "errada" sozinha.
+func _teste_a_preparacao_mostra_a_ordem_da_vez() -> void:
+	print("\n[a tela de preparação lista na ordem da vez]")
+	var l := PartyLoadout.sugestao()
+	## A ordem do acampamento é posta de CABEÇA PARA BAIXO em relação à
+	## velocidade, de propósito: com o grupo sugerido as duas ordens coincidiam
+	## por acaso, e a reversão deste teste passava — a tela podia voltar a
+	## listar na ordem do acampamento sem ninguém notar.
+	var por_agi := l.ordem.duplicate()
+	por_agi.sort_custom(func(a: String, b: String) -> bool:
+		return l.unidade(a).agi < l.unidade(b).agi)
+	l.ordem.assign(por_agi)
+	var tela := BattlePrepScreen.new()
+	add_child(tela)
+	tela.abrir(l)
+	_ok(l.ordem[0] != tela._nomes[0],
+		"a ordem do acampamento (%s) não é a da vez (%s)" % [l.ordem[0], tela._nomes[0]])
+
+	var b := TacticsBattle.new(SEMENTE)
+	b.iniciar("vaelthar", UnitFactory.party_do_loadout(l),
+		[UnitFactory.do_inimigo(load("res://data/enemies/Eco_Comum.tres") as EnemyData)])
+	var fila_do_motor: Array[String] = []
+	for u: TacticalUnit in b.ordem:
+		if u.is_ally:
+			fila_do_motor.append(u.unit_name)
+	_ok(tela._nomes == fila_do_motor, "a tela lista na mesma ordem do motor: %s contra %s" % [
+		", ".join(tela._nomes), ", ".join(fila_do_motor)])
+	_ok(not tela._nomes.is_empty() and tela._nomes[0] == fila_do_motor[0],
+		"e quem está em primeiro na tela é quem abre a luta (%s)" % fila_do_motor[0])
+
+	## Andar na lista NÃO reordena: é o que o jogador achou que fazia.
+	var antes := tela._nomes.duplicate()
+	tela._mover(1)
+	tela._mover(1)
+	_ok(tela._nomes == antes, "andar na lista não muda a ordem de ninguém")
+	_ok(tela._i == 2, "o cursor andou (linha %d), e só ele" % tela._i)
+
+	## E a PRESTEZA está escrita na linha: era o número que decide a vez e o
+	## único que a tela não mostrava.
+	var com_presteza := 0
+	for c: Node in tela._lista.find_children("*", "Label", true, false):
+		if (c as Label).text.contains(NodeCatalog.nome_de_atributo("agi")):
+			com_presteza += 1
+	_ok(com_presteza >= tela._nomes.size(),
+		"cada linha mostra a Presteza (%d linhas)" % com_presteza)
+	tela.queue_free()
+
+
+## Quem abre a luta é o MAIS ÁGIL, e o jogador não escolhe (cliente, 23/09/2026,
+## ADR-025). Ele relatou ter visto uma escolha de quem começa; a ordem do motor
+## sempre saiu da velocidade, e este teste existe para que ela continue saindo —
+## se alguém ligar uma tela que reordene a vez, ele reprova na hora.
+func _teste_quem_comeca_sai_da_velocidade() -> void:
+	print("\n[quem começa é o mais ágil, e reordenar a party não muda isso]")
+	var rapido := UnitFactory.do_personagem("Lu", 10)
+	var lento := UnitFactory.do_personagem("Léo", 10)
+	var bicho := UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Comum.tres") as EnemyData)
+	_ok(rapido.agi != lento.agi, "os dois heróis têm velocidades diferentes (%d e %d)" % [
+		int(rapido.agi), int(lento.agi)])
+
+	var b := TacticsBattle.new(SEMENTE)
+	b.iniciar("vaelthar", [rapido, lento], [bicho])
+	var primeiro := b.atual.unit_name
+	var fila: Array[String] = []
+	for u: TacticalUnit in b.ordem:
+		fila.append(u.unit_name)
+
+	## A MESMA gente, entrando na ordem inversa: a fila tem de sair igual.
+	var rapido2 := UnitFactory.do_personagem("Lu", 10)
+	var lento2 := UnitFactory.do_personagem("Léo", 10)
+	var bicho2 := UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Comum.tres") as EnemyData)
+	var b2 := TacticsBattle.new(SEMENTE)
+	b2.iniciar("vaelthar", [lento2, rapido2], [bicho2])
+	var fila2: Array[String] = []
+	for u2: TacticalUnit in b2.ordem:
+		fila2.append(u2.unit_name)
+	_ok(fila == fila2, "a ordem de entrada não muda a vez: %s contra %s" % [
+		", ".join(fila), ", ".join(fila2)])
+	_ok(b2.atual.unit_name == primeiro, "e quem abre é o mesmo dos dois jeitos (%s)" % primeiro)
+
+	## E é o mais ágil de TODOS os que estão no campo, inclusive o inimigo.
+	var mais_agil := ""
+	var maior := -1.0
+	for u3: TacticalUnit in [rapido, lento, bicho]:
+		if u3.agi > maior:
+			maior = u3.agi
+			mais_agil = u3.unit_name
+	_ok(primeiro == mais_agil, "quem abre é o mais ágil do tabuleiro (%s, agi %d)" % [
+		mais_agil, int(maior)])
+
+	## A fila inteira desce pela velocidade, e não só a primeira posição.
+	var fora_de_ordem: Array[String] = []
+	for i in range(b.ordem.size() - 1):
+		if b.ordem[i].agi < b.ordem[i + 1].agi:
+			fora_de_ordem.append("%s antes de %s" % [b.ordem[i].unit_name,
+				b.ordem[i + 1].unit_name])
+	_ok(fora_de_ordem.is_empty(), "e a fila inteira desce pela velocidade%s" % (
+		"" if fora_de_ordem.is_empty() else " — " + ", ".join(fora_de_ordem)))
+
+
 func _teste_ficar_parado_nao_trava_o_turno() -> void:
 	print("\n[ficar parado nao trava o turno]")
 	var g := _grade(TerrainMaps.obter("vaelthar")["mapa"])

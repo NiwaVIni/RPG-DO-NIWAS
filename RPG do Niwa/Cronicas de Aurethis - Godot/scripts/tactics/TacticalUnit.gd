@@ -65,6 +65,23 @@ var level: int = 1
 var exp_total: int = 0
 var exp_reward: int = 0
 
+## Os itens que ESTA unidade carrega (ids de `Inventory.CATALOGO`).
+##
+## E do inimigo: o lado do jogador usa a bolsa do grupo (`Inventory`), que e
+## compartilhada. Um bicho nao tem bolsa de grupo — o que ele tem e o que esta
+## no bolso dele, e acaba quando acaba. Cliente, 23/09/2026.
+var itens_carregados: Array[String] = []
+
+
+## Gasta um item do bolso. Devolve falso quando nao havia — e aí quem chamou
+## nao pode encenar o uso.
+func gastar_item(id: String) -> bool:
+	var i := itens_carregados.find(id)
+	if i < 0:
+		return false
+	itens_carregados.remove_at(i)
+	return true
+
 ## --- Atributos derivados do nível ---
 var max_hp: float = 1.0
 var hp: float = 1.0

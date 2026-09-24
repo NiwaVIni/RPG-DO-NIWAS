@@ -2322,6 +2322,24 @@ const SO_HABILIDADES_DA_REDE := ["Lucca"]
 static func so_habilidades_da_rede(quem: String) -> bool:
 	return SO_HABILIDADES_DA_REDE.has(quem)
 
+
+## Com que habilidade quem é SÓ A REDE chega ao campo.
+##
+## O cliente pegou isto jogando em 23/09/2026: o Lucca entrava na batalha sem
+## invocação nenhuma. Todo mundo chega com duas habilidades de graça — a
+## assinatura da identidade e a da âncora —, e a regra de 22/09 tirou as duas
+## dele sem pôr nada no lugar: até o jogador gastar esfera na roda, o menu dele
+## tinha só o Atacar.
+##
+## Então ele chega com o DUENDE, a invocação mais barata do pacto ("a única que
+## cabe em todo turno"). É a assinatura dele em tudo menos no nome, e continua
+## sendo invocação — que é o que o cliente pediu.
+const HABILIDADE_INICIAL := {"Lucca": "lucca_chamado_duende"}
+
+
+static func habilidade_inicial(quem: String) -> String:
+	return String(HABILIDADE_INICIAL.get(quem, ""))
+
 ## Nó do centro. Já vem adquirido para todo mundo: sem um ponto de partida
 ## comum, o primeiro nó de cada trilha não teria vizinho e nada seria
 ## desbloqueável.

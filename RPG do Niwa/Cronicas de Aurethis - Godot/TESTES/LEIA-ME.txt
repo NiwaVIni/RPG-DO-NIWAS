@@ -1,56 +1,19 @@
 CRONICAS DE AURETHIS - PASTA DE TESTES
 ======================================
 
-Todos os .bat de teste moram aqui. Cada um abre o jogo a partir da pasta de
-cima, entao pode dar dois cliques direto nesta pasta.
+Agora ha um .bat so:  TESTAR.bat
 
-Esta lista e atualizada a cada .bat novo. O de cima e sempre o mais recente.
+Pedido do cliente em 24/09/2026. Os doze .bat antigos foram apagados; cada um
+contava o que tinha sido feito na data dele, e a pasta virou um museu que
+ninguem sabia por onde comecar.
 
+TESTAR.bat aponta sempre para os ajustes MAIS RECENTES, e e reescrito a cada
+rodada. Ele abre a partir da pasta de cima, entao pode dar dois cliques nele
+aqui mesmo.
 
-O MAIS RECENTE
---------------
-TESTAR_RODADA_22_09.bat      (22/09/2026)
-    A rodada que voce pediu em 22/09: caminhada sem deslizar e corrida com
-    ciclo proprio, mapa-mundi ANDADO (sem clique), masmorra explorada com
-    baus e patrulha, cidade densa, tabuleiro de esferas no lugar do ponto
-    por nivel, os tres encaixes de equipamento, moeda e espolio, e o Lucca
-    so com invocacoes. Cada opcao diz o que olhar antes de abrir.
+O menu tem o jogo solto na opcao 1, os ajustes pedidos nas opcoes 2 a 8, o
+mundo nas 9 a 12 e a conferencia nas 13 e 14. Cada opcao diz O QUE OLHAR antes
+de abrir - o numero sozinho nunca disse nada.
 
-
-CAMINHADA.bat        (22/09) so a medida da caminhada, quadro a quadro, com
-                     todo mundo andando de verdade a 60 fps.
-MASMORRAS.bat        (22/09) entra direto em cada uma das 5 masmorras.
-MUNDO_LIVRE.bat      (22/09) mapa-mundi andado com todas as regioes abertas.
-
-
-DA RODADA ANTERIOR
-------------------
-TESTAR_O_QUE_FOI_FEITO.bat   (18/09/2026)
-    Tudo o que as quatro sessoes fizeram em 17 e 18/09: animacoes de
-    habilidade e dos chefes, guarda so da guarda, bichos com magia, chefes,
-    os 50 inimigos desenhados, cidades com a cara das fotos e as masmorras.
-
-
-PARA JOGAR
-----------
-JOGAR.bat            Abre o jogo, e mais nada.
-DEMONSTRACAO.bat     A maquina joga sozinha, para mostrar a alguem.
-
-A versao para os amigos (alpha, sem editor nem codigo) fica fora desta
-pasta, em  RPG do Niwa\Builds\alpha-0.1\ .
-
-
-TESTES DE RODADAS ANTERIORES
-----------------------------
-Continuam funcionando, mas contam o que foi feito naquela data. Numero
-de teste esperado neles pode estar velho: o que importa e o ZERO falhas.
-
-CONFERIR_MUDANCAS.bat   11 e 12/09, com as suites atualizadas em 17/09
-TESTAR_TUDO.bat         batalha, mapa-mundi e as 16 vilas (16/09)
-PORTO.bat               Porto das Velas (15/09)
-TESTAR_AJUSTES.bat      ajustes de 13/09
-TESTAR.bat              roteiro de conferencia de 13/09
-MOVIMENTO.bat           movimentacao da batalha (13/09)
-DESFILE.bat             desfile da caminhada (13/09)
-VILA.bat                primeira versao das vilas (11/09)
-TESTAR_LUCCA.bat        invocacoes do Lucca (08/09)
+A versao para os amigos (alpha, sem editor nem codigo) fica fora desta pasta,
+em  RPG do Niwa\Builds\alpha-0.1\ .

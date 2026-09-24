@@ -7,9 +7,20 @@ extends CanvasLayer
 ##   var no = load(caminho).call("tocar", cena, aliados_vivos, exp, espolio)
 ##   await no.terminou
 ##
-## Dura ~2,5 s e termina sozinha; Enter (ou clique) pula. Enquanto toca, os
-## heróis vivos fazem a comemoração que já existe no UnitSprite3D — a mesma
-## pose de vitória desenhada para cada um, e nada de pose nova aqui.
+## FICA NA TELA ATÉ O JOGADOR FECHAR (cliente, 24/09/2026). Antes durava 2,5 s e
+## saía sozinha; agora espera Enter ou clique, e a dica está escrita na própria
+## faixa. O motivo é do cliente e vale registrar: ganhar uma batalha é o momento
+## em que ele quer PARAR e olhar, e um cronômetro decide isso por ele — ainda
+## mais com EXP e espólio para ler. A trava de 0,3 s continua, e continua pelo
+## mesmo motivo de sempre: o Enter que fechou a batalha não pode fechar esta
+## tela no mesmo quadro.
+##
+## Não existe tela igual na DERROTA: perder cai no `_ao_fim` do TacticsScene,
+## que só escreve no HUD e volta. Se um dia houver, é aqui que ela mora.
+##
+## Enquanto espera, os heróis vivos fazem a comemoração que já existe no
+## UnitSprite3D — a mesma pose de vitória desenhada para cada um, e nada de pose
+## nova aqui.
 ##
 ## Ritmo: o letreiro ESTOURA e assenta (a mesma gramática do `avisar` do HUD),
 ## a EXP e o espólio entram em cascata logo depois, e tudo segura parado. Quem
@@ -17,9 +28,12 @@ extends CanvasLayer
 
 signal terminou
 
-const DURACAO := 2.5
-## Enter que fechou a batalha não pode pular a vitória no mesmo quadro.
+## Enter que fechou a batalha não pode fechar a vitória no mesmo quadro.
 const TRAVA_DO_PULO := 0.3
+## Quando a dica de fechar aparece. Depois da cascata de EXP e espólio: pedir
+## para fechar antes de o jogador ter o que ler é apressá-lo de novo, só que
+## com texto em vez de relógio.
+const ATRASO_DA_DICA := 0.9
 const SAIDA := 0.25
 
 const OURO := Color(1.0, 0.86, 0.38)
@@ -33,6 +47,7 @@ var _acabou := false
 var _raiz: Control
 var _letreiro: Label
 var _linhas: Array[Label] = []
+var _dica: Label
 
 
 ## Monta, liga e devolve o nó. `cena` é o TacticsScene: dele saem os sprites
@@ -101,6 +116,12 @@ func _montar(ganho: int, espolio: Array) -> void:
 		l.modulate.a = 0.0
 		caixa.add_child(l)
 
+	## A dica fica DENTRO da faixa, e não num canto da tela: quem está lendo o
+	## espólio está olhando para cá, e uma dica fora do olhar não é dica.
+	_dica = _rotulo("Enter para continuar", 20, Color(0.82, 0.84, 0.90), 5)
+	_dica.modulate.a = 0.0
+	caixa.add_child(_dica)
+
 
 func _rotulo(texto: String, tamanho: int, cor: Color, contorno: int) -> Label:
 	var l := Label.new()
@@ -140,26 +161,33 @@ func _entrar() -> void:
 	for l in _linhas:
 		tw.tween_property(l, "modulate:a", 1.0, 0.14)
 		tw.tween_interval(0.06)
+	tw.tween_interval(ATRASO_DA_DICA)
+	tw.tween_property(_dica, "modulate:a", 1.0, 0.2)
+	## E fica respirando. Texto parado numa tela parada lê como jogo travado; é
+	## a pulsação que diz que ele está ESPERANDO alguma coisa.
+	var pulso := create_tween().set_loops()
+	pulso.tween_property(_dica, "modulate:a", 0.45, 0.8).set_delay(ATRASO_DA_DICA + 0.2) 		.set_trans(Tween.TRANS_SINE)
+	pulso.tween_property(_dica, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 
 
+## O relógio só serve à trava do Enter. Nada aqui fecha a tela: quem fecha é o
+## jogador, em `_unhandled_input`.
 func _process(delta: float) -> void:
 	_tempo += delta
-	if _tempo >= DURACAO:
-		_sair()
 
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if _tempo < TRAVA_DO_PULO:
 		return
-	var pula := ev.is_action_pressed("ui_accept")
+	var fecha := ev.is_action_pressed("ui_accept")
 	if ev is InputEventMouseButton and ev.pressed:
-		pula = true
-	if pula:
+		fecha = true
+	if fecha:
 		get_viewport().set_input_as_handled()
 		_sair()
 
 
-## Pular e acabar sozinho passam pelo mesmo lugar, e o sinal sai uma vez só.
+## Enter e clique passam pelo mesmo lugar, e o sinal sai uma vez só.
 func _sair() -> void:
 	if _saindo:
 		return

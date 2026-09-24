@@ -1,5 +1,7 @@
 # CLAUDE.md — memória do projeto
 
+**Nova entrega de arte (23/09/2026):** leia [Corrida dos 16 heróis](00-Coordenacao/Entrega-Corrida-16-Herois-20260923.md). As folhas aprovadas estão em `art/herois_movimento_aprovacao/09-22/` e aguardam recorte, ligação ao motor e teste da ANIMAÇÕES.
+
 **Porto das Velas — testado (15/09/2026):** a cena `scenes/previews/PortoContinuo.tscn` reproduz a referência do Codex (7 destinos, efeitos) com os 16 heróis e os 20 moradores; os 8 cenários de [CLAUDE_PORTO_DAS_VELAS_TESTES.md](CLAUDE_PORTO_DAS_VELAS_TESTES.md) passaram (`tests/porto_continuo_test.gd` 79/0, GIFs em `capturas/porto/`). Resultado por cenário em [Entrega-Porto-das-Velas](00-Coordenacao/Entrega-Porto-das-Velas.md). Escala (adulto da altura da porta da Casa) mantida por decisão do cliente em 15/09/2026.
 
 **Novo herói integrado (13/09/2026):** Mirim, Alquimista, substituiu o Vicent e o elenco voltou a 16 — ver ADR-018. Leia [CLAUDE_MIRIM_ALQUIMISTA.md](CLAUDE_MIRIM_ALQUIMISTA.md). As seis folhas de `art/herois_movimento_aprovacao/02-mirim/` estão recortadas por `tools/recorta_mirim.py` em `art/importado/mirim_alquimista_*` e ligadas em `ArteImportada.FOLHA_COMPLETA`; cadastro, roda, save e testes feitos. Alan aprovado visualmente pelo usuário; recorte e integração dele ainda não pedidos.

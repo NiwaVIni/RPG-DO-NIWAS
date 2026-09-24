@@ -304,6 +304,14 @@ static func _habilidades(build: TacticalBuild,
 	##
 	## Quem é só a rede (o Lucca: invocações e Atacar) não leva assinatura nem
 	## a habilidade da âncora. Ver `NodeCatalog.SO_HABILIDADES_DA_REDE`.
+	## Quem é só a rede chega com a habilidade inicial dele, no lugar da
+	## assinatura que ele não tem. Ver `NodeCatalog.HABILIDADE_INICIAL`.
+	if NodeCatalog.so_habilidades_da_rede(nome):
+		var de_partida := NodeCatalog.habilidade_inicial(nome)
+		if de_partida != "":
+			var d0 := NodeCatalog.habilidade_do_grid(de_partida)
+			if not d0.is_empty():
+				lista.append(TacticalSkill.criar(d0))
 	if not NodeCatalog.so_habilidades_da_rede(nome):
 		var propria := Identidades.assinatura(nome)
 		if propria != null:
@@ -312,10 +320,36 @@ static func _habilidades(build: TacticalBuild,
 		if principal != null:
 			lista.append(principal)
 
+	## SÓ O REGER CURA — e a regra vale aqui, onde o kit é MONTADO, e não só
+	## nas tabelas.
+	##
+	## O cliente pegou isto jogando em 23/09/2026: o Bill curava. A cura não
+	## estava na roda dele nem na assinatura — estava na ÂNCORA (`vigilia`, o
+	## Bálsamo de Vaelthar, poder 1,50, mais forte que a Cura do Reger), que a
+	## linha acima soma a todo mundo. O Kobbin e o Thauan tinham o mesmo por
+	## `cantico`, e o Thauan é justamente quem o cliente tirou da cura (ADR-021).
+	##
+	## O teste que existia para isso percorria as TABELAS — roda e assinatura —
+	## e nunca a unidade montada, então a âncora passava por baixo dele. É o
+	## defeito de sempre: ficha montada não é o .tres.
+	if not Identidades.CURANDEIROS.has(nome):
+		var limpa: Array[TacticalSkill] = []
+		for s: TacticalSkill in lista:
+			if s.tipo != "cura" and not s.enche_vida:
+				limpa.append(s)
+		lista = limpa
+
 	if progresso != null:
 		for sid in progresso.habilidades():
 			var d: Dictionary = NodeCatalog.habilidade_do_grid(sid)
-			if not d.is_empty():
+			if d.is_empty():
+				continue
+			## Sem repetir a de partida: quando a roda acende o nó do Duende, ele
+			## não pode virar duas linhas iguais no menu.
+			var ja_tem := false
+			for s_atual: TacticalSkill in lista:
+				ja_tem = ja_tem or s_atual.id == String(d.get("id", sid))
+			if not ja_tem:
 				lista.append(TacticalSkill.criar(d))
 
 		## As passivas so existem se mudarem um numero visivel na ficha. Sao
@@ -376,6 +410,9 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	u.is_ally = false
 	u.level = maxi(1, ed.level)
 	u.exp_reward = ed.exp_reward
+	## O que ele leva no bolso, se for de um corpo que usa item. Ver
+	## `Bestiario.ITENS_DO_BICHO`.
+	u.itens_carregados = Bestiario.itens_de(ed)
 
 	u.papel = Bestiario.papel_de(ed)
 	u.max_hp = ed.mhp

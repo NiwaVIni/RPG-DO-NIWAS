@@ -2250,6 +2250,51 @@ func _teste_a_batalha_no_lugar() -> void:
 	_ok(poucos.is_empty(), "com lugar para o grupo e para os inimigos%s" % _poucos(poucos))
 	_ok(colados.is_empty(), "e ninguem comeca colado no inimigo%s" % _poucos(colados))
 
+	## A PINTURA em tela cheia (cliente, 23/09/2026, pelas fotos dele): a arte
+	## cobre a tela, rola atras do boneco e nao estica; nao ha painel ao lado; e
+	## as batalhas do lugar saem pelas teclas de numero, e nao por uma coluna.
+	var tam := Vector2(1280, 720)
+	var tela2 := MundoScreen.new()
+	add_child(tela2)
+	var r := ProgressoMundo.inicial()
+	tela2.abrir(r)
+	tela2._mapa.size = tam
+	tela2.heroi = Vector2(0.5, 0.5)
+	var vista := tela2.vista_da_arte(tam)
+	_ok(absf(vista.size.x / vista.size.y - MundoScreen.PROPORCAO_ARTE) < 0.01,
+		"a pintura ampliada nao estica")
+	_ok(vista.position.x <= 0.01 and vista.position.y <= 0.01
+		and vista.end.x >= tam.x - 0.01 and vista.end.y >= tam.y - 0.01,
+		"e cobre a tela inteira, sem sobrar fundo (%s)" % vista)
+	var no_meio := vista.position + vista.size * tela2.heroi
+	_ok(no_meio.distance_to(tam * 0.5) < 1.0,
+		"com o grupo no meio da arte, a lente o poe no meio da tela")
+	tela2.heroi = Vector2(0.02, 0.03)
+	var canto := tela2.vista_da_arte(tam)
+	_ok(absf(canto.position.x) < 0.01 and absf(canto.position.y) < 0.01,
+		"e na beirada da arte ela para de rolar, em vez de mostrar vazio")
+
+	## Nenhum painel: a tela tem a superficie da pintura e UMA linha de dica.
+	var caixas := 0
+	var rotulos := 0
+	for no: Node in tela2.find_children("*", "Control", true, false):
+		if no is BoxContainer:
+			caixas += 1
+		elif no is Label:
+			rotulos += 1
+	_ok(caixas == 0 and rotulos == 1,
+		"e nao ha painel lateral nenhum (%d caixas, %d rotulos)" % [caixas, rotulos])
+
+	var campos: Array = []
+	tela2.entrar_no_campo.connect(func(id: String) -> void: campos.append(id))
+	tela2.heroi = MundoMapa.REGIOES[MundoMapa.INICIO]["pos"]
+	var primeiro := String((MundoMapa.REGIOES[MundoMapa.INICIO]["campos"] as Array)[0])
+	_ok(tela2.escolher_batalha(1) == "" and campos == [primeiro],
+		"a tecla 1 no lugar abre a primeira batalha dele (%s)" % primeiro)
+	_ok(tela2.escolher_batalha(9) != "" and campos.size() == 1,
+		"e numero que nao existe ali nao abre nada")
+	tela2.queue_free()
+
 	var cena2 := VilaCena.new()
 	var vencido := String((Vilas.bichos("santuario_raizes") as Array)[0]["id"])
 	cena2.vencidos = [vencido]

@@ -128,13 +128,32 @@ func _teste_kit_do_lucca_e_so_invocacao() -> void:
 	## ataque basico". A roda ja era so invocacao; o que sobrava era o que a
 	## fabrica somava por fora — a assinatura (Pagina Errada) e a habilidade da
 	## ancora. Cobrado na unidade montada, que e o que o menu de campo mostra.
+	## ATE 23/09/2026 este teste cobrava o CONTRARIO — que de rede intocada ele
+	## nao tivesse habilidade nenhuma — e o cliente pegou jogando o que isso
+	## queria dizer: o Lucca entrava na batalha so com o Atacar. Todo mundo chega
+	## com duas de graca (assinatura e ancora), e a regra de 22/09 tirou as duas
+	## dele sem por nada no lugar.
+	##
+	## Agora ele chega com a primeira invocacao (`NodeCatalog.HABILIDADE_INICIAL`),
+	## e o teste e feito pelo CAMINHO DO JOGADOR: `TacticsBattle.habilidades_de`
+	## e a lista que o menu da batalha percorre, uma linha por habilidade.
 	var novo := UnitFactory.do_personagem("Lucca", 8)
-	_ok(novo.skills.is_empty(),
-		"de rede intocada ele nao tem habilidade nenhuma alem do Atacar (%d)" % novo.skills.size())
+	var campo := TacticsBattle.new(5)
+	campo.iniciar("vaelthar", [novo], [UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Comum.tres") as EnemyData)])
+	var no_menu := campo.habilidades_de(novo)
+	_ok(no_menu.size() == 1 and Invocacoes.tem(no_menu[0].id),
+		"de rede intocada o menu ja tem uma invocacao: %s" % (
+			no_menu[0].nome if no_menu.size() > 0 else "nenhuma"))
 
 	var cheio := CharacterProgress.inicial("Lucca", 40)
 	cheio.adquiridos.assign(ProgressionGraph.obter("Lucca").ordem)
 	var u := UnitFactory.do_personagem("Lucca", 40, cheio)
+	var campo_cheio := TacticsBattle.new(5)
+	campo_cheio.iniciar("vaelthar", [u], [UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Comum.tres") as EnemyData)])
+	_ok(campo_cheio.habilidades_de(u).size() == 16,
+		"e com a roda inteira o menu mostra as 16 (%d)" % campo_cheio.habilidades_de(u).size())
 	var intrusas: Array[String] = []
 	for s: TacticalSkill in u.skills:
 		if not Invocacoes.tem(s.id):

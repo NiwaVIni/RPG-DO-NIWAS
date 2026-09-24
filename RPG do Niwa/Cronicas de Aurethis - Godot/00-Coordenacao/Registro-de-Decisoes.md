@@ -376,7 +376,13 @@ alfa binário), direção conferida pela CAMINHADA e não pelo rosto, e as seis
 suítes e a `FolhaFacing` antes de afirmar que entrou.
 
 ## ADR-018 — O Mirim, Alquimista, ocupa a vaga do Vicent
-**Estado:** FECHADA · 13/09/2026 · aplicada
+**Estado:** FECHADA · 13/09/2026 · aplicada · **alterada em 23/09/2026 pela ADR-024**
+
+> **23/09/2026 — a regra "só o Reger cura" deixou de valer para ITEM.** O
+> cliente decidiu que pode haver item que cura HP; ver ADR-024, no fim deste
+> arquivo. Nada do que está escrito abaixo foi apagado: o kit do Mirim e a
+> escolha de 13/09 continuam valendo como estão, e o que mudou é só o que a
+> ADR-024 diz.
 
 Decisão do cliente: o Mirim substitui o Vicent de vez, e o elenco volta a 16. As
 folhas vieram do Codex (`art/herois_movimento_aprovacao/02-mirim/`, instruções em
@@ -701,3 +707,60 @@ de só como divergência de tabela.
 **Pergunta ao cliente:** corrijo a ficha do Ronin para lança junto com a
 resposta da Pendência C?
 
+---
+
+## ADR-024 — Item de cura volta a existir, e é sempre pior que a magia
+**Estado:** ABERTA · 23/09/2026 · decisão do cliente, dada à Direção · **números por aprovar**
+
+O cliente reabriu o que a ADR-018 tinha fechado: **pode haver item que cura HP**.
+A regra "só o Reger cura" continua valendo para HABILIDADE — nenhum herói
+ganha cura no kit —, e passa a NÃO valer para item.
+
+**A régua, nas palavras do cliente:** o item é *sempre* menos eficiente que a
+magia de cura do mesmo nível de acesso. Ele é o último recurso, não a rotina —
+"quem depende de item tem de sentir que está se virando sem o Reger, não que
+achou um atalho".
+
+**O que isso arrasta junto (mesma decisão, 23/09/2026):**
+
+1. **Qualquer um pode usar item — herói ou inimigo —, desde que seja PLAUSÍVEL.**
+   Golem de pedra não usa; mago inimigo usa. A resposta é um campo da ficha do
+   bicho (`EnemyData.usa_item`), e não uma lista escrita dentro da IA: lista em
+   código é o lugar onde o bicho novo nasce sem resposta e ninguém percebe.
+   Existe teste cobrando que TODO bicho do bestiário responda.
+2. **A IA usa item como último recurso:** só abaixo de um limiar de vida e só
+   quando não tem magia de cura disponível.
+3. **A provisão entra nesta régua como cura fraca.** Ela tinha parado de ser
+   gasta na viagem em 22/09 e tinha ficado sem função nenhuma.
+
+**O que ainda não está aplicado:** os NÚMEROS (quanto cada item cura, quanto
+custa e quanto pesa no turno) foram propostos à Direção e esperam o aval do
+cliente. Até lá, a estrutura existe e a tabela de itens que os bichos carregam
+nasce VAZIA — o caminho funciona, e a resposta é "nenhum item", que é uma
+resposta legítima e não um enfeite.
+
+---
+
+## ADR-025 — Uma ação por turno, e a ordem sai da velocidade
+**Estado:** FECHADA · 23/09/2026 · decisão do cliente, jogando
+
+Duas coisas que o cliente viu na partida dele e respondeu com todas as letras.
+
+**1. Uma ação por turno, e só.** Habilidade DEFENSIVA (guarda, escudo, bênção)
+e uso de ITEM encerram o turno igual ao ataque. *Não é defeito.* Fica escrito
+aqui e no `TacticsBattle`, no ponto que marca `acted`, porque é ali que alguém
+abriria a exceção: um `if s.tipo == "apoio"` de uma linha, que parece
+inofensivo e muda o jogo inteiro — com defesa de graça, todo turno vira
+"guarda e ataca" e a escolha que o tabuleiro cobra desaparece.
+
+**2. O jogador NÃO escolhe quem começa a batalha.** A ordem sai da VELOCIDADE
+de cada um. Isto já era assim no motor (`TacticsBattle._nova_rodada`: mais ágil
+age antes, empate resolvido pelo nome para a ordem ser estável), e agora há
+teste cobrando que continue: reordenar a party não muda quem abre a luta.
+
+**O que ainda não foi localizado:** onde o cliente viu a escolha. A tela de
+preparação só mostra a party e não reordena nada; o acampamento decide QUEM
+entra, e a ordem dessa lista é o PONTO DE ENTRADA no mapa, não a vez de agir.
+`PartyLoadout.trocar_posicao` existe e não é chamada por tela nenhuma — só por
+teste. Se aparecer uma tela que deixe escolher, ela é o defeito, e o teste
+acima reprova no mesmo instante.

@@ -1,7 +1,11 @@
 extends SceneTree
 ## Confere o contrato da AnimacaoVitoria do jeito que o TacticsScene chama:
 ##   godot --headless --path . -s res://tools/ConfereVitoria.gd
-## Sem tela: mede tempo, sinal, pulo e a comemoração dos sprites.
+## Sem tela: mede que ela ESPERA o jogador, o sinal, a trava e a comemoração.
+##
+## Desde 24/09/2026 a tela não fecha sozinha (pedido do cliente): o que se cobra
+## aqui é o contrário do que se cobrava antes — ela tem de continuar na tela
+## depois de vários segundos, e só sair no Enter.
 
 const CAMINHO := "res://scripts/tactics3d/AnimacaoVitoria.gd"
 
@@ -25,6 +29,17 @@ func _ok(cond: bool, texto: String) -> void:
 		falhas += 1
 
 
+## Se algum Label debaixo de `raiz` contém este texto. A dica não pode ser uma
+## regra de código sem letra na tela: o cliente pediu que ela esteja ESCRITA.
+func _tem_texto(raiz: Node, trecho: String) -> bool:
+	if raiz is Label and String((raiz as Label).text).contains(trecho):
+		return true
+	for f in raiz.get_children():
+		if _tem_texto(f, trecho):
+			return true
+	return false
+
+
 func _initialize() -> void:
 	_rodar.call_deferred()
 
@@ -34,7 +49,7 @@ func _rodar() -> void:
 	var roteiro: Script = load(CAMINHO)
 	_ok(roteiro != null and roteiro.has_method("tocar"), "Script.has_method(\"tocar\") como o gancho pergunta")
 
-	# 1) termina sozinha, uma vez, perto de 2,5 s, e comemora só quem está vivo
+	# 1) NÃO termina sozinha; sai no Enter, uma vez; comemora só quem está vivo
 	var cena := CenaFalsa.new()
 	root.add_child(cena)
 	var vivo := RefCounted.new()
@@ -44,14 +59,24 @@ func _rodar() -> void:
 	cena.add_child(p_vivo)
 	cena.add_child(p_morto)
 	cena._sprites = {vivo: p_vivo, morto: p_morto}
-	var inicio := Time.get_ticks_msec()
 	var no: Object = roteiro.call("tocar", cena, [vivo], 120, ["Poção", {"nome": "Éter", "qtd": 2}])
 	_ok(no != null and no.has_signal("terminou"), "devolve um nó com o sinal terminou")
 	var vezes := [0]
 	no.terminou.connect(func() -> void: vezes[0] += 1)
+	## ESPERA. Quatro segundos é mais que os 2,5 do relógio que saiu — se ele
+	## tivesse ficado, esta linha o pegaria.
+	await create_timer(4.0).timeout
+	_ok(is_instance_valid(no) and not no.get("_saindo") and vezes[0] == 0,
+		"passados 4 s a tela continua aberta, esperando o jogador")
+	_ok(_tem_texto(no as Node, "Enter"), "e a dica de fechar está escrita nela")
+	var enter0 := InputEventAction.new()
+	enter0.action = "ui_accept"
+	enter0.pressed = true
+	var inicio := Time.get_ticks_msec()
+	Input.parse_input_event(enter0)
 	await no.terminou
 	var seg := (Time.get_ticks_msec() - inicio) / 1000.0
-	_ok(seg > 2.3 and seg < 3.3, "terminou sozinha em %.2f s" % seg)
+	_ok(seg < 0.6, "e sai no Enter, em %.2f s" % seg)
 	await process_frame
 	await process_frame
 	_ok(vezes[0] == 1, "o sinal saiu uma vez só (%d)" % vezes[0])
@@ -78,6 +103,8 @@ func _rodar() -> void:
 	var nua := Node.new()
 	root.add_child(nua)
 	var no3: Object = roteiro.call("tocar", nua, [vivo])
+	await create_timer(0.4).timeout
+	Input.parse_input_event(enter)
 	await no3.terminou
 	_ok(true, "roda numa cena sem sprites, com os padrões de exp e espólio")
 

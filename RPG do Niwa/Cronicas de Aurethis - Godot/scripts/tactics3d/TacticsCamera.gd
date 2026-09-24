@@ -68,6 +68,19 @@ const LIVRE_APROXIMA := 0.62
 ## Segundos parado antes de o passeio começar.
 const OCIOSO_ATE_PASSEAR := 6.0
 
+## O passeio ocioso SÓ roda onde ele foi pedido (cliente, 24/09/2026).
+##
+## Na batalha ele estava ligado: bastavam seis segundos sem tocar em tecla para a
+## câmera sair sozinha, trocando o que olhava, subindo e descendo o ângulo e
+## respirando a distância. Quem está pensando no turno passa seis segundos parado
+## o tempo todo — então, do lado de cá, o que se via era a câmera se mexendo sem
+## ninguém pedir, e era isso que o cliente chamava de "câmera que gira".
+##
+## Continua existindo para a DEMONSTRAÇÃO (`--demonstracao` e `--demo-ocioso`),
+## onde a máquina joga para alguém assistir e um quadro imóvel lê como tela
+## congelada. Quem quer o passeio liga; no jogo ninguém liga.
+var passeio_ligado := false
+
 ## --- Volta rápida para conferência ---
 ##
 ## `-- --cam-volta 22` encurta a volta do passeio e o dispara na hora. Existe
@@ -203,8 +216,34 @@ const DIST_MINIMA := 5.0
 ## Quanto a aproximação guardada pode somar ou tirar da distância de jogo.
 const APROXIMA_MAX := 4.5
 
+## Ate onde a lente pode BAIXAR quando o jogador afasta.
+##
+## Afastar sozinho nao basta, e a geometria diz por que. O cenario alto forma um
+## anel em volta do campo (`TerrainBuilder.distancia_do_cenario_alto`), e o que
+## esse anel limita e o quanto a lente avanca NO CHAO — `dist * cos(pitch)` —, e
+## nao a distancia em si. No angulo de jogo isso trancava o afastamento em 11,3
+## unidades contra as 9,4 do padrao: o botao existia e quase nao fazia nada.
+## Olhando mais de cima, a mesma distancia ocupa menos chao, e a lente cabe onde
+## nao cabia. Por isso o afastamento tambem inclina a camera — e so o quanto
+## precisar, quadro a quadro.
+##
+## Sessenta e dois graus e o limite porque acima disso o tabuleiro vira planta
+## baixa e o RELEVO some, e relevo e metade do que este jogo tem de tatico.
+const PITCH_AFASTADO := -62.0
+
 var _manual := false
 var _aproximacao := 0.0
+## O que o enquadramento esta olhando, sem o arraste do jogador. `aproximar`
+## precisa dele para refazer a mira ao afastar sem desfazer o arraste.
+var _foco := Vector3.ZERO
+## O quanto o jogador arrastou o olhar para longe do enquadramento. Guardado
+## separado do pivô porque o afastamento o RECALCULA: ver `_aplicar_arrasto`.
+var _arrasto := Vector3.ZERO
+## Enquadramento em que o CAMPO INTEIRO cabe: a ponta de fora do zoom. Medido
+## em `_medir_campo_inteiro`, e refeito quando o campo ou a tela mudam.
+var _campo_dist := 0.0
+var _campo_pitch := PITCH_JOGO
+var _campo_tela := Vector2.ZERO
 
 
 ## Arrasta o olhar `tela` unidades de mundo nos eixos da TELA: x para a direita,
@@ -218,16 +257,42 @@ func arrastar(tela: Vector2) -> void:
 	var direita := Vector3(cos(ang), 0.0, -sin(ang))
 	## Para baixo na tela é na direção da lente, que fica em +Z no ângulo zero.
 	var para_a_lente := Vector3(sin(ang), 0.0, cos(ang))
-	var novo := _pivo_alvo + direita * tela.x + para_a_lente * tela.y
+	_arrasto += direita * tela.x + para_a_lente * tela.y
+	_aplicar_arrasto()
+
+
+## Põe o olhar onde o enquadramento pede, mais o que o jogador arrastou.
+##
+## O arraste ENCOLHE conforme a lente afasta, e é zero no campo inteiro. Não é
+## enfeite: com o campo todo na tela não há para onde arrastar — e, se houvesse,
+## o olhar sairia do anel e a lente acabaria atrás do cenário alto. A conferência
+## pegou exatamente isso: arrastar até a borda e depois afastar ao máximo punha
+## a lente a 22,7 do centro num campo cujo cenário começa em 16,0.
+func _aplicar_arrasto() -> void:
+	var teto := 1.0e9
 	if terreno != null:
-		var meio := terreno.centro()
-		var plano := Vector2(novo.x - meio.x, novo.z - meio.z)
-		var teto := terreno.raio() * (1.0 - VIES_CENTRO)
-		if plano.length() > teto:
-			plano = plano.normalized() * teto
-			novo.x = meio.x + plano.x
-			novo.z = meio.z + plano.y
-	_pivo_alvo = novo
+		teto = terreno.raio() * (1.0 - VIES_CENTRO)
+	var plano := Vector2(_arrasto.x, _arrasto.z)
+	if plano.length() > teto:
+		plano = plano.normalized() * teto
+		_arrasto = Vector3(plano.x, 0.0, plano.y)
+	_pivo_alvo = _limitar_pivo(
+		_pivo_base(_dist_alvo) + _arrasto * (1.0 - _fora(_dist_alvo)))
+
+
+## O anel de que o olhar nao sai. Mesma fronteira que afasta o cenario alto:
+## arrastar para fora dela poria coluna de ruina entre a lente e o campo.
+func _limitar_pivo(p: Vector3) -> Vector3:
+	if terreno == null:
+		return p
+	var meio := terreno.centro()
+	var plano := Vector2(p.x - meio.x, p.z - meio.z)
+	var teto := terreno.raio() * (1.0 - VIES_CENTRO)
+	if plano.length() > teto:
+		plano = plano.normalized() * teto
+		p.x = meio.x + plano.x
+		p.z = meio.z + plano.y
+	return p
 
 
 ## O arraste do MOUSE: o chão acompanha o ponteiro. `altura_janela` é a da
@@ -255,6 +320,16 @@ func montar(cam: Camera3D, terra: TerrainBuilder) -> void:
 	_pivo = terra.centro()
 	_pivo_alvo = _pivo
 	_interesse = _pivo
+	_foco = _pivo
+	_campo_tela = Vector2.ZERO
+	## E a MEDIDA do campo inteiro também se perde aqui, não só a tela em que ela
+	## foi feita. Zerar só a tela não bastava: a medida é refeita quando a tela
+	## muda, e duas montagens seguidas têm a mesma tela — então um campo pequeno
+	## herdava o limite de afastamento de um campo grande, e a lente recuava para
+	## trás do anel de cenário. Aparecia como zoom que mostra pedra em vez de
+	## tabuleiro, e só saiu do esconderijo quando o passeio ocioso parou de
+	## reescrever a distância por cima.
+	_campo_dist = 0.0
 	_dist = _dist_confortavel() * 1.7
 	_dist_alvo = _dist
 	_aplicar_imediato()
@@ -410,6 +485,7 @@ var _alto := 0.0
 
 ## Passa a enquadrar como SALA. So a cena de interior chama; a batalha nunca.
 func enquadrar_sala() -> void:
+	_campo_dist = 0.0
 	_vies = VIES_SALA
 	_dist_jogo = DIST_SALA
 	_alto = 0.0
@@ -455,6 +531,7 @@ var _sem_teto := false
 ## FORMA da terra; de cima, a costa aparece, e e a costa que diz onde se pode
 ## andar. A referencia do cliente e quase um mapa de verdade.
 func enquadrar_mundo() -> void:
+	_campo_dist = 0.0
 	_dist_jogo = DIST_MUNDO
 	_pitch_jogo = PITCH_MUNDO
 	_vies = 0.0
@@ -465,6 +542,7 @@ func enquadrar_mundo() -> void:
 ## Passa a enquadrar como POVOADO: lente um pouco mais longe e mira mais alta,
 ## para o telhado caber no quadro.
 func enquadrar_povoado() -> void:
+	_campo_dist = 0.0
 	_dist_jogo = DIST_POVOADO
 	_alto = ALTO_POVOADO
 	_vies = 0.0
@@ -478,40 +556,66 @@ func focar_unidade(pos: Vector3) -> void:
 	## O enquadramento de jogo é o estado de repouso da batalha, e é aqui que o
 	## empréstimo de `focar_golpe` é devolvido.
 	retomar_angulo_do_jogador()
-	var meio := terreno.centro() if terreno != null else pos
-	_pivo_alvo = pos.lerp(meio, _vies) + Vector3(0.0, _alto - _desvio_hud, 0.0)
-	_pitch_alvo = _pitch_jogo
-	## A compensação de tela estreita afasta a lente, e afastar tem limite: o
-	## entorno foi posto logo depois da órbita da tela larga, então numa tela
-	## muito estreita a lente recuaria para trás do anel de ruínas e o jogador
-	## veria pedra na frente do campo. Aqui ela para antes.
-	##
-	## Perder um pouco de largura de tabuleiro numa tela de celular em pé é
-	## preço; ver o campo por trás de uma coluna não é preço, é defeito.
-	var recuo := _dist_jogo * _compensacao_de_tela()
-	## O teto de distancia NAO vale no mapa-mundi.
-	##
-	## Ele existe para a lente nao recuar para tras do anel de cenario alto de um
-	## campo de batalha e mostrar pedra na frente do tabuleiro. O mundo nao tem
-	## anel: tem oceano, e o oceano e para ser visto. Com o teto ligado, os
-	## cinquenta e dois de distancia eram cortados para os nove e meio do combate
-	## e a ilha continuava do tamanho de tres tiles.
-	if terreno != null and not _sem_teto:
-		var r := terreno.raio()
-		recuo = minf(recuo, dist_que_cabe(r,
-			TerrainBuilder.distancia_do_cenario_alto(r)))
+	_foco = pos
+	var recuo := _recuo_base()
 	## A aproximação escolhida pelo jogador sobrevive à troca de turno. Os
 	## limites são neutros quando ela é zero: o piso nunca passa do recuo e o teto
 	## nunca fica abaixo dele.
 	_dist_alvo = clampf(recuo + _aproximacao, minf(DIST_MINIMA, recuo),
-		maxf(recuo, _teto_do_cenario()))
+		maxf(recuo, _dist_campo_inteiro()))
+	_pitch_alvo = _pitch_do_afastamento(_dist_alvo)
+	_arrasto = Vector3.ZERO
+	_aplicar_arrasto()
 	_fov_alvo = FOV_JOGO
+
+
+## A distância de repouso do enquadramento, sem a escolha do jogador.
+##
+## A compensação de tela estreita afasta a lente, e afastar tem limite: o
+## entorno foi posto logo depois da órbita da tela larga, então numa tela muito
+## estreita a lente recuaria para trás do anel de ruínas e o jogador veria pedra
+## na frente do campo. Aqui ela para antes. Perder um pouco de largura de
+## tabuleiro numa tela de celular em pé é preço; ver o campo por trás de uma
+## coluna não é preço, é defeito.
+##
+## O teto NÃO vale no mapa-múndi: lá não há anel, há oceano, e o oceano é para
+## ser visto (`_teto_do_cenario` devolve infinito).
+func _recuo_base() -> float:
+	return minf(_dist_jogo * _compensacao_de_tela(), _teto_do_cenario())
+
+
+## Onde o olhar assenta para uma dada distância de lente, sem o arraste.
+##
+## Afastando, a mira caminha para o MEIO do campo: "ver o campo inteiro" é olhar
+## para o campo, e não para a unidade com o campo em volta. É o mesmo viés de
+## `VIES_CENTRO`, aberto até o fim.
+func _pivo_base(dist: float) -> Vector3:
+	var meio := terreno.centro() if terreno != null else _foco
+	return _foco.lerp(meio, _vies_do_afastamento(dist)) 		+ Vector3(0.0, _alto - _desvio_hud, 0.0)
+
+
+## Quanto o jogador afastou, de 0 (enquadramento de jogo) a 1 (campo inteiro).
+func _fora(dist: float) -> float:
+	var recuo := _recuo_base()
+	var campo := _dist_campo_inteiro()
+	if campo <= recuo + 0.01:
+		return 0.0
+	return clampf((dist - recuo) / (campo - recuo), 0.0, 1.0)
+
+
+func _vies_do_afastamento(dist: float) -> float:
+	return lerpf(_vies, 1.0, _fora(dist))
+
+
+func _pitch_do_afastamento(dist: float) -> float:
+	return lerpf(_pitch_jogo, _campo_pitch, _fora(dist))
 
 
 ## Enquadra atacante e alvo juntos, olhando do lado de fora da linha entre eles.
 func focar_golpe(de: Vector3, para: Vector3) -> void:
 	acordar()
 	_manual = false
+	_arrasto = Vector3.ZERO
 	var meio: Vector3 = de.lerp(para, 0.5)
 	_pivo_alvo = meio + Vector3(0.0, -DESVIO_HUD * 0.5, 0.0)
 	_pitch_alvo = PITCH_ACAO
@@ -687,14 +791,68 @@ func retomar_angulo_do_jogador() -> void:
 ## com `DESVIO_SEM_FAIXA`; a batalha nao chama e fica com o padrao.
 func definir_desvio_hud(v: float) -> void:
 	_desvio_hud = maxf(0.0, v)
+	_campo_dist = 0.0
 
 
+## Afasta (`delta` positivo) ou aproxima (negativo) a lente, em unidades de
+## mundo. É o comando do jogador: roda do mouse, + e −, PageUp e PageDown.
+##
+## A faixa vai do mais perto que ainda mostra o corpo inteiro (`DIST_MINIMA`)
+## até o enquadramento em que o CAMPO INTEIRO cabe na tela — medido campo a
+## campo em `_medir_campo_inteiro`, e não escolhido à mão. Afastando, a lente
+## também baixa e a mira caminha para o meio do tabuleiro; as três coisas são o
+## mesmo gesto, porque afastar sem baixar esbarra no anel de cenário alto em
+## menos de duas unidades (ver `PITCH_AFASTADO`).
+##
+## O arraste do jogador NÃO se perde no caminho: ele é medido como a diferença
+## entre o pivô de agora e o pivô que este afastamento pediria, e resomado
+## depois. Sem isso, girar a roda jogaria o olhar de volta para a unidade.
 func aproximar(delta: float) -> void:
 	acordar()
+	var recuo := _recuo_base()
+	var piso := minf(DIST_MINIMA, recuo)
+	var teto := maxf(recuo, _dist_campo_inteiro())
+	_dist_alvo = clampf(_dist_alvo + delta, piso, teto)
 	## Guardada, para o começo do turno seguinte não desfazer a escolha.
-	_aproximacao = clampf(_aproximacao + delta, -APROXIMA_MAX, APROXIMA_MAX)
-	_dist_alvo = clampf(_dist_alvo + delta, DIST_MINIMA,
-		maxf(DIST_MINIMA, minf(_dist_confortavel() * 2.2, _teto_do_cenario())))
+	_aproximacao = clampf(_dist_alvo - recuo, -APROXIMA_MAX, teto - recuo)
+	preferido = _aproximacao
+	_pitch_alvo = _pitch_do_afastamento(_dist_alvo)
+	_aplicar_arrasto()
+
+
+## Devolve a lente ao enquadramento de jogo, sem mexer no arraste.
+func zoom_padrao() -> void:
+	acordar()
+	_aproximacao = 0.0
+	preferido = 0.0
+	_dist_alvo = _recuo_base()
+	_pitch_alvo = _pitch_do_afastamento(_dist_alvo)
+	_aplicar_arrasto()
+
+
+## O que dizer ao jogador quando ele mexe no zoom. Cem por cento é o
+## enquadramento de jogo; mais é mais perto.
+func rotulo_do_zoom() -> String:
+	var recuo := _recuo_base()
+	if absf(_dist_alvo - recuo) < 0.05:
+		return "Câmera: padrão"
+	if _dist_alvo >= _dist_campo_inteiro() - 0.05:
+		return "Câmera: campo inteiro"
+	if _dist_alvo <= minf(DIST_MINIMA, recuo) + 0.05:
+		return "Câmera: o mais perto"
+	return "Câmera: %d%%" % roundi(recuo / maxf(0.01, _dist_alvo) * 100.0)
+
+
+## A escolha do jogador atravessa a BATALHA, e não só o turno.
+##
+## Fica em `static` e não no save: é preferência de quem está olhando, como o
+## volume, e não progresso de campanha. A vila e o mapa-múndi não a herdam
+## porque quem a retoma é a cena, por esta chamada — o enquadramento de lá foi
+## medido contra outra coisa (ver `enquadrar_sala`, `enquadrar_povoado`).
+static var preferido := 0.0
+
+func lembrar_zoom() -> void:
+	_aproximacao = preferido
 
 
 ## A maior distância de lente que não põe cenário alto na frente do campo.
@@ -709,6 +867,124 @@ func _teto_do_cenario() -> float:
 		return INF
 	var r := terreno.raio()
 	return dist_que_cabe(r, TerrainBuilder.distancia_do_cenario_alto(r))
+
+
+## --- Onde o CAMPO INTEIRO cabe -----------------------------------------------
+
+## Quanto a busca fecha a inclinacao por tentativa, em graus.
+const PASSO_DO_PITCH := 2.0
+## Folga do quadro: os cantos do tabuleiro param a 3% da borda, e nao coladas
+## nela. Sem isso o campo "cabe" com a quina raspando o canto da tela, que o
+## jogador le como cortado.
+const FOLGA_DO_QUADRO := 0.94
+
+
+## A distancia em que o campo inteiro aparece. Medida, e nao escolhida.
+func _dist_campo_inteiro() -> float:
+	var tam := Vector2.ZERO
+	if camera != null:
+		tam = camera.get_viewport().get_visible_rect().size
+	if _campo_dist <= 0.0 or tam != _campo_tela:
+		_medir_campo_inteiro(tam)
+	return _campo_dist
+
+
+## Procura o enquadramento de campo inteiro: a inclinacao mais RASA em que os
+## quatro cantos do tabuleiro cabem na lente sem que ela passe do anel de
+## cenario alto.
+##
+## Por que a inclinacao entra na conta: o anel limita o quanto a lente avanca NO
+## CHAO (`dist * cos(pitch)`), e nao a distancia. No angulo de jogo isso trancava
+## o afastamento em 11,3 contra as 9,4 do padrao — vinte por cento, que na tela
+## e quase nada, e era esse o "zoom" que existia. Olhando de mais alto a mesma
+## distancia ocupa menos chao, e a lente cabe onde nao cabia.
+##
+## E a mais RASA que serve, e nao a mais alta: cada grau a mais achata o relevo,
+## e o relevo e o que um jogo tatico tem para ler. So se baixa o que o anel
+## obrigar.
+##
+## A conta e refeita quando o campo ou a TELA mudam: a tela entra porque o FOV
+## do Godot e vertical, e uma janela estreita ve menos campo de lado.
+func _medir_campo_inteiro(tam: Vector2) -> void:
+	_campo_tela = tam
+	_campo_pitch = _pitch_jogo
+	_campo_dist = _recuo_base()
+	if terreno == null or terreno.grid == null:
+		return
+	var cantos := _cantos_do_campo()
+	## No campo inteiro o olhar esta no MEIO do tabuleiro, entao a folga do anel
+	## e toda da lente.
+	var meio := terreno.centro() + Vector3(0.0, _alto - _desvio_hud, 0.0)
+	var no_chao := INF
+	if not _sem_teto:
+		no_chao = TerrainBuilder.distancia_do_cenario_alto(terreno.raio())
+	var p := absf(_pitch_jogo)
+	while p <= absf(PITCH_AFASTADO) + 0.01:
+		var d := _menor_dist_que_cabe(cantos, meio, -p)
+		if d > 0.0 and d * cos(deg_to_rad(p)) <= no_chao:
+			_campo_pitch = -p
+			_campo_dist = maxf(_recuo_base(), d)
+			return
+		p += PASSO_DO_PITCH
+	## Campo grande demais para caber: vai ate onde o anel deixa, da inclinacao
+	## mais alta. E melhor que o jogador veja quase tudo do que nada.
+	_campo_pitch = PITCH_AFASTADO
+	var limite := _dist_confortavel()
+	if not is_inf(no_chao):
+		limite = no_chao / cos(deg_to_rad(PITCH_AFASTADO))
+	_campo_dist = maxf(_recuo_base(), limite)
+
+
+## Os quatro cantos do tabuleiro, no alto do tile: sao eles que tem de caber.
+## O canto leva a ALTURA junto, entao um campo com encosta alta pede mais lente
+## que um campo plano do mesmo tamanho.
+func _cantos_do_campo() -> Array:
+	var g := terreno.grid
+	var saida: Array = []
+	for c: Vector2i in [Vector2i(0, 0), Vector2i(g.width - 1, 0),
+			Vector2i(0, g.height - 1), Vector2i(g.width - 1, g.height - 1)]:
+		saida.append(terreno.topo(c))
+	return saida
+
+
+## A menor distancia, naquela inclinacao, em que todos os pontos cabem no
+## quadro. Busca binaria: afastar so tira ponto de fora, nunca poe.
+func _menor_dist_que_cabe(pontos: Array, pivo: Vector3, pitch: float) -> float:
+	var alto := 200.0
+	if not _cabe(pontos, pivo, alto, pitch):
+		return -1.0
+	var baixo := DIST_MINIMA
+	if _cabe(pontos, pivo, baixo, pitch):
+		return baixo
+	for _i in range(22):
+		var meio := (baixo + alto) * 0.5
+		if _cabe(pontos, pivo, meio, pitch):
+			alto = meio
+		else:
+			baixo = meio
+	return alto
+
+
+## Se todos os pontos caem dentro do quadro, com a lente a `dist` do `pivo`
+## naquela inclinacao. Conta de tronco de piramide, sem mexer na camera: pedir
+## `unproject_position` obrigaria a POR a camera no lugar de teste, e o teste
+## roda dezenas de vezes por medida.
+func _cabe(pontos: Array, pivo: Vector3, dist: float, pitch: float) -> bool:
+	var base := Basis.from_euler(Vector3(deg_to_rad(pitch), deg_to_rad(_yaw), 0.0))
+	var olho := pivo + base.z * dist
+	var inv := base.inverse()
+	var proporcao := 16.0 / 9.0
+	if _campo_tela.y > 0.0:
+		proporcao = _campo_tela.x / _campo_tela.y
+	var tv := tan(deg_to_rad(FOV_JOGO) * 0.5) * FOLGA_DO_QUADRO
+	var th := tv * proporcao
+	for p: Vector3 in pontos:
+		var v: Vector3 = inv * (p - olho)
+		if v.z > -0.05:
+			return false
+		if absf(v.x) > -v.z * th or absf(v.y) > -v.z * tv:
+			return false
+	return true
 
 
 func tremer(forca: float) -> void:
@@ -786,7 +1062,7 @@ func _process(delta: float) -> void:
 
 	## Com a câmera na mão do jogador o passeio não começa: ele levaria embora o
 	## que o jogador acabou de escolher olhar.
-	if not _travado and not _manual:
+	if not _travado and not _manual and (passeio_ligado or _volta > 0.0):
 		_ocioso += delta
 		if not _passeando and _ocioso >= (0.4 if _volta > 0.0 else OCIOSO_ATE_PASSEAR):
 			_entrar_no_passeio()

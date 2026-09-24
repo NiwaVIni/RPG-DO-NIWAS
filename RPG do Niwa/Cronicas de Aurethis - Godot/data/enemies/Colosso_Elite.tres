@@ -16,5 +16,6 @@ mdf = 51.0
 agi = 25.0
 luk = 17.0
 exp_reward = 148
+usa_item = "nao"
 is_boss = true
 papel = "chefe"

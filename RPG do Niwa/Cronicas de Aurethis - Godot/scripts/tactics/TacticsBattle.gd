@@ -498,6 +498,20 @@ func atacar(destino: Vector2i) -> TacticalCombat.Golpe:
 	return g
 
 
+## UMA AÇÃO POR TURNO, E SÓ — inclusive a defensiva e o item.
+##
+## Cliente, 23/09/2026, perguntado com todas as letras: habilidade de guarda,
+## escudo, bênção e uso de item encerram o turno igual ao ataque. **Não é
+## defeito, e não deve ser "consertado".**
+##
+## Fica escrito aqui, no arquivo que marca `acted`, porque é aqui que alguém
+## tentaria abrir a exceção — um `if s.tipo == "apoio"` de uma linha que deixa a
+## guarda de graça parece inofensivo e muda o jogo inteiro: com defesa grátis,
+## todo turno vira "guarda e ataca", e a escolha que o tabuleiro existe para
+## cobrar desaparece.
+##
+## Ver ADR-025 em `00-Coordenacao/Registro-de-Decisoes.md`.
+##
 ## Habilidade. Devolve um golpe por alvo atingido — a cena percorre a lista para
 ## animar cada número.
 func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
@@ -555,6 +569,11 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 				gc = TacticalCombat.resolver_cura_fixa(alvo, alvo.max_hp)
 			elif s.eh_item:
 				gc = TacticalCombat.resolver_cura_fixa(alvo, s.poder)
+				## O frasco do BICHO sai do bolso dele aqui. O do jogador sai da
+				## bolsa do grupo, que é de quem abriu o menu — dois lugares
+				## diferentes porque são duas bolsas diferentes.
+				if not atual.is_ally:
+					atual.gastar_item(s.id)
 			else:
 				gc = TacticalCombat.resolver_cura(atual, alvo, s.poder, rng)
 			_aplicar(atual, gc)

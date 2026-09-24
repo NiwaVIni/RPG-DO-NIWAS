@@ -173,6 +173,18 @@ const ARCO_PASSO := 0.0
 ## segurada). Se o passo seguinte começa dentro dele, a passada continua; se não,
 ## o boneco para. Ver `andar`.
 const EMENDA := 0.12
+## Quanto tempo o CICLO DE PERNAS continua valendo depois de um passo, mesmo sem
+## emenda. É quatro vezes `EMENDA`, e o motivo está em `andar`: quem TOCA a seta
+## casa a casa dava um `andar()` novo a cada toque, e cada um recomeçava o ciclo
+## no primeiro contato. Medido no Niwa: uma casa cobre 1,09 passo, então o toque
+## mostrava contato A e passagem, parava, e o toque seguinte mostrava contato A
+## e passagem OUTRA VEZ — o mesmo pé à frente a batalha inteira. É o relato do
+## cliente em 23/09/2026: "as pernas não se mexem".
+##
+## Meio segundo é o intervalo de quem anda casa a casa numa batalha tática, e é
+## curto o bastante para quem larga a seta e volta depois começar um passo novo
+## em vez de emendar num passo de um minuto atrás.
+const CICLO_VIVO := 0.55
 static var escala_arco := 1.0
 ## Velocidade com que o corpo gira para a direção nova. Rápido, mas não
 ## instantâneo: ver o personagem VIRAR é o que denuncia que ele foi pego pelas
@@ -245,6 +257,8 @@ var _ciclo_corre := false
 var _casas_seguidas := 0
 var _arq_ciclo := "?"
 var _ciclo_alvo := 0.0
+## Conta-gotas do ciclo de pernas. Ver `CICLO_VIVO`.
+var _ciclo_vivo := 0.0
 ## Alterna a cada casa, para a perna que lidera trocar de um passo para o
 ## outro. Sem isto o personagem manca: sempre o mesmo pé à frente.
 var _passo_par := true
@@ -423,6 +437,10 @@ func _material_sombra() -> StandardMaterial3D:
 
 
 func ir_para(c: Vector2i, imediato := false) -> void:
+	## Quem foi POSTO numa casa não estava andando para ela: o ciclo morre aqui,
+	## senão o primeiro passo depois de um reposicionamento continuaria um passo
+	## que o jogador nunca viu.
+	_ciclo_vivo = 0.0
 	_base = terreno.topo(c)
 	if imediato:
 		position = _base
@@ -529,17 +547,30 @@ func andar(rota: Array, encadeado := false) -> void:
 	## cada casa, e no fim de cada uma o boneco piscava parado. Agora, se o passo
 	## emenda no anterior (dentro de `EMENDA`), o pé continua de onde parou e o
 	## quadro não é trocado na largada.
-	var continua := encadeado and _emenda > 0.0
+	## DUAS continuidades, e não uma.
+	##
+	## `emendado` é a do passo ENCADEADO: a seta continua apertada e o passo
+	## emenda no anterior sem pausa nenhuma. É ela que conta as casas seguidas, e
+	## por isso é ela que vira corrida; dura um oitavo de segundo de propósito.
+	##
+	## `continua` é a do CICLO DE PERNAS, e vale quatro vezes mais
+	## (`CICLO_VIVO`). Uma coisa é o corpo não ter parado; outra é o PÉ ainda
+	## estar no ar. Enquanto as duas foram a mesma, tocar a seta casa a casa
+	## recomeçava o ciclo a cada toque, e o boneco andava com o mesmo pé à frente
+	## para sempre.
+	var emendado := encadeado and _emenda > 0.0
+	var continua := encadeado and _ciclo_vivo > 0.0
 	_emenda = 0.0
 	if not continua:
-		_proximo_par = true
-		_casas_seguidas = 0
 		_ciclo_dist = 0.0
 		_ciclo_alvo = 0.0
 		_ciclo_ref_dist = 0.0
 		_ciclo_ref_fase = 0.0
 		_ciclo_corre = false
 		definir_pose(pose_do_ciclo(0, false))
+	if not emendado:
+		_proximo_par = true
+		_casas_seguidas = 0
 	## Andando livre pela seta, quem segura o passo começa a correr.
 	if encadeado:
 		_casas_seguidas += 1
@@ -570,7 +601,16 @@ func andar(rota: Array, encadeado := false) -> void:
 		## na emenda só casa com a do trecho reto se a metade durar o DOBRO —
 		## e como o quadro sai da distância, o pé continua preso ao chão enquanto
 		## o corpo ganha e perde velocidade.
-		var arranca := i == 1 and not continua
+		## A RAMPA de partida só existe se houver trecho reto depois dela.
+		##
+		## `t1` dura o DOBRO na casa que arranca, e em curva quadrática: numa
+		## rota longa isso é a saída ganhando velocidade até o cruzeiro. Numa
+		## rota de UMA casa — que é toda rota da vila e da batalha pela seta —
+		## não há cruzeiro nenhum, e a rampa vira a viagem inteira. Medido no
+		## Niwa: das 20 telas do toque, 13 ficavam no primeiro desenho, porque o
+		## corpo levava 8 delas para andar as primeiras 0,19 casa. O jogador vê
+		## o boneco avançar com a perna parada; é o que o cliente relatou.
+		var arranca := i == 1 and not continua and rota.size() > 2
 		var chega := i == ultimo and not encadeado
 		var degrau := absf(passo.y) > 0.01
 		## Subir degrau custa mais tempo que andar no plano — dá peso ao relevo.
@@ -673,6 +713,9 @@ func andar(rota: Array, encadeado := false) -> void:
 		_andando = false
 		_correndo = false
 		_escalando = false
+		## O ciclo continua VIVO depois que o corpo para: é o que deixa o toque
+		## seguinte pegar o pé de onde ele ficou. Ver `CICLO_VIVO`.
+		_ciclo_vivo = CICLO_VIVO
 		if encadeado:
 			_emenda = EMENDA
 		else:
@@ -743,8 +786,20 @@ func pose_do_ciclo(n: int, correndo: bool) -> String:
 
 
 func pose_de_freio() -> String:
-	return "freio" if ArteImportada.tem_ciclo(_arquetipo_do_ciclo(), false) \
-		else FREIO_DA_FOLHA_DE_QUATRO
+	if ArteImportada.tem_ciclo(_arquetipo_do_ciclo(), false):
+		return "freio"
+	## Na folha de quatro o freio é um ÚLTIMO CONTATO, e contato é o pé que está
+	## À FRENTE. Fixo em `andar_a`, um passo que terminou no pé direito voltava
+	## para o esquerdo só para parar: a perna andava PARA TRÁS na hora de frear,
+	## e esse quadro fica 0,10 s na tela — mais que qualquer quadro da caminhada.
+	## O freio é o PRÓXIMO contato, e não o contato que está na tela.
+	##
+	## Parar é o pé que está no ar terminar de descer: o desenho TEM de trocar,
+	## senão o quadro que já estava na tela fica segurado `EMENDA` mais
+	## `FREIO_SEG` — quase um quarto de segundo de perna congelada no fim de
+	## cada casa. Fixo em `andar_a`, ele trocava metade das vezes e na outra
+	## metade voltava a perna para trás. O contato seguinte acerta as duas.
+	return FREIO_DA_FOLHA_DE_QUATRO if ceili(_fase_do_ciclo()) % 2 == 0 else "andar_b"
 
 
 ## O ataque físico, medido quadro a quadro no vídeo de referência.
@@ -1184,6 +1239,8 @@ func cair() -> void:
 
 func _process(delta: float) -> void:
 	_fase += delta
+	if not _andando and _ciclo_vivo > 0.0:
+		_ciclo_vivo = maxf(0.0, _ciclo_vivo - delta)
 
 	_atualizar_pose(delta)
 

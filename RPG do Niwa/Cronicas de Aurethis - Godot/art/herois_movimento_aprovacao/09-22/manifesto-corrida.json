@@ -1,0 +1,547 @@
+{
+  "data": "2026-09-23",
+  "tipo": "corrida em ciclo próprio",
+  "quadros_por_direcao": 8,
+  "linhas_por_direcao": 1,
+  "colunas_por_direcao": 8,
+  "direcoes": [
+    "frente",
+    "perfil_esquerdo",
+    "perfil_direito",
+    "costas"
+  ],
+  "fases": [
+    "contato_esquerdo",
+    "compressao",
+    "passagem",
+    "aerea",
+    "contato_direito",
+    "compressao",
+    "passagem",
+    "aerea"
+  ],
+  "fundo": "PNG RGBA transparente; atlas final 2048x1280; folhas originais geradas preservadas fora do projeto",
+  "nota_importacao": "Células foram normalizadas em grade uniforme para 256x320 por redimensionamento inteiro do atlas com interpolação por vizinho mais próximo; os arquivos-fonte originais permanecem na pasta gerada do Codex. Verificar y=304 e alinhamento de pés antes de ligar em jogo.",
+  "herois": [
+    {
+      "heroi": "alan",
+      "arquivo": "alan-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/alan-correr-8q.png",
+      "bytes": 1570473,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "mirim",
+      "arquivo": "mirim-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/mirim-correr-8q.png",
+      "bytes": 1937979,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "kobbin",
+      "arquivo": "kobbin-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/kobbin-correr-8q.png",
+      "bytes": 2247296,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "bill",
+      "arquivo": "bill-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/bill-correr-8q.png",
+      "bytes": 2683335,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "lucca",
+      "arquivo": "lucca-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/lucca-correr-8q.png",
+      "bytes": 2648957,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "ronin",
+      "arquivo": "ronin-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/ronin-correr-8q.png",
+      "bytes": 2208667,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "bradesko",
+      "arquivo": "bradesko-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/bradesko-correr-8q.png",
+      "bytes": 2283768,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "reger",
+      "arquivo": "reger-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/reger-correr-8q.png",
+      "bytes": 2455808,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "mv",
+      "arquivo": "mv-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/mv-correr-8q.png",
+      "bytes": 2222777,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "juka",
+      "arquivo": "juka-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/juka-correr-8q.png",
+      "bytes": 1812336,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "leo",
+      "arquivo": "leo-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/leo-correr-8q.png",
+      "bytes": 2028119,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "lu",
+      "arquivo": "lu-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/lu-correr-8q.png",
+      "bytes": 2482522,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1536,
+        1024
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "gabideus",
+      "arquivo": "gabideus-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/gabideus-correr-8q.png",
+      "bytes": 2370440,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "thauan",
+      "arquivo": "thauan-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/thauan-correr-8q.png",
+      "bytes": 1870990,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "tico",
+      "arquivo": "tico-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/tico-correr-8q.png",
+      "bytes": 2004874,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    },
+    {
+      "heroi": "niwa",
+      "arquivo": "niwa-correr-8q.png",
+      "canvas_px": [
+        2048,
+        1280
+      ],
+      "modo": "RGBA",
+      "grade": [
+        8,
+        4
+      ],
+      "direcoes": [
+        "frente",
+        "perfil_esquerdo",
+        "perfil_direito",
+        "costas"
+      ],
+      "quadros_por_ciclo": 8,
+      "referencia": "art/importado/*_0.png (Ronin: art/importado/ronin_definitivo_hd/ronin_hd_v2_0.png)",
+      "destino": "art/herois_movimento_aprovacao/09-22/niwa-correr-8q.png",
+      "bytes": 2221584,
+      "alpha_present": true,
+      "canvas_original_px": [
+        1586,
+        992
+      ],
+      "cell_px": [
+        256,
+        320
+      ]
+    }
+  ],
+  "canvas_px": [
+    2048,
+    1280
+  ],
+  "celula_px": [
+    256,
+    320
+  ]
+}

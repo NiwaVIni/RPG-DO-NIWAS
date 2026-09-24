@@ -151,6 +151,11 @@ func bolsa_de_batalha() -> Inventory:
 	var inv := Inventory.inicial()
 	for item: String in bolsa:
 		inv.guardar(item, int(bolsa[item]))
+	## A PROVISÃO entra como frasco (cliente, 23/09/2026): ela deixou de ser
+	## gasta na estrada em 22/09 e virou a cura fraca do jogo. O contador do
+	## mundo continua sendo onde ela mora fora da luta, e aqui ele vira item.
+	if provisoes > 0:
+		inv.guardar(Lojas.PROVISAO, provisoes)
 	return inv
 
 
@@ -160,6 +165,8 @@ func bolsa_de_batalha() -> Inventory:
 func acertar_bolsa(inv: Inventory) -> void:
 	if inv == null:
 		return
+	## O que foi comido na batalha sai do contador do mundo.
+	provisoes = mini(provisoes, inv.quantidade(Lojas.PROVISAO))
 	for item: String in bolsa.keys():
 		var resta := mini(int(bolsa[item]), inv.quantidade(item))
 		if resta > 0:

@@ -153,6 +153,72 @@ static func habilidade_de(ed: EnemyData) -> TacticalSkill:
 	return s if s != null else TacticalSkillbook.da_familia(ed.family)
 
 
+## --- Item na mao do bicho (cliente, 23/09/2026) ------------------------------
+##
+## A ADR-018 dizia "so o Reger cura". Em 23/09 o cliente reabriu isso para ITEM:
+## pode haver item que cura HP, e qualquer um pode usar — heroi ou inimigo —,
+## DESDE QUE SEJA PLAUSIVEL. "Golem de pedra nao usa item; mago inimigo usa."
+##
+## A resposta e da FICHA (`EnemyData.usa_item`), e nao de uma lista aqui dentro:
+## uma lista em codigo e o lugar onde o bicho novo nasce sem resposta e ninguem
+## percebe. A suite cobra que todo bicho responda, e que a familia inteira
+## responda igual — corpo e da familia, nao do individuo.
+const RESPOSTA_SIM := "sim"
+const RESPOSTA_NAO := "nao"
+
+
+static func usa_item(ed: EnemyData) -> bool:
+	return ed != null and ed.usa_item == RESPOSTA_SIM
+
+
+static func respondeu_sobre_item(ed: EnemyData) -> bool:
+	return ed != null and ed.usa_item in [RESPOSTA_SIM, RESPOSTA_NAO]
+
+
+## O que cada familia LEVA na bolsa, por id de `Inventory.CATALOGO`.
+##
+## Cada familia leva o frasco que combina com o que ela e: quem veio do mar leva
+## comida, quem vive de estrada leva erva, e o chefe afogado leva o balsamo caro
+## que o jogador ainda nao comprou. So aparecem aqui as SEIS familias que a
+## ficha diz que usam item — as outras dezoito nao tem linha nenhuma.
+##
+## QUANTOS frascos nao esta escrito aqui: sai do PAPEL, em `itens_de` — um para
+## o bicho comum, dois para mini-chefe e chefe. Repetir a quantidade por familia
+## faria a mesma regra viver em seis lugares.
+const ITENS_DO_BICHO := {
+	"Afogados": ["provisao"],
+	"Coroa Afogada": ["balsamo_de_aurethis"],
+	"Contramestre": ["erva_vaelthar"],
+	"Ossada": ["erva_vaelthar"],
+	"Salteadores da Enseada": ["erva_vaelthar"],
+	"Trapaceiros das Sombras": ["erva_vaelthar"],
+}
+
+## Quantos frascos o bicho leva, pelo papel dele. Chefe e mini-chefe levam dois:
+## sao encontros longos, e um frasco so seria um suspiro no meio de vinte turnos.
+const FRASCOS_DO_PAPEL := 1
+const FRASCOS_DE_CHEFE := 2
+
+
+## O que ESTE bicho leva para o campo. Vazio para quem nao usa item, mesmo que
+## a familia dele apareca na tabela: a plausibilidade manda.
+## `tabela` existe para o TESTE: a de verdade nasce vazia (os numeros esperam o
+## cliente), e com ela vazia a regra "quem nao usa item nao leva item" passaria
+## sem nunca ser exercida — o valor neutro que engana. O jogo nunca passa este
+## argumento.
+static func itens_de(ed: EnemyData, tabela: Dictionary = ITENS_DO_BICHO) -> Array[String]:
+	var saida: Array[String] = []
+	if not usa_item(ed) or not tabela.has(ed.family):
+		return saida
+	var quantos := FRASCOS_DE_CHEFE if papel_de(ed) in [MINI_CHEFE, CHEFE] else FRASCOS_DO_PAPEL
+	for id: Variant in tabela[ed.family]:
+		if not Inventory.CATALOGO.has(String(id)):
+			continue
+		for _i in range(quantos):
+			saida.append(String(id))
+	return saida
+
+
 ## --- Os degraus de uma familia -----------------------------------------------
 ##
 ## Cliente, 22/09/2026 (faixas de evolucao): a mesma criatura aparece em tres

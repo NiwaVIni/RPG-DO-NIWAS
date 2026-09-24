@@ -812,6 +812,16 @@ func _comprar_tudo(p: CharacterProgress) -> int:
 	return comprados
 
 
+## Os ids de habilidade que ESTA roda concede.
+func _ids_da_roda(g: ProgressionGraph) -> Array[String]:
+	var saida: Array[String] = []
+	for id in g.ordem:
+		var e: Dictionary = g.no(id).get("efeito", {})
+		if e.has("skill") and not saida.has(String(e["skill"])):
+			saida.append(String(e["skill"]))
+	return saida
+
+
 ## O ponto duro da missão, medido: os dezesseis chegam ao fim da rede sem ramo
 ## travado, e a ficha de cada um sobe de verdade por causa disso.
 ##
@@ -893,9 +903,30 @@ func _teste_os_quatorze_tem_arvore_funcional() -> void:
 				continue
 			if float(campo[stat][1]) <= float(campo[stat][0]):
 				subiu = false
-		## E as habilidades DESTA roda chegam todas.
-		if cheio.skills.size() != cru.skills.size() + _skills_da_roda(g):
+		## E as habilidades DESTA roda chegam todas — comparadas por ID, e não
+		## por CONTAGEM.
+		##
+		## A contagem (`cru + roda`) quebrou em 23/09/2026, quando o Lucca passou
+		## a chegar ao campo já com a primeira invocação: aquele id aparece na
+		## roda dele também, e a fábrica não o repete. Somar os dois números
+		## exigia 17 de quem tem 16 certos. Por id, a pergunta certa é feita: o
+		## kit cheio é o do cru MAIS o da roda, sem nada faltando e sem repetido.
+		var esperados := {}
+		for s_cru: TacticalSkill in cru.skills:
+			esperados[s_cru.id] = true
+		for id_roda: String in _ids_da_roda(g):
+			esperados[id_roda] = true
+		var tem := {}
+		var repetida := false
+		for s_cheio: TacticalSkill in cheio.skills:
+			if tem.has(s_cheio.id):
+				repetida = true
+			tem[s_cheio.id] = true
+		if repetida or tem.size() != esperados.size() or cheio.skills.size() != tem.size():
 			subiu = false
+		for id_esperado: String in esperados:
+			if not tem.has(id_esperado):
+				subiu = false
 		if not subiu:
 			sem_ganho.append(nome)
 

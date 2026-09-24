@@ -1,13 +1,17 @@
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion
+title Cronicas de Aurethis - testar
 cd /d "%~dp0.."
 
 rem ---------------------------------------------------------------------------
-rem  Cronicas de Aurethis - roteiro de teste
+rem  O UNICO .bat do projeto (pedido do cliente, 24/09/2026).
 rem
-rem  Feito para a conferencia do cliente. Cada opcao responde UMA pergunta, e
-rem  a pergunta esta escrita no menu - o numero sozinho nao diz o que se olha.
+rem  Os doze .bat antigos foram apagados. Este fica sempre apontando para os
+rem  ajustes MAIS RECENTES, e e atualizado a cada rodada.
+rem
+rem  Sem acento neste arquivo: cmd com chcp 65001 nao e confiavel com acento em
+rem  `echo` nem em argumento.
 rem ---------------------------------------------------------------------------
 
 set "GODOT=godot"
@@ -17,168 +21,300 @@ where godot >nul 2>&1 || set "GODOT=%LOCALAPPDATA%\Microsoft\WinGet\Links\godot.
 cls
 echo.
 echo   ================================================================
-echo    CRONICAS DE AURETHIS - o que esta pronto para conferir
+echo    CRONICAS DE AURETHIS - testar os ajustes
 echo   ================================================================
 echo.
-echo    [1]  Rodar as cinco suites de teste          (~2 min)
-echo         Deve dar 1169 e zero falhas.
+echo    JOGAR
+echo    [1]  Abrir o jogo, e mais nada
 echo.
-echo    [2]  Folha de POLIMENTO dos 16               (~1 min)
-echo         Os pes batem na linha? A altura fecha? O contorno esta limpo?
-echo         A Vicent sai 5,6%% mais baixa de perfil - e a pose, nao o corte.
+echo    OS AJUSTES QUE VOCE PEDIU
+echo    [2]  Camera: nao se mexe mais sozinha
+echo    [3]  Pernas: o pe nao desliza, e segurar a seta corre
+echo    [4]  Ficha da batalha sem ATQ, DEF, MOV e ALC
+echo    [5]  Tela de vitoria: so fecha quando VOCE mandar
+echo    [6]  Bill nao cura mais, e o Lucca tem as invocacoes
+echo    [7]  Preparacao: a lista sai na ordem da vez, pela Presteza
+echo    [8]  Item de cura: cura menos que a magia, e so do lado
 echo.
-echo    [3]  Folha de ANIMACAO dos 16                (~1 min)
-echo         Conta as IMAGENS de verdade, nao as poses da tabela.
-echo         Antes: magia 2, dano 1, vitoria 1.  Agora: 4, 2 e 2.
+echo    O MUNDO
+echo    [9]  Mapa-mundi andado, sem clique
+echo    [10] Masmorra explorada: baus, patrulha e sala de chefe
+echo    [11] Cidade densa
+echo    [12] As 16 cidades, para escolher nivel e loja
 echo.
-echo    [4]  Folha do ELENCO                         (~1 min)
-echo         Os dezesseis lado a lado, para julgar silhueta e paleta.
-echo.
-echo    [5]  ABRIR O JOGO
-echo         Uma batalha de verdade. O que olhar esta na tela seguinte.
-echo.
-echo    [6]  Simulacao de 40 batalhas sem interface  (~3 min)
-echo         Conta o que a IA ESCOLHE. E aqui que se ve se uma habilidade
-echo         existe no papel e nunca acontece em campo.
-echo.
-echo    [7]  Outras folhas: ARMAS e POSES DE EVENTO
-echo         As doze armas equipaveis; e erra / corre / sobe / cai.
+echo    CONFERENCIA
+echo    [13] As sete suites de teste                      (~15 min)
+echo    [14] Medida da caminhada: todos andando a 60 fps   (~2 min)
 echo.
 echo    [0]  Sair
 echo.
+set "OP="
 set /p "OP=   Escolha: "
 
-if "%OP%"=="1" goto TESTES
-if "%OP%"=="2" goto POLIMENTO
-if "%OP%"=="3" goto ANIMACAO
-if "%OP%"=="4" goto ELENCO
-if "%OP%"=="5" goto JOGO
-if "%OP%"=="6" goto SIMULACAO
-if "%OP%"=="7" goto OUTRAS
+if "%OP%"=="1" goto JOGAR
+if "%OP%"=="2" goto CAMERA
+if "%OP%"=="3" goto PERNAS
+if "%OP%"=="4" goto FICHA
+if "%OP%"=="5" goto VITORIA
+if "%OP%"=="6" goto BILL
+if "%OP%"=="7" goto PREPARACAO
+if "%OP%"=="8" goto CURA
+if "%OP%"=="9" goto MUNDO
+if "%OP%"=="10" goto MASMORRA
+if "%OP%"=="11" goto CIDADE
+if "%OP%"=="12" goto CIDADES_FOTO
+if "%OP%"=="13" goto SUITES
+if "%OP%"=="14" goto MEDIDA
 if "%OP%"=="0" exit /b 0
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:TESTES
-cls
-echo.
-echo   As cinco suites. Cada uma imprime "N passou, M falhou" no fim.
-echo   Qualquer FALHA aparece em vermelho no texto, com o nome do que falhou.
-echo.
-for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests) do (
-  echo   ---------------- %%S ----------------
-  "%GODOT%" --headless --path . res://tests/%%S.tscn
-  echo.
-)
-echo.
-echo   Somando as cinco: o esperado e 1169 e ZERO falhas.
-pause
+:JOGAR
+"%GODOT%" --path .
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:POLIMENTO
+:CAMERA
 cls
 echo.
-echo   Gerando a folha de polimento (perfil, ampliada 5x)...
+echo   CAMERA (ajuste de 24/09). Voce joga uma batalha.
 echo.
-"%GODOT%" --headless --path . res://tools/FolhaPolimento.tscn -- --vista perfil --zoom 5
-echo.
-echo   Abrindo. O que olhar:
-echo     - a linha horizontal e o chao: os dezesseis pisam nela
-echo     - a altura das cabecas: fecham, MENOS a Vicent
-echo     - o contorno: sem cacos soltos e sem franja de compressao
-echo.
-if exist "capturas\folha_polimento.png" start "" "capturas\folha_polimento.png"
-pause
-goto MENU
-
-rem ---------------------------------------------------------------------------
-:ANIMACAO
-cls
-echo.
-echo   Gerando a folha de animacao...
-echo.
-"%GODOT%" --headless --path . res://tools/FolhaGolpe.tscn -- --vista perfil --zoom 4
-echo.
-echo   O texto acima conta, por heroi, quantas IMAGENS distintas cada gesto
-echo   tem. O esperado agora:
-echo.
-echo       golpe    2/5   (esperado - cinco tempos, duas celulas de arte)
-echo       magia    4/4
-echo       dano     2/2
-echo       vitoria  2/2
-echo.
-echo   "golpe 2/5" NAO e defeito: a animacao e de quadro segurado.
-echo   O que era defeito, e sumiu, era dano 1 e vitoria 1.
-echo.
-if exist "capturas\folha_golpe.png" start "" "capturas\folha_golpe.png"
-pause
-goto MENU
-
-rem ---------------------------------------------------------------------------
-:ELENCO
-cls
-echo.
-"%GODOT%" --headless --path . res://tools/FolhaElenco.tscn
-echo.
-if exist "capturas\folha_elenco.png" start "" "capturas\folha_elenco.png"
-pause
-goto MENU
-
-rem ---------------------------------------------------------------------------
-:JOGO
-cls
-echo.
-echo   ================================================================
-echo    O QUE OLHAR NESTA BATALHA
-echo   ================================================================
-echo.
-echo    1. GANHE a batalha e olhe a comemoracao.
-echo       Antes era um boneco parado tres segundos. Agora ele ergue,
-echo       assenta duas vezes e sustenta.
-echo.
-echo    2. LEVE dano e olhe a reacao.
-echo       Antes o "segundo quadro mais brando" era o primeiro de novo.
-echo.
-echo    3. Deixe um GUARDIAO DE PEDRA inimigo sem ninguem ao alcance.
-echo       Ele agora se blinda. Antes a habilidade estava no menu dele e
-echo       era escolhida zero vezes em 40 batalhas.
-echo.
-echo    4. No ACAMPAMENTO, abra a arvore de habilidades de alguem.
-echo       Agora e a arvore DAQUELA PESSOA, nao mais a roda generica de
-echo       tres trilhas. Troque de personagem e confira que a arvore muda.
-echo       Compre nos e olhe a ficha: os numeros e as habilidades mudam.
-echo.
-echo    5. No ACAMPAMENTO, clique em "Mapa do mundo".
-echo       Botao novo, AO LADO de "Comecar a batalha" e nao no lugar dele.
-echo       Escolha uma regiao: a batalha acontece no campo que voce clicou.
-echo       Esc no mapa devolve ao acampamento.
+echo   O QUE CONFERIR
+echo   - PARE de mexer por um minuto: a camera tem de ficar EXATAMENTE onde
+echo     voce deixou. Antes, com seis segundos parado, ela saia passeando
+echo     sozinha - trocava o que olhava, subia, descia e se afastava;
+echo   - ela nao gira em situacao nenhuma;
+echo   - Shift+setas deslizam a vista, a roda do mouse aproxima e afasta,
+echo     C centraliza em quem esta na vez;
+echo   - afaste a roda ate o fim: o campo inteiro aparece e a lente NAO
+echo     recua para tras das ruinas. Antes ela ia parar atras da pedra.
 echo.
 pause
 "%GODOT%" --path .
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:SIMULACAO
+:PERNAS
 cls
 echo.
-echo   Rodando 40 batalhas sem interface. Demora alguns minutos.
-echo   No fim sai a contagem do que a IA OFERECEU e do que ela ESCOLHEU.
-echo   Habilidade com "oferecida N, escolhida 0" e habilidade que nao existe
-echo   na pratica.
+echo   CAMINHADA E CORRIDA. Voce anda numa cidade.
 echo.
-"%GODOT%" --headless --path . res://tools/Simulacao.tscn
+echo   O QUE CONFERIR
+echo   - o pe NAO desliza: a passada casa com a distancia andada;
+echo   - as pernas se mexem de verdade, com oito desenhos por volta;
+echo   - SEGURE a seta: depois de uma casa o grupo passa a CORRER, com
+echo     ciclo proprio - nao e a caminhada acelerada;
+echo   - solte: tem um quadro de freio antes de parar.
 echo.
+echo   Onze herois ja usam a corrida desenhada pelo Codex. Niwa, Lucca,
+echo   Leo, Ronin e MV ainda nao: o desenho que chegou nao era o mesmo
+echo   personagem da caminhada, e o pedido de correcao ja foi escrito.
+echo.
+pause
+"%GODOT%" --path . -- --demo-tela vila --demo-vila ravena_praca
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:FICHA
+cls
+echo.
+echo   A FICHA DA BATALHA, no rodape a esquerda.
+echo.
+echo   O QUE CONFERIR
+echo   - ficaram: retrato, nome, nivel, classe, EXP, HP e Anima;
+echo   - sumiram: ATQ, DEF, MOV e ALC, como voce pediu.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:VITORIA
+cls
+echo.
+echo   TELA DE VITORIA. A maquina joga a batalha inteira; voce so assiste
+echo   ate o fim.
+echo.
+echo   O QUE CONFERIR
+echo   - quando o campo fica limpo, a faixa de VITORIA aparece com a EXP e
+echo     o espolio e FICA NA TELA. Ela nao sai sozinha;
+echo   - ela so fecha quando voce apertar Enter ou clicar, e a propria
+echo     tela diz isso.
+echo.
+pause
+"%GODOT%" --path . -- --demo-auto
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:BILL
+cls
+echo.
+echo   BILL E LUCCA (as regressoes que voce achou). Voce joga.
+echo.
+echo   O QUE CONFERIR
+echo   - BILL: nenhuma habilidade dele cura. Ele da GUARDA, e a vida do
+echo     aliado nao sobe. A cura vinha de um item de kit que entrava por
+echo     fora da regra e escapava do teste;
+echo   - REGER: continua o unico que cura de verdade;
+echo   - LUCCA: abra o menu dele. Tem de ter as invocacoes mais o Atacar,
+echo     e nada alem disso. Ele chega com o Duende desde o comeco.
+echo.
+pause
+"%GODOT%" --path . -- --grupo Bill,Reger,Lucca,Niwa
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:PREPARACAO
+cls
+echo.
+echo   A TELA DE PREPARACAO, antes da luta (o "escolher quem comeca").
+echo.
+echo   O QUE CONFERIR
+echo   - a lista NAO sai mais em ordem alfabetica: sai na ordem da VEZ;
+echo   - cada linha mostra a posicao (1o, 2o...) e a PRESTEZA;
+echo   - o cabecalho diz que a vez sai da Presteza;
+echo   - andar com as setas NAO muda a ordem de ninguem. Antes parecia
+echo     que mudava, e era so a tela prometendo o que nao existia.
+echo.
+pause
+"%GODOT%" --path . -- --demo-tela preparacao
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:CURA
+cls
+echo.
+echo   ITEM DE CURA (decisao sua de 23/09). Voce joga contra os
+echo   Salteadores, que sao uma das familias que bebe frasco.
+echo.
+echo   O QUE CONFERIR
+echo   - o frasco cura POUCO: no maximo 55%% do que a magia do Reger
+echo     devolve naquele momento. A Erva caiu de 90 para 28;
+echo   - o item so alcanca quem esta AO LADO; a magia do Reger cruza o
+echo     campo. E a diferenca que mais se sente;
+echo   - a provisao agora cura 25, e nao e mais gasta para viajar;
+echo   - INIMIGO tambem bebe, e so abaixo de 35%% de vida. Golem, eco,
+echo     wyrm e fungo nao usam item: nao tem mao nem boca para isso.
+echo.
+pause
+"%GODOT%" --path . -- --grupo Reger,Bill,Niwa,Alan --familia "Salteadores da Enseada"
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:MUNDO
+cls
+echo.
+echo   MAPA-MUNDI ANDADO. Acabou o clique nas linhas entre cidades.
+echo.
+echo   Setas / WASD / controle   andar     Enter   entrar no lugar
+echo.
+echo   O QUE CONFERIR
+echo   - o boneco do heroi anda pela pintura do mapa;
+echo   - cidade e masmorra sao pontos: chegue perto e confirme;
+echo   - a barca e o salvo-conduto continuam mandando aonde da para ir;
+echo   - a provisao NAO e mais gasta para viajar.
+echo.
+pause
+"%GODOT%" --path . -- --demo-tela mundo --mundo-livre
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:MASMORRA
+cls
+echo.
+echo   Setas / WASD andar   Enter lutar ou abrir bau   Esc sair
+echo.
+echo   O QUE CONFERIR
+echo   - salas, corredores, bifurcacoes e a sala do chefe no fundo;
+echo   - uns bichos guardam parados, outros patrulham uma rota;
+echo   - encostar OU apertar Enter de frente comeca a batalha NO PROPRIO
+echo     mapa; vencida, o grupo volta para a mesma casa e o bicho some;
+echo   - os 4 baus abrem com Enter e ficam abertos;
+echo   - nenhum bicho nasce perto da entrada.
+echo.
+echo    [1] Santuario das Raizes      [2] Observatorio das Mares
+echo    [3] Necropole das Areias      [4] Forja sob a Geleira
+echo    [5] Cidadela do Coracao de Cinza
+echo.
+set "MA="
+set /p "MA=   Qual? "
+if "%MA%"=="1" set "LUGAR=santuario_raizes"
+if "%MA%"=="2" set "LUGAR=observatorio_mares"
+if "%MA%"=="3" set "LUGAR=necropole_areias"
+if "%MA%"=="4" set "LUGAR=forja_geleira"
+if "%MA%"=="5" set "LUGAR=cidadela_cinza"
+if not defined LUGAR goto MENU
+"%GODOT%" --path . -- --demo-tela vila --demo-vila %LUGAR%
+set "LUGAR="
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:CIDADE
+cls
+echo.
+echo   CIDADE DENSA, no padrao de Arc the Lad III.
+echo.
+echo   O QUE CONFERIR
+echo   - rua estreita, do tamanho de uma casa, e becos entre elas;
+echo   - casas coladas, com telhado em duas alturas;
+echo   - praca no meio, e barril, caixa, banca e lampiao pela rua;
+echo   - o jeito da cidade continua o mesmo: futurista com medieval.
+echo.
+echo    [1] Pomar Alto   [2] Ravena   [3] Porto Aurora   [4] Oasis de Tamara
+echo.
+set "CI="
+set /p "CI=   Qual? "
+if "%CI%"=="1" set "VI=pomar_alto"
+if "%CI%"=="2" set "VI=ravena_praca"
+if "%CI%"=="3" set "VI=porto_aurora"
+if "%CI%"=="4" set "VI=oasis_tamara"
+if not defined VI goto MENU
+"%GODOT%" --path . -- --demo-tela vila --demo-vila %VI%
+set "VI="
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:CIDADES_FOTO
+cls
+echo.
+echo   As 16 cidades do mundo, todas na MESMA escala, para voce decidir o
+echo   nivel de cada uma e quais terao loja.
+echo.
+echo   Escreva a sua decisao no LEIA-ME.txt da pasta, nas linhas
+echo   "nivel: ____" e "loja: ____".
+echo.
+pause
+if exist "capturas\cidades_do_mundo\TODAS.png" start "" "capturas\cidades_do_mundo\TODAS.png"
+start "" "capturas\cidades_do_mundo"
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:SUITES
+cls
+echo.
+echo   As sete suites. Cada uma termina com "N passou, M falhou".
+echo   O que importa e o ZERO em falhou. Se o numero de passou CAIR muito,
+echo   nao e teste a menos: e arquivo que nao compila.
+echo.
+for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests) do (
+  echo   ---------------- %%S ----------------
+  "%GODOT%" --headless --path . res://tests/%%S.tscn 2>nul | findstr /C:"passou" /C:"FALHA"
+  echo.
+)
 pause
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:OUTRAS
+:MEDIDA
 cls
 echo.
-echo   As poses de evento - erra, corre, sobe, cai...
-"%GODOT%" --headless --path . res://tools/FolhaEventos.tscn
-if exist "capturas\folha_eventos.png" start "" "capturas\folha_eventos.png"
+echo   A maquina faz TODO MUNDO andar de verdade a 60 quadros por segundo
+echo   e mede, quadro a quadro, se o pe escorrega no chao.
+echo.
+echo   O que olhar no fim: a conta de unidades e ZERO falha.
+echo.
+pause
+"%GODOT%" --headless --path . --fixed-fps 60 res://tools/ConfereCaminhada.tscn 2>nul
 echo.
 pause
 goto MENU

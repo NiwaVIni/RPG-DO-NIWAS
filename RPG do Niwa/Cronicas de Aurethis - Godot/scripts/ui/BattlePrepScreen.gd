@@ -150,7 +150,19 @@ func _montar() -> void:
 func abrir(l: PartyLoadout) -> void:
 	_loadout = l
 	_nomes.clear()
-	for n in l.ordem:
+	## A lista sai na ORDEM DA VEZ, e não na ordem em que o grupo foi montado.
+	##
+	## O cliente jogou em 23/09/2026 e disse que "dá para escolher quem começa".
+	## Não dava: esta tela nunca reordenou nada (as teclas são ↑↓, Esc e Enter),
+	## e a vez sempre saiu da velocidade (`TacticsBattle._nova_rodada`). O que
+	## havia era uma tela PROMETENDO escolha — a lista vinha em ordem
+	## alfabética, com a primeira linha destacada em azul e a Presteza nem
+	## aparecendo, então mover o cursor lia como escolher quem abre a luta.
+	##
+	## Agora a primeira linha É quem começa, e a ordem aqui é a mesma regra do
+	## motor: mais ágil antes, empate pelo nome. Uma tela que mostra a verdade
+	## não precisa avisar que não se pode mexer nela.
+	for n in _na_ordem_da_vez(l):
 		_nomes.append(String(n))
 	if _nomes.is_empty():
 		## Sem ninguém não há o que preparar; deixar a tela aberta e vazia
@@ -243,12 +255,29 @@ func _unidade(nome: String) -> TacticalUnit:
 	return _loadout.unidade(nome)
 
 
+## Quem age antes de quem, pela mesma conta do motor. Ver `_montar_lista` para o
+## porquê de esta tela não listar na ordem do acampamento.
+func _na_ordem_da_vez(l: PartyLoadout) -> Array[String]:
+	var saida: Array[String] = []
+	for n: Variant in l.ordem:
+		saida.append(String(n))
+	var agi := {}
+	for n2: String in saida:
+		agi[n2] = l.unidade(n2).agi
+	saida.sort_custom(func(a: String, b: String) -> bool:
+		if is_equal_approx(float(agi[a]), float(agi[b])):
+			return a < b
+		return float(agi[a]) > float(agi[b]))
+	return saida
+
+
 ## --- Atualização -------------------------------------------------------------
 
 func _atualizar() -> void:
 	if _loadout == null or _nome() == "":
 		return
-	_sub.text = "Nível %d · %d em campo" % [_loadout.nivel, _nomes.size()]
+	_sub.text = "Nível %d · %d em campo · a vez sai da %s" % [_loadout.nivel,
+		_nomes.size(), NodeCatalog.nome_de_atributo("agi")]
 	## O texto inteiro no tooltip: os dois rótulos são elididos, e elidir só é
 	## honesto se o que foi cortado puder ser recuperado.
 	_sub.tooltip_text = _sub.text
@@ -318,14 +347,21 @@ func _linha(i: int) -> PanelContainer:
 	## então a mínima de uma linha só subia intacta até a tela. Com dezesseis
 	## pessoas e um nome comprido entre elas, a tela media 685 px de largura numa
 	## janela de 540 e vazava a borda direita com o rodapé junto.
-	v.add_child(TelaEstilo.rotulo_linha(nome, int(15.0 * _escala),
+	## "1º" na frente do nome: é o que responde, sem texto de ajuda, a pergunta
+	## que o jogador estava fazendo à tela — quem começa.
+	v.add_child(TelaEstilo.rotulo_linha("%dº  %s" % [i + 1, nome], int(15.0 * _escala),
 		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO))
 	v.add_child(TelaEstilo.rotulo_linha(u.role_name, int(11.0 * _escala),
 		TelaEstilo.TEXTO_FRACO))
 	var n := NodeCatalog.nome_de_atributo
+	## A PRESTEZA entra na linha porque é ela que decide a ordem, e era o único
+	## número da fila que a tela não mostrava. O Movimento saiu daqui e continua
+	## no detalhe, à direita: a linha tem lugar para quatro números, e entre
+	## "anda 4 casas" e "age antes de todo mundo" quem manda na leitura desta
+	## tela é o segundo.
 	v.add_child(TelaEstilo.rotulo_linha("%s %d · %s %d · %s %d · %s %d" % [
 		n.call("mhp"), int(u.max_hp), n.call("atk"), int(u.atk),
-		n.call("def"), int(u.def), n.call("mobilidade"), u.move_range],
+		n.call("def"), int(u.def), n.call("agi"), int(u.agi)],
 		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
 	return linha
