@@ -1126,14 +1126,104 @@ const TEMPOS_DA_VITORIA: Array[Dictionary] = [
 ]
 
 
+## Quanto cada uma das duas poses do PÓDIO fica na tela, no laço que segura o
+## fim da comemoração. Ritmo de respiração, e não de gesto: o gesto já aconteceu.
+const PODIO_A := 0.95
+const PODIO_B := 0.55
+
+var _tw_festa: Tween = null
+var _tw_podio: Tween = null
+
+
 ## Comemoração de vitória, para a cena chamar no fim.
-func comemorar() -> void:
-	var tw := create_tween()
-	for passo: Dictionary in TEMPOS_DA_VITORIA:
-		var qual := String(passo["pose"])
-		var quanto := float(passo["seg"])
-		tw.tween_callback(func() -> void: definir_pose(qual, quanto))
-		tw.tween_interval(quanto)
+##
+## Cada herói tem a SUA (`ComemoracoesDosHerois`, 24/09/2026). Quem não tem —
+## os bichos, e qualquer arquétipo novo — cai na tabela antiga, que continua
+## valendo e continua servindo de rede.
+##
+## `fx_pai` é o nó em que os efeitos nascem. Sem ele a coreografia roda sem
+## efeito nenhum, e é assim que a medição a roda: o que se cobra lá é a ordem
+## dos desenhos, e não o brilho.
+func comemorar(fx_pai: Node3D = null) -> void:
+	if _tw_festa != null and _tw_festa.is_valid():
+		_tw_festa.kill()
+	if _tw_podio != null and _tw_podio.is_valid():
+		_tw_podio.kill()
+	var arq := _arquetipo_do_ciclo()
+	if not ComemoracoesDosHerois.tem(arq):
+		_tw_festa = create_tween()
+		for passo: Dictionary in TEMPOS_DA_VITORIA:
+			var qual := String(passo["pose"])
+			var quanto := float(passo["seg"])
+			_tw_festa.tween_callback(func() -> void: definir_pose(qual, quanto))
+			_tw_festa.tween_interval(quanto)
+		return
+	var cor := ComemoracoesDosHerois.cor(arq)
+	_tw_festa = create_tween()
+	for passo: Dictionary in ComemoracoesDosHerois.passos(arq):
+		_encenar_passo(_tw_festa, passo, cor, fx_pai)
+	var duplas := ComemoracoesDosHerois.podio(arq)
+	_tw_festa.tween_callback(func() -> void: _laco_do_podio(duplas))
+
+
+## Um passo da coreografia: troca a vista e a pose de uma vez, e leva o corpo
+## até o deslocamento pedido e de volta dentro do próprio passo.
+##
+## A ida dura 45% e a volta 55%: chegar mais rápido do que voltar é o que faz o
+## gesto ter ATAQUE. Invertido, todo passo lê como o boneco sendo puxado.
+func _encenar_passo(tw: Tween, passo: Dictionary, cor: Color, fx_pai: Node3D) -> void:
+	var pose := String(passo["pose"])
+	var seg := float(passo["seg"])
+	var vista := String(passo.get("vista", ""))
+	var sobe := float(passo.get("sobe", 0.0))
+	var lado := float(passo.get("lado", 0.0))
+	var esmaga: Vector2 = passo.get("esmaga", Vector2.ONE)
+	var efeito := String(passo.get("fx", ""))
+	var brilho := float(passo.get("brilho", 0.0))
+	var mantem := bool(passo.get("mantem", false))
+	tw.tween_callback(func() -> void:
+		if vista != "" and unidade != null:
+			unidade.facing = ComemoracoesDosHerois.FACING_DA_VISTA[vista]
+		## Segura um pouco MAIS que o passo: se a prisão vencer antes do passo
+		## seguinte começar, `_atualizar_pose` devolve o parado por um quadro, e
+		## um quadro de parado no meio de um gesto é um pisca.
+		definir_pose(pose, seg + 0.05)
+		if brilho > 0.0:
+			_flash = brilho
+		if efeito != "" and fx_pai != null:
+			BattleFX.comemoracao(fx_pai, base_no_chao(), cor, efeito))
+	var alvo := Vector3(_lado_da_tela() * lado, sobe, 0.0)
+	tw.tween_property(self, "_empurrao", alvo, seg * 0.45) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "_esmaga", esmaga, seg * 0.45) 		.set_trans(Tween.TRANS_SINE)
+	if mantem:
+		## O passo que MANTÉM não devolve o corpo ao chão: é assim que o salto do
+		## Bill vira um arco só, e não dois pulinhos emendados.
+		tw.tween_interval(seg * 0.55)
+		return
+	tw.tween_property(self, "_empurrao", Vector3.ZERO, seg * 0.55) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(self, "_esmaga", Vector2.ONE, seg * 0.55) 		.set_trans(Tween.TRANS_SINE)
+
+
+## Para que lado da TELA o corpo avança. Sempre no eixo horizontal, nunca em
+## direção à lente: com billboard cheio, andar para a câmera só faz o boneco
+## crescer, e crescer não é gesto.
+func _lado_da_tela() -> float:
+	return -1.0 if unidade != null and unidade.facing.x < 0 else 1.0
+
+
+## O laço que segura o fim: duas poses alternando até a tela de vitória fechar.
+func _laco_do_podio(duplas: Array) -> void:
+	if duplas.size() < 2:
+		return
+	var a := String(duplas[0])
+	var b := String(duplas[1])
+	_empurrao = Vector3.ZERO
+	_esmaga = Vector2.ONE
+	_tw_podio = create_tween().set_loops()
+	_tw_podio.tween_callback(func() -> void: definir_pose(a, PODIO_A + 0.05))
+	_tw_podio.tween_interval(PODIO_A)
+	_tw_podio.tween_callback(func() -> void: definir_pose(b, PODIO_B + 0.05))
+	_tw_podio.tween_interval(PODIO_B)
 
 
 ## Entrada em campo de quem chega com a batalha já em curso.

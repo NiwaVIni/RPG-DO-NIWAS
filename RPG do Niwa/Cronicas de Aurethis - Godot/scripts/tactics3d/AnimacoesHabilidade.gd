@@ -128,6 +128,12 @@ static func familia_de_desenho(s: TacticalSkill, arma: String) -> String:
 	if s.fx == "escudo":
 		return "limpeza_escudo" if s.limpa else "escudo"
 	if s.fx == "apoio":
+		## A PRESSA desenha como BÊNÇÃO (Fada, 24/09/2026): o anel e as faíscas
+		## saem do corpo para fora, que é a leitura de quem vai andar na frente.
+		## Sem esta linha ela caía no "apoio" genérico, que não tem desenho — e a
+		## folha continuava contando a habilidade velha.
+		if s.condicao == "pressa":
+			return "bencao"
 		return s.condicao if s.condicao in ["bencao", "foco"] else "apoio"
 	return "golpe_magico" if s.tipo == "magico" else "golpe_fisico"
 

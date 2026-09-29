@@ -194,6 +194,11 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	## A resistencia entra por ultimo, sobre o total ja formado. Aplicar antes
 	## faria o piso de dano minimo apagar a diferenca entre resistir e nao.
 	bruto *= g.fator_elemental
+	## E a REDUCAO (Proteção e Barreira, 24/09/2026) entra na mesma fila, pelo
+	## mesmo motivo: ela é um corte sobre o dano JÁ FORMADO. Escrita como bônus
+	## de defesa, ela cortaria uma fração diferente contra cada inimigo — medido:
+	## de ×2,20 a ×5,15 de Guarda para dar os mesmos 50%.
+	bruto *= Condicoes.fator_de_reducao(alvo, magico)
 	g.dano = maxf(DANO_MINIMO, round(bruto))
 
 	## Sede (Léo) e Rapina (Alan) leem o dano JÁ FORMADO. Calcular sobre o
@@ -278,7 +283,9 @@ static func dano_esperado(grid: BattleGrid, atacante: TacticalUnit,
 	var defesa := alvo.mdf if magico else alvo.def
 	if alvo.tem_traco(Identidades.MURALHA) and not alvo.andou:
 		defesa *= 1.40
-	var bruto := ofensa * poder - defesa * PESO_DEFESA
+	## A mesma REDUCAO da conta de verdade, aqui na prévia: se as duas
+	## discordarem, a IA passa a decidir com um número que a batalha não usa.
+	var bruto := (ofensa * poder - defesa * PESO_DEFESA) * Condicoes.fator_de_reducao(alvo, magico)
 
 	var alt := vantagem_altura(grid, atacante, alvo)
 	if atacante.tem_traco(Identidades.VENTO):

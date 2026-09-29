@@ -208,7 +208,22 @@ func _nova_rodada() -> void:
 			vivos_agora.append(u)
 	## Mais ágil age antes. Empate resolve pelo nome, para a ordem ser estável
 	## entre execuções e os testes não ficarem à mercê de ordenação instável.
+	##
+	## A PRESSA (Fada, cliente 24/09/2026) entra ANTES da velocidade, e não como
+	## um empurrão nela: quem carrega a marca vai para a frente da fila inteira,
+	## e entre os apressados a ordem continua sendo a Presteza. É o que faz "o
+	## grupo age antes de todos os inimigos" acontecer de verdade.
+	##
+	## Foi assim, e não mexendo em AGI, porque mexer em AGI já foi medido neste
+	## projeto e não mudou nada: 17,6 turnos contra 17,6 em cem batalhas (ver a
+	## `lentidao` em `Condicoes`). A agilidade só ORDENA, e ordem é grossa demais
+	## para um empurrão percentual — então o jeito de mudar a ordem é mudar a
+	## ordem.
 	vivos_agora.sort_custom(func(a, b):
+		var a_corre: bool = a.tem_condicao("pressa")
+		var b_corre: bool = b.tem_condicao("pressa")
+		if a_corre != b_corre:
+			return a_corre
 		if a.agi == b.agi:
 			return a.unit_name < b.unit_name
 		return a.agi > b.agi)
@@ -530,6 +545,10 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 	## passagem, conjurar em cima do nada gastava MP, queimava o turno e devolvia
 	## lista vazia — e a cena, sem golpe nenhum para animar, nunca chegava a
 	## encerrar o turno. O jogo travava de vez.
+	## Quantos alvos devolveram a magia neste lançamento (ver o REFLEXO mais
+	## abaixo). Contado aqui fora porque a devolução é UM golpe, somado, e não
+	## um por alvo.
+	var refletidas := 0
 	var atingidos: Array[TacticalUnit] = []
 	for c in GridPathfinder.area(grid, centro, s.forma, s.tamanho):
 		var quem := grid.ocupante(c)
@@ -595,6 +614,21 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 		## clara o bastante para punir o jogador por um tile mal escolhido.
 		if mesmo_time and not s.fogo_amigo:
 			continue
+		## REFLEXO (Carbúnculo, cliente 24/09/2026). A regra aprovada, inteira:
+		##
+		## 1. só magia de DANO mirada em quem tem a marca — cura e apoio nem
+		##    chegam nesta altura da função;
+		## 2. reflete UMA vez: a devolução é resolvida direto contra quem lançou,
+		##    sem voltar por este caminho, então não há laço nem quando os dois
+		##    lados estão protegidos;
+		## 3. em área, cada protegido devolve a PARCELA dele, e as parcelas são
+		##    somadas num golpe só;
+		## 5. o protegido não sofre NADA daquela magia — nem a condição que ela
+		##    penduraria, porque o `continue` passa por cima das duas coisas.
+		if s.tipo == "magico" and alvo.tem_condicao("reflexo"):
+			refletidas += 1
+			aviso.emit("%s refletiu a magia de %s." % [alvo.unit_name, atual.unit_name])
+			continue
 		## RAJADA: `golpes` disparos de uma vez, cada um levando `poder/golpes`.
 		## A soma dos quatro e o dano da habilidade — o total nao mudou; o que
 		## mudou foi a estatistica, porque cada disparo rola o proprio acerto e o
@@ -633,6 +667,21 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 				s.condicao_turnos)
 		if s.rouba and acertou_algum:
 			_roubar(atual, alvo)
+
+	## E agora a magia refletida volta, num golpe só, contra quem a lançou.
+	##
+	## 4. o dano é RECALCULADO aqui, contra a defesa mágica de quem lançou, e não
+	##    copiado do que o protegido sofreria: copiar faria um mago frágil
+	##    refletido por um tanque devolver um número que não existe em lugar
+	##    nenhum da conta.
+	##
+	## O golpe entra em `saida` como qualquer outro, para a cena animar o número
+	## em cima do lançador — reflexo mudo é o jogador achando que o jogo errou.
+	if refletidas > 0 and atual.is_alive():
+		var devolvido := TacticalCombat.resolver(grid, atual, atual,
+			s.poder * float(refletidas), true, rng, s.elemento)
+		_aplicar(atual, devolvido)
+		saida.append(devolvido)
 
 	## A provocação vale mesmo que o golpe erre: ela é o GRITO, e não o corte.
 	## Errar a lâmina arremessada e por isso não puxar ninguém faria a jogada

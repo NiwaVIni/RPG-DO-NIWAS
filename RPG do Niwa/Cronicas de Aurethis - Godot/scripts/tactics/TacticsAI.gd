@@ -595,6 +595,14 @@ static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
 	## resolver o golpe de verdade. Era refeita aqui, por fora e pela metade, e
 	## a metade que faltava incluia o ELEMENTO: um inimigo de brasa pontuava
 	## alto contra quem é imune a brasa, gastava MP e recarga, e tirava zero.
+	## REFLEXO: lançar magia em quem está espelhado é bater em si mesmo, e a IA
+	## tem de enxergar isso (item 6 da regra aprovada em 24/09/2026). Nota
+	## NEGATIVA, e não zero: zero empataria com "não fazer nada", e num empate a
+	## unidade ainda poderia escolher a magia por vir antes na lista. Assim ela
+	## desvia de verdade — e o reflexo deixa de ser dano de graça para o jogador.
+	if magico and alvo.tem_condicao("reflexo"):
+		return -PESO_PODER_ATACAR
+
 	var bruto := TacticalCombat.dano_esperado(b.grid, u, alvo, poder, magico, elemento)
 	## Imune não vale nota nenhuma — nem a de aproximar, nem a de costas. Sem
 	## este zero, bater no imune continuaria ganhando de não bater.

@@ -35,6 +35,7 @@ echo    [5]  Tela de vitoria: so fecha quando VOCE mandar
 echo    [6]  Bill nao cura mais, e o Lucca tem as invocacoes
 echo    [7]  Preparacao: a lista sai na ordem da vez, pela Presteza
 echo    [8]  Item de cura: cura menos que a magia, e so do lado
+echo    [15] As quatro invocacoes de apoio do Lucca
 echo.
 echo    O MUNDO
 echo    [9]  Mapa-mundi andado, sem clique
@@ -65,6 +66,7 @@ if "%OP%"=="11" goto CIDADE
 if "%OP%"=="12" goto CIDADES_FOTO
 if "%OP%"=="13" goto SUITES
 if "%OP%"=="14" goto MEDIDA
+if "%OP%"=="15" goto APOIO
 if "%OP%"=="0" exit /b 0
 goto MENU
 
@@ -302,6 +304,30 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests Invoc
   echo.
 )
 pause
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:APOIO
+cls
+echo.
+echo   AS QUATRO INVOCACOES DE APOIO DO LUCCA (24/09). Voce joga com ele.
+echo.
+echo   Todas valem no GRUPO INTEIRO, sem mirar, por 3 turnos.
+echo.
+echo   O QUE CONFERIR
+echo   - CARBUNCULO: com ele aceso, a magia do inimigo VOLTA em quem
+echo     lancou, uma vez so, e quem estava protegido nao sofre nada. Repare
+echo     que o inimigo passa a EVITAR lancar magia em quem espelha;
+echo   - FADA: na rodada seguinte os quatro aliados agem ANTES de qualquer
+echo     inimigo. Olhe a fila de turnos mudar;
+echo   - GOLEM: o dano de ARMA que o grupo recebe cai pela metade;
+echo   - DUENDE: o dano de MAGIA cai pela metade. Ele nao deixa mais o
+echo     braco firme - trocou de efeito, como voce mandou;
+echo   - os precos subiram: o Duende era 8 de Anima e agora custa 26, com
+echo     quatro turnos de recarga.
+echo.
+pause
+"%GODOT%" --path . -- --grupo Lucca,Reger,Niwa,Alan
 goto MENU
 
 rem ---------------------------------------------------------------------------

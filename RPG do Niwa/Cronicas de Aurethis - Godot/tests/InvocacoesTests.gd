@@ -20,6 +20,10 @@ func _ready() -> void:
 	_teste_tabela_bate_com_o_manifesto()
 	_teste_roda_do_lucca_inteira_invoca()
 	_teste_kit_do_lucca_e_so_invocacao()
+	_teste_as_quatro_de_apoio_valem_no_grupo()
+	_teste_protecao_e_barreira_cortam_metade()
+	_teste_o_reflexo_devolve_uma_vez()
+	_teste_a_pressa_poe_o_grupo_na_frente()
 	_teste_nomes_trocados_pelo_cliente()
 	_teste_recortes()
 	_teste_placa_assenta_e_espelha()
@@ -166,6 +170,212 @@ func _teste_kit_do_lucca_e_so_invocacao() -> void:
 	var outro := UnitFactory.do_personagem("Niwa", 8)
 	_ok(not outro.skills.is_empty() and outro.skills[0].id == Identidades.assinatura("Niwa").id,
 		"e a Niwa continua com a assinatura dela na primeira linha")
+
+
+## --- As quatro de apoio (cliente, 24/09/2026) --------------------------------
+
+## As quatro deixaram de mirar area: valem no GRUPO INTEIRO, por tres turnos.
+func _teste_as_quatro_de_apoio_valem_no_grupo() -> void:
+	print("\n[as quatro de apoio pegam o grupo inteiro, sem mirar]")
+	var esperado := {
+		"lucca_ultimo_capitulo": ["protecao", 28.0, 4],
+		"lucca_chamado_duende": ["barreira", 26.0, 4],
+		"lucca_chamado_carbunculo": ["reflexo", 34.0, 5],
+		"lucca_erro_util": ["pressa", 24.0, 4],
+	}
+	var erradas: Array[String] = []
+	for id: String in esperado:
+		var s := TacticalSkill.criar(NodeCatalog.habilidade_do_grid(id))
+		var quer: Array = esperado[id]
+		if s.condicao != String(quer[0]):
+			erradas.append("%s pendura %s" % [id, s.condicao])
+		if not is_equal_approx(s.custo_mp, float(quer[1])) or s.recarga != int(quer[2]):
+			erradas.append("%s custa %d/rec %d" % [id, int(s.custo_mp), s.recarga])
+		if s.forma != "grupo" or s.alcance_max != 0:
+			erradas.append("%s ainda mira (%s, alc %d)" % [id, s.forma, s.alcance_max])
+	_ok(erradas.is_empty(), "as quatro pegam o grupo, com o preco aprovado%s" % (
+		"" if erradas.is_empty() else " — " + ", ".join(erradas)))
+
+	## E no campo: conjurada de um canto, a condicao cai em TODO aliado, por
+	## longe que ele esteja — e em nenhum inimigo.
+	var b := TacticsBattle.new(21)
+	var lucca := UnitFactory.do_personagem("Lucca", 20, _rede_cheia("Lucca"))
+	var longe := UnitFactory.do_personagem("Leo", 20)
+	var bicho := UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Comum.tres") as EnemyData)
+	b.iniciar("vaelthar", [lucca, longe], [bicho])
+	b.grid.colocar(lucca, Vector2i(1, 1))
+	b.grid.colocar(longe, Vector2i(9, 7))
+	b.grid.colocar(bicho, Vector2i(5, 5))
+	b.atual = lucca
+	lucca.iniciar_turno()
+	lucca.mp = lucca.max_mp
+	b.fase = TacticsBattle.Fase.MENU
+	var golem := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("lucca_ultimo_capitulo"))
+	b.usar_habilidade(golem, lucca.cell)
+	_ok(lucca.tem_condicao("protecao") and longe.tem_condicao("protecao"),
+		"o Golem protege quem conjurou e quem estava no outro canto")
+	_ok(not bicho.tem_condicao("protecao"), "e nao protege o inimigo")
+
+
+## Protecao e Barreira cortam METADE do dano, de verdade — e cada uma so corta
+## a metade dela.
+func _teste_protecao_e_barreira_cortam_metade() -> void:
+	print("\n[Protecao corta o fisico pela metade; Barreira, o magico]")
+	var b := TacticsBattle.new(7)
+	var alvo := UnitFactory.do_personagem("Leo", 16)
+	var bruto := UnitFactory.do_inimigo(
+		load("res://data/enemies/Colosso_Elite.tres") as EnemyData)
+	b.iniciar("vaelthar", [alvo], [bruto])
+	b.grid.colocar(alvo, Vector2i(4, 4))
+	b.grid.colocar(bruto, Vector2i(4, 5))
+
+	var fis_antes := TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, false)
+	var mag_antes := TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, true)
+	alvo.aplicar_condicao("protecao", 0.0)
+	var fis_prot := TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, false)
+	var mag_prot := TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, true)
+	## Um ponto de folga: o dano e arredondado no fim da conta, entao a metade de
+	## um numero impar cai meio ponto acima. Exigir igualdade exata aqui seria
+	## reprovar a aritmetica, e nao o efeito.
+	_ok(absf(fis_prot - fis_antes * 0.5) <= 1.0,
+		"com Protecao o dano fisico cai a metade (%d -> %d)" % [int(fis_antes), int(fis_prot)])
+	_ok(is_equal_approx(mag_prot, mag_antes),
+		"e o magico nao muda (%d -> %d)" % [int(mag_antes), int(mag_prot)])
+
+	alvo.limpar_condicoes(false)
+	alvo.aplicar_condicao("barreira", 0.0)
+	_ok(absf(TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, true)
+		- mag_antes * 0.5) <= 1.0, "com Barreira o magico cai a metade")
+	_ok(is_equal_approx(TacticalCombat.dano_esperado(b.grid, bruto, alvo, 1.0, false),
+		fis_antes), "e o fisico nao muda")
+
+	## E AGORA A CONTA DE VERDADE, que e o que o jogador sente.
+	##
+	## As assercoes acima usam `dano_esperado`, que e a PREVIA — a conta que a IA
+	## consulta. Elas passavam inteiras mesmo com a reducao arrancada de
+	## `resolver`, o golpe de verdade: o efeito podia estar morto em batalha e o
+	## teste dizia que estava tudo bem. Com a mesma semente, o sorteio e o mesmo
+	## dos dois lados, entao o que sobra na diferenca e a reducao.
+	alvo.limpar_condicoes(false)
+	var semente := RandomNumberGenerator.new()
+	semente.seed = 4242
+	var cheio_real := TacticalCombat.resolver(b.grid, bruto, alvo, 1.0, false, semente).dano
+	alvo.aplicar_condicao("protecao", 0.0)
+	semente.seed = 4242
+	var meio_real := TacticalCombat.resolver(b.grid, bruto, alvo, 1.0, false, semente).dano
+	_ok(cheio_real > 2.0 and absf(meio_real - cheio_real * 0.5) <= 1.0,
+		"e no golpe DE VERDADE tambem: %d vira %d" % [int(cheio_real), int(meio_real)])
+	alvo.limpar_condicoes(false)
+
+	## A metade tem de valer contra QUALQUER inimigo — foi por isso que ela nao
+	## pode ser um bonus de Guarda: medido, a Guarda que corta 50% varia de x2,20
+	## a x5,15 conforme quem bate.
+	var fora: Array[String] = []
+	for id: String in ["Eco_Comum", "Capanga_de_Porao", "Ysbra_a_Wyrm_Branca"]:
+		var outro := UnitFactory.do_inimigo(
+			load("res://data/enemies/%s.tres" % id) as EnemyData)
+		b.grid.colocar(outro, Vector2i(3, 4))
+		alvo.limpar_condicoes(false)
+		var cheio := TacticalCombat.dano_esperado(b.grid, outro, alvo, 1.0, true)
+		alvo.aplicar_condicao("barreira", 0.0)
+		var meio := TacticalCombat.dano_esperado(b.grid, outro, alvo, 1.0, true)
+		## Quem ja bate no PISO de dano nao tem metade para cortar: metade de um
+		## e um. Medir isso seria medir o piso, e nao a reducao.
+		if cheio <= TacticalCombat.DANO_MINIMO + 1.0:
+			b.grid.remover(outro)
+			continue
+		if absf(meio - cheio * 0.5) > 1.0:
+			fora.append("%s: %d de %d" % [id, int(meio), int(cheio)])
+		b.grid.remover(outro)
+	_ok(fora.is_empty(), "e e sempre metade, contra qualquer um%s" % (
+		"" if fora.is_empty() else " — " + ", ".join(fora)))
+
+
+## O reflexo devolve a magia a quem lancou, uma vez so, e o protegido nao sofre.
+func _teste_o_reflexo_devolve_uma_vez() -> void:
+	print("\n[o reflexo devolve a magia, e o protegido nao sofre nada]")
+	var b := TacticsBattle.new(9)
+	var heroi := UnitFactory.do_personagem("Leo", 16)
+	var outro := UnitFactory.do_personagem("Lu", 16)
+	var mago := UnitFactory.do_inimigo(
+		load("res://data/enemies/Eco_Elite.tres") as EnemyData)
+	b.iniciar("vaelthar", [heroi, outro], [mago])
+	b.grid.colocar(heroi, Vector2i(4, 4))
+	b.grid.colocar(outro, Vector2i(5, 4))
+	b.grid.colocar(mago, Vector2i(4, 6))
+	heroi.aplicar_condicao("reflexo", 0.0)
+	outro.aplicar_condicao("reflexo", 0.0)
+
+	var magia: TacticalSkill = null
+	for s: TacticalSkill in Bestiario.habilidades_de(mago.source as EnemyData):
+		if s.tipo == "magico" and s.area_ativa():
+			magia = s
+	if magia == null:
+		magia = TacticalSkill.criar(TacticalSkillbook.MAGIAS["estouro_arcano"])
+	b.atual = mago
+	mago.iniciar_turno()
+	mago.mp = mago.max_mp
+	b.fase = TacticsBattle.Fase.MENU
+	var vida_heroi := heroi.hp
+	var vida_outro := outro.hp
+	var vida_mago := mago.hp
+	b.usar_habilidade(magia, heroi.cell)
+
+	_ok(is_equal_approx(heroi.hp, vida_heroi) and is_equal_approx(outro.hp, vida_outro),
+		"nenhum dos dois protegidos perdeu vida")
+	_ok(mago.hp < vida_mago, "e quem lancou levou o proprio golpe (%d -> %d)" % [
+		int(vida_mago), int(mago.hp)])
+	_ok(not mago.tem_condicao("reflexo"), "a devolucao nao pendura reflexo em ninguem")
+
+	## Reflexo contra reflexo NAO pode virar laco: quem lancou tambem esta
+	## espelhado, e a magia devolvida para nao voltar de novo.
+	mago.aplicar_condicao("reflexo", 0.0)
+	## A magia entrou em recarga no primeiro lancamento: gira o relogio ate ela
+	## voltar, senao o que este teste mediria era a recarga, e nao o reflexo.
+	for _volta in range(8):
+		mago.iniciar_turno()
+	mago.mp = mago.max_mp
+	b.fase = TacticsBattle.Fase.MENU
+	var antes := mago.hp
+	b.usar_habilidade(magia, heroi.cell)
+	_ok(mago.hp < antes, "com os dois lados espelhados, a magia volta UMA vez e para")
+
+	## E a IA enxerga: lancar magia em quem espelha e bater em si mesmo.
+	_ok(TacticsAI._nota_golpe(b, mago, heroi, 1.0, true) < 0.0,
+		"a IA da nota negativa a magia em quem tem reflexo")
+	_ok(TacticsAI._nota_golpe(b, mago, heroi, 1.0, false) >= 0.0,
+		"e continua batendo nele no fisico, que o reflexo nao pega")
+
+
+## A pressa poe o grupo inteiro na frente da fila, por UMA rodada.
+func _teste_a_pressa_poe_o_grupo_na_frente() -> void:
+	print("\n[com Pressa, o grupo age antes de todos os inimigos]")
+	var b := TacticsBattle.new(3)
+	var lento := UnitFactory.do_personagem("Leo", 10)
+	var bicho := UnitFactory.do_inimigo(
+		load("res://data/enemies/Trapaceiro_Elite.tres") as EnemyData)
+	b.iniciar("vaelthar", [lento], [bicho])
+	_ok(bicho.agi > lento.agi, "o bicho e mais rapido que o heroi (%d contra %d)" % [
+		int(bicho.agi), int(lento.agi)])
+	_ok(b.ordem[0] == bicho, "entao ele abre a rodada")
+
+	lento.aplicar_condicao("pressa", 0.0)
+	b._nova_rodada()
+	_ok(b.ordem[0] == lento, "com Pressa, o heroi lento passa na frente do bicho")
+
+	## E vale UMA rodada: a marca cai quando ele age.
+	lento.girar_condicoes()
+	_ok(not lento.tem_condicao("pressa"), "a marca dura um turno so")
+	b._nova_rodada()
+	_ok(b.ordem[0] == bicho, "e na rodada seguinte a Presteza volta a mandar")
+
+
+## Uma rede com tudo aceso, para o heroi entrar com o kit inteiro.
+func _rede_cheia(quem: String) -> CharacterProgress:
+	var p := CharacterProgress.inicial(quem, 20)
+	p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
+	return p
 
 
 func _teste_nomes_trocados_pelo_cliente() -> void:

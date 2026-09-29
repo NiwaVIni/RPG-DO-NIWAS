@@ -2468,10 +2468,11 @@ func _ao_fim(vitoria: bool) -> void:
 	if vitoria:
 		## Comemoracao em cascata: cada sobrevivente ergue os bracos com um
 		## intervalo curto. Todos ao mesmo tempo lia como bug de animacao.
+		## A POSE sai daqui desde 24/09/2026: cada herói tem a comemoração dele
+		## (`ComemoracoesDosHerois`), e quem a toca é a tela de vitória, uma vez
+		## só. Forçar "magia" por 4 s aqui era o mesmo gesto para os dezesseis —
+		## e atropelava a coreografia que começa logo depois.
 		for u in batalha.vivos(batalha.aliados):
-			var sp: UnitSprite3D = _sprites.get(u, null)
-			if sp:
-				sp.definir_pose("magia", 4.0)
 			BattleFX.celebrar(fx, terreno.topo(u.cell))
 			await get_tree().create_timer(0.16).timeout
 

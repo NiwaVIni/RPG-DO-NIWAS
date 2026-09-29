@@ -12,7 +12,11 @@ const CAMINHO := "res://scripts/tactics3d/AnimacaoVitoria.gd"
 
 class Placa extends Node:
 	var comemorou := 0
-	func comemorar() -> void:
+	## Assinatura igual a do UnitSprite3D, com o no dos efeitos. Sem o parametro
+	## a chamada nao casa, o Godot nao reclama alto e o teste acusa "nao
+	## comemorou" — foi o que aconteceu em 24/09/2026 quando a comemoracao
+	## passou a receber onde nascem os efeitos.
+	func comemorar(_fx_pai: Node3D = null) -> void:
 		comemorou += 1
 
 

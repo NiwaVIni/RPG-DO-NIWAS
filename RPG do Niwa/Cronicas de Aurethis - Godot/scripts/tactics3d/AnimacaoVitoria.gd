@@ -139,10 +139,15 @@ func _comemorar(cena: Node, aliados_vivos: Array) -> void:
 	var sprites: Variant = cena.get("_sprites")
 	if not (sprites is Dictionary):
 		return
+	## Os efeitos da comemoração nascem no MESMO nó dos efeitos de combate, e
+	## não neste CanvasLayer: são objetos 3D no campo, e um filho de camada de
+	## interface não tem onde existir no mundo.
+	var efeitos: Variant = cena.get("fx")
+	var pai: Node3D = efeitos if efeitos is Node3D else null
 	for u in aliados_vivos:
 		var sp: Variant = sprites.get(u, null)
 		if sp is Object and is_instance_valid(sp) and sp.has_method("comemorar"):
-			sp.comemorar()
+			sp.comemorar(pai)
 
 
 func _entrar() -> void:

@@ -5,13 +5,13 @@ Desenhadas por codigo (`tools/gera_animacoes_habilidades.py`), a partir do kit d
 | id | nome | familia | quadros | impacto |
 |---|---|---|---|---|
 | `pagina_errada` | Página Errada | golpe_magico | 8 | 4 |
-| `lucca_chamado_duende` | Duende | bencao | 8 | 3 |
+| `lucca_chamado_duende` | Duende | escudo | 8 | 4 |
 | `lucca_chamado_shiva` | Morana | golpe_magico | 8 | 4 |
 | `lucca_chamado_perun` | Perun | golpe_magico | 8 | 4 |
 | `lucca_pagina_marcada` | Surt | golpe_magico | 8 | 4 |
 | `lucca_nota_de_rodape` | Sylph | golpe_magico | 8 | 4 |
 | `lucca_chamado_titan` | Titan | golpe_magico | 8 | 4 |
-| `lucca_chamado_carbunculo` | Carbunculo | foco | 8 | 3 |
+| `lucca_chamado_carbunculo` | Carbunculo | escudo | 8 | 4 |
 | `lucca_erro_util` | Fada | bencao | 8 | 3 |
 | `lucca_ultimo_capitulo` | Golem | escudo | 8 | 4 |
 | `lucca_chamado_lich` | Lich | golpe_magico | 8 | 4 |

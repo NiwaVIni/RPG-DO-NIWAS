@@ -31,6 +31,42 @@ extends RefCounted
 const DANO := "dano"
 const MODIFICADOR := "modificador"
 
+## --- As duas famílias novas de 24/09/2026 -------------------------------------
+##
+## Até aqui só existiam DANO e MODIFICADOR, e o cabeçalho deste arquivo dizia
+## por quê: condição que faz algo especial é regra que só existe num lugar, e
+## regra que só existe num lugar é a que ninguém lembra de conferir. Foi assim
+## que o projeto negou "silêncio bloqueia magia" e "congelamento perde o turno".
+##
+## O cliente pediu as quatro invocações de apoio do Lucca e eu medi antes de
+## codar: **Protect e Shell não cabem em MODIFICADOR.** O dano é
+## `ataque × poder − defesa × peso`, então o mesmo bônus de Guarda corta uma
+## fração diferente contra cada inimigo — medido contra a Lu no nível 12, para
+## cortar metade a Guarda teria de ir a ×2,20 contra o Capanga, ×3,15 contra o
+## Colosso Elite e ×5,15 contra a Ysbra, e contra o Eco Comum nem ×20 corta.
+## Não existe número de Guarda que signifique "metade do dano".
+##
+## REDUCAO é a resposta, e ela é GENÉRICA como as outras duas: um fator sobre o
+## dano recebido, separado por físico e mágico. O motor já multiplica o dano no
+## fim da conta em dois lugares (o fator elemental e o dos traços); esta entra na
+## mesma fila, e qualquer condição futura que queira cortar dano usa esta família
+## em vez de inventar a sua.
+const REDUCAO := "reducao"
+
+## MARCA é a família das condições que não mexem em conta NENHUMA: elas são uma
+## bandeira que UM lugar do motor lê. É exatamente o que este arquivo passou dois
+## meses recusando, e entra declarada, com o preço escrito:
+##
+##   * o efeito NÃO está aqui. Quem quiser saber o que `reflexo` faz tem de ir
+##     ao `TacticsBattle`, e isso é uma regra a mais para lembrar de conferir;
+##   * por isso a receita traz `lida_por`, dizendo em que arquivo a regra mora.
+##     Marca sem `lida_por` é enfeite, e o teste reprova.
+##
+## Só entrou porque o efeito pedido não existe como número: "a magia volta para
+## quem lançou" e "o grupo age antes dos inimigos" mudam o CAMINHO da ação e a
+## ORDEM da rodada, e nenhuma das duas é um multiplicador.
+const MARCA := "marca"
+
 
 ## Uma condição VIVA, pendurada numa unidade. O catálogo abaixo é a receita;
 ## isto é a porção servida, com o contador correndo.
@@ -164,6 +200,50 @@ const TABELA := {
 		"cor": Color(0.66, 0.88, 0.98),
 		"texto": "Anda quase nada. Age normalmente.",
 	},
+
+	## --- As quatro do apoio do Lucca (cliente, 24/09/2026) ------------------
+	##
+	## Todas duram 3 turnos e são penduradas no GRUPO INTEIRO — as invocações
+	## deixaram de mirar área. `fator_dano` é o multiplicador sobre o dano
+	## recebido: 0,5 é metade, de verdade, e não um bônus de defesa fingindo.
+	"protecao": {
+		"nome": "Proteção", "familia": REDUCAO, "turnos": 3,
+		"fator_dano": 0.5, "contra": "fisico", "bom": true,
+		"cor": Color(0.85, 0.72, 0.42),
+		"texto": "Sofre metade do dano físico.",
+	},
+	"barreira": {
+		"nome": "Barreira", "familia": REDUCAO, "turnos": 3,
+		"fator_dano": 0.5, "contra": "magico", "bom": true,
+		"cor": Color(0.62, 0.74, 0.98),
+		"texto": "Sofre metade do dano mágico.",
+	},
+	## O reflexo é o mais perigoso dos quatro, e a regra dele está inteira em
+	## `TacticsBattle.usar_habilidade` — os sete itens que o cliente aprovou em
+	## 24/09/2026: só magia de DANO mirada em quem tem a marca; reflete UMA vez;
+	## em área cada protegido devolve a parcela dele; o dano é RECALCULADO contra
+	## a defesa de quem lançou; o protegido não sofre nem a condição; a IA desvia;
+	## e a tela anuncia.
+	"reflexo": {
+		"nome": "Reflexo", "familia": MARCA, "turnos": 3,
+		"lida_por": "TacticsBattle.usar_habilidade", "bom": true,
+		"cor": Color(0.76, 0.92, 0.86),
+		"texto": "A magia que mirar nele volta para quem lançou.",
+	},
+	## PRESSA dura UM turno de propósito, e não três: ela vale por UMA rodada,
+	## que é o que o cliente pediu. Pendurada no turno do Lucca, ela está de pé
+	## quando a rodada seguinte é montada e cai quando cada um age.
+	##
+	## E ela NÃO mexe em agilidade. Isso já foi medido neste projeto e deu 17,6
+	## turnos contra 17,6 em cem batalhas (ver a `lentidao` aqui em cima): a AGI
+	## só ordena a rodada, e ordem é grossa demais para um empurrão percentual.
+	## Aqui a ordem é trocada direto, na montagem da rodada.
+	"pressa": {
+		"nome": "Pressa", "familia": MARCA, "turnos": 1,
+		"lida_por": "TacticsBattle._nova_rodada", "bom": true,
+		"cor": Color(0.98, 0.90, 0.58),
+		"texto": "Age antes de todos os inimigos na próxima rodada.",
+	},
 }
 ## Os atributos que uma condição pode empurrar. Fechado de propósito: a regra do
 ## projeto é que não se inventa atributo, e uma condição que mexesse em algo fora
@@ -194,6 +274,41 @@ static func cor_de(id: String) -> Color:
 
 static func eh_boa(id: String) -> bool:
 	return bool(TABELA.get(id, {}).get("bom", false))
+
+
+## O quanto o dano RECEBIDO por esta unidade é multiplicado pelas condições de
+## família REDUCAO que ela carrega. 1,0 é "nada muda".
+##
+## `magico` decide contra qual metade a conta corre: a Proteção corta o físico e
+## a Barreira corta o mágico, e nenhuma das duas corta a outra — quem quiser as
+## duas leva as duas, que é a escolha de turno que o Lucca passa a ter.
+##
+## Duas reduções do MESMO lado se multiplicam (0,5 e 0,5 viram 0,25), e não se
+## somam: somar chegaria a zero dano com duas condições, e dano zero é o alvo
+## que não se pode matar.
+static func fator_de_reducao(vitima: TacticalUnit, magico: bool) -> float:
+	if vitima == null:
+		return 1.0
+	var contra := "magico" if magico else "fisico"
+	var fator := 1.0
+	for a: Ativa in vitima.condicoes:
+		var r := receita(a.id)
+		if String(r.get("familia", "")) != REDUCAO:
+			continue
+		if String(r.get("contra", "")) != contra:
+			continue
+		fator *= float(r.get("fator_dano", 1.0))
+	return fator
+
+
+## Em que arquivo mora a regra de uma MARCA. Vazio para quem não é marca — e
+## marca sem isto é enfeite, porque ninguém acha o efeito dela.
+static func lida_por(id: String) -> String:
+	return String(receita(id).get("lida_por", ""))
+
+
+static func eh_marca(id: String) -> bool:
+	return String(receita(id).get("familia", "")) == MARCA
 
 
 ## O dano que uma condição de DANO tira neste turno, já com a resistência do

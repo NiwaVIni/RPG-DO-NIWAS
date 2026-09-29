@@ -391,11 +391,12 @@ static func _anel(pai: Node3D, pos: Vector3, cor: Color, tamanho: float, tempo: 
 
 ## Coluna de luz. Usada na cura, subindo — o sentido do movimento é o que
 ## diferencia curar de queimar antes de a cor ser processada.
-static func _coluna(pai: Node3D, pos: Vector3, cor: Color, altura: float, tempo: float, subindo: bool) -> void:
+static func _coluna(pai: Node3D, pos: Vector3, cor: Color, altura: float, tempo: float,
+		subindo: bool, raio := 0.42) -> void:
 	var m := MeshInstance3D.new()
 	var cil := CylinderMesh.new()
-	cil.top_radius = 0.42
-	cil.bottom_radius = 0.42
+	cil.top_radius = raio
+	cil.bottom_radius = raio
 	cil.height = altura
 	cil.radial_segments = 10
 	m.mesh = cil
@@ -476,18 +477,19 @@ static func _cruzes(pai: Node3D, pos: Vector3, cor: Color, quantas: int, altura:
 ## As placas do escudo: lâminas finas em volta do corpo, voltadas para fora, que
 ## chegam de um pouco mais longe, ENCOSTAM e apagam no lugar, sem subir. Placa
 ## em volta lê como barreira; cúpula de luz lia como coluna.
-static func _placas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, tempo: float) -> void:
+static func _placas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, tempo: float,
+		escala := 1.0, raio_de := 0.95, raio_para := 0.58) -> void:
 	for i in range(quantas):
 		var ang := TAU * float(i) / float(quantas) + 0.26
 		var m := MeshInstance3D.new()
 		var caixa := BoxMesh.new()
-		caixa.size = Vector3(0.40, 0.62, 0.03)
+		caixa.size = Vector3(0.40, 0.62, 0.03) * escala
 		m.mesh = caixa
 		var mat := _material(cor)
 		mat.albedo_color.a = 0.0
 		m.material_override = mat
 		var fora := Vector3(cos(ang), 0.0, sin(ang))
-		m.position = pos + fora * 0.95 + Vector3(0.0, 0.55, 0.0)
+		m.position = pos + fora * raio_de + Vector3(0.0, 0.55, 0.0)
 		## Placa virada para fora do corpo: o lado largo encara quem vem.
 		m.rotation.y = -ang + PI * 0.5
 		pai.add_child(m)
@@ -496,7 +498,7 @@ static func _placas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, tempo: 
 		var tw := m.create_tween()
 		tw.set_parallel(true)
 		tw.tween_property(mat, "albedo_color:a", 0.55, 0.10).set_delay(atraso)
-		tw.tween_property(m, "position", pos + fora * 0.58 + Vector3(0.0, 0.55, 0.0), 0.18) \
+		tw.tween_property(m, "position", pos + fora * raio_para + Vector3(0.0, 0.55, 0.0), 0.18) \
 			.set_delay(atraso).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(mat, "albedo_color:a", 0.0, tempo * 0.5).set_delay(atraso + tempo * 0.5)
 		tw.chain().tween_callback(m.queue_free)
@@ -537,6 +539,88 @@ static func nivel(pai: Node3D, pos: Vector3) -> void:
 	_faiscas(pai, pos, ouro, 12, 2.0)
 
 
+## Os visuais da COMEMORAÇÃO, por nome (cliente, 24/09/2026: uma vitória própria
+## para cada um dos dezesseis).
+##
+## Existe como despachante e não como dez chamadas espalhadas pela tabela das
+## comemorações por um motivo prático: a tabela é DADO — quem escreve a
+## coreografia de um herói escolhe um nome de uma lista, e não uma malha, uma
+## cor de anel e um tempo. E os tijolos abaixo continuam privados, que é onde
+## eles devem ficar.
+##
+## Os nomes são de leitura, não de elemento: "poeira" é o que sobe quando algo
+## pesado encosta no chão, e serve à lança do Ronin e à coronha do Juka.
+##
+## ## O efeito da comemoração ENQUADRA o corpo, nunca o cobre
+##
+## A primeira versão usava os mesmos números do combate e a folha de contato
+## mostrou por que isso não serve aqui: a faísca nasce num raio de 0,15 a 0,75
+## do pé, ou seja DENTRO do boneco, e o clarão do corte abria 1,1 de largura na
+## altura do peito. No combate isso é o que se quer — o efeito acontece em cima
+## de quem apanha, e dura dois quadros. Numa comemoração o que o jogador está
+## olhando é o personagem, e um quadrado branco na cara dele por meio segundo
+## apaga justamente o que a animação existe para mostrar.
+##
+## Então: as faíscas saem num ANEL em volta (de 0,7 a 1,4), o clarão desce para
+## a altura da arma e encolhe, e tudo perde alfa. O efeito continua lá, e o
+## rosto também.
+const ANEL_DA_FESTA_MIN := 0.70
+const ANEL_DA_FESTA_MAX := 1.40
+## Meio passo para o FUNDO. A placa do boneco escreve profundidade
+## (ALPHA_CUT_DISCARD), entao o que nasce atras dela fica atras: e assim que a
+## faisca some por tras do ombro em vez de passar na frente do rosto.
+const ATRAS_DO_CORPO := Vector3(0.0, 0.0, -0.30)
+
+static func comemoracao(pai: Node3D, pos: Vector3, cor: Color, qual: String) -> void:
+	var suave := Color(cor.r, cor.g, cor.b, cor.a * 0.55)
+	match qual:
+		"anel":
+			_anel(pai, pos, cor, 2.6, 0.55)
+		"faiscas":
+			_faiscas(pai, pos + ATRAS_DO_CORPO, cor, 10, 2.2,
+				ANEL_DA_FESTA_MIN, ANEL_DA_FESTA_MAX)
+		"poeira":
+			## Poeira é RASTEIRA: um anel no chão e cacos baixos. A coluna que
+			## estava aqui tinha o raio do combate (0,42, quase a largura do
+			## boneco) e, mesmo com meia altura, virava um cilindro leitoso em
+			## volta de quem acabou de vencer — a folha de contato mostrou seis
+			## heróis assim.
+			_anel(pai, pos, cor, 2.0, 0.45)
+			_faiscas(pai, pos + ATRAS_DO_CORPO, suave, 6, 0.55, 0.45, 1.20)
+		"coluna":
+			## Fina e ATRÁS do corpo. A placa do boneco escreve profundidade,
+			## então uma coluna estreita meio tile ao fundo passa por trás do
+			## ombro e aparece acima da cabeça, que é onde ela tem de estar.
+			_coluna(pai, pos + Vector3(0.0, 0.0, -0.55), suave, 3.2, 0.85, true, 0.14)
+			_anel(pai, pos, cor, 2.4, 0.5)
+		"cruzes":
+			_cruzes(pai, pos, cor, 7, 2.2)
+		"acordes":
+			## Três anéis saindo um atrás do outro: é som, e som sai em ondas.
+			for i in range(3):
+				_anel_subindo(pai, pos, cor, 1.0 + i * 0.35, 2.1, 0.9, i * 0.16)
+		"estilhacos":
+			_estilhacos(pai, pos, cor)
+		"paginas":
+			## Páginas pequenas voando PARA FORA. As placas do combate são
+			## escudo — grandes e convergindo para o corpo —, e no Lucca elas
+			## tapavam o herói inteiro com cinco lajes translúcidas.
+			_placas(pai, pos, cor, 9, 0.9, 0.45, 0.60, 1.45)
+		"clarao":
+			## Na altura da CINTURA, atrás, e menor que o corpo: é o brilho
+			## saindo de quem está de pé, e não uma lua na frente dele.
+			_clarao(pai, pos + Vector3(0.0, 0.45, -0.45), suave, 0.7, 0.18)
+			_anel(pai, pos, cor, 2.2, 0.4)
+		"corte":
+			## O rastro de um corte que já passou: baixo, curto e estreito, na
+			## altura em que a lâmina acabou de sair.
+			_clarao(pai, pos + Vector3(0.0, 0.55, -0.30), suave, 0.6, 0.12)
+			_faiscas(pai, pos + ATRAS_DO_CORPO, cor, 5, 1.2,
+				ANEL_DA_FESTA_MIN, ANEL_DA_FESTA_MAX)
+		_:
+			celebrar(pai, pos)
+
+
 ## Vitoria: faiscas subindo devagar em volta de um ponto. Chamado uma vez por
 ## aliado de pe, para a comemoracao ser do GRUPO e nao um efeito solto no centro.
 static func celebrar(pai: Node3D, pos: Vector3) -> void:
@@ -546,7 +630,8 @@ static func celebrar(pai: Node3D, pos: Vector3) -> void:
 
 ## Faiscas que sobem e apagam. Poucas e grandes, ao gosto da epoca — nuvem de
 ## particulas finas nao combina com pixel grosso.
-static func _faiscas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, altura: float) -> void:
+static func _faiscas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, altura: float,
+		raio_min := 0.15, raio_max := 0.75) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	for i in range(quantas):
@@ -557,7 +642,7 @@ static func _faiscas(pai: Node3D, pos: Vector3, cor: Color, quantas: int, altura
 		m.mesh = caixa
 		m.material_override = _material(cor)
 		var ang := rng.randf() * TAU
-		var raio := rng.randf_range(0.15, 0.75)
+		var raio := rng.randf_range(raio_min, raio_max)
 		m.position = pos + Vector3(cos(ang) * raio, 0.1, sin(ang) * raio)
 		pai.add_child(m)
 

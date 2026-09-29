@@ -91,6 +91,7 @@ func _ready() -> void:
 	_teste_o_alcance_ja_e_do_dono_quando_o_turno_e_anunciado()
 	_teste_a_camera_gira_como_a_referencia()
 	_teste_a_camera_do_jogador_anda_sem_girar()
+	_teste_cada_heroi_comemora_de_um_jeito()
 	_teste_o_cenario_nao_passa_na_frente_da_camera()
 	_teste_ficar_parado_nao_trava_o_turno()
 	_teste_quem_comeca_sai_da_velocidade()
@@ -4515,17 +4516,65 @@ func _teste_toda_condicao_tem_de_onde_vir() -> void:
 	## aplique. Condição sem fonte é conteúdo morto: ocupa a tabela, aparece na
 	## documentação, e o jogador nunca a vê. É pior que não existir, porque dá a
 	## impressão de um sistema maior do que o que está jogado.
+	## Lido por `habilidade_do_grid`, e nao direto de `HABILIDADES`.
+	##
+	## A tabela crua e a BASE; o que o jogo monta e a base com
+	## `AJUSTES_DE_IDENTIDADE` por cima, e e na camada de ajuste que moram os
+	## kits refeitos — as quatro invocacoes de apoio do Lucca (24/09/2026), por
+	## exemplo. Lendo so a base, este teste dizia que Protecao, Barreira,
+	## Reflexo e Pressa eram condicoes orfas enquanto as quatro invocacoes as
+	## penduravam em campo. E o mesmo engano que deixou o Bill curando: perguntar
+	## a tabela em vez de perguntar ao que o jogo usa.
 	var com_fonte := {}
 	for id in NodeCatalog.HABILIDADES.keys():
-		var c := String(NodeCatalog.HABILIDADES[id].get("condicao", ""))
+		var c := String(NodeCatalog.habilidade_do_grid(String(id)).get("condicao", ""))
 		if c != "":
 			com_fonte[c] = true
+	## E as habilidades que nao estao na roda de ninguem: as assinaturas de
+	## identidade e o livro dos inimigos. Uma condicao que so o bestiario aplica
+	## nao e orfa — ela so nao e de heroi.
+	for nome in Identidades.nomes():
+		var assinatura := Identidades.assinatura(String(nome))
+		if assinatura != null and assinatura.condicao != "":
+			com_fonte[assinatura.condicao] = true
 	var orfas: Array[String] = []
 	for id in Condicoes.TABELA.keys():
 		if not com_fonte.has(id):
 			orfas.append(String(id))
 	_ok(orfas.is_empty(), "toda condição tem habilidade que a aplica%s" % (
 		"" if orfas.is_empty() else " — órfãs: " + ", ".join(orfas)))
+
+	## E toda MARCA diz ONDE mora a regra dela.
+	##
+	## A família MARCA (24/09/2026) é a das condições que não mexem em conta
+	## nenhuma: são uma bandeira que um lugar do motor lê — o Reflexo e a Pressa.
+	## Ela é a porta que este projeto passou dois meses fechando, e o preço de
+	## abri-la é este: quem quiser saber o que a condição FAZ tem de achar o
+	## arquivo, então a receita é obrigada a dizer qual é.
+	##
+	## Sem esta checagem, o comentário em `Condicoes` prometia um teste que não
+	## existia — e uma marca podia nascer sem efeito nenhum, calada.
+	var mudas: Array[String] = []
+	var apontam_para_o_nada: Array[String] = []
+	for id in Condicoes.TABELA.keys():
+		if not Condicoes.eh_marca(String(id)):
+			continue
+		var onde := Condicoes.lida_por(String(id))
+		if onde == "":
+			mudas.append(String(id))
+			continue
+		## "TacticsBattle.usar_habilidade" -> o arquivo tem de existir e a função
+		## tem de estar escrita nele. Citar um lugar que não existe é o mesmo que
+		## não citar nada.
+		var partes := onde.split(".")
+		var caminho := "res://scripts/tactics/%s.gd" % partes[0]
+		var f := FileAccess.open(caminho, FileAccess.READ)
+		if f == null or not f.get_as_text().contains("func %s" % partes[1]):
+			apontam_para_o_nada.append("%s -> %s" % [id, onde])
+	_ok(mudas.is_empty(), "toda MARCA diz em que arquivo mora a regra dela%s" % (
+		"" if mudas.is_empty() else " — sem `lida_por`: " + ", ".join(mudas)))
+	_ok(apontam_para_o_nada.is_empty(), "e o lugar citado existe de verdade%s" % (
+		"" if apontam_para_o_nada.is_empty() else " — " + ", ".join(apontam_para_o_nada)))
 
 	## E o contrário: nenhuma habilidade aponta para condição que não existe. Um
 	## erro de digitação aqui é silencioso — a habilidade funciona, só não faz
@@ -5427,3 +5476,97 @@ func _especies_do_bestiario() -> Array[String]:
 			saida.append(arq)
 	saida.sort()
 	return saida
+
+## --- A comemoracao de cada heroi (cliente, 24/09/2026) -----------------------
+##
+## "Uma animacao de vitoria para todos os 16 herois, cada uma exclusiva deles."
+##
+## O que este teste cobra e EXCLUSIVA, e nao "existe": a comemoracao antiga
+## existia para os dezesseis e era a mesma — pior, era a mesma IMAGEM, porque
+## `vitoria` e `vitoria_b` caem os dois em `FRENTE` em quinze dos dezesseis. Um
+## teste que so perguntasse "tem roteiro?" passaria verde com dezesseis copias
+## do mesmo gesto.
+func _teste_cada_heroi_comemora_de_um_jeito() -> void:
+	print("
+[cada heroi comemora do jeito dele]")
+	var sem_roteiro: Array[String] = []
+	var assinaturas := {}
+	var repetidos: Array[String] = []
+	var poucos_desenhos: Array[String] = []
+	var poses_que_faltam: Array[String] = []
+	var fora_do_tempo: Array[String] = []
+	var podio_parado: Array[String] = []
+
+	for nome: String in Identidades.nomes():
+		var u := UnitFactory.do_personagem(nome, 8)
+		var arq := ArteImportada.arquetipo_de(u)
+		if not ComemoracoesDosHerois.tem(arq):
+			sem_roteiro.append("%s (%s)" % [nome, arq])
+			continue
+
+		## A ASSINATURA e a sequencia de (vista, pose). Duas iguais sao duas
+		## comemoracoes iguais, por mais que os efeitos difiram.
+		var assinatura: Array[String] = []
+		var desenhos := {}
+		for p: Dictionary in ComemoracoesDosHerois.passos(arq):
+			var pose := String(p["pose"])
+			var vista := String(p.get("vista", "frente"))
+			assinatura.append("%s:%s" % [vista, pose])
+			var t: Texture2D = ArteImportada.textura(u, pose,
+				"perfil" if vista.begins_with("perfil") else vista)
+			if t == null:
+				poses_que_faltam.append("%s/%s" % [nome, pose])
+			else:
+				desenhos[hash(t.get_image().get_data())] = true
+		var chave := ",".join(assinatura)
+		if assinaturas.has(chave):
+			repetidos.append("%s = %s" % [nome, String(assinaturas[chave])])
+		else:
+			assinaturas[chave] = nome
+
+		## Tres desenhos e o minimo para uma comemoracao LER como gesto: um
+		## desenho e a pose antiga segurada, dois e um pisca.
+		if desenhos.size() < 3:
+			poucos_desenhos.append("%s (%d)" % [nome, desenhos.size()])
+
+		var dur := ComemoracoesDosHerois.duracao(arq)
+		if dur < 1.0 or dur > 3.5:
+			fora_do_tempo.append("%s (%.2f s)" % [nome, dur])
+
+		## O podio alterna DUAS poses, e elas tem de ser desenhos diferentes:
+		## duas iguais e a tela de vitoria com um boneco congelado de novo.
+		var dupla := ComemoracoesDosHerois.podio(arq)
+		var ta: Texture2D = null
+		var tb: Texture2D = null
+		if dupla.size() == 2:
+			ta = ArteImportada.textura(u, String(dupla[0]), "frente")
+			tb = ArteImportada.textura(u, String(dupla[1]), "frente")
+		if ta == null or tb == null or ta.get_image().get_data() == tb.get_image().get_data():
+			podio_parado.append(nome)
+
+	_ok(sem_roteiro.is_empty(), "os 16 herois tem comemoracao propria%s"
+		% ("" if sem_roteiro.is_empty() else " — faltam: " + ", ".join(sem_roteiro)))
+	_ok(repetidos.is_empty(), "e nenhuma repete a de outro%s"
+		% ("" if repetidos.is_empty() else " — " + ", ".join(repetidos)))
+	_ok(poses_que_faltam.is_empty(), "toda pose usada existe na folha do dono%s"
+		% ("" if poses_que_faltam.is_empty() else " — " + ", ".join(poses_que_faltam)))
+	_ok(poucos_desenhos.is_empty(), "cada uma mostra ao menos 3 desenhos diferentes%s"
+		% ("" if poucos_desenhos.is_empty() else " — " + ", ".join(poucos_desenhos)))
+	_ok(fora_do_tempo.is_empty(), "e dura de 1 a 3,5 segundos%s"
+		% ("" if fora_do_tempo.is_empty() else " — " + ", ".join(fora_do_tempo)))
+	_ok(podio_parado.is_empty(), "o podio alterna dois desenhos diferentes%s"
+		% ("" if podio_parado.is_empty() else " — " + ", ".join(podio_parado)))
+
+	## E o efeito de cada passo existe no despachante: um nome errado sairia sem
+	## efeito nenhum e sem erro nenhum, que e o defeito que so a captura pegaria.
+	var nomes_de_fx := ["anel", "faiscas", "poeira", "coluna", "cruzes", "acordes",
+		"estilhacos", "paginas", "clarao", "corte"]
+	var fx_ruins: Array[String] = []
+	for arq: String in ComemoracoesDosHerois.ROTEIROS.keys():
+		for p: Dictionary in ComemoracoesDosHerois.passos(arq):
+			var f := String(p.get("fx", ""))
+			if f != "" and not nomes_de_fx.has(f):
+				fx_ruins.append("%s/%s" % [arq, f])
+	_ok(fx_ruins.is_empty(), "todo efeito pedido tem nome conhecido em BattleFX%s"
+		% ("" if fx_ruins.is_empty() else " — " + ", ".join(fx_ruins)))
+

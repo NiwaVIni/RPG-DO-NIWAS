@@ -27,21 +27,21 @@
       "id": "lucca_chamado_duende",
       "nome": "Duende",
       "arquivo": "lucca_chamado_duende.png",
-      "familia": "bencao",
+      "familia": "escudo",
       "quadros": 8,
       "largura": 192,
       "altura": 192,
-      "quadro_de_impacto": 3,
+      "quadro_de_impacto": 4,
       "ancora": [
         96,
         168
       ],
       "alvo": "tile",
-      "area": "cruz 1",
+      "area": "grupo 0",
       "por_casa": true,
       "alcance": [
-        1,
-        4
+        0,
+        0
       ]
     },
     "lucca_chamado_shiva": {
@@ -153,21 +153,21 @@
       "id": "lucca_chamado_carbunculo",
       "nome": "Carbunculo",
       "arquivo": "lucca_chamado_carbunculo.png",
-      "familia": "foco",
+      "familia": "escudo",
       "quadros": 8,
       "largura": 192,
       "altura": 192,
-      "quadro_de_impacto": 3,
+      "quadro_de_impacto": 4,
       "ancora": [
         96,
         168
       ],
       "alvo": "tile",
-      "area": "cruz 1",
+      "area": "grupo 0",
       "por_casa": true,
       "alcance": [
         0,
-        4
+        0
       ]
     },
     "lucca_erro_util": {
@@ -184,11 +184,11 @@
         168
       ],
       "alvo": "tile",
-      "area": "losango 1",
+      "area": "grupo 0",
       "por_casa": true,
       "alcance": [
-        1,
-        4
+        0,
+        0
       ]
     },
     "lucca_ultimo_capitulo": {
@@ -205,11 +205,11 @@
         168
       ],
       "alvo": "tile",
-      "area": "losango 2",
+      "area": "grupo 0",
       "por_casa": true,
       "alcance": [
         0,
-        4
+        0
       ]
     },
     "lucca_chamado_lich": {

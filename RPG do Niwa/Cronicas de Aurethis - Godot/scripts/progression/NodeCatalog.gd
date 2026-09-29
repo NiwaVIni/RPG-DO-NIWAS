@@ -1348,15 +1348,48 @@ const AJUSTES_DE_IDENTIDADE := {
 	## deles ainda descreve a versao de padre, e por isso o ajuste aqui vem
 	## INTEIRO. As onze novas ja nascem certas la embaixo e so precisam de nome
 	## e descricao.
-	"lucca_chamado_duende": {"nome": "Duende", "descricao": "Um duende atravessa a linha aliada soprando po de cristal e deixa o braco mais firme — nao fecha ferida, que isso e do Reger. E a pagina mais barata do pacto, e a unica que cabe em todo turno.", "tipo": "apoio", "fx": "apoio"},
+	## --- As QUATRO de apoio, refeitas em 24/09/2026 --------------------------
+	##
+	## O cliente trocou o que as quatro fazem: elas deixam de ser apoio generico
+	## e passam a valer no GRUPO INTEIRO por tres turnos, sem mirar area nenhuma
+	## (`forma: "grupo"`, alcance 0 — o Lucca conjura de onde estiver).
+	##
+	## O DUENDE troca de efeito: ele nao deixa mais o braco mais firme (quem quer
+	## isso passa a usar a Fada) e vira a defesa contra MAGIA. E o preco dele sobe
+	## de 8 para 26, com recarga de 1 para 4: com metade do dano magico no grupo
+	## por tres turnos, oito de anima e um turno de espera fariam dele a melhor
+	## habilidade do jogo pelo custo de uma piscada.
+	##
+	## Nota de nome: na fonte, Protect e o fisico e Shell e o magico, e o cliente
+	## escreveu os dois trocados. Ele confirmou que manda o EFEITO que descreveu:
+	## Golem corta o fisico, Duende corta o magico.
+	"lucca_chamado_duende": {"nome": "Duende", "descricao": "Po de Cristal. O duende sopra um veu fino sobre o grupo inteiro e a magia inimiga chega pela metade. Nao fecha ferida, que isso e do Reger.", "tipo": "apoio", "alvo": "tile", "forma": "grupo", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "poder": 0.0, "custo_mp": 26.0, "recarga": 4, "elemento": Elements.ECO, "fx": "escudo", "condicao": "barreira"},
 	"lucca_chamado_shiva": {"nome": "Morana", "descricao": "Geada Fina. O ar congela antes de tocar o chão e cai em cheio sobre a área. É gelo e só gelo: dano, sem truque.", "condicao": ""},
 	"lucca_chamado_perun": {"nome": "Perun", "descricao": "Trovão de Perun. O raio desce sobre a área inteira de uma vez. É trovão e só trovão: dano, sem truque.", "condicao": ""},
 	"lucca_pagina_marcada": {"nome": "Surt", "descricao": "Chão em Brasa. A fera de fogo cai sobre a área e queima todo mundo dentro dela. É fogo e só fogo: dano, sem truque.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 16.0, "poder": 1.05, "recarga": 2, "elemento": Elements.BRASA, "fx": "chama", "condicao": ""},
 	"lucca_nota_de_rodape": {"nome": "Sylph", "descricao": "Sopro Calado. O espirito do ar entra pela boca de quem conjura, e a magia do alvo passa a sair pela metade. E a resposta do Lucca a um mago inimigo.", "tipo_no": MAGIA, "tipo": "magico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 2, "alcance_max": 4, "custo_mp": 18.0, "poder": 0.90, "recarga": 2, "elemento": Elements.ECO, "fx": "eco", "condicao": "silencio"},
 	"lucca_chamado_titan": {"nome": "Titan", "descricao": "Chão Partido. O punho arrebenta o chão sob os pés do inimigo e acerta todo mundo em volta. É terra e só terra: dano, sem truque.", "condicao": ""},
-	"lucca_chamado_carbunculo": {"nome": "Carbunculo", "descricao": "Brilho da Joia. Na fonte ela devolve magia, e reflexo este jogo nao tem — aqui a joia empurra o arcano de quem esta perto. Nao cura nada: o que ela entrega e o Foco.", "tipo": "apoio", "fx": "apoio"},
-	"lucca_erro_util": {"nome": "Fada", "descricao": "Po de Asa. Asas de vidro passam raso pela formacao e quem estiver no losango bate mais forte. Nao fecha ferida: a fada anima, e cura e do Reger.", "tipo_no": SUPORTE, "tipo": "apoio", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 4, "custo_mp": 22.0, "poder": 0.0, "recarga": 3, "elemento": Elements.LUZ, "fx": "apoio", "condicao": "bencao"},
-	"lucca_ultimo_capitulo": {"nome": "Golem", "descricao": "Parede Viva. O colosso nao ataca: senta no meio da formacao e vira parede para todo mundo atras dele. Cobre a maior area de apoio do jogo e soma guarda a quem ja estava inteiro.", "tipo_no": DEFESA, "tipo": "apoio", "alvo": "tile", "forma": "losango", "tamanho": 2, "alcance_min": 0, "alcance_max": 4, "custo_mp": 26.0, "poder": 0.0, "recarga": 4, "elemento": Elements.TERRA, "fx": "escudo", "condicao": "guarda"},
+	## O CARBUNCULO faz o que a fonte sempre disse que ele fazia. A descricao
+	## antiga registrava a falta — "reflexo este jogo nao tem" —, e agora tem: a
+	## regra dos sete itens esta em `TacticsBattle.usar_habilidade`. E a mais
+	## cara das quatro (34 de anima, recarga 5) porque e a unica que ANULA e
+	## DEVOLVE: duas por batalha, e nunca duas seguidas.
+	"lucca_chamado_carbunculo": {"nome": "Carbunculo", "descricao": "Brilho da Joia. A joia abre um espelho em volta do grupo: a magia que mirar em qualquer um volta inteira para quem a lancou.", "tipo": "apoio", "alvo": "tile", "forma": "grupo", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "poder": 0.0, "custo_mp": 34.0, "recarga": 5, "elemento": Elements.LUZ, "fx": "escudo", "condicao": "reflexo"},
+	## A FADA troca a bencao pela PRESSA: na rodada seguinte o grupo inteiro age
+	## antes de todos os inimigos. A marca dura UM turno de proposito — ela vale
+	## por uma rodada, e cai quando cada um age.
+	##
+	## Ela NAO mexe em agilidade, e isso e a licao mais cara deste arquivo: AGI
+	## ja foi medida aqui e nao mudou nada (17,6 turnos contra 17,6 em cem
+	## batalhas, ver a `lentidao` em `Condicoes`). Quem quer mudar a ordem muda a
+	## ordem, na montagem da rodada.
+	"lucca_erro_util": {"nome": "Fada", "descricao": "Po de Asa. Asas de vidro passam raso pela formacao e o grupo inteiro sai na frente: na proxima rodada todos agem antes de qualquer inimigo.", "tipo_no": SUPORTE, "tipo": "apoio", "alvo": "tile", "forma": "grupo", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "poder": 0.0, "custo_mp": 24.0, "recarga": 4, "elemento": Elements.LUZ, "fx": "apoio", "condicao": "pressa"},
+	## O GOLEM deixa de somar Guarda e passa a cortar METADE do dano fisico. A
+	## diferenca nao e de numero, e de natureza: Guarda e um bonus de defesa, e a
+	## defesa entra numa SUBTRACAO — medido, o mesmo bonus corta fracao diferente
+	## contra cada inimigo (de x2,20 a x5,15 para dar os mesmos 50%). Metade e
+	## metade contra qualquer um, e isso e a familia REDUCAO em `Condicoes`.
+	"lucca_ultimo_capitulo": {"nome": "Golem", "descricao": "Parede Viva. O colosso senta no meio do campo e o grupo inteiro passa a aparar: o dano fisico chega pela metade enquanto ele estiver de pe.", "tipo_no": DEFESA, "tipo": "apoio", "alvo": "tile", "forma": "grupo", "tamanho": 0, "alcance_min": 0, "alcance_max": 0, "poder": 0.0, "custo_mp": 28.0, "recarga": 4, "elemento": Elements.TERRA, "fx": "escudo", "condicao": "protecao"},
 	"lucca_chamado_lich": {"nome": "Lich", "descricao": "Metade. O que desce não é golpe, é apodrecimento: cada inimigo na área perde metade da vida que ainda tem. Nunca mata sozinha.", "condicao": "", "fracao_da_vida": 0.5},
 	"lucca_chamado_salamandra": {"nome": "Salamandra", "descricao": "Lingua de Fogo. Sem truque e sem condicao: e a chama mais bruta que o pacto tem, e existe para o turno em que nao ha nada a preparar."},
 	"lucca_chamado_leviata": {"nome": "Leviata", "descricao": "Maremoto. A onda cobre a maior area do jogo e leva o chao dos pes de quem estava em pe. Bate menos que Salamandra por causa do tamanho — treze casas contra cinco."},

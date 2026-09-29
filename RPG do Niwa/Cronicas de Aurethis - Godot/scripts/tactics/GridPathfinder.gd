@@ -199,6 +199,21 @@ static func area(grid: BattleGrid, centro: Vector2i, forma: String, tamanho: int
 					saida.append(centro + d * i)
 		"losango":
 			saida = anel(grid, centro, 0, tamanho)
+		"grupo":
+			## TODO MUNDO que está de pé no campo, onde quer que esteja.
+			##
+			## As invocações de apoio do Lucca deixaram de mirar em 24/09/2026:
+			## elas valem no grupo inteiro. A forma devolve os dois times de
+			## propósito e não olha para quem conjurou — quem separa amigo de
+			## inimigo é `TacticsBattle.usar_habilidade`, que já faz isso para
+			## toda habilidade de apoio. Uma forma que escolhesse o lado seria a
+			## mesma regra escrita num segundo lugar.
+			for y2 in range(grid.height):
+				for x2 in range(grid.width):
+					var c2 := Vector2i(x2, y2)
+					var quem2 := grid.ocupante(c2)
+					if quem2 != null and quem2.is_alive():
+						saida.append(c2)
 		_ when forma.begins_with("regra_"):
 			## A conta do Aritmetico: o campo inteiro, e so quem cumpre a regra.
 			## O centro nao importa — ela cai onde a regra manda.
