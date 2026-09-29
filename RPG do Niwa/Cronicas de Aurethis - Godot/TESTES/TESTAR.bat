@@ -141,7 +141,12 @@ echo   O QUE CONFERIR
 echo   - quando o campo fica limpo, a faixa de VITORIA aparece com a EXP e
 echo     o espolio e FICA NA TELA. Ela nao sai sozinha;
 echo   - ela so fecha quando voce apertar Enter ou clicar, e a propria
-echo     tela diz isso.
+echo     tela diz isso;
+echo   - cada heroi comemora do SEU jeito: o Niwa vira de costas e
+echo     embainha, o Leo crava a espada, o Lucca deixa o livro escapar e
+echo     corre atras, o Reger reza, o Tico da dois socos no ar. Sao
+echo     dezesseis coreografias, montadas com os desenhos que cada um ja
+echo     tem - pose nova e desenho, e desenho e pedido ao Codex.
 echo.
 pause
 "%GODOT%" --path . -- --demo-auto
