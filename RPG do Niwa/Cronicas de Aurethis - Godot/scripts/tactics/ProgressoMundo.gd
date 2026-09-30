@@ -188,7 +188,9 @@ func abrir_bau(bau: Dictionary) -> String:
 	var din := int(bau.get("moedas", 0))
 	if din > 0:
 		moedas = mini(MOEDAS_MAXIMAS, moedas + din)
-		ganhos.append("%d moedas" % din)
+		## O nome da moeda sai de `Economia`, e nunca escrito na mao: o bau
+		## dizia "12 moedas" enquanto a loja ao lado dizia "12 aures".
+		ganhos.append(Economia.quanto(din))
 	var item := String(bau.get("item", ""))
 	var qtd := int(bau.get("qtd", 1))
 	if item == Lojas.PROVISAO:

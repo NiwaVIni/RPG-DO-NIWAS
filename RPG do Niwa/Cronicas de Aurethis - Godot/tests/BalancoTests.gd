@@ -70,6 +70,8 @@ func _ready() -> void:
 	_teste_exp_vira_nivel_e_nivel_vira_bp()
 	_teste_o_suporte_realmente_cura()
 	_teste_toda_familia_esta_registrada()
+	_teste_o_mirim_e_o_debuffer()
+	_teste_o_debuff_sobrevive_a_imunidade()
 
 	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -519,10 +521,20 @@ func _teste_o_inimigo_paga_e_deixa_esfera() -> void:
 	_ok(tipos_de_atributo.size() >= 3,
 		"e o bestiário comum deixa %d tipos diferentes de esfera" % tipos_de_atributo.size())
 
-	## O nome da moeda mora num lugar só, e é placeholder até o cliente batizar.
-	_ok(Economia.quanto(1) == "1 %s" % Economia.NOME_DA_MOEDA
-		and Economia.quanto(2) == "2 %s" % Economia.NOME_DA_MOEDA_PLURAL,
-		"o nome da moeda sai de `Economia`, no singular e no plural")
+	## O NOME DA MOEDA: "Aure", plural "aures", fechado pelo cliente em
+	## 30/09/2026.
+	##
+	## Este teste cobrava o nome LENDO A CONSTANTE nos dois lados da igualdade —
+	## `quanto(1) == "1 %s" % NOME_DA_MOEDA` — e isso passa com qualquer nome,
+	## inclusive com o placeholder que era para ter saido. Era tautologia: provava
+	## que `quanto` sabe escolher singular de plural, e NADA sobre o nome.
+	##
+	## Agora o nome esta LITERAL aqui. Se alguem mexer em `Economia` sem que o
+	## cliente tenha rebatizado a moeda, este teste reprova — que e exatamente o
+	## servico que ele nao estava prestando.
+	_ok(Economia.quanto(1) == "1 Aure" and Economia.quanto(2) == "2 aures",
+		"a moeda e o Aure, e o plural e aures (%s / %s)" % [
+			Economia.quanto(1), Economia.quanto(2)])
 	_ok(Lojas.preco("provisao") == Economia.preco("provisao")
 		and Economia.preco("gibao_de_couro") > 0 and Economia.preco("esfera_habilidade") > 0,
 		"e a tabela de preços cobre provisão, equipamento e esfera")
@@ -829,8 +841,13 @@ func _teste_o_elite_conjura() -> void:
 
 
 ## Uma rede com tudo aceso, para o herói entrar em campo com o kit completo.
-func _rede_cheia(quem: String) -> CharacterProgress:
-	var p := CharacterProgress.inicial(quem, 12)
+##
+## O nível tem valor padrão porque quem chamava isto antes de 30/09/2026 só
+## media no 12. Padrão, e não uma segunda função: duas `_rede_cheia` no mesmo
+## arquivo não compilam, e um arquivo que não compila faz a suíte sair LIMPA sem
+## rodar teste nenhum — foi assim que este arquivo passou verde por engano hoje.
+func _rede_cheia(quem: String, nivel := 12) -> CharacterProgress:
+	var p := CharacterProgress.inicial(quem, nivel)
 	p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
 	return p
 
@@ -1359,3 +1376,119 @@ func _teste_toda_familia_esta_registrada() -> void:
 
 func _lista(faltando: Array) -> String:
 	return "" if faltando.is_empty() else " — falta: " + ", ".join(faltando)
+
+
+## --- O MIRIM É O DEBUFFER (cliente, 30/09/2026) ------------------------------
+##
+## Ordem do cliente: "dê ao Mirim as habilidades de debuff". Antes desta rodada
+## o kit dele tinha SETE técnicas e ZERO penduravam status ruim — eram éteres e
+## limpeza, tudo virado para o próprio time.
+##
+## ## ESTE TESTE MEDE A UNIDADE MONTADA, E NÃO A TABELA
+##
+## É a regra que custou o Bill curando por semanas: o kit se cobra em
+## `UnitFactory.do_personagem`, porque a âncora e a assinatura entram POR FORA
+## da roda e nenhuma leitura de `NodeCatalog` as vê.
+const DEBUFFS_DO_MIRIM := {
+	"mirim_remedio": "cegueira",
+	"mirim_agua_benta": "silencio",
+	"mirim_eter_concentrado": "fragilidade",
+	"mirim_elixir": "pes_de_gelo",
+}
+
+
+func _teste_o_mirim_e_o_debuffer() -> void:
+	print("\n[o Mirim pendura status ruim no inimigo]")
+	var mirim := UnitFactory.do_personagem("Mirim", 20, _rede_cheia("Mirim", 20))
+
+	## 1. QUANTAS penduram status ruim, contado na ficha montada.
+	var com_status: Array[String] = []
+	for s: TacticalSkill in mirim.skills:
+		if s.condicao != "" and not Condicoes.eh_boa(s.condicao):
+			com_status.append("%s/%s" % [s.nome, s.condicao])
+	_ok(com_status.size() >= DEBUFFS_DO_MIRIM.size(),
+		"o kit montado dele pendura %d status ruim (%s)" % [
+			com_status.size(), ", ".join(com_status)])
+
+	## 2. Cada id com a condição CERTA, e mirando o inimigo. Um debuff que cai
+	##    no próprio time não é debuff, é acidente.
+	var erradas: Array[String] = []
+	for id: String in DEBUFFS_DO_MIRIM:
+		var s := TacticalSkill.criar(NodeCatalog.habilidade_do_grid(id))
+		if s.condicao != String(DEBUFFS_DO_MIRIM[id]):
+			erradas.append("%s pendura '%s' e não '%s'" % [id, s.condicao,
+				DEBUFFS_DO_MIRIM[id]])
+		if s.alvo == "aliado":
+			erradas.append("%s mira aliado" % id)
+		## ADR-022: `fx` "frasco" é o que manda a técnica para o desenho de
+		## frasco. Sem ele a habilidade sai SEM ARTE, e foi assim que a Fada
+		## saiu sem desenho.
+		if s.fx != "frasco":
+			erradas.append("%s tem fx '%s' e não frasco" % [id, s.fx])
+	_ok(erradas.is_empty(), "cada frasco pendura a condição dele, no inimigo, com arte%s" % (
+		"" if erradas.is_empty() else " — " + ", ".join(erradas)))
+
+	## 3. E ele continua SEM devolver vida: a ordem do cliente foi debuff, e a
+	##    regra de que só o Reger cura com magia não se mexeu (30/09/2026).
+	var devolve: Array[String] = []
+	for s: TacticalSkill in mirim.skills:
+		if s.tipo == "cura" or s.enche_vida:
+			devolve.append(s.nome)
+	_ok(devolve.is_empty(), "e nenhum frasco dele devolve vida%s" % (
+		"" if devolve.is_empty() else " — " + ", ".join(devolve)))
+
+
+## O KIT TEM DE VALER CONTRA QUEM RESISTE, e isto é medido EM CAMPO.
+##
+## Foi o argumento que decidiu os quatro status, e argumento não medido é chute:
+## `Condicoes.fatia_de_dano` escala a fatia da família DANO por
+## `vitima.resistencia_a(elemento)` e zera contra imune, enquanto MODIFICADOR
+## não passa por lá. Então veneno apaga contra chefe imune e cegueira não.
+##
+## O golpe imune devolve `acertou = true` de propósito
+## (`TacticalCombat.resolver`, para a cena mostrar a etiqueta "Imune"), e é isso
+## que deixa a condição cair mesmo com dano zero. Se alguém trocar aquele
+## `acertou` por `false`, o Mirim inteiro morre contra quem resiste — e é este
+## teste que grita.
+func _teste_o_debuff_sobrevive_a_imunidade() -> void:
+	print("\n[o frasco pega mesmo em quem é imune ao elemento dele]")
+	var b := TacticsBattle.new(11)
+	var mirim := UnitFactory.do_personagem("Mirim", 20, _rede_cheia("Mirim", 20))
+	var chefe := UnitFactory.do_inimigo(
+		load("res://data/enemies/Colosso_Elite.tres") as EnemyData)
+	b.iniciar("vaelthar", [mirim], [chefe])
+	b.grid.colocar(mirim, Vector2i(4, 4))
+	b.grid.colocar(chefe, Vector2i(4, 6))
+
+	## Um chefe IMUNE ao elemento do frasco — o pior caso que o motor sabe
+	## representar hoje, já que nenhum bicho declara imunidade a status.
+	chefe.resistencias[Elements.FISICO] = Elements.IMUNE
+	_ok(is_equal_approx(chefe.resistencia_a(Elements.FISICO), Elements.IMUNE),
+		"o chefe está imune ao elemento do frasco")
+
+	var breu := TacticalSkill.criar(NodeCatalog.habilidade_do_grid("mirim_agua_benta"))
+	b.atual = mirim
+	mirim.iniciar_turno()
+	mirim.mp = mirim.max_mp
+	b.fase = TacticsBattle.Fase.MENU
+	var vida := chefe.hp
+	b.usar_habilidade(breu, chefe.cell)
+
+	_ok(is_equal_approx(chefe.hp, vida),
+		"o dano é zero, porque ele é imune (%d de %d)" % [int(chefe.hp), int(vida)])
+	_ok(chefe.tem_condicao("silencio"),
+		"e AINDA ASSIM o silêncio pegou — é isso que salva o kit dele")
+
+	## O contraste que justifica a escolha: a família DANO perde a fatia inteira
+	## contra o mesmo alvo.
+	var veneno := Condicoes.Ativa.new("veneno", 3, 20.0)
+	chefe.resistencias[Elements.SOMBRA] = Elements.IMUNE
+	_ok(is_equal_approx(Condicoes.fatia_de_dano(veneno, chefe), 0.0),
+		"enquanto o veneno tira ZERO do mesmo chefe — por isso o kit não é de veneno")
+
+	## E o número do modificador chegou de verdade na ficha: silêncio corta a
+	## conjuração pela metade. Sem esta medida, "pegou" seria só um ícone.
+	var mat_cheio := UnitFactory.do_inimigo(
+		load("res://data/enemies/Colosso_Elite.tres") as EnemyData).mat
+	_ok(chefe.mat < mat_cheio,
+		"e a conjuração dele caiu na ficha (%.1f contra %.1f)" % [chefe.mat, mat_cheio])

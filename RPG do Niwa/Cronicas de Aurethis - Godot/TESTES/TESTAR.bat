@@ -42,6 +42,7 @@ echo    [9]  Mapa-mundi andado, sem clique
 echo    [10] Masmorra explorada: baus, patrulha e sala de chefe
 echo    [11] Cidade densa
 echo    [12] As 16 cidades, para escolher nivel e loja
+echo    [16] Interiores refeitos: o armazem no padrao da sua foto
 echo.
 echo    CONFERENCIA
 echo    [13] As sete suites de teste                      (~15 min)
@@ -67,6 +68,7 @@ if "%OP%"=="12" goto CIDADES_FOTO
 if "%OP%"=="13" goto SUITES
 if "%OP%"=="14" goto MEDIDA
 if "%OP%"=="15" goto APOIO
+if "%OP%"=="16" goto INTERIORES
 if "%OP%"=="0" exit /b 0
 goto MENU
 
@@ -296,6 +298,29 @@ start "" "capturas\cidades_do_mundo"
 goto MENU
 
 rem ---------------------------------------------------------------------------
+:INTERIORES
+cls
+echo.
+echo   INTERIORES (30/09). O Armazem do cais, refeito contra a SUA foto de
+echo   loja. A foto foi medida pixel a pixel ANTES de eu desenhar: a conta
+echo   esta em 02-Conhecimento\Especificacao-Interiores.md.
+echo.
+echo   O QUE CONFERIR, entrando no armazem do Porto das Velas
+echo   - o chao nao tem mais GRADE: e pedra corrida, sem quadriculado;
+echo   - a sala e cinza, e a unica coisa colorida na tela e a gente;
+echo   - quinze coisas encostadas nas paredes, e nao seis; a estante passa
+echo     da cabeca e tem mercadoria clara dentro dela;
+echo   - a lente esta mais perto e mais de cima, e nao se ve mais a borda
+echo     do cenario nem o vazio atras dela.
+echo.
+echo   Abre primeiro a folha com as sete rodadas lado a lado, e depois o jogo.
+echo.
+pause
+if exist "capturas\interiores_r5\folha_das_rodadas.png" start "" "capturas\interiores_r5\folha_das_rodadas.png"
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
 :SUITES
 cls
 echo.
@@ -303,9 +328,19 @@ echo   As sete suites. Cada uma termina com "N passou, M falhou".
 echo   O que importa e o ZERO em falhou. Se o numero de passou CAIR muito,
 echo   nao e teste a menos: e arquivo que nao compila.
 echo.
+echo   A saida vai para ARQUIVO, e nao por cano. Motivo medido em 30/09/2026:
+echo   a TacticsTests passa 496 com ZERO falhas e o motor morre DEPOIS, no
+echo   desligamento (await de batalha pendurado quando a arvore sai). Com a
+echo   saida canalizada a queda levava o buffer junto, e a suite aparecia em
+echo   BRANCO no menu - parecendo sumida, estando verde. Por isso cada uma
+echo   tambem vem CONTADA: conta o que chegou ao arquivo antes da queda.
+echo.
 for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests) do (
   echo   ---------------- %%S ----------------
-  "%GODOT%" --headless --path . res://tests/%%S.tscn 2>nul | findstr /C:"passou" /C:"FALHA"
+  "%GODOT%" --headless --path . res://tests/%%S.tscn > "%TEMP%\aurethis_%%S.txt" 2>&1
+  findstr /C:"passou," /C:"FALHA" "%TEMP%\aurethis_%%S.txt"
+  powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $o=(Select-String -Path $f -SimpleMatch '  ok ').Count; $r=(Select-String -Path $f -SimpleMatch 'FALHA').Count; Write-Host ('      contadas no arquivo: {0} ok, {1} FALHA' -f $o,$r)"
+  echo      log completo: %TEMP%\aurethis_%%S.txt
   echo.
 )
 pause

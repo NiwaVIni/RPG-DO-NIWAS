@@ -4,17 +4,20 @@ extends RefCounted
 ## O dinheiro do jogo: como ele se chama, quanto vale cada coisa e quanto um
 ## inimigo deixa cair.
 ##
-## ## O NOME DA MOEDA é um placeholder
+## ## O NOME DA MOEDA
 ##
-## O cliente ainda vai batizar a moeda (22/09/2026). Até lá o nome vive AQUI, em
-## dois lugares só — singular e plural —, e toda tela o lê daqui. Trocar o nome
-## depois é editar duas linhas; se cada balcão escrevesse "moedas" na mão, seria
-## caçar a palavra por vinte arquivos e esquecer um.
-const NOME_DA_MOEDA := "moeda"
-const NOME_DA_MOEDA_PLURAL := "moedas"
+## O cliente batizou a moeda em 30/09/2026: **Aure**, plural **aures**. Ela
+## deixou de ser placeholder, e o nome continua vivendo AQUI, em dois lugares só
+## — singular e plural —, porque toda tela o lê daqui. Foi essa aposta que fez a
+## batizada custar duas linhas em vez de uma caçada por vinte arquivos.
+##
+## O nome do reino é Aurethis, e a moeda é o pedaço curto dele: quem cunha o
+## dinheiro é quem dá nome à terra.
+const NOME_DA_MOEDA := "Aure"
+const NOME_DA_MOEDA_PLURAL := "aures"
 
 
-## "6 moedas", "1 moeda". A tela chama isto e não formata nada por conta.
+## "6 aures", "1 Aure". A tela chama isto e não formata nada por conta.
 static func quanto(n: int) -> String:
 	return "%d %s" % [n, NOME_DA_MOEDA if absi(n) == 1 else NOME_DA_MOEDA_PLURAL]
 

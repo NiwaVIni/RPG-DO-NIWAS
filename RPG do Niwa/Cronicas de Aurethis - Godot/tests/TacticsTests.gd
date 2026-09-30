@@ -58,6 +58,7 @@ func _ready() -> void:
 	_teste_efeito_diz_o_que_a_habilidade_faz()
 	_teste_as_habilidades_seguem_a_fonte()
 	_teste_so_o_reger_tem_cara_de_cura()
+	_teste_o_filtro_de_cura_ve_a_roda()
 	_teste_a_rede_do_acampamento_recebe_as_teclas()
 	_teste_elenco_de_dezesseis()
 	_teste_substituicao_em_campo()
@@ -1509,12 +1510,18 @@ func _teste_as_habilidades_seguem_a_fonte() -> void:
 		"a Graça Plena enche a vida inteira, com arcano nenhum (%.0f de %.0f)" % [caido.hp, caido.max_hp])
 
 	## E as condicoes que a fonte nao tem sairam: as invocacoes de ataque do
-	## Tactics so dao dano, a Broca do Machinist nao fragiliza, a agua benta do
-	## Chemist nao da magia.
+	## Tactics so dao dano, a Broca do Machinist nao fragiliza.
+	##
+	## `mirim_agua_benta` SAIU desta lista em 30/09/2026. Ela estava aqui pela
+	## agua benta do Chemist, que limpa e nao da bencao — mas o cliente mandou o
+	## Mirim ser o DEBUFFER, e o id virou o Frasco de Breu, que pendura
+	## `silencio` de proposito. A lista cobra fidelidade a fonte; quando o
+	## cliente decide contra a fonte, quem sai da lista e a linha, e nao a
+	## decisao dele.
 	var sem_condicao: Array[String] = []
 	for id in ["lucca_chamado_shiva", "lucca_chamado_perun", "lucca_pagina_marcada",
 			"lucca_chamado_titan", "lucca_chamado_lich", "alan_asa_de_brasa",
-			"mirim_agua_benta", "tico_manto_de_manha"]:
+			"tico_manto_de_manha"]:
 		if String(NodeCatalog.habilidade_do_grid(id).get("condicao", "")) != "":
 			sem_condicao.append(id)
 	_ok(sem_condicao.is_empty(), "o que a fonte não dá, a habilidade não dá%s" % (

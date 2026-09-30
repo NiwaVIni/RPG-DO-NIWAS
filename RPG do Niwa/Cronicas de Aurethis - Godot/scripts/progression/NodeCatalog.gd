@@ -1611,14 +1611,20 @@ const AJUSTES_DE_IDENTIDADE := {
 	##     Auto-Pocao, e cura e so do Reger. Fica a metade que nao fecha ferida.
 	##   - MP, como os outros. Os frascos sao da mochila dele e custam anima e
 	##     recarga; nenhum item da bolsa do grupo e gasto.
-	##   - O ataque basico e o frasco arremessado, so dano bruto, sem condicao.
+	##   - O ataque basico e o frasco arremessado. Ele era "so dano bruto, sem
+	##     condicao" ate 30/09/2026; hoje o frasco arremessado E o veiculo do
+	##     status, e a condicao e o ponto dele.
 	##
-	## Os cinco sobem na ordem de preco em que a fonte os vende (Eter 200 JP,
-	## Remedio 300, Agua Benta e o eter maior 400, Elixir 900). Todos sao `mp`:
-	## o `poder` de `mp` e MP ABSOLUTO (`TacticalCombat.resolver_mp`), entao os
-	## eteres devolvem o numero da fonte e os de limpeza levam zero. Os tres que
-	## devolvem MP comecam a UMA casa: em si mesmo, um eter de 6 que devolve 20
-	## seria anima infinita. Os de limpeza podem ir nele, porque nao rendem nada.
+	## ATENCAO: o paragrafo que estava aqui descrevia os cinco nos como eteres e
+	## limpezas subindo na ordem de preco da fonte. ISSO ACABOU EM 30/09/2026,
+	## quando o cliente fez dele o DEBUFFER — quatro dos cinco passaram a mirar o
+	## inimigo, e o bloco logo abaixo conta a troca. O que sobrou daquele desenho
+	## e uma linha so, o `mirim_eter`.
+	##
+	## O que continua valendo daquele paragrafo, porque e do motor e nao do kit:
+	## em `tipo: "mp"` o `poder` e MP ABSOLUTO (`TacticalCombat.resolver_mp`), e
+	## por isso o Eter comeca a UMA casa — em si mesmo, um frasco de 6 que
+	## devolve 20 seria anima infinita.
 	##
 	## O motor limpa todas as condicoes ruins de uma vez (`limpar_condicoes`),
 	## entao Antidoto, Colirio e Erva do Eco da fonte sao UMA coisa so — e ela
@@ -1635,10 +1641,72 @@ const AJUSTES_DE_IDENTIDADE := {
 	## Salvaguarda e Cacador de Tesouro nao tem sistema em batalha — e o roubo
 	## ja e a identidade do Juka.
 	"mirim_eter": {"id": "mirim_eter", "nome": "Éter", "descricao": "Um frasco azul jogado na mao de quem conjura. Devolve vinte de anima. Nao fecha ferida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 6.0, "poder": 20.0, "recarga": 2, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.52, 0.74, 0.98), "condicao": ""},
-	"mirim_remedio": {"id": "mirim_remedio", "nome": "Remédio", "descricao": "Estoura um frasco de ervas amargas no meio da formacao. Veneno, queimadura, cegueira: tudo que e ruim sai de quem esta no losango, e o que era bom fica. Nao cura vida.", "tipo_no": SUPORTE, "tipo": "apoio", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 0, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "apoio", "cor": Color(0.62, 0.82, 0.52), "condicao": "", "limpa": true},
-	"mirim_agua_benta": {"id": "mirim_agua_benta", "nome": "Água Benta", "descricao": "Um frasco de água benta jogado num aliado. Tira o mal de cima dele: veneno, queimadura, cegueira, silêncio. Não cura vida.", "tipo_no": SUPORTE, "tipo": "apoio", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 0, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.0, "recarga": 3, "elemento": Elements.FISICO, "fx": "apoio", "cor": Color(0.80, 0.90, 1.00), "condicao": "", "limpa": true},
-	"mirim_eter_concentrado": {"id": "mirim_eter_concentrado", "nome": "Éter Concentrado", "descricao": "O mesmo eter, destilado tres vezes. Devolve cinquenta de anima de uma vez. Nao fecha ferida.", "tipo_no": SUPORTE, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 16.0, "poder": 50.0, "recarga": 4, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.52, 0.74, 0.98), "condicao": ""},
-	"mirim_elixir": {"id": "mirim_elixir", "nome": "Quintessência", "descricao": "O frasco guardado para o pior momento. Enche a anima inteira de um aliado e tira todo mal de cima dele. Nao cura vida: cura e so do Reger.", "tipo_no": ESPECIAL, "tipo": "mp", "alvo": "aliado", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 24.0, "poder": 999.0, "recarga": 5, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.98, 0.84, 0.46), "condicao": "", "limpa": true},
+	## --- O MIRIM E O DEBUFFER (cliente, 30/09/2026) -------------------------
+	##
+	## Ordem do cliente: "de ao Mirim as habilidades de debuff". O kit que estava
+	## aqui NAO era isso, e a medida e do instrumento
+	## (`scripts/previews/_medir_cura_e_status.gd`): SETE tecnicas montadas, ZERO
+	## penduravam status ruim. Dois eteres, um elixir e tres limpezas, tudo
+	## virado para o PROPRIO time. Ele era um sacristao de frascos.
+	##
+	## As QUATRO abaixo passam a mirar o INIMIGO. Tres saem porque eram
+	## repeticao, e nao porque faltou espaco:
+	##   - Remedio e Agua Benta eram LIMPEZA, e limpeza e a ASSINATURA dele
+	##     (Antidoto, em `Identidades`). Era a mesma coisa tres vezes. O que se
+	##     perde de verdade e a limpeza em AREA.
+	##   - Eter Concentrado era o Eter com numero maior.
+	## O `mirim_eter` do anel 2 FICA, e e a unica coisa que ele ainda faz pelo
+	## time: a fonte e a classe dos frascos, e alquimista que nao da anima
+	## nenhuma nao tem kit. Anima em quantidade mora na bolsa (Essencia Clara,
+	## 45) — o mesmo desenho da ADR-024, em que o item entrega e o heroi nao.
+	##
+	## ## POR QUE TODO FRASCO E `fisico`
+	##
+	## Frasco arremessado nao e conjuracao: sai do braco dele, e o traco e Braco
+	## de Boticario. Sendo `fisico`, o kit NAO morre sob `silencio` e NAO volta
+	## na cara pelo `reflexo` do Carbunculo — vidro de fuligem ricocheteando num
+	## espelho de magia seria o motor vazando para dentro da ficcao.
+	##
+	## ## OS STATUS SAO DE FAMILIA `MODIFICADOR`, E ISSO E DE PROPOSITO
+	##
+	## Medido: imunidade elemental zera a FATIA de veneno e queimadura
+	## (`Condicoes.fatia_de_dano`) e nao encosta em `MODIFICADOR`. Um debuffer
+	## feito de veneno apagaria contra chefe imune a sombra; um feito de
+	## cegueira, silencio e fragilidade vale contra qualquer um — e vale sem
+	## depender da decisao de imunidade, que ainda esta com o cliente. Veneno
+	## tambem ja e do Thauan (Acorde Dissonante).
+	##
+	## Cada uma presta um servico que nenhuma outra presta: fuligem tira o soco
+	## (defensivo, em area), breu cala o conjurador (cirurgico, num alvo) e
+	## ferrugem abre a guarda para o time bater (ofensivo, em area).
+	##
+	## `fx` continua "frasco": `AnimacoesHabilidade.familia_de_desenho` manda
+	## frasco para o desenho de frasco, e apoio sem isso cai num generico sem
+	## desenho (ADR-022).
+	"mirim_remedio": {"id": "mirim_remedio", "nome": "Frasco de Fuligem", "descricao": "Estoura uma nuvem de fuligem oleosa no meio deles. Quem respira aquilo nao acha mais o alvo: o soco sai pela metade.", "tipo_no": SUPORTE, "tipo": "fisico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.45, "recarga": 3, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.42, 0.40, 0.48), "condicao": "cegueira"},
+	"mirim_agua_benta": {"id": "mirim_agua_benta", "nome": "Frasco de Breu", "descricao": "Breu quente na boca de quem conjura. A palavra sai grossa, e a magia sai pela metade.", "tipo_no": SUPORTE, "tipo": "fisico", "alvo": "inimigo", "forma": "unico", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 12.0, "poder": 0.50, "recarga": 3, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.58, 0.56, 0.70), "condicao": "silencio"},
+	"mirim_eter_concentrado": {"id": "mirim_eter_concentrado", "nome": "Frasco de Ferrugem", "descricao": "Agua-forte destilada tres vezes. Come a couraca de quem esta no losango e deixa a guarda aberta para o resto do grupo.", "tipo_no": SUPORTE, "tipo": "fisico", "alvo": "tile", "forma": "losango", "tamanho": 1, "alcance_min": 1, "alcance_max": 3, "custo_mp": 18.0, "poder": 0.55, "recarga": 4, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.86, 0.45, 0.45), "condicao": "fragilidade"},
+	## O CAPSTONE SUBSTITUIU UM RESTAURO DE 999 DE MP, e a troca foi pensada —
+	## aprovada pelo cliente em 30/09/2026, e nao esquecimento de quem passou
+	## por aqui.
+	##
+	## Aqui morava a Quintessencia: enchia a anima INTEIRA de um aliado e
+	## limpava tudo de cima dele. Ela saiu por duas razoes, e a segunda e a que
+	## pesa:
+	##   1. anima em quantidade mora na BOLSA (Essencia Clara, 45), que e o
+	##      mesmo desenho que a ADR-024 deu para a cura — o item entrega, o
+	##      heroi nao. Um capstone que faz o servico de um item comprado nao e
+	##      capstone.
+	##   2. um debuffer cujo melhor no ajuda o PROPRIO time nao e um debuffer.
+	##      O remate de cada heroi e onde a identidade dele fica mais nitida, e
+	##      o do Mirim estava dizendo "sacristao".
+	##
+	## O que entra no lugar e CONTROLE, e nao mais um corte de atributo: pes de
+	## gelo derruba o andar a 0,35 no LOSANGO 2 — a maior area que ele alcanca,
+	## a mesma do Chamado do Fim do Lucca e do Teorema do Bradesko. A formacao
+	## inimiga para onde estava, e quem escolhe o terreno passa a ser o grupo.
+	## E vale contra qualquer chefe: `MODIFICADOR` nao passa por resistencia.
+	"mirim_elixir": {"id": "mirim_elixir", "nome": "Frasco de Vitríolo", "descricao": "O frasco guardado para o pior momento. A poca se espalha e endurece nos pes de quem pisou: a formacao inteira fica onde estava.", "tipo_no": ESPECIAL, "tipo": "fisico", "alvo": "tile", "forma": "losango", "tamanho": 2, "alcance_min": 1, "alcance_max": 3, "custo_mp": 26.0, "poder": 0.70, "recarga": 5, "elemento": Elements.FISICO, "fx": "frasco", "cor": Color(0.66, 0.88, 0.98), "condicao": "pes_de_gelo"},
 }
 
 
