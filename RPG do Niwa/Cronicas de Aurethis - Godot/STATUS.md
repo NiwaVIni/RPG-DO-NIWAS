@@ -9,6 +9,12 @@
 > **Revisto em 30/09/2026** com o comunicado do cliente: entrou o setor
 > SISTEMAS, cinco decisões fecharam (abaixo) e ele relatou três defeitos novos
 > (seção 6, itens 7 a 9).
+>
+> **Segunda revisão do mesmo dia**, depois dos commits `3b0f3a05` e `11525afc`:
+> o Mirim virou debuffer de verdade, a moeda virou Aure, o Bill fechou sem
+> mexer em nada dele, e apareceram dois defeitos que só a medição pegou — o
+> `TESTAR.bat` mostrando verde que ninguém via, e o desgaste que o motor torna
+> impossível por construção (seção 3).
 
 ---
 
@@ -24,6 +30,9 @@ Não se discutem mais; quem esbarrar nelas aplica.
 | **O Mirim é o debuffer**: frascos que causam status negativo | kit dele em `NodeCatalog`; falta responder o que ele faz contra chefe imune a status |
 | O **Mirim é homem** ("o Mirim") e substituiu o Vicent de propósito | já vale em todo texto |
 | Música **inspirada** em Chrono Cross, sem copiar: base acústica (violão, flauta, violino, percussão de mão) com eletrônico discreto | nada em código ainda (seção 4) |
+| A batalha comum é de **DESGASTE**: raramente mata, mas cobra MP, item e posição. Chegar ao chefe inteiro é conquista, não o padrão | nada existe: hoje todo mundo entra cheio em toda luta (seção 3) |
+| O capstone do Mirim deixou de ser a Quintessência (999 de MP) e virou o **Frasco de Vitríolo** | feito em `11525afc` |
+| As **faixas das masmorras vêm antes** do escalonamento híbrido; o híbrido usa piso 1,00 e taxa 0,01 quando for aprovado | proposta commitada, nada implementado |
 
 ### Estrutura de setores, a partir de 30/09/2026
 
@@ -149,6 +158,13 @@ cada um dos 16 comemora com uma coreografia própria das células que já tem.
 + `tools/gera_animacoes_habilidades.py`. 120 folhas saem do kit da engine
 (`tools/DespejaKit.tscn`), e a suíte reprova sozinha quando a folha envelhece.
 
+**Mirim, o debuffer** — `NodeCatalog` + `Condicoes.TABELA`. Quatro frascos que
+penduram status no inimigo: Fuligem (cegueira em área), Breu (silêncio em alvo
+único), Ferrugem (fragilidade em área) e Vitríolo (pés de gelo, o capstone).
+Todos `fisico` com `fx: "frasco"` — frasco arremessado não morre no silêncio nem
+volta no reflexo do Carbúnculo — e todos causam dano próprio, então nenhum vira
+jogada morta contra quem não aceita status.
+
 **Bestiário** — `scripts/tactics/Bestiario.gd`, 60 fichas em `data/enemies/`
 (50 comuns + 10 chefes), arte gerada por código em `art/bichos/`.
 
@@ -181,9 +197,28 @@ a própria bolsa com `Inventory.inicial`. *Falta:* ligar as duas.
 16 fotos na mesma escala e o `LEIA-ME.txt` com uma ficha por cidade; as linhas
 `nivel:` e `loja:` estão em branco esperando o cliente. *Falta:* a resposta dele.
 
-**O nome da moeda.** Fechado em 30/09: **Aure**, plural **aures**. O código
-ainda diz "moeda" em `Economia.NOME_DA_MOEDA` — duas linhas, mais o teste que
-prende o nome velho. Com o BALANCEAMENTO.
+**O DESGASTE NÃO EXISTE, E NÃO É QUESTÃO DE NÚMERO.** O cliente decidiu em
+30/09 que a batalha comum tem de cobrar recurso. Hoje ela não cobra nada, e a
+causa não é o bicho bater pouco: `UnitFactory` faz `u.hp = u.max_hp` e
+`u.mp = u.max_mp` em toda montagem (linhas 124–125, 149–150, 268–269), e
+`ProgressoMundo` não guarda nem vida nem ânima. **Toda batalha começa com todo
+mundo cheio.** Enquanto o recurso se restaura sozinho entre as lutas, nenhum
+ajuste de dano cria desgaste. A pergunta da rodada é o que ATRAVESSA a porta da
+batalha, e ela mexe em acampamento, masmorra, loja e save. Proposta pedida ao
+BALANCEAMENTO; *falta:* a regra de carregar e de recuperar.
+
+**As 5 masmorras estão fora da faixa**, 15 bichos, sempre o mesmo padrão:
+masmorra de trecho avançado povoada com bicho de começo de jogo — santuário 3,
+observatório 1, necrópole 4, forja 4, cidadela 3. Um caso a mais fica escondido
+porque a isenção de mini-chefe o libera (`Colosso Comum`, nível 5, na cidadela
+final). O BALANCEAMENTO monta a lista de troca e o DESIGNER MAPS aplica, porque
+`Vilas.gd` é dele. É o primeiro passo antes de qualquer conversa de híbrido.
+
+**O buraco do filtro de cura.** Em `UnitFactory` o filtro que impede não
+curandeiro de curar roda ANTES de a roda entrar no kit (`:335` contra `:343`).
+Hoje nada escapa porque nenhum nó de não-curandeiro é `tipo: "cura"` depois da
+junção — mas um nó novo de cura em qualquer roda entraria sem o filtro ver. É a
+mesma porta por onde o Bill curava. Conserto aprovado, com reversão.
 
 **Corrida própria de cinco heróis.** Onze correm com folha de corrida; Niwa,
 Lucca, Léo, Ronin e MV correm com a folha de CAMINHADA porque a corrida entregue
@@ -312,12 +347,24 @@ categoria dele ainda dizer "Healer". O Lucca tem um ataque básico e invocaçõe
    `CATEGORIA_DO_GRID["Bill"]` ainda diz `"Healer"`. O jogo está certo, a
    descrição dele não — e foi essa descrição que fez esta seção, na versão de
    29/09, afirmar que ele curava.
-11. **O Mirim não tem debuff nenhum.** A decisão de 30/09 é que ele é o
-   debuffer, e a medição diz 0 de 7 técnicas penduram status ruim: o kit é
-   restauro de MP, antídoto, água benta e um golpe físico. Além disso **nenhum
-   bicho declara imunidade a status** hoje, então a pergunta "o Mirim serve
-   contra chefe imune?" ainda não tem alvo no código. Com o BALANCEAMENTO.
-12. **Quase nenhum TODO/FIXME no código** — varri `scripts`, `tools`, `tests` e
+11. ~~O Mirim não tem debuff nenhum.~~ **Resolvido em `11525afc`**: 4 de 7
+   técnicas penduram status, e os quatro frascos também causam dano por conta
+   própria (0,45 a 0,70), então valem contra quem não aceita status. Os status
+   escolhidos são todos da família MODIFICADOR de propósito — a família DANO tem
+   a fatia multiplicada pela resistência da vítima e zera contra imune.
+   Continua verdade que **nenhum bicho declara imunidade a status** hoje.
+12. **A maior suíte passava e ninguém via.** `TacticsTests` dá 496 ok e ZERO
+   falhas, e o processo morre DEPOIS, no desligamento: segmentation fault e
+   1157 "Object was deleted while awaiting a callback", de coroutine pendurada
+   quando a árvore sai (são 69 `await` em `TacticsScene.gd`). A queda levava o
+   buffer do stdout junto e, como a opção 13 do `TESTAR.bat` canalizava a saída,
+   a suíte aparecia EM BRANCO — parecendo sumida, estando verde. O .bat já está
+   consertado (saída para arquivo, contagem lida do log); **a causa é do
+   SISTEMAS e continua aberta**. Prova de conserto é o processo sair com 0.
+13. **A batalha comum não tem desafio nenhum**: 100% de vitória em 810 batalhas
+   medidas, com mais de 90% de vida sobrando. Hoje o único lugar onde o nível do
+   grupo é testado é o chefe. Virou rodada própria (seção 3).
+14. **Quase nenhum TODO/FIXME no código** — varri `scripts`, `tools`, `tests` e
    `scenes`: não há um `FIXME` nem um `HACK`. Os únicos marcadores são
    declarações de "isto é provisório de propósito" (falas, moradores, nome da
    moeda). Não é sinal de que não haja dívida; é sinal de que a dívida está nos
@@ -363,6 +410,20 @@ git já guarda histórico; elas ocupam disco e confundem quem procura a arte atu
 **`scripts/tactics/BuildLibrary.gd` e `TacticalBuild.gd`** falam de builds, que
 não existem mais desde 13/09. [?] confirmar se ainda são chamados.
 
+**Id que não diz mais o nome da habilidade.** Os quatro frascos do Mirim
+reaproveitaram os ids antigos: `mirim_remedio` hoje é o "Frasco de Fuligem",
+`mirim_agua_benta` é o "Frasco de Breu". Foi a decisão certa — evitou lixo de
+folha e save —, mas é a mesma armadilha do prefixo `bradesco_`: quem procurar
+pelo nome não acha o id. Está escrito no `LEIA-ME` da pasta do Mirim.
+
+**Testes tautológicos: três até agora.** O último prendia o nome da moeda
+comparando `quanto(1)` com a própria constante — lia o mesmo valor dos dois
+lados da igualdade e passava com qualquer nome, inclusive o placeholder que
+devia ter saído. Os outros dois foram um total comparado com a própria constante
+e um teste que passava porque a tabela nascia vazia. Não é coincidência: é o
+vício mais fácil de cometer neste projeto, e o antídoto é a reversão — teste que
+não reprova com o conserto desfeito não conta.
+
 **`outputs/` com 75 MB** de vídeo e áudio do trailer, fora do git, esperando o
 cliente dizer o que fazer.
 
@@ -401,6 +462,15 @@ toda batalha — junto com o travamento da tela — e o grupo empilhado na batal
 masmorra. Estão com o SISTEMAS. A lista abaixo é a ordem depois deles, e é a
 ordem que o cliente fixou no comunicado.
 
+### Em curso agora (30/09, à noite)
+
+Com o SISTEMAS: os três defeitos da seção 6 (itens 7, 8 e 9), nesta ordem, mais
+o `await` pendurado (item 12) depois deles. Com o BALANCEAMENTO: a lista de
+troca das 5 masmorras, o buraco do filtro de cura, e a proposta de desgaste.
+Com o SPRITES: os interiores, pelo método de especificação escrita antes do
+desenho, e a avaliação de fundo pintado. Com a ANIMAÇÕES: o registro das
+animações que faltam, entregue.
+
 ### Polimento (conserta o que já existe)
 
 1. **Ligar o mapa-múndi andado ao caminho do jogador.** É o maior desperdício
@@ -428,9 +498,12 @@ ordem que o cliente fixou no comunicado.
 
 ### Esperando o cliente (não são passos meus)
 
-Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) ·
-aprovação do escalonamento híbrido, que está só como proposta · decisão sobre
-interiores pintados · rostos dos 5 NPCs · as 5 folhas de corrida e os 5 corpos de
-NPC com o Codex · se a vitória vai ser desenhada · o que fazer com `outputs/`.
+Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) · a
+**regra de desgaste** (o que carrega entre batalhas e como se recupera), quando
+a proposta chegar · aprovação do escalonamento híbrido, que só entra depois das
+faixas · decisão sobre interiores pintados · rostos dos 5 NPCs · as 5 folhas de
+corrida e os 5 corpos de NPC com o Codex · se a vitória vai ser desenhada · o
+que fazer com `outputs/`.
 
-Moeda (**Aure**) e reino do Alladin (**Suna**) saíram desta lista em 30/09.
+Moeda (**Aure**), reino do Alladin (**Suna**), o capstone do Mirim e a natureza
+da batalha comum (**desgaste**) saíram desta lista em 30/09.
