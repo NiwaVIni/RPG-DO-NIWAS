@@ -20,9 +20,21 @@ extends RefCounted
 ## ## Para onde vai o que se compra
 ##
 ## Provisao vai para `ProgressoMundo.provisoes`, que ja existia. Item vai para
-## `ProgressoMundo.bolsa`, que e salva junto. A batalha ainda monta a propria
-## bolsa (`Inventory.inicial`); ligar a bolsa salva ao combate e o proximo passo,
-## e fica com quem cuida de `TacticsBattle`.
+## `ProgressoMundo.bolsa`, que e salva junto. E a bolsa salva CHEGA A BATALHA:
+## `TacticsScene._montar_batalha` monta o inventario com
+## `ProgressoMundo.bolsa_de_batalha()` (a `Inventory.inicial` mais o comprado, e
+## a provisao virando frasco), e `_ao_fim` devolve o que sobrou com
+## `acertar_bolsa()`. Medido de ponta a ponta em
+## `tools/ConfereBolsaNaBatalha.gd`: comprar, entrar, gastar e voltar.
+##
+## Ate 02/10/2026 este paragrafo dizia que a batalha montava a propria bolsa e
+## que ligar as duas coisas "era o proximo passo" — e isso ja tinha sido feito ha
+## tempo. O comentario velho sobreviveu ao codigo que ele descrevia e foi lido
+## como se fosse verdade: um diretor escreveu, com base nele, uma tarefa de
+## conserto no briefing de um setor inteiro, para religar o que ja estava ligado.
+## Comentario que mente custa mais caro que comentario nenhum, porque ninguem
+## desconfia dele; fica registrado aqui para o proximo entender por que este
+## trecho agora cita a funcao e a medicao, e nao uma intencao.
 
 const PROVISAO := "provisao"
 

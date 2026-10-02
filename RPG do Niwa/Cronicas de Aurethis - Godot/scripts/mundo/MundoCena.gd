@@ -308,8 +308,21 @@ func andar_para(dir: Vector2i) -> void:
 		_onde = r
 
 
+## No mundo se anda SÓ PELOS CAMINHOS (cliente, 30/09/2026).
+##
+## A grade sozinha não basta para esta pergunta: por ela quase toda a ilha é
+## pisável — a água é vadeável, e morro e mata são musgo em altura 1 e 2, que um
+## degrau de diferença deixa subir. Só o mar barrava, e o grupo cortava montanha,
+## mata e lago em linha reta. Quem responde "isto é caminho?" é `MapaMundo`, que
+## lê o desenho; ver a nota de `MapaMundo.caminhavel()` para por que a restrição
+## não desceu para o terreno.
+##
+## As outras três perguntas continuam: a trilha ainda tem degrau (a ilha tem três
+## níveis), e uma casa de trilha ocupada continua ocupada.
 func _pode_pisar(c: Vector2i) -> bool:
 	if not grade.dentro(c) or not grade.pisavel(c) or not grade.livre(c):
+		return false
+	if not MapaMundo.caminhavel().has(c):
 		return false
 	return absi(grade.altura(c) - grade.altura(_unidade.cell)) <= BattleGrid.DEGRAU_MAXIMO
 

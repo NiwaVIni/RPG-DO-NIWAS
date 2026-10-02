@@ -320,25 +320,6 @@ static func _habilidades(build: TacticalBuild,
 		if principal != null:
 			lista.append(principal)
 
-	## SÓ O REGER CURA — e a regra vale aqui, onde o kit é MONTADO, e não só
-	## nas tabelas.
-	##
-	## O cliente pegou isto jogando em 23/09/2026: o Bill curava. A cura não
-	## estava na roda dele nem na assinatura — estava na ÂNCORA (`vigilia`, o
-	## Bálsamo de Vaelthar, poder 1,50, mais forte que a Cura do Reger), que a
-	## linha acima soma a todo mundo. O Kobbin e o Thauan tinham o mesmo por
-	## `cantico`, e o Thauan é justamente quem o cliente tirou da cura (ADR-021).
-	##
-	## O teste que existia para isso percorria as TABELAS — roda e assinatura —
-	## e nunca a unidade montada, então a âncora passava por baixo dele. É o
-	## defeito de sempre: ficha montada não é o .tres.
-	if not Identidades.CURANDEIROS.has(nome):
-		var limpa: Array[TacticalSkill] = []
-		for s: TacticalSkill in lista:
-			if s.tipo != "cura" and not s.enche_vida:
-				limpa.append(s)
-		lista = limpa
-
 	if progresso != null:
 		for sid in progresso.habilidades():
 			var d: Dictionary = NodeCatalog.habilidade_do_grid(sid)
@@ -366,6 +347,55 @@ static func _habilidades(build: TacticalBuild,
 		if progresso.tem_passiva("cadencia"):
 			for s4 in lista:
 				s4.recarga = maxi(0, s4.recarga - 1)
+
+	## SÓ O REGER CURA — e a régua é a FORÇA, não a procedência.
+	##
+	## Este é o ÚNICO filtro de cura do kit, e ele roda no FIM da montagem, sobre
+	## tudo que entrou: assinatura, âncora, roda e cântico. Um filtro por porta
+	## perde a porta que alguém abrir amanhã, e este arquivo já perdeu duas.
+	##
+	## ## A HISTÓRIA, porque ela explica o número
+	##
+	## O cliente pegou jogando em 23/09/2026 que o Bill curava. A cura não estava
+	## na roda nem na assinatura dele — vinha da ÂNCORA (`vigilia`, o Bálsamo de
+	## Vaelthar, poder 1,50), que a build soma a todo mundo. O teste que existia
+	## percorria as TABELAS e nunca a unidade montada, então a âncora passava por
+	## baixo dele: ficha montada não é o .tres.
+	##
+	## Em 30/09 fechou-se a terceira porta, a RODA — o filtro rodava antes dela e
+	## o que a roda acendia entrava sem ninguém olhar. E aí apareceu a quarta, o
+	## `cantico` (Refrão de Vigília, poder 0,90, em Kobbin e Thauan).
+	##
+	## ## POR QUE A FORÇA, E NÃO O TIPO (cliente, 02/10/2026)
+	##
+	## Fechar isto pelo TIPO derrubava cinco nós da trilha `guardiao`:
+	## `guarda_interna` (0,55), `postura_firme` (0,60), `eco_curativo` (0,70),
+	## `abrigo_de_luz` (0,85) e `foco_vital` (0,95). São `tipo: "cura"` de força
+	## baixa — ANTEPARO, e não cura.
+	##
+	## E medindo os dois lados ficou claro que o tipo não podia ser a régua:
+	## `abrigo_de_luz` (0,85, sem condição, área de aliados, PERMITIDO) e
+	## `refrao_de_vigilia` (0,90, sem condição, área de aliados, PROIBIDO até
+	## aqui) são a mesma habilidade. A única diferença era por qual porta entravam.
+	##
+	## O cliente decidiu pela força: **anteparo que devolve pouco vale para
+	## qualquer um, venha de onde vier; cura de verdade continua só do Reger.**
+	## A força é princípio — está escrita em `Identidades.CURA_DE_VERDADE` (1,0), e
+	## todo anteparo do jogo fica em 0,95 ou menos. A origem é acidente: diz apenas
+	## qual tabela alguém editou primeiro.
+	##
+	## O `enche_vida` fica como guarda e HOJE NÃO PODE DISPARAR: a única
+	## habilidade com ele (`reger_carteada`) também é `tipo: "cura"` de poder 1,0,
+	## e em `TacticsBattle.usar_habilidade` aquele ramo só é alcançado depois de
+	## `apoio` e de `mp`. Está escrito para ninguém supor que é coberto por teste.
+	if not Identidades.CURANDEIROS.has(nome):
+		var limpa: Array[TacticalSkill] = []
+		for s: TacticalSkill in lista:
+			var cura_de_verdade: bool = s.enche_vida or (
+				s.tipo == "cura" and s.poder >= Identidades.CURA_DE_VERDADE)
+			if not cura_de_verdade:
+				limpa.append(s)
+		lista = limpa
 
 	return lista
 

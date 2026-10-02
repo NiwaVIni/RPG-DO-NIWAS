@@ -1,0 +1,267 @@
+extends SceneTree
+
+## PROVA DO DESGASTE (BALANCEAMENTO, 30/09/2026).
+##
+## O cliente escolheu DESGASTE: a batalha comum raramente mata, mas COBRA
+## RECURSO. Chegar ao chefe com o grupo inteiro e a ânima cheia tem de ser
+## conquista, e não o padrão.
+##
+## Hoje isso é IMPOSSÍVEL POR CONSTRUÇÃO: `UnitFactory` faz `u.hp = u.max_hp` e
+## `u.mp = u.max_mp` em toda montagem (seis pontos), e `ProgressoMundo` guarda
+## provisão e moeda — nunca HP nem MP. Toda batalha começa cheia.
+##
+## Este instrumento mede uma DESCIDA DE MASMORRA: batalhas em sequência, com o
+## recurso atravessando a porta segundo uma REGRA DE CARREGAR. Ele não implementa
+## nada no jogo — só calcula o que cada regra cobraria.
+##
+##   godot --headless --path . --script res://scripts/previews/_prova_desgaste.gd
+##
+## ## A RÉGUA
+##
+## Nunca "vida que sobra" como medida principal: ela SATURA em 91-97% e mente
+## (ver `PROPOSTA_ESCALONAMENTO_HIBRIDO.md`). Aqui se mede:
+##   - RODADAS por batalha;
+##   - FRAÇÃO DO POTE DE MP gasta, que é o recurso que o desgaste quer cobrar;
+##   - quantas batalhas o grupo aguenta antes de parar.
+##
+## ## O QUE ESTE INSTRUMENTO NÃO RESPONDE
+##
+## A IA joga os dois lados. Gente usa item na hora certa, recua e foca alvo — a
+## IA faz tudo isso pior, e em particular ela gasta MP de forma mais burra do que
+## uma pessoa. Serve para COMPARAR regras na mesma régua; não serve para dizer
+## "esta masmorra está difícil".
+
+const GRUPO := ["Lu", "Bill", "Reger", "Mirim", "Kobbin"]
+const SEM_CURANDEIRO := ["Lu", "Bill", "Mirim", "Kobbin", "Juka"]
+const SEMENTES := [11, 23, 37, 49, 61]
+## Uma descida de masmorra: seis lutas comuns e o chefe no fim.
+const LUTAS_DA_DESCIDA := 6
+
+## As regras de carregar que o cliente vai escolher entre.
+##
+## `hp` e `mp` são a FRAÇÃO do que foi perdido que o grupo recupera ao passar
+## para a luta seguinte. 1,0 = recupera tudo (o jogo de hoje). 0,0 = não recupera
+## nada. O meio é o aperto.
+const REGRAS := [
+	{"nome": "HOJE (tudo cheio)", "hp": 1.0, "mp": 1.0},
+	{"nome": "brando (MP atravessa)", "hp": 1.0, "mp": 0.5},
+	{"nome": "medio (os dois, meia volta)", "hp": 0.5, "mp": 0.25},
+	{"nome": "severo (nada volta)", "hp": 0.0, "mp": 0.0},
+]
+
+## DOIS CENARIOS, e o segundo e o que vale.
+##
+## O primeiro e a necropole COMO ESTA: bichos de nivel 3, 8 e 5 contra um grupo
+## de 19. Ele existe para mostrar o estado de hoje, e NAO serve para escolher
+## regra — contra bicho desses nada desgasta, e a primeira leitura desta prova me
+## levou a concluir "o desgaste tem de ser de HP" com base nele, o que era chute
+## disfarcado de medida.
+##
+## O segundo e uma luta DENTRO DA FAIXA: trecho III (12-15), grupo no nivel
+## esperado e os melhores bichos que o bestiario tem nessa faixa. E a unica
+## medicao honesta de desgaste que o jogo permite hoje, porque acima do nivel 14
+## nao existe bicho nao-chefe.
+const CENARIOS := [
+	{"nome": "necropole COMO ESTA (fora da faixa)", "nivel": 19,
+		"bichos": ["Ossada_Rasa", "Ossada_Armada", "Eco_Comum"]},
+	{"nome": "trecho III DENTRO da faixa", "nivel": 13,
+		"bichos": ["Geleiforme_Elite", "Ossada_Coroada", "Mae_Esporo"]},
+]
+
+
+func _init() -> void:
+	print("== PROVA DO DESGASTE ==")
+	print("descida de %d lutas comuns, grupo nivel 19, %d sementes" % [
+		LUTAS_DA_DESCIDA, SEMENTES.size()])
+	print("")
+	print("RESSALVA: os bichos abaixo sao os que estao COLOCADOS na necropole")
+	print("hoje (niveis 3, 8 e 5), e eles estao FORA da faixa 15-18 do trecho IV.")
+	print("A troca vem antes por decisao do cliente. Estes numeros medem a")
+	print("mecanica de carregar, e nao a dificuldade final da masmorra.")
+	for cen: Dictionary in CENARIOS:
+		print("")
+		print("######## %s ########" % cen["nome"])
+		_uma_tabela(GRUPO, "com o Reger", cen)
+		_uma_tabela(SEM_CURANDEIRO, "SEM curandeiro", cen)
+	_teto_do_jogador()
+	quit()
+
+
+## O TETO QUE UMA PESSOA GASTARIA, e por que ele é obrigatório aqui.
+##
+## A IA mede o PISO: ela ataca de graça quase sempre e só usa habilidade quando a
+## nota compensa, então 2% do pote por luta é o gasto de quem joga mal. Concluir
+## "não dá para desgastar por MP" a partir disso seria o erro de medir a prévia e
+## achar que mediu o golpe.
+##
+## Então aqui vai o outro extremo, e ele é aritmético, sem IA no meio: se cada
+## herói usasse a habilidade MAIS CARA que tem, em todos os turnos de uma luta de
+## quatro rodadas, quanto do pote iria embora? O gasto de uma pessoa fica entre os
+## dois números, e é a FAIXA que o cliente precisa ver — não uma ponta só.
+func _teto_do_jogador() -> void:
+	print("")
+	print("== O TETO: SE CADA UM USASSE A MAIS CARA EM TODO TURNO (4 rodadas) ==")
+	print("  (a IA mede o piso; uma pessoa gasta entre os dois)")
+	for grupo: Array in [GRUPO, SEM_CURANDEIRO]:
+		var pote := 0.0
+		var gasto := 0.0
+		var detalhe: Array[String] = []
+		for quem: String in grupo:
+			var p := CharacterProgress.inicial(quem, 19)
+			p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
+			var u := UnitFactory.do_personagem(quem, 19, p)
+			var mais_cara := 0.0
+			for s: TacticalSkill in u.skills:
+				## Recarga conta: uma habilidade de recarga 4 não sai em todo
+				## turno, e cobrar como se saísse inventaria gasto que o motor
+				## não permite.
+				var por_turno := s.custo_mp / float(maxi(1, s.recarga + 1))
+				mais_cara = maxf(mais_cara, por_turno)
+			pote += u.max_mp
+			gasto += mais_cara * 4.0
+			detalhe.append("%s %.0f/%.0f" % [quem, mais_cara * 4.0, u.max_mp])
+		print("  %-16s pote %5.0f, gasto no teto %5.0f = %.0f%% do pote" % [
+			"com Reger" if grupo == GRUPO else "sem curandeiro",
+			pote, gasto, gasto / maxf(1.0, pote) * 100.0])
+		print("      %s" % ", ".join(detalhe))
+
+
+func _uma_tabela(grupo: Array, rotulo: String, cen: Dictionary) -> void:
+	print("")
+	print("== %s ==" % rotulo)
+	print("  %-28s │ %-7s │ %-13s │ %-10s │ %-10s │ %s" % [
+		"regra de carregar", "rodadas", "MP gasto/luta", "MP no fim",
+		"HP no fim", "aguenta?"])
+	for regra: Dictionary in REGRAS:
+		var r := _uma_descida(grupo, regra, cen)
+		print("  %-28s │ %5.1f   │ %10.0f%%  │ %7.0f%%  │ %7.0f%%  │ %s" % [
+			regra["nome"], r["rodadas"], r["mp_por_luta"] * 100.0,
+			r["mp_no_fim"] * 100.0, r["hp_no_fim"] * 100.0, r["veredito"]])
+
+
+## Uma descida inteira, media nas sementes.
+func _uma_descida(grupo: Array, regra: Dictionary, cen: Dictionary) -> Dictionary:
+	var rodadas := 0.0
+	var mp_por_luta := 0.0
+	var mp_no_fim := 0.0
+	var hp_no_fim := 0.0
+	var lutas_ate_secar := 0.0
+	for semente: int in SEMENTES:
+		var r := _descida_com_semente(grupo, regra, semente, cen)
+		rodadas += float(r["rodadas"])
+		mp_por_luta += float(r["mp_por_luta"])
+		mp_no_fim += float(r["mp_no_fim"])
+		hp_no_fim += float(r["hp_no_fim"])
+		lutas_ate_secar += float(r["lutas_ate_secar"])
+	var n := float(SEMENTES.size())
+	var secou := lutas_ate_secar / n
+	var veredito := "chega ao chefe de pe"
+	if secou < LUTAS_DA_DESCIDA:
+		veredito = "PARA na luta %.1f de %d" % [secou, LUTAS_DA_DESCIDA]
+	return {
+		"rodadas": rodadas / n,
+		"mp_por_luta": mp_por_luta / n,
+		"mp_no_fim": mp_no_fim / n,
+		"hp_no_fim": hp_no_fim / n,
+		"lutas_ate_secar": secou,
+		"veredito": veredito,
+	}
+
+
+func _descida_com_semente(grupo: Array, regra: Dictionary, semente: int,
+		cen: Dictionary) -> Dictionary:
+	## O estado que ATRAVESSA a porta: por nome, a fracao de HP e de MP.
+	var levado := {}
+	for quem: String in grupo:
+		levado[quem] = {"hp": 1.0, "mp": 1.0}
+
+	var rodadas_total := 0.0
+	var mp_gasto_total := 0.0
+	var lutas_feitas := 0
+	var secou_em := float(LUTAS_DA_DESCIDA)
+	var mp_final := 1.0
+	var hp_final := 1.0
+
+	for luta in range(LUTAS_DA_DESCIDA):
+		var b := TacticsBattle.new(semente + luta * 7)
+		var aliados: Array[TacticalUnit] = []
+		for quem: String in grupo:
+			var u := UnitFactory.do_personagem(quem, int(cen["nivel"]))
+			## AQUI o desgaste entra: a unidade nasce cheia (seis pontos em
+			## `UnitFactory` garantem isso), e a regra de carregar a corta de novo.
+			u.hp = maxf(1.0, u.max_hp * float(levado[quem]["hp"]))
+			u.mp = u.max_mp * float(levado[quem]["mp"])
+			aliados.append(u)
+		var inimigos: Array[TacticalUnit] = []
+		for id: String in cen["bichos"]:
+			var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
+			if ed != null:
+				inimigos.append(UnitFactory.do_inimigo(ed))
+		b.iniciar("vaelthar", aliados, inimigos)
+
+		var mp_antes := 0.0
+		var pote := 0.0
+		for u: TacticalUnit in b.aliados:
+			mp_antes += u.mp
+			pote += u.max_mp
+		_rodar_batalha(b)
+		var mp_depois := 0.0
+		for u: TacticalUnit in b.aliados:
+			mp_depois += u.mp
+		rodadas_total += float(b.rodada)
+		mp_gasto_total += maxf(0.0, (mp_antes - mp_depois)) / maxf(1.0, pote)
+		lutas_feitas += 1
+
+		## Passa pela porta: o que sobrou, mais a volta que a regra concede.
+		var alguem_de_pe := false
+		for u: TacticalUnit in b.aliados:
+			var f_hp := u.hp / u.max_hp if u.is_alive() else 0.0
+			var f_mp := u.mp / maxf(1.0, u.max_mp)
+			f_hp = f_hp + (1.0 - f_hp) * float(regra["hp"])
+			f_mp = f_mp + (1.0 - f_mp) * float(regra["mp"])
+			levado[u.unit_name] = {"hp": f_hp, "mp": f_mp}
+			alguem_de_pe = alguem_de_pe or u.is_alive()
+		mp_final = 0.0
+		hp_final = 0.0
+		for quem: String in grupo:
+			mp_final += float(levado[quem]["mp"])
+			hp_final += float(levado[quem]["hp"])
+		mp_final /= float(grupo.size())
+		hp_final /= float(grupo.size())
+
+		## "Secou" = o grupo nao chega ao CHEFE em condicao de lutar.
+		##
+		## O limiar de HP e 0,25, e nao a morte: chegar ao chefe com um quarto da
+		## vida e chegar morto, so com um passo a mais. A primeira versao disto
+		## olhava SO o MP e dizia "aguenta a descida inteira" com o grupo a 13% de
+		## vida — veredito que mentia por medir o recurso errado.
+		if ((mp_final < 0.10 or hp_final < 0.25 or not alguem_de_pe)
+				and secou_em >= LUTAS_DA_DESCIDA):
+			secou_em = float(luta + 1)
+
+	return {
+		"rodadas": rodadas_total / float(maxi(1, lutas_feitas)),
+		"mp_por_luta": mp_gasto_total / float(maxi(1, lutas_feitas)),
+		"mp_no_fim": mp_final,
+		"hp_no_fim": hp_final,
+		"lutas_ate_secar": secou_em,
+	}
+
+
+func _rodar_batalha(b: TacticsBattle) -> void:
+	var limite := 400
+	while b.fase != TacticsBattle.Fase.FIM and limite > 0:
+		limite -= 1
+		var u := b.atual
+		if u == null or not u.is_alive():
+			b.avancar_turno()
+			continue
+		var plano := TacticsAI.decidir(b, u)
+		if plano != null:
+			if plano.destino != u.cell:
+				b.mover_para(plano.destino)
+			if plano.acao == "habilidade" and plano.habilidade != null:
+				b.usar_habilidade(plano.habilidade, plano.alvo)
+			elif plano.acao == "atacar":
+				b.atacar(plano.alvo)
+		b.avancar_turno()

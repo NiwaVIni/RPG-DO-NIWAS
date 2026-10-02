@@ -353,14 +353,37 @@ categoria dele ainda dizer "Healer". O Lucca tem um ataque básico e invocaçõe
    escolhidos são todos da família MODIFICADOR de propósito — a família DANO tem
    a fatia multiplicada pela resistência da vítima e zera contra imune.
    Continua verdade que **nenhum bicho declara imunidade a status** hoje.
-12. **A maior suíte passava e ninguém via.** `TacticsTests` dá 496 ok e ZERO
-   falhas, e o processo morre DEPOIS, no desligamento: segmentation fault e
-   1157 "Object was deleted while awaiting a callback", de coroutine pendurada
-   quando a árvore sai (são 69 `await` em `TacticsScene.gd`). A queda levava o
+12. **A maior suíte passava e ninguém via.** `TacticsTests` dá todas as
+   cobranças verdes e ZERO falhas, e o processo morre DEPOIS, no desligamento:
+   segmentation fault (saída 139) e "Object was deleted while awaiting a
+   callback", de coroutine pendurada quando a árvore sai. A queda levava o
    buffer do stdout junto e, como a opção 13 do `TESTAR.bat` canalizava a saída,
    a suíte aparecia EM BRANCO — parecendo sumida, estando verde. O .bat já está
-   consertado (saída para arquivo, contagem lida do log); **a causa é do
-   SISTEMAS e continua aberta**. Prova de conserto é o processo sair com 0.
+   consertado (saída para arquivo, contagem lida do log). **O defeito continua
+   aberto, mas agora está preso a uma linha de reprodução** (medido pelo
+   SISTEMAS com `tools/CacaAwaitPendurado.gd`, que roda os testes por fora sem
+   editar a suíte):
+   - `_teste_tres_lugares_do_corpo` (índice 49), **sozinho e dentro da árvore**,
+     derruba o motor. Fora da árvore, as 84 cobranças passam e a saída é 0. Os
+     outros 83 testes, sozinhos, não caem.
+   - Não é o `quit()` no mesmo quadro do `_ready`: 0, 5 e 30 quadros ociosos
+     caem igual.
+   - **Três hipóteses foram falseadas por medição, e as três pareciam boas:**
+     os 69 `await` do `TacticsScene.gd` (hipótese MINHA, do diretor — a suíte
+     nunca executa aquele arquivo, só o lê como texto); o `await` do
+     `UnitSprite3D.andar()` (está dentro de um comentário); e
+     `ArmoryScreen._seguir_selecao()`, chamado sem `await` na linha 334 — quatro
+     variantes montadas à mão e nenhuma cai. Contar palavra não é medir o que
+     roda, e esta é a terceira vez na rodada que isso aparece.
+   - Fica **esperando a limpeza da batalha antiga**, porque o teste culpado monta
+     exatamente o maquinário que a limpeza vai mexer (`ArmoryScreen`,
+     `PartyLoadout`, tela). Se sobreviver à limpeza, a bissecção fina é feita
+     replicando o corpo do teste numa ferramenta — não editando
+     `tests/TacticsTests.gd`, que é instrumento de todos os setores.
+   - De passagem: o padrão "`await get_tree().process_frame` dentro de método
+     chamado sem `await`" existe em `ArmoryScreen.gd:334`,
+     `BattlePrepScreen.gd:314` e `CampScreen.gd:210`. Não explica a queda, mas
+     entra na lista da limpeza. Prova de conserto é o processo sair com 0.
 13. **A batalha comum não tem desafio nenhum**: 100% de vitória em 810 batalhas
    medidas, com mais de 90% de vida sobrando. Hoje o único lugar onde o nível do
    grupo é testado é o chefe. Virou rodada própria (seção 3).

@@ -1680,6 +1680,28 @@ const AJUSTES_DE_IDENTIDADE := {
 	## (defensivo, em area), breu cala o conjurador (cirurgico, num alvo) e
 	## ferrugem abre a guarda para o time bater (ofensivo, em area).
 	##
+	## ## OS IDS NAO DIZEM MAIS O NOME DA HABILIDADE — LEIA ANTES DE SE CONFUNDIR
+	##
+	## `mirim_remedio` e o Frasco de Fuligem. `mirim_agua_benta` e o Frasco de
+	## Breu. `mirim_eter_concentrado` e o Frasco de Ferrugem. `mirim_elixir` e o
+	## Frasco de Vitriolo. Nenhum desses ids descreve o que a tecnica faz hoje.
+	##
+	## Foi de proposito: o id e CHAVE DE SAVE. Ele aparece em
+	## `CharacterProgress.adquiridos`, e trocar o id aposentaria o no na rede de
+	## quem ja jogou — o heroi perderia a tecnica que estava acesa. E o mesmo
+	## motivo pelo qual as do Bill se chamam `bill_meia_lua` sendo guarda, as do
+	## Lucca `lucca_ultimo_capitulo` sendo o Golem, e as do Bradesko `bradesco_*`
+	## sendo contas de nivel.
+	##
+	## Efeito colateral que enganou a conferencia de 30/09/2026: como o id nao
+	## mudou, a regeracao da folha NAO produz PNG novo — so o manifesto e o
+	## LEIA-ME trocam de nome. Diff sem PNG e o esperado, e nao sinal de que o
+	## gerador deixou de rodar.
+	##
+	## (Este aviso mora AQUI, e nao no `LEIA-ME.md` da pasta de arte: aquele
+	## arquivo e gerado inteiro pelo `gera_animacoes_habilidades.py`, e nota
+	## escrita a mao nele morre na proxima regeracao.)
+	##
 	## `fx` continua "frasco": `AnimacoesHabilidade.familia_de_desenho` manda
 	## frasco para o desenho de frasco, e apoio sem isso cai num generico sem
 	## desenho (ADR-022).

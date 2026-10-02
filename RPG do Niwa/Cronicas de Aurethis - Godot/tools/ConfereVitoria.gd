@@ -1,116 +1,189 @@
 extends SceneTree
-## Confere o contrato da AnimacaoVitoria do jeito que o TacticsScene chama:
-##   godot --headless --path . -s res://tools/ConfereVitoria.gd
-## Sem tela: mede que ela ESPERA o jogador, o sinal, a trava e a comemoração.
+
+## A TELA DE VITORIA, no jogo de verdade, nas DUAS batalhas.
 ##
-## Desde 24/09/2026 a tela não fecha sozinha (pedido do cliente): o que se cobra
-## aqui é o contrário do que se cobrava antes — ela tem de continuar na tela
-## depois de vários segundos, e só sair no Enter.
+##   godot --path . --script res://tools/ConfereVitoria.gd -- --demo-ocioso
+##   godot --path . --script res://tools/ConfereVitoria.gd -- --demo-tela vila --demo-vila santuario_raizes
+##
+## Cobra tres coisas que so existem juntas:
+##
+##   aparece   vencer monta a `AnimacaoVitoria` — em batalha NORMAL tambem, e nao
+##             so na que veio de masmorra;
+##   fecha     Enter tira ela da tela e o sinal `terminou` sai;
+##   volta     vindo de masmorra, o jogo volta para a masmorra DEPOIS disso.
+##
+## Existe por causa de 30/09/2026, quando o cliente jogou e disse que a batalha
+## acabava sem animacao nenhuma. `_animacao_de_vitoria()` estava dentro do
+## `if not _volta_masmorra.is_empty()`, e `_volta_masmorra` so e preenchido por
+## encontro de masmorra: batalha normal e batalha do mapa-mundi nunca chegavam
+## na tela, e as dezesseis comemoracoes ficavam invisiveis no jogo normal.
+##
+## Por que o Enter e apertado aqui: desde 24/09/2026 a tela FICA ate o jogador
+## fechar. Uma conferencia que nao aperte nada fica pendurada nela e reprova a
+## volta para a masmorra sem que a volta tenha defeito nenhum — foi exatamente
+## a unica FALHA que a `ConfereEncontro` acusava.
 
-const CAMINHO := "res://scripts/tactics3d/AnimacaoVitoria.gd"
-
-
-class Placa extends Node:
-	var comemorou := 0
-	## Assinatura igual a do UnitSprite3D, com o no dos efeitos. Sem o parametro
-	## a chamada nao casa, o Godot nao reclama alto e o teste acusa "nao
-	## comemorou" — foi o que aconteceu em 24/09/2026 quando a comemoracao
-	## passou a receber onde nascem os efeitos.
-	func comemorar(_fx_pai: Node3D = null) -> void:
-		comemorou += 1
-
-
-class CenaFalsa extends Node:
-	var _sprites: Dictionary = {}
-
-
-var falhas := 0
-
-
-func _ok(cond: bool, texto: String) -> void:
-	print(("OK    " if cond else "FALHA ") + texto)
-	if not cond:
-		falhas += 1
-
-
-## Se algum Label debaixo de `raiz` contém este texto. A dica não pode ser uma
-## regra de código sem letra na tela: o cliente pediu que ela esteja ESCRITA.
-func _tem_texto(raiz: Node, trecho: String) -> bool:
-	if raiz is Label and String((raiz as Label).text).contains(trecho):
-		return true
-	for f in raiz.get_children():
-		if _tem_texto(f, trecho):
-			return true
-	return false
+var _falhas: Array[String] = []
 
 
 func _initialize() -> void:
 	_rodar.call_deferred()
 
 
+func _ok(cond: bool, texto: String) -> void:
+	print(("  ok   " if cond else "  FALHA ") + texto)
+	if not cond:
+		_falhas.append(texto)
+
+
+func _esperar(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+## A tela de vitoria entre os filhos da cena. Achada pelo SINAL, e nao pelo nome
+## do no nem pela classe: o contrato combinado com o DIRETOR e `await no.terminou`,
+## entao o sinal e a unica coisa que a cena promete.
+func _tela_de_vitoria(cena: Node) -> Node:
+	for f: Node in cena.get_children():
+		if f is CanvasLayer and f.has_signal("terminou"):
+			return f
+	return null
+
+
+## Enter pelo caminho do jogador: evento de entrada de verdade, para passar pelo
+## `_unhandled_input` da tela. Chamar `_sair()` na mao provaria que a funcao
+## existe, e nao que a tecla chega nela — e o travamento e justamente a tecla
+## nao chegando.
+func _apertar_enter() -> void:
+	var t := InputEventKey.new()
+	t.keycode = KEY_ENTER
+	t.physical_keycode = KEY_ENTER
+	t.pressed = true
+	Input.parse_input_event(t)
+	await process_frame
+	var s := InputEventKey.new()
+	s.keycode = KEY_ENTER
+	s.physical_keycode = KEY_ENTER
+	s.pressed = false
+	Input.parse_input_event(s)
+
+
 func _rodar() -> void:
-	_ok(ResourceLoader.exists(CAMINHO), "o arquivo existe no caminho do gancho")
-	var roteiro: Script = load(CAMINHO)
-	_ok(roteiro != null and roteiro.has_method("tocar"), "Script.has_method(\"tocar\") como o gancho pergunta")
-
-	# 1) NÃO termina sozinha; sai no Enter, uma vez; comemora só quem está vivo
-	var cena := CenaFalsa.new()
+	create_timer(150.0).timeout.connect(func() -> void:
+		_falhas.append("o tempo acabou antes do fim")
+		_sair())
+	root.size = Vector2i(1280, 720)
+	var cena: Node = (load("res://scenes/tactics/TacticsScene.tscn") as PackedScene).instantiate()
 	root.add_child(cena)
-	var vivo := RefCounted.new()
-	var morto := RefCounted.new()
-	var p_vivo := Placa.new()
-	var p_morto := Placa.new()
-	cena.add_child(p_vivo)
-	cena.add_child(p_morto)
-	cena._sprites = {vivo: p_vivo, morto: p_morto}
-	var no: Object = roteiro.call("tocar", cena, [vivo], 120, ["Poção", {"nome": "Éter", "qtd": 2}])
-	_ok(no != null and no.has_signal("terminou"), "devolve um nó com o sinal terminou")
-	var vezes := [0]
-	no.terminou.connect(func() -> void: vezes[0] += 1)
-	## ESPERA. Quatro segundos é mais que os 2,5 do relógio que saiu — se ele
-	## tivesse ficado, esta linha o pegaria.
-	await create_timer(4.0).timeout
-	_ok(is_instance_valid(no) and not no.get("_saindo") and vezes[0] == 0,
-		"passados 4 s a tela continua aberta, esperando o jogador")
-	_ok(_tem_texto(no as Node, "Enter"), "e a dica de fechar está escrita nela")
-	var enter0 := InputEventAction.new()
-	enter0.action = "ui_accept"
-	enter0.pressed = true
-	var inicio := Time.get_ticks_msec()
-	Input.parse_input_event(enter0)
-	await no.terminou
-	var seg := (Time.get_ticks_msec() - inicio) / 1000.0
-	_ok(seg < 0.6, "e sai no Enter, em %.2f s" % seg)
-	await process_frame
-	await process_frame
-	_ok(vezes[0] == 1, "o sinal saiu uma vez só (%d)" % vezes[0])
-	_ok(not is_instance_valid(no), "o nó se apagou depois")
-	_ok(p_vivo.comemorou == 1 and p_morto.comemorou == 0, "comemora o vivo e não o caído")
+	await _esperar(40)
 
-	# 2) Enter no mesmo quadro do fim da batalha NÃO pula; depois da trava, pula
-	var no2: Object = roteiro.call("tocar", cena, [], 0, [])
-	var enter := InputEventAction.new()
-	enter.action = "ui_accept"
-	enter.pressed = true
-	await process_frame
-	Input.parse_input_event(enter)
-	await create_timer(0.15).timeout
-	_ok(is_instance_valid(no2) and not no2.get("_saindo"), "Enter logo no começo não pula")
-	await create_timer(0.3).timeout
-	inicio = Time.get_ticks_msec()
-	Input.parse_input_event(enter)
-	await no2.terminou
-	seg = (Time.get_ticks_msec() - inicio) / 1000.0
-	_ok(seg < 0.6, "Enter depois da trava encerra em %.2f s" % seg)
+	var de_masmorra := Snapshot.arg("--demo-tela", "") == "vila"
+	var id := ""
+	if de_masmorra:
+		for i in 600:
+			if cena.get("_vila") != null:
+				break
+			await process_frame
+		var vila: VilaCena = cena.get("_vila")
+		if vila == null:
+			_ok(false, "a vila pedida nunca apareceu")
+			_sair()
+			return
+		id = vila.id
+		print("  vindo da masmorra: %s" % id)
+		## Encosta no bicho pelo caminho do jogador e confirma a preparacao.
+		for k: String in vila._ronda:
+			(vila._ronda[k] as Dictionary)["espera"] = 999.0
+		var bicho: Dictionary = (Vilas.bichos(id) as Array)[0]
+		var onde: Vector2i = vila.celulas_dos_bichos().get(
+			String(bicho["id"]), Vector2i(bicho["cell"]))
+		var ao_lado := onde + Vector2i(0, 1)
+		for d: Vector2i in BattleGrid.CARDEAIS:
+			if vila.grade.pisavel(onde + d):
+				ao_lado = onde + d
+				break
+		vila._repor_na_casa(ao_lado)
+		await _esperar(2)
+		vila.andar_para(onde - ao_lado)
+		await _esperar(20)
+		cena.call("_ao_confirmar_preparacao")
+		await _esperar(60)
+	else:
+		print("  batalha NORMAL")
+	## As bandeiras de demonstracao saem: com `--demo-auto` e captura pedida o
+	## `_ao_fim` sai pela porta da foto e nunca chega na tela.
+	cena.set("_demo_ocioso", false)
+	cena.set("_demo_tela", "")
+	var batalha: TacticsBattle = cena.get("batalha")
+	for i in 600:
+		if batalha != null:
+			break
+		var prep: CanvasLayer = cena.get("prep")
+		if prep != null and prep.visible:
+			cena.call("_ao_confirmar_preparacao")
+		await process_frame
+		batalha = cena.get("batalha")
+	if batalha == null:
+		_ok(false, "nao ha batalha montada")
+		_sair()
+		return
 
-	# 3) cena sem _sprites (qualquer Node) não quebra
-	var nua := Node.new()
-	root.add_child(nua)
-	var no3: Object = roteiro.call("tocar", nua, [vivo])
-	await create_timer(0.4).timeout
-	Input.parse_input_event(enter)
-	await no3.terminou
-	_ok(true, "roda numa cena sem sprites, com os padrões de exp e espólio")
+	## VENCE. Pela mesma porta que a `ConfereEncontro` usa: o fim da batalha e
+	## um so, e chegar nele matando bicho por bicho mediria a IA, nao a tela.
+	cena.call("_ao_fim", true)
+	var tela: Node = null
+	for i in 900:
+		await process_frame
+		tela = _tela_de_vitoria(cena)
+		if tela != null:
+			break
+	_ok(tela != null, "vencer monta a tela de vitoria (%s)" % (
+		"batalha de masmorra" if de_masmorra else "batalha NORMAL"))
+	if tela == null:
+		_sair()
+		return
 
-	print("RESULTADO: %d falha(s)" % falhas)
-	quit(1 if falhas > 0 else 0)
+	## FECHA no Enter. A trava de 0,3 s da propria tela e respeitada aqui: sem
+	## esperar por ela, o Enter chega cedo demais, e um "nao fechou" que so quer
+	## dizer "apertei antes da hora" e uma falha mentirosa.
+	await _esperar(90)
+	## A FOTO, antes do Enter: a tela so existe enquanto o jogador nao fechou, e
+	## depois do Enter nao ha o que fotografar. Pede janela — em headless o
+	## viewport nao tem textura e o PNG sai nulo.
+	##
+	## Bandeira PROPRIA (`--foto`), e nao o `--snap` do jogo. `--snap` arma o
+	## cronometro de `_rodar_demo_se_pedida`, que fotografa o que estiver na tela
+	## dois segundos e meio depois de abrir e ENCERRA o processo. Fotografava o
+	## campo de batalha e matava a conferencia antes de ela chegar na vitoria —
+	## com um "SNAP OK" no log que parecia a foto certa.
+	var foto := Snapshot.arg("--foto", "")
+	if foto != "":
+		Snapshot.capturar_agora(cena, foto)
+	await _apertar_enter()
+	var fechou := false
+	for i in 300:
+		await process_frame
+		if not is_instance_valid(tela) or _tela_de_vitoria(cena) == null:
+			fechou = true
+			break
+	_ok(fechou, "e o Enter do jogador fecha ela")
+
+	if de_masmorra:
+		var voltou := false
+		for i in 600:
+			await process_frame
+			var v: VilaCena = cena.get("_vila")
+			if v != null and v.id == id:
+				voltou = true
+				break
+		_ok(voltou, "e so entao o jogo volta para a masmorra")
+	_sair()
+
+
+func _sair() -> void:
+	print("\n%s" % ("VITORIA OK" if _falhas.is_empty()
+		else "VITORIA COM %d FALHA(S)" % _falhas.size()))
+	for f in _falhas:
+		print("  - " + f)
+	quit(0 if _falhas.is_empty() else 1)

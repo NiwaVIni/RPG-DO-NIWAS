@@ -2503,9 +2503,22 @@ func _ao_fim(vitoria: bool) -> void:
 	if _demo_auto and Snapshot.pedido():
 		Snapshot.capturar_e_sair(self)
 		return
+	## TODA vitória toca a tela de vitória (cliente, 30/09/2026: "a batalha
+	## termina sem animação nenhuma").
+	##
+	## Ela estava DENTRO do `if not _volta_masmorra.is_empty()`, e `_volta_masmorra`
+	## só é preenchido por encontro de masmorra. Então a única vitória que via a
+	## tela era a que tinha vindo de uma masmorra: batalha normal e batalha do
+	## mapa-múndi acabavam no letreiro do HUD e mais nada, e as dezesseis
+	## comemorações desenhadas para os heróis não apareciam no jogo normal.
+	##
+	## As duas coisas são independentes e agora estão separadas: a tela de vitória
+	## é sobre TER VENCIDO, e a volta para a masmorra é sobre DE ONDE se veio.
+	## Nessa ordem, porque a tela espera o Enter do jogador e trocar a cena por
+	## baixo dela tiraria da tela o que ele ainda está lendo.
+	if vitoria:
+		await _animacao_de_vitoria()
 	if not _volta_masmorra.is_empty():
-		if vitoria:
-			await _animacao_de_vitoria()
 		_voltar_a_masmorra(vitoria)
 
 
@@ -2922,6 +2935,52 @@ func _tecla(e: InputEventKey) -> void:
 ## Só entra em casa do azul do começo do turno, livre, e alcançável DIRETO — um
 ## degrau alto ao lado não vira um desvio de três casas. Recusado, o herói vira
 ## para o lado pedido mesmo assim: é como ele se alinha com quem está colado.
+## Onde a SETA põe o herói, ou a casa dele mesmo se aquela seta não leva a lugar
+## nenhum. É a regra do passo livre, num lugar só.
+##
+## ATRAVESSA O ALIADO e para na primeira casa livre daquela direção.
+##
+## Cliente, 30/09/2026: "os personagens não andam". Medido na masmorra, o Lu saía
+## em (4,16) com as QUATRO vizinhas ocupadas por aliados — e o azul prometendo
+## vinte casas na mesma hora. Zero passos possíveis: ele ficava respirando
+## enquanto a seta era apertada.
+##
+## A causa não era a arrumação do grupo; era as duas contas do movimento
+## discordarem. A área azul sai de `passagem_livre`, que deixa atravessar aliado
+## e só barra inimigo; o passo pela seta exigia a casa VIZINHA livre. Cercado de
+## amigos, o herói via vinte casas azuis e não alcançava nenhuma — a tela
+## prometia uma escolha que não existia.
+##
+## Agora o passo acompanha o azul: escorrega por cima de quantos aliados houver
+## na direção pedida e para na primeira casa vaga. Quem decide se a casa vale
+## continua sendo o azul do começo do turno (`mover_para` cobra
+## `alcance.paradas`), então isto não dá movimento de graça — gasta o caminho
+## inteiro. Inimigo continua parando o passo, e ninguém termina em cima de
+## ninguém: o destino é sempre uma casa livre.
+##
+## É pública e separada de `andar_para` porque a cobrança que prende esta regra
+## no lugar — para toda casa azul existe uma sequência de setas que chega nela —
+## precisa PERGUNTAR onde a seta leva sem mover ninguém. Uma conferência que
+## reescrevesse a conta concordaria consigo mesma para sempre, inclusive no dia
+## em que a do jogo mudasse.
+func casa_da_seta(u: TacticalUnit, de: Vector2i, dir: Vector2i) -> Vector2i:
+	if batalha == null or u == null or dir == Vector2i.ZERO:
+		return de
+	var destino := de + dir
+	## O limite é a diagonal do mapa: sem ele, uma direção em que a passagem
+	## nunca falha viraria laço infinito num quadro de jogo.
+	var limite := batalha.grid.width + batalha.grid.height
+	while limite > 0 and batalha.grid.dentro(destino) \
+			and not batalha.grid.livre(destino) \
+			and batalha.grid.passagem_livre(u, destino - dir, destino):
+		destino += dir
+		limite -= 1
+	if not batalha.tiles_de_movimento().has(destino) or not batalha.grid.livre(destino) \
+			or not batalha.grid.passagem_livre(u, destino - dir, destino):
+		return de
+	return destino
+
+
 func andar_para(dir: Vector2i) -> bool:
 	if _estado != Estado.MOVER or batalha == null or batalha.atual == null or dir == Vector2i.ZERO:
 		return false
@@ -2931,12 +2990,13 @@ func andar_para(dir: Vector2i) -> bool:
 		return false
 	u.facing = dir
 	var de := u.cell
-	var destino := de + dir
-	if not batalha.tiles_de_movimento().has(destino) or not batalha.grid.livre(destino) \
-			or not batalha.grid.passagem_livre(u, de, destino):
+	var destino := casa_da_seta(u, de, dir)
+	if destino == de:
 		return false
 	var rota := batalha.mover_para(destino)
-	if rota.size() != 2:
+	## Passo a passo a rota tinha duas casas sempre. Escorregando por cima de
+	## aliados ela tem uma por casa atravessada, e é ela que a caminhada anima.
+	if rota.size() < 2:
 		return false
 	if _demo_andar and Snapshot.tira_pedida():
 		_demo_andar = false

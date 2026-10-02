@@ -1528,6 +1528,92 @@ func _teste_as_habilidades_seguem_a_fonte() -> void:
 		"" if sem_condicao.is_empty() else " — " + ", ".join(sem_condicao)))
 
 
+## O FILTRO DE CURA TEM DE VER A RODA, e não só a assinatura e a âncora.
+##
+## Há TRÊS fontes de kit em `UnitFactory._habilidades`: a assinatura
+## (`Identidades`), a âncora (`BuildLibrary`) e a RODA (`progresso.habilidades`).
+## Até 30/09/2026 o filtro de "só o Reger cura" rodava no MEIO da função, depois
+## das duas primeiras e ANTES da terceira — então o que a roda acendia entrava
+## sem ninguém olhar.
+##
+## Nenhum defeito aparecia, porque hoje só o Reger tem nó de cura na roda (medido
+## com `scripts/previews/_sonda_cura_na_roda.gd`). Era a mesma família do defeito
+## que deixou o Bill curando, pela porta do lado: bastava um nó de cura novo em
+## qualquer roda.
+##
+## ## POR QUE ESTE TESTE PLANTA, EM VEZ DE OLHAR O KIT DE HOJE
+##
+## "Percorrer os quinze e confirmar que nenhum cura" passa com as tabelas
+## limpas, e passava ANTES do conserto também — ou seja, não prova nada sobre o
+## filtro. Então aqui a cura é PLANTADA: a roda do Reger, que tem três curas de
+## verdade, é montada com o NOME de um não-curandeiro. A cura chega pelo caminho
+## da roda, e o filtro tem de derrubá-la.
+##
+## E a segunda metade é o que impede o teste de ser vácuo: a MESMA roda, com o
+## nome do Reger, tem de ENTREGAR as três curas. Sem essa asserção, um plantio
+## que não chegasse a lugar nenhum faria a primeira passar por engano.
+func _teste_o_filtro_de_cura_ve_a_roda() -> void:
+	print("\n[a cura plantada na roda de um não-curandeiro não chega ao kit]")
+	var roda_com_cura := CharacterProgress.inicial("Reger", 20)
+	roda_com_cura.adquiridos.assign(ProgressionGraph.obter("Reger").ordem)
+	var ancora := BuildLibrary.obter(
+		String(Identidades.PERFIL.get("Bill", {}).get("ancora", "vigilia")))
+
+	## Primeiro a prova de que o plantio CHEGA: com o nome do Reger, as três
+	## curas da roda entram no kit.
+	var do_reger := UnitFactory._habilidades(ancora, roda_com_cura, "Reger")
+	var curas_do_reger: Array[String] = []
+	for s: TacticalSkill in do_reger:
+		if s.tipo == "cura" or s.enche_vida:
+			curas_do_reger.append(s.nome)
+	_ok(curas_do_reger.size() >= 3,
+		"a roda plantada entrega %d curas quando o nome é Reger (%s)" % [
+			curas_do_reger.size(), ", ".join(curas_do_reger)])
+
+	## E agora o filtro: a MESMA roda, com o nome de quem não cura.
+	for quem: String in ["Bill", "Kobbin", "Thauan", "Mirim"]:
+		var kit := UnitFactory._habilidades(ancora, roda_com_cura, quem)
+		var vazou: Array[String] = []
+		for s: TacticalSkill in kit:
+			if s.enche_vida or (s.tipo == "cura"
+					and s.poder >= Identidades.CURA_DE_VERDADE):
+				vazou.append("%s (poder %.2f)" % [s.nome, s.poder])
+		_ok(vazou.is_empty(), "nenhuma cura da roda chega no kit do %s%s" % [
+			quem, "" if vazou.is_empty() else " — VAZOU: " + ", ".join(vazou)])
+
+	## ## A OUTRA METADE DA REGRA: O ANTEPARO TEM DE SOBREVIVER
+	##
+	## O filtro corta pela FORÇA, e não pelo tipo, porque anteparo também é
+	## `tipo: "cura"` — de propósito, e está registrado em `Identidades`. Mover o
+	## filtro para o fim da função sem essa régua derrubou cinco nós da trilha
+	## `guardiao` na primeira tentativa, e quem pegou foi a ProgressionTests
+	## ("cada nó da rede move um número da unidade em campo"), que monta a unidade
+	## por nó. Aquele teste é o guarda do anteparo; este é o guarda da cura.
+	##
+	## O que se cobra aqui é o VÃO entre os dois, que é o que faz a régua
+	## funcionar: se um anteparo subir para 1,0 ou uma cura cair abaixo dele, a
+	## régua deixa de separar e nenhum dos dois testes avisa.
+	var anteparos := {"postura_firme": 0.0, "foco_vital": 0.0,
+		"guarda_interna": 0.0, "eco_curativo": 0.0, "abrigo_de_luz": 0.0}
+	var fora_do_vao: Array[String] = []
+	for id: String in anteparos:
+		var s := TacticalSkill.criar(NodeCatalog.habilidade_do_grid(id))
+		if s.poder >= Identidades.CURA_DE_VERDADE:
+			fora_do_vao.append("anteparo %s tem poder %.2f" % [id, s.poder])
+	for id: String in ["reger_punhalada", "reger_noite_curta", "reger_carteada",
+			"balsamo_de_vaelthar"]:
+		var d := NodeCatalog.habilidade_do_grid(id)
+		if d.is_empty():
+			continue
+		var s := TacticalSkill.criar(d)
+		if s.poder < Identidades.CURA_DE_VERDADE:
+			fora_do_vao.append("cura %s tem poder %.2f" % [id, s.poder])
+	_ok(fora_do_vao.is_empty(),
+		"o vão de %.2f separa anteparo de cura: todo anteparo abaixo, toda cura acima%s" % [
+			Identidades.CURA_DE_VERDADE,
+			"" if fora_do_vao.is_empty() else " — " + ", ".join(fora_do_vao)])
+
+
 func _teste_so_o_reger_tem_cara_de_cura() -> void:
 	print("\n[fora do Reger: guarda é só guarda]")
 
@@ -1564,8 +1650,13 @@ func _teste_so_o_reger_tem_cara_de_cura() -> void:
 			## pode dar ânima não tem kit.
 			if s.tipo == "mp" and s.poder > 0.0 and quem == "Mirim":
 				continue
-			if s.tipo == "cura" or (s.tipo == "mp" and s.poder > 0.0):
-				devolvem.append(nome)
+			## A RÉGUA É A FORÇA (cliente, 02/10/2026): anteparo que devolve pouco
+			## vale para qualquer um, e cura de verdade é só do Reger. Antes isto
+			## cobrava `s.tipo == "cura"` seco, e por isso acusava os cinco nós da
+			## trilha `guardiao` e o Refrão de Vigília — todos de força baixa.
+			if (s.tipo == "cura" and s.poder >= Identidades.CURA_DE_VERDADE) \
+					or (s.tipo == "mp" and s.poder > 0.0):
+				devolvem.append("%s (poder %.2f)" % [nome, s.poder])
 			if BattleFX.fx_de(s) == "cura":
 				cara_de_cura.append(nome)
 	_ok(devolvem.is_empty(), "fora do Reger, ninguém devolve vida nem Ânima%s" % (
@@ -1581,6 +1672,18 @@ func _teste_so_o_reger_tem_cara_de_cura() -> void:
 	##
 	## Ficha montada não é o .tres: quem cobra a regra tem de perguntar à
 	## unidade, com a roda inteira acesa, porque é assim que o jogador a vê.
+	##
+	## ## A RÉGUA PASSOU A SER A FORÇA, E NÃO A PROCEDÊNCIA (cliente, 02/10/2026)
+	##
+	## Até aqui esta asserção cobrava `tipo == "cura"` seco, e com isso cobrava
+	## ORIGEM: reprovava o Refrão de Vigília (âncora `cantico`, poder 0,90) e
+	## deixava passar `abrigo_de_luz` (trilha `guardiao`, poder 0,85) — duas
+	## habilidades que, medidas lado a lado, são a mesma coisa. Mesmo tipo, nenhuma
+	## condição, área de aliados, efeito de cura em grupo.
+	##
+	## O cliente decidiu pela força: anteparo fraco vale para qualquer um, cura de
+	## verdade é só do Reger. `CURA_DE_VERDADE` (1,0) é o vão, e é isto que se
+	## cobra agora. A origem é acidente de qual tabela alguém editou primeiro.
 	var curam_em_campo: Array[String] = []
 	for quem2: String in NodeCatalog.PERSONAGENS_COM_GRID:
 		if quem2 == "Reger":
@@ -1588,11 +1691,28 @@ func _teste_so_o_reger_tem_cara_de_cura() -> void:
 		var p := CharacterProgress.inicial(quem2, 40)
 		p.adquiridos.assign(ProgressionGraph.obter(quem2).ordem)
 		for s2: TacticalSkill in UnitFactory.do_personagem(quem2, 40, p).skills:
-			if s2.tipo == "cura" or s2.enche_vida:
-				curam_em_campo.append("%s: %s" % [quem2, s2.nome])
+			if s2.enche_vida or (s2.tipo == "cura"
+					and s2.poder >= Identidades.CURA_DE_VERDADE):
+				curam_em_campo.append("%s: %s (poder %.2f)" % [
+					quem2, s2.nome, s2.poder])
 	_ok(curam_em_campo.is_empty(),
-		"e com a roda inteira acesa, ninguém fora do Reger entra em campo curando%s" % (
+		"e com a roda inteira acesa, ninguém fora do Reger entra em campo com cura de força cheia%s" % (
 			"" if curam_em_campo.is_empty() else " — " + ", ".join(curam_em_campo)))
+
+	## E A OUTRA METADE, que a régua da força obriga: o anteparo fraco TEM de
+	## sobreviver na unidade montada. Sem isto, apertar a régua de volta para o
+	## tipo passaria — e foi exatamente o que eu fiz errado em 30/09, derrubando
+	## cinco nós da trilha `guardiao` sem perceber.
+	var kobbin := CharacterProgress.inicial("Kobbin", 40)
+	kobbin.adquiridos.assign(ProgressionGraph.obter("Kobbin").ordem)
+	var anteparo_do_kobbin: Array[String] = []
+	for s4: TacticalSkill in UnitFactory.do_personagem("Kobbin", 40, kobbin).skills:
+		if s4.tipo == "cura" and s4.poder < Identidades.CURA_DE_VERDADE:
+			anteparo_do_kobbin.append("%s (poder %.2f)" % [s4.nome, s4.poder])
+	_ok(not anteparo_do_kobbin.is_empty(),
+		"e o anteparo fraco CONTINUA no kit de quem não cura (Kobbin: %s)" % (
+			", ".join(anteparo_do_kobbin) if not anteparo_do_kobbin.is_empty()
+				else "nenhum — a régua voltou a ser o tipo"))
 	var reger := CharacterProgress.inicial("Reger", 40)
 	reger.adquiridos.assign(ProgressionGraph.obter("Reger").ordem)
 	var curas_do_reger := 0

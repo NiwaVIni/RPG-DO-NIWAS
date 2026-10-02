@@ -42,7 +42,7 @@ echo    [9]  Mapa-mundi andado, sem clique
 echo    [10] Masmorra explorada: baus, patrulha e sala de chefe
 echo    [11] Cidade densa
 echo    [12] As 16 cidades, para escolher nivel e loja
-echo    [16] Interiores refeitos: o armazem no padrao da sua foto
+echo    [16] Interiores: as 38 salas no padrao da sua foto
 echo.
 echo    CONFERENCIA
 echo    [13] As sete suites de teste                      (~15 min)
@@ -301,15 +301,16 @@ rem ---------------------------------------------------------------------------
 :INTERIORES
 cls
 echo.
-echo   INTERIORES (30/09). O Armazem do cais, refeito contra a SUA foto de
-echo   loja. A foto foi medida pixel a pixel ANTES de eu desenhar: a conta
-echo   esta em 02-Conhecimento\Especificacao-Interiores.md.
+echo   INTERIORES (02/10). As 38 salas refeitas contra a SUA foto de loja.
+echo   A foto foi medida pixel a pixel ANTES de eu desenhar: a conta esta
+echo   em 02-Conhecimento\Especificacao-Interiores.md.
 echo.
-echo   O QUE CONFERIR, entrando no armazem do Porto das Velas
+echo   O QUE CONFERIR, entrando em qualquer casa, loja ou salao
 echo   - o chao nao tem mais GRADE: e pedra corrida, sem quadriculado;
 echo   - a sala e cinza, e a unica coisa colorida na tela e a gente;
-echo   - quinze coisas encostadas nas paredes, e nao seis; a estante passa
-echo     da cabeca e tem mercadoria clara dentro dela;
+echo   - quinze a vinte e tres coisas por sala, e nao seis; ha movel no
+echo     PRIMEIRO PLANO, e uma peca passa da cabeca em cada comodo;
+echo   - o salao de castelo perdeu o quadriculado tambem;
 echo   - a lente esta mais perto e mais de cima, e nao se ve mais a borda
 echo     do cenario nem o vazio atras dela.
 echo.

@@ -68,6 +68,7 @@ func _ready() -> void:
 	_teste_a_batalha_no_lugar()
 	_teste_a_masmorra_de_salas()
 	_teste_a_cidade_densa()
+	_teste_a_sala_da_foto()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -1237,6 +1238,149 @@ func _teste_o_recheio_das_salas() -> void:
 		"movel na borda esquerda olha para a direita")
 	_ok(is_equal_approx(TerrainBuilder.giro_para_dentro(Vector2i(6, 2), 7, 6), -PI * 0.5),
 		"e o da direita olha para a esquerda")
+
+
+## A SALA DA FOTO: o padrao de interior de 30/09/2026.
+##
+## O cliente mandou uma foto de interior em 23/09 e disse, em 30/09, que a
+## referencia nao estava sendo bem lida. A leitura virou numero — a foto foi
+## MEDIDA pixel a pixel, e a medicao esta em
+## `02-Conhecimento/Especificacao-Interiores.md`. Este teste cobra os numeros que
+## sairam dela, e nao o gosto.
+##
+## Por que cada um deles e cobrado aqui e nao olhado na captura:
+##
+## 1. **Saturacao.** O defeito de fundo da sala antiga era esse, e ele nao se ve
+##    numa captura isolada — so comparando duas. A foto tem 0,15 de saturacao
+##    mediana; a nossa tinha 0,58. O numero e a unica forma de a proxima paleta
+##    nao voltar a errar por quatro vezes sem ninguem notar.
+##
+## 2. **Parede mais clara que o chao.** E a quina entre as duas que diz onde a
+##    sala acaba; com o mesmo valor nos dois, o comodo perde o canto. Na versao
+##    anterior os dois estavam em 0,30 — empatados.
+##
+## 3. **Chao de pano so.** Tampa por tile repete a mesma textura a cada metro e o
+##    olho acha a grade na hora; a sala passa a ser medida em quadrados em vez de
+##    ser medida pela pessoa. O que se pergunta e pela MALHA — existe um `Chao_`
+##    unico —, e nao pelo nome do piso: nome se troca, e o defeito volta calado.
+##
+## 4. **Densidade e uma peca alta.** As duas regras de composicao do kit que se
+##    pode contar. A sala antiga tinha seis pecas em quarenta e duas celulas e
+##    nenhuma mais alta que o boneco: um deposito, nao um lugar onde alguem
+##    trabalha.
+func _teste_a_sala_da_foto() -> void:
+	print("\n[a sala da foto]")
+	var b: Dictionary = TerrainBuilder.BIOMAS["interior"]
+
+	## (1) Nenhuma superficie de cenario de interior passa de 0,22 de saturacao.
+	var berrantes: Array[String] = []
+	for chave: String in ["laje", "musgo_a", "musgo_b", "escombro", "parede",
+			"coluna", "anel"]:
+		var cor: Color = b[chave]
+		if cor.s > 0.22:
+			berrantes.append("%s (%.2f)" % [chave, cor.s])
+	_ok(berrantes.is_empty(),
+		"nenhuma superficie de interior passa de 0,22 de saturacao%s" % _poucos(berrantes))
+
+	## (2) A parede e mais clara que o chao, com folga de um quinto.
+	var parede: Color = b["anel"]
+	var chao: Color = b["laje"]
+	_ok(parede.v > chao.v * 1.20,
+		"e a parede e mais clara que o chao (%.2f contra %.2f)" % [parede.v, chao.v])
+
+	## (3) O chao de uma sala e um pano so.
+	var t := TerrainBuilder.new()
+	add_child(t)
+	t.definir_bioma("interior")
+	t.definir_recheio(Vilas.moveis("selane_armazem"),
+		Vilas.deco_parede("selane_armazem"), Vilas.tapetes("selane_armazem"))
+	t.construir(Vilas.grade("selane_armazem"))
+	var panos := 0
+	var com_tampa := 0
+	for filho: Node in t.find_child("Tiles", false, false).get_children():
+		if String(filho.name).begins_with("Chao_"):
+			panos += 1
+		elif String(filho.name).begins_with("Tile_"):
+			for neto: Node in filho.get_children():
+				if neto is MeshInstance3D:
+					com_tampa += 1
+	_ok(panos > 0, "o chao da sala e um pano so (%d malhas de chao)" % panos)
+	_ok(com_tampa == 0,
+		"e nenhum tile ganha tampa propria (%d ganharam)" % com_tampa)
+	t.free()
+
+	## (4) A sala-modelo: densidade e uma peca alta so.
+	var g := Vilas.grade("selane_armazem")
+	var moveis := Vilas.moveis("selane_armazem")
+	var celulas := g.width * g.height
+	var altas := 0
+	for c: Vector2i in moveis:
+		if MoveisInterior.ALTAS.has(String(moveis[c])):
+			altas += 1
+	_ok(float(moveis.size()) / float(celulas) >= 0.30,
+		"a sala-modelo tem %d pecas em %d celulas" % [moveis.size(), celulas])
+	_ok(altas == 1, "e uma peca alta, nao duas (%d)" % altas)
+
+	## (5) E ela continua conexa: da soleira se chega a todo o chao.
+	var vistas := _andar_de(g, Vector2i(Vilas.obter("selane_armazem")["saida"]))
+	var pisaveis := 0
+	for y: int in range(g.height):
+		for x: int in range(g.width):
+			if g.pisavel(Vector2i(x, y)):
+				pisaveis += 1
+	_ok(vistas.size() == pisaveis,
+		"e da soleira se alcanca todo o chao (%d de %d)" % [vistas.size(), pisaveis])
+
+	## (6) E AS TRINTA E OITO, e nao so a modelo.
+	##
+	## As outras trinta e sete foram adensadas em 02/10/2026 contra a mesma
+	## especificacao. O que se cobra aqui e o que vale para todas: densidade,
+	## limite de peca alta, caminho e a janela com chao onde cair.
+	##
+	## O limite de pecas altas ESCALA com a sala. "Uma alta por sala" foi medido
+	## numa sala de 7x6; o que a regra quer dizer e que duas pecas altas brigam
+	## pelo alto do mesmo quadro, e num salao de 11x8 elas nem aparecem juntas.
+	## Uma a cada 45 celulas.
+	var ralas: Array[String] = []
+	var empilhadas: Array[String] = []
+	var partidas: Array[String] = []
+	var janela_no_movel: Array[String] = []
+	for id: String in Vilas.interiores():
+		var gg := Vilas.grade(id)
+		var mv := Vilas.moveis(id)
+		var total := gg.width * gg.height
+		if float(mv.size()) / float(total) < 0.30:
+			ralas.append("%s (%d/%d)" % [id, mv.size(), total])
+		var alts := 0
+		for c2: Vector2i in mv:
+			if MoveisInterior.ALTAS.has(String(mv[c2])):
+				alts += 1
+		var limite: int = maxi(1, int(round(float(total) / 45.0)))
+		if alts > limite:
+			empilhadas.append("%s (%d, cabe %d)" % [id, alts, limite])
+		var pisadas := 0
+		for y2: int in range(gg.height):
+			for x2: int in range(gg.width):
+				if gg.pisavel(Vector2i(x2, y2)):
+					pisadas += 1
+		if _andar_de(gg, Vector2i(Vilas.obter(id)["saida"])).size() != pisadas:
+			partidas.append(id)
+		## A janela precisa de CHAO onde cair. Com ela sobre uma celula de movel,
+		## a luz bate nas costas do armario e o comodo fica sem a mancha clara
+		## que a referencia tem — e isso nao da erro nenhum, so some.
+		for d: Dictionary in Vilas.deco_parede(id):
+			if String(d.get("tipo", "")) != "janela" or int(d.get("lado", 0)) != 0:
+				continue
+			var cx := int(round(float(d.get("u", 0.5)) * float(gg.width) - 0.5))
+			cx = clampi(cx, 0, gg.width - 1)
+			if not gg.pisavel(Vector2i(cx, 0)):
+				janela_no_movel.append("%s (x=%d)" % [id, cx])
+	_ok(ralas.is_empty(), "as %d salas tem ao menos 0,30 peca por celula%s" % [
+		Vilas.interiores().size(), _poucos(ralas)])
+	_ok(empilhadas.is_empty(), "e nenhuma tem peca alta a mais%s" % _poucos(empilhadas))
+	_ok(partidas.is_empty(), "e de toda soleira se alcanca todo o chao%s" % _poucos(partidas))
+	_ok(janela_no_movel.is_empty(),
+		"e toda janela do fundo tem chao onde cair%s" % _poucos(janela_no_movel))
 
 
 ## A mobilia de rua esta onde o mapa diz que ela esta.

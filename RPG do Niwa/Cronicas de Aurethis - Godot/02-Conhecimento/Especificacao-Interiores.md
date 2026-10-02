@@ -215,17 +215,139 @@ com ✔ já existem em `MoveisInterior`; as outras são desta rodada.
 
 ---
 
-## 10. As rodadas
+## 10. As rodadas, como aconteceram
 
-O cliente pediu ciclo de captura, comparação e conserto. Cada rodada tem foto em
-`capturas/`, comparação escrita com a referência e as **três** maiores
-diferenças corrigidas — só essas.
-
-| Rodada | O que se conserta | Prova |
-|---|---|---|
-| 1 | paleta e material, piso contínuo, densidade | `capturas/interiores_r1/` |
-| 2 | o que a foto da rodada 1 mostrar | `capturas/interiores_r2/` |
-| 3 | idem | `capturas/interiores_r3/` |
-
-A sala da vez é o **Armazém do cais** (`selane_armazem`), porque é a nossa que
+A sala da vez foi o **Armazém do cais** (`selane_armazem`), por ser a nossa que
 mais se parece com o que a foto mostra: quem atende, mercadoria e volume.
+
+Cada rodada é uma foto em `capturas/interiores_rN/`, a medição dessa foto, as
+**três** maiores diferenças escritas e só essas corrigidas. A folha com as sete
+lado a lado está em `capturas/interiores_r5/folha_das_rodadas.png`.
+
+**Antes (r0).** Assoalho de tábua laranja em grade, seis móveis nas paredes, o
+meio vazio, a borda do cenário à vista no alto. Saturação mediana **0,58**.
+
+**Rodada 1** — paleta dessaturada, piso contínuo de pedra, quinze peças e a
+parede da sala de 2,4 para 3,6. *Resultado:* saturação caiu para 0,25, mas o
+cômodo ficou escuro (mediana 0,16 contra 0,26 da foto), a laje do `passeio` tem
+meia célula e **redesenhou a grade**, e nada era claro (0,8 % contra 4,1 %).
+
+**Rodada 2** — pedra de Voronoi no lugar da laje, valores de textura corrigidos
+pelo que a luz cobra, ambiente de 0,44 para 0,62. *Resultado:* luz mediana 0,22 e
+parede em 0,30, mas móveis pretos (0,13 a 0,19 contra 0,24 a 0,31) e a família
+clara ainda ausente.
+
+**Rodada 3** — material emissivo fraco para a louça, madeira de caixote mais
+clara, lente a 52° e 6,1 de distância. *Resultado:* a mercadoria apareceu, mas o
+ângulo da foto **com a mira no chão** tirou a parede do quadro: sobrou um
+tabuleiro de pedra visto de cima.
+
+**Rodada 4** — mira meio corpo acima do piso e lente a 46°, papéis na parede,
+caixote mais claro. *Resultado:* enquadramento certo, claro em 2,0 %, mas a
+parede passou a 0,46 — mais clara que a foto e do que tudo mais.
+
+**Rodada 5** — parede de volta a 0,36, barril e tonel mais claros, e metade do
+contraste na pedra do chão, que tinha virado a coisa mais barulhenta do quadro.
+
+**Ajuste final** — a lente de sala passou a acompanhar o tamanho do cômodo: a
+distância medida para a sala de 7 × 6 cortava o grupo no salão de castelo, de
+11 × 8.
+
+### Onde a sala chegou
+
+| Medida | Referência | Antes | Agora |
+|---|---|---|---|
+| Luminância mediana | 0,26 | 0,28 | **0,22** |
+| Saturação mediana | 0,15 | 0,58 | **0,23** |
+| Acima de 0,6 de luz | 4,1 % | 1,8 % | **1,8 %** |
+| Piso | 0,18–0,28 | 0,30 | **0,27** |
+| Parede | 0,32 | 0,31 | **0,34** |
+| Móvel | 0,24–0,31 | — | **0,18–0,21** |
+| Objetos à vista | 18 | 6 | **15** |
+
+**O que ainda não chegou, dito com todas as letras:**
+
+1. **A família clara está pela metade** — 1,8 % contra 4,1 %. Falta luz de
+   janela caindo no chão e falta louça nas outras peças.
+2. **O móvel ainda é mais escuro que o da foto.** O somatório entre a
+   tonalização por face do `LowPoly` e a luz da cena come mais do que a conta
+   previa.
+3. **Não há sombra de contato** debaixo de ninguém — é o item 18 da lista da
+   referência, e o único que nenhuma rodada tocou.
+4. ~~Dezenove salas ainda são a planta antiga.~~ **Feito em 02/10** — eram 37,
+   e não 19; ver a seção 11.
+5. ~~O salão de castelo continua com o chão em grade.~~ **Feito em 02/10.**
+6. **As salas se parecem demais entre si.** O que as separa hoje são as peças
+   que alguém escreveu à mão — a cama, a mesa comprida, o trono — e o que as
+   iguala é o enchimento, que sai de três listas de tema. Na foto de referência
+   cada lugar tem um objeto que só ele tem. É o próximo passo se o cliente
+   quiser que a taberna não pareça com a serraria.
+
+---
+
+## 11. As outras trinta e sete salas (02/10/2026)
+
+O Armazém era a sala-modelo; as outras **37** — e não 19, que era a conta
+antiga — foram adensadas contra esta mesma especificação.
+
+**O método foi aditivo, de propósito.** Nenhuma sala foi redesenhada do zero:
+toda célula bloqueada que já existia continua onde estava, com o móvel que
+alguém escreveu à mão — o trono no meio da parede do salão, a cama do quarto, a
+mesa comprida do refeitório. É nesses dados que mora a identidade de cada lugar,
+e ela não estava em julgamento. O que se acrescentou foi densidade.
+
+**O que cada sala ganhou, nesta ordem:**
+
+1. **O anel** — as células encostadas na parede do fundo e das laterais.
+2. **A fileira da frente** — móvel no primeiro plano, longe da coluna da porta.
+   Foi o que mais mudou a leitura: sem ele, o cômodo começa a dois metros do
+   nariz e o terço de baixo do quadro é chão limpo. Na foto de referência há
+   caixote e barril no primeiro plano, e é isso que faz o jogador sentir que
+   está *dentro*.
+3. **Os nichos** — uma célula colada à parede lateral, que abre alcova.
+4. **A ilha**, só nas salas de nove células ou mais de largura: duas peças
+   soltas longe da parede. É o balcão da foto. Sem ela, a sala de 9 × 7 ficava
+   com um 7 × 4 de pedra limpa no meio.
+
+Densidade final: **0,37 a 0,40** peça por célula nas salas comuns e **0,32** nos
+salões, contra 0,10 a 0,13 antes.
+
+**Três consertos de material vieram junto, e os três saíram da captura do lote:**
+
+- **A fruta do cesto** tinha 0,73 de saturação num cômodo que inteiro vive em
+  0,15. Com o cesto espalhado por trinta e sete salas, ela virou a coisa mais
+  colorida de quase todas — o contrário da regra.
+- **A sacaria** saía pálida e angulosa: a peça era pintada de 0,32 no vértice
+  mas usava o material do pano CLARO, de 0,55. Repetida quatro vezes por
+  cômodo, lia como lasca de pedra encostada na parede.
+- **A madeira ficou cinza.** A paleta neutra era o que a medição pedia, mas com
+  ela banco e mesa passaram a ler como concreto. A madeira da foto tem 0,25 de
+  saturação contra 0,13 da parede em que encosta: é a diferença de **matiz** que
+  diz qual das duas superfícies é madeira.
+
+**E o salão de castelo perdeu a grade.** Ele usa outra paleta e tinha ficado
+para trás com tampa por tile — onze quadrados de chão em fileira, todos iguais,
+com a junta preta entre eles. Virou `lajeado`: laje de cantaria em pano
+contínuo, correndo a cada 2,3 unidades. O número quebrado é o ponto — a laje
+fica maior que a célula e desalinhada dela, então a emenda anda pelo chão em vez
+de carimbar o tabuleiro.
+
+### O que o teste guarda
+
+`tests/CenariosTests.gd`, `_teste_a_sala_da_foto()`: onze cobranças.
+
+Sobre a paleta e o material, que valem para toda sala: saturação de cenário até
+0,22; parede mais clara que o chão com folga de um quinto; o chão é um pano só;
+nenhum tile ganha tampa própria.
+
+Sobre a sala-modelo: ao menos 0,30 peça por célula; uma peça alta e não duas; e
+da soleira se alcança todo o chão.
+
+Sobre **as trinta e oito**: densidade mínima em todas; nenhuma com peça alta a
+mais — e o limite **escala**, uma a cada 45 células, porque "uma alta por sala"
+foi medido numa sala de 7 × 6 e o que a regra quer dizer é que duas brigam pelo
+alto do *mesmo* quadro; de toda soleira se alcança todo o chão; e toda janela do
+fundo tem chão onde a luz cair, em vez de bater nas costas de um armário.
+
+Todas verificadas por reversão — com cada conserto desfeito, a cobrança
+correspondente reprova.

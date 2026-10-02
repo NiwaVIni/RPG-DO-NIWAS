@@ -102,6 +102,50 @@ static func grade() -> BattleGrid:
 	return g
 
 
+## Os simbolos que sao CAMINHO. Sai do desenho, e nao do terreno.
+##
+## Poderia sair do terreno — na ilha de hoje "1" e "2" sao os unicos simbolos que
+## viram `laje`, entao `terreno(c) == "laje"` daria a mesma resposta. Sairia mais
+## curto e ficaria errado no dia em que alguem escrevesse um "." no mapa: a
+## coincidencia some sem avisar e o grupo volta a andar onde nao devia. O mapa
+## ASCII e a fonte, e e dele que a pergunta se responde.
+const SIMBOLOS_DE_TRILHA := ["1", "2", "3"]
+
+static var _caminhavel := {}
+
+
+## Por onde o grupo pode ANDAR no mapa-mundi: a trilha, mais a praca de cada
+## regiao. Conjunto (`Vector2i -> true`), montado uma vez.
+##
+## O cliente jogou em 30/09/2026 e o boneco atravessava montanha, mata e lago a
+## vontade. A `MundoCena` perguntava so `pisavel()` e `livre()` a grade — e pela
+## grade quase tudo e pisavel: a "agua" custa tres mas se atravessa, e morro e
+## mata sao `musgo` em altura 1 e 2, que o `DEGRAU_MAXIMO` de um degrau deixa
+## subir. So o "mar" barrava. O pedido dele e o contrario: andar SO pelos
+## caminhos.
+##
+## Isto NAO vira regra de terreno em `BattleGrid.TERRENOS`. Agua vadeavel e
+## regra de BATALHA e esta certa la — o combate acontece dentro do rio. Se a
+## restricao descesse para o terreno, consertar o mapa-mundi tiraria o rio do
+## campo de batalha, que e outra cena e outro pedido. A restricao e de ONDE se
+## anda no mundo, e mora aqui.
+##
+## A praca entra explicitamente mesmo estando toda em trilha hoje (conferido: as
+## doze estao). Ela e destino, e destino que dependa de coincidencia de desenho e
+## destino que um dia some.
+static func caminhavel() -> Dictionary:
+	if not _caminhavel.is_empty():
+		return _caminhavel
+	for y in MAPA.size():
+		var linha := String(MAPA[y])
+		for x in linha.length():
+			if SIMBOLOS_DE_TRILHA.has(linha[x]):
+				_caminhavel[Vector2i(x, y)] = true
+	for id: String in CELULA_DA_REGIAO:
+		_caminhavel[Vector2i(CELULA_DA_REGIAO[id])] = true
+	return _caminhavel
+
+
 ## A regiao cuja praca e esta celula, ou vazio.
 static func regiao_em(c: Vector2i) -> String:
 	for id: String in CELULA_DA_REGIAO:

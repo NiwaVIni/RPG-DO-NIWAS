@@ -448,29 +448,48 @@ const BIOMAS := {
 	## dentro de casa nao existe, e sala clara demais perde o contraste da
 	## janela, que e a coisa que da hora do dia a um cenario sem ceu.
 	"interior": {
-		"piso": "tabua",
-		## MEDIDO no video, quadro a quadro, e nao escolhido: o piso de um
-		## interior da referencia fica em 0,26 / 0,21 / 0,15, e o movel escuro em
-		## 0,15 / 0,13 / 0,08. A primeira versao desta paleta tinha o dobro
-		## disso, e era o defeito de fundo do comodo inteiro — com o chao claro,
-		## nada dentro dele conseguia se destacar, e a sala saia sem hora do dia.
+		## LAJOTA, e nao mais tabua. E a virada de 30/09/2026, e ela tem conta.
 		##
-		## O contraste e a peca de design aqui: SO tres coisas sao claras num
-		## interior — o pano da mesa (0,55), a louca e a janela (0,61). Tudo o
-		## mais e escuro. Ver `MoveisInterior`.
-		"laje": Color(0.26, 0.21, 0.15),
-		## As duas cores de "musgo" sao MARRONS aqui, e nao verdes.
+		## A foto de interior do cliente foi MEDIDA pixel a pixel (ver
+		## `02-Conhecimento/Especificacao-Interiores.md`): a sala dela tem
+		## saturacao mediana de 0,15, e a nossa tinha 0,58 — quatro vezes. O
+		## culpado nao era a luz nem o movel: era o assoalho de tabua LARANJA
+		## cobrindo metade da tela, com parede e movel na mesma familia de cor.
+		## Com tudo marrom, nada dentro do comodo se separa de nada, e a unica
+		## coisa que deveria ter cor — a gente — se dissolve no fundo.
+		##
+		## Lajota tambem apaga a GRADE, que era o segundo defeito. "tabua" e piso
+		## de tampa por tile, e tampa por tile repete a mesma textura a cada
+		## metro: o olho acha o quadriculado na hora e passa a medir a sala em
+		## quadrados em vez de medi-la pela pessoa. Ver `_chao_continuo`.
+		"piso": "lajota",
+		## MEDIDO na foto do cliente, e nao escolhido: o piso dela fica entre
+		## 0,18 e 0,28 de luz com 0,22 de saturacao, e a parede — mais CLARA que
+		## o chao — em 0,32 com 0,13. Nenhuma superficie de cenario passa de 0,22
+		## de saturacao.
+		##
+		## O contraste e a peca de design aqui: SO tres familias sao claras num
+		## interior — o papel, a louca e a luz da janela. Todo o resto vive entre
+		## 0,13 e 0,32. Ver `MoveisInterior`.
+		## Estes numeros sao a cor da TEXTURA, e nao a cor que sai na tela. A
+		## rodada 1 escreveu aqui exatamente os valores medidos na foto, e a
+		## captura saiu quarenta por cento mais escura do que ela: entre a tabela
+		## e o quadro ha a luz da cena, e ela cobra. Os valores abaixo sao os da
+		## foto CORRIGIDOS pelo que a medicao da captura mostrou — chao em 0,30
+		## de textura para dar os 0,26 de tela que a referencia tem.
+		"laje": Color(0.26, 0.25, 0.23),
+		## As duas cores de "musgo" sao PEDRA aqui, e nao mato.
 		##
 		## O terreno chamado musgo e o que a soleira usa, e ele existe para dar
 		## um material diferente do piso sem precisar de um simbolo novo no mapa
 		## ASCII. Fora, isso e mato entre as pedras; dentro, com a cor herdada, a
 		## fileira da porta saia VERDE — grama dentro de casa, e a captura pegou
-		## na primeira olhada. Aqui ela e esteira de entrada: fibra escura,
-		## puxando para o vermelho, contra o assoalho claro.
-		"musgo_a": Color(0.24, 0.19, 0.15), "musgo_b": Color(0.31, 0.22, 0.16),
-		"escombro": Color(0.23, 0.19, 0.15),
+		## na primeira olhada. Aqui ela e a esteira de entrada: paralelepipedo
+		## mais escuro e mais fechado que a lajota da sala.
+		"musgo_a": Color(0.26, 0.25, 0.23), "musgo_b": Color(0.31, 0.30, 0.27),
+		"escombro": Color(0.29, 0.28, 0.25),
 		"agua_a": Color(0.14, 0.16, 0.18), "agua_b": Color(0.30, 0.36, 0.38),
-		"parede": Color(0.21, 0.17, 0.13), "coluna": Color(0.22, 0.17, 0.12),
+		"parede": Color(0.30, 0.29, 0.27), "coluna": Color(0.38, 0.36, 0.32),
 		"bloqueio": "movel", "tapete": "lasca", "entorno": "sala", "macico": false,
 		"alto_bloqueio": 0.62,
 		"ceu": [Color(0.10, 0.09, 0.08), Color(0.30, 0.25, 0.18),
@@ -482,12 +501,24 @@ const BIOMAS := {
 		## tanto e o volume some. A referencia tem uma janela forte de um lado e
 		## canto escuro do outro, e e essa diferenca que da hora do dia a um
 		## cenario que nao tem ceu. Ver `_montar_deco_parede`.
-		"ambiente": 0.44,
+		##
+		## Subiu de 0,44 para 0,62 na rodada 2. Baixo nao quer dizer escuro: a
+		## captura da rodada 1 deu mediana de 0,16 contra os 0,26 da foto do
+		## cliente, e com o canto oposto ao da janela em 0,09 nao se via quem
+		## estava la. O que a foto tem nao e escuridao — e FAIXA ESTREITA: quase
+		## tudo entre 0,13 e 0,32, e so quatro por cento do quadro acima de 0,6.
+		"ambiente": 0.62,
 		## O reboco da parede. Mais claro que o movel e mais dessaturado que o
 		## piso: se parede e chao tem o mesmo valor, a quina entre os dois
 		## desaparece e o comodo perde o canto — que e a unica coisa que diz ao
 		## olho onde a sala acaba.
-		"anel": Color(0.33, 0.30, 0.26),
+		##
+		## Medida da foto: 0,32 de luz e 0,13 de saturacao. A rodada 2 pos 0,46 de
+		## textura para compensar a luz, e a rodada 4 mostrou que a compensacao
+		## foi dupla: a parede saiu em 0,46 NA TELA — mais clara que a foto e mais
+		## clara que tudo o mais na sala. A parede tem de ser a superficie mais
+		## clara, e nao a unica clara.
+		"anel": Color(0.36, 0.35, 0.32),
 	},
 	## O SALAO DE CASTELO: um interior de pedra, e nao de tabua.
 	##
@@ -501,7 +532,18 @@ const BIOMAS := {
 	## quarto, e a janela sozinha nao chega no fundo dele. O resto da luz vem das
 	## tochas de parede, que sao luz de verdade (ver `MoveisInterior._tocha`).
 	"salao": {
-		"piso": "pedra",
+		## LAJEADO: laje de cantaria, mas em pano continuo.
+		##
+		## A sala comum virou lajota em 30/09 e o salao ficou para tras, com
+		## tampa por tile — e a captura de 02/10 mostrou que ali o defeito e
+		## ainda MAIOR que na salinha, porque o salao e largo: onze quadrados de
+		## chao em fileira, todos iguais, com a junta preta entre eles. Era a
+		## grade que o cliente apontou, desenhada em tamanho de palacio.
+		##
+		## Nao vira lajota: um palacio tem pedra CORTADA, e nao pedra de rua. O
+		## que muda e so a emenda — a laje continua grande, e deixa de se repetir
+		## de metro em metro (ver `ESCALA_LAJEADO`).
+		"piso": "lajeado",
 		"laje": Color(0.40, 0.39, 0.40),
 		"musgo_a": Color(0.33, 0.30, 0.28), "musgo_b": Color(0.38, 0.30, 0.24),
 		"escombro": Color(0.36, 0.35, 0.35),
@@ -829,10 +871,18 @@ func definir_recheio(moveis: Dictionary, parede: Array, tapetes: Array) -> void:
 
 ## Altura da parede de sala, e o quanto ela desce abaixo do piso.
 ##
-## Tres unidades e mais que o dobro da altura de um boneco (1,38): parede que
-## acaba na altura da cabeca le como muro de quintal. Descer 3,2 e o que tapa a
-## lateral da plataforma de sustentacao, que aparecia por baixo do comodo.
-const ALTURA_PAREDE := 2.4
+## Parede que acaba na altura da cabeca le como muro de quintal. Descer 0,66 e o
+## que tapa a lateral da plataforma de sustentacao, que aparecia por baixo do
+## comodo.
+##
+## Subiu de 2,4 para 3,6 em 30/09/2026, e o motivo esta na foto do cliente: nela
+## a parede sobe ATE FORA do quadro e a sala nunca mostra onde acaba. Com 2,4 o
+## alto da parede ficava em 1,74 — trinta centimetros acima da cabeca de quem
+## anda —, e a captura mostrava o que ha atras dela: o vazio. O cliente ja
+## recusou isso uma vez, na cidade vista de longe, com estas palavras — uma
+## plataforma flutuando no escuro. Com 3,6 o alto fica em 2,94, o quadro corta
+## antes, e o que fecha a sala passa a ser a borda da TELA.
+const ALTURA_PAREDE := 3.6
 const ESPESSURA_PAREDE := 0.5
 ## Quanto a parede desce abaixo do piso.
 ##
@@ -1067,6 +1117,28 @@ func _mat_laje() -> Material:
 		return RetroTexture.material(RetroTexture.gelo(20, _b["laje"]), false)
 	if String(_b["piso"]) == "tabua":
 		return RetroTexture.material(RetroTexture.tabua(24, _b["laje"]))
+	if String(_b["piso"]) == "lajota":
+		## Pedra irregular de VORONOI, e nao laje assentada.
+		##
+		## A primeira tentativa usou `passeio`, que e a laje da calcada: dezesseis
+		## pixels de lado numa textura de trinta e dois, ou seja DUAS lajes por
+		## volta. Com a textura correndo a cada 1,15 unidade, cada laje saiu com
+		## meio metro — do tamanho de meia celula — e a captura mostrou o
+		## quadriculado de volta, agora desenhado pela propria pedra. Foi o chao
+		## continuo devolvendo a grade que ele veio apagar.
+		##
+		## `paralelo` tem vinte pedras por volta: cada uma sai com uns vinte e
+		## cinco centimetros, que e a medida da foto do cliente.
+		##
+		## Com METADE do contraste, e essa e a rodada 5: com o contraste cheio o
+		## chao da sala virava a coisa mais barulhenta do quadro. Dentro de casa
+		## o piso e metade da tela e nao ha ceu para dividir a atencao com ele;
+		## na foto de referencia ele e a superficie mais quieta da imagem.
+		return RetroTexture.material(RetroTexture.paralelo(45, _b["laje"], 0.52))
+	if String(_b["piso"]) == "lajeado":
+		## A laje grande do salao, em pano continuo. A escala e outra: ver
+		## `ESCALA_LAJEADO`.
+		return RetroTexture.material(RetroTexture.passeio(47, _b["laje"]))
 	if String(_b["piso"]) == "rua":
 		## O "." de um mapa de vila e o LARGO — o miolo aberto, de laje
 		## assentada. O "," e a rua em volta, de paralelepipedo. Foi ao
@@ -1084,6 +1156,12 @@ func _mat_laje() -> Material:
 ## dois simbolos — "." e "," —, entao a divisao ja existia no papel e so nao
 ## existia na tela: os dois saiam como variacao do mesmo chao.
 func _mat_musgo() -> Material:
+	## Dentro de casa os dois pisos trocam de papel: a sala e pedra irregular e a
+	## SOLEIRA e laje assentada. E o contrario da rua, e de proposito — a fileira
+	## da porta tem de ler como esteira posta ali, e laje grande junto de pedra
+	## pequena diz isso sem precisar de cor diferente.
+	if String(_b["piso"]) == "lajota":
+		return RetroTexture.material(RetroTexture.passeio(46, _b["musgo_a"]))
 	if String(_b["piso"]) == "rua":
 		return RetroTexture.material(RetroTexture.paralelo(43, _b["musgo_a"]))
 	return RetroTexture.material(
@@ -2094,7 +2172,7 @@ func _montar_sala(mat: Material) -> void:
 
 ## Se o chao deste cenario e um pano so em vez de uma tampa por tile.
 func _chao_continuo() -> bool:
-	return ["rua", "campo"].has(String(_b["piso"]))
+	return ["rua", "campo", "lajota", "lajeado"].has(String(_b["piso"]))
 
 
 ## Escala do calcamento: quantas unidades de mundo cabem numa volta da textura.
@@ -2116,6 +2194,17 @@ const ESCALA_CALCAMENTO := 1.15
 ## exatamente a grade que o chao continuo veio apagar: a captura mostrou a mata
 ## quadriculada, um tufo igual no mesmo lugar de cada quadrado.
 const ESCALA_CAMPO := 4.0
+
+## No SALAO a laje corre a cada 2,3 unidades, e o numero quebrado e o ponto.
+##
+## A textura do passeio tem duas lajes por volta. Com a escala do calcamento
+## (1,15) cada laje sairia com meia celula e a emenda cairia exatamente na linha
+## da grade — o chao continuo devolvendo a grade, que foi o defeito que a rodada
+## 1 dos interiores ja pegou uma vez. Com 2,3 a laje fica com 1,15 celula: maior
+## que a celula e desalinhada dela, entao a emenda anda pelo chao em vez de
+## carimbar o tabuleiro. Laje grande e o que diz "palacio"; emenda desalinhada e
+## o que diz "assentada", e nao "quadriculada".
+const ESCALA_LAJEADO := 2.3
 
 
 ## O chao de um povoado, emendado num pano so.
@@ -2157,8 +2246,15 @@ func _montar_chao_rua(mat_piso: Dictionary) -> void:
 		## E o mesmo defeito do mar, na mesma funcao e pelo mesmo motivo: um
 		## terreno sem material proprio cai calado no primeiro da lista. Dois em
 		## dois dias — o padrao silencioso e a armadilha desta tabela.
-		no.material_override = mat_piso.get(terreno2,
-			mat_piso["musgo"] if terreno2 == "coluna" else mat_piso["laje"])
+		## Dentro de casa a celula do movel usa o piso da SALA, e nao o do
+		## entorno: a esteira de entrada e a fileira da porta, e so ela. Com o
+		## padrao do mapa-mundi, cada movel encostado na parede ganhava um
+		## quadrado de paralelepipedo por baixo — a grade que a lajota veio
+		## apagar, de volta, so que agora contornando os moveis.
+		var padrao: Material = mat_piso["laje"]
+		if terreno2 == "coluna" and String(_b["piso"]) != "lajota":
+			padrao = mat_piso["musgo"]
+		no.material_override = mat_piso.get(terreno2, padrao)
 		no.name = "Chao_" + terreno2
 		_raiz_tiles.add_child(no)
 
@@ -2254,8 +2350,12 @@ func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 	var ordem := [0, 1, 2, 0, 2, 3]
 	for i in ordem:
 		var p: Vector2 = cantos[i]
-		st.set_uv(p / (ESCALA_CAMPO if String(_b["piso"]) == "campo"
-			else ESCALA_CALCAMENTO))
+		var escala := ESCALA_CALCAMENTO
+		if String(_b["piso"]) == "campo":
+			escala = ESCALA_CAMPO
+		elif String(_b["piso"]) == "lajeado":
+			escala = ESCALA_LAJEADO
+		st.set_uv(p / escala)
 		st.set_color(Color.WHITE)
 		st.add_vertex(Vector3(p.x, h, p.y))
 
@@ -2453,8 +2553,15 @@ func _montar_tapetes_da_sala() -> void:
 		no.material_override = mat
 		## Um fio acima do piso: no mesmo plano os dois brigam por profundidade
 		## e o tapete pisca conforme a camera anda.
+		##
+		## Com chao CONTINUO o fio tem de ser mais alto que o dele. O pano do
+		## chao corre em 0,012 acima do tile (ver `_quadrado_de_chao`), e com o
+		## tapete em 0,004 ele passaria por baixo: o tapete continuaria montado,
+		## com o nome certo na arvore, e simplesmente nao apareceria. E o mesmo
+		## defeito das faixas claras do calcamento, um andar acima.
+		var fio := 0.020 if _chao_continuo() else 0.004
 		no.position = Vector3(float(c.x) * TILE,
-			float(grid.altura(c)) * DEGRAU + 0.004, float(c.y) * TILE)
+			float(grid.altura(c)) * DEGRAU + fio, float(c.y) * TILE)
 		no.name = "Tapete_%d_%d" % [c.x, c.y]
 		_raiz_cenario.add_child(no)
 

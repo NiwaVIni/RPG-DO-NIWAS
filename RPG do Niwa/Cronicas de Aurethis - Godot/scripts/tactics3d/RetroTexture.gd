@@ -397,9 +397,16 @@ static func telha(semente: int = 47, base := Color(0.34, 0.23, 0.21)) -> ImageTe
 ## As sementes se REPETEM nos nove ladrilhos vizinhos para a distancia mais curta
 ## atravessar a borda. Sem isso, a junta do ladrilho vira uma linha reta no chao
 ## a cada tile, e o olho acha essa linha na hora.
-static func paralelo(semente: int = 43, base := Color(0.24, 0.20, 0.20)) -> ImageTexture:
+## `contraste` abaixo de 1 aperta a faixa de valor da pedra sem mudar o desenho
+## dela. Existe por causa do INTERIOR: a mesma pedra que numa rua ao ar livre le
+## como calcamento, dentro de casa vira a coisa mais barulhenta do quadro — o
+## piso ocupa metade da tela e passa a competir com quem anda em cima dele. Na
+## foto de referencia do cliente o chao e a superficie mais QUIETA da imagem, e
+## quieto ali quer dizer junta fraca, e nao pedra menor.
+static func paralelo(semente: int = 43, base := Color(0.24, 0.20, 0.20),
+		contraste := 1.0) -> ImageTexture:
 	const PEDRAS := 20
-	var chave := "paralelo_%d_%s" % [semente, base.to_html(false)]
+	var chave := "paralelo_%d_%s_%.2f" % [semente, base.to_html(false), contraste]
 	if _cache.has(chave):
 		return _cache[chave]
 
@@ -432,15 +439,15 @@ static func paralelo(semente: int = 43, base := Color(0.24, 0.20, 0.20)) -> Imag
 			## onde as duas empatam, e borda. E a maneira barata de achar a
 			## fronteira de um Voronoi sem construir o diagrama.
 			var borda := sqrt(d2) - sqrt(d1)
-			var c := base.lightened((tons[dono] - 0.5) * 0.30)
+			var c := base.lightened((tons[dono] - 0.5) * 0.30 * contraste)
 			if borda < 1.3:
 				## Argamassa: escura e um fio mais fria que a pedra.
-				c = c.darkened(0.40 - borda * 0.18)
+				c = c.darkened((0.40 - borda * 0.18) * contraste)
 			else:
 				## O miolo da pedra e abaulado — clareia para o centro. E o que
 				## faz cada uma ler como uma PEDRA e nao como um retalho de cor.
-				c = c.lightened(minf(borda - 1.3, 2.0) * 0.045)
-			c = c.darkened(_grao(x, y, semente + 5) * 0.10)
+				c = c.lightened(minf(borda - 1.3, 2.0) * 0.045 * contraste)
+			c = c.darkened(_grao(x, y, semente + 5) * 0.10 * contraste)
 			img.set_pixel(x, y, c)
 	return _finalizar(img, chave)
 

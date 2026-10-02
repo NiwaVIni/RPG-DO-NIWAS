@@ -53,10 +53,21 @@ const UV := Rect2(0.02, 0.02, 0.96, 0.96)
 ## arca, e um aviso: móvel que não existe vira buraco no cômodo, e buraco no
 ## cômodo é uma célula bloqueada sem nada em cima.
 const TIPOS := ["armario", "mesa", "barril", "vaso", "cesto", "banco", "cama", "arca",
-	"trono", "mesa_comprida"]
+	"trono", "mesa_comprida",
+	## O kit da loja, de 30/09/2026. Ver a seção deles mais abaixo.
+	"estante_alta", "caixotes", "balcao", "tonel", "sacaria"]
+
+## As peças ALTAS: as que passam da cabeça de quem anda.
+##
+## Existe para uma regra de composição poder ser cobrada por teste: **uma alta
+## por sala**. Duas peças que chegam ao alto do quadro brigam, e o cômodo perde
+## o assunto — a captura da sala-modelo mostrou isso com a estante e o armário
+## nas duas pontas da mesma parede.
+const ALTAS := ["armario", "estante_alta", "trono"]
 
 ## Os tipos que ficam na PAREDE, e não numa célula.
-const TIPOS_PAREDE := ["janela", "quadro", "prateleira", "roupas", "tocha", "estandarte"]
+const TIPOS_PAREDE := ["janela", "quadro", "prateleira", "roupas", "tocha", "estandarte",
+	"avisos"]
 
 
 ## Um móvel pronto, de pé sobre y = 0 e cabendo numa célula.
@@ -77,6 +88,11 @@ static func montar(tipo: String, b: Dictionary) -> Node3D:
 		"cama": _cama(no, b)
 		"trono": _trono(no, b)
 		"mesa_comprida": _mesa_comprida(no, b)
+		"estante_alta": _estante_alta(no, b)
+		"caixotes": _caixotes(no, b)
+		"balcao": _balcao(no, b)
+		"tonel": _tonel(no, b)
+		"sacaria": _sacaria(no, b)
 		_: _arca(no, b)
 	return no
 
@@ -90,6 +106,7 @@ static func montar_parede(tipo: String, b: Dictionary) -> Node3D:
 		"janela": _janela(no, b)
 		"quadro": _quadro(no, b)
 		"prateleira": _prateleira(no, b)
+		"avisos": _avisos(no, b)
 		"tocha": _tocha(no, b)
 		"estandarte": _estandarte(no, b)
 		_: _roupas(no, b)
@@ -110,7 +127,15 @@ static func _madeira(b: Dictionary) -> Color:
 	## preto encostado numa parede quase preta. Móvel mais escuro que a parede em
 	## que ele encosta perde a silhueta — e num cômodo dominado por marrom, a
 	## silhueta é tudo o que separa uma peça da outra.
-	return Color(b["parede"]).lightened(0.16)
+	##
+	## E PUXA PARA O QUENTE, de propósito. A paleta do cômodo ficou neutra na
+	## virada de 30/09 — era isso que a medição pedia —, e com ela a madeira
+	## passou a sair cinza: na captura das salas refeitas, banco e mesa liam como
+	## blocos de concreto. A madeira da foto de referência tem 0,25 de saturação
+	## contra 0,13 da parede em que ela encosta, e é essa diferença de MATIZ, e
+	## não de valor, que diz qual das duas superfícies é madeira.
+	var base := Color(b["parede"]).lightened(0.16)
+	return Color(minf(base.r * 1.08, 1.0), base.g * 0.99, base.b * 0.82, base.a)
 
 
 static func _madeira_clara(b: Dictionary) -> Color:
@@ -134,6 +159,34 @@ static func _mat_madeira(b: Dictionary) -> Material:
 
 static func _mat_pano(b: Dictionary) -> Material:
 	return RetroTexture.material(RetroTexture.laje(32, _pano(b)))
+
+
+## O material da LOUÇA e da mercadoria: o único do cômodo que não apaga junto
+## com ele.
+##
+## A medição de 30/09/2026 é a razão de ele existir. A foto de referência tem
+## 4,1 % do quadro acima de 0,6 de luz — a louça, o papel e a janela — e a nossa
+## sala tinha 0,8 %. A mercadoria estava lá, com a cor certa escrita no código, e
+## saía em 0,19 na tela: ela mora dentro de um vão ESCURO de propósito, e vão
+## escuro escurece o que está dentro dele.
+##
+## Uma emissão fraca resolve sem mentir. Não é `UNSHADED` como o vidro da janela
+## — isso achataria a peça e tiraria o volume que a tonalização por face dá —, é
+## um piso de luz que impede a peça de cair abaixo do valor em que ela foi
+## desenhada. É o mesmo que a louça de verdade faz num cômodo escuro: ela é a
+## única coisa que ainda reflete.
+static func _mat_louca() -> Material:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.84, 0.76)
+	## A cor de vértice é quem carrega a variação peça a peça — sem isto todas as
+	## jarras saem do mesmo tom e a prateleira lê como uma barra clara.
+	m.vertex_color_use_as_albedo = true
+	m.emission_enabled = true
+	m.emission = Color(0.92, 0.89, 0.79)
+	m.emission_energy_multiplier = 0.34
+	m.roughness = 1.0
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	return m
 
 
 static func _peca(no: Node3D, st: SurfaceTool, mat: Material, nome: String) -> void:
@@ -191,7 +244,7 @@ static func _armario(no: Node3D, b: Dictionary) -> void:
 			## z = 0,0: à FRENTE da face do vão (-0,02), não dentro dele.
 			LowPoly.caixa(louca, Vector3(x, k2 - 0.05, 0.0),
 				Vector3(0.13, 0.16, 0.05), UV, p.lightened(0.04 * float(i)))
-	_peca(no, louca, _mat_pano(b), "Louca")
+	_peca(no, louca, _mat_louca(), "Louca")
 
 
 ## Mesa com toalha. A toalha é a peça, não o enfeite.
@@ -230,7 +283,16 @@ static func _mesa(no: Node3D, b: Dictionary) -> void:
 ## resto. Sem os arcos é um pote; com eles é um barril, e custam duas caixas.
 static func _barril(no: Node3D, b: Dictionary) -> void:
 	var st := LowPoly.abrir()
-	var m := Color(0.18, 0.15, 0.14)
+	## 0,40 e nao 0,18. Medido na captura da rodada 1, o barril saia em 0,09 de
+	## luz na tela — silhueta preta encostada numa parede escura —, e na rodada 4,
+	## ja com 0,28 escrito aqui, ainda saia em 0,13. Na foto do cliente ele esta
+	## em 0,24, ou seja, no mesmo valor do CHAO. Movel que fica muito abaixo do
+	## piso em valor nao le como movel: le como buraco.
+	##
+	## A distancia entre o numero escrito e o numero da tela e a luz da cena mais
+	## a tonalizacao por face do `LowPoly`, que sozinha ja tira ate 42 % na face
+	## mais escondida — e num barril quase toda face e escondida.
+	var m := Color(0.40, 0.38, 0.34)
 	## Metade de baixo abre para cima, metade de cima fecha: a barriga sai da
 	## junta entre as duas, sem uma malha curva.
 	LowPoly.tronco(st, Vector3(0.0, 0.18, 0.0), Vector3(0.52, 0.36, 0.52),
@@ -292,7 +354,12 @@ static func _cesto(no: Node3D, b: Dictionary) -> void:
 	_peca(no, vime, RetroTexture.material(RetroTexture.casca(37, c)), "Vime")
 
 	var fruta := LowPoly.abrir()
-	var f := Color(0.52, 0.16, 0.14)
+	## A fruta era 0,52 / 0,16 / 0,14 — 0,73 de saturação num cômodo que inteiro
+	## vive em 0,15. Com o cesto espalhado por trinta e sete salas, ela virou a
+	## coisa mais colorida de quase todas elas, e a regra da referência é uma só:
+	## a única coisa colorida na tela é a gente. Aqui ela continua vermelha o
+	## bastante para ler como fruta, e não mais que isso.
+	var f := Color(0.40, 0.25, 0.20)
 	for i: int in range(6):
 		var a := TAU * float(i) / 6.0
 		LowPoly.caixa(fruta, Vector3(cos(a) * 0.11, 0.33, sin(a) * 0.11),
@@ -421,6 +488,243 @@ static func _mesa_comprida(no: Node3D, b: Dictionary) -> void:
 		LowPoly.caixa(pano, Vector3(dx2, 0.66, 0.0), Vector3(0.05, 0.22, 0.66), UV,
 			c.darkened(0.08))
 	_peca(no, pano, _mat_pano(b), "Toalha")
+
+
+## --- O kit da loja: as peças de 30/09/2026 ------------------------------
+##
+## As cinco abaixo saíram da especificação escrita da foto do cliente (ver
+## `02-Conhecimento/Especificacao-Interiores.md`). O que elas resolvem não é
+## variedade de forma — disso o cômodo já tinha —, é DENSIDADE e ALTURA.
+##
+## A conta que mudou tudo: na foto de referência há dezoito coisas à vista, uma
+## a cada 0,6 célula, e a mais alta passa da cabeça de quem anda por mais de uma
+## cabeça inteira. A nossa sala tinha seis peças, nenhuma mais alta que 1,6, e
+## por isso lia como depósito com quatro caixas encostadas na parede — não como
+## um lugar onde alguém trabalha.
+##
+## A medida de tudo aqui é H, a altura do boneco: 1,31 unidade de mundo.
+
+## Estante alta de mercadoria: a peça que dá altura ao cômodo. 2,1 H.
+##
+## Ela é a razão de a parede da sala ter subido. Com a parede antiga, de 1,74
+## acima do piso, esta estante não caberia — e uma loja em que a estante cabe
+## folgada sob o teto é uma loja de brinquedo.
+##
+## O vão é ESCURECIDO e a mercadoria fica à frente da face do vão. Foi o que o
+## armário já ensinou e a foto confirma: o fundo preto da prateleira é o que faz
+## a louça clara existir. Sem ele são duas dúzias de blocos cinzentos sobre
+## madeira cinzenta.
+static func _estante_alta(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	## Laterais e fundo. O corpo é recuado: estante nasce na parede.
+	for dx: float in [-0.44, 0.44]:
+		LowPoly.caixa(madeira, Vector3(dx, 1.36, -0.24), Vector3(0.10, 2.72, 0.42),
+			UV, m.darkened(0.10))
+	LowPoly.caixa(madeira, Vector3(0.0, 1.36, -0.43), Vector3(0.98, 2.72, 0.06), UV,
+		m.darkened(0.55))
+	## Cimalha e pé, que é o que separa "estante" de "tapume".
+	LowPoly.caixa(madeira, Vector3(0.0, 2.74, -0.22), Vector3(1.04, 0.10, 0.48), UV,
+		m.lightened(0.12))
+	LowPoly.caixa(madeira, Vector3(0.0, 0.06, -0.24), Vector3(1.00, 0.12, 0.44), UV,
+		m.darkened(0.28))
+	## As quatro prateleiras e os quatro vãos escuros.
+	for k: float in [0.56, 1.16, 1.76, 2.36]:
+		LowPoly.caixa(madeira, Vector3(0.0, k - 0.05, -0.24), Vector3(0.90, 0.07, 0.42),
+			UV, m)
+		LowPoly.caixa(madeira, Vector3(0.0, k + 0.24, -0.30), Vector3(0.84, 0.50, 0.06),
+			UV, m.darkened(0.72))
+	_peca(no, madeira, _mat_madeira(b), "Corpo")
+
+	var louca := LowPoly.abrir()
+	## A mercadoria é a coisa CLARA do cômodo, e por isso clareia o pano.
+	##
+	## Na rodada 1 ela ficou em 0,15 de luz na tela — invisível dentro do vão
+	## escuro, que é onde ela precisa estar. A foto do cliente tem a louça em
+	## 0,53 contra 0,08 do fundo da estante: é a maior diferença de valor da
+	## imagem inteira, e é ela que faz a estante ler como mercadoria e não como
+	## móvel fechado.
+	var p := _pano(b).lightened(0.18)
+	## A mercadoria, quatro peças por prateleira, de alturas diferentes.
+	##
+	## A altura desigual é o ponto. Fileira de blocos iguais lê como parede
+	## listrada; na foto do cliente cada prateleira tem pote alto ao lado de
+	## frasco baixo, e é essa serrilha que diz que ali há COISAS e não um padrão.
+	var alturas := [0.30, 0.20, 0.34, 0.24]
+	var prateleiras := [0.56, 1.16, 1.76, 2.36]
+	for n: int in range(prateleiras.size()):
+		var k2: float = prateleiras[n]
+		for i: int in range(4):
+			var alto: float = alturas[(i + n) % 4]
+			LowPoly.caixa(louca, Vector3(-0.33 + float(i) * 0.22, k2 + alto * 0.5, -0.22),
+				Vector3(0.15, alto, 0.16), UV, p.darkened(0.06 * float(i % 3)))
+		## As etiquetas na borda: pequenas, claras, repetidas. Custam duas caixas
+		## e são o detalhe que diz "isto está à venda".
+		for j: int in range(2):
+			LowPoly.caixa(louca, Vector3(-0.24 + float(j) * 0.44, k2 + 0.02, -0.05),
+				Vector3(0.12, 0.03, 0.04), UV, p.lightened(0.18))
+	_peca(no, louca, _mat_louca(), "Mercadoria")
+
+
+## Pilha de caixotes de ripa. Três, e cada um TORTO.
+##
+## O torto é a peça de design, e ele tem limite: até vinte graus, e só em canto.
+## Móvel encostado na parede torto lê como casa saqueada; caixote empilhado reto
+## lê como armazém de catálogo. A foto do cliente tem os três desencontrados, e
+## é disso que vem a sensação de que alguém os pôs ali às pressas.
+static func _caixotes(no: Node3D, b: Dictionary) -> void:
+	var st := LowPoly.abrir()
+	## CLAREIA a madeira, e nao escurece. Medido na rodada 2: a pilha saia em
+	## 0,14 de luz contra os 0,31 do caixote da foto. A culpa nao era da cor
+	## escrita, era do somatorio — um caixote e feito de ripa com VAO entre elas,
+	## e o vao mostra o escuro de dentro; a media da peca cai sozinha, e cada
+	## `darkened` empilhado por cima disso cobra de novo.
+	var m := _madeira(b).lightened(0.40)
+	var pilha := [
+		{"y": 0.00, "lado": 0.66, "alto": 0.56, "giro": 0.10, "dx": 0.00, "dz": 0.02},
+		{"y": 0.56, "lado": 0.58, "alto": 0.48, "giro": -0.22, "dx": 0.06, "dz": -0.05},
+		{"y": 1.04, "lado": 0.46, "alto": 0.38, "giro": 0.30, "dx": -0.08, "dz": 0.06},
+	]
+	for i: int in range(pilha.size()):
+		_caixote(st, pilha[i], m.darkened(0.03 * float(i)))
+	_peca(no, st, _mat_madeira(b), "Pilha")
+
+
+## Um caixote da pilha: quadro de ripas com vão de verdade entre elas.
+##
+## As ripas são caixas separadas, e não linha desenhada na textura. Custa umas
+## dezesseis caixas por peça e é o que sobrevive ao rebaixamento de resolução:
+## textura some no `stretch_shrink`, silhueta não.
+static func _caixote(st: SurfaceTool, cx: Dictionary, m: Color) -> void:
+	var lado := float(cx["lado"])
+	var alto := float(cx["alto"])
+	var giro := float(cx["giro"])
+	var base := Vector3(float(cx["dx"]), float(cx["y"]), float(cx["dz"]))
+	var meia := lado * 0.5
+	var eixo_x := Vector3(cos(giro), 0.0, sin(giro))
+	var eixo_z := Vector3(-sin(giro), 0.0, cos(giro))
+	## Quatro montantes de canto.
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var canto := base + eixo_x * (meia * sx) + eixo_z * (meia * sz)
+			LowPoly.caixa(st, canto + Vector3(0.0, alto * 0.5, 0.0),
+				Vector3(0.08, alto, 0.08), UV, m.lightened(0.08))
+	## Três ripas em cada uma das quatro faces. A ripa é uma caixa FINA no
+	## sentido da face e comprida no outro; girada, ela deixa de ser paralela aos
+	## eixos, e por isso a medida sai do vetor e não de um número escrito.
+	for k: int in range(3):
+		var y := alto * (0.20 + 0.30 * float(k))
+		var cor := m.darkened(0.05 * float(k))
+		for s: float in [-1.0, 1.0]:
+			var mx := base + eixo_x * (meia * s) + Vector3(0.0, y, 0.0)
+			LowPoly.caixa(st, mx, Vector3(absf(eixo_z.x) * lado + 0.06, 0.09,
+				absf(eixo_z.z) * lado + 0.06), UV, cor)
+			var mz := base + eixo_z * (meia * s) + Vector3(0.0, y, 0.0)
+			LowPoly.caixa(st, mz, Vector3(absf(eixo_x.x) * lado + 0.06, 0.09,
+				absf(eixo_x.z) * lado + 0.06), UV, cor.darkened(0.10))
+	## Tampo, para a pilha ter onde apoiar e para a lente alta ver madeira e não
+	## um buraco.
+	LowPoly.caixa(st, base + Vector3(0.0, alto, 0.0), Vector3(lado, 0.07, lado), UV,
+		m.lightened(0.04))
+
+
+## Balcão de atendimento: 0,55 H, tampo na cintura, com caixa e papelada.
+##
+## É a peça que diz o que a sala É. Uma sala com estante e barril é um depósito;
+## a mesma sala com um balcão entre a porta e a estante é uma loja, porque o
+## balcão é onde a troca acontece.
+static func _balcao(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(madeira, Vector3(0.0, 0.66, 0.0), Vector3(1.02, 0.09, 0.56), UV,
+		m.lightened(0.10))
+	LowPoly.caixa(madeira, Vector3(0.0, 0.32, -0.04), Vector3(0.88, 0.62, 0.42), UV,
+		m.darkened(0.12))
+	## Régua de frente e pé recuado: o mesmo truque do armário, e pelo mesmo
+	## motivo — a sombra por baixo é o que apoia a peça no chão.
+	LowPoly.caixa(madeira, Vector3(0.0, 0.58, 0.24), Vector3(0.94, 0.10, 0.06), UV,
+		m.lightened(0.04))
+	LowPoly.caixa(madeira, Vector3(0.0, 0.04, -0.04), Vector3(0.80, 0.08, 0.38), UV,
+		m.darkened(0.34))
+	LowPoly.caixa(madeira, Vector3(0.30, 0.78, -0.06), Vector3(0.34, 0.18, 0.26), UV,
+		m.darkened(0.30))
+	_peca(no, madeira, _mat_madeira(b), "Corpo")
+
+	var papel := LowPoly.abrir()
+	var p := _pano(b)
+	## Papelada e um livro largados no tampo: as manchas claras que a foto tem e
+	## que dizem que aquele balcão está em uso.
+	LowPoly.caixa(papel, Vector3(-0.22, 0.72, 0.04), Vector3(0.30, 0.02, 0.22), UV, p)
+	LowPoly.caixa(papel, Vector3(-0.16, 0.74, -0.10), Vector3(0.24, 0.03, 0.18), UV,
+		p.darkened(0.10))
+	LowPoly.caixa(papel, Vector3(0.10, 0.75, 0.06), Vector3(0.20, 0.07, 0.16), UV,
+		p.lightened(0.06))
+	_peca(no, papel, _mat_pano(b), "Papelada")
+
+
+## Tonel: o barril grande, 0,75 H — tampo na altura do ombro.
+##
+## O `barril` que já existia tem 0,72 de altura e some atrás de quem passa. Na
+## foto do cliente o barril encostado na parede chega ao ombro, e é ele que dá a
+## escala do fundo da sala. São peças diferentes, e as duas ficam.
+static func _tonel(no: Node3D, b: Dictionary) -> void:
+	var st := LowPoly.abrir()
+	var m := Color(0.42, 0.40, 0.36)
+	LowPoly.tronco(st, Vector3(0.0, 0.26, 0.0), Vector3(0.58, 0.52, 0.58),
+		Vector2(1.14, 1.14), UV, m)
+	LowPoly.tronco(st, Vector3(0.0, 0.76, 0.0), Vector3(0.66, 0.48, 0.66),
+		Vector2(0.86, 0.86), UV, m.lightened(0.06))
+	LowPoly.caixa(st, Vector3(0.0, 0.98, 0.0), Vector3(0.52, 0.05, 0.52), UV,
+		m.lightened(0.16))
+	_peca(no, st, RetroTexture.material(RetroTexture.casca(35, m)), "Aduelas")
+
+	var ferro := LowPoly.abrir()
+	var f := _metal(b)
+	for y: float in [0.18, 0.56, 0.90]:
+		LowPoly.tronco(ferro, Vector3(0.0, y, 0.0), Vector3(0.68, 0.06, 0.68),
+			Vector2(1.0, 1.0), UV, f)
+	_peca(no, ferro, RetroTexture.material(RetroTexture.laje(36, f)), "Arcos")
+
+
+## Sacaria: três sacos de pano no chão, 0,30 H.
+##
+## É a peça pequena do kit, e a regra dela é não aparecer sozinha. O que ela
+## conserta é o pé das outras: barril isolado numa parede lisa lê como objeto
+## posto numa grade. Com dois sacos caídos ao lado, o mesmo barril lê como carga
+## que alguém descarregou ali.
+static func _sacaria(no: Node3D, b: Dictionary) -> void:
+	var st := LowPoly.abrir()
+	## A cor da peça E a cor do material dela, e isso não é detalhe.
+	##
+	## A primeira versão pintava o vértice de 0,32 e deixava o material no
+	## `_mat_pano`, que é feito do pano CLARO de 0,55. Nas trinta e sete salas
+	## refeitas o resultado apareceu de uma vez: os sacos saíram pálidos e
+	## angulosos, lendo como lascas de pedra encostadas na parede — e, repetidos
+	## quatro vezes por cômodo, viraram o defeito mais visível do lote.
+	var c := _pano(b).darkened(0.46)
+	var sacos := [
+		{"p": Vector3(-0.16, 0.00, 0.06), "t": Vector3(0.44, 0.34, 0.36)},
+		{"p": Vector3(0.20, 0.00, -0.08), "t": Vector3(0.38, 0.30, 0.32)},
+		{"p": Vector3(0.02, 0.28, -0.02), "t": Vector3(0.34, 0.26, 0.28)},
+	]
+	for i: int in range(sacos.size()):
+		var s: Dictionary = sacos[i]
+		var p: Vector3 = s["p"]
+		var t: Vector3 = s["t"]
+		## Corpo mais largo embaixo e boca amarrada em cima: é o afunilamento que
+		## separa saco de caixa.
+		## Barriga: um tronco que ABRE e outro que fecha, como o do barril. Com um
+		## tronco só o saco saía como uma cunha, e cunha encostada na parede lê
+		## como pedra.
+		LowPoly.tronco(st, p + Vector3(0.0, t.y * 0.32, 0.0),
+			Vector3(t.x * 0.78, t.y * 0.64, t.z * 0.78), Vector2(1.22, 1.22), UV,
+			c.darkened(0.05 * float(i)))
+		LowPoly.tronco(st, p + Vector3(0.0, t.y * 0.82, 0.0),
+			Vector3(t.x, t.y * 0.36, t.z), Vector2(0.44, 0.44), UV,
+			c.lightened(0.04))
+		LowPoly.caixa(st, p + Vector3(0.0, t.y + 0.03, 0.0),
+			Vector3(t.x * 0.26, 0.08, t.z * 0.26), UV, c.lightened(0.14))
+	_peca(no, st, RetroTexture.material(RetroTexture.laje(39, c)), "Sacos")
 
 
 ## --- As peças de parede -------------------------------------------------
@@ -573,6 +877,46 @@ static func _quadro(no: Node3D, b: Dictionary) -> void:
 		Color(0.36, 0.40, 0.26))
 	_peca(no, tela, RetroTexture.material(RetroTexture.laje(41, Color(0.42, 0.48, 0.48))),
 		"Tela")
+
+
+## Avisos pregados na parede: cinco papéis e uma placa de madeira escrita.
+##
+## É a peça mais barata do kit e a que mais muda a conta. A foto de referência
+## tem 4,1 % do quadro acima de 0,6 de luz, e nós tínhamos 0,9 %: faltava a
+## família CLARA, e na foto ela é feita de três coisas — a louça, a luz da
+## janela e o papel. Louça e janela nós já tínhamos; o papel não existia.
+##
+## Eles são tortos e desalinhados de propósito. Papel pregado reto, em fileira,
+## lê como painel de sinalização; a foto tem folha por cima de folha, cada uma
+## num ângulo, e é o desalinho que diz que alguém prega aquilo ali há anos.
+static func _avisos(no: Node3D, b: Dictionary) -> void:
+	var papel := LowPoly.abrir()
+	var p := _pano(b).lightened(0.16)
+	var folhas := [
+		{"p": Vector3(-0.30, 1.72, 0.05), "t": Vector3(0.30, 0.38, 0.02), "g": 0.06},
+		{"p": Vector3(0.02, 1.80, 0.05), "t": Vector3(0.26, 0.32, 0.02), "g": -0.09},
+		{"p": Vector3(0.30, 1.66, 0.05), "t": Vector3(0.24, 0.30, 0.02), "g": 0.12},
+		{"p": Vector3(-0.16, 1.36, 0.05), "t": Vector3(0.22, 0.26, 0.02), "g": -0.05},
+		{"p": Vector3(0.22, 1.30, 0.05), "t": Vector3(0.28, 0.22, 0.02), "g": 0.08},
+	]
+	for i: int in range(folhas.size()):
+		var f: Dictionary = folhas[i]
+		var t: Vector3 = f["t"]
+		var g := float(f["g"])
+		## O "torto" sai da largura: uma caixa alinhada aos eixos não gira, mas
+		## uma caixa mais larga em cima que embaixo dá a mesma leitura por um
+		## décimo do custo. A essa distância o que se vê é a mancha clara.
+		LowPoly.caixa(papel, f["p"], t, UV, p.darkened(0.04 * float(i)))
+		LowPoly.caixa(papel, Vector3(f["p"]) + Vector3(g * 0.2, t.y * 0.5, 0.005),
+			Vector3(t.x * 0.9, 0.03, t.z), UV, p.lightened(0.10))
+	_peca(no, papel, _mat_louca(), "Papeis")
+
+	var placa := LowPoly.abrir()
+	var m := _madeira(b).lightened(0.10)
+	LowPoly.caixa(placa, Vector3(0.0, 2.10, 0.05), Vector3(0.58, 0.26, 0.04), UV, m)
+	LowPoly.caixa(placa, Vector3(0.0, 2.10, 0.08), Vector3(0.48, 0.16, 0.02), UV,
+		m.darkened(0.42))
+	_peca(no, placa, _mat_madeira(b), "Placa")
 
 
 ## Prateleira de parede com louça. Mesma ideia do armário, em peça rasa: serve

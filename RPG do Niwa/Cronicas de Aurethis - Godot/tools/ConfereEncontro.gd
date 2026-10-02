@@ -13,6 +13,21 @@ extends SceneTree
 ## Existe porque o teste de cena (`CenariosTests._teste_as_masmorras`) prova o
 ## sinal, e nao o jogo: ele monta a `VilaCena` sozinha, sem ninguem escutando.
 ## Quem liga o sinal a batalha e a `TacticsScene`, e so isto passa por ela.
+##
+## ## Por que esta conferencia APERTA ENTER
+##
+## Desde 24/09/2026 a tela de vitoria FICA ate o jogador fechar (`AnimacaoVitoria`
+## espera Enter ou clique). Esta conferencia vencia a batalha e esperava a
+## masmorra voltar — e a masmorra nunca voltava, porque o jogo estava certo e
+## parado esperando uma tecla que ninguem apertava. Ela acusou por dias uma
+## FALHA que era dela mesma, e ferramenta que mente reprovando custa tao caro
+## quanto a que mente passando: um defeito inventado manda procurar onde nao ha
+## nada.
+##
+## O Enter e um EVENTO DE ENTRADA de verdade (`Input.parse_input_event`), e nao
+## uma chamada do `_sair()` da tela. Chamar a funcao na mao provaria que a funcao
+## existe, que nunca foi a duvida; a duvida e a tecla CHEGAR nela — e justamente
+## quem nao trata a entrada e que fica preso.
 
 var _falhas: Array[String] = []
 
@@ -35,6 +50,30 @@ func _foto(nome: String) -> void:
 func _esperar(n: int) -> void:
 	for i in n:
 		await process_frame
+
+
+## A tela de vitoria entre os filhos da cena. Achada pelo SINAL, e nao pelo nome
+## do no nem pela classe: o contrato com a `TacticsScene` e `await no.terminou`,
+## entao o sinal e a unica coisa que ela promete.
+func _tela_de_vitoria(cena: Node) -> Node:
+	for f: Node in cena.get_children():
+		if f is CanvasLayer and f.has_signal("terminou"):
+			return f
+	return null
+
+
+func _apertar_enter() -> void:
+	var t := InputEventKey.new()
+	t.keycode = KEY_ENTER
+	t.physical_keycode = KEY_ENTER
+	t.pressed = true
+	Input.parse_input_event(t)
+	await process_frame
+	var s := InputEventKey.new()
+	s.keycode = KEY_ENTER
+	s.physical_keycode = KEY_ENTER
+	s.pressed = false
+	Input.parse_input_event(s)
 
 
 func _rodar() -> void:
@@ -122,8 +161,18 @@ func _rodar() -> void:
 					colados += 1
 	_ok(colados == 0, "e ninguem comeca colado no inimigo (%d pares)" % colados)
 
-	## A VOLTA: vence e reaparece na masmorra, na mesma casa, sem o bicho.
+	## A VOLTA: vence, FECHA a tela de vitoria, e so entao reaparece na masmorra,
+	## na mesma casa, sem o bicho. Ver "Por que esta conferencia APERTA ENTER".
 	cena.call("_ao_fim", true)
+	for i in 900:
+		await process_frame
+		if _tela_de_vitoria(cena) != null:
+			break
+	if _tela_de_vitoria(cena) != null:
+		## A trava de 0,3 s da propria tela e respeitada: o Enter que chega cedo
+		## demais nao fecha nada, e o "nao voltou" que sairia dai seria mentira.
+		await _esperar(40)
+		await _apertar_enter()
 	for i in 600:
 		await process_frame
 		if cena.get("_vila") != null:

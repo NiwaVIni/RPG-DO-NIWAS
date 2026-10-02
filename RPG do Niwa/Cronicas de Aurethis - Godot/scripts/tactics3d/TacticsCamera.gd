@@ -453,7 +453,36 @@ const VIES_CENTRO := 0.18
 ## batalha; num quarto de sete por seis ela deixa o comodo pequeno no meio da
 ## tela e mostra o lado de fora da caixa.
 const VIES_SALA := 0.88
-const DIST_SALA := 7.4
+## 6,1 e nao 7,4: medido contra a foto de interior do cliente em 30/09/2026.
+##
+## Com 7,4 a sala de sete por seis aparecia INTEIRA e ainda sobrava quadro em
+## volta — a quina de fora da caixa, a faixa da soleira e o escuro atras dela
+## ocupavam o terco de baixo. Na foto de referencia nunca se ve onde o comodo
+## acaba: ele continua para fora dos quatro lados, e quem corta e a borda da
+## TELA.
+const DIST_SALA := 6.1
+## A inclinacao de interior, e o unico lugar do jogo que a usa.
+##
+## Cinquenta e dois graus e o angulo medido na foto do cliente: e nele que se ve
+## o TAMPO do barril e do caixote — o que diz que sao recipientes e nao blocos —
+## e ainda se ve a FACE da estante, que e onde a mercadoria esta. Os trinta e
+## sete graus do campo de batalha existem para ler ALTURA de degrau, e um comodo
+## nao tem degrau: ali o angulo raso so serve para esconder metade do chao e
+## mostrar o lado de fora da parede do fundo.
+## Quarenta e seis, e nao cinquenta e dois. A rodada 3 usou 52 — o angulo lido
+## na foto — e a captura mostrou o que faltava na leitura: com a mira no CHAO, a
+## inclinacao da foto tira a parede do fundo do quadro, e o que sobra e um
+## tabuleiro de pedra visto de cima. Na referencia a parede ocupa o terco de
+## cima. O angulo nao vem sozinho: vem com a altura da mira.
+const PITCH_SALA := -46.0
+## Quanto a mira sobe do chao, dentro de casa.
+##
+## E o mesmo remedio do povoado (`ALTO_POVOADO`) pelo mesmo motivo, e o motivo e
+## geometrico: inclinar a lente sem levantar o alvo gira o quadro em torno do
+## piso, e tudo o que esta ACIMA do piso — parede, estante, mercadoria — escorrega
+## para fora por cima. Meio corpo de altura devolve a parede do fundo ao quadro
+## sem desfazer o angulo que mostra o tampo dos barris.
+const ALTO_SALA := 0.72
 
 ## O enquadramento de POVOADO, e por que ele tambem e outro.
 ##
@@ -487,9 +516,22 @@ var _alto := 0.0
 func enquadrar_sala() -> void:
 	_campo_dist = 0.0
 	_vies = VIES_SALA
-	_dist_jogo = DIST_SALA
-	_alto = 0.0
+	## A distancia ACOMPANHA o tamanho do comodo, e nao e um numero so.
+	##
+	## `DIST_SALA` foi medida contra a sala de sete por seis, que e o tamanho de
+	## quase todas. O salao de castelo tem onze por oito, e com a distancia da
+	## salinha a captura mostrou o grupo cortado pela borda de baixo: a lente
+	## certa para um quarto e perto demais para um salao. O fator sai da propria
+	## medida — 6,1 dividido pelo raio de uma sala de sete por seis — entao o
+	## comodo comum continua exatamente como foi ajustado, e so o grande afasta.
+	_dist_jogo = maxf(DIST_SALA, _raio_do_comodo() * 1.32)
+	_pitch_jogo = PITCH_SALA
+	_alto = ALTO_SALA
 	_sem_teto = false
+
+
+func _raio_do_comodo() -> float:
+	return 4.61 if terreno == null else terreno.raio()
 
 
 ## O enquadramento de MUNDO.
@@ -544,6 +586,11 @@ func enquadrar_mundo() -> void:
 func enquadrar_povoado() -> void:
 	_campo_dist = 0.0
 	_dist_jogo = DIST_POVOADO
+	## Dito de volta por escrito, e nao herdado. Desde que a sala passou a ter
+	## inclinacao propria, "nao mexer no pitch" deixou de querer dizer "pitch de
+	## jogo": uma lente que tivesse enquadrado uma sala antes ficaria com os
+	## cinquenta e dois graus dela na rua seguinte.
+	_pitch_jogo = PITCH_JOGO
 	_alto = ALTO_POVOADO
 	_vies = 0.0
 	_sem_teto = false

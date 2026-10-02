@@ -915,6 +915,22 @@ func bicho_do_encontro() -> String:
 ## passos do grupo, pelo lado de la. O grupo fica a ate dois passos de onde esta.
 ## Assim a batalha comeca com a distancia de uma batalha — ninguem colado em
 ## ninguem — e no lugar exato em que o jogador estava andando.
+## Ate onde o grupo se espalha em volta do encontro, e a partir de onde os bichos
+## entram em campo.
+##
+## Eram dois passos. Num corredor de tres casas de largura, nove herois em raio
+## dois viram ROLHA: na medicao de 30/09/2026 o Lu saiu em (4,16) com as quatro
+## vizinhas ocupadas por aliados. O passo pela seta ja foi consertado para
+## atravessar aliado (`TacticsScene.casa_da_seta`), entao ninguem fica mais
+## preso — mas comecar a batalha com o grupo empilhado continua sendo desenho
+## ruim: um grupo em bloco nao tem formacao, e as primeiras tres jogadas viram
+## desmanchar o bolo.
+const PASSOS_DO_GRUPO := 4
+const FOLGA_ATE_O_BICHO := 3
+## Quantas casas a colocacao devolve para cada lado.
+const CASAS_POR_LADO := 9
+
+
 func mapa_de_batalha() -> Dictionary:
 	var v := Vilas.obter(id)
 	var origem := celula_do_grupo()
@@ -924,12 +940,16 @@ func mapa_de_batalha() -> Dictionary:
 	var lado_do_bicho: Array[Vector2i] = []
 	for c: Vector2i in dist:
 		var d := int(dist[c])
-		if d <= 2:
+		if d <= PASSOS_DO_GRUPO:
 			perto_do_grupo.append(c)
-		## Cinco passos no MINIMO. Com tres, o ultimo do grupo (a dois passos)
-		## e o primeiro inimigo (a tres) saiam em casas vizinhas — a conferencia
-		## de ponta a ponta achou quatro pares colados no Santuario.
-		elif d >= 5 and d <= 9:
+		## A FOLGA e o que impede alguem de comecar colado no inimigo. Ja foi
+		## descoberta uma vez na marra: com o grupo a dois passos e o bicho a
+		## tres, a conferencia de ponta a ponta achou quatro pares colados no
+		## Santuario. Agora ela e uma distancia escrita em relacao ao raio do
+		## grupo, e nao dois numeros soltos que alguem tem de lembrar de mexer
+		## juntos — foi exatamente o que aconteceu ao espalhar o grupo.
+		elif d >= PASSOS_DO_GRUPO + FOLGA_ATE_O_BICHO \
+				and d <= PASSOS_DO_GRUPO + FOLGA_ATE_O_BICHO + 4:
 			lado_do_bicho.append(c)
 	perto_do_grupo.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		if int(dist[a]) != int(dist[b]):
@@ -943,10 +963,39 @@ func mapa_de_batalha() -> Dictionary:
 		"descricao": "A batalha no lugar do encontro.",
 		"bioma": Vilas.bioma(id),
 		"mapa": v["mapa"],
-		"aliados": perto_do_grupo.slice(0, 9),
-		"inimigos": lado_do_bicho.slice(0, 9),
+		"aliados": _espalhados(perto_do_grupo),
+		"inimigos": lado_do_bicho.slice(0, CASAS_POR_LADO),
 		"segredos": {},
 	}
+
+
+## As casas do grupo, ESPALHADAS: pega da lista de perto para longe, pulando
+## quem ficaria colado em alguem ja escolhido.
+##
+## O corredor estreito e o caso que manda aqui. Nele nem sempre existem nove
+## casas soltas, e quando faltam o resto entra pela ordem de perto mesmo — deixar
+## um heroi fora da batalha para manter o espacamento seria trocar um defeito de
+## desenho por um defeito de regra.
+func _espalhados(casas: Array[Vector2i]) -> Array[Vector2i]:
+	var escolhidas: Array[Vector2i] = []
+	var encostadas: Array[Vector2i] = []
+	for c: Vector2i in casas:
+		if escolhidas.size() >= CASAS_POR_LADO:
+			break
+		var colada := false
+		for d: Vector2i in BattleGrid.CARDEAIS:
+			if escolhidas.has(c + d):
+				colada = true
+				break
+		if colada:
+			encostadas.append(c)
+		else:
+			escolhidas.append(c)
+	for c: Vector2i in encostadas:
+		if escolhidas.size() >= CASAS_POR_LADO:
+			break
+		escolhidas.append(c)
+	return escolhidas
 
 
 ## Quantos passos a pe de `de` ate cada casa pisavel, com o mesmo degrau do
