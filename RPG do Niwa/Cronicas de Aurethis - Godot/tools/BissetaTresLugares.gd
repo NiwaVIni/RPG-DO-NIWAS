@@ -86,6 +86,160 @@ func _rodar() -> void:
 		quit(0)
 		return
 
+	## `--dentro <etapa>` abre a tela, troca o lugar A MAO e chama UMA etapa do
+	## `_trocar_lugar` por vez: `itens`, `ajustar`, `ficha`, `lista`, `seguir`.
+	## E a bisseccao dentro da funcao, ja que ela chama quatro coisas em fila.
+	## `--pela-tela` e a pergunta que decide a GRAVIDADE: o jogador faz isto com
+	## o dedo, no bau do acampamento. Loadout limpo (a sugestao nao veste
+	## armadura), abre a tela, troca para a ARMADURA, anda ate uma peca e aperta
+	## Enter — `_equipar()`, que e o que a tecla chama. Se cair aqui, o jogo
+	## trava no bau em dois toques e a alpha 0.1 esta na mao de amigos.
+	if OS.get_cmdline_user_args().has("--pela-tela"):
+		## `--janela` da ao viewport o tamanho que o jogo tem de verdade. Sem
+		## isto o viewport fica no tamanho degenerado do headless, e um rotulo
+		## que quebra linha dentro de uma coluna de largura quase zero explode em
+		## dezenas de linhas. Medir sem janela pode estar medindo o headless, e
+		## nao o jogo — e disso depende se o jogador corre risco ou nao.
+		if OS.get_cmdline_user_args().has("--janela"):
+			root.size = Vector2i(1280, 720)
+			await process_frame
+		var lj := PartyLoadout.sugestao()
+		print("### armadura antes: '%s'" % lj.equipado("Lu", Armory.ARMADURA))
+		var tj := ArmoryScreen.new()
+		_hospedeiro.add_child(tj)
+		## `--sem-rolagem` anula `_rolagem`, e com isso o `_seguir_selecao` sai
+		## no primeiro `if` e nunca chega no `await`. Se a queda sumir assim, o
+		## motor do estouro e ele.
+		if OS.get_cmdline_user_args().has("--sem-rolagem"):
+			tj._rolagem = null
+		## `--sem-size-changed` desliga `get_viewport().size_changed -> _ajustar`
+		## (ArmoryScreen.gd:53). `_ajustar` mexe em tamanho de fonte, que muda o
+		## tamanho minimo dos controles; se isso realimentar o `size_changed`, o
+		## laco enche a fila de mensagens — e "Message queue out of memory" foi
+		## exatamente o que o log mostrou antes da queda.
+		if OS.get_cmdline_user_args().has("--sem-size-changed"):
+			tj.get_viewport().size_changed.disconnect(tj._ajustar)
+		## `--sem-quebra` desliga a quebra de linha do rotulo de DESCRICAO, que e
+		## o unico da tela que quebra (`TelaEstilo.rotulo` com `quebrar` padrao
+		## true; os da lista usam `rotulo_linha`, que nao quebra). Rotulo que
+		## quebra tem altura minima dependente da largura, e largura dependente
+		## do container — e dentro de um `ScrollContainer` isso e a receita
+		## classica de leiaute que nunca assenta.
+		if OS.get_cmdline_user_args().has("--sem-quebra"):
+			tj._detalhe.autowrap_mode = TextServer.AUTOWRAP_OFF
+		## Candidatos a conserto que MANTEM a quebra (o texto continua legivel) e
+		## so tiram a realimentacao de altura.
+		if OS.get_cmdline_user_args().has("--fix-altura"):
+			(tj._detalhe.get_parent() as Control).custom_minimum_size.y = 56.0
+		if OS.get_cmdline_user_args().has("--fix-fixa"):
+			tj._detalhe.custom_minimum_size.y = 46.0
+			tj._detalhe.size_flags_vertical = Control.SIZE_FILL
+		if OS.get_cmdline_user_args().has("--fix-linhas"):
+			tj._detalhe.max_lines_visible = int(Snapshot.arg("--linhas", "3"))
+			tj._detalhe.custom_minimum_size.y = float(Snapshot.arg("--alturamin", "46"))
+		tj.abrir(lj, "Lu")
+		tj._trocar_lugar(1)
+		print("### no lugar ARMADURA, %d itens" % tj._itens.size())
+		for i in 10:
+			await process_frame
+		## Anda ate a primeira peca de verdade (a linha 0 e "Nada").
+		while tj._i < tj._itens.size() - 1 and String(tj._itens[tj._i].get("id", "")) == "":
+			tj._mover(1)
+		print("### cursor em '%s'; apertando Enter" % String(tj._itens[tj._i].get("nome", "")))
+		tj._equipar()
+		print("### equipou; armadura agora: '%s'" % lj.equipado("Lu", Armory.ARMADURA))
+		for i in 20:
+			await process_frame
+		## Quantas linhas a descricao MAIS LONGA do catalogo ocupa de verdade
+		## nesta largura. E o que diz se um limite de linhas corta texto ou nao —
+		## escolher o numero de cabeça seria consertar a queda escondendo o texto,
+		## que e a armadilha que o Diretor avisou.
+		var maior := ""
+		for idq: String in Armory.ids_do_slot(Armory.ARMADURA) + Armory.ids_do_slot(Armory.ARMA):
+			var d := Armory.descricao(idq)
+			if d.length() > maior.length():
+				maior = d
+		tj._detalhe.text = maior
+		await process_frame
+		await process_frame
+		print("### descricao mais longa (%d letras) ocupa %d linha(s); largura %.0f" % [
+			maior.length(), tj._detalhe.get_line_count(), tj._detalhe.size.x])
+		## A FOTO, com a armadura ja equipada e o cursor nela. Processo saindo
+		## com zero nao prova que a lista desenhou: daria zero tambem se o
+		## conserto tivesse apagado a lista. Isto e para o olho conferir.
+		##
+		## Antes dela, a descricao volta a ser a da peca sob o cursor — a medicao
+		## acima trocou o texto pelo mais longo do catalogo, e fotografar aquilo
+		## mostraria uma tela que o jogo nunca monta.
+		## `--medir-altura` diz QUEM nao cabe em 720. O rodape de comandos sai
+		## cortado pela borda de baixo, e a conta tem de apontar o culpado em vez
+		## de eu encolher o primeiro candidato que me ocorrer.
+		if OS.get_cmdline_user_args().has("--medir-altura"):
+			tj._atualizar()
+			await process_frame
+			await process_frame
+			var alvos := {
+				"_coluna": tj._coluna, "_ficha": tj._ficha,
+				"_rolagem": tj._rolagem, "_detalhe": tj._detalhe, "_dica": tj._dica,
+			}
+			print("### viewport: %s" % tj.get_viewport().get_visible_rect().size)
+			for k: String in alvos:
+				var c: Control = alvos[k]
+				if c == null:
+					continue
+				print("###   %-10s y=%.0f  alt=%.0f  (fim em %.0f)  minimo=%.0f" % [
+					k, c.global_position.y, c.size.y,
+					c.global_position.y + c.size.y, c.get_combined_minimum_size().y])
+			## O boneco e o suspeito natural: ele reserva altura FIXA.
+			for c: Node in tj._ficha.get_children():
+				print("###   filho da ficha: %s alt=%.0f minimo=%.0f" % [
+					c.get_class(), (c as Control).size.y,
+					(c as Control).get_combined_minimum_size().y])
+
+		var foto := Snapshot.arg("--foto", "")
+		if foto != "":
+			tj._atualizar()
+			await process_frame
+			await process_frame
+			print("### linhas na lista: %d  |  itens: %d" % [
+				tj._linhas.size(), tj._itens.size()])
+			Snapshot.capturar_agora(tj, foto)
+		print("### sobrevivi a vinte quadros")
+		quit(0)
+		return
+
+	var dentro := Snapshot.arg("--dentro", "")
+	if dentro != "":
+		var lx := PartyLoadout.sugestao()
+		lx.equipar("Lu", "gibao_de_couro")
+		var tx := ArmoryScreen.new()
+		_hospedeiro.add_child(tx)
+		tx.abrir(lx, "Lu")
+		print("### abriu na arma; agora so a etapa '%s' do lugar ARMADURA" % dentro)
+		tx._lugar = Armory.ARMADURA
+		if dentro in ["itens", "ajustar", "ficha", "lista", "seguir"]:
+			tx._itens = lx.oferecidos("Lu", Armory.ARMADURA)
+			tx._i = 0
+			for k in range(tx._itens.size()):
+				if bool(tx._itens[k].get("equipada", false)):
+					tx._i = k
+					break
+			print("###   itens=%d  _i=%d" % [tx._itens.size(), tx._i])
+		if dentro in ["ajustar", "ficha", "lista", "seguir"]:
+			tx._ajustar()
+			print("###   ajustar ok")
+		if dentro in ["ficha", "lista", "seguir"]:
+			tx._montar_ficha()
+			print("###   ficha ok")
+		if dentro in ["lista", "seguir"]:
+			tx._montar_lista()
+			print("###   lista ok")
+		for i in 10:
+			await process_frame
+		print("### sobrevivi a dez quadros")
+		quit(0)
+		return
+
 	if _passo(1, ate, "ler Armory.SLOTS"):
 		var _a := Armory.SLOTS.size()
 	if _passo(2, ate, "percorrer Armory.VESTES (pontos x orcamento)"):

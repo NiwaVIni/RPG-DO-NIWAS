@@ -74,6 +74,46 @@ var arte_do_heroi := "niwa_final"
 ## Fração da LARGURA da pintura por segundo. Mais devagar que a primeira versão:
 ## com a pintura ampliada, 0,20 atravessava a tela em três segundos.
 const VELOCIDADE_HEROI := 0.12
+
+## --- A caminhada do chibi -----------------------------------------------------
+##
+## Até 02/10/2026 `quadro_do_heroi` devolvia 9, 5 ou 1 — um quadro FIXO por
+## direção —, e os três são o PARADO de cada vista. O boneco atravessava a
+## pintura inteira segurando o mesmo desenho: é a frase do cliente, "o boneco
+## desliza com a perna parada". Nove décimos dos 192 chibis nunca chegaram à tela.
+##
+## Os doze quadros de cada herói, MEDIDOS e não deduzidos da numeração
+## (diferença de pixel entre todos os pares, largura do corpo e do pé, e olho na
+## folha de contato): 0-3 frente, 4-7 perfil olhando para a DIREITA, 8-11
+## costas; dentro de cada vista a coluna 0 é o contato de um pé, a 1 a passagem,
+## a 2 o contato do outro e a 3 a passagem de volta.
+##
+## O quadro sai da DISTÂNCIA ANDADA, como no resto do jogo (`UnitSprite3D`):
+## andar devagar e andar depressa dão cadência diferente sozinhos, sem relógio
+## nenhum, e o pé não escorrega porque a troca de desenho acompanha o chão
+## coberto. Encostar de leve na direção também não faz o quadro piscar entre
+## passagem e contato: o desenho é função monótona do caminho andado.
+const CHIBI_POR_VISTA := 4
+const CHIBI_FRENTE := 0
+const CHIBI_PERFIL := 4
+const CHIBI_COSTAS := 8
+## Parar no quadro de PASSAGEM, e não no de contato: é a regra da casa para quem
+## tem caminhada desenhada (`ArteImportada.PARADO_DA_CAMINHADA`). Parado no
+## contato, o boneco fica em pé com a perna aberta.
+const CHIBI_PARADO := 1
+## A célula do chibi é 192x160, com o pé na linha 152.
+const CHIBI_ALTO := 160.0
+## Recuo de quem não tiver célula para medir: a média do elenco medido (43 a 50
+## px de passo), e não um número escolhido.
+const PASSADA_PADRAO := 46.0
+
+## Quanto o boneco já andou na pintura, em fração da LARGURA dela. NUNCA é
+## zerado ao parar: zerar no fim de cada toque é o defeito que a caminhada da
+## vila já teve — o ciclo recomeçava a cada tecla e a perna não saía do primeiro
+## quadro.
+var _dist_andada := 0.0
+var _andando := false
+
 ## Quão perto do lugar, na fração da largura, o boneco "está" nele.
 const RAIO_CHEGADA := 0.045
 const DICA_ANDAR := "WASD / setas / controle andam    ·    Q / E olham outra região    ·    Esc fecha."
@@ -197,6 +237,7 @@ func _process(delta: float) -> void:
 		return
 	var dir := _direcao_pedida()
 	if dir == Vector2.ZERO:
+		parar()
 		return
 	## Andar olhando outra regiao traz a pintura de volta para onde o grupo esta.
 	if not _heroi_na_tela():
@@ -211,6 +252,12 @@ func andar(dir: Vector2, delta: float) -> void:
 		return
 	heroi += Vector2(dir.x, dir.y * PROPORCAO_ARTE) * VELOCIDADE_HEROI * delta
 	heroi = heroi.clamp(Vector2(0.02, 0.03), Vector2(0.98, 0.97))
+	## O chão coberto, na mesma unidade da passada: fração da LARGURA. O passo
+	## em Y é corrigido por `PROPORCAO_ARTE` ali em cima justamente para que as
+	## duas direções andem o mesmo NA TELA, então a distância andada é o
+	## comprimento da direção vezes a velocidade — sem a proporção de novo.
+	_dist_andada += dir.length() * VELOCIDADE_HEROI * delta
+	_andando = true
 	if absf(dir.x) >= absf(dir.y):
 		olhar = Vector2i(1 if dir.x > 0.0 else -1, 0)
 	else:
@@ -329,15 +376,78 @@ func seguir_fronteira() -> String:
 	return ""
 
 
-## O quadro do chibi: 0-3 frente, 4-7 perfil (direita), 8-11 costas; o 1 de
-## cada trio e o parado. A troca de quadro da caminhada e da ANIMACOES: aqui
-## so se escolhe a DIRECAO, com o quadro parado dela.
+## Avisa que o jogador soltou a direção. Pública para o teste e para a captura.
+func parar() -> void:
+	if not _andando:
+		return
+	_andando = false
+	_mapa.queue_redraw()
+
+
+## O comprimento de UM passo do chibi, em pixel da célula, MEDIDO no desenho.
+##
+## A mesma conta de `ArteImportada.passada_em_casas`: no quadro de CONTATO de
+## perfil, a largura ocupada pelos dois pés menos o comprimento de um pé (12%
+## da altura do corpo). Medir é o que impede o passo picado e a perna correndo
+## mais que o corpo — escolher o número de cabeça dá patinar, só que ao
+## contrário. Medido: 47,7 px no Thauan, 47,9 no Niwa, 50,1 no Bill, 43,3 no
+## Mirim; a diferença é de estatura, e por isso a conta é por herói.
+static var _passada_do_chibi := {}
+
+
+static func passada_do_chibi(arte: String) -> float:
+	if _passada_do_chibi.has(arte):
+		return float(_passada_do_chibi[arte])
+	var medida := PASSADA_PADRAO
+	var caminho := "res://art/mundo_herois/%s_%d.png" % [arte, CHIBI_PERFIL]
+	if ResourceLoader.exists(caminho):
+		var img := (load(caminho) as Texture2D).get_image()
+		var r := img.get_used_rect()
+		if r.size.y > 8:
+			var faixa := maxi(2, int(r.size.y * 0.06))
+			var x0 := img.get_width()
+			var x1 := -1
+			for y in range(r.end.y - faixa, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					if img.get_pixel(x, y).a > 0.5:
+						x0 = mini(x0, x)
+						x1 = maxi(x1, x)
+			if x1 > x0:
+				medida = clampf(float(x1 - x0) - float(r.size.y) * 0.12, 20.0, 90.0)
+	_passada_do_chibi[arte] = medida
+	return medida
+
+
+## O passo na mesma unidade da posição do boneco: fração da LARGURA da pintura.
+##
+## Não depende do tamanho da janela, e vale a pena ver por quê. O boneco é
+## desenhado com `ALTO_DO_HEROI` da altura da TELA, e a pintura ampliada tem
+## `altura_da_tela * ZOOM * PROPORCAO_ARTE` de largura; a altura da tela
+## cancela, e sobram só constantes. Tela grande e tela pequena andam a mesma
+## quantidade de passos de uma ponta à outra do mapa.
+static func passada_na_pintura(arte: String) -> float:
+	return passada_do_chibi(arte) * ALTO_DO_HEROI \
+		/ (CHIBI_ALTO * ZOOM * PROPORCAO_ARTE)
+
+
+## O quadro do chibi: a VISTA pelo olhar, a COLUNA pela distância andada.
+##
+## Meio ciclo (dois quadros) cobre um passo, então o ciclo inteiro cobre dois —
+## é o que casa o desenho com o chão: do contato de um pé ao contato do outro
+## vai exatamente uma passada desenhada, e o pé de apoio não escorrega.
 func quadro_do_heroi() -> int:
+	var base := CHIBI_FRENTE
 	if olhar.y < 0:
-		return 9
-	if olhar.x != 0:
-		return 5
-	return 1
+		base = CHIBI_COSTAS
+	elif olhar.x != 0:
+		base = CHIBI_PERFIL
+	if not _andando:
+		return base + CHIBI_PARADO
+	var ciclo := passada_na_pintura(arte_do_heroi) * 2.0
+	if ciclo <= 0.0:
+		return base + CHIBI_PARADO
+	var fase := _dist_andada / ciclo
+	return base + int(fase * CHIBI_POR_VISTA) % CHIBI_POR_VISTA
 
 
 ## --- A pintura ----------------------------------------------------------------
@@ -457,10 +567,41 @@ func _desenhar_heroi(area: Rect2) -> void:
 		_mapa.draw_circle(pe - Vector2(0.0, alto * 0.2), alto * 0.16, TelaEstilo.PONTO)
 		return
 	## O pe da folha esta na linha 152 de 160.
-	var r := Rect2(pe - Vector2(larg * 0.5, alto * 152.0 / 160.0), Vector2(larg, alto))
+	var r := quadro_na_tela(pe, alto)
 	if olhar.x < 0:
-		r = Rect2(r.position + Vector2(larg, 0), Vector2(-larg, alto))
-	_mapa.draw_texture_rect(tex, r, false)
+		## ESPELHO POR TRANSFORMAÇÃO, e não por Rect2 de largura negativa.
+		##
+		## `Rect2(x + larg, y, -larg, alto)` é o jeito antigo e NÃO DESENHA NADA
+		## aqui: medido em 02/10/2026 com duas fotos da tela real, andando para a
+		## direita o boneco aparece e andando para a esquerda sobra só a sombra,
+		## sozinha, deslizando pela pintura. A sombra é outro desenho e por isso
+		## sobreviveu — foi ela que denunciou.
+		##
+		## O eixo do espelho é o PÉ (`pe.x`): `x` vira `2*pe.x - x`, então o
+		## boneco vira de lado sem sair do lugar. Espelhar com o eixo no canto
+		## jogaria o corpo para fora do quadro e daria o mesmo sumiço.
+		_mapa.draw_set_transform_matrix(espelho_no_pe(pe.x))
+		_mapa.draw_texture_rect(tex, r, false)
+		_mapa.draw_set_transform_matrix(Transform2D.IDENTITY)
+	else:
+		_mapa.draw_texture_rect(tex, r, false)
+
+
+## Onde o boneco é desenhado, dado o pé na tela e a altura dele. A largura é
+## SEMPRE positiva: o jeito antigo de espelhar era um `Rect2` de largura
+## negativa, e um retângulo de área negativa não desenha — era por isso que
+## andando para a esquerda sobrava só a sombra.
+static func quadro_na_tela(pe: Vector2, alto: float) -> Rect2:
+	var larg := alto * 192.0 / 160.0
+	## O pé da folha está na linha 152 de 160.
+	return Rect2(pe - Vector2(larg * 0.5, alto * 152.0 / 160.0), Vector2(larg, alto))
+
+
+## O espelho de quem olha para a esquerda, com o eixo no PÉ: `x` vira
+## `2*pe_x - x`, então o desenho vira de lado e ocupa exatamente o mesmo
+## pedaço de tela. Espelhar com o eixo no canto jogaria o corpo para fora.
+static func espelho_no_pe(pe_x: float) -> Transform2D:
+	return Transform2D(0.0, Vector2(-1.0, 1.0), 0.0, Vector2(pe_x * 2.0, 0.0))
 
 
 ## Texto com uma faixa escura por trás. Sobre a pintura, texto solto não se lê.

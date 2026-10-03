@@ -65,10 +65,12 @@ func _ready() -> void:
 	_teste_as_masmorras()
 	_teste_a_rua_da_foto()
 	_teste_o_mapa_andado()
+	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
 	_teste_a_masmorra_de_salas()
 	_teste_a_cidade_densa()
 	_teste_a_sala_da_foto()
+	_teste_a_sombra_de_contato()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
 	_teste_a_chegada_nao_cai_dentro_do_marco()
@@ -1383,6 +1385,81 @@ func _teste_a_sala_da_foto() -> void:
 		"e toda janela do fundo tem chao onde cair%s" % _poucos(janela_no_movel))
 
 
+## A SOMBRA DE CONTATO existe, e existe ACIMA do chao.
+##
+## Ela estava escrita desde sempre em `UnitSprite3D` — disco oval, material
+## proprio, alfa medido — e nao aparecia em tela nenhuma. O motivo e o mesmo que
+## ja tinha comido os tapetes das salas: o chao continuo e um pano que corre a
+## `TerrainBuilder.ALTO_DO_CHAO` acima do tile, e a sombra estava exatamente
+## nessa altura. Coplanares, o chao ganha, e a sombra some sem erro nenhum.
+##
+## Este teste e de DOIS niveis de propósito:
+##
+## 1. a constante da sombra e maior que a do chao — cobra a regra;
+## 2. e o no vivo, depois de um quadro de `_process`, esta mesmo la em cima.
+##
+## O segundo existe porque o primeiro nao bastava: o construtor punha a sombra
+## na altura certa e uma linha de `_process`, que roda todo quadro, a devolvia
+## para dentro do chao com um 0,012 escrito de novo. Corrigir so o construtor
+## nao mudou um pixel, e por um bom tempo a conclusao foi que o problema nao era
+## altura. Cobrar a constante sem cobrar o no deixaria essa porta aberta.
+func _teste_a_sombra_de_contato() -> void:
+	print("
+[a sombra de contato]")
+	_ok(UnitSprite3D.ALTURA_DA_SOMBRA > TerrainBuilder.ALTO_DO_CHAO,
+		"a sombra fica acima do chao continuo (%.3f contra %.3f)" % [
+			UnitSprite3D.ALTURA_DA_SOMBRA, TerrainBuilder.ALTO_DO_CHAO])
+
+	var cena := VilaCena.new()
+	add_child(cena)
+	cena.montar("selane_docas", UnitFactory.do_personagem("Lu", 8))
+	var lider: Node = cena.find_child("Lider", true, false)
+	var disco: MeshInstance3D = null
+	if lider != null:
+		for f: Node in lider.get_children():
+			if f is MeshInstance3D:
+				disco = f
+				break
+	_ok(disco != null, "e todo boneco leva o disco de sombra")
+	if disco != null:
+		## `_process` CHAMADO A MAO, e nao esperado.
+		##
+		## A primeira versao desta cobranca lia a altura logo depois de montar e
+		## dizia, num comentario, que o `_process` ja havia corrido. Nao havia:
+		## montar e ler acontecem na mesma pilha de chamada, e quadro nenhum
+		## passou no meio. O resultado foi uma cobranca VAZIA — ela passava com o
+		## defeito de pe, e so apareceu porque a reversao a plantou de volta e
+		## ela nao reprovou. Cobranca que nao reprova com o defeito plantado nao
+		## esta cobrando nada.
+		##
+		## Chamar `_process` direto e feio e e o que torna a cobranca real: e
+		## exatamente ali que estava o 0,012 escrito de novo, por cima do que o
+		## construtor tinha posto.
+		lider.call("_process", 0.016)
+		_ok(absf(disco.position.y - UnitSprite3D.ALTURA_DA_SOMBRA) < 0.0005,
+			"e o quadro seguinte nao a devolve para o chao (%.3f)" % disco.position.y)
+		_ok(disco.visible and disco.transparency < 0.01,
+			"e visivel, e nao transparente")
+
+		## E A MANCHA FICA NO CHAO QUANDO O CORPO SOBE.
+		##
+		## Pergunta do Diretor, e ela e a certa: sombra que sobe junto com o pe
+		## deixa de ser contato e vira enfeite preso no boneco — ele passa a
+		## flutuar com a propria sombra a tiracolo. Em chao plano a passada nem
+		## levanta o corpo (`ARCO_PASSO` e zero), mas subindo degrau levanta, e e
+		## ai que isto se cobra.
+		var antes_y := disco.global_position.y
+		lider.set("_arco", 0.22)
+		lider.call("_process", 0.016)
+		_ok(absf(disco.global_position.y - antes_y) < 0.0005,
+			"e com o corpo levantado 0,22 ela nao sobe junto (%.4f de diferenca)"
+			% absf(disco.global_position.y - antes_y))
+		## E ela ENCOLHE, que e o sinal que diz ao olho que ele saiu do chao.
+		_ok(disco.scale.x < 0.98,
+			"e encolhe para marcar que o pe saiu do chao (%.2f)" % disco.scale.x)
+	cena.free()
+
+
 ## A mobilia de rua esta onde o mapa diz que ela esta.
 ##
 ## Este teste nasceu de um erro que eu ja tinha cometido uma vez com os moveis de
@@ -2351,6 +2428,157 @@ func _teste_o_mapa_andado() -> void:
 	tela.queue_free()
 
 
+## A PERNA anda no mapa-mundi (cliente, 02/10/2026: "o boneco desliza com a
+## perna parada").
+##
+## Até 02/10 `quadro_do_heroi` devolvia 9, 5 ou 1 — e os três são o PARADO de
+## cada vista. O boneco cruzava a pintura inteira com o mesmo desenho, e nove
+## décimos dos 192 chibis nunca chegaram à tela.
+##
+## Cobra: andar mostra os quatro quadros da vista certa; parar volta ao quadro
+## de passagem; o quadro sai da DISTÂNCIA e não do relógio (a mesma distância em
+## dez chamadas e em cem dá o mesmo desenho); andar de leve não faz o desenho
+## oscilar; e a passada é MEDIDA no desenho de cada herói.
+func _teste_a_perna_anda_no_mapa_mundi() -> void:
+	print("\n[a perna anda no mapa-mundi]")
+	var tela := MundoScreen.new()
+	add_child(tela)
+	tela.abrir(ProgressoMundo.inicial())
+	tela.arte_do_heroi = "thauan_final"
+
+	## Um trecho andado para a direita: a vista é o perfil, e os quatro quadros
+	## dela têm de aparecer.
+	tela.heroi = Vector2(0.5, 0.5)
+	var vistos := {}
+	for i in 240:
+		tela.andar(Vector2.RIGHT, 1.0 / 60.0)
+		vistos[tela.quadro_do_heroi()] = true
+	var certos := [MundoScreen.CHIBI_PERFIL, MundoScreen.CHIBI_PERFIL + 1,
+		MundoScreen.CHIBI_PERFIL + 2, MundoScreen.CHIBI_PERFIL + 3]
+	var fora: Array = vistos.keys().filter(func(q: int) -> bool: return not certos.has(q))
+	_ok(vistos.size() == 4 and fora.is_empty(),
+		"andando de lado aparecem os quatro quadros do perfil, e só eles (%s)" % [vistos.keys()])
+
+	## Para a ESQUERDA são os MESMOS quatro: o espelho é do desenho, não da
+	## numeração, e trocar de célula no meio da passada jogaria o pé para o
+	## outro lado.
+	var esq := {}
+	for i in 240:
+		tela.andar(Vector2.LEFT, 1.0 / 60.0)
+		esq[tela.quadro_do_heroi()] = true
+	_ok(esq.size() == 4 and tela.olhar.x < 0,
+		"andando para a esquerda são os mesmos quatro, espelhados no desenho")
+
+	## Parar volta ao quadro de PASSAGEM, que é a regra da casa para quem tem
+	## caminhada desenhada. Parar no contato deixa a perna aberta.
+	tela.parar()
+	_ok(tela.quadro_do_heroi() == MundoScreen.CHIBI_PERFIL + MundoScreen.CHIBI_PARADO,
+		"parando, fica no quadro de passagem do perfil (%d)" % tela.quadro_do_heroi())
+
+	## As três vistas, pelo olhar.
+	tela.andar(Vector2.UP, 1.0 / 60.0)
+	var costas := tela.quadro_do_heroi()
+	tela.andar(Vector2.DOWN, 1.0 / 60.0)
+	var frente := tela.quadro_do_heroi()
+	_ok(costas >= MundoScreen.CHIBI_COSTAS and costas < MundoScreen.CHIBI_COSTAS + 4
+		and frente >= MundoScreen.CHIBI_FRENTE and frente < MundoScreen.CHIBI_FRENTE + 4,
+		"subindo é a vista de costas (%d) e descendo a de frente (%d)" % [costas, frente])
+
+	## O QUADRO SAI DA DISTÂNCIA, e não do relógio nem da contagem de chamadas:
+	## o mesmo chão andado em dez passos e em cem dá o mesmo desenho.
+	var a := MundoScreen.new()
+	add_child(a)
+	a.abrir(ProgressoMundo.inicial())
+	a.arte_do_heroi = "thauan_final"
+	a.heroi = Vector2(0.5, 0.5)
+	var b := MundoScreen.new()
+	add_child(b)
+	b.abrir(ProgressoMundo.inicial())
+	b.arte_do_heroi = "thauan_final"
+	b.heroi = Vector2(0.5, 0.5)
+	for i in 10:
+		a.andar(Vector2.RIGHT, 0.1)
+	for i in 100:
+		b.andar(Vector2.RIGHT, 0.01)
+	_ok(a.quadro_do_heroi() == b.quadro_do_heroi(),
+		"a mesma distância em 10 e em 100 chamadas dá o mesmo quadro (%d)" % a.quadro_do_heroi())
+
+	## Meia distância dá OUTRO quadro: sem isto, o de cima passaria com o
+	## desenho preso, que é justamente o defeito.
+	var c := MundoScreen.new()
+	add_child(c)
+	c.abrir(ProgressoMundo.inicial())
+	c.arte_do_heroi = "thauan_final"
+	c.heroi = Vector2(0.5, 0.5)
+	var meio := MundoScreen.passada_na_pintura("thauan_final") * 0.5
+	var dt := meio / MundoScreen.VELOCIDADE_HEROI
+	c.andar(Vector2.RIGHT, dt)
+	var q_meio := c.quadro_do_heroi()
+	c.andar(Vector2.RIGHT, dt * 3.0)
+	_ok(q_meio != c.quadro_do_heroi(),
+		"meia passada e duas passadas dão desenhos diferentes (%d e %d)" % [
+			q_meio, c.quadro_do_heroi()])
+
+	## ANDAR DE LEVE NÃO TREME: encostando na direção, o desenho só avança, uma
+	## coluna de cada vez, e nunca volta. Oscilar entre passagem e contato é o
+	## que o relógio faria.
+	var d := MundoScreen.new()
+	add_child(d)
+	d.abrir(ProgressoMundo.inicial())
+	d.arte_do_heroi = "thauan_final"
+	d.heroi = Vector2(0.5, 0.5)
+	var anterior := -1
+	var saltos := 0
+	var voltas := 0
+	for i in 600:
+		d.andar(Vector2(0.08, 0.0), 1.0 / 60.0)
+		var q: int = d.quadro_do_heroi()
+		if anterior >= 0 and q != anterior:
+			saltos += 1
+			if (q - anterior + 4) % 4 != 1:
+				voltas += 1
+		anterior = q
+	_ok(saltos >= 2 and voltas == 0,
+		"andando de leve o desenho só avança, uma coluna por vez (%d trocas, %d fora de ordem)" % [
+			saltos, voltas])
+
+	## A PASSADA É MEDIDA no desenho de cada herói, e não escolhida: heróis de
+	## estaturas diferentes dão passos diferentes.
+	var passos := {}
+	for arte: String in ["thauan_final", "bill_final", "mirim_alquimista"]:
+		passos[arte] = MundoScreen.passada_do_chibi(arte)
+	var distintos := {}
+	for v: float in passos.values():
+		distintos[roundi(v)] = true
+	_ok(distintos.size() >= 2 and passos["thauan_final"] > 20.0,
+		"a passada sai medida do chibi de cada um (%s)" % [passos])
+
+	## O BONECO NÃO PODE SUMIR PARA A ESQUERDA (02/10/2026).
+	##
+	## O espelho era um `Rect2` de largura NEGATIVA, e retângulo de área
+	## negativa não desenha: andando para a esquerda sobrava a sombra sozinha
+	## deslizando pela pintura — a sombra é outro desenho e por isso ficou. Quem
+	## pegou foi a captura, e não a suíte, porque a suíte roda sem desenhar. O
+	## que ela pode guardar é a CONTA, nas duas maneiras conhecidas de o corpo
+	## sair do quadro: lado negativo, e espelho com o eixo no canto.
+	var pe := Vector2(640.0, 360.0)
+	var r := MundoScreen.quadro_na_tela(pe, 94.0)
+	_ok(r.size.x > 0.0 and r.size.y > 0.0,
+		"o retângulo do boneco nunca tem lado negativo (%s)" % [r.size])
+	var esp := MundoScreen.espelho_no_pe(pe.x)
+	var e1: Vector2 = esp * r.position
+	var e2: Vector2 = esp * Vector2(r.end.x, r.position.y)
+	_ok(absf(minf(e1.x, e2.x) - r.position.x) < 0.01
+		and absf(maxf(e1.x, e2.x) - r.end.x) < 0.01,
+		"espelhado, ele ocupa o MESMO pedaço de tela — o eixo é o pé, não o canto")
+
+	tela.queue_free()
+	a.queue_free()
+	b.queue_free()
+	c.queue_free()
+	d.queue_free()
+
+
 ## A batalha de masmorra acontece NO LUGAR do encontro (cliente, 22/09/2026).
 ##
 ## Cobra, nas cinco masmorras: o mapa da batalha e o desenho e a paleta da
@@ -2639,6 +2867,33 @@ func _teste_a_cidade_densa() -> void:
 		% _poucos(sem_coisa))
 	_ok(ilhadas.is_empty(), "e nada disso ilhou morador, porta ou canto da praca%s"
 		% _poucos(ilhadas))
+
+	## A PORTA ENCOSTA NA CASA.
+	##
+	## Porta nao precisa de parede para funcionar: a celula e pisavel, o gatilho
+	## dispara, a sala monta, e teste nenhum tem o que reclamar. Precisa de
+	## parede para fazer SENTIDO — sem ela o jogador anda ate um ponto de calcada
+	## vazia e entra numa casa que esta a duas celulas dali.
+	##
+	## Quem pegou isto foi a planta numerada do cenario piloto (02/10/2026), e
+	## nao uma captura: na tela a porta nao se ve, porque porta nao e desenhada.
+	## E o tipo de defeito que so aparece quando alguem desenha o mapa no papel.
+	var porta_solta: Array[String] = []
+	for id4: String in Vilas.ordem():
+		var g4 := Vilas.grade(id4)
+		for pt: Dictionary in (Vilas.obter(id4).get("portas", []) as Array):
+			var c4 := Vector2i(pt["cell"])
+			var encosta := false
+			for d4: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0),
+					Vector2i(0, 1), Vector2i(0, -1)]:
+				var v4 := c4 + d4
+				if g4.dentro(v4) and g4.terreno(v4) == "coluna" and g4.altura(v4) > 0:
+					encosta = true
+					break
+			if not encosta:
+				porta_solta.append("%s/%s" % [id4, c4])
+	_ok(porta_solta.is_empty(), "e toda porta de rua encosta numa casa%s"
+		% _poucos(porta_solta))
 
 
 ## Toda fala tem dono, e nenhuma caixa prende quem le.

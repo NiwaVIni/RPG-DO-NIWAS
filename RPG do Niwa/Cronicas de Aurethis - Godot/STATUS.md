@@ -33,6 +33,8 @@ Não se discutem mais; quem esbarrar nelas aplica.
 | A batalha comum é de **DESGASTE**: raramente mata, mas cobra MP, item e posição. Chegar ao chefe inteiro é conquista, não o padrão | nada existe: hoje todo mundo entra cheio em toda luta (seção 3) |
 | O capstone do Mirim deixou de ser a Quintessência (999 de MP) e virou o **Frasco de Vitríolo** | feito em `11525afc` |
 | As **faixas das masmorras vêm antes** do escalonamento híbrido; o híbrido usa piso 1,00 e taxa 0,01 quando for aprovado | proposta commitada, nada implementado |
+| **O desgaste é MÉDIO** (02/10/2026): HP e MP atravessam a porta da batalha e **metade do perdido volta** entre lutas, com acampamento entre masmorras. Medido: 60% de ânima e 91% de vida ao fim de seis lutas com curandeiro; 66% e 83% sem | nada implementado. Toca as SEIS restaurações de `UnitFactory` (124-125, 149-150, 268-269, 441, 476-477), o save (versão nova, com HP e MP por herói), o acampamento e a masmorra |
+| **`PROVISAO_POR_VITORIA` vai a ZERO** (02/10/2026): provisão só se compra | `ProgressoMundo.gd:44`, aplicado na linha 144. Liga a dificuldade ao dinheiro — o preço do Aure em cada cidade passa a ser botão de dificuldade, e a lista de lojas das 16 cidades ainda espera o cliente |
 
 ### Estrutura de setores, a partir de 30/09/2026
 
@@ -397,6 +399,29 @@ categoria dele ainda dizer "Healer". O Lucca tem um ataque básico e invocaçõe
 
 ## 7. Dívidas técnicas
 
+**As 38 salas se parecem demais entre si, e agora está contado.** Em 03/10 eu
+levantei isso olhando nove capturas lado a lado — sem as legendas eu não saberia
+dizer qual é a taberna e qual é a botica —, e DESIGNER MAPS confirmou que a
+dívida já estava escrita na `Especificacao-Interiores.md` (seção 10, item 6) e a
+contou: **22 tipos de peça nas 38 salas; SEIS aparecem em todas as 38** (arca,
+barril, caixotes, sacaria, janela, avisos) e oito em 90% ou mais; 18 vocabulários
+para 38 salas. O número que fecha o caso: **1 sala em 38 tem um objeto que só ela
+tem** — o balcão do Armazém, que foi escrito à mão antes de o gerador assumir. A
+causa: o adensamento preenche por três listas de tema (comércio, casa, oficina)
+que compartilham quase todas as entradas, então "tema" não separa nada. A taberna
+não tem caneca, a botica não tem frasco, a serraria não tem tora — nenhuma dessas
+peças existe no kit. O conserto não é redesenhar: é acrescentar uma peça própria
+por ofício e exigir que toda sala leve pelo menos uma que só ela tem, cobrável por
+teste com a contagem acima como linha de base. **Espera o cliente.**
+
+**O PADRÃO DAS TRÊS DE 02-03/10, que vale mais que os três consertos.** O tapete
+(sombra de contato coplanar com o chão), a sombra do baú (rodapé empurrado para
+fora da tela) e o espelho do mapa-múndi (`Rect2` de largura NEGATIVA não desenha,
+e a sombra sobreviveu porque é outro desenho) são a MESMA família: **a peça
+existe, o código está lá, a suíte não reclama, e a tela não mostra**. Três vezes
+na mesma rodada é padrão, não azar. Em todos os três quem pegou foi a captura
+olhada com olho, nunca a suíte.
+
 **A batalha antiga inteira ainda está na árvore.** `scenes/battle/` +
 `scripts/battle3d/` + `scripts/core/BattleManager.gd`/`Combatant.gd`/
 `BattleTest.gd` — **~4.600 linhas** de um sistema de combate paralelo que o jogo
@@ -521,12 +546,32 @@ animações que faltam, entregue.
 
 ### Esperando o cliente (não são passos meus)
 
-Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) · a
-**regra de desgaste** (o que carrega entre batalhas e como se recupera), quando
-a proposta chegar · aprovação do escalonamento híbrido, que só entra depois das
-faixas · decisão sobre interiores pintados · rostos dos 5 NPCs · as 5 folhas de
-corrida e os 5 corpos de NPC com o Codex · se a vitória vai ser desenhada · o
-que fazer com `outputs/`.
+Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) ·
+aprovação do escalonamento híbrido, que só entra depois das faixas · decisão
+sobre interiores pintados · rostos dos 5 NPCs · as 5 folhas de corrida e os 5
+corpos de NPC com o Codex · se a vitória vai ser desenhada · o que fazer com
+`outputs/`.
+
+**Três decisões NOVAS, que o desgaste abriu (02-03/10):**
+
+1. **Os potes de ânima variam 3,2 vezes e o gasto não acompanha.** Lu e Juka
+   gastam 35% do próprio pote por luta; o Reger gasta 5%. Enquanto a ânima se
+   restaurava toda luta isso não aparecia; com ela atravessando a porta, a Lu
+   seca em ~3 lutas e o Reger em ~20. Três saídas: nivelar os potes dos 16,
+   tornar o custo proporcional ao pote, ou deixar assim de propósito. **Falha
+   minha de resumo**: a ressalva estava na proposta e eu não a levei ao cliente
+   junto com o nível e a provisão.
+2. **O jogo ABRE no acampamento, e o acampamento descansa** — então sair do jogo
+   e voltar cura tudo, e o desgaste guardado no save não impede. Ou o
+   acampamento deixa de ser a porta de entrada, ou descansar passa a custar
+   alguma coisa. Achado do SISTEMAS, escrito no código, sem escolha tomada.
+3. **A peça própria por ofício nos interiores** (dívida da seção 7).
+
+**O item de cura deixa de ser último recurso** com o desgaste médio: a ADR-024
+diz que ele cura menos que a magia e é emergência, e agora usar item em toda
+luta passa a ser a jogada certa. A régua dos 55% continua verdadeira; o espírito
+da ADR deixa de ser. Ninguém mexe na ADR sem o cliente.
 
 Moeda (**Aure**), reino do Alladin (**Suna**), o capstone do Mirim e a natureza
-da batalha comum (**desgaste**) saíram desta lista em 30/09.
+da batalha comum (**desgaste**) saíram desta lista em 30/09. **O nível do
+desgaste (MÉDIO) e a provisão a zero saíram em 02/10** — ver a seção 0.

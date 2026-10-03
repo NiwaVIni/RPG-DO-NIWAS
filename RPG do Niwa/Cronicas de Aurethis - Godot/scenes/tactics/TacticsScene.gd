@@ -2439,6 +2439,17 @@ func _guardar_recompensa() -> void:
 func _ao_fim(vitoria: bool) -> void:
 	_estado = Estado.FIM
 	_loadout.mundo.acertar_bolsa(batalha.inventario)
+	## O DESGASTE atravessa a porta (cliente, 02/10/2026, nível médio): o que
+	## sobrou de vida e de ânima fica guardado no mundo, com metade do perdido
+	## voltando. A próxima batalha monta o grupo assim.
+	##
+	## Aqui e não no começo da próxima: é aqui que as unidades da batalha ainda
+	## existem com o estado final delas. Um quadro depois a cena já se desmontou.
+	##
+	## Guarda na DERROTA também, e de propósito. Perder e recomeçar com o grupo
+	## cheio seria a derrota curando — e o jogador aprenderia a perder de
+	## propósito para descansar.
+	_loadout.mundo.guardar_desgaste(batalha.aliados)
 	overlay.limpar_tudo()
 	overlay.mostrar_cursor(false)
 	hud.fechar_menu()
@@ -2565,7 +2576,30 @@ func _voltar_a_masmorra(vitoria: bool) -> void:
 
 ## Sai do acampamento para a preparação. As duas telas são irmãs e não se
 ## empilham: quem está escolhendo o slot não precisa da lista de builds atrás.
+## O ACAMPAMENTO é o descanso: sair dele para uma batalha é sair INTEIRO.
+##
+## Cliente, 02/10/2026: o nível médio do desgaste inclui o acampamento entre
+## masmorras. O desgaste pesa DENTRO de uma descida — luta após luta, com metade
+## do perdido voltando — e passar pelo acampamento zera a conta. Sem isso ele
+## acumularia para sempre e a vigésima descida começaria perdida, que é o nível
+## severo e não foi o escolhido.
+##
+## Aqui, na SAÍDA, e não na abertura da tela: o que o jogador faz no acampamento
+## (mexer na rede, trocar arma, ver ficha) não deveria depender de quando a conta
+## foi zerada, e sair dele é o gesto que começa a descida seguinte.
+##
+## PENDÊNCIA QUE NÃO É MINHA PARA DECIDIR, e está no relatório: o jogo ABRE no
+## acampamento, então sair e voltar ao jogo também descansa. Enquanto o salvar e
+## o carregar passarem por aqui, guardar o desgaste no save não impede o jogador
+## de recarregar para se curar. Ou o acampamento deixa de ser a porta de entrada,
+## ou o descanso passa a custar alguma coisa — as duas são decisão do cliente.
+func _descansar_ao_sair_do_acampamento() -> void:
+	if _loadout != null and _loadout.mundo != null:
+		_loadout.mundo.descansar()
+
+
 func _ao_sair_do_acampamento() -> void:
+	_descansar_ao_sair_do_acampamento()
 	if acampamento != null:
 		acampamento.fechar()
 	## A preparação mostra só quem vai (pedido do cliente em 13/09/2026).

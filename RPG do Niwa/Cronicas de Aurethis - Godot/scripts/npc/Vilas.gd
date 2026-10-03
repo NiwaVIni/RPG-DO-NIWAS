@@ -170,7 +170,15 @@ const VILAS := {
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(3, 1), "para": "marcos_abrigo",
 			"nome": "o abrigo"},
-			{"cell": Vector2i(1, 7), "para": "marcos_casa_muda",
+			## (2,7) e nao (1,7): a porta tem de ENCOSTAR na casa.
+			##
+			## A planta numerada de 02/10/2026 pegou isto, e captura nenhuma teria
+			## pegado: em (1,7) a porta ficava a duas celulas do quarteirao, no meio
+			## do passeio. O jogador andava ate um ponto de calcada vazia e entrava
+			## numa casa que estava longe dali — e o mapa, o teste e a tela nao
+			## tinham o que reclamar, porque porta nao precisa de parede para
+			## FUNCIONAR. Precisa para fazer sentido.
+			{"cell": Vector2i(2, 7), "para": "marcos_casa_muda",
 			"nome": "a casa de muda"}],
 		"npcs": [
 			{"id": "marcos_cartografo", "nome": "Cartógrafo",
@@ -208,9 +216,11 @@ const VILAS := {
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(6, 4), "para": "kernvalt_corpo",
 			"nome": "o corpo da guarda"},
-			{"cell": Vector2i(11, 1), "para": "kernvalt_casa_arreio",
+			## Encostada na casa desde 02/10/2026 — ver a nota em
+			## `marcos_posto`, que e onde a planta numerada pegou o defeito.
+			{"cell": Vector2i(10, 1), "para": "kernvalt_casa_arreio",
 			"nome": "a casa de arreios"},
-			{"cell": Vector2i(1, 1), "para": "kernvalt_fortaleza_salao",
+			{"cell": Vector2i(2, 1), "para": "kernvalt_fortaleza_salao",
 			"nome": "a fortaleza"}],
 		"npcs": [
 			{"id": "kernvalt_sargento", "nome": "Sargento",
@@ -422,7 +432,9 @@ const VILAS := {
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(6, 1), "para": "pedra_clara_oficina",
 			"nome": "a oficina"},
-			{"cell": Vector2i(10, 1), "para": "pedra_clara_casa_poco",
+			## Encostada na casa desde 02/10/2026 — ver a nota em
+			## `marcos_posto`, que e onde a planta numerada pegou o defeito.
+			{"cell": Vector2i(10, 2), "para": "pedra_clara_casa_poco",
 			"nome": "a casa do poço"}],
 		"objetos": {
 			Vector2i(1, 5): "marco",
@@ -464,7 +476,9 @@ const VILAS := {
 			"nome": "a casa das comportas"},
 			{"cell": Vector2i(1, 7), "para": "terracos_nascente_casa_banho",
 			"nome": "a casa de banho"},
-			{"cell": Vector2i(13, 3), "para": "terracos_solar_salao",
+			## Encostada na casa desde 02/10/2026 — ver a nota em
+			## `marcos_posto`, que e onde a planta numerada pegou o defeito.
+			{"cell": Vector2i(11, 4), "para": "terracos_solar_salao",
 			"nome": "o solar"}],
 		"objetos": {
 			Vector2i(1, 5): "arvore",
@@ -679,7 +693,9 @@ const VILAS := {
 		"saida": Vector2i(6, 9),
 		"portas": [{"cell": Vector2i(2, 1), "para": "terracos_cinza_silo",
 			"nome": "o silo"},
-			{"cell": Vector2i(1, 6), "para": "terracos_cinza_casa_peneira",
+			## Encostada na casa desde 02/10/2026 — ver a nota em
+			## `marcos_posto`, que e onde a planta numerada pegou o defeito.
+			{"cell": Vector2i(2, 6), "para": "terracos_cinza_casa_peneira",
 			"nome": "a casa da peneira"}],
 		"objetos": {
 			Vector2i(1, 4): "arvore",

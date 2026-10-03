@@ -81,7 +81,7 @@ cinza neutro.
 | **Luz de preenchimento** | **quente e fraca**, `#e0d2bd` a 0,20. Hoje ela é **azul** (`#adc2f0`), e é a primeira causa de a cena medir fria. |
 | **Ambiente** | **quente e baixo**, `#5e5447` a 0,30. Hoje é **azul** (`#66708f` a 0,36) — e o ambiente é o que pinta tudo o que está na sombra, ou seja, a maior parte do quadro. |
 | Sombra projetada | ligada, curta e mole. Existe hoje, mas o ambiente alto a apaga: baixar o ambiente é o que a faz aparecer. |
-| **Sombra de contato** | **obrigatória**: oval escura (`#16161a`, alfa ~0,55) sob **tudo** que toca o chão — pessoa, bicho, barril, caixote, vaso, árvore. É o item mais barato do guia e o de maior retorno. |
+| **Sombra de contato** | **obrigatória**: oval de núcleo chapado (`#121214`, alfa 0,66, borda esfumada em poucos pixels) sob **tudo** que toca o chão. **FEITA em 02/10** para gente e bicho: ela já existia no código e não aparecia — estava coplanar com o pano de chão contínuo. Mede-se pela razão entre a luz sob o pé e a do chão ao lado: era 1,00 (sombra nenhuma), ficou **0,77**. Ela não sobe com o corpo e encolhe para 0,58 quando o pé sai do chão. Falta ainda sob móvel e prop. |
 | Vinheta | os cantos do quadro escurecem ~15 %. |
 | Highlight | **de 4 % a 9 % do quadro** passa de 0,6 em cena de pedra, 2 % a 3 % em cena de natureza. Hoje a cidade tem **0,3 %**: sem highlight não há sol, e sem sol tudo lê como maquete. |
 

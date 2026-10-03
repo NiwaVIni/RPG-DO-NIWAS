@@ -1,5 +1,15 @@
 # Proposta: desgaste — o que atravessa a porta da batalha
 
+> **FECHADA PELO CLIENTE EM 02/10/2026: nível MÉDIO, e `PROVISAO_POR_VITORIA`
+> vai a zero.** As duas juntas, porque uma sem a outra não muda nada. Isto
+> deixa de ser proposta e passa a ser ordem de serviço — quem esbarrar nela
+> aplica, e não se rediscute sem o cliente dizer o contrário para o diretor.
+>
+> Ressalva que o cliente já conhece e decidiu assim mesmo: enquanto o bestiário
+> parar no nível 14, o desgaste só tem efeito nos trechos II e III. Nos trechos
+> IV a VII não existe bicho não-chefe, e lá as lutas continuam cobrando 2%. As
+> ~20 fichas novas são o que dá efeito a esta decisão nos outros cinco trechos.
+
 **Frente:** Balanceamento · **Data:** 02/10/2026 · **Estado:** proposta. Nada
 implementado.
 

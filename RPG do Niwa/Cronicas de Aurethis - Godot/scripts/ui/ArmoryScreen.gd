@@ -23,6 +23,13 @@ extends CanvasLayer
 signal mudou()
 signal fechado()
 
+## Quantas linhas a descrição pode ocupar. Ver a nota no `_montar()`.
+const LINHAS_DA_DESCRICAO := 4
+
+## Altura de tela a partir da qual o boneco da ficha cabe ampliado quatro vezes.
+## Ver a conta no `_boneco()`.
+const ALTURA_PARA_BONECO_GRANDE := 750
+
 var _loadout: PartyLoadout = null
 var _nome := ""
 ## O lugar do corpo que a lista está mostrando: Arma, Armadura ou Acessório
@@ -119,6 +126,30 @@ func _montar() -> void:
 		Color(0, 0, 0, 0.30), TelaEstilo.BORDA_FRACA, 1, 8))
 	direita.add_child(caixa_det)
 	_detalhe = TelaEstilo.rotulo("", 12, TelaEstilo.TEXTO_FRACO)
+	## TETO DE LINHAS na descrição, e ele não é estética: é o que impede o
+	## leiaute de entrar em disparada.
+	##
+	## Este é o único rótulo da tela que QUEBRA linha (os da lista usam
+	## `rotulo_linha`, que não quebra). Rótulo que quebra tem altura mínima
+	## dependente da largura; a largura vem da coluna da direita, que divide o
+	## corpo com a lista. Quando essa coluna chega perto de zero — o que acontece
+	## num viewport sem tamanho —, as cem letras da descrição mais longa quebram
+	## em OITENTA E UMA linhas, a altura mínima explode, e cada passada de
+	## leiaute enfileira outra: `Container::_sort_children` e
+	## `Control::_update_minimum_size` enchem a fila de mensagens até
+	## "Message queue out of memory", e o processo cai com sinal 11.
+	##
+	## Medido em 02/10/2026: com a janela do jogo (1280x720) o rótulo tem 695 px
+	## e a maior descrição do catálogo (100 letras) ocupa UMA linha. O teto de
+	## quatro, portanto, nunca corta texto no jogo — ele só põe um limite para o
+	## caso degenerado, em que a largura some e nada seria legível de qualquer
+	## forma. É teto de segurança, não decisão de desenho.
+	##
+	## Quem derrubava com isso era a suíte: ela roda `--headless` sem dar tamanho
+	## ao viewport, e o `_teste_tres_lugares_do_corpo` era o único teste que
+	## chegava aqui com uma peça equipada — com nada equipado o cursor para na
+	## linha "Nada", cuja descrição é curta e cabe.
+	_detalhe.max_lines_visible = LINHAS_DA_DESCRICAO
 	caixa_det.add_child(_detalhe)
 
 	_dica = TelaEstilo.rotulo_linha(
@@ -267,7 +298,22 @@ func _boneco(u: TacticalUnit) -> CenterContainer:
 	caixa.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var r := TextureRect.new()
 	r.texture = SpriteFactory.sprite(u, "parado", SpriteFactory.FRENTE)
-	var zoom := 3.0 if _escala < 0.9 else 4.0
+	## A ampliação de QUATRO só entra quando a tela tem altura para ela.
+	##
+	## Medido em 02/10/2026, a 1280x720: com zoom 4 o boneco reserva 320 px fixos,
+	## a ficha inteira pede 607 e a coluna da tela pede 717 — e a moldura começa
+	## em y=16, então ela termina em 733, treze px ABAIXO da borda. Quem pagava a
+	## conta era a última linha da coluna: o rodapé "↑↓ escolher · ←→ Arma /
+	## Armadura / Acessório · Enter equipar · Esc voltar" nascia em y=716 e saía
+	## cortado pela borda de baixo. O jogador perdia justamente a linha que diz
+	## que trocar de lugar existe — numa tela em que ←→ é metade do que se faz.
+	##
+	## 750 é a conta, não um palpite: 717 da coluna mais os 32 das margens de
+	## cima e de baixo. Abaixo disso, o boneco vai a três (240 px) e a coluna cai
+	## para 637 — cabe com folga, e a arte continua ampliada por número INTEIRO,
+	## que é o que esta tela exige (ver a nota do `_boneco`).
+	var cabe_grande := get_viewport().get_visible_rect().size.y >= ALTURA_PARA_BONECO_GRANDE
+	var zoom := 4.0 if (_escala >= 0.9 and cabe_grande) else 3.0
 	r.custom_minimum_size = Vector2(
 		float(SpriteFactory.L) * zoom, float(SpriteFactory.A) * zoom)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

@@ -2184,6 +2184,16 @@ func _chao_continuo() -> bool:
 ##
 ## Comecou em tres e a captura mostrou o preco: a pedra ficava com sessenta
 ## centimetros e o calcamento lia como faixas borradas em vez de pedra.
+## A que altura o pano de chao continuo corre acima do tile.
+##
+## Era um 0,012 escrito solto dentro de `_quadrado_de_chao`, e ele e o PISO de
+## tudo o que se deita no chao: tapete, sombra de contato, decalque. Duas vezes
+## uma peca foi posta exatamente nesta altura e sumiu — o tapete das salas e a
+## sombra dos bonecos —, e nas duas o sintoma foi o mesmo: a peca existe na
+## arvore, com material e tamanho certos, e nao e desenhada. Com nome, quem
+## deita alguma coisa no chao pode comparar contra ele em vez de adivinhar.
+const ALTO_DO_CHAO := 0.012
+
 const ESCALA_CALCAMENTO := 1.15
 
 ## No MUNDO a mesma textura corre por quatro unidades, e nao por uma.
@@ -2328,7 +2338,7 @@ func _quadrado_de_chao(st: SurfaceTool, c: Vector2i) -> void:
 	## Na captura isso parecia um chao listrado de claro e escuro, e eu passei
 	## quatro medicoes achando que era cor de textura ou intensidade de luz: as
 	## faixas claras nao eram chao nenhum, eram a tampa do bloco aparecendo.
-	var h := float(grid.altura(c)) * DEGRAU + 0.012
+	var h := float(grid.altura(c)) * DEGRAU + ALTO_DO_CHAO
 	var meio := Vector2(float(c.x) * TILE, float(c.y) * TILE)
 	## Cobre o TILE INTEIRO, e nao `TILE - JUNTA`: a junta e o risco que desenha
 	## a grade, e numa rua ela nao existe. Nas laterais ela continua, e e la que

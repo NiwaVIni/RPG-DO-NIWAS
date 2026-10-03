@@ -27,6 +27,16 @@ const VERSAO_SEM_BUILDS := 8
 ## que sobrava vira nivel de grid parado.
 const VERSAO_COM_ESFERAS := 9
 
+## Desde a versao 10 (02/10/2026) o mundo guarda o DESGASTE: a fracao de vida e
+## de anima com que cada heroi saiu da ultima batalha (ver `ProgressoMundo`).
+##
+## Save de versao 9 ou menor nao tem o campo, e isso NAO e erro: ele cai em
+## vazio, e vazio quer dizer CHEIO. Quem salvou antes desta regra jogou um jogo
+## em que o recurso nao atravessava a porta, e abrir o save dele nao pode cobrar
+## um desgaste que ele nunca sofreu. A migracao, portanto, nao converte nada —
+## ela so nao inventa.
+const VERSAO_COM_DESGASTE := 10
+
 ## Para onde o loadout é lido e gravado. É `static var` e não constante para os
 ## testes poderem apontar para um arquivo descartável: uma suíte que grava no
 ## save de verdade apaga a party do jogador toda vez que roda.
@@ -396,10 +406,19 @@ func _despir(nome: String, lugar: String) -> bool:
 
 ## A unidade como ela entra em campo AGORA: rede, arma, armadura e acessório.
 ## Um lugar só para montar, para as telas não discordarem da batalha.
+## O DESGASTE entra por aqui porque aqui é o funil: a party da batalha
+## (`UnitFactory.party_do_loadout`), a preparação, o acampamento, a troca em
+## campo e a roda de progressão montam o herói todas por esta função. Pôr a
+## regra em cada uma delas seria cinco lugares para alguém esquecer o sexto.
+##
+## A tela de equipamento também passa por aqui, e isso está certo: ela compara
+## MÁXIMOS ("Vida 241 → 249"), e não o que sobrou. O herói ferido continua
+## mostrando o que a peça somaria.
 func unidade(nome: String, arma_no_lugar := "-", vestes_no_lugar: Variant = null) -> TacticalUnit:
 	var arma := arma_de(nome) if arma_no_lugar == "-" else arma_no_lugar
 	var roupa: Array = vestes_de(nome) if vestes_no_lugar == null else vestes_no_lugar
-	return UnitFactory.do_personagem(nome, nivel, progresso_de(nome), arma, roupa)
+	return UnitFactory.do_personagem(nome, nivel, progresso_de(nome), arma, roupa,
+		mundo.desgaste_de(nome) if mundo != null else {})
 
 
 ## O que a tela de equipamento lista para `nome` num LUGAR. A arma tem a lista
@@ -575,7 +594,7 @@ func salvar() -> Error:
 	for nome in redes.keys():
 		gravadas[String(nome)] = (redes[nome] as CharacterProgress).para_dicionario()
 	f.store_string(JSON.stringify({
-		"versao": VERSAO_COM_ESFERAS, "ordem": ordem, "elenco": elenco, "nivel": nivel,
+		"versao": VERSAO_COM_DESGASTE, "ordem": ordem, "elenco": elenco, "nivel": nivel,
 		"exp_total": exp_total,
 		"redes": gravadas,
 		"arsenal": arsenal, "armas": armas, "vestes": vestes,

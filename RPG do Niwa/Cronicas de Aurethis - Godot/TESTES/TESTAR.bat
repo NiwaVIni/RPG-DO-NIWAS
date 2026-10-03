@@ -44,6 +44,12 @@ echo    [11] Cidade densa
 echo    [12] As 16 cidades, para escolher nivel e loja
 echo    [16] Interiores: as 38 salas no padrao da sua foto
 echo.
+echo    O QUE MUDOU NESTA RODADA (02 e 03/10)
+echo    [17] Desgaste: a anima nao volta cheia entre as lutas
+echo    [18] Mapa-mundi: as pernas andam, e indo para a esquerda ele APARECE
+echo    [19] Interiores: sombra sob os pes, e chao de pedra corrida
+echo    [20] Bau de equipamento: a linha de comandos nao fica mais cortada
+echo.
 echo    CONFERENCIA
 echo    [13] As sete suites de teste                      (~15 min)
 echo    [14] Medida da caminhada: todos andando a 60 fps   (~2 min)
@@ -69,6 +75,10 @@ if "%OP%"=="13" goto SUITES
 if "%OP%"=="14" goto MEDIDA
 if "%OP%"=="15" goto APOIO
 if "%OP%"=="16" goto INTERIORES
+if "%OP%"=="17" goto DESGASTE
+if "%OP%"=="18" goto PERNA_MUNDO
+if "%OP%"=="19" goto SOMBRA
+if "%OP%"=="20" goto BAU
 if "%OP%"=="0" exit /b 0
 goto MENU
 
@@ -322,12 +332,100 @@ if exist "capturas\interiores_r5\folha_das_rodadas.png" start "" "capturas\inter
 goto MENU
 
 rem ---------------------------------------------------------------------------
+:DESGASTE
+cls
+echo.
+echo   DESGASTE (decisao sua de 02/10, nivel MEDIO). Voce joga uma masmorra.
+echo.
+echo   O QUE CONFERIR
+echo   - entre numa masmorra, lute DUAS vezes seguidas sem sair, e repare que a
+echo     anima e a vida gastas na primeira luta voltam so pela METADE na
+echo     segunda. Antes todo mundo entrava cheio em toda luta;
+echo   - vencer NAO enche mais a provisao: ela so se compra;
+echo   - o acampamento, entre uma masmorra e outra, devolve tudo.
+echo.
+echo   DUAS COISAS QUE VOCE AINDA NAO DECIDIU, e que voce vai sentir aqui
+echo   - a Lu e o Juka gastam 35 por cento do proprio pote de anima por luta,
+echo     e o Reger gasta 5. Com o recurso atravessando a porta, eles secam
+echo     muito antes dos outros. Nivelar os potes, cobrar proporcional ao
+echo     pote, ou deixar assim de proposito, e decisao sua;
+echo   - o jogo ABRE no acampamento, e o acampamento descansa. Entao sair do
+echo     jogo e voltar cura tudo. Ou o acampamento deixa de ser a porta de
+echo     entrada, ou descansar passa a custar alguma coisa.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:PERNA_MUNDO
+cls
+echo.
+echo   MAPA-MUNDI: A PERNA ANDA (conserto de 03/10). Voce anda pela pintura.
+echo.
+echo   Era isto que voce relatou: "o boneco desliza com a perna parada". O
+echo   mapa segurava o quadro de PARADO o trajeto inteiro. Os desenhos de
+echo   andar sempre estiveram no disco - nove de cada dez nunca apareceram.
+echo.
+echo   O QUE CONFERIR
+echo   - ande um trecho da trilha e repare que as pernas se ALTERNAM;
+echo   - solte a tecla: ele fica de pe, e nao parado com a perna aberta;
+echo   - ande para a ESQUERDA: ele aparece virado para la. Antes o boneco
+echo     sumia e so a sombra dele andava pelo mapa;
+echo   - encoste de leve na direcao: o desenho avanca devagar, sem piscar.
+echo.
+pause
+"%GODOT%" --path . -- --demo-tela mundo --mundo-livre
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:SOMBRA
+cls
+echo.
+echo   SOMBRA DE CONTATO E CHAO DE PEDRA (03/10). Voce anda numa vila.
+echo.
+echo   A sombra existia no codigo desde sempre e nunca apareceu na tela: ela
+echo   estava exatamente na mesma altura do chao, e o chao ganhava.
+echo.
+echo   O QUE CONFERIR
+echo   - entre em qualquer casa, loja ou salao e repare em duas coisas: ha uma
+echo     mancha escura no chao sob os pes de cada pessoa, que antes nao
+echo     existia, e o chao nao tem mais quadriculado - e pedra corrida, com
+echo     coisa encostada em todas as paredes e movel no primeiro plano;
+echo   - a mancha NAO sobe junto com o corpo num degrau: ela fica no chao e
+echo     diminui, que e o sinal de que o pe saiu do chao.
+echo.
+pause
+"%GODOT%" --path . -- --demo-tela vila --demo-vila ravena_praca
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:BAU
+cls
+echo.
+echo   BAU DE EQUIPAMENTO (03/10). Abra o bau pelo acampamento.
+echo.
+echo   O QUE CONFERIR
+echo   - a linha de comandos la embaixo ("setas escolher / Enter equipar /
+echo     Esc voltar") aparece INTEIRA. Antes ela ficava cortada pela borda de
+echo     baixo da tela, e voce nao tinha como saber que dava para trocar de
+echo     lugar com as setas;
+echo   - equipe uma armadura e troque de lugar varias vezes: nada trava.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
 :SUITES
 cls
 echo.
 echo   As sete suites. Cada uma termina com "N passou, M falhou".
-echo   O que importa e o ZERO em falhou. Se o numero de passou CAIR muito,
-echo   nao e teste a menos: e arquivo que nao compila.
+echo   NAO olhe so a coluna das falhas. Em 02/10/2026 a CenariosTests imprimiu
+echo   505 passou, ZERO falhou - e estava QUEBRADA: um arquivo nao compilava e
+echo   levou 26 cobrancas junto, inclusive quatro que estavam VERMELHAS. O verde
+echo   ficou mais verde porque o codigo quebrou. Por isso cada suite agora vem
+echo   comparada com a MARCA do ultimo fechamento, e grita quando o total CAI.
 echo.
 echo   A saida vai para ARQUIVO, e nao por cano. Motivo medido em 30/09/2026:
 echo   a TacticsTests passa 496 com ZERO falhas e o motor morre DEPOIS, no
@@ -340,7 +438,7 @@ for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests Invoc
   echo   ---------------- %%S ----------------
   "%GODOT%" --headless --path . res://tests/%%S.tscn > "%TEMP%\aurethis_%%S.txt" 2>&1
   findstr /C:"passou," /C:"FALHA" "%TEMP%\aurethis_%%S.txt"
-  powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $o=(Select-String -Path $f -SimpleMatch '  ok ').Count; $r=(Select-String -Path $f -SimpleMatch 'FALHA').Count; Write-Host ('      contadas no arquivo: {0} ok, {1} FALHA' -f $o,$r)"
+  powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $b='%~dp0cobrancas_esperadas.txt'; $t=(Select-String -Path $f -Pattern '([0-9]+) passou, ([0-9]+) falhou' ^| Select-Object -Last 1); if ($t) { $n=[int]$t.Matches[0].Groups[1].Value; $r=[int]$t.Matches[0].Groups[2].Value } else { $n=0; $r=-1 }; $v=0; if (Test-Path $b) { $l=(Select-String -Path $b -Pattern '^%%S=([0-9]+)$' ^| Select-Object -Last 1); if ($l) { $v=[int]$l.Matches[0].Groups[1].Value } }; Write-Host ('      cobrancas: ' + $n + '   falhas: ' + $r + '   marca: ' + $v); if ($v -gt 0 -and $n -lt $v) { Write-Host ('      ATENCAO: CAIU de ' + $v + ' para ' + $n + '. Total que cai COM ZERO FALHAS nao e teste a menos: e arquivo que NAO COMPILA e levou o bloco inteiro junto.') }; if ($v -gt 0 -and $n -gt $v) { Write-Host ('      (subiu de ' + $v + ' para ' + $n + ' - cobranca nova. A marca se atualiza no fechamento.)') }"
   echo      log completo: %TEMP%\aurethis_%%S.txt
   echo.
 )

@@ -39,9 +39,17 @@ extends RefCounted
 ## encadeava três trechos.
 const PROVISAO_INICIAL := 12
 const PROVISAO_MAXIMA := 24
-## Quanto vencer um campo repõe. Desde que a viagem deixou de gastar provisão,
-## este é o único jeito de ganhar uma sem comprar.
-const PROVISAO_POR_VITORIA := 2
+## Quanto vencer um campo repõe. **ZERO desde 02/10/2026**, com o desgaste.
+##
+## Era 2. Com HP e MP atravessando a porta da batalha, devolver provisão por
+## vitória desfazia o desgaste pela porta dos fundos: o grupo gastava a cura na
+## luta e ganhava a cura de volta por ter vencido. Das três travas que impediam
+## o desgaste, esta é a que não está em `UnitFactory` e por isso é a que se
+## esquece — é a economia desfazendo o que o combate cobrou.
+##
+## Provisão agora só se COMPRA, e isso liga a dificuldade ao dinheiro de
+## propósito (decisão do cliente, 02/10/2026, junto com o nível médio).
+const PROVISAO_POR_VITORIA := 0
 
 ## Moedas, gastas nas lojas das vilas (ver `Lojas`). Sessenta compram dez
 ## provisoes ou duas essencias: o bastante para o jogador entrar numa loja e
@@ -62,6 +70,55 @@ var bolsa := {}
 ## O que ja foi achado nas masmorras e nao volta: bau aberto e chefe vencido,
 ## pelo id de `Vilas` ("bau:<id>", "chefe:<id>").
 var achados: Array[String] = []
+
+## --- O DESGASTE: o que atravessa a porta da batalha --------------------------
+##
+## nome do herói -> {"hp": fração, "mp": fração}, cada uma entre 0 e 1. Quem não
+## está aqui entra CHEIO, que é o estado de quem nunca lutou.
+##
+## ## Por que FRAÇÃO, e não o número de pontos
+##
+## É a decisão de desenho desta peça, e ela resolve sozinha três problemas que
+## de outra forma seriam três conferências na borda:
+##
+## 1. **Nunca passa do máximo.** Guardando pontos, bastaria o jogador trocar uma
+##    armadura por outra que desse menos Vida para o guardado ficar ACIMA do
+##    novo máximo — e um herói com 240 de 200 é ficha quebrada. Com fração isso
+##    é impossível por construção: 0,8 de qualquer máximo é 80% dele.
+## 2. **Subir de nível não cura nem pune.** Esta é a escolha que o diretor pediu
+##    que fosse ESCRITA, e não efeito colateral: ao subir de nível, o herói
+##    mantém a FRAÇÃO. Quem terminou a masmorra com 60% de ânima continua com
+##    60% depois de subir, com mais pontos absolutos porque o pote cresceu.
+##    Guardar pontos faria subir de nível piorar a situação relativa (o mesmo
+##    número num pote maior), e zerar o desgaste no nível faria do nível uma
+##    poção. Nenhum dos dois é o que o cliente pediu.
+## 3. **É a mesma grandeza da proposta.** O balanceamento fechou o nível médio
+##    com "60% de ânima e 91% de vida ao fim de seis lutas". Guardar a fração é
+##    guardar exatamente o que foi medido e aprovado; guardar pontos obrigaria a
+##    converter nos dois sentidos toda vez que alguém quisesse conferir.
+var desgaste := {}
+
+## Quanto do PERDIDO volta entre uma luta e a seguinte — o nível MÉDIO fechado
+## pelo cliente em 02/10/2026.
+##
+## **A VIDA e a ÂNIMA voltam em proporções DIFERENTES, e isto não é engano.**
+## O nome da regra na proposta é "médio (os dois, meia volta)", e o briefing que
+## chegou até aqui dizia "metade do que se perdeu volta". Mas a tabela que o
+## cliente aprovou saiu do instrumento do balanceamento
+## (`scripts/previews/_prova_desgaste.gd`), e lá a regra média é
+## `{"hp": 0.5, "mp": 0.25}`: metade da vida perdida, um QUARTO da ânima.
+##
+## São os números que produziram o resultado aprovado — 60% de ânima e 91% de
+## vida ao fim de seis lutas, com curandeiro; 66% e 83% sem. Devolver metade da
+## ânima também faria o grupo terminar bem acima dos 60%, ou seja, com menos
+## pressão do que o cliente escolheu ao olhar aquela linha da tabela. O nome
+## arredondou; a medição é que vale.
+##
+## O severo (nada volta) fazia o grupo parar na luta 5,6 de 6 e chegar ao chefe
+## com 13% de vida — chegar morto com um passo a mais. O brando (só MP)
+## terminava em 82% e 100%: lembrete, não pressão.
+const VOLTA_DE_VIDA := 0.5
+const VOLTA_DE_ANIMA := 0.25
 
 ## --- O que se compra e nao e item de batalha ---------------------------------
 ##
@@ -228,12 +285,56 @@ func campos_pendentes() -> Array[String]:
 
 ## --- Serialização -------------------------------------------------------
 
+## O que sobrou do herói, para a próxima batalha montá-lo assim. Vazio = cheio.
+func desgaste_de(nome: String) -> Dictionary:
+	var d: Variant = desgaste.get(nome, null)
+	return (d as Dictionary) if typeof(d) == TYPE_DICTIONARY else {}
+
+
+## Guarda o fim de uma batalha, já com a META VOLTA aplicada.
+##
+## A conta é sobre o PERDIDO, e não sobre o que sobrou: volta metade do buraco.
+## Quem terminou com 40% de ânima recomeça com 70%, e não com 20% nem com 90%.
+##
+## O herói CAÍDO cai nesta mesma conta e não precisa de regra própria: perdeu
+## tudo, metade de tudo volta, e ele levanta na metade. Era a borda que mais
+## preocupava — fração zero guardada faria o grupo entrar na luta seguinte com
+## um morto em campo —, e a regra do cliente já a resolve sem exceção escrita.
+func guardar_desgaste(unidades: Array) -> void:
+	for u: TacticalUnit in unidades:
+		if u == null or not u.is_ally or u.unit_name == "":
+			continue
+		desgaste[u.unit_name] = {
+			"hp": _depois_da_volta(u.hp, u.max_hp, VOLTA_DE_VIDA),
+			"mp": _depois_da_volta(u.mp, u.max_mp, VOLTA_DE_ANIMA),
+		}
+
+
+func _depois_da_volta(agora: float, maximo: float, volta: float) -> float:
+	if maximo <= 0.0:
+		return 1.0
+	var sobrou := clampf(agora / maximo, 0.0, 1.0)
+	return clampf(sobrou + (1.0 - sobrou) * volta, 0.0, 1.0)
+
+
+## O ACAMPAMENTO devolve tudo (cliente, 02/10/2026: o nível médio inclui o
+## acampamento entre masmorras).
+##
+## É o respiro que separa uma descida da seguinte: o desgaste pesa DENTRO da
+## masmorra, e sair dela limpa a conta. Sem isto o jogo acumularia para sempre e
+## a vigésima descida começaria perdida — que é o severo, e o cliente não o
+## escolheu.
+func descansar() -> void:
+	desgaste.clear()
+
+
 func para_dicionario() -> Dictionary:
 	return {"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes,
 		"moedas": moedas, "bolsa": bolsa.duplicate(), "achados": achados.duplicate(),
 		"esferas_compradas": esferas_compradas.duplicate(),
 		"compras_de_equipamento": compras_de_equipamento.duplicate(),
-		"comprados": comprados.duplicate(true)}
+		"comprados": comprados.duplicate(true),
+		"desgaste": desgaste.duplicate(true)}
 
 
 ## Nunca falha. Chave faltando, tipo errado, região que não existe mais depois
@@ -280,6 +381,32 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 			## guarda-lo poria na batalha algo que a loja nao venderia mais.
 			if Lojas.pode_vender(item) and item != Lojas.PROVISAO 					and typeof(q) in [TYPE_INT, TYPE_FLOAT] and int(q) > 0:
 				p.bolsa[item] = mini(int(q), BOLSA_MAXIMA_POR_ITEM)
+
+	## Save de antes do desgaste (02/10/2026) nao tem `desgaste`: o grupo entra
+	## CHEIO, que e o estado de quem nunca lutou. Quem salvou antes desta regra
+	## nao pode ser punido pela migracao — ele guardou um jogo em que o recurso
+	## nao atravessava a porta, e abrir o save nao pode cobrar dele um desgaste
+	## que ele nunca sofreu.
+	##
+	## Cada fracao e conferida uma a uma, no mesmo espirito do resto deste
+	## carregamento: heroi que saiu do elenco, chave com texto no lugar de numero
+	## ou fracao fora de 0..1 sao descartados em silencio e aquele heroi entra
+	## cheio. Uma fracao de 1,4 guardada por engano poria o heroi em campo com
+	## mais vida do que o maximo dele.
+	var dsg: Variant = dic.get("desgaste", {})
+	if typeof(dsg) == TYPE_DICTIONARY:
+		for k4: Variant in (dsg as Dictionary):
+			var quem := String(k4)
+			var par: Variant = (dsg as Dictionary)[k4]
+			if typeof(par) != TYPE_DICTIONARY:
+				continue
+			var guardado := {}
+			for campo: String in ["hp", "mp"]:
+				var v: Variant = (par as Dictionary).get(campo, null)
+				if typeof(v) in [TYPE_INT, TYPE_FLOAT]:
+					guardado[campo] = clampf(float(v), 0.0, 1.0)
+			if not guardado.is_empty():
+				p.desgaste[quem] = guardado
 
 	## Save de antes das masmorras novas nao tem `achados`: nada aberto ainda.
 	var ach: Variant = dic.get("achados", [])

@@ -228,6 +228,25 @@ var _seta: Sprite3D = null
 ## quadro custaria uma imagem inteira por unidade por quadro.
 var _vista := SpriteFactory.FRENTE
 var _espelhado := false
+## A que altura do chao a sombra flutua.
+##
+## 0,026 e nao 0,012, e o numero nao e estetico: e uma disputa de profundidade.
+##
+## O chao continuo de vila, de interior e de mapa-mundi e um pano unico que
+## corre a 0,012 acima do tile (ver `TerrainBuilder._quadrado_de_chao`). Com a
+## sombra tambem em 0,012 as duas superficies ficam COPLANARES, e o chao ganha:
+## a sombra continua montada, com o no certo na arvore e o material certo, e
+## simplesmente nao e desenhada.
+##
+## Foi assim que o jogo passou a ter sombra de contato no codigo e nenhuma na
+## tela — e a captura nao denuncia, porque o que se ve e um boneco sem sombra,
+## que e exatamente o que se veria se a sombra nao existisse. So o zoom no pe,
+## comparado com o do chao, mostrou que o problema era de altura e nao de
+## alfa, de cor ou de tamanho.
+##
+## E a mesma armadilha que ja tinha comido os tapetes das salas, um andar acima.
+const ALTURA_DA_SOMBRA := 0.026
+
 var _sombra: MeshInstance3D = null
 var _base := Vector3.ZERO
 var _fase := 0.0
@@ -308,10 +327,12 @@ func montar(u: TacticalUnit, terra: TerrainBuilder) -> void:
 	## quem ela pertence. Na referência é uma mancha escura curta, colada
 	## no pé — é ela que prende o sprite ao chão em vez de deixá-lo
 	## flutuando sobre o tabuleiro.
-	disco.size = Vector2(0.56, 0.40)
+	## 0,62 x 0,46: a sombra cobre pouco mais que a largura dos ombros. Mais
+	## curta que isso ela some entre os pes; mais larga, vira poca.
+	disco.size = Vector2(0.62, 0.46)
 	_sombra.mesh = disco
 	_sombra.rotation_degrees.x = -90.0
-	_sombra.position.y = 0.012
+	_sombra.position.y = ALTURA_DA_SOMBRA
 	_sombra.material_override = _material_sombra()
 	add_child(_sombra)
 
@@ -418,11 +439,14 @@ func _material_sombra() -> StandardMaterial3D:
 	for y in range(tam):
 		for x in range(tam):
 			var d := Vector2(float(x) - 15.5, float(y) - 15.5).length() / 15.5
-			var a := clampf(1.0 - d, 0.0, 1.0)
-			## Núcleo quase opaco com uma beirada curta de degradê. A sombra
-			## macia demais lia como borrão de sujeira no chão; a referência
-			## usa uma mancha de borda quase dura.
-			img.set_pixel(x, y, Color(0, 0, 0, pow(a, 0.85) * 0.72))
+			## NÚCLEO CHAPADO e beirada curta, e não um degradê do centro à
+			## borda. Medido em 02/10/2026: com o degradê antigo a mancha sob o
+			## pé ficava em 84 % da luz do chão ao lado — existia no arquivo e
+			## quase não existia na tela. O que a referência tem é uma mancha
+			## de valor único com a borda esfumada em poucos pixels, e é o
+			## núcleo chapado que ancora o boneco; o degradê só suja o chão.
+			var a := clampf((1.0 - d) / 0.42, 0.0, 1.0)
+			img.set_pixel(x, y, Color(0.07, 0.07, 0.08, a * 0.66))
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -1383,7 +1407,13 @@ func _process(delta: float) -> void:
 	## A sombra fica colada no chão: ela não acompanha o balanço nem o empurrão
 	## vertical, senão o personagem parece flutuar junto com ela.
 	if _sombra:
-		_sombra.global_position = Vector3(global_position.x, _base.y + 0.012, global_position.z)
+		## A altura sai da CONSTANTE, e nao de um 0,012 escrito aqui de novo.
+		## Era este o numero que mandava: o construtor punha a sombra na altura
+		## certa e esta linha, que roda todo quadro, a devolvia para dentro do
+		## chao continuo. Mexer so no construtor nao mudou nada na tela — e
+		## durante um bom tempo a conclusao foi que o problema nao era altura.
+		_sombra.global_position = Vector3(global_position.x,
+			_base.y + ALTURA_DA_SOMBRA, global_position.z)
 		## A sombra ENCOLHE quando o corpo sobe no arco do passo. É o sinal que
 		## diz ao olho que ele saiu do chão — sombra de tamanho fixo faz o
 		## salto parecer o boneco crescendo em vez de subindo.

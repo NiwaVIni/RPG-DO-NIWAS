@@ -87,7 +87,7 @@ const ALCANCE_BASICO := {
 ## (testes, folhas de contato, prévia de slot) sair exatamente como saía.
 static func do_personagem(nome: String, nivel: int,
 		progresso: CharacterProgress = null, arma_id: String = "",
-		vestes: Array = []) -> TacticalUnit:
+		vestes: Array = [], desgaste: Dictionary = {}) -> TacticalUnit:
 	## O CORPO vem da pessoa, e não do menu.
 	##
 	## Não há mais build para escolher: o cliente tirou o sistema em 13/09/2026
@@ -173,9 +173,38 @@ static func do_personagem(nome: String, nivel: int,
 	## `TacticalCombat`; os que dependem do turno, em `TacticsBattle`.
 	_aplicar_traco(u)
 
+	## O DESGASTE entra POR ÚLTIMO, e num lugar só.
+	##
+	## Esta função enche HP e MP em vários pontos — depois da curva, depois das
+	## vestes, depois da rede, e o traço da Maré enche de novo ao mexer no máximo.
+	## Isso está certo: cada um desses passos MUDA o máximo, e encher antes
+	## deixaria a barra parada no valor antigo.
+	##
+	## Por isso o desgaste não desliga aqueles enchimentos — ele entra depois de
+	## todos. Caçar os seis seria depender da ordem de aplicação em seis lugares,
+	## e a ordem muda toda vez que alguém acrescenta um modificador de máximo.
+	## Aqui o máximo já é o final, e não há ordem para acertar.
+	_aplicar_desgaste(u, desgaste)
+
 	## O .tres serve para retrato e texto de tela, não para número.
 	u.source = _carregar_personagem(nome)
 	return u
+
+
+## Põe o herói no estado em que a última batalha o deixou. Dicionário vazio —
+## quem nunca lutou, e todo caminho que não passa pelo mundo — entra cheio.
+##
+## A conta é com FRAÇÃO porque é assim que `ProgressoMundo` guarda (ver a nota
+## de lá): fração não tem como ficar acima do máximo, e é por construção que
+## trocar uma veste por outra de menos Vida não deixa o herói com mais pontos do
+## que ele pode ter.
+static func _aplicar_desgaste(u: TacticalUnit, desgaste: Dictionary) -> void:
+	if desgaste.is_empty():
+		return
+	if desgaste.has("hp"):
+		u.hp = clampf(float(desgaste["hp"]), 0.0, 1.0) * u.max_hp
+	if desgaste.has("mp"):
+		u.mp = clampf(float(desgaste["mp"]), 0.0, 1.0) * u.max_mp
 
 
 ## Põe a arma equipada na mão da unidade: troca o DESENHO e soma os números.

@@ -248,12 +248,18 @@ def _projeta(P, olho, r, u, d, foco, meio):
     return (meio[0] + vx / -vz * foco, meio[1] - vy / -vz * foco)
 
 
-def base_perspectiva(ident, d, pasta, pitch, dist, alto, fov=36.0, margem=90):
+def base_perspectiva(ident, d, pasta, pitch, dist, alto, fov=36.0, margem=90,
+                     escala=1.0):
     mapa = [list(r) for r in d["mapa"]]
     h, w = len(mapa), len(mapa[0])
     centro = ((w - 1) * TILE / 2.0, 0.0, (h - 1) * TILE / 2.0)
     LARG, ALT = 1280, 720
-    foco = (ALT / 2.0) / math.tan(math.radians(fov) / 2.0)
+    # `escala` so AMPLIA a projecao: a geometria e a mesma, o quadro e que
+    # cresce. E assim que se chega ao tamanho em que a pessoa tem a altura da
+    # referencia sem mexer na lente — mexer na lente mudaria o enquadramento,
+    # e o enquadramento ja esta certo.
+    foco = (ALT / 2.0) / math.tan(math.radians(fov) / 2.0) * escala
+    margem = margem * escala
     olho, rr, uu, dd = _camera(centro, pitch, dist, alto)
 
     pts = []
@@ -326,6 +332,54 @@ def base_perspectiva(ident, d, pasta, pitch, dist, alto, fov=36.0, margem=90):
     im.save(png)
     print(png, im.size)
     return (W, H)
+
+
+
+def ladrilhos(png, pasta, cols, linhas, sangria=0.12):
+    """Corta a base em ladrilhos pintaveis, cada um com o contexto do vizinho.
+
+    Uma pintura de quatro mil pixels nao sai de uma ferramenta de imagem numa
+    tacada. Cortar e inevitavel; o que nao e inevitavel e a emenda aparecer.
+
+    Por isso cada ladrilho sai com uma SANGRIA — uma faixa do vizinho em volta,
+    escurecida e marcada —, e com o retangulo do que de fato lhe cabe desenhado
+    por cima. Quem pinta ve o que ha do outro lado da emenda e continua a telha,
+    a sombra e a calcada por cima dela; depois eu recorto pelo retangulo e as
+    duas metades se encontram.
+    """
+    im = Image.open(png).convert("RGB")
+    W, H = im.size
+    lw, lh = W // cols, H // linhas
+    sx, sy = int(lw * sangria), int(lh * sangria)
+    f = fonte(26)
+    saidas = []
+    for ly in range(linhas):
+        for lx in range(cols):
+            x0, y0 = lx * lw, ly * lh
+            x1, y1 = (x0 + lw if lx < cols - 1 else W), (y0 + lh if ly < linhas - 1 else H)
+            cx0, cy0 = max(0, x0 - sx), max(0, y0 - sy)
+            cx1, cy1 = min(W, x1 + sx), min(H, y1 + sy)
+            peca = im.crop((cx0, cy0, cx1, cy1)).convert("RGB")
+            dr = ImageDraw.Draw(peca, "RGBA")
+            dentro = (x0 - cx0, y0 - cy0, x1 - cx0, y1 - cy0)
+            # Escurece a sangria: o que esta fora do retangulo e CONTEXTO.
+            dr.rectangle([0, 0, peca.width, dentro[1]], fill=(0, 0, 0, 110))
+            dr.rectangle([0, dentro[3], peca.width, peca.height], fill=(0, 0, 0, 110))
+            dr.rectangle([0, dentro[1], dentro[0], dentro[3]], fill=(0, 0, 0, 110))
+            dr.rectangle([dentro[2], dentro[1], peca.width, dentro[3]], fill=(0, 0, 0, 110))
+            dr.rectangle(list(dentro), outline=(255, 90, 60), width=4)
+            dr.text((dentro[0] + 10, dentro[1] + 8),
+                    "ladrilho %d-%d  — pinte DENTRO do retangulo; o resto e contexto"
+                    % (ly + 1, lx + 1), fill=(255, 150, 120), font=f)
+            nome = os.path.join(pasta, "ladrilho_%d-%d.png" % (ly + 1, lx + 1))
+            peca.save(nome)
+            saidas.append((nome, peca.size, (x0, y0, x1, y1)))
+    print("ladrilhos: %d de ~%dx%d (recorte util %dx%d)" % (
+        len(saidas), saidas[0][1][0], saidas[0][1][1], lw, lh))
+    for n, tam, cx in saidas:
+        print("   %s  %dx%d  recorta em (%d,%d)-(%d,%d) da tela cheia %dx%d"
+              % (n, tam[0], tam[1], cx[0], cx[1 - 1 + 1], cx[2], cx[3], W, H))
+    return saidas
 
 
 def main():
