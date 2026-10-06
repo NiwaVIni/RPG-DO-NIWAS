@@ -192,6 +192,13 @@ const ITENS_DO_BICHO := {
 	"Ossada": ["erva_vaelthar"],
 	"Salteadores da Enseada": ["erva_vaelthar"],
 	"Trapaceiros das Sombras": ["erva_vaelthar"],
+	## O Vigia de Bronze (02/10/2026) e a SETIMA, e entrou por obrigacao da ficha
+	## e nao por escolha de sabor: das quatro linhagens novas do fim do jogo, ele
+	## e a unica com mao e cabeca, logo `usa_item = "sim"` — e o teste cobra que
+	## toda familia que usa item carregue alguma coisa. Erva, e nao balsamo: o
+	## balsamo e o frasco caro que o jogador ainda nao comprou, e continua
+	## reservado ao chefe afogado.
+	"Vigia de Bronze": ["erva_vaelthar"],
 }
 
 ## Quantos frascos o bicho leva, pelo papel dele. Chefe e mini-chefe levam dois:

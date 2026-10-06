@@ -426,6 +426,32 @@ const PALETAS_INIMIGO := {
 	"inimigo_cantor_de_pedra": {
 		"corpo": Color(0.44, 0.42, 0.48), "borda": Color(0.76, 0.74, 0.86),
 		"olho": Color(0.86, 0.72, 1.00), "forma": "monolito", "esqueleto": "bruto"},
+
+	## --- As quatro linhagens do fim do jogo (02/10/2026) ---------------------
+	##
+	## O bestiário parava no nível 14 e a campanha vai até 24. Estas quatro são a
+	## oposição dos trechos IV a VII, e as cores são o que separa os quatro
+	## lugares antes de qualquer desenho existir: areia clara, bronze esverdeado,
+	## ferrugem, brasa.
+	##
+	## O CONTORNO é empréstimo declarado, e a escolha foi pelo teto de três
+	## famílias por forma que `BalancoTests` cobra — não por acaso. Com estas
+	## quatro: ossada 2, colosso 2, monolito 3, alcateia 3. Nenhuma forma estoura,
+	## e nenhuma delas divide contorno com a família que mais aparece ao lado
+	## dela em campo (a Areia Cantante não pega "ossada", que é da Ossada da
+	## mesma necrópole, justamente para os dois não virarem o mesmo bicho).
+	"inimigo_areia_cantante": {
+		"corpo": Color(0.80, 0.72, 0.52), "borda": Color(0.96, 0.92, 0.74),
+		"olho": Color(0.46, 0.38, 0.22), "forma": "colosso", "esqueleto": "bruto"},
+	"inimigo_vigia_de_bronze": {
+		"corpo": Color(0.52, 0.44, 0.24), "borda": Color(0.86, 0.74, 0.36),
+		"olho": Color(0.98, 0.96, 0.78), "forma": "ossada", "esqueleto": "bicho"},
+	"inimigo_ferro_doente": {
+		"corpo": Color(0.46, 0.30, 0.22), "borda": Color(0.82, 0.52, 0.32),
+		"olho": Color(0.72, 0.94, 0.86), "forma": "monolito", "esqueleto": "bruto"},
+	"inimigo_forja_viva": {
+		"corpo": Color(0.30, 0.22, 0.22), "borda": Color(1.00, 0.56, 0.24),
+		"olho": Color(1.00, 0.86, 0.42), "forma": "alcateia", "esqueleto": "bicho"},
 }
 
 ## Postos do bestiário. Sai do NOME porque é só lá que ele existe: o `.tres`

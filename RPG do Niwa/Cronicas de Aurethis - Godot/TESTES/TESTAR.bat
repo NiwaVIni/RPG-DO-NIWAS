@@ -49,6 +49,7 @@ echo    [17] Desgaste: a anima nao volta cheia entre as lutas
 echo    [18] Mapa-mundi: as pernas andam, e indo para a esquerda ele APARECE
 echo    [19] Interiores: sombra sob os pes, e chao de pedra corrida
 echo    [20] Bau de equipamento: a linha de comandos nao fica mais cortada
+echo    [21] Tela de titulo: a arte do cliente, e o menu que nao mente
 echo.
 echo    CONFERENCIA
 echo    [13] As sete suites de teste                      (~15 min)
@@ -73,6 +74,7 @@ if "%OP%"=="11" goto CIDADE
 if "%OP%"=="12" goto CIDADES_FOTO
 if "%OP%"=="13" goto SUITES
 if "%OP%"=="14" goto MEDIDA
+if "%OP%"=="21" goto TITULO
 if "%OP%"=="15" goto APOIO
 if "%OP%"=="16" goto INTERIORES
 if "%OP%"=="17" goto DESGASTE
@@ -411,6 +413,28 @@ echo     Esc voltar") aparece INTEIRA. Antes ela ficava cortada pela borda de
 echo     baixo da tela, e voce nao tinha como saber que dava para trocar de
 echo     lugar com as setas;
 echo   - equipe uma armadura e troque de lugar varias vezes: nada trava.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:TITULO
+cls
+echo.
+echo   TELA DE TITULO (06/10). E a PRIMEIRA tela: o jogo abre nela.
+echo.
+echo   O QUE CONFERIR
+echo   - a arte que voce mandou esta la, e o nome do jogo e o subtitulo
+echo     "O Santuario do Luar" sao os PINTADOS na arte;
+echo   - o menu do canto de baixo NAO e o pintado na maquete. O pintado foi
+echo     apagado e um menu de verdade entrou no mesmo lugar, com a mesma cara;
+echo   - SEM partida salva: aparecem so "NOVO JOGO" e "SAIR". CONTINUAR nao
+echo     aparece, nem apagado. A maquete mostrava CONTINUAR sempre - e essa e
+echo     a mentira que a gente tirou da tela na rodada passada;
+echo   - COM partida salva: "CONTINUAR" entra na frente e ja vem escolhido;
+echo   - "OPCOES" nao entrou DE PROPOSITO: a tela de opcoes ainda nao existe,
+echo     e botao que nao leva a lugar nenhum e o mesmo defeito do avesso.
 echo.
 pause
 "%GODOT%" --path .

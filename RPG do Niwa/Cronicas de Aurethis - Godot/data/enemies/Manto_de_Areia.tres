@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Manto de Areia"
+family = "Areia Cantante"
+level = 15
+mhp = 190.0
+mmp = 39.0
+atk = 62.0
+def = 28.0
+mat = 20.0
+mdf = 36.0
+agi = 20.0
+luk = 10.0
+exp_reward = 17
+usa_item = "nao"

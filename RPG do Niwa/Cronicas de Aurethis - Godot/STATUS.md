@@ -35,6 +35,10 @@ Não se discutem mais; quem esbarrar nelas aplica.
 | As **faixas das masmorras vêm antes** do escalonamento híbrido; o híbrido usa piso 1,00 e taxa 0,01 quando for aprovado | proposta commitada, nada implementado |
 | **O desgaste é MÉDIO** (02/10/2026): HP e MP atravessam a porta da batalha e **metade do perdido volta** entre lutas, com acampamento entre masmorras. Medido: 60% de ânima e 91% de vida ao fim de seis lutas com curandeiro; 66% e 83% sem | nada implementado. Toca as SEIS restaurações de `UnitFactory` (124-125, 149-150, 268-269, 441, 476-477), o save (versão nova, com HP e MP por herói), o acampamento e a masmorra |
 | **`PROVISAO_POR_VITORIA` vai a ZERO** (02/10/2026): provisão só se compra | `ProgressoMundo.gd:44`, aplicado na linha 144. Liga a dificuldade ao dinheiro — o preço do Aure em cada cidade passa a ser botão de dificuldade, e a lista de lojas das 16 cidades ainda espera o cliente |
+| **Todos os 16 ficam com a comemoração NOVA** (06/10/2026), a arte entregue pelo Codex | `ArteImportada.VITORIA_DESENHADA`. O Mirim era o único com vitória desenhada própria, do pacote original dele; ela fica **aposentada por decisão**, não por descuido. Nenhuma exceção escrita para ele |
+| **A tela de título ganha a arte do cliente** (06/10/2026), entregue por ele direto ao setor SISTEMAS | `art/telas/titulo.png`, montada por `scripts/ui/TelaDeTitulo.gd`. A arte veio com o **menu pintado dentro** ("NOVO JOGO", "CONTINUAR", "OPÇÕES" na pedra). O menu pintado foi apagado da imagem e um menu de verdade entrou no mesmo canto: menu pintado mostraria "CONTINUAR" sem partida salva, que é a mesma mentira que saiu da tela em 02/10. A entrega original fica ao lado em `art/telas/titulo_origem.webp` — é a única cópia de onde se refaz. **"OPÇÕES" não entrou**: a tela de opções não existe, e botão que não leva a lugar nenhum é o defeito que a `Navegacao` existe para pegar, do avesso. Entra quando a tela existir. Há **reserva**: com a arte ausente a tela monta em rótulos de fonte e não quebra (conferido apontando a constante para um arquivo inexistente) |
+
+**Resíduo medido na tela de título (06/10, medida minha).** Apagar o menu pintado deixou um rastro fraco do dourado na linha de cima do primeiro item. Medido no canto esquerdo da captura `capturas/tres/8b_titulo_arte_sem_save.png`: a faixa do fantasma dá média 4,2/255 e pico 16,3/255, contra 2,0 e 3,8 de média nas faixas vizinhas limpas. A 1x — que é o que o jogador vê — **eu não enxergo nada**, e confirmei olhando a captura sem mexer no brilho. A 1,6x aparece um brilho morno, sem letra legível. A 3,2x dá para ver que ali houve texto. Fica registrado porque claro sobre fundo quase preto aparece mais do que a porcentagem sugere: se alguém jogar com o brilho alto e reclamar de uma mancha, é isto, e não defeito novo.
 
 ### Estrutura de setores, a partir de 30/09/2026
 
@@ -414,6 +418,14 @@ peças existe no kit. O conserto não é redesenhar: é acrescentar uma peça pr
 por ofício e exigir que toda sala leve pelo menos uma que só ela tem, cobrável por
 teste com a contagem acima como linha de base. **Espera o cliente.**
 
+*Meio caminho andado em 06/10:* o kit ganhou **doze peças de ofício** em
+`scripts/tactics3d/MoveisInterior.gd` (tear, rede, bigorna, forno, alambique, mó,
+bancada, tina, ervas, armas, sino, poço), registradas em `TIPOS`, no `montar` e
+numa constante `OFICIOS`. **Nenhuma das 38 salas referencia os tipos novos
+ainda, de propósito**: o kit cresceu e a tela está idêntica à de antes, então o
+commit não carrega nada pela metade. A outra metade — uma peça por sala, nenhuma
+peça em mais de quatro salas, cobrada por teste — é que espera o cliente.
+
 **O PADRÃO DAS TRÊS DE 02-03/10, que vale mais que os três consertos.** O tapete
 (sombra de contato coplanar com o chão), a sombra do baú (rodapé empurrado para
 fora da tela) e o espelho do mapa-múndi (`Rect2` de largura NEGATIVA não desenha,
@@ -549,8 +561,16 @@ animações que faltam, entregue.
 Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) ·
 aprovação do escalonamento híbrido, que só entra depois das faixas · decisão
 sobre interiores pintados · rostos dos 5 NPCs · as 5 folhas de corrida e os 5
-corpos de NPC com o Codex · se a vitória vai ser desenhada · o que fazer com
-`outputs/`.
+corpos de NPC com o Codex · o que fazer com `outputs/`.
+
+*(Saíram desta lista em 06/10: **se a vitória vai ser desenhada** — fechada, os
+16 ficam com a comemoração nova; e **se a tela de título ganha arte** — fechada,
+ele mandou a arte direto ao SISTEMAS.)*
+
+*(Também fechada em 06/10, pelo cliente, assim que levantei: **"O Santuário do
+Luar" é nome do JOGO**, não de capítulo. O subtítulo fica como está, pintado na
+arte e repetido no letreiro de reserva. Substituiu "um RPG tático", que era
+invenção do setor e não tinha origem em lugar nenhum.)*
 
 **Três decisões NOVAS, que o desgaste abriu (02-03/10):**
 

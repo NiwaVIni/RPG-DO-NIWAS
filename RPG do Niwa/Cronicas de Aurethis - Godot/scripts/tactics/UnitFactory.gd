@@ -53,6 +53,20 @@ const PASSO_DA_FAMILIA := {
 	"Rei Vespa": 5,
 	"Wyrm Branca": 5,
 	"Alcateia de Grahl": 6,
+
+	## As quatro do fim do jogo (02/10/2026). O passo separa os quatro trechos
+	## antes de qualquer outra coisa, pela mesma razão das dezesseis acima — e
+	## nenhuma delas repete o passo da família que vai aparecer ao lado dela:
+	##
+	##   Areia Cantante (IV) anda 3 ao lado da Ossada, que anda 4;
+	##   Vigia de Bronze (V) anda 4, gente de armadura, como os Salteadores;
+	##   Ferro Doente (VI) anda 2 — minério que se arrasta, e por isso tem o
+	##     tanque mais duro das vinte: quem é lento precisa valer a espera;
+	##   Forja Viva (VII) anda 5, a brasa que corre, no teto das não-chefes.
+	"Areia Cantante": 3,
+	"Vigia de Bronze": 4,
+	"Ferro Doente": 2,
+	"Forja Viva": 5,
 }
 
 ## Quem alcança de longe com o ATAQUE BÁSICO — não com a habilidade.
@@ -76,6 +90,12 @@ const ALCANCE_BASICO := {
 	"Wyrm Branca": 2,
 	"Mae Esporo": 3,
 	"Coroa Afogada": 3,
+
+	## O Vigia de Bronze atira porque a arma dele é a lança — "voa ou atira"
+	## continua sendo a régua, e lança é a segunda. As outras três linhagens
+	## novas brigam de perto e por isso NÃO estão aqui: o Ferro Doente anda 2 e
+	## alcance de longe por cima faria um bicho sem contrapartida nenhuma.
+	"Vigia de Bronze": 2,
 }
 
 

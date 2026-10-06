@@ -298,6 +298,18 @@ func _montar_luz() -> void:
 	var preenche := DirectionalLight3D.new()
 	preenche.rotation_degrees = Vector3(-28.0, 132.0, 0.0)
 	preenche.light_energy = 0.24
+	## A luz de preenchimento fica AZUL de proposito, e isto foi medido antes de
+	## ser mexido: em 03/10/2026 eu a esquentei para `(0.86, 0.80, 0.70)` por
+	## causa do calor que falta nas fotos do cliente, e a medicao da captura
+	## mostrou o preco — o calor da cidade subiu de +0,040 para +0,066, que e
+	## dentro da faixa da referencia, mas a SATURACAO subiu de 0,19 para 0,28,
+	## que e fora dela. A referencia e quente E dessaturada: o calor dela esta na
+	## LUZ e nao na superficie, e tingir o ambiente empurra toda superficie para
+	## o laranja junto.
+	##
+	## A cidade ja estava, de fato, na faixa certa nas duas medidas (+0,040 e
+	## 0,19 contra +0,04 a +0,09 e 0,19 a 0,20). Quem esta fria e a BATALHA,
+	## com -0,022, e a luz dela nao e montada aqui.
 	preenche.light_color = Color(0.68, 0.76, 0.94)
 	_mundo.add_child(preenche)
 

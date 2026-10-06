@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Arauto do Enxofre"
+family = "Vigia de Bronze"
+level = 19
+mhp = 320.0
+mmp = 42.0
+atk = 32.0
+def = 34.0
+mat = 82.0
+mdf = 36.0
+agi = 20.0
+luk = 14.0
+exp_reward = 26
+usa_item = "sim"
+papel = "magico"

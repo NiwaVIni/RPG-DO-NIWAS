@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Vidro Chorado"
+family = "Forja Viva"
+level = 24
+mhp = 135.0
+mmp = 36.0
+atk = 40.0
+def = 20.0
+mat = 56.0
+mdf = 20.0
+agi = 50.0
+luk = 30.0
+exp_reward = 94
+usa_item = "nao"
+papel = "raro"

@@ -414,15 +414,23 @@ const ARQUETIPO_DE_INIMIGO := {
 ## indistinguível de um esquecimento. Uma família que sumiu do mapa acima e uma
 ## família que nunca deveria estar nele produzem exatamente o mesmo silêncio.
 ##
-## Esta lista existe para a escolha ficar DITA. Está vazia hoje: as vinte e
-## quatro famílias têm folha, ainda que dezesseis delas por empréstimo. No dia
-## em que alguém quiser uma criatura só procedural, o nome entra aqui — e o
-## teste em `BalancoTests` cobra que toda família esteja num lugar ou no outro.
+## Esta lista existe para a escolha ficar DITA. No dia em que alguém quiser uma
+## criatura só procedural, o nome entra aqui — e o teste em `BalancoTests` cobra
+## que toda família esteja num lugar ou no outro.
 ##
 ## Eu tinha deixado este mapa fora daquele teste escrevendo "de propósito", que
 ## é a mesma frase que usei sobre o gerador pouco antes de descobrir que ninguém
 ## nunca tinha olhado para ele.
-const SO_GERADOR: Array[String] = []
+##
+## As QUATRO de 02/10/2026 são o primeiro uso real da lista, e estão aqui porque
+## o bestiário parava no nível 14 enquanto a campanha vai até 24: os trechos IV a
+## VII não tinham um único bicho que não fosse chefe. Vinte fichas novas
+## consertam a ficha; as vinte espécies de desenho são trabalho do dono do
+## gerador, e até elas existirem estas quatro rodam procedurais — DITO aqui, em
+## vez de virar um silêncio na tela que ninguém sabe se é escolha ou esquecimento.
+const SO_GERADOR: Array[String] = [
+	"Areia Cantante", "Vigia de Bronze", "Ferro Doente", "Forja Viva",
+]
 
 ## --- As colunas da folha ------------------------------------------------------
 ##
@@ -628,6 +636,18 @@ const CAMINHADA_DE_MORADOR := {
 ## si mesmo), ajoelhar e levantar (não há evento de quase-queda nem de reviver),
 ## o quarto quadro da corrida (o ciclo tem três poses) e a linha ESQUERDA.
 const LINHA_DA_VISTA := {"frente": 0, "perfil": 2, "costas": 3}
+## Uma pose autoral de vitória por herói (05/10/2026). As células 600 ficam
+## em `art/importado/` para usar o mesmo carregamento e o mesmo tamanho das
+## demais poses. A comemoração é frontal de propósito: o desenho é uma pose
+## única, feita para ser lida no pódio independentemente do lado da batalha.
+const VITORIA_DESENHADA := {
+	"alan_final": 600, "bill_final": 600, "bradesko_final": 600,
+	"gabideus_final": 600, "juka_final": 600, "kobbin_final": 600,
+	"leo_final": 600, "lu_final": 600, "lucca_invocador_v2": 600,
+	"mv_final": 600, "niwa_final": 600, "reger_final": 600,
+	"ronin_hd_v2": 600, "thauan_final": 600, "tico_final": 600,
+	"mirim_alquimista": 600,
+}
 const FOLHA_COMPLETA := {
 	"mirim_alquimista": {
 		"parado": [2, 0], "parado2": [2, 0, "respiro"],
@@ -1034,6 +1054,17 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 		if ResourceLoader.exists(pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, do_ciclo]):
 			return {"coluna": do_ciclo, "derivada": ""}
 		return vazio
+	## Vitória desenhada ganha da pose antiga de frente e da folha completa do
+	## Mirim; `vitoria_b` usa a derivada de respiro da mesma arte.
+	##
+	## A derivada é o conserto de 06/10/2026: a entrega devolvia a MESMA célula
+	## para as duas poses, e o pódio dos dezesseis alterna justamente
+	## `vitoria` e `vitoria_b` — dois nomes, um desenho, e o vencedor volta a
+	## ficar congelado na tela de vitória. O comentário acima já descrevia o
+	## respiro antes de o código fazê-lo.
+	if VITORIA_DESENHADA.has(arquetipo) and pose in ["vitoria", "vitoria_b"]:
+		return {"coluna": int(VITORIA_DESENHADA[arquetipo]),
+			"derivada": "respiro" if pose == "vitoria_b" else ""}
 	## Herói de folha completa: o quadro desenhado da própria pose, na própria
 	## vista. Nenhum recuo e nenhuma derivada além das escritas na tabela.
 	if FOLHA_COMPLETA.has(arquetipo) and LINHA_DA_VISTA.has(vista):

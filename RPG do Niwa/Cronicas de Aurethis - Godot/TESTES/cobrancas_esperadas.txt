@@ -1,11 +1,13 @@
 rem Marca do ultimo FECHAMENTO, escrita pelo diretor. O TESTAR.bat compara
 rem com ela e grita quando um total CAI: total que cai com zero falhas nao e
 rem teste a menos, e arquivo que nao compila levando o bloco inteiro junto.
-rem Fechamento de 03/10/2026, arvore parada: 1668 cobrancas, zero falhas.
-CenariosTests=535
-TacticsTests=503
+rem Fechamento de 06/10/2026, arvore parada: 1683 cobrancas, zero falhas,
+rem as sete suites com saida 0. Nenhum total caiu; subiram tres:
+rem Cenarios 535->536, Tactics 503->508, Balanco 144->153.
+CenariosTests=536
+TacticsTests=508
 ProgressionTests=375
-BalancoTests=144
+BalancoTests=153
 Tests=37
 InvocacoesTests=56
 AnimacoesTests=18

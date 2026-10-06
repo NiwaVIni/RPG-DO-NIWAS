@@ -320,6 +320,69 @@ const POR_FAMILIA := {
 		"poder": 1.30, "fx": "gelo", "cor": Color(0.86, 0.96, 1.00),
 		"condicao": "lentidao",
 	},
+
+	## --- As quatro linhagens do fim do jogo (02/10/2026) ---------------------
+	##
+	## O bestiário parava no nível 14 e a campanha vai até 24: dos sete trechos,
+	## quatro não tinham um único bicho que não fosse chefe. Estas quatro famílias
+	## são a oposição dos trechos IV a VII, e cada uma precisa de DUAS
+	## habilidades, porque é isso que `BalancoTests` cobra de toda família — o
+	## golpe e o par.
+	##
+	## Cada truque aqui foi escolhido por uma pergunta que o trecho ainda não
+	## fazia ao jogador. Repetir pergunta é pior que não ter truque: o bestiário
+	## de hoje já cobra veneno, fragilidade, lentidão e silêncio, então o que
+	## estas quatro acrescentam é ONDE e QUANDO, não uma condição nova.
+
+	## Areia Cantante: a areia canta e cega. É o primeiro bicho do jogo que
+	## ataca a MIRA do grupo em área — a cegueira só existia no Brilho de Fuga do
+	## raro, que é um bicho que o jogador quase nunca deixa agir.
+	"Areia Cantante": {
+		"id": "canto_de_areia", "elemento": Elements.TERRA, "recarga": 2,
+		"nome": "Canto de Areia",
+		"descricao": "A duna respira, e o grão chega antes do som.",
+		"custo_mp": 11.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.95, "fx": "terra", "cor": Color(0.90, 0.82, 0.56),
+		"condicao": "cegueira",
+	},
+
+	## Vigia de Bronze: a ordem que ainda guarda os terraços. Gente de armadura,
+	## lança na mão — e por isso é a única das quatro que alcança de longe com o
+	## ataque básico (ver `UnitFactory.ALCANCE_BASICO`).
+	"Vigia de Bronze": {
+		"id": "lanca_de_sol", "elemento": Elements.LUZ, "recarga": 1,
+		"nome": "Lança de Sol",
+		"descricao": "O ferro pega o sol de cima e entrega embaixo.",
+		"custo_mp": 8.0, "alcance_min": 1, "alcance_max": 2,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.25, "fx": "impacto", "cor": Color(0.96, 0.84, 0.44),
+	},
+
+	## Ferro Doente: minério que corroeu até se mexer. Alcance 2-3 com o segundo
+	## mais lento passo do bestiário (2) é de propósito: ele não alcança ninguém
+	## andando, então o que ele tem é a lasca.
+	"Ferro Doente": {
+		"id": "esquirola", "elemento": Elements.FISICO, "recarga": 1,
+		"nome": "Esquírola",
+		"descricao": "Solta um naco do próprio óxido e deixa ele voar.",
+		"custo_mp": 7.0, "alcance_min": 2, "alcance_max": 3,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.10, "fx": "corte", "cor": Color(0.80, 0.50, 0.30),
+	},
+
+	## Forja Viva: o que nasceu dentro das fornalhas. Queimadura em área, que é
+	## a única condição de DANO que o bestiário nunca pendurou — o veneno do
+	## Trapaceiro era a única, e em alvo único.
+	"Forja Viva": {
+		"id": "baforada", "elemento": Elements.BRASA, "recarga": 2,
+		"nome": "Baforada",
+		"descricao": "Abre a boca e o ar em volta pega.",
+		"custo_mp": 12.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 1.00, "fx": "chama", "cor": Color(1.00, 0.58, 0.26),
+		"condicao": "queimadura",
+	},
 }
 
 
@@ -585,6 +648,66 @@ const SEGUNDO := {
 		"custo_mp": 12.0, "alcance_min": 0, "alcance_max": 0,
 		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
 		"poder": 1.10, "fx": "impacto", "cor": Color(0.92, 0.96, 1.00),
+	},
+
+	## --- O par das quatro linhagens do fim do jogo (02/10/2026) --------------
+	##
+	## A regra do par, aqui, é a mesma que vale para as vinte e quatro de cima: o
+	## primeiro truque é o que o bicho faz de longe ou em área, e o SEGUNDO é o
+	## que ele faz quando a distância muda. Uma família com um truque só se
+	## resolve com uma posição, e o jogador aprende o encontro na primeira vez.
+
+	## A areia canta de longe; de perto, ela ATOLA. É a única punição de movimento
+	## do bestiário que não é gelo — e importa que não seja, porque o trecho IV é
+	## deserto e o jogador chega nele sem nada preparado para frio.
+	"Areia Cantante": {
+		"id": "atolo", "elemento": Elements.TERRA, "recarga": 3,
+		"nome": "Atolo",
+		"descricao": "O chão cede devagar, e a perna fica.",
+		"custo_mp": 13.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "fisico",
+		"poder": 0.70, "fx": "terra", "cor": Color(0.84, 0.74, 0.50),
+		"condicao": "lentidao",
+	},
+
+	## O Vigia perfura com a lança; recuado, ele solta o FUMO. O veneno aqui é
+	## enxofre, não lâmina suja: é a mesma condição com outra causa, e é a
+	## primeira vez que ela chega em ÁREA — o Bote Torto do Trapaceiro é em alvo
+	## único, e por isso o grupo aprendeu a tratá-lo como azar de um corpo só.
+	"Vigia de Bronze": {
+		"id": "fumo_de_enxofre", "elemento": Elements.BRASA, "recarga": 3,
+		"nome": "Fumo de Enxofre",
+		"descricao": "Abre o frasco contra o vento e deixa descer.",
+		"custo_mp": 14.0, "alcance_min": 1, "alcance_max": 3,
+		"forma": "losango", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.80, "fx": "chama", "cor": Color(0.90, 0.88, 0.40),
+		"condicao": "veneno",
+	},
+
+	## O Ferro lasca de longe; parado, ele FLORESCE. Cruz em volta de si mesmo,
+	## como o Derrame do Geleiforme, mas com fragilidade em vez de frio: quem
+	## encosta num bloco de óxido sai com a guarda comida.
+	"Ferro Doente": {
+		"id": "ferrugem_viva", "elemento": Elements.TERRA, "recarga": 3,
+		"nome": "Ferrugem Viva",
+		"descricao": "A crosta abre em volta e procura metal para comer.",
+		"custo_mp": 13.0, "alcance_min": 0, "alcance_max": 0,
+		"forma": "cruz", "tamanho": 1, "alvo": "tile", "tipo": "magico",
+		"poder": 0.75, "fx": "terra", "cor": Color(0.78, 0.46, 0.26),
+		"condicao": "fragilidade",
+	},
+
+	## A Forja bafora de longe; colada, ela ENCOSTA o vidro quente. É o maior
+	## poder de alvo único das oito habilidades novas (1,40) e cobra o preço
+	## certo por isso: alcance 1, nenhuma folga.
+	"Forja Viva": {
+		"id": "vidro_quente", "elemento": Elements.BRASA, "recarga": 2,
+		"nome": "Vidro Quente",
+		"descricao": "Encosta o que ainda está mole e deixa esfriar em cima.",
+		"custo_mp": 10.0, "alcance_min": 1, "alcance_max": 1,
+		"forma": "unico", "tamanho": 1, "alvo": "inimigo", "tipo": "fisico",
+		"poder": 1.40, "fx": "chama", "cor": Color(1.00, 0.72, 0.38),
+		"condicao": "queimadura",
 	},
 }
 

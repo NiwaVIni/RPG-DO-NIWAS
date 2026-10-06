@@ -36,14 +36,31 @@ extends RefCounted
 ## porque é por onde o jogo começa. Exatamente uma tela pode ser raiz, e o
 ## teste cobra isso — duas raízes significa que uma delas está órfã e ninguém
 ## percebeu.
+##
+## ## A raiz mudou em 03/10/2026
+##
+## Era o `TacticsHUD`: o jogo abria DENTRO de uma batalha, com a interface de
+## combate montada e o acampamento por cima. Quem abria o executável pela
+## primeira vez não via o nome do jogo nem sabia se havia partida salva.
+##
+## Agora a raiz é a `TelaDeTitulo`, e as duas rotas que dependiam disso foram
+## corrigidas junto: o acampamento vem do título, e o `TacticsHUD` vem da
+## PREPARAÇÃO — que é de onde ele sempre veio de verdade, porque é confirmar
+## quem entra em campo que monta a batalha. A tabela antiga dizia que o
+## acampamento vinha do combate, o que descrevia a ordem em que as telas foram
+## escritas e não a ordem em que o jogador as encontra.
 const ROTAS := {
-	"TacticsHUD": {
-		"de": "", "como": "o combate começa",
-		"porta": "TacticsScene._iniciar_batalha",
+	"TelaDeTitulo": {
+		"de": "", "como": "o jogo abre",
+		"porta": "TacticsScene._abrir_titulo",
 	},
 	"CampScreen": {
-		"de": "TacticsHUD", "como": "termina a batalha, ou abre o acampamento",
-		"porta": "TacticsScene._voltar_ao_acampamento",
+		"de": "TelaDeTitulo", "como": "“Continuar” ou “Novo jogo”",
+		"porta": "TacticsScene._ao_escolher_no_titulo",
+	},
+	"TacticsHUD": {
+		"de": "BattlePrepScreen", "como": "confirmar quem vai para a batalha",
+		"porta": "TacticsScene._ao_confirmar_preparacao",
 	},
 	"ProgressionScreen": {
 		"de": "CampScreen", "como": "botão “Rede de habilidades”",

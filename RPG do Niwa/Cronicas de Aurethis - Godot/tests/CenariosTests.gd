@@ -2304,6 +2304,39 @@ func _teste_a_rua_da_foto() -> void:
 					calcada_solta.append("%s (%d, %d)" % [id, x, y])
 				elif ch == "," and predio:
 					calcamento_colado.append("%s (%d, %d)" % [id, x, y])
+	## A AGUA DE UM POVOADO E MAIS ESCURA QUE O CHAO DELE.
+	##
+	## Medido no canal da foto do cliente (03/10/2026): a agua dele esta em 0,17
+	## de luz contra 0,43 do calcamento ao lado. A saturacao alta que ela tem so
+	## funciona porque o VALOR e baixo — clara, a mesma cor vira neon.
+	##
+	## E era o que acontecia aqui: medida sozinha, a faixa d agua das Docas de
+	## Selane dava 0,64 de saturacao e -0,235 de calor DENTRO de uma cidade que,
+	## fora ela, ja estava na faixa da referencia nas duas medidas. Um objeto so
+	## gritando numa cena inteira certa — e o olho vai nele antes de ir em quem
+	## anda.
+	##
+	## A cobranca e so dos biomas que algum POVOADO mostra, e nao de todos: ha
+	## biomas em que a poca clara e o assunto (o gelo, a salina, a lava da
+	## caldeira), e ali ela esta certa.
+	var agua_clara: Array[String] = []
+	for id5: String in Vilas.ordem():
+		var tem_agua := false
+		for linha: String in (Vilas.obter(id5)["mapa"] as Array):
+			if linha.contains("~"):
+				tem_agua = true
+				break
+		if not tem_agua:
+			continue
+		var bio: Dictionary = TerrainBuilder.BIOMAS.get(Vilas.bioma(id5), {})
+		var crista: Color = bio.get("agua_b", Color.BLACK)
+		var chao2: Color = bio.get("laje", Color.WHITE)
+		if crista.v >= chao2.v:
+			agua_clara.append("%s (%s: agua %.2f, chao %.2f)" % [
+				id5, Vilas.bioma(id5), crista.v, chao2.v])
+	_ok(agua_clara.is_empty(),
+		"a agua de povoado e mais escura que o chao dele%s" % _poucos(agua_clara))
+
 	_ok(calcada_solta.is_empty(), "toda calcada encosta num predio%s" % _poucos(calcada_solta))
 	_ok(calcamento_colado.is_empty(), "e o calcamento fica no meio da rua%s" % _poucos(calcamento_colado))
 

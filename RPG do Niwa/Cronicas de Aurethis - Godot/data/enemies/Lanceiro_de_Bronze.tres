@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Lanceiro de Bronze"
+family = "Vigia de Bronze"
+level = 17
+mhp = 205.0
+mmp = 42.0
+atk = 70.0
+def = 32.0
+mat = 22.0
+mdf = 34.0
+agi = 24.0
+luk = 14.0
+exp_reward = 20
+usa_item = "sim"

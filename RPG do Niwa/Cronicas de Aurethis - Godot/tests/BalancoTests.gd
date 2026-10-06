@@ -177,6 +177,28 @@ func _teste_recompensa_bate_com_a_formula() -> void:
 	_ok(sem_paga.is_empty(), "ninguém vale zero%s" % (
 		"" if sem_paga.is_empty() else " — " + ", ".join(sem_paga)))
 
+	## E o MP também, que é a metade desta régua que ninguém estava cobrando.
+	##
+	## Descoberto em 06/10/2026: rodar `AfinarBestiario` regravou o `mmp` de 39
+	## das 60 fichas antigas. Nunca a EXP — só o MP. Elas estavam desafinadas
+	## havia tempo e **nenhum teste podia pegar**, porque
+	## `UnitFactory.do_inimigo` faz `max_mp = maxf(ed.mmp, Bestiario.mp_de(ed))`:
+	## o motor já usava o maior dos dois, então o arquivo mentia sem machucar
+	## ninguém, e a mentira era invisível de fora.
+	##
+	## É o "ficha montada não é o `.tres`" pelo avesso: ali a unidade montada
+	## tinha mais verdade que a tabela, e aqui o motor CORRIGIA a tabela em
+	## silêncio. As duas vezes o defeito foi o mesmo — cobrar no lugar onde a
+	## resposta já estava consertada.
+	var mp_torto: Array[String] = []
+	for ed: EnemyData in _fichas:
+		var mp_esperado := Bestiario.mp_de(ed)
+		if not is_equal_approx(ed.mmp, mp_esperado):
+			mp_torto.append("%s (%d, devia ser %d)" % [
+				ed.enemy_name, int(ed.mmp), int(mp_esperado)])
+	_ok(mp_torto.is_empty(), "e todo .tres bate com `Bestiario.mp_de`%s" % (
+		"" if mp_torto.is_empty() else " — " + ", ".join(mp_torto)))
+
 
 func _teste_ninguem_e_invulneravel() -> void:
 	print("\n[ninguém é parede pelos dois lados]")

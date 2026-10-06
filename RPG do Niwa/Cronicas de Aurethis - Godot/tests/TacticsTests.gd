@@ -3305,13 +3305,29 @@ func _teste_arte_importada() -> void:
 	_ok(sem_arte.is_empty(), "os dezesseis do elenco têm arte desenhada%s" % (
 		"" if sem_arte.is_empty() else " — faltam: " + ", ".join(sem_arte)))
 
-	## As OITO famílias do bestiário estão cobertas. Nenhum bicho fica gerado.
+	## Toda família do bestiário diz onde está o desenho dela: folha por família,
+	## ou `SO_GERADOR` — e não existe terceira resposta.
+	##
+	## Era "as OITO famílias estão cobertas, nenhum bicho fica gerado", e isso
+	## deixou de ser verdade em 02/10/2026, quando quatro linhagens novas entraram
+	## sem espécie desenhada. A cobrança não afrouxou: ela virou a pergunta certa.
+	## Família fora das DUAS listas continua reprovando, que é o defeito real —
+	## uma família sem desenho e sem escolha escrita produzem o mesmo silêncio.
 	var descobertas: Array[String] = []
+	var nas_duas: Array[String] = []
 	for fam in TacticalSkillbook.POR_FAMILIA.keys():
-		if not ArteImportada.ARQUETIPO_DE_FAMILIA.has(String(fam)):
+		var tem_folha := ArteImportada.ARQUETIPO_DE_FAMILIA.has(String(fam))
+		var procedural: bool = String(fam) in ArteImportada.SO_GERADOR
+		if not tem_folha and not procedural:
 			descobertas.append(String(fam))
-	_ok(descobertas.is_empty(), "as oito famílias têm desenho%s" % (
+		elif tem_folha and procedural:
+			nas_duas.append(String(fam))
+	_ok(descobertas.is_empty(), "toda família diz onde está o desenho dela%s" % (
 		"" if descobertas.is_empty() else " — " + ", ".join(descobertas)))
+	## E ninguém responde as duas coisas: com folha E em `SO_GERADOR`, a escolha
+	## escrita passa a mentir, e é ela que alguém vai ler para decidir.
+	_ok(nas_duas.is_empty(), "e nenhuma responde as duas%s" % (
+		"" if nas_duas.is_empty() else " — " + ", ".join(nas_duas)))
 
 	## Toda pose do gerador tem entrada no mapa: uma pose de fora cairia no
 	## boneco gerado no meio de uma animação desenhada, e o personagem trocaria
@@ -5380,6 +5396,37 @@ const CELULAS_DO_BICHO := [0, 1, 2, 3, 4, 5, 6, 7, 8,
 	380, 382, 383]
 
 
+## As vinte fichas de 02/10/2026 que ainda NÃO têm espécie desenhada.
+##
+## Por que a lista existe, e por que ela é uma lista e não um número: o
+## bestiário parava no nível 14 enquanto a campanha vai até 24 — dos sete
+## trechos, QUATRO não tinham um único bicho que não fosse chefe. As fichas
+## entraram primeiro porque é delas que depende a dificuldade; as vinte espécies
+## de desenho são do dono do gerador, e saem numa rodada própria.
+##
+## Sem esta lista, o teste abaixo reprovava pelo motivo ERRADO: as vinte cairiam
+## na conta de `chefes` (o critério ali é estar em `ARQUETIPO_DE_INIMIGO`, não
+## ser chefe) e a suíte diria "28 chefes", que é mentira sobre o que aconteceu.
+##
+## **Esta lista é dívida, e tem de encolher a zero.** Três asserções no teste
+## cuidam de que ela não possa mentir: nome que sobra, nome nas duas tabelas, e
+## a soma com o total de fichas.
+const ESPERANDO_FOLHA := [
+	## Trecho IV — Areias (15 a 18)
+	"Manto de Areia", "Garganta de Duna", "Serpe de Areia", "Dorso de Gesso",
+	"Ossada Lacrada",
+	## Trecho V — Bronze (17 a 20)
+	"Lanceiro de Bronze", "Fundidor Cego", "Arauto do Enxofre",
+	"Boticario de Enxofre", "Wyrm de Enxofre",
+	## Trecho VI — Geleira (19 a 22)
+	"Nodulo de Ferrugem", "Agulha de Mina", "Pustula de Oxido", "Bigorna Cega",
+	"Guardiao de Veio",
+	## Trecho VII — Fim (22 a 24)
+	"Borralho Andante", "Fagulha Tecida", "Boca de Fornalha", "Vidro Chorado",
+	"Geleiforme Nutriz",
+]
+
+
 ## Toda ficha de inimigo COMUM chega ao campo com a folha dela, e nenhum chefe
 ## foi arrastado junto.
 ##
@@ -5393,21 +5440,56 @@ func _teste_todo_inimigo_comum_tem_folha_propria() -> void:
 	var sem: Array[String] = []
 	var comuns := 0
 	var chefes := 0
+	var esperando := 0
+	var fichas := 0
+	var nomes := {}
 	for arquivo: String in _fichas_de_inimigo():
 		var ed := load(UnitFactory.ENEMY_DIR + arquivo) as EnemyData
 		if ed == null:
 			continue
+		fichas += 1
+		nomes[ed.enemy_name] = true
 		var u := UnitFactory.do_inimigo(ed)
 		var arq := ArteImportada.arquetipo_de(u)
-		if ArteImportada.ARQUETIPO_DE_INIMIGO.has(ed.enemy_name):
+		if ESPERANDO_FOLHA.has(ed.enemy_name):
+			esperando += 1
+		elif ArteImportada.ARQUETIPO_DE_INIMIGO.has(ed.enemy_name):
 			comuns += 1
 			if not arq.begins_with(ArteImportada.PREFIXO_BICHO):
 				sem.append("%s caiu em '%s'" % [ed.enemy_name, arq])
 		else:
 			chefes += 1
-	_ok(sem.is_empty() and comuns == 52 and chefes == 8,
-		"52 inimigos comuns com folha própria e 8 chefes de fora (comuns %d, chefes %d)%s"
-		% [comuns, chefes, "" if sem.is_empty() else " — " + ", ".join(sem)])
+	_ok(sem.is_empty() and comuns == 52 and chefes == 8 and esperando == 20,
+		"52 comuns com folha, 8 chefes de fora e 20 esperando (comuns %d, chefes %d, esperando %d)%s"
+		% [comuns, chefes, esperando, "" if sem.is_empty() else " — " + ", ".join(sem)])
+
+	## E as três frestas que uma lista de dívida abre, cobradas aqui porque é
+	## aqui que elas se fecham.
+
+	## 1. NOME QUE SOBRA. Ficha renomeada ou apagada deixa o nome na lista para
+	## sempre, e a dívida passa a falar de um bicho que não existe.
+	var fantasmas: Array[String] = []
+	for nome: String in ESPERANDO_FOLHA:
+		if not nomes.has(nome):
+			fantasmas.append(nome)
+	_ok(fantasmas.is_empty(), "toda espera é de uma ficha que existe%s" % (
+		"" if fantasmas.is_empty() else " — sobra: " + ", ".join(fantasmas)))
+
+	## 2. NOME EM DOIS LUGARES. No dia em que a arte sair, quem ficar nas duas
+	## tabelas nunca sai da lista — a dívida pararia de encolher em silêncio.
+	var nos_dois: Array[String] = []
+	for nome2: String in ESPERANDO_FOLHA:
+		if ArteImportada.ARQUETIPO_DE_INIMIGO.has(nome2):
+			nos_dois.append(nome2)
+	_ok(nos_dois.is_empty(), "e ninguém espera folha tendo folha%s" % (
+		"" if nos_dois.is_empty() else " — nos dois: " + ", ".join(nos_dois)))
+
+	## 3. A SOMA. É esta que impede uma ficha de escapar de classificação: dois
+	## números fixos deixam o resto invisível, três listas que têm de somar o
+	## total não deixam.
+	_ok(comuns + esperando + chefes == fichas,
+		"e as três listas somam o bestiário inteiro: %d + %d + %d = %d de %d" % [
+			comuns, esperando, chefes, comuns + esperando + chefes, fichas])
 
 
 ## As 21 células de cada espécie existem, têm 320 linhas e pisam na linha 304.
@@ -5541,9 +5623,24 @@ func _teste_os_chefes_continuam_na_folha_desenhada() -> void:
 [os chefes continuam na folha desenhada]")
 	var errados: Array[String] = []
 	var achados := 0
+	var vazios: Array[String] = []
 	for arquivo: String in _fichas_de_inimigo():
 		var ed := load(UnitFactory.ENEMY_DIR + arquivo) as EnemyData
 		if ed == null or ArteImportada.ARQUETIPO_DE_INIMIGO.has(ed.enemy_name):
+			continue
+		## Quem espera folha (02/10/2026) não é chefe, e o que se cobra dele é a
+		## coisa que de fato pode dar errado: ele NÃO PODE cair numa folha
+		## `bicho_*`, porque aquela folha é de uma espécie — vestir o corpo de
+		## outro bicho é exatamente o defeito que o bestiário tinha antes.
+		##
+		## Cair no empréstimo da FAMÍLIA é correto e desejado para as quatro que
+		## entraram em famílias conhecidas: uma Ossada nova parece uma Ossada até
+		## ter desenho próprio. As dezesseis de famílias novas caem no gerador, e
+		## a asserção da soma, lá acima, é quem garante que as vinte estão aqui.
+		if ESPERANDO_FOLHA.has(ed.enemy_name):
+			var meu := ArteImportada.arquetipo_de(UnitFactory.do_inimigo(ed))
+			if meu.begins_with(ArteImportada.PREFIXO_BICHO):
+				vazios.append("%s vestiu '%s'" % [ed.enemy_name, meu])
 			continue
 		achados += 1
 		var arq := ArteImportada.arquetipo_de(UnitFactory.do_inimigo(ed))
@@ -5554,6 +5651,27 @@ func _teste_os_chefes_continuam_na_folha_desenhada() -> void:
 	_ok(errados.is_empty() and achados == 8,
 		"os 8 chefes seguem nas folhas mons_* (achados %d)%s" % [achados,
 			"" if errados.is_empty() else " — " + ", ".join(errados)])
+	## E a outra metade da mesma pergunta: ninguém que espera folha está usando a
+	## folha de uma ESPÉCIE que não é dele.
+	##
+	## ESTA COBRANÇA NÃO É VERIFICÁVEL POR FORA — leia antes de tentar.
+	##
+	## Tentei verificá-la plantando "Wyrm Comum" em `ESPERANDO_FOLHA`, contando
+	## que ele caísse em `bicho_wyrm`. Não cai: o laço acima pula quem está em
+	## `ARQUETIPO_DE_INIMIGO` ANTES de chegar neste ramo. E como **todo valor de
+	## `ARQUETIPO_DE_FAMILIA` começa com `mons_`**, nenhuma ficha em espera
+	## consegue resolver para um `bicho_*` sem que alguém plante dentro do próprio
+	## `ArteImportada.gd`.
+	##
+	## Verificada em 06/10/2026 trocando `"Wyrms": "mons_morcego"` por
+	## `"bicho_wyrm"` naquele arquivo, com janela combinada. Quem for refazer: é
+	## esse o único caminho, e descobrir isso custou uma corrida inteira.
+	##
+	## E o jeito como eu descobri vale mais que o caso: a reversão que eu contava
+	## para esta cobrança **não apareceu na lista de falhas**, e fui ver por quê em
+	## vez de dar por verificada. Ausência de falha esperada é sinal, não silêncio.
+	_ok(vazios.is_empty(), "e ninguém que espera folha veste corpo de outro bicho%s" % (
+		"" if vazios.is_empty() else " — " + ", ".join(vazios)))
 
 
 ## Nenhum bicho encosta na borda lateral da célula (DIRETOR, 18/09/2026).

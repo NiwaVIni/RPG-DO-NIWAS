@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Fagulha Tecida"
+family = "Forja Viva"
+level = 22
+mhp = 230.0
+mmp = 36.0
+atk = 88.0
+def = 28.0
+mat = 30.0
+mdf = 30.0
+agi = 46.0
+luk = 16.0
+exp_reward = 28
+usa_item = "nao"
+papel = "rapido"

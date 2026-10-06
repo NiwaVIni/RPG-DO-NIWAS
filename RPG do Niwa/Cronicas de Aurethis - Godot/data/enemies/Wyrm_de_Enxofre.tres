@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Wyrm de Enxofre"
+family = "Wyrms"
+level = 20
+mhp = 205.0
+mmp = 42.0
+atk = 84.0
+def = 30.0
+mat = 30.0
+mdf = 34.0
+agi = 42.0
+luk = 16.0
+exp_reward = 26
+usa_item = "nao"
+papel = "rapido"

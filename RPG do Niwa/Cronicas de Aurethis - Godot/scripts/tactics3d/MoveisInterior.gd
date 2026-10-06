@@ -55,7 +55,36 @@ const UV := Rect2(0.02, 0.02, 0.96, 0.96)
 const TIPOS := ["armario", "mesa", "barril", "vaso", "cesto", "banco", "cama", "arca",
 	"trono", "mesa_comprida",
 	## O kit da loja, de 30/09/2026. Ver a seção deles mais abaixo.
-	"estante_alta", "caixotes", "balcao", "tonel", "sacaria"]
+	"estante_alta", "caixotes", "balcao", "tonel", "sacaria",
+	## As PEÇAS DE OFÍCIO, de 06/10/2026. Ver a seção delas mais abaixo.
+	"tear", "rede", "bigorna", "forno", "alambique", "mo", "bancada", "tina",
+	"ervas", "armas", "sino", "poco"]
+
+## As peças de OFÍCIO: as que dizem o que se faz naquele cômodo.
+##
+## Elas existem por uma conta, e a conta é feia. Em 03/10/2026 eu contei o que
+## havia nas 38 salas depois de adensá-las: 22 tipos de peça, **seis deles
+## presentes em TODAS as 38** (arca, barril, caixote, saco, janela, aviso), 18
+## vocabulários distintos para 38 salas — e **uma única sala, em 38, com um
+## objeto que só ela tem**. Era o Armazém, e o objeto era o balcão: justamente
+## a sala que eu escrevi à mão antes de o gerador assumir as outras trinta e
+## sete.
+##
+## O Diretor tinha lido isso com o olho, nas nove miniaturas lado a lado, antes
+## de eu contar — "se eu apagasse as legendas, não saberia dizer qual é a
+## taberna e qual é a botica". A contagem só deu nome ao que ele já via.
+##
+## A causa foi minha e é simples: o adensamento preenchia por três listas de
+## tema — comércio, casa, oficina — e as três compartilhavam quase todas as
+## entradas. "Tema" acabou não separando nada. A taberna não tinha caneca, a
+## botica não tinha frasco e a serraria não tinha tora porque **nenhuma dessas
+## peças existia no kit**.
+##
+## O conserto não é redesenhar sala nenhuma: é dar a cada ofício uma peça de
+## SILHUETA própria — que se reconheça de longe, no tamanho em que o jogo é
+## visto — e cobrar por teste que toda sala leve ao menos uma.
+const OFICIOS := ["tear", "rede", "bigorna", "forno", "alambique", "mo",
+	"bancada", "tina", "ervas", "armas", "sino", "poco", "balcao"]
 
 ## As peças ALTAS: as que passam da cabeça de quem anda.
 ##
@@ -93,6 +122,18 @@ static func montar(tipo: String, b: Dictionary) -> Node3D:
 		"balcao": _balcao(no, b)
 		"tonel": _tonel(no, b)
 		"sacaria": _sacaria(no, b)
+		"tear": _tear(no, b)
+		"rede": _rede(no, b)
+		"bigorna": _bigorna(no, b)
+		"forno": _forno(no, b)
+		"alambique": _alambique(no, b)
+		"mo": _mo(no, b)
+		"bancada": _bancada(no, b)
+		"tina": _tina(no, b)
+		"ervas": _ervas(no, b)
+		"armas": _armas(no, b)
+		"sino": _sino(no, b)
+		"poco": _poco(no, b)
 		_: _arca(no, b)
 	return no
 
@@ -725,6 +766,357 @@ static func _sacaria(no: Node3D, b: Dictionary) -> void:
 		LowPoly.caixa(st, p + Vector3(0.0, t.y + 0.03, 0.0),
 			Vector3(t.x * 0.26, 0.08, t.z * 0.26), UV, c.lightened(0.14))
 	_peca(no, st, RetroTexture.material(RetroTexture.laje(39, c)), "Sacos")
+
+
+## --- As peças de ofício: 06/10/2026 -------------------------------------
+##
+## Doze peças, uma família de silhuetas. O que cada uma tem de resolver não é
+## "parecer um tear" de perto: é **não ser confundida com um caixote** a quinze
+## metros, que é a distância em que o jogo é visto. Por isso cada uma foi
+## desenhada contra uma pergunta só — o que esta peça tem que nenhuma outra do
+## kit tem?
+##
+##   tear      um quadro ALTO e VAZADO, com fio no meio
+##   rede      pano que PENDURA e cai em curva
+##   bigorna   massa pequena e pesada em cima de um cepo
+##   forno     cúpula com uma BOCA preta
+##   alambique pança redonda com PESCOÇO torto
+##   mo        disco grande DEITADO, de pedra
+##   bancada   tampo com ferramenta PENDURADA por cima
+##   tina      bacia larga e RASA, com água
+##   ervas     maços pendurados de cabeça para baixo numa vara
+##   armas     hastes VERTICAIS em feixe
+##   sino      um corpo pendurado dentro de um pórtico
+##   poco      anel de pedra com arco e balde
+##
+## Nenhuma delas é alta (ver `ALTAS`): a regra de uma peça alta por sala já tem
+## dono, e o ofício não vem competir com ela pelo alto do quadro — vem ocupar a
+## altura do meio, que estava vazia.
+
+## Tear: um quadro alto e vazado, com a teia esticada no meio.
+##
+## O vão é a peça. Um tear cheio seria um armário; o que o olho reconhece é a
+## moldura com luz atravessando e as linhas verticais dentro dela.
+static func _tear(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	for dx: float in [-0.38, 0.38]:
+		LowPoly.caixa(madeira, Vector3(dx, 0.62, -0.18), Vector3(0.10, 1.24, 0.12),
+			UV, m)
+	for y: float in [0.18, 1.18]:
+		LowPoly.caixa(madeira, Vector3(0.0, y, -0.18), Vector3(0.86, 0.11, 0.14),
+			UV, m.lightened(0.08))
+	## O pedal e o banquinho de quem tece: sem eles o quadro lê como portal.
+	LowPoly.caixa(madeira, Vector3(0.0, 0.10, 0.16), Vector3(0.52, 0.07, 0.18),
+		UV, m.darkened(0.18))
+	_peca(no, madeira, _mat_madeira(b), "Quadro")
+
+	var fio := LowPoly.abrir()
+	var p := _pano(b)
+	## A teia: fios finos e paralelos, e uma faixa de pano já tecido embaixo.
+	for i: int in range(7):
+		LowPoly.caixa(fio, Vector3(-0.30 + float(i) * 0.10, 0.70, -0.17),
+			Vector3(0.025, 0.86, 0.02), UV, p.darkened(0.04 * float(i % 3)))
+	LowPoly.caixa(fio, Vector3(0.0, 0.33, -0.15), Vector3(0.74, 0.26, 0.05), UV,
+		p.lightened(0.06))
+	_peca(no, fio, _mat_louca(), "Teia")
+
+
+## Rede de pesca pendurada: pano que cai em curva, e nada mais no kit cai.
+static func _rede(no: Node3D, b: Dictionary) -> void:
+	var vara := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(vara, Vector3(0.0, 1.06, -0.20), Vector3(0.96, 0.09, 0.09), UV, m)
+	for dx: float in [-0.42, 0.42]:
+		LowPoly.caixa(vara, Vector3(dx, 0.54, -0.20), Vector3(0.09, 1.08, 0.09),
+			UV, m.darkened(0.12))
+	_peca(no, vara, _mat_madeira(b), "Vara")
+
+	var malha := LowPoly.abrir()
+	var c := _pano(b).darkened(0.30)
+	## A CURVA sai de cinco painéis de larguras diferentes, cada um mais baixo
+	## que o anterior no meio: com um painel só a rede lê como lençol pregado.
+	var quedas := [0.30, 0.46, 0.56, 0.44, 0.28]
+	for i: int in range(quedas.size()):
+		var q: float = quedas[i]
+		var x := -0.36 + float(i) * 0.18
+		LowPoly.caixa(malha, Vector3(x, 1.00 - q * 0.5, -0.17),
+			Vector3(0.19, q, 0.03), UV, c.darkened(0.05 * float(i % 2)))
+	## Boias: as manchas claras que dizem que aquilo é rede e não cortina.
+	for i2: int in range(4):
+		LowPoly.caixa(malha, Vector3(-0.28 + float(i2) * 0.19, 0.64, -0.14),
+			Vector3(0.09, 0.09, 0.06), UV, _pano(b).lightened(0.10))
+	_peca(no, malha, _mat_pano(b), "Malha")
+
+
+## Bigorna no cepo: massa pequena e pesada, baixa, com o martelo encostado.
+static func _bigorna(no: Node3D, b: Dictionary) -> void:
+	var cepo := LowPoly.abrir()
+	var m := _madeira(b).darkened(0.20)
+	## Tronco de verdade, com a casca: o cepo é uma tora cortada, não uma caixa.
+	LowPoly.tronco(cepo, Vector3(0.0, 0.26, 0.0), Vector3(0.50, 0.52, 0.50),
+		Vector2(0.90, 0.90), UV, m)
+	_peca(no, cepo, RetroTexture.material(RetroTexture.casca(40, m)), "Cepo")
+
+	var ferro := LowPoly.abrir()
+	var f := _metal(b).lightened(0.10)
+	## O corpo, o pé e o CHIFRE — é o chifre que faz a silhueta ser bigorna.
+	LowPoly.caixa(ferro, Vector3(0.0, 0.62, 0.0), Vector3(0.46, 0.14, 0.22), UV, f)
+	LowPoly.caixa(ferro, Vector3(0.0, 0.54, 0.0), Vector3(0.22, 0.10, 0.16), UV,
+		f.darkened(0.14))
+	LowPoly.tronco(ferro, Vector3(0.30, 0.63, 0.0), Vector3(0.22, 0.11, 0.18),
+		Vector2(0.30, 0.45), UV, f.lightened(0.06))
+	## Martelo caído sobre o cepo.
+	LowPoly.caixa(ferro, Vector3(-0.14, 0.72, 0.12), Vector3(0.16, 0.09, 0.09), UV,
+		f.darkened(0.10))
+	_peca(no, ferro, RetroTexture.material(RetroTexture.laje(41, f)), "Ferro")
+
+
+## Forno de cúpula: a BOCA preta é a peça. Pão, vidro, defumação.
+static func _forno(no: Node3D, b: Dictionary) -> void:
+	var pedra := LowPoly.abrir()
+	var c := Color(0.34, 0.31, 0.28)
+	LowPoly.caixa(pedra, Vector3(0.0, 0.20, -0.06), Vector3(0.92, 0.40, 0.76), UV, c)
+	## A cúpula: dois troncos que fecham, e não uma meia-esfera.
+	LowPoly.tronco(pedra, Vector3(0.0, 0.56, -0.06), Vector3(0.84, 0.32, 0.70),
+		Vector2(0.78, 0.78), UV, c.lightened(0.05))
+	LowPoly.tronco(pedra, Vector3(0.0, 0.80, -0.06), Vector3(0.66, 0.18, 0.55),
+		Vector2(0.44, 0.44), UV, c.lightened(0.09))
+	## Chaminé curta, para a silhueta não acabar numa curva lisa.
+	LowPoly.caixa(pedra, Vector3(0.22, 0.98, -0.20), Vector3(0.18, 0.22, 0.18), UV,
+		c.darkened(0.10))
+	_peca(no, pedra, RetroTexture.material(_tex_pedra_movel(42, c)), "Cupula")
+
+	var boca := LowPoly.abrir()
+	## O buraco: quase preto, e é ele que se vê de longe.
+	LowPoly.caixa(boca, Vector3(0.0, 0.40, 0.33), Vector3(0.44, 0.34, 0.06), UV,
+		Color(0.07, 0.06, 0.06))
+	## A brasa, única coisa quente do cômodo.
+	LowPoly.caixa(boca, Vector3(0.0, 0.28, 0.31), Vector3(0.34, 0.07, 0.05), UV,
+		Color(0.52, 0.26, 0.12))
+	_peca(no, boca, _mat_louca(), "Boca")
+
+
+## Alambique: pança redonda com PESCOÇO torto, e os frascos ao lado.
+static func _alambique(no: Node3D, b: Dictionary) -> void:
+	var cobre := LowPoly.abrir()
+	var c := Color(0.42, 0.33, 0.24)
+	LowPoly.caixa(cobre, Vector3(0.0, 0.14, 0.0), Vector3(0.52, 0.28, 0.46), UV,
+		c.darkened(0.30))
+	LowPoly.tronco(cobre, Vector3(0.0, 0.42, 0.0), Vector3(0.46, 0.30, 0.42),
+		Vector2(1.26, 1.26), UV, c)
+	LowPoly.tronco(cobre, Vector3(0.0, 0.70, 0.0), Vector3(0.58, 0.26, 0.52),
+		Vector2(0.42, 0.42), UV, c.lightened(0.06))
+	## O pescoço: três caixas em degrau fazem a curva com meia dúzia de faces.
+	LowPoly.caixa(cobre, Vector3(0.10, 0.88, 0.0), Vector3(0.14, 0.18, 0.14), UV,
+		c.lightened(0.10))
+	LowPoly.caixa(cobre, Vector3(0.24, 0.84, 0.0), Vector3(0.22, 0.12, 0.12), UV,
+		c.lightened(0.08))
+	LowPoly.caixa(cobre, Vector3(0.36, 0.72, 0.0), Vector3(0.11, 0.22, 0.11), UV,
+		c.lightened(0.04))
+	_peca(no, cobre, RetroTexture.material(RetroTexture.laje(43, c)), "Panca")
+
+	var vidro := LowPoly.abrir()
+	var p := _pano(b).lightened(0.14)
+	for i: int in range(4):
+		var alto := 0.14 + 0.06 * float(i % 3)
+		LowPoly.caixa(vidro, Vector3(-0.34 + float(i) * 0.13, 0.28 + alto * 0.5, 0.28),
+			Vector3(0.10, alto, 0.10), UV, p.darkened(0.05 * float(i % 2)))
+	_peca(no, vidro, _mat_louca(), "Frascos")
+
+
+## Mó: um disco grande DEITADO. Nada mais no kit é redondo e horizontal.
+static func _mo(no: Node3D, b: Dictionary) -> void:
+	var pedra := LowPoly.abrir()
+	var c := Color(0.37, 0.36, 0.33)
+	LowPoly.caixa(pedra, Vector3(0.0, 0.12, 0.0), Vector3(0.62, 0.24, 0.62), UV,
+		c.darkened(0.26))
+	## O disco: largo e baixo, com a borda chanfrada pelos dois troncos.
+	LowPoly.tronco(pedra, Vector3(0.0, 0.30, 0.0), Vector3(0.88, 0.10, 0.88),
+		Vector2(1.08, 1.08), UV, c)
+	LowPoly.tronco(pedra, Vector3(0.0, 0.42, 0.0), Vector3(0.95, 0.14, 0.95),
+		Vector2(0.90, 0.90), UV, c.lightened(0.07))
+	## O olho do meio e a cavilha: é o que diz que a pedra GIRA.
+	LowPoly.caixa(pedra, Vector3(0.0, 0.50, 0.0), Vector3(0.16, 0.06, 0.16), UV,
+		c.darkened(0.55))
+	_peca(no, pedra, RetroTexture.material(_tex_pedra_movel(44, c)), "Pedra")
+
+	var pau := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(pau, Vector3(0.0, 0.66, 0.0), Vector3(0.09, 0.34, 0.09), UV, m)
+	LowPoly.caixa(pau, Vector3(0.16, 0.80, 0.0), Vector3(0.40, 0.08, 0.08), UV,
+		m.lightened(0.08))
+	_peca(no, pau, _mat_madeira(b), "Cabo")
+
+
+## Bancada de trabalho: tampo largo com ferramenta PENDURADA por cima.
+##
+## O que separa a bancada da mesa é o que está no ar: um painel de parede com
+## ferramentas. Sem ele são duas tábuas e quatro pernas.
+static func _bancada(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(madeira, Vector3(0.0, 0.58, 0.02), Vector3(0.98, 0.10, 0.52), UV,
+		m.lightened(0.06))
+	for dx: float in [-0.40, 0.40]:
+		LowPoly.caixa(madeira, Vector3(dx, 0.28, 0.02), Vector3(0.10, 0.56, 0.44),
+			UV, m.darkened(0.16))
+	LowPoly.caixa(madeira, Vector3(0.0, 0.22, 0.02), Vector3(0.80, 0.08, 0.30), UV,
+		m.darkened(0.26))
+	## O painel, encostado na parede da célula.
+	LowPoly.caixa(madeira, Vector3(0.0, 0.98, -0.28), Vector3(0.94, 0.70, 0.06), UV,
+		m.darkened(0.40))
+	_peca(no, madeira, _mat_madeira(b), "Bancada")
+
+	var ferro := LowPoly.abrir()
+	var f := _metal(b).lightened(0.14)
+	## Seis ferramentas de comprimentos diferentes: a serrilha de baixo é o que
+	## se lê, e não a forma de cada uma.
+	var alturas := [0.34, 0.22, 0.40, 0.26, 0.36, 0.20]
+	for i: int in range(alturas.size()):
+		var a: float = alturas[i]
+		LowPoly.caixa(ferro, Vector3(-0.36 + float(i) * 0.145, 1.20 - a * 0.5, -0.23),
+			Vector3(0.07, a, 0.05), UV, f.darkened(0.06 * float(i % 3)))
+	## Torno na quina do tampo.
+	LowPoly.caixa(ferro, Vector3(0.34, 0.70, 0.14), Vector3(0.18, 0.14, 0.14), UV,
+		f.darkened(0.20))
+	_peca(no, ferro, RetroTexture.material(RetroTexture.laje(45, f)), "Ferramenta")
+
+
+## Tina: bacia larga e RASA com água. Banho, tinta, salga.
+static func _tina(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b).darkened(0.10)
+	## Aduelas abrindo para cima, baixas: tina é mais larga que alta, e é isso
+	## que a separa do tonel.
+	LowPoly.tronco(madeira, Vector3(0.0, 0.20, 0.0), Vector3(0.74, 0.40, 0.74),
+		Vector2(1.18, 1.18), UV, m)
+	_peca(no, madeira, RetroTexture.material(RetroTexture.casca(46, m)), "Aduelas")
+
+	var ferro := LowPoly.abrir()
+	var f := _metal(b)
+	for y: float in [0.10, 0.34]:
+		LowPoly.tronco(ferro, Vector3(0.0, y, 0.0), Vector3(0.80, 0.05, 0.80),
+			Vector2(1.0, 1.0), UV, f)
+	_peca(no, ferro, RetroTexture.material(RetroTexture.laje(47, f)), "Arcos")
+
+	var agua := LowPoly.abrir()
+	## Escura, como a água do canal da referência: clara, vira neon.
+	LowPoly.caixa(agua, Vector3(0.0, 0.37, 0.0), Vector3(0.78, 0.03, 0.78), UV,
+		Color(0.12, 0.20, 0.22))
+	_peca(no, agua, RetroTexture.material(RetroTexture.laje(48,
+		Color(0.12, 0.20, 0.22))), "Agua")
+
+
+## Ervas penduradas de cabeça para baixo numa vara. Estufa, muda, defumadouro.
+static func _ervas(no: Node3D, b: Dictionary) -> void:
+	var vara := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(vara, Vector3(0.0, 1.14, -0.10), Vector3(0.98, 0.08, 0.08), UV, m)
+	for dx: float in [-0.44, 0.44]:
+		LowPoly.caixa(vara, Vector3(dx, 0.58, -0.10), Vector3(0.08, 1.16, 0.08),
+			UV, m.darkened(0.14))
+	_peca(no, vara, _mat_madeira(b), "Vara")
+
+	var mato := LowPoly.abrir()
+	var v := Color(0.30, 0.33, 0.20)
+	## Maços de comprimentos diferentes, afunilando para BAIXO: é o afunilamento
+	## invertido que diz "pendurado para secar".
+	var quedas := [0.42, 0.30, 0.50, 0.36, 0.26]
+	for i: int in range(quedas.size()):
+		var q: float = quedas[i]
+		var x := -0.36 + float(i) * 0.18
+		LowPoly.tronco(mato, Vector3(x, 1.08 - q * 0.5, -0.09),
+			Vector3(0.17, q, 0.15), Vector2(0.34, 0.34), UV,
+			v.lightened(0.05 * float(i % 3)))
+	_peca(no, mato, RetroTexture.material(RetroTexture.folhagem(49, v)), "Macos")
+
+
+## Armeiro: hastes VERTICAIS em feixe. Corpo da guarda, fortaleza, solar.
+static func _armas(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	LowPoly.caixa(madeira, Vector3(0.0, 0.08, -0.14), Vector3(0.94, 0.16, 0.34),
+		UV, m.darkened(0.20))
+	LowPoly.caixa(madeira, Vector3(0.0, 0.92, -0.22), Vector3(0.94, 0.10, 0.12),
+		UV, m)
+	for dx: float in [-0.44, 0.44]:
+		LowPoly.caixa(madeira, Vector3(dx, 0.50, -0.22), Vector3(0.09, 0.94, 0.10),
+			UV, m.darkened(0.10))
+	_peca(no, madeira, _mat_madeira(b), "Suporte")
+
+	var aco := LowPoly.abrir()
+	var f := _metal(b).lightened(0.16)
+	## Cinco hastes, uma delas mais curta: fileira perfeita lê como cerca.
+	var alturas := [1.18, 1.26, 1.10, 1.26, 0.92]
+	for i: int in range(alturas.size()):
+		var a: float = alturas[i]
+		var x := -0.34 + float(i) * 0.17
+		LowPoly.caixa(aco, Vector3(x, a * 0.5, -0.16), Vector3(0.045, a, 0.045),
+			UV, f.darkened(0.05 * float(i % 3)))
+		## A ponta, mais larga que a haste.
+		LowPoly.caixa(aco, Vector3(x, a - 0.06, -0.16), Vector3(0.10, 0.18, 0.05),
+			UV, f.lightened(0.08))
+	_peca(no, aco, RetroTexture.material(RetroTexture.laje(50, f)), "Hastes")
+
+
+## Sino num pórtico: um corpo pendurado DENTRO de uma moldura.
+static func _sino(no: Node3D, b: Dictionary) -> void:
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	for dx: float in [-0.36, 0.36]:
+		LowPoly.caixa(madeira, Vector3(dx, 0.58, 0.0), Vector3(0.12, 1.16, 0.14),
+			UV, m)
+	LowPoly.caixa(madeira, Vector3(0.0, 1.20, 0.0), Vector3(0.92, 0.12, 0.18), UV,
+		m.lightened(0.10))
+	_peca(no, madeira, _mat_madeira(b), "Portico")
+
+	var bronze := LowPoly.abrir()
+	var c := Color(0.44, 0.36, 0.22)
+	## Dois troncos ABRINDO para baixo: é o perfil de sino, e ele não se repete
+	## em nenhuma outra peça do kit.
+	LowPoly.tronco(bronze, Vector3(0.0, 0.94, 0.0), Vector3(0.22, 0.18, 0.22),
+		Vector2(1.60, 1.60), UV, c)
+	LowPoly.tronco(bronze, Vector3(0.0, 0.70, 0.0), Vector3(0.36, 0.30, 0.36),
+		Vector2(1.22, 1.22), UV, c.lightened(0.06))
+	LowPoly.caixa(bronze, Vector3(0.0, 0.52, 0.0), Vector3(0.10, 0.12, 0.10), UV,
+		c.darkened(0.30))
+	_peca(no, bronze, RetroTexture.material(RetroTexture.laje(51, c)), "Sino")
+
+
+## Poço: anel de pedra, arco e balde.
+static func _poco(no: Node3D, b: Dictionary) -> void:
+	var pedra := LowPoly.abrir()
+	var c := Color(0.36, 0.35, 0.32)
+	LowPoly.tronco(pedra, Vector3(0.0, 0.22, 0.0), Vector3(0.78, 0.44, 0.78),
+		Vector2(0.94, 0.94), UV, c)
+	## A boca escura: sem ela o anel lê como pedestal.
+	LowPoly.caixa(pedra, Vector3(0.0, 0.43, 0.0), Vector3(0.50, 0.03, 0.50), UV,
+		Color(0.06, 0.06, 0.07))
+	_peca(no, pedra, RetroTexture.material(_tex_pedra_movel(52, c)), "Anel")
+
+	var madeira := LowPoly.abrir()
+	var m := _madeira(b)
+	for dx: float in [-0.30, 0.30]:
+		LowPoly.caixa(madeira, Vector3(dx, 0.76, 0.0), Vector3(0.09, 0.66, 0.09),
+			UV, m)
+	LowPoly.caixa(madeira, Vector3(0.0, 1.10, 0.0), Vector3(0.70, 0.10, 0.12), UV,
+		m.lightened(0.08))
+	## O balde, pendurado curto, fora do eixo.
+	LowPoly.caixa(madeira, Vector3(-0.08, 0.98, 0.0), Vector3(0.03, 0.14, 0.03),
+		UV, m.darkened(0.30))
+	LowPoly.tronco(madeira, Vector3(-0.08, 0.84, 0.0), Vector3(0.22, 0.20, 0.22),
+		Vector2(1.14, 1.14), UV, m.darkened(0.14))
+	_peca(no, madeira, _mat_madeira(b), "Arco")
+
+
+## A pedra de um MÓVEL, e não a do cenário.
+##
+## `_tex_pedra` mora no `TerrainBuilder` e é privada dele; aqui a pedra precisa
+## ser mais fina — um forno e uma mó têm o grão menor que um paredão, e usar a
+## textura de parede fazia a cúpula sair com pedregulho de meio metro.
+static func _tex_pedra_movel(semente: int, base: Color) -> ImageTexture:
+	return RetroTexture.rocha(semente, base, 0.30)
 
 
 ## --- As peças de parede -------------------------------------------------

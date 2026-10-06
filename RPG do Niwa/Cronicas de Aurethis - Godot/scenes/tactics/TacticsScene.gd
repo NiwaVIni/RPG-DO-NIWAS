@@ -45,6 +45,8 @@ var fx: BattleFX = null
 var rede: ProgressionScreen = null
 var prep: BattlePrepScreen = null
 var acampamento: CampScreen = null
+## A tela de título: a raiz da navegação desde 03/10/2026.
+var titulo: TelaDeTitulo = null
 ## A tela do mapa-mundi.
 ##
 ## O nome e `mapa_mundi` e nao `mundo` porque este arquivo ja tem um `_mundo`, e
@@ -138,6 +140,9 @@ var _demo_critico := false
 var _demo_golpe := false
 ## Tira da CAMINHADA, pelo mesmo motivo e com o mesmo formato do golpe.
 var _demo_andar := false
+## `--sem-hud`: esconde a interface para a captura mostrar só o campo. Ver
+## `_esconder_interface()`.
+var _sem_hud := false
 ## Modo DEMONSTRACAO: o jogo aberto para alguem de fora ver.
 ##
 ## Nao entra em `_modo_conferencia()` de proposito, e a distincao e o ponto
@@ -175,6 +180,7 @@ func _ready() -> void:
 	_demo_critico = OS.get_cmdline_user_args().has("--demo-critico")
 	_demo_golpe = OS.get_cmdline_user_args().has("--demo-golpe")
 	_demo_andar = OS.get_cmdline_user_args().has("--demo-andar")
+	_sem_hud = OS.get_cmdline_user_args().has("--sem-hud")
 	_demonstracao = OS.get_cmdline_user_args().has("--demonstracao")
 	## Demo e captura NUNCA escrevem no save do jogador. Um roteiro de
 	## conferência anda na rede, troca slot e reordena a party; rodar a captura
@@ -197,6 +203,7 @@ func _ready() -> void:
 	_montar_render()
 	_montar_mundo()
 	_montar_hud()
+	_esconder_interface()
 	## O passeio ocioso da câmera é da DEMONSTRAÇÃO, e não do jogo (cliente,
 	## 24/09/2026): jogando, ele saía sozinho depois de seis segundos parado e
 	## levava embora o que o jogador tinha escolhido olhar. Ver
@@ -391,6 +398,33 @@ func _montar_luz() -> void:
 	_mundo.add_child(amb)
 
 
+## `--sem-hud`: tira a interface da frente para a captura mostrar só o campo.
+##
+## Existe para MEDIR COR DE CENA. Em 03/10/2026 o DESIGNER MAPS mediu a luz da
+## batalha e achou o campo frio, mas os quatro números saíram de uma captura com
+## a HUD, o letreiro do turno e a grade azul por cima do chão — o sinal dava para
+## confiar, a casa decimal não. Não havia como fotografar o campo limpo: a única
+## linha que escondia interface no jogo inteiro servia à tela `ilha` do
+## mapa-múndi, e só a ela.
+##
+## Esconde os PAIS, e não cada peça: a grade azul é repintada a cada turno
+## (`overlay.pintar`) e o letreiro nasce de novo a cada anúncio, então apagar o
+## que está na tela agora duraria até o próximo quadro. Pai escondido continua
+## escondido por mais que os filhos sejam refeitos.
+##
+## Fica de fora de propósito o que NÃO é interface: os bonecos, os efeitos e o
+## terreno continuam visíveis, porque é justamente a cor deles que a medição quer
+## ler. Isto não é um modo de jogo — é uma lente de medida, e vale para qualquer
+## cena que um dia precise ser medida sem a interface por cima.
+func _esconder_interface() -> void:
+	if not _sem_hud:
+		return
+	if hud != null:
+		hud.visible = false
+	if overlay != null:
+		overlay.visible = false
+
+
 func _montar_hud() -> void:
 	hud = TacticsHUD.new()
 	hud.name = "HUD"
@@ -406,6 +440,15 @@ func _montar_hud() -> void:
 	add_child(rede)
 	rede.grupo_mudou.connect(_aplicar_progressao)
 	rede.fechado.connect(_ao_fechar_rede)
+
+	## A PRIMEIRA tela do jogo. Entra aqui junto com as outras, e não numa cena
+	## própria antes desta: todas as telas já moram na `TacticsScene`, e um
+	## segundo lugar onde telas nascem seria um segundo lugar para alguém
+	## esquecer de procurar quando uma delas ficar órfã.
+	titulo = TelaDeTitulo.new()
+	titulo.name = "Titulo"
+	add_child(titulo)
+	titulo.comecar.connect(_ao_escolher_no_titulo)
 
 	prep = BattlePrepScreen.new()
 	prep.name = "Preparacao"
@@ -589,6 +632,41 @@ func _iniciar_batalha() -> void:
 	if _modo_conferencia():
 		_montar_batalha()
 		return
+	## O JOGO ABRE NO TÍTULO (03/10/2026).
+	##
+	## Até aqui ele abria no acampamento, com a interface de combate montada por
+	## baixo — `Navegacao` chegava a declarar o `TacticsHUD` como raiz. Quem
+	## abria o executável pela primeira vez não via o nome do jogo, não sabia se
+	## havia partida salva e não tinha como sair a não ser fechando a janela.
+	##
+	## Repare que isto fica DEPOIS do `_modo_conferencia()`, e é de propósito: as
+	## conferências e as capturas montam esta cena às dezenas, e um título
+	## esperando Enter faria todas elas pararem na primeira tela para sempre. É a
+	## mesma razão pela qual a demonstração entra direto no combate — não há
+	## jogador nesses modos para apertar nada.
+	_abrir_titulo()
+
+
+## Abre o título, perguntando ao disco se há partida salva.
+##
+## Quem sabe onde o save mora é daqui, e não da tela: ela só recebe sim ou não.
+## Uma tela que fosse procurar o arquivo sozinha precisaria saber o caminho
+## ativo, que os testes trocam por um descartável — e aí a tela mentiria para o
+## jogador em toda execução de suíte.
+func _abrir_titulo() -> void:
+	titulo.abrir(FileAccess.file_exists(PartyLoadout.caminho_ativo))
+
+
+## O jogador escolheu no título. `continuar` carrega o save; o contrário começa
+## do zero.
+##
+## COMEÇAR DE NOVO NÃO APAGA O SAVE AQUI. Ele monta a sugestão inicial e segue
+## para o acampamento; o arquivo no disco só é sobrescrito quando o jogador
+## gravar alguma coisa. Apagar na hora da escolha seria destruir uma partida por
+## um clique que ainda não levou a lugar nenhum, e sem perguntar duas vezes.
+func _ao_escolher_no_titulo(continuar: bool) -> void:
+	if not continuar:
+		_loadout = PartyLoadout.sugestao()
 	acampamento.abrir(_loadout)
 
 
@@ -738,7 +816,18 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 	if u == null or batalha.terminou():
 		return
 	for outro in _sprites.keys():
-		_sprites[outro].marcar_ativo(outro == u)
+		## A SETA do herói da vez também é interface, e com `--sem-hud` ela sai.
+		##
+		## Não estava na lista de quem pediu a bandeira — a lista era HUD,
+		## letreiro e grade azul —, mas a primeira captura limpa a mostrou
+		## sozinha sobre o campo, branca e saturada. Numa medição de cor de cena
+		## isso é exatamente o pior tipo de sujeira: um pixel claríssimo que
+		## mexe no brilho e na saturação medidos, que são duas das réguas de
+		## parada da especificação da luz.
+		##
+		## Aqui e não no `_esconder_interface`: a seta é religada a cada turno,
+		## então apagá-la uma vez duraria até a vez seguinte.
+		_sprites[outro].marcar_ativo(outro == u and not _sem_hud)
 	## A guarda cai no começo do PRÓPRIO turno: `moved` acaba de ser zerado,
 	## então quem estava valendo mais por não ter andado não está mais. Largar
 	## a postura aqui, e não no fim do turno anterior, é o que faz a guarda
@@ -2869,7 +2958,7 @@ func _refazer_modelo(u: TacticalUnit) -> void:
 	var s := UnitSprite3D.new()
 	_mundo.add_child(s)
 	s.montar(u, terreno)
-	s.marcar_ativo(u == batalha.atual)
+	s.marcar_ativo(u == batalha.atual and not _sem_hud)
 	_sprites[u] = s
 
 

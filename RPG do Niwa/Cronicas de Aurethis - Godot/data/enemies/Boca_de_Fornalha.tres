@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Boca de Fornalha"
+family = "Forja Viva"
+level = 23
+mhp = 380.0
+mmp = 42.0
+atk = 36.0
+def = 38.0
+mat = 94.0
+mdf = 38.0
+agi = 22.0
+luk = 12.0
+exp_reward = 30
+usa_item = "nao"
+papel = "magico"

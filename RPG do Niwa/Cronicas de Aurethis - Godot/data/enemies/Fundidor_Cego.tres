@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Fundidor Cego"
+family = "Vigia de Bronze"
+level = 18
+mhp = 220.0
+mmp = 42.0
+atk = 76.0
+def = 38.0
+mat = 26.0
+mdf = 32.0
+agi = 18.0
+luk = 10.0
+exp_reward = 19
+usa_item = "sim"

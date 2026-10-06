@@ -425,7 +425,7 @@ const BIOMAS := {
 		"laje": Color(0.46, 0.45, 0.42),
 		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.40, 0.50, 0.26),
 		"escombro": Color(0.52, 0.44, 0.35),
-		"agua_a": Color(0.18, 0.27, 0.30), "agua_b": Color(0.48, 0.66, 0.68),
+		"agua_a": Color(0.12, 0.20, 0.21), "agua_b": Color(0.22, 0.33, 0.34),
 		"parede": Color(0.66, 0.62, 0.54), "coluna": Color(0.70, 0.66, 0.58),
 		"telhado": Color(0.50, 0.35, 0.33),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
@@ -565,7 +565,14 @@ const BIOMAS := {
 		"laje": Color(0.46, 0.45, 0.42),
 		"musgo_a": Color(0.35, 0.35, 0.33), "musgo_b": Color(0.30, 0.46, 0.38),
 		"escombro": Color(0.50, 0.48, 0.44),
-		"agua_a": Color(0.09, 0.25, 0.34), "agua_b": Color(0.44, 0.72, 0.80),
+		## AGUA ESCURA, medida no canal da foto do cliente (03/10/2026):
+		## 0,098 / 0,180 / 0,208 — luz 0,17. A nossa crista estava em 0,41 a
+		## 0,69 de luz, e era o objeto mais BERRANTE de toda a cidade: medida
+		## sozinha, a faixa d'agua dava 0,64 de saturacao e -0,235 de calor
+		## dentro de uma cena que, fora ela, ja estava na faixa da referencia.
+		## A saturacao alta da agua da foto so funciona porque o VALOR e baixo;
+		## clara, a mesma cor vira neon.
+		"agua_a": Color(0.08, 0.16, 0.19), "agua_b": Color(0.16, 0.28, 0.31),
 		"parede": Color(0.64, 0.61, 0.55), "coluna": Color(0.69, 0.66, 0.60),
 		"telhado": Color(0.50, 0.46, 0.43),
 		"bloqueio": "casa", "tapete": "junco", "entorno": "planicie", "macico": false,
@@ -626,7 +633,7 @@ const BIOMAS := {
 		"laje": Color(0.46, 0.36, 0.25),
 		"musgo_a": Color(0.52, 0.41, 0.28), "musgo_b": Color(0.46, 0.50, 0.26),
 		"escombro": Color(0.62, 0.50, 0.36),
-		"agua_a": Color(0.08, 0.34, 0.36), "agua_b": Color(0.36, 0.78, 0.74),
+		"agua_a": Color(0.08, 0.22, 0.21), "agua_b": Color(0.18, 0.36, 0.33),
 		"parede": Color(0.66, 0.54, 0.40), "coluna": Color(0.70, 0.58, 0.42),
 		"telhado": Color(0.50, 0.30, 0.21),
 		"bloqueio": "casa", "tapete": "seixo", "entorno": "planicie", "macico": false,
@@ -644,7 +651,7 @@ const BIOMAS := {
 		"laje": Color(0.56, 0.60, 0.64),
 		"musgo_a": Color(0.78, 0.82, 0.86), "musgo_b": Color(0.58, 0.64, 0.66),
 		"escombro": Color(0.66, 0.70, 0.74),
-		"agua_a": Color(0.06, 0.22, 0.34), "agua_b": Color(0.38, 0.62, 0.78),
+		"agua_a": Color(0.07, 0.17, 0.23), "agua_b": Color(0.17, 0.30, 0.37),
 		"parede": Color(0.64, 0.53, 0.44), "coluna": Color(0.68, 0.58, 0.49),
 		"telhado": Color(0.86, 0.89, 0.92),
 		"bloqueio": "casa", "tapete": "lasca", "entorno": "planicie", "macico": false,
@@ -662,7 +669,7 @@ const BIOMAS := {
 		"laje": Color(0.46, 0.41, 0.39),
 		"musgo_a": Color(0.36, 0.31, 0.28), "musgo_b": Color(0.36, 0.30, 0.18),
 		"escombro": Color(0.72, 0.62, 0.22),
-		"agua_a": Color(0.04, 0.16, 0.18), "agua_b": Color(0.20, 0.46, 0.48),
+		"agua_a": Color(0.05, 0.13, 0.15), "agua_b": Color(0.13, 0.26, 0.28),
 		"parede": Color(0.64, 0.57, 0.53), "coluna": Color(0.68, 0.58, 0.54),
 		"telhado": Color(0.50, 0.26, 0.21),
 		"bloqueio": "casa", "tapete": "cacos", "entorno": "vale", "macico": false,
