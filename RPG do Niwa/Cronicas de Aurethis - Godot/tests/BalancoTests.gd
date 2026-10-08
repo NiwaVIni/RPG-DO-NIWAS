@@ -57,6 +57,8 @@ func _ready() -> void:
 	_teste_a_loja_e_de_cada_cidade()
 	_teste_a_vitoria_entrega_tudo()
 	_teste_o_inimigo_escala_pela_regiao()
+	_teste_a_regua_mede_a_lista_de_combate()
+	_teste_toda_masmorra_e_povoada_na_faixa()
 	_teste_o_chefe_tem_segundo_ato()
 	_teste_o_elite_conjura()
 	_teste_todo_bicho_responde_sobre_item()
@@ -716,6 +718,162 @@ func _teste_a_vitoria_entrega_tudo() -> void:
 
 
 ## --- Escalonamento (cliente, 22/09/2026) -------------------------------------
+
+## A régua de faixa mede QUEM ENTRA EM CAMPO, e não só o líder do encontro.
+##
+## O defeito que isto cobra (achado em 06/10/2026): `fora_da_faixa` lia a chave
+## `bicho` de cada encontro — um id só — enquanto `VilaCena._comecar_encontro`
+## monta a batalha com a chave `grupo`, que tem até quatro. Os escoltas nunca
+## passaram por régua nenhuma: via 15 colocações num mundo que tem 41.
+##
+## Não é relatório incompleto, é balanço de trecho decidido sobre um quarto do
+## campo. O caso que fecha: o chefe da Necrópole das Areias entra com Ossada
+## Rasa de NÍVEL 3 ao lado, numa região cuja faixa comum é 15 a 18.
+##
+## ## Por que a primeira cobrança é sobre `lista_de_combate` e não sobre o relatório
+##
+## As 26 colocações erradas têm conserto escrito esperando a vez. Quando ele
+## entrar, qualquer cobrança feita por CONTAGEM passa a comparar zero com zero —
+## e a régua poderia voltar a ler só o líder sem ninguém perceber. Uma cobrança
+## que só tem dentes enquanto o mundo está errado não é cobrança, é termômetro.
+##
+## `lista_de_combate` é cobrável com o mundo limpo: ela responde "quem entra em
+## campo", e a resposta não depende de nível nenhum.
+func _teste_a_regua_mede_a_lista_de_combate() -> void:
+	print("
+[a régua mede a lista de combate inteira, e não só o líder]")
+
+	## --- O MECANISMO, que sobrevive ao conserto das colocações ---
+	var erradas: Array[String] = []
+	var com_escolta := 0
+	for lugar: String in Vilas.VILAS:
+		for b: Variant in Vilas.bichos(lugar):
+			var e := b as Dictionary
+			var esperado: Array[String] = []
+			for nome: Variant in e.get("grupo", [String(e.get("bicho", ""))]):
+				if String(nome) != "" and not esperado.has(String(nome)):
+					esperado.append(String(nome))
+			if esperado.size() > 1:
+				com_escolta += 1
+			if Escalonamento.lista_de_combate(e) != esperado:
+				erradas.append("%s/%s" % [lugar, String(e.get("id", "?"))])
+	_ok(erradas.is_empty(),
+		"a lista de combate de todo encontro é o `grupo` inteiro%s" % (
+			"" if erradas.is_empty() else " — erram: " + ", ".join(erradas)))
+	## Guarda contra cobrança vazia: se um dia nenhum encontro tiver escolta, a
+	## cobrança de cima passa sem ter comparado nada que importe, e é ESTA linha
+	## que acende em vez de o verde mentir.
+	_ok(com_escolta > 0,
+		"e existem %d encontros com escolta para ela ter o que medir" % com_escolta)
+
+	## --- O RELATÓRIO, que depende das colocações de hoje ---
+	## Esta parte perde força quando a troca das masmorras aterrissar, e é de
+	## propósito que ela é uma PROPRIEDADE e não um caso escrito à mão: escrever
+	## "Ossada Rasa escolta o chefe da Necrópole" deixaria a suíte vermelha no
+	## dia em que alguém consertar exatamente isso.
+	var divergem: Array[String] = []
+	var sem_dizer_quem: Array[String] = []
+	var medidos := 0
+	for lugar2: String in Vilas.VILAS:
+		var regiao := String(Vilas.obter(lugar2).get("regiao", ""))
+		if not Escalonamento.tem(regiao):
+			continue
+		var linhas := Escalonamento.fora_da_faixa(lugar2)
+		var esperado2 := 0
+		for b2: Variant in Vilas.bichos(lugar2):
+			var e2 := b2 as Dictionary
+			var lider := String(e2.get("bicho", ""))
+			## Lê o `grupo` AQUI em vez de chamar `lista_de_combate`: derivar a
+			## expectativa da mesma função que está sendo cobrada faz a conta
+			## concordar consigo mesma. Com o conserto desfeito, as duas passavam
+			## a enxergar 15 e esta linha ficava verde sobre o defeito.
+			var membros: Array[String] = []
+			for nome: Variant in e2.get("grupo", [lider]):
+				if String(nome) != "" and not membros.has(String(nome)):
+					membros.append(String(nome))
+			for id: String in membros:
+				var ed := load(PASTA + "%s.tres" % id) as EnemyData
+				if ed == null or Escalonamento.cabe(ed, regiao):
+					continue
+				esperado2 += 1
+				if id == lider:
+					continue
+				## Quem escolta tem de aparecer DIZENDO quem escolta: contar
+				## quantos destoam não ajuda quem vai consertar se o texto não
+				## diz em qual encontro procurar.
+				var disse := false
+				for linha: String in linhas:
+					if linha.contains(ed.enemy_name) and linha.contains("escoltando"):
+						disse = true
+				if not disse:
+					sem_dizer_quem.append("%s em %s" % [ed.enemy_name, lugar2])
+		medidos += esperado2
+		if linhas.size() != esperado2:
+			divergem.append("%s: a régua achou %d, o campo tem %d"
+				% [lugar2, linhas.size(), esperado2])
+	_ok(divergem.is_empty(),
+		"toda colocação fora da faixa é vista, nas %d do mundo%s" % [
+			medidos, "" if divergem.is_empty() else " — " + "; ".join(divergem)])
+	_ok(sem_dizer_quem.is_empty(),
+		"e o escolta fora da faixa aparece dizendo quem ele escolta%s" % (
+			"" if sem_dizer_quem.is_empty() else " — mudos: " + ", ".join(sem_dizer_quem)))
+
+
+## Toda masmorra é povoada DENTRO da faixa da região dela, medido pela lista de
+## combate e não pelo líder.
+##
+## Esta cobrança não existia e não podia existir: até 06/10/2026 havia 15
+## colocações fora da faixa e ela nasceria vermelha. O teste vizinho
+## (`_teste_a_regua_mede_a_lista_de_combate`) cobra o MECANISMO justamente por
+## isso, e com razão.
+##
+## O que me fez escrever esta: rodei Cenários ANTES e DEPOIS de trocar 26 dos 30
+## encontros das cinco masmorras — 540 e 540, zero falhas nas duas. Uma suíte que
+## não se move quando o mundo muda não estava medindo o mundo. O conserto inteiro
+## era invisível para as sete suítes, e podia regredir em silêncio.
+##
+## É o inverso de "cobrança que morre no sucesso": lá o mundo certo tira os
+## dentes do teste; aqui foi o mundo certo que PERMITIU o teste nascer. Quando um
+## conserto grande aterriza, a pergunta seguinte é "o que agora passa a ser
+## cobrável que antes não era?".
+func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
+	print("
+[toda masmorra é povoada dentro da faixa da região]")
+	var fora: Array[String] = []
+	var medidos := 0
+	var lugares := 0
+	for lugar: String in Vilas.VILAS:
+		var regiao := String(Vilas.obter(lugar).get("regiao", ""))
+		if not Escalonamento.tem(regiao):
+			continue
+		var bichos: Array = Vilas.bichos(lugar)
+		if bichos.is_empty():
+			continue
+		lugares += 1
+		for b: Variant in bichos:
+			var e := b as Dictionary
+			var lider := String(e.get("bicho", ""))
+			## A lista de combate é `grupo`, que é o que vai no
+			## `encontrou_inimigo.emit`. Medir o líder foi o defeito original.
+			for nome: Variant in e.get("grupo", [lider]):
+				var ed := load(PASTA + "%s.tres" % String(nome)) as EnemyData
+				if ed == null:
+					continue
+				medidos += 1
+				if not Escalonamento.cabe(ed, regiao):
+					fora.append("%s (nível %d) em %s/%s, faixa %s" % [
+						ed.enemy_name, int(ed.level), lugar,
+						String(e.get("id", "?")), str(Escalonamento.faixa_dos_bichos(regiao))])
+	_ok(fora.is_empty(), "nenhum bicho fora da faixa nas %d colocações de %d lugares%s" % [
+		medidos, lugares, "" if fora.is_empty() else " — " + "; ".join(fora)])
+
+	## Guarda contra cobrança vazia, que é o jeito desta cobrança morrer: se um dia
+	## `Vilas.bichos` devolver vazio para todos, ou a pasta de fichas mudar de
+	## lugar, a linha de cima passa sem ter olhado nada. É ESTA que acende.
+	_ok(medidos >= 30 and lugares >= 5,
+		"e mediu as cinco masmorras de verdade (%d colocações, %d lugares)" % [
+			medidos, lugares])
+
 
 ## A regra que não se quebra: o inimigo escala pela progressão ESPERADA da
 ## região, nunca por uma cópia do nível do jogador.

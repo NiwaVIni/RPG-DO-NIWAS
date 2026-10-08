@@ -44,12 +44,14 @@ echo    [11] Cidade densa
 echo    [12] As 16 cidades, para escolher nivel e loja
 echo    [16] Interiores: as 38 salas no padrao da sua foto
 echo.
-echo    O QUE MUDOU NESTA RODADA (02 e 03/10)
+echo    O QUE MUDOU NAS RODADAS DE 02 A 08/10
 echo    [17] Desgaste: a anima nao volta cheia entre as lutas
 echo    [18] Mapa-mundi: as pernas andam, e indo para a esquerda ele APARECE
 echo    [19] Interiores: sombra sob os pes, e chao de pedra corrida
 echo    [20] Bau de equipamento: a linha de comandos nao fica mais cortada
 echo    [21] Tela de titulo: a arte do cliente, e o menu que nao mente
+echo    [22] Masmorras: o bicho certo para o trecho, escolta inclusive
+echo    [23] Interiores: a sala diz o OFICIO, e nao so tem a peca
 echo.
 echo    CONFERENCIA
 echo    [13] As sete suites de teste                      (~15 min)
@@ -75,6 +77,8 @@ if "%OP%"=="12" goto CIDADES_FOTO
 if "%OP%"=="13" goto SUITES
 if "%OP%"=="14" goto MEDIDA
 if "%OP%"=="21" goto TITULO
+if "%OP%"=="22" goto MASMORRAS
+if "%OP%"=="23" goto OFICIOS
 if "%OP%"=="15" goto APOIO
 if "%OP%"=="16" goto INTERIORES
 if "%OP%"=="17" goto DESGASTE
@@ -435,6 +439,49 @@ echo     a mentira que a gente tirou da tela na rodada passada;
 echo   - COM partida salva: "CONTINUAR" entra na frente e ja vem escolhido;
 echo   - "OPCOES" nao entrou DE PROPOSITO: a tela de opcoes ainda nao existe,
 echo     e botao que nao leva a lugar nenhum e o mesmo defeito do avesso.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:MASMORRAS
+cls
+echo.
+echo   MASMORRAS: O BICHO CERTO PARA O TRECHO (07/10).
+echo.
+echo   O QUE CONFERIR
+echo   - entre numa masmorra adiantada e repare em QUEM vem junto. Antes, 26
+echo     dos 30 encontros tinham bicho de comeco de jogo no lugar errado - e o
+echo     pior era um chefe do trecho IV escoltado por bicho de NIVEL 3;
+echo   - a conta velha dizia 15 porque so olhava o LIDER do grupo. Quem luta e
+echo     o grupo inteiro, ate quatro. Hoje a medida da ZERO fora da faixa;
+echo   - 23 especies de bicho NOVAS entraram, niveis 12 a 24. Elas moram nos
+echo     trechos adiantados, entao e la que aparecem.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:OFICIOS
+cls
+echo.
+echo   INTERIORES: A SALA DIZ O OFICIO (07 e 08/10).
+echo.
+echo   O QUE CONFERIR, e esta e a parte que teste nenhum pega
+echo   - entre em casas de vilas diferentes e pergunte: DA PARA DIZER o que se
+echo     faz aqui? Antes nao dava - seis pecas apareciam nas 38 salas e uma so
+echo     tinha objeto proprio;
+echo   - agora cada sala tem uma peca de oficio (13 distintas, no maximo 4
+echo     salas por peca): tear, bigorna, alambique, forno, mo, tina, sino...
+echo.
+echo   DUAS SALAS SAO DIFERENTES DE PROPOSITO, e nao e descuido
+echo   - em "terracos_cinza_casa_peneira" e "pinho_branco_casa_resina" a peca
+echo     esta no CENTRO da sala, e nas outras 36 esta na parede. Sao os dois
+echo     testes: a pergunta aberta e se vale mudar as outras 26;
+echo   - compare as duas com qualquer outra e diga qual le melhor. O achado foi
+echo     que o que faz a sala falar nao e a posicao - e ter uma mancha CLARA.
 echo.
 pause
 "%GODOT%" --path .

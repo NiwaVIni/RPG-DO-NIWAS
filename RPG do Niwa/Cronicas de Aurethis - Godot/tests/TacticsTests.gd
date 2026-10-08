@@ -5424,6 +5424,13 @@ const ESPERANDO_FOLHA := [
 	## Trecho VII — Fim (22 a 24)
 	"Borralho Andante", "Fagulha Tecida", "Boca de Fornalha", "Vidro Chorado",
 	"Geleiforme Nutriz",
+	## Trecho III — Raízes (12 a 15). Entraram depois das vinte, e por um
+	## motivo que não era de faixa: a troca das masmorras conseguia tirar o
+	## bicho de nível 3 do Santuário, mas só tinha gelo, eco e areia para pôr
+	## no lugar — a faixa 12-15 não tinha ficha fúngica nenhuma além da
+	## própria Mãe-Esporo. Estas três são da família que já morava lá, e por
+	## isso vestem a folha dos Fungos da Mata enquanto não tiverem a própria.
+	"Coifa Parda", "Trombeta Surda", "Orelha de Pau",
 ]
 
 
@@ -5459,8 +5466,8 @@ func _teste_todo_inimigo_comum_tem_folha_propria() -> void:
 				sem.append("%s caiu em '%s'" % [ed.enemy_name, arq])
 		else:
 			chefes += 1
-	_ok(sem.is_empty() and comuns == 52 and chefes == 8 and esperando == 20,
-		"52 comuns com folha, 8 chefes de fora e 20 esperando (comuns %d, chefes %d, esperando %d)%s"
+	_ok(sem.is_empty() and comuns == 52 and chefes == 8 and esperando == 23,
+		"52 comuns com folha, 8 chefes de fora e 23 esperando (comuns %d, chefes %d, esperando %d)%s"
 		% [comuns, chefes, esperando, "" if sem.is_empty() else " — " + ", ".join(sem)])
 
 	## E as três frestas que uma lista de dívida abre, cobradas aqui porque é

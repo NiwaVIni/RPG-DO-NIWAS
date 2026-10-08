@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Orelha de Pau"
+family = "Fungos da Mata"
+level = 15
+mhp = 430.0
+mmp = 36.0
+atk = 62.0
+def = 86.0
+mat = 20.0
+mdf = 40.0
+agi = 8.0
+luk = 8.0
+exp_reward = 34
+usa_item = "nao"
+papel = "tanque"

@@ -404,6 +404,191 @@ ESPECIES = {
                "olho": "#ff8a2b", "pupila": "#130605", "barbatana": "#c46b3c",
                "asa": "#52231e", "osso_asa": "#834840", "chifre": "#e0cfae",
                "presa": "#faf2e8", "goela": "#3d0d13"}),
+
+    ## --- LOTE A (06/10/2026): trechos IV e V -----------------------------
+    ## Dez espécies especificadas pelo BALANCEAMENTO em `ESPECIES_LOTE_A.md`,
+    ## aplicadas como vieram. Sementes 254 a 263. Sete declaram `passada`;
+    ## serpente e amorfo não declaram porque não têm perna na montagem.
+    "bicho_manto_areia": _e(
+    "amorfo", 0.95, semente=254, material="pedra", manto=True, maos=True,
+    largura=1.08,
+    cores={"corpo": "#ccb885", "manto": "#ccb885", "capuz": "#ad9a68",
+           "vao": "#3b3122", "olho": "#f5ebbd", "mao": "#e0d2a4"}),
+    "bicho_garganta_duna": _e(
+    "colosso", 1.05, semente=255, material="pedra", largura=1.18, passada=0.34,
+    cranio=0.145,
+    cores={"corpo": "#d4a858", "perna": "#bca975", "braco": "#d3c08d",
+           "cabeca": "#b8a469", "mao": "#d3c08d", "ombreira": "#e0cf9c",
+           "pe": "#a89155", "olho": "#ffd98a", "entulho": "#8e7a4a"}),
+    "bicho_serpe_areia": _e(
+    "serpente", 0.70, semente=256, material="escama", ergue=0.42,
+    cranio=0.082, orelha=False, barbatana=False, focinho=0.90,
+    cores={"corpo": "#c9b47e", "cabeca": "#d3c08d", "focinho": "#b49f66",
+           "olho": "#756138", "pupila": "#1e1810", "presa": "#f6f0dc",
+           "goela": "#5a3f28"}),
+    "bicho_dorso_gesso": _e(
+    "colosso", 1.15, semente=257, material="pedra", largura=1.55, passada=0.30,
+    cranio=0.062,
+    cores={"corpo": "#e6e3d6", "perna": "#c4b791", "braco": "#e2d8b6",
+           "cabeca": "#bfb188", "mao": "#e2d8b6", "ombreira": "#f0e8cc",
+           "pe": "#b0a176", "olho": "#8a7340", "entulho": "#9c8d64"}),
+    "bicho_ossada_lacrada": _e(
+    "bipede", 1.0, semente=258, material="osso", largura=0.84, passada=0.58,
+    grossura=0.74, rosto="dentes", arma="adaga", ombreira=True,
+    mat_ombreira="metal", roupa=True, mat_roupa="pano",
+    cores={"corpo": "#b8b29e", "cabeca": "#c2bca8", "braco": "#b8b29e",
+           "perna": "#aba590", "roupa": "#8a7c62", "ombreira": "#7d8189",
+           "olho": "#66e5b8", "pupila": "#0d2a22", "boca": "#2a2620",
+           "arma": "#b4bcc2", "cabo": "#4a3426", "cinto": "#3a2f24",
+           "pe": "#9d9788"}),
+    "bicho_lanceiro_bronze": _e(
+    "bipede", 1.18, semente=259, material="metal", largura=0.98, passada=0.68,
+    grossura=1.02, arma="lanca", ombreira=True, mat_ombreira="metal",
+    ## QUEBRA DE VALOR CLARA (06/10/2026). O Lanceiro e o Fundidor sairam
+    ## quase gemeos na tela: mesma paleta, mesma silhueta, e so a arma os
+    ## separava. Cada um foi para um lado do eixo de valor — este ganha
+    ## peitoral de placa CLARA, o Fundidor ganha avental ESCURO —, e o que
+    ## separa os dois passa a ler em miniatura, sem depender da arma.
+    roupa=True, mat_roupa="metal",
+    cores={"corpo": "#85703d", "cabeca": "#8f7a45", "braco": "#85703d",
+           "perna": "#78642f", "roupa": "#e8dcb4", "ombreira": "#dbbd5c",
+           "olho": "#faf5c7", "pupila": "#2a2410", "boca": "#1e1a0c",
+           "arma": "#c9ab54", "cabo": "#4a3426", "cinto": "#3a2f24",
+           "pe": "#6c5a2a"}),
+    "bicho_fundidor_cego": _e(
+    "bipede", 1.00, semente=260, material="metal", largura=1.06, passada=0.50,
+    grossura=1.04, arma="machado", ombreira=True, mat_ombreira="metal",
+    roupa=True, mat_roupa="couro",
+    ## O lado ESCURO do eixo: avental de fundicao contra o peitoral claro do
+    ## Lanceiro. E a cabeca escurece por outro motivo — o olho cego deles era
+    ## olho e pupila da mesma cor, e nesse tamanho isso da dois pixels de
+    ## diferenca: palido sobre bronze nao le, palido sobre escuro le.
+    cores={"corpo": "#7d6a3a", "cabeca": "#3a2c1e", "braco": "#7d6a3a",
+           "perna": "#6e5c2c", "roupa": "#2a2018", "ombreira": "#c4a74e",
+           "olho": "#cfc49a", "pupila": "#cfc49a", "boca": "#1e1a0c",
+           "arma": "#b9a56a", "cabo": "#4a3426", "cinto": "#3a2f24",
+           "pe": "#625226"}),
+    "bicho_arauto_enxofre": _e(
+    "bipede", 1.24, semente=261, material="metal", largura=0.86, passada=0.62,
+    grossura=0.78, arma="cajado", ombreira=False, roupa=True, mat_roupa="pano",
+    cores={"corpo": "#7d7a38", "cabeca": "#8f7a45", "braco": "#85703d",
+           "perna": "#78642f", "roupa": "#9c9a3e", "ombreira": "#dbbd5c",
+           "olho": "#e8f08a", "pupila": "#2a2410", "boca": "#1e1a0c",
+           "arma": "#c9ab54", "cabo": "#5a4a2a", "cinto": "#3a2f24",
+           "pe": "#6c5a2a"}),
+    "bicho_boticario_enxofre": _e(
+    "bipede", 0.86, semente=262, material="metal", largura=1.02, passada=0.54,
+    grossura=0.94, arma="adaga", ombreira=False, roupa=True, mat_roupa="pano",
+    cores={"corpo": "#c8cc90", "cabeca": "#94804c", "braco": "#8a7544",
+           "perna": "#7d6936", "roupa": "#b8b86a", "ombreira": "#dbbd5c",
+           "olho": "#f2f6c0", "pupila": "#2a2410", "boca": "#1e1a0c",
+           "arma": "#a89a74", "cabo": "#4a3426", "cinto": "#5a5230",
+           "pe": "#705e2c"}),
+    "bicho_wyrm_enxofre": _e(
+    "serpente", 0.86, semente=263, material="escama", ergue=0.58,
+    cranio=0.094, orelha=False, barbatana=True, focinho=0.85,
+    cores={"corpo": "#9a9430", "cabeca": "#94763a", "focinho": "#7a5e28",
+           "olho": "#ffdb5c", "pupila": "#1a1408", "barbatana": "#e68047",
+           "presa": "#f6ece0", "goela": "#4a2e10"}),
+
+
+    ## --- LOTE B (06/10/2026): trechos VI e VII ---------------------------
+    ## Dez especies de `ESPECIES_LOTE_B.md`, aplicadas como vieram. Cinco
+    ## declaram `passada`, e uma delas e a Pustula de Oxido, do plano
+    ## `fungo` — que so passou a ler a chave hoje. Com o Lote A, as 23
+    ## especies novas estao no gerador.
+    "bicho_nodulo_ferrugem": _e(
+    "amorfo", 0.80, semente=264, material="gosma", largura=1.12,
+    bolhas=[(-0.20, 0.52, 0.09), (0.18, 0.60, 0.07), (0.02, 0.32, 0.06)],
+    cores={"corpo": "#754d38", "miolo": "#a9663f", "bolha": "#d18552",
+           "olho": "#b8f0db", "pupila": "#1e2a24", "pseudopode": "#63412f"}),
+    "bicho_agulha_mina": _e(
+    "alado", 0.62, semente=265, material="quitina", asa="membrana", voo=0.44,
+    cranio=0.064, envergadura=0.52, orelha=False, largura=0.82,
+    cores={"corpo": "#6b4530", "ventre": "#8a5739", "cabeca": "#754d38",
+           "focinho": "#5a3927", "asa": "#43291d", "osso_asa": "#d18552",
+           "olho": "#b8f0db", "pupila": "#14201a", "presa": "#e8d8c4",
+           "orelha": "#5a3927", "perna": "#5a3927"}),
+    "bicho_guardiao_veio": _e(
+    "colosso", 1.45, semente=266, material="pedra", largura=0.95, passada=0.36,
+    cranio=0.078,
+    cores={"corpo": "#6a7066", "perna": "#73706a", "braco": "#8c8980",
+           "cabeca": "#6e6b64", "mao": "#8c8980", "ombreira": "#b8b3a1",
+           "pe": "#63605a", "olho": "#b3f2d9", "entulho": "#d18552"}),
+    "bicho_pustula_oxido": _e(
+    "fungo", 0.7, semente=267, material="fungo", passada=0.46, chapeu=0.58,
+    chapeu_alto=1.05, lamela=False, largura=1.12,
+    pintas=[(-0.26, 0.30, 0.16), (0.28, 0.24, 0.13), (0.00, 0.46, 0.11)],
+    cores={"corpo": "#8a5739", "talo": "#99643f", "chapeu": "#a9663f",
+           "pinta": "#d18552", "olho": "#b8f0db", "lamela": "#7a4e33",
+           "braco": "#8a5739", "pe": "#6b4530"}),
+    "bicho_bigorna_cega": _e(
+    "colosso", 1.35, semente=268, material="pedra", largura=1.38, passada=0.28,
+    cranio=0.072,
+    cores={"corpo": "#5e4436", "perna": "#523a2d", "braco": "#6b4d3c",
+           "cabeca": "#4a3429", "mao": "#6b4d3c", "ombreira": "#d18552",
+           "pe": "#423026", "olho": "#8a7a70", "entulho": "#a9663f"}),
+    "bicho_borralho_andante": _e(
+    "quadrupede", 0.80, semente=269, material="pedra", cranio=0.096,
+    lombo=0.58, comprimento=0.56, largura=1.06, orelha=False, passada=0.72,
+    cores={"corpo": "#585450", "ventre": "#6b4a3a", "cabeca": "#56403e",
+           "focinho": "#3e2e2e", "olho": "#ffdb6b", "pupila": "#1a0f08",
+           "cauda": "#ff8f3d", "pata": "#ff8f3d", "presa": "#f0ddc4",
+           "orelha": "#3e2e2e"}),
+    "bicho_fagulha_tecida": _e(
+    "quadrupede", 0.58, semente=270, material="pelo", cranio=0.082,
+    lombo=0.48, comprimento=0.62, largura=0.84, orelha=True, passada=0.86,
+    cores={"corpo": "#8a3a18", "ventre": "#ff8f3d", "cabeca": "#9c4420",
+           "focinho": "#6b2c12", "olho": "#ffdb6b", "pupila": "#1a0f08",
+           "cauda": "#ffb45c", "pata": "#ffc878", "presa": "#fff0d4",
+           "orelha": "#6b2c12"}),
+    "bicho_boca_fornalha": _e(
+    "quadrupede", 1.10, semente=271, material="pedra", cranio=0.124,
+    lombo=0.66, comprimento=0.50, largura=1.18, orelha=False, passada=0.56,
+    cores={"corpo": "#33241e", "ventre": "#ff6b1f", "cabeca": "#3e2e2e",
+           "focinho": "#ff8f3d", "olho": "#ffdb6b", "pupila": "#2a1206",
+           "cauda": "#5e4442", "pata": "#56403e", "presa": "#ffe8b4",
+           "orelha": "#3e2e2e"}),
+    "bicho_vidro_chorado": _e(
+    "amorfo", 0.52, semente=272, material="gosma", largura=0.78,
+    bolhas=[(-0.14, 0.44, 0.07), (0.12, 0.54, 0.06)],
+    cores={"corpo": "#b8d4d8", "miolo": "#ff8f3d", "bolha": "#e8f4f6",
+           "olho": "#ffdb6b", "pupila": "#2a1206", "pseudopode": "#9cc0c6"}),
+    "bicho_geleiforme_nutriz": _e(
+    "amorfo", 1.05, semente=273, material="gosma", largura=1.22,
+    bolhas=[(-0.22, 0.58, 0.11), (0.20, 0.48, 0.09), (0.00, 0.34, 0.08)],
+    cores={"corpo": "#70adc7", "miolo": "#d1f5ff", "bolha": "#a8dcea",
+           "olho": "#ffffff", "pupila": "#2a4450", "pseudopode": "#5e94ac"}),
+
+
+    ## --- FUNGICAS (especificadas antes dos lotes, aplicadas em 06/10/2026) --
+    ## Tres do `ESPECIES_FUNGICAS_12_A_15.md`. Ficaram de fora dos Lotes A e
+    ## B porque cada lote fechou certo por si — tinham ficha em
+    ## `data/enemies/` e zero entrada aqui. Plano `fungo`, que so passou a
+    ## ler `passada` hoje. O `corpo` da Trombeta e o da Orelha vieram
+    ## corrigidos contra a paleta NOVA, nao contra a do documento.
+    "bicho_coifa_parda": _e(
+    "fungo", 0.88, largura=0.92, semente=184, passada=0.42, chapeu=0.38, chapeu_alto=0.72,
+    lamela=True,
+    pintas=[(-0.28, 0.22, 0.12), (0.26, 0.32, 0.10), (0.00, 0.44, 0.08)],
+    cores={"corpo": "#a89177", "talo": "#bda78a", "chapeu": "#6e5a44",
+           "pinta": "#d8c6ab", "olho": "#3a2c1e", "lamela": "#9c8669",
+           "braco": "#b09977", "pe": "#93806a"}),
+    "bicho_trombeta_surda": _e(
+    "fungo", 1.15, semente=185, passada=0.38, chapeu=0.30, chapeu_alto=0.95,
+    lamela=False, largura=0.86,
+    pintas=[(-0.16, 0.58, 0.07), (0.14, 0.66, 0.06)],
+    cores={"corpo": "#3e3a42", "talo": "#6b6058", "chapeu": "#2e2a28",
+           "pinta": "#8a8076", "olho": "#cfe0b8", "lamela": "#4a423c",
+           "braco": "#625850", "pe": "#4e4640"}),
+    "bicho_orelha_de_pau": _e(
+    "fungo", 0.95, semente=186, passada=0.30, chapeu=0.52, chapeu_alto=0.18,
+    lamela=True, largura=1.30,
+    pintas=[(-0.36, 0.26, 0.14), (0.34, 0.30, 0.12), (0.02, 0.38, 0.10)],
+    cores={"corpo": "#6b6154", "talo": "#6a5339", "chapeu": "#4a3a28",
+           "pinta": "#c6b094", "olho": "#f0c060", "lamela": "#d9c7a8",
+           "braco": "#846a4c", "pe": "#5e4a34"}),
+
 }
 
 
@@ -480,4 +665,45 @@ INIMIGOS = {
     "Wyrm Comum": "bicho_wyrm",
     "Wyrm Elite": "bicho_wyrm_elite",
     "Wyrm Ancestral": "bicho_wyrm_ancestral",
+
+    ## Lote A, trechos IV e V (06/10/2026).
+    ##
+    ## As chaves espelham o `enemy_name` da ficha, INCLUSIVE ONDE FALTA ACENTO.
+    ## Corrigir o portugues aqui quebra a busca: "Boticario", "Nodulo",
+    ## "Pustula" e "Guardiao" foram gravados sem acento nos `.tres`, e a chave
+    ## tem de bater com a ficha, nao com o portugues certo. E o tipo de conserto
+    ## que parece zelo e quebra calado — o bicho simplesmente deixa de ser
+    ## encontrado, sem erro nenhum.
+    ##
+    ## Os dez pares foram LIDOS dos `.tres` em tempo de execucao, nao digitados,
+    ## e conferidos contra a lista que o BALANCEAMENTO montou pelo mesmo
+    ## caminho: dez de dez, zero divergencias.
+    "Manto de Areia": "bicho_manto_areia",
+    "Garganta de Duna": "bicho_garganta_duna",
+    "Serpe de Areia": "bicho_serpe_areia",
+    "Dorso de Gesso": "bicho_dorso_gesso",
+    "Ossada Lacrada": "bicho_ossada_lacrada",
+    "Lanceiro de Bronze": "bicho_lanceiro_bronze",
+    "Fundidor Cego": "bicho_fundidor_cego",
+    "Arauto do Enxofre": "bicho_arauto_enxofre",
+    "Boticario de Enxofre": "bicho_boticario_enxofre",
+    "Wyrm de Enxofre": "bicho_wyrm_enxofre",
+
+    ## Lote B, trechos VI e VII. Nomes lidos do `enemy_name` do .tres —
+    ## "Nodulo", "Pustula" e "Guardiao" vao sem acento porque a ficha e assim.
+    "Nodulo de Ferrugem": "bicho_nodulo_ferrugem",
+    "Agulha de Mina": "bicho_agulha_mina",
+    "Guardiao de Veio": "bicho_guardiao_veio",
+    "Pustula de Oxido": "bicho_pustula_oxido",
+    "Bigorna Cega": "bicho_bigorna_cega",
+    "Borralho Andante": "bicho_borralho_andante",
+    "Fagulha Tecida": "bicho_fagulha_tecida",
+    "Boca de Fornalha": "bicho_boca_fornalha",
+    "Vidro Chorado": "bicho_vidro_chorado",
+    "Geleiforme Nutriz": "bicho_geleiforme_nutriz",
+
+    ## As tres fungicas.
+    "Coifa Parda": "bicho_coifa_parda",
+    "Trombeta Surda": "bicho_trombeta_surda",
+    "Orelha de Pau": "bicho_orelha_de_pau",
 }

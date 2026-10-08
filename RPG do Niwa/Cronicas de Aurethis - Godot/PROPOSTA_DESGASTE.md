@@ -10,8 +10,9 @@
 > IV a VII não existe bicho não-chefe, e lá as lutas continuam cobrando 2%. As
 > ~20 fichas novas são o que dá efeito a esta decisão nos outros cinco trechos.
 
-**Frente:** Balanceamento · **Data:** 02/10/2026 · **Estado:** proposta. Nada
-implementado.
+**Frente:** Balanceamento · **Data:** 02/10/2026 · **Estado:** **IMPLEMENTADO em
+03/10/2026 pelo SISTEMAS.** A proposta abaixo fica como foi escrita, por ser o
+raciocínio que levou à decisão; o que mudou está na nota de fechamento, no fim.
 
 Instrumento: `scripts/previews/_prova_desgaste.gd`. Descida de seis lutas em
 sequência, cinco sementes fixas, IA nos dois lados, em **dois cenários**.
@@ -128,8 +129,9 @@ rodada, ou o custo precisa ser proporcional ao pote.
 
 ## O que eu proponho
 
-**Nível médio**, com HP e MP atravessando a porta e metade do perdido voltando
-entre lutas. Medido: 60% de ânima e 91% de vida ao fim de seis batalhas, com
+**Nível médio**, com HP e MP atravessando a porta e parte do perdido voltando
+entre lutas (a conta exata está na nota de fechamento: **metade do buraco de vida
+e um quarto do de ânima**, e não "metade" nos dois). Medido: 60% de ânima e 91% de vida ao fim de seis batalhas, com
 curandeiro; 66% e 83% sem. É pressão real, e o grupo ainda chega ao chefe podendo
 lutar — que é exatamente o que o cliente pediu: a conquista é chegar inteiro, e
 chegar inteiro continua possível.
@@ -174,5 +176,47 @@ decisão do cliente porque muda o valor do dinheiro.
   trechos IV a VII **não existe bicho não-chefe** (o bestiário pára no nível 14),
   então lá o desgaste não teria efeito nenhum — as lutas duram 4 rodadas e cobram
   2%. Desgaste aprovado hoje valeria em dois trechos de sete.
-- **Nada aqui foi implementado.** Mexer em quando o herói se cura toca o
-  acampamento, a masmorra, a loja e o save.
+- Mexer em quando o herói se cura toca o acampamento, a masmorra, a loja e o save
+  — era a razão de isto ser proposta e não conserto. **Foi implementado em
+  03/10/2026; ver a nota de fechamento.**
+
+---
+
+## Nota de fechamento — o que foi implementado (SISTEMAS, 03/10/2026)
+
+Texto escrito pelo SISTEMAS a meu pedido e **conferido por mim no código**, com três
+correções minhas apontadas abaixo.
+
+Ao fim de cada combate, `ProgressoMundo.guardar_desgaste` guarda por herói a
+**fração** de vida e de ânima com que ele saiu, e `UnitFactory._aplicar_desgaste` a
+aplica ao montar o grupo seguinte. Fração e não valor absoluto, para o desgaste
+sobreviver a uma mudança de vida máxima. Save na **versão 10**
+(`PartyLoadout.VERSAO_COM_DESGASTE`): partida de versão 9 ou menor não tem o campo,
+cai em vazio, e **vazio quer dizer cheio** — a migração não converte nada, ela só
+não inventa.
+
+**A volta NÃO é "metade do perdido", e também não é "metade da vida e um quarto da
+ânima".** As duas frases são o nome da regra, não a regra. A conta é
+`sobrou + (1 − sobrou) × volta`, com `VOLTA_DE_VIDA := 0.5` e
+`VOLTA_DE_ANIMA := 0.25`: **volta metade do BURACO de vida e um quarto do BURACO de
+ânima.** Quem termina com 40% recomeça com **70% de vida e 55% de ânima**. A ânima
+dói mais que a vida, de propósito.
+
+**O herói caído não tem regra própria** e não precisa: ele cai na mesma conta —
+perdeu tudo, parte de tudo volta, e ele levanta nessa parte. Era a borda que mais
+preocupava, porque fração zero guardada faria o grupo entrar na luta seguinte com
+um morto em campo.
+
+> **Correção minha ao rascunho:** ele dizia que guardar na derrota era de propósito
+> *"senão o jogador aprende a perder para se curar"*. **Essa razão não está no
+> código** e eu não a escrevo aqui — o comentário de `guardar_desgaste` dá outra, a
+> do morto em campo, e é a que vale.
+
+> **Defeito achado nesta conferência, e é no código do SISTEMAS, não aqui:** o
+> comentário de `ProgressoMundo.guardar_desgaste` exemplifica *"quem terminou com
+> 40% de ânima recomeça com 70%"* — isso é a ânima com o fator da **vida**. Com
+> `VOLTA_DE_ANIMA := 0.25` o valor é **55%**. É o mesmo erro de nome-da-regra que
+> esta nota corrige, um nível abaixo. Não toquei no arquivo deles; está relatado.
+
+**O que NÃO foi implementado, e é decisão do cliente:** a brecha do acampamento; os
+potes de MP sem nível (Mirim 100%, Lu 30%); a ADR-024; e o preço do Aure por cidade.

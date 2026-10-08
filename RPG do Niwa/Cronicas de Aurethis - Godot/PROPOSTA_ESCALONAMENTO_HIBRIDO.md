@@ -173,8 +173,15 @@ híbrido faria diferença de verdade. Aplicar híbrido ao chefe com o fator 0,18
 GDD apagaria justamente o único lugar onde o leveling ainda pesa.
 
 **2. Isto não conserta as faixas, e elas estão erradas hoje.**
-`fora_da_faixa()` acusa **15 bichos fora** nas cinco masmorras — inclusive comuns
-de nível 5 e 9 no trecho VII, cuja faixa é 22-24. O híbrido multiplicaria o
+`fora_da_faixa()` **acusava** 15 bichos fora quando isto foi escrito — inclusive
+comuns de nível 5 e 9 no trecho VII, cuja faixa é 22-24. **E o 15 estava errado
+para baixo:** a régua lia a chave `bicho`, o líder, enquanto a batalha nasce de
+`grupo`, com até quatro. Medindo a lista de combate eram **41 colocações em 26 dos
+30 encontros** — o pior caso, um comum de nível 3 escoltando o chefe do trecho IV,
+faixa 15-18. Régua consertada em 06/10 (`Escalonamento.lista_de_combate`) e a troca
+das masmorras zerou as duas contas. **O argumento desta seção não muda — fica mais
+forte:** o híbrido multiplicaria o atributo de bichos no lugar errado, e eram quase
+três vezes mais do que se pensava. O híbrido multiplicaria o
 atributo de um bicho que está no lugar errado, e um bicho de nível 5 × 1,08
 continua sendo um bicho de nível 5. **A colocação vem primeiro.**
 

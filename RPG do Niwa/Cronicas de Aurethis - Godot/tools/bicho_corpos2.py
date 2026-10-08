@@ -13,7 +13,7 @@ gera a folha não precisa saber com qual plano está falando.
 
 import math
 
-from bicho_pincel import Cena
+from bicho_pincel import Cena, PASSADA_PADRAO
 from bicho_corpos import (FRENTE, COSTAS, PERFIL, _gira, _seno, _cos, _sobe, _amp)
 
 
@@ -83,7 +83,7 @@ def quadrupede(esp, pose, vista, fase=0.0):
                      0.034, 0.036, mat, cor.get("pata", cor_p), z=z + 0.1)
         return pe
 
-    abre = esp.get("passada", 0.55) * _amp(esp)
+    abre = esp.get("passada", PASSADA_PADRAO["quadrupede"]) * _amp(esp)
     ## O JARRETE dobra na perna que vem vindo — e é ele que faz os oito quadros
     ## serem oito. Só com o cosseno da passada, a fase f e a fase 1-f davam a
     ## mesma abertura com as pernas trocadas, e em quatro patas isso sai como o
@@ -656,7 +656,18 @@ def fungo(esp, pose, vista, fase=0.0):
     # perninhas
     for lado, z in ((-1, -0.4), (1, 0.6)):
         base = (lado * 0.058 * largura, 0.17)
-        ang = (_cos(fase) * 0.5 * (-lado)) if pose == "andar" else lado * 0.12
+        ## A perninha do fungo tambem sai da ficha (06/10/2026). O 0,5 era
+        ## cravado aqui, como o 0,38 era no colosso: o plano TEM perna — o
+        ## comentario acima diz "perna a mostra" — e declarar a passada de um
+        ## fungo nao fazia nada.
+        ##
+        ## SEM `_amp`, E E DELIBERADO: os outros tres planos que andam ampliam
+        ## a perna na corrida, e o fungo nunca ampliou. Por `_amp` aqui mudaria
+        ## o desenho de corrida das duas especies de fungo que ja existem, e
+        ## isso e outra decisao, de outro dia. Nao e esquecimento — quem vier
+        ## "consertar" isto esta mudando arte, nao arrumando codigo.
+        abre = esp.get("passada", PASSADA_PADRAO["fungo"])
+        ang = (_cos(fase) * abre * (-lado)) if pose == "andar" else lado * 0.12
         pe = _proj(vista, base, ang * frente, 0.17, lado)
         pe = (pe[0], max(0.0, pe[1]))
         cena.capsula(base, pe, 0.038, 0.032, "fungo", cor.get("talo", cor["corpo"]), z=z)
@@ -889,8 +900,22 @@ def colosso(esp, pose, vista, fase=0.0):
         if esp.get("correr"):
             incl += 0.08
             avanca += 0.05
-        coxa_e = _cos(fase) * 0.38 * _amp(esp)
-        coxa_d = -_cos(fase) * 0.38 * _amp(esp)
+        ## A passada do colosso sai da FICHA, como a do bípede e a do
+        ## quadrúpede (06/10/2026).
+        ##
+        ## Até aqui o ângulo era 0,38 cravado, e `esp["passada"]` não era
+        ## consultada neste plano: declarar a passada de um colosso na tabela
+        ## não fazia nada, e o número ficava de enfeite. Medido antes de mexer —
+        ## injetando `passada=0.28` no Colosso e no Guardião de Pedra, os oito
+        ## quadros saíam IDÊNTICOS, pé por pé.
+        ##
+        ## O padrão continua 0,38 para que as seis espécies de colosso que já
+        ## existem não mudem um pixel: quem não declara anda como sempre andou.
+        ## E a escala é a mesma das outras — colosso pisa curto (0,28 a 0,36) e
+        ## bípede pisa longo (0,50 a 0,68), que é o corpo contando a ficha.
+        abre = esp.get("passada", PASSADA_PADRAO["colosso"]) * _amp(esp)
+        coxa_e = _cos(fase) * abre
+        coxa_d = -_cos(fase) * abre
         b_e, b_d = -coxa_d * 0.35, -coxa_e * 0.35
         alto = _sobe(fase, 0.012)
     elif pose == "guarda":

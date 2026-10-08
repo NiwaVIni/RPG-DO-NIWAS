@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/EnemyData.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enemy_name = "Trombeta Surda"
+family = "Fungos da Mata"
+level = 14
+mhp = 235.0
+mmp = 42.0
+atk = 26.0
+def = 30.0
+mat = 70.0
+mdf = 32.0
+agi = 10.0
+luk = 9.0
+exp_reward = 19
+usa_item = "nao"
+papel = "magico"

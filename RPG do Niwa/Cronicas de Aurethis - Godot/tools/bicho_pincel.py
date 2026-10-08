@@ -32,6 +32,28 @@ com o Kobbin e com o Tico.
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+## A PASSADA PADRAO DE CADA PLANO, num lugar so (06/10/2026).
+##
+## Antes havia QUATRO numeros para a mesma ideia, em quatro lugares: 0,62 no
+## bipede, 0,55 no quadrupede, 0,38 no colosso e 0,6 no quadro de freio de
+## `gera_bichos`. O freio injetava o dele em TODO plano, e no dia em que o
+## colosso passou a ler a chave o freio dele mudou sozinho — tres celulas de
+## cada colosso trocaram sem ninguem pedir.
+##
+## Quem precisa do padrao LE DAQUI. Um plano com padrao proprio no `get`
+## seria uma segunda fonte dizendo a mesma coisa, e no dia em que uma mudasse
+## a outra mentiria calada.
+##
+## So os planos que tem perna estao aqui. Os outros cinco — alado, amorfo,
+## larva, peixe e serpente — nao tem coxa nem joelho na montagem, e um valor
+## de passada neles seria enfeite que ninguem le.
+PASSADA_PADRAO = {
+    "bipede": 0.62,
+    "quadrupede": 0.55,
+    "colosso": 0.38,
+    "fungo": 0.5,
+}
+
 ## A célula HD dos heróis, para o bicho entrar na mesma régua: 256×320 com o
 ## pé na linha 304 (ver `ArteImportada` e `tools/recorta_caminhada_herois.py`).
 LARG, ALT, CHAO = 256, 320, 304

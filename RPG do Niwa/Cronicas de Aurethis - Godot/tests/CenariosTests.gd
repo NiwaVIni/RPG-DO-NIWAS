@@ -70,6 +70,7 @@ func _ready() -> void:
 	_teste_a_masmorra_de_salas()
 	_teste_a_cidade_densa()
 	_teste_a_sala_da_foto()
+	_teste_a_peca_por_oficio()
 	_teste_a_sombra_de_contato()
 	_teste_a_mobilia_de_rua()
 	_teste_a_ilha_liga_as_regioes()
@@ -1403,6 +1404,76 @@ func _teste_a_sala_da_foto() -> void:
 ## para dentro do chao com um 0,012 escrito de novo. Corrigir so o construtor
 ## nao mudou um pixel, e por um bom tempo a conclusao foi que o problema nao era
 ## altura. Cobrar a constante sem cobrar o no deixaria essa porta aberta.
+## A PECA POR OFICIO: o que faz uma sala ser ELA, e nao uma sala qualquer.
+##
+## O defeito que isto conserta foi CONTADO, nao sentido: antes desta rodada 35
+## das 38 salas carregavam o mesmo conjunto — arca, armario, banco, barril,
+## caixotes, cesto, mesa, sacaria, tonel. A taberna e a botica tinham a mesma
+## mobilia, e a sala dizia "interior" sem nunca dizer QUAL. Uma unica sala, em
+## 38, tinha um objeto que so ela tinha.
+##
+## A cobranca (2) e a que faz o trabalho. Sem o teto, a cobranca (1) se
+## satisfaz pondo a MESMA peca nas 38, e o enchimento volta com outro nome. Com
+## 38 salas e no maximo 4 cada ficam forcados ao menos DEZ oficios distintos em
+## cena: a variedade nao e pedida aqui, ela e consequencia aritmetica do teto.
+func _teste_a_peca_por_oficio() -> void:
+	print("
+[a peca por oficio]")
+	var sem_oficio: Array[String] = []
+	var conta := {}
+
+	for id: String in Vilas.interiores():
+		var moveis := Vilas.moveis(id)
+		var daqui := {}
+		for c: Vector2i in moveis:
+			var p := String(moveis[c])
+			if MoveisInterior.OFICIOS.has(p):
+				daqui[p] = true
+		if daqui.is_empty():
+			sem_oficio.append(id)
+		for p: String in daqui:
+			conta[p] = int(conta.get(p, 0)) + 1
+
+	## (1) Toda sala carrega ao menos uma peca de oficio.
+	_ok(sem_oficio.is_empty(),
+		"toda sala tem peca de oficio (%d sem)" % sem_oficio.size())
+	if not sem_oficio.is_empty():
+		print("      sem oficio: ", sem_oficio)
+
+	## (2) E nenhuma peca de oficio aparece em mais de QUATRO salas.
+	var repetida := ""
+	var maior := 0
+	for p: String in conta:
+		if int(conta[p]) > maior:
+			maior = int(conta[p])
+			repetida = p
+	_ok(maior <= 4,
+		"nenhum oficio em mais de 4 salas (maior: %s em %d)" % [repetida, maior])
+
+	## (3) Todo oficio existe no catalogo. Sem isto uma sala pode referenciar um
+	## oficio que `montar` nao conhece: a sala monta, a suite fica verde, e no
+	## lugar da peca nao aparece NADA. E a familia de defeito desta casa — a peca
+	## existe, o codigo esta la, e a tela nao mostra.
+	var fora: Array[String] = []
+	for p: String in MoveisInterior.OFICIOS:
+		if not MoveisInterior.TIPOS.has(p):
+			fora.append(p)
+	_ok(fora.is_empty(), "todo oficio esta no catalogo (%s fora)" % str(fora))
+
+	## (4) E nenhum oficio e peca ALTA. O oficio ocupa a altura do MEIO, que
+	## estava vazia; o alto do quadro ja tem dono (uma peca alta por sala), e
+	## duas massas altas brigando pelo alto foi o defeito que a sala modelo
+	## documentou por escrito.
+	var altas_demais: Array[String] = []
+	for p: String in MoveisInterior.OFICIOS:
+		if MoveisInterior.ALTAS.has(p):
+			altas_demais.append(p)
+	_ok(altas_demais.is_empty(), "nenhum oficio e peca alta (%s)" % str(altas_demais))
+
+	print("      oficios em cena: %d distintos, maior repeticao %d"
+		% [conta.size(), maior])
+
+
 func _teste_a_sombra_de_contato() -> void:
 	print("
 [a sombra de contato]")

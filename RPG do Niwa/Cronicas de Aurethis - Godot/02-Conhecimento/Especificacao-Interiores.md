@@ -188,30 +188,58 @@ não linha desenhada.
 
 ## 9. O kit de peças e as regras de composição
 
-Peças reutilizáveis, para que as casas fiquem coerentes entre si. As marcadas
-com ✔ já existem em `MoveisInterior`; as outras são desta rodada.
+Peças reutilizáveis, para que as casas fiquem coerentes entre si. A lista viva é
+`MoveisInterior.TIPOS`; esta tabela é o que cada família faz, e se confere
+contra ela.
 
-| Peça | Altura | Onde entra |
+| Família | Peças | Onde entra |
 |---|---|---|
-| `armario` `mesa` `barril` `vaso` `cesto` `banco` `cama` `arca` ✔ | 0,5 a 1,0 H | já existem |
-| `estante_alta` | 2,1 H | encostada na parede, uma por sala |
-| `caixotes` | 0,45 a 0,85 H | canto, sempre dois ou três, cada um torto |
-| `balcao` | 0,55 H | junto de quem atende |
-| `sacaria` | 0,30 H | ao pé de outra peça, nunca sozinha |
-| `tonel` | 0,75 H | em par, encostado na parede |
-| `planta` | 0,70 H | um canto por sala, no máximo |
+| **base** | `armario` `mesa` `barril` `vaso` `cesto` `banco` `cama` `arca` `trono` `mesa_comprida` | o móvel comum de qualquer cômodo |
+| **loja** (30/09) | `estante_alta` `caixotes` `balcao` `tonel` `sacaria` | o que diz que ali se guarda e se vende |
+| **ofício** (06/10) | `tear` `rede` `bigorna` `forno` `alambique` `mo` `bancada` `tina` `ervas` `armas` `sino` `poco` | o que diz QUAL é a casa |
+
+> **Correção de 07/10.** Esta tabela listava uma peça `planta` que **nunca
+> existiu** em `MoveisInterior`, e não listava nenhuma das doze de ofício, que
+> já estavam no código. Documento que descreve peça inexistente é pior que
+> documento incompleto: manda alguém usar um nome que cai no `_:` do `montar` e
+> vira uma arca, calado.
 
 **Regras de composição, na ordem em que se aplicam:**
 
 1. **Encosta.** Móvel grande nasce na parede. Peça solta no meio do cômodo só se
-   for mesa ou balcão.
+   for mesa, balcão ou **a peça de ofício** (regra 7).
 2. **Nunca sozinho.** Toda peça grande leva uma pequena ao pé.
 3. **Uma alta por sala.** A estante (ou o armário) é uma só: duas brigam.
+   Nenhuma peça de ofício é alta, de propósito — elas ocupam a altura do meio.
 4. **O caminho fica.** Da porta até quem fala há sempre passagem de uma célula.
 5. **Torto é só de canto.** Caixote e cesto saem do eixo até 20°; móvel
    encostado na parede nunca — móvel torto na parede lê como casa saqueada.
-6. **A sala se identifica pelo que se repete.** Loja repete mercadoria; taberna
-   repete tonel e banco; corpo da guarda repete arca e arma.
+6. ~~**A sala se identifica pelo que se repete.**~~ **MEDIDA E FALSA (06/10).**
+   Era a regra em vigor, e foi ela que produziu o defeito: 35 das 38 salas
+   repetindo arca, armário, banco, barril, caixotes, cesto, mesa, sacaria e
+   tonel — a taberna com a mesma mobília da botica. **Repetir identifica o
+   GÊNERO ("é um interior"), nunca o indivíduo.** Substituída pelas duas
+   abaixo.
+7. **Uma peça de ofício por sala, e nenhuma em mais de quatro salas.** O teto é
+   o que faz o trabalho: sem ele, "toda sala tem uma" se satisfaz pondo a mesma
+   peça nas 38. Com 38 salas e no máximo 4 cada, ficam forçados ao menos dez
+   ofícios distintos em cena. Cobrado em `CenariosTests`, seção
+   `[a peca por oficio]`.
+8. **A peça de ofício ocupa o centro e carrega um acento CLARO.** As duas metades
+   importam, e a segunda é a que decide. Medido em 06/10 com dois pilotos na
+   mesma ilha central e na mesma câmera: a **mó** centrada continuou ilegível
+   (pedra cinzenta sobre chão de pedra); o **alambique** centrado leu na hora, e
+   a diferença entre eles eram os frascos de louça — a única coisa clara do
+   cômodo. Acrescentada farinha à mó, o caso difícil passou. **O que lê é o
+   acento, não a peça**: o disco continua não lendo como disco, e a sala mesmo
+   assim diz "aqui se mói grão", que é o alvo. O claro tem de ser **material que
+   a peça justifica**, e **com volume** — rente ao chão ele some (seção 12).
+
+> **O que ainda falta na regra 8, e é decisão do cliente.** Doze salas já têm
+> célula bloqueante no centro; as outras **26 não**, e pôr uma lá muda o mapa e
+> a colisão. Enquanto ele não responder, as 26 ficam com a peça de ofício no
+> anel da parede, onde ela é menos legível. A medição está em
+> `capturas/piloto_mo3/tres.png`.
 
 ---
 
@@ -351,3 +379,18 @@ fundo tem chão onde a luz cair, em vez de bater nas costas de um armário.
 
 Todas verificadas por reversão — com cada conserto desfeito, a cobrança
 correspondente reprova.
+
+E, desde 06/10, `_teste_a_peca_por_oficio()`, com mais **quatro**: toda sala
+carrega ao menos uma peça de ofício; nenhuma peça de ofício aparece em mais de
+quatro salas; todo nome de `OFICIOS` existe em `TIPOS` (sem isto a sala
+referencia um ofício que o `montar` não conhece, a suíte continua verde e no
+lugar da peça não aparece nada); e nenhum ofício é peça alta. As quatro também
+verificadas por reversão, uma de cada vez, cada uma reprovando só pela sua
+razão. Marca da suíte com tudo isto dentro: **540**.
+
+> **O que nenhuma destas cobranças prova, e precisa ficar escrito.** Todas as
+> quinze passavam no dia em que a folha de contato mostrou as nove salas
+> indistinguíveis umas das outras. "A sala tem a peça" é cobrável por teste;
+> "a sala LÊ como aquilo" só se resolve na captura, no tamanho em que o jogador
+> vê — e o zoom mente a favor. Quando a regra for sobre o que o cenário
+> **comunica**, a cobrança de dados é o piso, nunca o teto.

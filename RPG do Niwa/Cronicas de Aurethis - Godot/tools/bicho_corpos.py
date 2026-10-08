@@ -20,7 +20,7 @@ membro pendurado: `_gira(quadril, 0, coxa)` devolve o joelho de quem está de p�
 
 import math
 
-from bicho_pincel import Cena
+from bicho_pincel import Cena, PASSADA_PADRAO
 
 ## As três vistas que a folha tem (`ArteImportada.LINHA_DA_VISTA`).
 FRENTE, COSTAS, PERFIL = "frente", "costas", "perfil"
@@ -143,7 +143,7 @@ def _pose_bipede(pose, fase, vista, esp):
         ## Joelho de 0,70 na caminhada: com 0,85 o pé de trás subia até a altura
         ## da outra canela no recuo e a passada lia como chute. A corrida dobra
         ## mais (0,98), que é o calcanhar subindo de quem corre.
-        ca, ja, cb, jb = _passada(fase, esp.get("passada", 0.62) * amp,
+        ca, ja, cb, jb = _passada(fase, esp.get("passada", PASSADA_PADRAO["bipede"]) * amp,
                                   0.70 * amp, 0.38)
         p["coxa_e"], p["joelho_e"] = ca, ja
         p["coxa_d"], p["joelho_d"] = cb, jb

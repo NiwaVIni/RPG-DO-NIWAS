@@ -118,6 +118,32 @@ static func cabe(ed: EnemyData, regiao: String) -> bool:
 	return ed.level >= int(f[0]) and ed.level <= int(f[1])
 
 
+## QUEM ENTRA EM CAMPO neste encontro, pelos ids, sem repetir.
+##
+## A chave que vale é `grupo`: é dela que `VilaCena._comecar_encontro` monta a
+## batalha. `bicho` é só o boneco que anda pela masmorra e puxa a briga — até
+## 06/10/2026 a régua de faixa media esse boneco e mais nada, e os escoltas
+## entravam em campo sem nunca terem passado por medida nenhuma.
+##
+## Existe separada e pública de propósito: enquanto a conta viver dentro do
+## relatório, a única maneira de cobrá-la é ter colocação errada no mundo para
+## ela achar. Quando a frente das masmorras consertar as colocações, essa
+## cobrança passaria a comparar zero com zero e a régua poderia voltar a ler só
+## o líder sem ninguém perceber. Aqui ela é cobrável com o mundo limpo.
+static func lista_de_combate(encontro: Dictionary) -> Array[String]:
+	var saida: Array[String] = []
+	var lista: Array = encontro.get("grupo", [])
+	if lista.is_empty():
+		lista = [String(encontro.get("bicho", ""))]
+	for nome: Variant in lista:
+		var id := String(nome)
+		## Dois bichos iguais no mesmo encontro são uma colocação só: é a mesma
+		## ficha no mesmo lugar, e é ficha e lugar que se conserta.
+		if id != "" and not saida.has(id):
+			saida.append(id)
+	return saida
+
+
 ## Os bichos COLOCADOS num lugar que destoam da faixa da região dele. Devolve
 ## uma lista escrita, pronta para relatório — é a ferramenta que a frente das
 ## masmorras usa para acertar as colocações, e é por isso que ela devolve texto
@@ -131,9 +157,31 @@ static func fora_da_faixa(lugar: String) -> Array[String]:
 	if not tem(regiao):
 		return saida
 	for b: Variant in d.get("bichos", []):
-		var id := String((b as Dictionary).get("bicho", ""))
-		var ed := load("res://data/enemies/%s.tres" % id) as EnemyData if id != "" else null
-		if ed != null and not cabe(ed, regiao):
-			saida.append("%s (nível %d) em %s, faixa %s" % [ed.enemy_name, ed.level,
-				regiao, str(faixa_dos_bichos(regiao))])
+		var e := b as Dictionary
+		var lider := String(e.get("bicho", ""))
+		## A LISTA DE COMBATE, e não o líder.
+		##
+		## Até 06/10/2026 isto lia só a chave `bicho` — um id por encontro. Mas
+		## quem nasce no campo sai da chave `grupo`: é ela que
+		## `VilaCena._comecar_encontro` passa adiante, com até quatro bichos. A
+		## régua media o primeiro e os escoltas não passavam por nada.
+		##
+		## Media 15 colocações num mundo que tem 41. As 26 invisíveis não eram
+		## relatório incompleto: o balanço do trecho foi decidido sobre elas.
+		## Uma linha por par (encontro, bicho): o mesmo bicho em dois encontros
+		## são duas, porque são duas COLOCAÇÕES, e colocação é o que a frente das
+		## masmorras conserta.
+		for id: String in lista_de_combate(e):
+			var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
+			if ed == null or cabe(ed, regiao):
+				continue
+			## Quem escolta aparece dizendo QUEM escolta: contar quantos destoam
+			## não ajuda quem vai consertar se o texto não diz onde procurar.
+			var onde := "em %s" % regiao
+			if id != lider and lider != "":
+				var puxa := load("res://data/enemies/%s.tres" % lider) as EnemyData
+				onde = "escoltando %s em %s" % [
+					puxa.enemy_name if puxa != null else lider, regiao]
+			saida.append("%s (nível %d) %s, faixa %s" % [ed.enemy_name, ed.level,
+				onde, str(faixa_dos_bichos(regiao))])
 	return saida

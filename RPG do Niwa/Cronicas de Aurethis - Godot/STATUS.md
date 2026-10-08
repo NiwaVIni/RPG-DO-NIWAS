@@ -33,21 +33,104 @@ Não se discutem mais; quem esbarrar nelas aplica.
 | A batalha comum é de **DESGASTE**: raramente mata, mas cobra MP, item e posição. Chegar ao chefe inteiro é conquista, não o padrão | nada existe: hoje todo mundo entra cheio em toda luta (seção 3) |
 | O capstone do Mirim deixou de ser a Quintessência (999 de MP) e virou o **Frasco de Vitríolo** | feito em `11525afc` |
 | As **faixas das masmorras vêm antes** do escalonamento híbrido; o híbrido usa piso 1,00 e taxa 0,01 quando for aprovado | proposta commitada, nada implementado |
-| **O desgaste é MÉDIO** (02/10/2026): HP e MP atravessam a porta da batalha e **metade do perdido volta** entre lutas, com acampamento entre masmorras. Medido: 60% de ânima e 91% de vida ao fim de seis lutas com curandeiro; 66% e 83% sem | nada implementado. Toca as SEIS restaurações de `UnitFactory` (124-125, 149-150, 268-269, 441, 476-477), o save (versão nova, com HP e MP por herói), o acampamento e a masmorra |
+| **O desgaste é MÉDIO** (02/10/2026): HP e MP atravessam a porta da batalha. **A conta é sobre o BURACO, não sobre o que sobrou:** `sobrou + (1 − sobrou) × volta`, com `VOLTA_DE_VIDA := 0.5` e `VOLTA_DE_ANIMA := 0.25`. Volta **metade do buraco de vida e um quarto do buraco de ânima**. Quem termina com 40% recomeça com **70% de vida e 55% de ânima**. Dizer "metade da vida" erra do mesmo jeito que "metade do perdido" errava — troca a fração-do-buraco pela fração-do-total. Medido pelo caminho real: 59% de ânima e 90% de vida ao fim de seis lutas com curandeiro | **IMPLEMENTADO desde 03/10.** `ProgressoMundo.guardar_desgaste`, `UnitFactory._aplicar_desgaste` (aplicado UMA vez antes do `return u`, e não nas seis restaurações), save **v10** com migração do v9 (chave ausente = cheio), descanso ao sair do acampamento. Guardado como FRAÇÃO e não em pontos, o que dissolve por construção a armadura de máximo rebaixado e o nível novo |
 | **`PROVISAO_POR_VITORIA` vai a ZERO** (02/10/2026): provisão só se compra | `ProgressoMundo.gd:44`, aplicado na linha 144. Liga a dificuldade ao dinheiro — o preço do Aure em cada cidade passa a ser botão de dificuldade, e a lista de lojas das 16 cidades ainda espera o cliente |
 | **Todos os 16 ficam com a comemoração NOVA** (06/10/2026), a arte entregue pelo Codex | `ArteImportada.VITORIA_DESENHADA`. O Mirim era o único com vitória desenhada própria, do pacote original dele; ela fica **aposentada por decisão**, não por descuido. Nenhuma exceção escrita para ele |
 | **A tela de título ganha a arte do cliente** (06/10/2026), entregue por ele direto ao setor SISTEMAS | `art/telas/titulo.png`, montada por `scripts/ui/TelaDeTitulo.gd`. A arte veio com o **menu pintado dentro** ("NOVO JOGO", "CONTINUAR", "OPÇÕES" na pedra). O menu pintado foi apagado da imagem e um menu de verdade entrou no mesmo canto: menu pintado mostraria "CONTINUAR" sem partida salva, que é a mesma mentira que saiu da tela em 02/10. A entrega original fica ao lado em `art/telas/titulo_origem.webp` — é a única cópia de onde se refaz. **"OPÇÕES" não entrou**: a tela de opções não existe, e botão que não leva a lugar nenhum é o defeito que a `Navegacao` existe para pegar, do avesso. Entra quando a tela existir. Há **reserva**: com a arte ausente a tela monta em rótulos de fonte e não quebra (conferido apontando a constante para um arquivo inexistente) |
 
 **Resíduo medido na tela de título (06/10, medida minha).** Apagar o menu pintado deixou um rastro fraco do dourado na linha de cima do primeiro item. Medido no canto esquerdo da captura `capturas/tres/8b_titulo_arte_sem_save.png`: a faixa do fantasma dá média 4,2/255 e pico 16,3/255, contra 2,0 e 3,8 de média nas faixas vizinhas limpas. A 1x — que é o que o jogador vê — **eu não enxergo nada**, e confirmei olhando a captura sem mexer no brilho. A 1,6x aparece um brilho morno, sem letra legível. A 3,2x dá para ver que ali houve texto. Fica registrado porque claro sobre fundo quase preto aparece mais do que a porcentagem sugere: se alguém jogar com o brilho alto e reclamar de uma mancha, é isto, e não defeito novo.
 
-### Estrutura de setores, a partir de 30/09/2026
+### Estrutura de setores, a partir de 08/10/2026 — TRÊS sessões
 
-**DIRETOR** coordena, revisa e mantém este arquivo. **SISTEMAS** (novo) cuida da
-integração: mapa-múndi, bolsa, navegação, som, limpeza de código — e enquanto ele
-existir nenhum outro setor pega essas tarefas. **BALANCEAMENTO** cuida de classes
-e inimigos. **ANIMAÇÕES** e **SPRITES** seguem nas frentes de arte. Arquivo grande
-tem um dono por vez; hoje `TacticsScene.gd`, `MundoCena.gd`, `MundoScreen.gd`,
-`Navegacao.gd` e a função `VilaCena.mapa_de_batalha()` são do SISTEMAS.
+**Decisão do cliente em 08/10/2026: a equipe passa de cinco sessões para três.**
+
+| sessão | o que é dela |
+|---|---|
+| **DIRETOR** | Coordena, revisa, mantém este arquivo, roda a corrida oficial e fala com o cliente. |
+| **SISTEMAS** | Integração: **mapa-múndi, cenas, navegação**, bolsa, som, limpeza de código, importação de arte entregue pelo cliente. |
+| **HERÓIS GIRD** | **Classes, balanço, bichos e progressão** — fichas, faixas, colocação em masmorra, perícias, EXP. |
+
+**Arte e animação NOVA ficam SEM DONO.** Não são de ninguém e não se redistribuem:
+estão marcadas **"parado, espera o cliente"** em toda a lista de pendências abaixo.
+A parte **mecânica** de arte sobrevive e é do SISTEMAS — importar uma imagem que o
+cliente mande, pelo caminho medido em `tools/ImportaArteDoTitulo.gd`. **Escolher
+cor, pose ou forma, não.**
+
+**Arquivo grande tem um dono por vez.** Hoje: `TacticsScene.gd`, `MundoCena.gd`,
+`MundoScreen.gd`, `Navegacao.gd`, `Escalonamento.gd` e `VilaCena.mapa_de_batalha()`
+são do **SISTEMAS**; `BalancoTests.gd`, `data/enemies/` e `scripts/npc/Vilas.gd`
+(colocação de bicho, baú e NPC) são do **HERÓIS GIRD**.
+
+**Arquivos que ficaram órfãos com o encerramento** — `ComemoracoesDosHerois.gd`,
+`SpriteFactory.gd`, `ArteImportada.gd`, `TerrainBuilder.gd`, `MoveisInterior.gd`.
+**"Sem dono" quer dizer "pergunte ao diretor antes", nunca "livre".** Formulação do
+SISTEMAS, adotada: a regra de dono depende de saber quem é o dono, e um arquivo sem
+dono não vira terra de ninguém.
+
+#### Redistribuição das duas frentes encerradas (08/10/2026)
+
+Feita a partir dos relatórios finais das duas sessões, não de memória minha.
+
+**→ SISTEMAS (integração, mapa-múndi, cenas, navegação)**
+
+| herdado | estado |
+|---|---|
+| **A luz da batalha** | **Maior efeito visual por menor esforço de toda a herança.** `02-Conhecimento/Luz-da-Batalha.md` tem o número medido e o passo a passo, e **ninguém aplicou**. A cena está fria: calor **−0,022** contra alvo **+0,10 a +0,15**. O conserto é a cor da luz fria — **um parâmetro**. A bandeira `--sem-hud` e as capturas limpas já existem |
+| **Passo 4 do briefing** | vinheta de canto · sombra assada no pé da parede (`TerrainBuilder`) · objetos de rua por regra (`MobiliaRua`). Nenhum começado |
+| **As 26 salas**, *se o cliente aprovar* | 12 das 38 já têm ilha central; 26 precisam de uma célula no mapa. **Mexe em colisão** |
+| `scripts/ui/MundoScreen.gd` | volta a ser deles: o conserto do chibi acabou e está commitado |
+| **A poção bebida do Mirim** | a arte existe (células 151, 159, 163) e nunca aparece porque o jogo não distingue item usado em si mesmo. **É gancho de item, não desenho** |
+| **O texto do `_:` silencioso** | escrito e segurado; soltar em `Especificacao-Interiores.md` com a correção de que as três cobranças de catálogo já existem e estão verdes |
+
+**→ HERÓIS GIRD (classes, balanço, bichos, progressão)**
+
+| herdado | estado |
+|---|---|
+| `scripts/npc/Vilas.gd` | colocação de bicho, baú e NPC. **A mobília de interior dentro dele é arte e está parada** |
+| **Arauto × Boticário** | **vigia, não tarefa.** Separam-se por proporção e continuam na mesma família de verde-oliva. *O risco não é o par — é que ninguém mais faz varredura cega: se alguém mexer na cor de um dos dois, a regressão não dispara teste nenhum* |
+| **As 50 espécies antigas sem `passada`** | dívida inteira. **Não há número para copiar** — os treze declarados cobrem só as novas |
+| `--luz` | `python tools/gera_bichos.py --luz [--so X]`. **Só vale dentro do mesmo plano**, não prevê confusão (silhueta vem antes da cor), e mede o PNG — ficha mudada sem gerar devolve o número velho |
+| **O teste sequencial** | método disponível, **não executável**: exige quem olhe sem ter visto as previsões, e as três sessões estão contaminadas |
+
+**→ SEM DONO — "parado, espera o cliente"**
+
+Interiores pintados (`PROPOSTA_INTERIORES_PINTADOS.md`) · os dois pilotos de cena
+pintada, com planta numerada e fichas de pintura prontas, esperando as imagens do
+cliente · a altura nas arenas pintadas, nunca respondida · a proposta das fúngicas
+(chapéu roxo, prateleira clara), **fora da árvore** · perna legível de frente nos
+bichos · a escala de passada dos colossos (0,28-0,36 é estreita demais; medido, só
+a ponta se vê) · o `_amp` do fungo, fora **de propósito** · os corpos dos 5 NPCs e
+as poses que faltam ao Mirim · os pedidos antigos ao Codex · a folha da pistola do
+Mirim (12 células, zero uso) e ajoelhar/levantar (6 células) · **as 5 falhas de
+folha e pose: se alguma voltar, não há quem conserte.**
+
+#### Cinco armadilhas que a herança carrega
+
+1. **Duas salas estão com o ofício no CENTRO e as outras 36 não** —
+   `terracos_cinza_casa_peneira` e `pinho_branco_casa_resina`. **São os pilotos, e
+   a inconsistência é a prova.** Quem olhar as 38 vai achar que é descuido.
+2. **As 26 salas não entram limpo em gaveta nenhuma.** A execução é cena
+   (SISTEMAS), **mas o julgamento é de arte** e não é cobrável por teste. *Se for
+   entregue sem isso, saem 26 mapas verdes e ninguém olha a tela.* Vai junto a
+   seção 9 da `Especificacao-Interiores.md` e a folha `capturas/piloto_mo3/tres.png`.
+3. **Os 81 arquivos de freio das 27 espécies antigas.** Quem reverter `art/bichos`
+   achando que é ruído faz o freio do colosso e do fungo voltar a sair inteiro — e
+   **isso não reprova nada**, porque a cobrança compara o desenho com a tabela, e a
+   tabela continuaria certa.
+4. **`corpo` não é o bicho.** Em bípede, colosso e fungo ele pinta só o tronco; no
+   cogumelo manda o `chapeu`. Tabela de distância de `corpo` mede uma chave, não a
+   aparência.
+5. **Arte nova do Codex sem `.import` NÃO EXISTE em jogo e não falha em lugar
+   nenhum.** Rode `--import` antes de concluir qualquer coisa sobre o desenho.
+
+#### Histórico
+
+- **30/08/2026 — cinco divisões.**
+- **30/09/2026 — SISTEMAS criado**, BALANCEAMENTO (depois HERÓIS GIRD) em classes e
+  inimigos, ANIMAÇÕES e SPRITES/DESIGNER MAPS nas frentes de arte.
+- **08/10/2026 — DESIGNER MAPS e ANIMAÇÕES ENCERRADAS por decisão do cliente.** Não
+  se reabrem e não entram em briefing futuro. O que elas deixaram está redistribuído
+  abaixo; o que era arte nova parou.
 
 ---
 
@@ -213,7 +296,14 @@ ajuste de dano cria desgaste. A pergunta da rodada é o que ATRAVESSA a porta da
 batalha, e ela mexe em acampamento, masmorra, loja e save. Proposta pedida ao
 BALANCEAMENTO; *falta:* a regra de carregar e de recuperar.
 
-**As 5 masmorras estão fora da faixa**, 15 bichos, sempre o mesmo padrão:
+**~~As 5 masmorras estão fora da faixa~~ — RESOLVIDO em 07/10.** A troca
+aterrissou: **26 dos 30 encontros** mudaram, líder e escolta, e hoje a medida dá
+**0 líderes fora da faixa, 0 pares região+ficha repetidos, 0 encontros sujos de
+30**. O texto abaixo fica como história, e o número dele estava errado por outro
+motivo: os "15" vinham da régua que lia só o líder (ver a seção do líder contra o
+grupo). Contando a lista de combate eram **26 de 30**, e por colocações, **41**.
+
+*Como era:* 15 bichos, sempre o mesmo padrão:
 masmorra de trecho avançado povoada com bicho de começo de jogo — santuário 3,
 observatório 1, necrópole 4, forja 4, cidadela 3. Um caso a mais fica escondido
 porque a isenção de mini-chefe o libera (`Colosso Comum`, nível 5, na cidadela
@@ -252,8 +342,10 @@ interior e campo de batalha ainda são geometria gerada por `TerrainBuilder.gd`.
   acústica — violão, flauta, violino, percussão de mão — com eletrônico discreto.
   O SISTEMAS monta a estrutura e os gatilhos com faixas provisórias autorais; os
   arquivos finais vêm perto do lançamento.
-- **Tela de título / menu inicial.** `Navegacao.ROTAS` tem uma raiz só, e é o
-  `TacticsHUD`: o jogo abre dentro de uma batalha.
+- ~~**Tela de título / menu inicial.**~~ **FEITO e commitado em `12181ebd`.**
+  `TelaDeTitulo.gd` é a raiz da `Navegacao`, com a arte do cliente e o menu de
+  verdade por cima do pintado. A frase antiga — "o jogo abre dentro de uma
+  batalha" — era verdade até 06/10 e deixou de ser.
 - **História e roteiro.** `scripts/npc/Falas.gd:151` diz que as falas são
   provisórias de propósito — o cliente vai escrever.
 - **Os 4 macrobiomas como camada** (dívida da Fase 4, herdada). [?] não achei
@@ -301,6 +393,54 @@ categoria dele ainda dizer "Healer". O Lucca tem um ataque básico e invocaçõe
 ---
 
 ## 6. Bugs e problemas conhecidos
+
+### O cliente jogou em 08/10/2026 e apontou cinco coisas
+
+Fala dele, não minha leitura dela. Distribuído no mesmo dia; nada commitado.
+
+| # | O que ele disse | Onde mora | Dono |
+|---|---|---|---|
+| 1 | Não pode andar no mar nem fora da estrada | `scripts/mundo/MapaMundo.gd` `caminhavel()`, `scripts/mundo/MundoCena.gd` `_pode_pisar()` | SISTEMAS |
+| 2 | As cidades têm de ser a arte do Codex, trocando tudo | `Cidades/` (112 PNGs, 16 vilas) | SISTEMAS, só levantamento |
+| 3 | Só entrar em casa interagindo com a porta | `scripts/vila/VilaCena.gd:687-690` | SISTEMAS |
+| 4 | IA dos inimigos mais inteligente | `scripts/tactics/TacticsAI.gd` | HERÓIS GIRD |
+| 5 | Cenário de batalha está fora da proposta | `scripts/tactics3d/TerrainBuilder.gd` + arte que não existe | SISTEMAS (medição) / **sem dono** (pintura) |
+
+**O item 1 já estava escrito.** A regra de andar só pelos caminhos foi feita em
+30/09/2026 por pedido igual, e está nos dois arquivos citados. Então o defeito
+não é ausência de regra: é regra que não pega no caminho que o jogo usa. É a
+mesma família de *medir o líder não é medir a luta* — a função certa existindo e
+o caminho real não passando por ela.
+
+**O item 2 é arte entregue e nunca ligada.** `Cidades/` tem 112 PNGs cobrindo as
+16 vilas, e `grep -rn "Cidades/" --include=*.gd --include=*.tscn` devolve **zero**.
+A peça que bloqueia é a **máscara de profundidade**, que `PROPOSTA_INTERIORES_PINTADOS.md`
+registra como nunca construída nenhuma vez — é o que impede dar prazo. *Arquivo
+entregue não é lote aplicado*, pela segunda vez no mês.
+
+**O item 4 é a quinta roupa da cascata com galho padrão errado.**
+`scenes/tactics/TacticsScene.gd:2170`, `_aplicar_visual_do_golpe`, sai por `return`
+em MP (2173), cura (2178), erro (2185) e imunidade (2199); **todo o resto cai na
+2205**, que é `apanhar()` mais estouro laranja mais número. O Duende
+(`NodeCatalog.gd:1366`) é `poder: 0.0` com `condicao: "barreira"`: acerta, não cura,
+não devolve MP — então o aliado faz a pose de dano e leva um "0". E o conserto não
+é um `if`: **`TacticalCombat.Golpe` não tem campo de condição**, logo a função não
+tem como saber que houve buff. Falta um dado, não um galho. Vale para as sete
+condições, não só para o Duende. Igual a `MoveisInterior.gd:137`, onde peça
+desconhecida virava arca calada.
+
+**Nenhuma das sete suítes pegou nenhum dos cinco.** 540/508/375/159/37/56/18,
+1693 cobranças, zero falhas, tudo exit 0 — e cinco defeitos que o cliente vê em
+uma sessão de jogo. É o registro mais caro do dia: *suíte verde protege o que ela
+consegue reprovar*. Cada conserto desta rodada leva cobrança na mesma passada.
+
+**O item 5 está partido em dois de propósito.** A metade medível — densidade de
+props (1 objeto a cada 3 células), câmera 35° a 40°, boneco a ~14% do quadro,
+todos escritos em `02-Conhecimento/Guia-de-Estilo-Cenarios.md` §4, §5 e §6 — é
+trabalho de hoje. A metade que troca geometria por fundo pintado precisa de arte
+que não está na árvore, e **arte não tem dono desde a redução de 08/10/2026**.
+Essa metade está com o cliente, não parada por falta de trabalho.
+
 
 1. **`project.godot` com uma linha corrompida.** O comentário grudou na chave:
    `##canvas_items+expand:aHUDacompanha...##window/stretch/mode="canvas_items"`.
@@ -556,6 +696,346 @@ animações que faltam, entregue.
    tema de batalha mudam mais a sensação de jogo do que qualquer sistema novo —
    e nada disso depende de resposta do cliente.
 
+**A régua da faixa mede o LÍDER; quem luta é o GRUPO (achado de 06/10, conferido
+por mim no código).** `scripts/tactics/Escalonamento.gd:134` lê uma chave só —
+`(b as Dictionary).get("bicho", "")`. Mas `VilaCena._comecar_encontro` monta a
+batalha com `b.get("grupo", ...)` e é `grupo` que vai no `encontrou_inimigo.emit`:
+entram em campo até quatro bichos, e a régua mede um. Os **"15 encontros fora da
+faixa" de 30/09 são 26 de 30** contando a lista de combate. O caso que fecha: o
+chefe da Necrópole, trecho IV, escoltado por **Ossada Rasa nível 3** — três dos
+quatro bonecos na tela nunca medidos por nada. Quarto traje do mesmo erro da
+rodada: contar palavras não é medir o que roda; ler rótulo de classe não é ler a
+ficha montada; ler o nome da regra não é ler a regra; **medir o líder não é medir
+a luta**. Achado do HERÓIS GIRD, conserto do SISTEMAS (o arquivo é deles), e abre
+pela medição, não pelo conserto.
+
+**CORREÇÃO AO COMMIT `12181ebd`: o pódio ALTERNA. A mensagem daquele commit diz
+que não, e está errada.** Ela foi escrita às 17h de 06/10 com a medição que havia;
+a medição foi desfeita no mesmo dia, pelo próprio autor, e o commit já estava
+empurrado. Fica aqui porque mensagem de commit não se reescreve depois do push —
+e porque apagar o erro apagaria junto a lição.
+
+O que aconteceu: a gravação da `FolhaComemoracoes` tem **130 quadros**, e o laço
+do pódio segura a pose A por `PODIO_A` = 0,95 s = **57 quadros**. Em 14 dos 16
+heróis a coreografia acaba tarde demais e a fita FECHA antes da primeira troca.
+Ler "zero ocorrências de `vitoria_b` em 130 quadros" e concluir "não alterna" é
+**medir numa janela que não contém o fenômeno**.
+
+*Conferido por mim, por fora, no `capturas/comemoracoes/quadros.json`, e o modelo
+explica os 16 sem exceção:* a pose A começa no fim da coreografia (`duracao` × 60)
+e troca 56 quadros depois. Gabideus (coreografia 1,06 s) troca no quadro 120 e
+mostra **10** quadros de `vitoria_b`; Tico (1,20 s) troca no 129 e mostra **1**.
+Para os outros 14 a troca cairia entre os quadros 133 e 151 — todos **depois** do
+fim da fita. O Mirim, que foi o caso em que a conclusão errada se apoiou, trocaria
+no 133. Nenhum contraexemplo.
+
+A margem de 0,05 em `_laco_do_podio` (`UnitSprite3D.gd:1246-1250`) fica como
+**suspeita morta**, não pendente: não havia o que ela explicasse.
+
+*Fechado por OBSERVAÇÃO na mesma noite, 16 de 16:* com a janela da
+`FolhaComemoracoes` subida de 130 para **200 quadros**, todos os 16 mostram
+`vitoria` ×56 → `vitoria_b` ×33 → `vitoria` de novo — duas trocas cada, nenhum
+herói sem a segunda pose na tela. E os números batem com o laço escrito pelo lado
+de dentro: 56 é `PODIO_A` (0,95 s) e 33 é `PODIO_B` (0,55 s). O Mirim é o único
+com a primeira pose em 90 quadros, **previsto antes de medir** porque a
+coreografia dele termina em `vitoria` e emenda com a pose A. A constante `QUADROS`
+leva agora o porquê escrito em cima dela: a janela tem de cobrir a coreografia
+mais longa (Reger, 95 quadros) MAIS o laço inteiro (57 + 33). Armadilha
+documentada onde o próximo vai tropeçar nela, não só no relatório.
+
+**O que daquela mensagem CONTINUA verdadeiro:** o achado dos `.import` ausentes
+(a arte do Codex não existia em jogo) e a linha do respiro (sem ela `vitoria` e
+`vitoria_b` caem no mesmo desenho). E a crítica à cobrança continua de pé como
+observação de projeto — ela compara os dois desenhos, não a sequência da tela —
+mas ela **não estava escondendo defeito vivo**.
+
+**A lição nova, que é a mais cara da rodada:** nenhuma das duas medidas bastava
+sozinha. A gravação registra o NOME da pose, então antes do conserto do respiro
+ela mostraria `vitoria_b` do mesmo jeito, com o desenho idêntico — **gravação
+sozinha nunca teria pego o defeito original**. E a comparação de textura sozinha
+nunca prova que a tela troca. Juntas provam as duas coisas. Uma medida que não
+pode falhar pelo defeito que você procura não é medida.
+
+**COBRANÇA QUE MORRE NO SUCESSO (achado do SISTEMAS, 06/10) — a regra mais cara
+da rodada.** Nas palavras deles: *"cobrança que só tem dentes enquanto o mundo
+está errado não é cobrança, é termômetro."*
+
+A primeira versão da cobrança da régua comparava **o que a régua acha com o que o
+campo tem** — 15 contra 41. No dia em que a troca das masmorras aterrissasse e o
+mundo ficasse limpo, ela passaria a comparar **zero com zero**, e a régua poderia
+voltar a ler só o líder sem que nada acendesse. Ela ia morrer no sucesso do outro
+setor. Foi pega **antes de existir**, raciocinando sobre o dia em que o mundo
+estaria certo.
+
+Os três consertos, e o terceiro é o mais sutil:
+1. `Escalonamento.lista_de_combate(encontro)` virou pergunta pública — *"quem
+   entra em campo neste encontro"*, resposta que não depende de nível nenhum e
+   continua cobrável com o mundo inteiro limpo.
+2. Guarda contra cobrança vazia: uma linha conta quantos encontros **têm escolta**
+   (hoje 14). Se virar zero, acende — a cobrança vigiando a própria relevância.
+3. **Saiu o caso escrito à mão** do "Ossada Rasa escolta o chefe da Necrópole":
+   ele deixaria a suíte vermelha no dia em que alguém consertasse exatamente
+   aquela colocação — **cobrança que pune o conserto**. Virou propriedade: todo
+   escolta fora da faixa aparece, dizendo quem escolta, qualquer que seja. (Nota
+   minha: era justamente o caso que escolhi para contar ao cliente, por ser o mais
+   fácil de entender. **Exemplo bom de narrativa, exemplo péssimo de cobrança** —
+   são coisas diferentes e eu tinha misturado as duas.)
+
+**As cinco cobranças vazias da rodada, que são o mesmo animal de ângulos
+diferentes:** a que lia a altura antes de `_process` rodar (nasceu vazia); a do
+título, que comparava duas ausências sem save no disco (vazia por falta de
+cenário); a não verificável de fora do próprio arquivo (vazia por construção); a
+que comparava textura e não a sequência da tela (media a coisa errada); e esta,
+que só teria dentes enquanto o mundo estivesse errado. **Cobre o mecanismo, não o
+estado** — é o que faz uma cobrança sobreviver ao conserto de outro setor.
+
+**A SEXTA, e a pior: a cobrança TAUTOLÓGICA.** Pega pelo SISTEMAS na mesma noite,
+durante a própria reversão. A cobrança de contagem derivava a expectativa de
+`lista_de_combate` — **a própria função sob cobrança**. Com o defeito plantado as
+duas pontas passavam a enxergar 15 e a linha ficava **verde sobre o defeito**.
+Não é cobrança vazia: é cobrança que **se move junto com o erro**, e por isso
+ficaria verde para sempre. Conserto: a expectativa lê a chave `grupo` **direto no
+teste**, de fora da função. *Expectativa que passa pelo código sob teste não é
+expectativa.* E o que a pegou não foi raciocínio — foi a **reversão**: o teto
+tinha sido medido, o modelo fechava, e só o plantio mostrou que a linha não
+acendia. **Medir não é ver reprovar.**
+
+Reversão fechada nos dois sentidos: com o defeito, reprovam três das quatro
+cobranças (a lista de combate, a contagem e o escolta mudo); com o conserto,
+passam as quatro. BalancoTests **157/0**.
+
+**OS QUATRO SINAIS DE UM TOTAL DE SUÍTE (fechado em 06/10 pelo SISTEMAS).**
+Nenhum dos quatro é "deu tudo certo", e os quatro pedem a mesma reação: comparar
+com a corrida anterior e ir atrás da diferença **antes** de relatar.
+
+| sinal | o que é |
+|---|---|
+| total que **DESPENCA** | arquivo que não compila |
+| total **AUSENTE** | processo que caiu depois de imprimir |
+| total que **CAI com zero falhas** | bloco que sumiu e levou as vermelhas junto |
+| total que **SOBE sem você ter escrito nada** | **outro setor no seu arquivo** |
+
+O quarto é novo e nasceu de um caso real: o HERÓIS GIRD viu BalancoTests ir de 155
+para 157 entre duas corridas suas sem ter tocado em nada, foi atrás da causa antes
+de relatar, e achou 101 linhas que o SISTEMAS havia escrito em `tests/BalancoTests.gd`.
+Nas palavras do SISTEMAS: *"investigar um número que melhorou é mais difícil que
+investigar um que piorou — ninguém procura causa para boa notícia."*
+
+**A regra de dono de arquivo é de não ESCREVER no alheio sem avisar, não só de não
+apagar.** (Reformulação do SISTEMAS, melhor que a minha.) Acrescentar não é mais
+inocente que trocar: foi acrescentar que fez o número do outro setor mudar sozinho.
+Antes de pôr cobrança numa suíte que já existe, confira de quem é o arquivo. A falha
+original foi **minha**: mandei escrever a cobrança e não atribuí o arquivo nem avisei
+o dono. A cobrança ficou onde estava — mudá-la de lugar seria trabalho só para provar
+um ponto — e `tests/BalancoTests.gd` passou a ter dono declarado.
+
+**DUAS REGRAS NOVAS DE REVERSÃO (DESIGNER MAPS, 06/10).**
+
+1. **Confira a unicidade do texto PLANTADO, não só a da âncora.** A âncora de ida e
+   a âncora de volta são textos diferentes, e só uma costuma ser conferida. Caso
+   real: `"bigorna"` era única na ida, mas o texto plantado `Vector2i(6, 2):
+   "alambique",` passou a existir **duas** vezes, porque a célula (6,2) também é
+   alambique legítimo noutra sala. O roteiro parou, gritou e não escreveu.
+2. **Comparação por sha exige escrita que preserve a quebra de linha.** Um roteiro
+   Python que regrava o arquivo inteiro convertendo LF em CRLF faz o sha acusar
+   diferença onde não há — e o git normaliza e esconde, então o diff fica limpo e o
+   susto vem só do sha. Prima da armadilha de quebra de linha mista.
+
+**E a regra do "pare e me chame" foi REESCRITA, porque estava mal escrita:**
+
+> Quando a volta travar, prossiga sozinho **se a saída ESTREITA o alcance** — âncora
+> mais específica, conferida única, em arquivo de dono único e seu. **Pare e chame o
+> diretor se a saída ALARGA** — arquivo inteiro, trecho de outro setor, ou âncora que
+> você não consegue provar única. Relate assim que voltar, nos dois casos.
+
+O propósito da regra sempre foi impedir que alguém **alargue o estrago** tentando se
+salvar. Estreitar não é desviar dela. E há um custo do outro lado que eu não tinha
+pesado: defeito plantado de pé, com três setores gravando, contamina a investigação
+de todos — esperar nem sempre é o seguro.
+
+**CAMINHO QUE NUNCA RODOU + QUE TRUNCA EM VEZ DE RECUSAR = defeito eterno em
+suíte verde.** Três casos num dia só, todos no gerador de bichos (06/10):
+
+1. **A chave `passada`**: `grep -c passada tools/bicho_especies.py` dava **zero**.
+   Nenhuma das 70 espécies declarava. O conserto do colosso tinha sido provado
+   injetando o dicionário na mão — o caminho que o jogo usa nunca tinha rodado.
+   Provado depois de verdade: `passada=0.28` declarada numa espécie, gerada com
+   `--so`, PNG no disco com 40 px contra os 54 do padrão.
+2. **O material `metal` como corpo**: existe na tabela (`contraste 1.30, brilho
+   0.45`, o mais brilhante dos dezesseis) mas só tinha coberto ombreira e roupa,
+   nunca um corpo inteiro. Captura exigida **antes** de aceitar, a pedido do
+   próprio setor.
+3. **Cor de oito dígitos**: `bicho_pincel.py:84`, `_cor` lê só os índices 0, 2 e
+   4. Oito dígitos **não dão erro** — os dois últimos são descartados em silêncio.
+   Quem escrevesse alfa teria a intenção perdida sem uma linha acender.
+
+A forma do perigo é a mesma nos três: **a função não recusa o que não entende,
+ela trunca.** Recusar é barulhento; truncar é silencioso. *A primeira vez que uma
+chave é usada é onde o defeito mora.*
+
+**AS QUATRO FORMAS DE INFERIR EM VEZ DE OLHAR** (fechadas em 06/10, quando três
+setores erraram o mesmo mapa de três jeitos diferentes e o quarto é do HERÓIS GIRD):
+
+| forma | o caso |
+|---|---|
+| por **contagem** | *(minha)* 34 funções, 3 leem a chave, logo "faltam vários". Nunca abri uma. O certo era **um**. |
+| por **agrupamento** | *(ANIMAÇÕES)* mediram certo que o `fungo` não lê, e o puseram no balaio dos sem-perna. A medida respondia *"o plano lê?"*; a pergunta que decidia era *"o plano **deveria** ler?"* — anatomia, não código. |
+| por **rótulo** | *(HERÓIS GIRD)* "plano estranho" virou "plano sem perna" sem abrir os seis. Custou um valor não declarado. |
+| por **instrumento próprio não medido** | *(HERÓIS GIRD)* confiaram num regex escrito dois minutos antes; ele casava "perna" em comentário e o "pode" de "pseudopode", e apontou **quatro** bloqueios falsos. |
+
+Quem desempatou foi quem **abriu o arquivo**: `bicho_corpos2.py:656` tem o
+comentário `# perninhas` e a linha 659 anima a perna com `0.5` cravado — o `fungo`
+tem perna e deve ler a chave. O que salvou o quarto caso não foi desconfiar do
+código: **foi o tamanho do resultado.** Quatro bloqueios de uma vez era grande
+demais para ser verdade. *Resultado grande demais é sinal*, irmão de *total que
+sobe sozinho*.
+
+**E "NADA MUDOU" NÃO É CRITÉRIO DE ACEITAÇÃO.** Eu exigi "zero arquivos sujos em
+`art/bichos`" como prova de que o conserto não estragava nada — e com isso proibi
+conserto legítimo por construção: a condição seria satisfeita justamente pela
+versão que não conserta. O quadro de **freio** é definido como meia passada, e em
+oito espécies (colosso e fungo) ele saía **inteiro**, porque esses planos
+ignoravam a chave. A arte commitada é que estava errada; a tabela única de padrão
+por plano não cria o desvio, **revela**. Regra: *"nada mudou" é evidência quando a
+mudança não devia tocar aquilo — nunca é critério por si só.*
+
+**SUÍTE QUE NÃO MUDA QUANDO O MUNDO MUDA (achado do HERÓIS GIRD, 06/10).** A troca
+das masmorras alterou **26 dos 30 encontros** — tirou bicho de nível 3 escoltando
+chefe no trecho IV e bicho de nível 5 da masmorra final — e **CenariosTests ficou
+em 540 antes e 540 depois**. Nas palavras deles: *"uma suíte que não muda quando o
+mundo muda não estava medindo o mundo."* Só foi visível porque o **540 de partida
+tinha sido declarado antes de tocar em nada** — sem ele, 540 depois seria "tudo
+verde, deu certo".
+
+**A REGRA NOVA, e ela é o INVERSO da cobrança que morre no sucesso:** *quando um
+conserto grande aterriza, o que agora passa a ser cobrável que antes não era?* Lá,
+o mundo ficar certo **matava** o teste; aqui, o mundo ficar certo **permitiu o teste
+nascer**. Cobrar "zero fora da faixa" antes da troca teria nascido vermelho pelos
+15, e por isso ninguém escreveu — o SISTEMAS cobrou só o mecanismo, de propósito e
+com o motivo no comentário. Entre as duas decisões certas sobrou um buraco: **nada
+na árvore reprovava masmorra povoada fora da faixa**, e os 26 encontros podiam
+regredir em silêncio. **Conserto grande abre vaga de cobrança, e a vaga fecha se
+ninguém olhar.** Cobrança acrescentada em `BalancoTests.gd` (159/0), com guarda
+contra cobrança vazia.
+
+*Corolário, e é a parte operacional — sem ele a regra é só uma boa frase:* **a vaga
+fica mais barata exatamente no minuto DEPOIS do conserto**, porque é quando alguém
+tem o mundo certo na frente e ainda sabe qual era o número errado e por quê. Meia
+hora depois isso já está só no documento, e documento é mais caro de reconstituir
+do que parece. Por isso o teste vem na mesma passada que o conserto, não na rodada
+seguinte.
+
+*Padrão novo para mensagem de falha, tirado da que eles escreveram:* ela diz **onde**
+(nomeia o encontro, não só o lugar) e **quantos casos a cobrança estava exercendo**
+("63 colocações em 5 lugares"). Quem chegar com aquilo vermelho daqui a seis meses
+sabe onde procurar sem abrir o arquivo, e a guarda contra cobrança vazia aparece
+impressa na própria falha em vez de escondida numa linha à parte.
+
+Estado da troca: 0 líderes fora da faixa, 0 pares região+ficha repetidos, 0
+encontros sujos de 30. Duas linhas deixadas de fora **de propósito, por serem do
+cliente**: `cinza_colosso` continua Colosso_Comum nv 5 (mini-chefe, isento de
+faixa, não deixa nada fora — mexer seria decidir no lugar dele) e `raizes_sentinela`
+ficou com o Guardião de Pedra Elite em vez da Vespa Rainha, que mudaria a **forma**
+da masmorra. O mundo fica coerente agora e a mudança continua barata depois.
+
+**O CASO DIFÍCIL SÓ GENERALIZA NUM SENTIDO (erro meu de desenho de experimento,
+06/10).** Mandei escolher **o caso mais difícil** para o piloto das salas E escrevi
+de antemão que, se ele aparecesse sem ler, *"a proposta está morta"*. As duas coisas
+não se sustentam juntas:
+
+> **O caso difícil ACERTAR generaliza para os fáceis. O caso difícil FALHAR não
+> generaliza para nada.**
+
+Montei um experimento que podia **confirmar** e não podia **refutar**, e mesmo assim
+declarei o fracasso dele como refutação. Obedecida a minha definição, uma proposta
+boa seria enterrada **com foto de prova na mão**. O setor rodou um segundo piloto em
+vez de relatar o enterro. *Regra: quando se escolhe o caso difícil, resultado negativo
+EXIGE um segundo caso antes de qualquer conclusão — um caso difícil que falha mede o
+caso, não a ideia.* É irmão do aviso que eu mesmo tinha dado sobre o resultado (c)
+(instrumento quebrado ≠ proposta reprovada), um degrau acima.
+
+**O ACHADO DO PILOTO: não é altura, é VALOR CLARO.**
+
+| peça centrada | resultado |
+|---|---|
+| **mó** (caso difícil) | aparece, não some, não esmaga — e lê como **laje cinzenta com um toco**. O disco não lê como disco. |
+| **alambique** (caso fácil) | lê na hora: pança escura, pescoço torto, **quatro frascos claros na frente**. A sala diz que ali se fabrica algo. |
+
+O que separa os dois é que o alambique carrega **a única mancha clara do cômodo**, e
+o olho vai nela antes de identificar o objeto. A mó é cinza sobre cinza sobre cinza —
+igual à bigorna. **Centrar funciona; centrar sem acento de valor claro, não.** Mesma
+lição da sala modelo, onde dois avisos de parede entraram porque com um só a mancha
+clara se escondia dentro da estante. O conserto é mais barato que o plano original:
+dar o claro a quem não tem (farinha ou grão na mó — material que a própria peça
+justifica), não redesenhar o kit.
+
+*Terceiro piloto, 06/10 — o caso difícil PASSOU, e agora generaliza.* Com farinha
+sobre a pedra e dois sacos no pé, a mó lê. Foto das três lado a lado em
+`capturas/piloto_mo3/tres.png`. **Observação minha, e ela confirma a regra em vez de
+enfraquecê-la: o que lê é a FARINHA, não a mó.** O disco continua não lendo como
+disco — mas a sala diz "aqui se mói grão", que era o alvo. Se fosse a peça que
+carregasse a leitura, a mó sozinha teria bastado. Conclusão para o kit: **cada ofício
+precisa de um claro próprio, e a peça cinzenta pode continuar cinzenta.** Dois
+cuidados do desenho: a farinha é material que a mó **justifica** (não enfeite claro
+pendurado para passar em teste), e os sacos ficam **em pé, com volume** — farinha
+derramada seria pano rente ao piso, a família que já comeu o tapete e a sombra. A mó
+alcança celeiro, moinho, silo e peneira, e as quatro são de grão.
+
+**COMANDO ENCADEADO DEPOIS DE UM QUE FALHOU PRODUZ EVIDÊNCIA FALSA COM CARA DE BOA**
+(DESIGNER MAPS, 06/10). O roteiro que escrevia a farinha falhou por acento em literal
+de bytes; os comandos seguintes rodaram assim mesmo e devolveram **"540 passou, 0
+falhou" e uma foto novinha da sala INALTERADA** — prova fresca de uma coisa que não
+tinha acontecido. O que pegou não foi o log: foi **a foto estar idêntica à anterior**.
+Mais uma para a família *"resultado que não mudou é sinal"*.
+
+
+Duas salas ficaram trocadas na árvore (`terracos_cinza_casa_peneira` e
+`pinho_branco_casa_resina`), 540/0 nas duas vezes e nenhuma pior que antes — não se
+desfaz o que não piorou enquanto a decisão não vem. Foto em
+`capturas/piloto_mo/mo_vs_alambique.png`.
+
+**QUATRO INSTRUMENTOS PRÓPRIOS FALHARAM EM UMA NOITE, E OS QUATRO RESPONDERAM COM
+FIRMEZA (06-07/10).** Nenhum se denunciou; três foram pegos pelo **tamanho do
+resultado** e um porque a cor não apareceu na tela.
+
+| instrumento | o que respondeu | como foi pego |
+|---|---|---|
+| regex de "perna" | 4 planos bloqueados | casava "perna" em comentário e o "pode" de "pseudopode"; **4 de uma vez era demais para ser verdade** |
+| buscador de cor livre | **`#b83098` — magenta** | cogumelo magenta é escandaloso |
+| tabela de distância de cor | ranking de risco | a cor trocada **não apareceu** na miniatura |
+| normalizador de nomes | "SEM PAR" para a Orelha de Pau | come preposições; a ficha existia |
+
+***Um instrumento que erra barulhento é um instrumento que se pode usar.*** O
+perigo não é a taxa de erro: é responder com confiança. E o buscador de cor não
+tinha bug — **maximizar distância numa paleta cheia sempre aterrissa no vazio, e o
+vazio está vazio porque nada pertence ali.** Quem escrever um desses de novo recebe
+magenta de novo.
+
+**A TABELA DE COR MEDIA `corpo`, QUE NÃO É O BICHO.** Em **bípede** e **colosso**,
+`corpo` pinta só o tronco — `cabeca`, `braco`, `perna`, `mao`, `pe`, `ombreira` e
+mais vinte são chaves separadas. Em **quadrúpede** e **serpente**, `corpo` cobre
+quase tudo. No **fungo**, toda chamada é `cor.get("<chave>", cor["corpo"])` e as
+quatro espécies declaram todas: **`corpo` tem área ZERO nelas** — o chapéu domina,
+de 57% a 74%.
+
+Prova de campo: das oito cores trocadas, **as três que funcionaram são duas
+quadrúpedes e uma serpente** (deslocamento de luminância +18,6 · +21,9 · −16,1); as
+cinco que não eram bípedes e colossos (+3,3 · −2,2 · −2,5 · +1,6 · **+0,1**). Zero
+exceções.
+
+**E o pior não foi o erro de grau — foi a INVERSÃO DE ORDEM.** O par entregue como
+"o fraco" (Orelha × Pústula, `corpo` 0,084) é na verdade o **mais seguro** (chapéu
+0,420). O risco real era Orelha × Trombeta, que passou despercebido. *Instrumento
+que erra por fator constante ainda serve, porque a ordem se mantém. **Instrumento
+que inverte a ordem é pior que nenhum**: nenhum te deixa olhar; um que inverte te
+manda olhar para o lugar errado com confiança.*
+
+**Conserto em curso:** ferramenta que mede a **luminância média do bicho DESENHADO**,
+lida do PNG com a silhueta recortada pelo alfa, reaproveitando a mesma conta dos oito
+deslocamentos — *mede o que se vê, não o que se declarou*. O aviso vai **dentro** da
+ferramenta: "a tabela de `corpo` mede uma chave, não o bicho". **A ferramenta existe
+para ninguém precisar saber isso de cor.**
+
 ### Esperando o cliente (não são passos meus)
 
 Nível e loja das 16 cidades (ele vai mandar o `LEIA-ME.txt` preenchido) ·
@@ -585,7 +1065,12 @@ invenção do setor e não tinha origem em lugar nenhum.)*
    e voltar cura tudo, e o desgaste guardado no save não impede. Ou o
    acampamento deixa de ser a porta de entrada, ou descansar passa a custar
    alguma coisa. Achado do SISTEMAS, escrito no código, sem escolha tomada.
-3. **A peça própria por ofício nos interiores** (dívida da seção 7).
+3. ~~A peça própria por ofício nos interiores~~ — **FECHADA pelo cliente em
+   06/10**, com as palavras "libera a peça por ofício". As doze peças já estão
+   no kit; a segunda metade (uma por sala nas 38, nenhuma em mais de quatro,
+   cobrada por teste) está liberada para o DESIGNER MAPS. **Não confundir com
+   "interiores pintados", que continua aberta** — aquilo é a
+   `PROPOSTA_INTERIORES_PINTADOS.md`, pintura por cima com colisão e porta.
 
 **O item de cura deixa de ser último recurso** com o desgaste médio: a ADR-024
 diz que ele cura menos que a magia e é emergência, e agora usar item em toda

@@ -18,9 +18,20 @@ extends Node3D
 ## batalha inteira só traria HUD, turno e espera por cima dele.
 
 const PASTA := "res://capturas/comemoracoes"
-## Quadros gravados por herói. A 60 por segundo, cobre a coreografia mais longa
-## (a do Léo, 1,54 s) e mais um pedaço do laço do pódio.
-const QUADROS := 130
+## Quadros gravados por herói. A 60 por segundo, tem de cobrir a coreografia
+## mais longa E o laço do pódio INTEIRO depois dela — senão a fita acaba antes
+## da primeira troca e a folha mente dizendo que o boneco congelou.
+##
+## Foi o que aconteceu com 130 (06/10/2026): o pódio segura a pose A por
+## `PODIO_A` = 0,95 s = 57 quadros, e só Gabideus (coreografia de 1,06 s) e
+## Tico (1,20 s) chegavam à troca dentro da janela. Os outros catorze saíam com
+## zero quadros de `vitoria_b` e eu li isso como pódio parado — medir numa
+## janela que não contém o fenômeno não é medir.
+##
+## A conta: a coreografia mais longa é a do Reger, 1,57 s = 95 quadros; mais
+## `PODIO_A` (57) chega a 152, e mais `PODIO_B` (33) a 185. 200 cobre a troca e
+## a pose B inteira em todos os dezesseis, com folga.
+const QUADROS := 200
 
 var _terreno: TerrainBuilder = null
 var _cam: TacticsCamera = null

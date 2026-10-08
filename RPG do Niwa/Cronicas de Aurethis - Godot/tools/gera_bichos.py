@@ -26,12 +26,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import numpy as np
 from PIL import Image
 
 import bicho_corpos as b1
 import bicho_corpos2 as b2
 from bicho_especies import ESPECIES, INIMIGOS
-from bicho_pincel import ALT, ALTURA_MAXIMA, CHAO, ESTATURA_HEROI, LARG
+from bicho_pincel import (ALT, ALTURA_MAXIMA, CHAO, ESTATURA_HEROI, LARG,
+                          PASSADA_PADRAO)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASTA = os.path.join(RAIZ, "art", "bichos")
@@ -48,6 +50,31 @@ PLANOS = {
     "larva": b2.larva,
     "colosso": b2.colosso,
 }
+
+## Os planos que ANDAM com perna, e por isso leem `esp["passada"]`.
+##
+## Os outros cinco — alado, serpente, amorfo, peixe e larva — não têm coxa nem
+## joelho na montagem, e um valor de passada numa ficha dessas seria enfeite
+## que ninguém lê.
+##
+## O FUNGO ESTÁ AQUI, e quase não esteve: eu agrupei ele com os sem-perna
+## porque medi "lê a chave?" e a resposta era não. A pergunta que decidia era
+## "DEVERIA ler?", que é anatomia e não código — e o plano tem `# perninhas`
+## escrito nele, com a perna balançando por cosseno. Medir a pergunta errada
+## responde certo e decide errado.
+## Quantas espécies o gerador deve ter.
+## **50 originais + 10 do Lote A + 10 do Lote B + 3 fungicas = 73.**
+##
+## O número sobe pela CONTAGEM DO LOTE, lida da especificação, e nunca para
+## apagar vermelho. A diferença entre as duas coisas é toda: subir porque o
+## lote tem dez é conferência; subir porque a cobrança reclamou é consertar o
+## teste para o lado errado, e de fora as duas se parecem.
+##
+## E a cobrança é IGUALDADE, não "maior ou igual": igualdade pega espécie que
+## sumiu E espécie que entrou sem ninguém pedir; `>=` só pegaria a primeira.
+ESPERADAS = 73
+
+ANDAM = ("bipede", "quadrupede", "colosso", "fungo")
 
 ## As nove células de pose. A vista de cada uma é a que o jogo pede: as cinco
 ## de combate (4 a 8) valem para as três direções, então são desenhadas de
@@ -95,7 +122,12 @@ def celula_do_ciclo(base, vista, n):
 def _pedidos_do_ciclo(esp):
     """(célula, espécie, pose, vista, fase) de andar, correr e frear."""
     correndo = dict(esp, correr=True)
-    freando = dict(esp, passada=esp.get("passada", 0.6) * 0.5)
+    ## O freio e meia passada — metade da passada DO PLANO, e nao metade de um
+    ## 0,6 que valia para todos. Enquanto o colosso ignorava a chave isso nao
+    ## aparecia; no dia em que ele passou a ler, o freio dele saiu de 0,38
+    ## para 0,30 e tres celulas de cada colosso mudaram sem ninguem pedir.
+    padrao = PASSADA_PADRAO.get(esp["plano"], 0.6)
+    freando = dict(esp, passada=esp.get("passada", padrao) * 0.5)
     saida = []
     for vista in LINHA_DA_VISTA:
         for n, fase in enumerate(QUADROS_8):
@@ -264,8 +296,12 @@ def conferir():
     no limite, que foi o que o cliente autorizou repetir.
     """
     erros = []
-    if len(ESPECIES) != 50:
-        erros.append("espécies: %d (o pedido é 50)" % len(ESPECIES))
+    ## O total sobe a cada lote de espécies novas. Ele existe para pegar
+    ## espécie que SUMIU — arquivo meio gravado, bloco apagado sem querer —,
+    ## e não para proibir espécie nova. 50 era o pedido original; o Lote A
+    ## de 06/10/2026 trouxe as dez dos trechos IV e V.
+    if len(ESPECIES) != ESPERADAS:
+        erros.append("espécies: %d (esperadas %d)" % (len(ESPECIES), ESPERADAS))
     usos = {}
     for inimigo, arq in INIMIGOS.items():
         if arq not in ESPECIES:
@@ -288,7 +324,123 @@ def conferir():
         ## unidade contra o teto da célula reprovava uma vespa-rainha que cabia
         ## com folga. Quem cobra o teto é o relatório de `main`, que mede o
         ## DESENHO (e é onde o corte apareceria).
+
+    ## OS PLANOS QUE ANDAM TÊM DE LER A PASSADA DA FICHA (06/10/2026).
+    ##
+    ## O plano `colosso` tinha o ângulo da coxa cravado em 0,38 e nunca
+    ## consultava `esp["passada"]`: declarar a passada de um colosso na tabela
+    ## não fazia NADA, e o número ficava de enfeite — justamente o que o pedido
+    ## de 05/10 evitou ao não declarar para amorfo, serpente e alado. Medido
+    ## antes do conserto: injetando 0,28 no Colosso e no Guardião de Pedra, os
+    ## oito quadros saíam idênticos, pé por pé.
+    ##
+    ## A cobrança desenha o MESMO bicho com duas passadas distantes e exige que
+    ## o desenho mude. É pixel, e não leitura de código: um plano que lesse a
+    ## chave e não a usasse passaria numa busca por texto e reprovaria aqui.
+    for plano in ANDAM:
+        exemplo = next((n for n, e in ESPECIES.items() if e["plano"] == plano), "")
+        if not exemplo:
+            erros.append("nenhuma espécie usa o plano %s, e ele anda" % plano)
+            continue
+        curta = desenhar(exemplo, dict(ESPECIES[exemplo], passada=0.28),
+                         0, "andar", "perfil", 0.0)
+        longa = desenhar(exemplo, dict(ESPECIES[exemplo], passada=0.80),
+                         0, "andar", "perfil", 0.0)
+        if curta.tobytes() == longa.tobytes():
+            erros.append(
+                "o plano %s não lê a passada da ficha: %s sai igual com 0,28 e 0,80"
+                % (plano, exemplo))
+
+        ## E O FREIO É METADE DA PASSADA DO PLANO, não metade de um número
+        ## estrangeiro. Até 06/10 `_pedidos_do_ciclo` injetava 0,6 em todo
+        ## plano: enquanto o colosso e o fungo ignoravam a chave isso não
+        ## aparecia, e no dia em que passaram a ler, o freio dos dois saiu
+        ## errado de uma vez. A cobrança desenha o quadro de freio da espécie
+        ## e exige que ele case com meia passada DO PLANO e não com meia de
+        ## 0,6 — em pixel, porque os dois números são próximos e um `==` de
+        ## float não diria qual desenho saiu.
+        certo = desenhar(exemplo, dict(ESPECIES[exemplo],
+                                       passada=PASSADA_PADRAO[plano] * 0.5),
+                         0, "andar", "perfil", FASE_DO_FREIO)
+        saiu = desenhar(exemplo, _pedidos_do_ciclo(ESPECIES[exemplo])[-1][1],
+                        0, "andar", "perfil", FASE_DO_FREIO)
+        if certo.tobytes() != saiu.tobytes():
+            erros.append(
+                "o freio de %s (plano %s) não é meia passada do plano" % (exemplo, plano))
     return erros, usos, repetidas
+
+
+## --- A LUZ DO BICHO DESENHADO ---------------------------------------------------
+##
+## Quanta luz o bicho devolve, medida no PNG GERADO e não no hexadecimal da ficha.
+##
+## Por que isto existe (06/10/2026): quem escolhe cor de espécie vinha medindo a
+## distância entre valores de `corpo`. Só que `corpo` NÃO é o bicho. No plano
+## bípede há chave separada para `cabeca`, `braco`, `perna`, `mao`, `pe`,
+## `ombreira`, `bota` e `cinto`; no colosso idem; no fungo há `chapeu`, `talo`,
+## `braco` e `pe`, e o chapéu é a massa que o olho vê. Nesses planos `corpo`
+## pinta o tronco e mais nada. Em quadrúpede e serpente ele cobre quase tudo.
+##
+## Foi medido: oito cores de corpo trocadas de uma vez deslocaram a luz do bicho
+## em +18,6, +21,9 e −16,1 nas duas quadrúpedes e na serpente, e em +3,3, −2,2,
+## −2,5, +1,6 e **+0,1** nos bípedes e colossos. Os mesmos cinco que não mudaram
+## de número são os cinco que continuaram se confundindo na folha em miniatura.
+## A tabela de distância de `corpo` mede uma CHAVE; esta mede o BICHO.
+##
+## O QUE ELA NÃO MEDE, e vale mais que o que ela mede: a luz NÃO prevê se dois
+## bichos se confundem. Medido na folha das 23 em 06/10/2026 — o Dorso de Gesso
+## (202,6) e a Garganta de Duna (178,8) estão 23,8 apart e são o par que o olho
+## NÃO separa; a Garganta (178,8) e o Vidro Chorado (179,2) estão a 0,4 e se
+## separam na hora, porque um é um colosso e o outro é uma bolha com bico.
+## Confusão é SILHUETA primeiro, cor depois: luz próxima só pesa dentro da
+## mesma forma. Comparar a luz entre planos diferentes aponta pares que ninguém
+## confunde e cala sobre os que todo mundo confunde. **Use dentro do mesmo
+## plano.**
+##
+## A conta é a luminância de Rec. 709 (0,2126 R + 0,7152 G + 0,0722 B) sobre os
+## pixels opacos da célula de parado de frente — o alfa recorta a silhueta, então
+## o fundo não entra na média.
+def luz_do_bicho(nome, celula=0):
+    """(luz média, desvio dentro da silhueta, pixels opacos), ou None."""
+    caminho = os.path.join(PASTA, "%s_%d.png" % (nome, celula))
+    if not os.path.exists(caminho):
+        return None
+    img = Image.open(caminho).convert("RGBA")
+    a = np.asarray(img, dtype=float)
+    opaco = a[..., 3] > 127
+    if not opaco.any():
+        return None
+    v = a[..., :3][opaco]
+    luz = 0.2126 * v[:, 0] + 0.7152 * v[:, 1] + 0.0722 * v[:, 2]
+    ## O DESVIO vai junto com a média de propósito. Dois bichos de média igual
+    ## podem ser um uniforme e um com quebra forte — e foi medido hoje que o que
+    ## separa em miniatura é a QUEBRA, não a média: o Lanceiro se separou pelo
+    ## peitoral claro e o Fundidor pela cabeça escura, com o corpo igual.
+    return luz.mean(), luz.std(), int(opaco.sum())
+
+
+def relatorio_da_luz(so=""):
+    """A luz de cada bicho, do mais escuro ao mais claro, com os vizinhos juntos."""
+    linhas = []
+    for nome in sorted(ESPECIES):
+        if so and nome != so:
+            continue
+        r = luz_do_bicho(nome)
+        if r is None:
+            print("  %-26s SEM PNG (gere antes)" % nome)
+            continue
+        linhas.append((r[0], nome, ESPECIES[nome]["plano"], r[1]))
+    linhas.sort()
+    print("%-26s %-11s %8s %8s %s"
+          % ("espécie", "plano", "luz", "quebra", "para o vizinho"))
+    for i, (luz, nome, plano, quebra) in enumerate(linhas):
+        perto = ""
+        if i:
+            d = luz - linhas[i - 1][0]
+            perto = "%+5.1f de %s" % (d, linhas[i - 1][1].replace("bicho_", ""))
+        print("%-26s %-11s %8.1f %8.1f  %s"
+              % (nome.replace("bicho_", ""), plano, luz, quebra, perto))
+    return linhas
 
 
 def main():
@@ -297,6 +449,8 @@ def main():
     ap.add_argument("--folha", action="store_true", help="só a folha de contato")
     ap.add_argument("--gif", default="", help="gif da caminhada de uma espécie")
     ap.add_argument("--conferir", action="store_true", help="só as contas")
+    ap.add_argument("--luz", action="store_true",
+                    help="a luminância do bicho DESENHADO, do PNG gerado")
     args = ap.parse_args()
 
     erros, usos, repetidas = conferir()
@@ -310,6 +464,9 @@ def main():
     if erros:
         return 1
 
+    if args.luz:
+        relatorio_da_luz(args.so)
+        return 0
     if args.gif:
         print(gif(args.gif, os.path.join(CAPTURAS, "%s.gif" % args.gif)))
         return 0

@@ -948,6 +948,26 @@ static func _mo(no: Node3D, b: Dictionary) -> void:
 		m.lightened(0.08))
 	_peca(no, pau, _mat_madeira(b), "Cabo")
 
+	## A FARINHA, e ela nao e enfeite: e o ACENTO CLARO.
+	##
+	## Medido no piloto de 06/10. A mo centrada na sala, pedra cinzenta sobre
+	## chao de pedra, lia como uma laje com um toco. O alambique, na MESMA
+	## posicao e na mesma sala, lia na hora, e a diferenca entre os dois eram os
+	## frascos de louca: a unica coisa clara do comodo, onde o olho vai antes de
+	## identificar a peca. Pedra sobre pedra nao le, por mais certa que esteja a
+	## silhueta.
+	var farinha := LowPoly.abrir()
+	var cf := Color(0.86, 0.83, 0.74)
+	## O monte sobre a pedra, onde o grao sai moido.
+	LowPoly.tronco(farinha, Vector3(0.0, 0.54, 0.0), Vector3(0.44, 0.10, 0.44),
+		Vector2(0.42, 0.42), UV, cf)
+	## E dois sacos no pe, EM PE e com volume: farinha derramada seria pano rente
+	## ao piso, que e a familia que ja comeu o tapete e a sombra de contato.
+	for dx: float in [-0.30, 0.26]:
+		LowPoly.caixa(farinha, Vector3(dx, 0.15, 0.34), Vector3(0.24, 0.30, 0.22),
+			UV, cf.darkened(0.08))
+	_peca(no, farinha, _mat_louca(), "Farinha")
+
 
 ## Bancada de trabalho: tampo largo com ferramenta PENDURADA por cima.
 ##
