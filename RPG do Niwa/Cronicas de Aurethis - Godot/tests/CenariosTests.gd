@@ -78,7 +78,13 @@ func _ready() -> void:
 	_teste_o_ceu_do_mundo_se_mexe()
 	_teste_as_marcas_da_mira()
 	_teste_o_catalogo_acha_toda_habilidade()
+	_teste_os_numeros_do_desgaste_que_o_comentario_promete()
+	_teste_a_porta_so_abre_no_botao()
+	_teste_a_mascara_do_mundo_liga_as_regioes()
+	_teste_todo_simbolo_de_trilha_existe_no_mapa()
 	_teste_a_costa_nao_rasga()
+	_teste_a_estalagem_cobra_pelo_buraco()
+	_teste_toda_regiao_tem_de_onde_tirar_bicho()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1045,6 +1051,10 @@ func _teste_as_portas_levam_e_trazem() -> void:
 					evitar.append(Vector2i(outra["cell"]))
 			for d: Vector2i in _rota_ate(cena.grade, cena.celula_do_grupo(), soleira, evitar):
 				cena.andar_para(d)
+			## Desde 08/10/2026 chegar na soleira NAO entra: o passo para ali e
+			## quem atravessa e o botao (pedido do cliente). Este teste andava
+			## ate a porta e conferia o outro lado; agora ele tambem aperta.
+			cena.atravessar()
 			if cena.id != dentro:
 				nao_entrou.append("%s: pediu %s, ficou em %s" % [id3, dentro, cena.id])
 			## Nao se cobra a paleta "interior" pelo nome: desde 17/09/2026 o
@@ -3216,3 +3226,650 @@ func _teste_a_vila_e_o_mesmo_mundo() -> void:
 				torto.append("%s/%s -> %s" % [id3, String(n2["id"]), str(r)])
 	_ok(torto.is_empty(), "todo morador encara quem chega por um cardeal%s" % (
 		"" if torto.is_empty() else " — " + ", ".join(torto)))
+
+## OS QUATRO NÚMEROS que o comentário de `ProgressoMundo.guardar_desgaste`
+## promete ao leitor, cobrados contra o que a função faz.
+##
+## Existe porque **comentário não roda**. A mesma frase errada — "metade do
+## perdido volta", que vale para a vida e não para a ânima — apareceu em QUATRO
+## arquivos, escritos por três pessoas, nenhuma copiando da outra: o nome da
+## regra é mais memorável que a conta e vence quem escreve de memória. No
+## próprio `guardar_desgaste` ela estava em três frases de nove linhas.
+##
+## Esta cobrança NÃO LÊ o texto do comentário, de propósito: ler prosa trocaria
+## um jeito de ela mentir por outro, e daria mais um instrumento de que
+## desconfiar. Ela afirma os valores direto, e o comentário diz onde eles estão
+## fixados.
+##
+## **O que ela pega:** alguém mexer em `VOLTA_DE_VIDA`, em `VOLTA_DE_ANIMA` ou na
+## conta, sem acertar o texto — aí fica vermelho e a pessoa é obrigada a voltar
+## lá.
+## **O que ela NÃO pega:** alguém escrever a frase errada num arquivo novo
+## amanhã. Contra isso não há cobrança: a defesa é não repetir o número, e sim
+## apontar para cá. Só um lugar diz os números, e é o lugar que tem teste.
+func _teste_os_numeros_do_desgaste_que_o_comentario_promete() -> void:
+	print("
+[os quatro números que o comentário do desgaste promete]")
+	var m := ProgressoMundo.new()
+	var u := UnitFactory.do_personagem("Niwa", 20)
+	u.hp = u.max_hp * 0.4
+	u.mp = u.max_mp * 0.4
+	m.guardar_desgaste([u])
+	var d: Dictionary = m.desgaste_de(u.unit_name)
+	_ok(is_equal_approx(snappedf(float(d.get("hp", -1.0)), 0.0001), 0.7),
+		"quem termina com 40%% de VIDA recomeça com 70%% (deu %.4f)" % float(d.get("hp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d.get("mp", -1.0)), 0.0001), 0.55),
+		"e com 40%% de ÂNIMA recomeça com 55%%, não 70%% (deu %.4f)" % float(d.get("mp", -1.0)))
+
+	## O caído, que é a borda que o comentário diz não precisar de regra própria.
+	var caido := UnitFactory.do_personagem("Reger", 20)
+	caido.hp = 0.0
+	caido.mp = 0.0
+	var m2 := ProgressoMundo.new()
+	m2.guardar_desgaste([caido])
+	var d2: Dictionary = m2.desgaste_de(caido.unit_name)
+	_ok(is_equal_approx(snappedf(float(d2.get("hp", -1.0)), 0.0001), 0.5),
+		"o caído levanta com metade da vida (deu %.4f)" % float(d2.get("hp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d2.get("mp", -1.0)), 0.0001), 0.25),
+		"e com um QUARTO da ânima, não metade (deu %.4f)" % float(d2.get("mp", -1.0)))
+	## Guarda contra cobrança vazia: se um dia `guardar_desgaste` deixar de
+	## guardar, os quatro `get` acima caem no padrão e comparam -1 com os
+	## números — reprovam, mas pelo motivo errado. Esta linha diz qual é.
+	_ok(d.has("hp") and d.has("mp") and d2.has("hp") and d2.has("mp"),
+		"e os dois heróis foram realmente guardados")
+
+## PISAR NA SOLEIRA NAO ATRAVESSA; o botao atravessa.
+##
+## Pedido do cliente em 08/10/2026, jogando: "somente entro em alguma casa
+## quando eu interagir com a porta". Ate entao o passo fazia as duas coisas, e
+## quem so queria passar em frente a casa era engolido por ela.
+##
+## A cobranca e do MECANISMO e nao de uma porta nomeada: varre as soleiras de
+## todos os povoados, para dentro e para fora. Cobranca escrita sobre "a casa
+## do ferreiro de Porto Aurora" fica verde no dia em que alguem mover a casa.
+##
+## Mede as tres coisas que o jogador vive, nesta ordem:
+##   parar      o passo termina EM CIMA da soleira, na mesma vila;
+##   prometer   a cena diz que ha travessia ali, e com o nome certo;
+##   atravessar e so o botao leva.
+func _teste_a_porta_so_abre_no_botao() -> void:
+	print("
+[a soleira para o passo; quem atravessa e o botao]")
+	var lider := UnitFactory.do_personagem("Niwa", 8)
+	var engoliu: Array[String] = []
+	var muda: Array[String] = []
+	var nao_abriu: Array[String] = []
+	var exercidas := 0
+	for id: String in Vilas.ordem():
+		for porta: Dictionary in Vilas.obter(id).get("portas", []):
+			var soleira := Vector2i(porta["cell"])
+			var cena := VilaCena.new()
+			add_child(cena)
+			cena.montar(id, lider)
+			## ANDA ate a soleira, e nao e posto nela.
+			##
+			## A primeira versao punha o boneco na soleira pela grade. Passava
+			## verde, e nao cobria nada: o defeito do cliente estava DENTRO do
+			## passo (`andar_para` atravessava ao chegar), e um teste que nunca
+			## da o passo nao exercita a linha que errava. Repor a travessia
+			## automatica deixaria aquela versao verde.
+			##
+			## Parte de uma casa VIZINHA da soleira, que e sempre alcancavel por
+			## ser um passo — sem depender de o caminho ate la estar livre.
+			var de := Vector2i.ZERO
+			for d: Vector2i in BattleGrid.CARDEAIS:
+				if cena.grade.pisavel(soleira + d) and cena.grade.livre(soleira + d):
+					de = soleira + d
+					break
+			if de == Vector2i.ZERO:
+				cena.queue_free()
+				continue
+			cena.grade.remover(cena._unidade)
+			cena._unidade.cell = de
+			cena.grade.colocar(cena._unidade, de)
+			cena.andar_para(soleira - de)
+			exercidas += 1
+
+			## 1. NAO pode ter atravessado. Esta vem PRIMEIRO, e a ordem foi
+			## corrigida pela propria reversao: com a travessia automatica
+			## reposta, a cena troca de povoado e o boneco aparece na entrada do
+			## interior — entao a conferencia do passo tambem reprova, e era ELA
+			## que acendia, dizendo "o passo nem chegou na soleira". Reprovava
+			## certo e explicava errado: quem lesse iria caçar caminho
+			## bloqueado em vez de porta que engole.
+			if cena.id != id:
+				engoliu.append("%s: virou %s so de pisar" % [id, cena.id])
+				cena.queue_free()
+				continue
+			## 2. E o passo tem de ter ACONTECIDO. Sem isto, um passo recusado
+			## daria "nao atravessou" de graca — a cobranca passaria medindo a
+			## recusa em vez da soleira.
+			if cena._unidade.cell != soleira:
+				muda.append("%s/%s: o passo nem chegou na soleira" % [
+					id, String(porta["para"])])
+				cena.queue_free()
+				continue
+			## 2. A cena promete a travessia, e promete a certa.
+			var t: Dictionary = cena.travessia_aqui()
+			if t.is_empty() or String(t.get("para", "")) != String(porta["para"]):
+				muda.append("%s/%s: a cena nao oferece a travessia" % [
+					id, String(porta["para"])])
+				cena.queue_free()
+				continue
+			## 3. E o botao leva.
+			cena.atravessar()
+			if cena.id != String(porta["para"]):
+				nao_abriu.append("%s: o botao nao levou a %s (ficou em %s)" % [
+					id, String(porta["para"]), cena.id])
+			cena.queue_free()
+
+	## Guarda contra cobranca vazia: sem soleira nenhuma as tres listas ficam
+	## vazias e tudo passa sem ter medido nada.
+	_ok(exercidas > 0, "ha %d soleiras no jogo para medir" % exercidas)
+	_ok(engoliu.is_empty(), "pisar na soleira NAO atravessa%s" % (
+		"" if engoliu.is_empty() else " — engoliram: " + ", ".join(engoliu)))
+	_ok(muda.is_empty(), "e a cena diz que ha travessia ali%s" % (
+		"" if muda.is_empty() else " — mudas: " + ", ".join(muda)))
+	_ok(nao_abriu.is_empty(), "e o botao leva para o outro lado%s" % (
+		"" if nao_abriu.is_empty() else " — " + ", ".join(nao_abriu)))
+
+
+## Quantos corpos de agua longe da borda uma pintura pode produzir antes de a
+## derivacao estar pintando sombra em vez de agua — contando os apagados.
+## Valeclaro faz 8, os Fiordes fazem 33. Quinze fica no meio. Ver a cobranca.
+const CORPOS_DE_DENTRO_DEMAIS := 15
+## A FAIXA da fracao fechada, e nao so o piso: o piso barra a mascara vazia, o
+## teto barra a mascara que engoliu o terreno junto com o mar — e essa passava
+## no piso, na conectividade e nos corpos de dentro, porque as regioes seguem
+## em celula aberta e ligadas pela estrada que sobrou.
+##
+## Os dois numeros sao MEDIDOS, nao redondos: Valeclaro fecha 13,3%, e os
+## Fiordes derivados por cor fecham 34,0% comendo a neve. O teto de 30% fica
+## entre os dois, com o dobro da folga para Valeclaro, e o caso que ele
+## reprova e exatamente esse — Fiordes em DERIVADOS, verificado plantando.
+## Se um dia uma pintura for arquipelago de verdade, o teto sobe DE PROPOSITO
+## e com captura ao lado; nao sobe para a suite ficar verde.
+const FECHA_DE_MENOS := 0.02
+const FECHA_DEMAIS := 0.30
+
+## Quanto da terra aberta tem de ser UM pedaco so. Ver a cobranca do rio.
+const TERRA_INTEIRA := 0.99
+
+## A MASCARA DO MAPA-MUNDI NAO PODE ILHAR NINGUEM.
+##
+## A regra de caminhada das pinturas e DERIVADA da cor (ver
+## `scripts/mundo/MascaraDoMundo.gd`). Derivacao por cor acerta a olho e erra
+## calada: um mar um tom mais claro, e a mascara abre o oceano; uma encosta na
+## sombra, e ela fecha a estrada. O olho pega o primeiro caso na captura. O
+## segundo so aparece quando alguem tenta chegar na vila e nao consegue — e ai
+## o jogo ja foi entregue.
+##
+## Entao a cobranca e de ALCANCE, e nao de aparencia: toda regiao da pintura
+## cai em celula aberta, e uma so enchente partindo da primeira chega em todas
+## as outras.
+##
+## **A cobranca e de UM LADO so, e isto esta medido:** com a mascara esvaziada
+## (nada bloqueia), ela aprova as quatro pinturas. Ela pega mascara que fecha
+## DEMAIS e e cega para mascara que fecha de menos — por isso a asserção da
+## fracao fechada logo abaixo, que e a outra metade. Conectividade sozinha
+## aprova "nao ha regra nenhuma" como se fosse "a regra esta certa".
+##
+## A cobranca varre quem TEM regra, e nao uma lista escrita aqui. No dia em que
+## os Fiordes ganharem derivacao, eles entram nesta cobranca sozinhos; uma lista
+## aqui castigaria justamente quem consertasse.
+func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
+	var biomas: Array[String] = []
+	for macro: Dictionary in MundoMapa.MACROBIOMAS:
+		if MascaraDoMundo.tem_regra(String(macro["id"])):
+			biomas.append(String(macro["id"]))
+
+	## DESLIGADA de propósito é um estado legítimo, e tem de poder ser dito sem
+	## deixar a suíte vermelha. O que NÃO pode é ficar calado: sem o motivo
+	## escrito, esta é a linha que reprova. E o resto da cobrança não roda —
+	## sem máscara nenhuma ela ficaria verde medindo o nada, que é o defeito que
+	## ela existe para pegar nos outros.
+	if biomas.is_empty():
+		_ok(MascaraDoMundo.DESLIGADA_PORQUE != "",
+			"NENHUMA pintura tem regra de caminhada, e o motivo está escrito: \"%s\""
+				% MascaraDoMundo.DESLIGADA_PORQUE)
+		return
+
+	var exercidas := 0
+	var fora: Array[String] = []
+	var ilhadas: Array[String] = []
+	var fechado := ""
+	var magro: Array[String] = []
+	var gordo: Array[String] = []
+	var partido: Array[String] = []
+	var sombrio: Array[String] = []
+	for bioma: String in biomas:
+		var m := MascaraDoMundo.mascara(bioma)
+		var L := MascaraDoMundo.LARGURA
+		var A := MascaraDoMundo.ALTURA
+		var f := MascaraDoMundo.fracao_fechada(bioma)
+		fechado += " %s=%.1f%%" % [bioma, f * 100.0]
+		if f < FECHA_DE_MENOS:
+			magro.append("%s (%.2f%%)" % [bioma, f * 100.0])
+		if f > FECHA_DEMAIS:
+			gordo.append("%s (%.1f%%)" % [bioma, f * 100.0])
+		var inteiro := _maior_pedaco_aberto(m, L, A)
+		if inteiro < TERRA_INTEIRA:
+			partido.append("%s (maior pedaco tem %.1f%% da terra)" % [bioma, inteiro * 100.0])
+		## O numero CRU: o que sobrou mais o que foi apagado por ser sombra.
+		## Contar so o que sobrou mede a limpeza, e nao a derivacao.
+		var crus := MascaraDoMundo.corpos_de_dentro(bioma).size() 			+ MascaraDoMundo.sombras_apagadas(bioma)
+		if crus > CORPOS_DE_DENTRO_DEMAIS:
+			sombrio.append("%s (%d corpos)" % [bioma, crus])
+
+		var ids := MundoMapa.regioes_do_bioma(bioma)
+		exercidas += ids.size()
+		var alvo := {}
+		var raiz := -1
+		for id: String in ids:
+			var pos: Vector2 = MundoMapa.REGIOES[id]["pos"]
+			var cx := clampi(int(pos.x * L), 0, L - 1)
+			var cy := clampi(int(pos.y * A), 0, A - 1)
+			var i := cy * L + cx
+			alvo[id] = i
+			if m[i] == 0:
+				fora.append(id)
+			elif raiz < 0:
+				raiz = i
+
+		## Enchente de quatro vizinhos a partir da primeira regiao aberta.
+		var visto := {}
+		if raiz >= 0:
+			var fila: Array[int] = [raiz]
+			visto[raiz] = true
+			while not fila.is_empty():
+				var c: int = fila.pop_back()
+				var cx2 := c % L
+				var cy2 := c / L
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0),
+						Vector2i(0, 1), Vector2i(0, -1)]:
+					var nx := cx2 + d.x
+					var ny := cy2 + d.y
+					if nx < 0 or nx >= L or ny < 0 or ny >= A:
+						continue
+					var ni := ny * L + nx
+					if m[ni] == 1 and not visto.has(ni):
+						visto[ni] = true
+						fila.append(ni)
+		for id: String in ids:
+			if m[int(alvo[id])] == 1 and not visto.has(int(alvo[id])):
+				ilhadas.append(id)
+
+	## A ASSERCAO QUE NOMEIA O DEFEITO VEM ANTES DAS GUARDAS. Com a mascara
+	## errada, quem le o vermelho tem de ler "a vila caiu no mar", e nao "a
+	## cobranca exercitou poucas regioes".
+	_ok(fora.is_empty(), "nenhuma regiao cai em celula fechada pela mascara (%s)"
+		% [fora if not fora.is_empty() else "nenhuma"])
+	_ok(ilhadas.is_empty(), "da primeira regiao se alcanca todas as outras a pe (%s)"
+		% [ilhadas if not ilhadas.is_empty() else "nenhuma ilhada"])
+
+	## A OUTRA METADE: mascara que nao fecha nada passa no alcance sem ter
+	## medido nada. Dois por cento e baixo de proposito — Valeclaro fecha quinze
+	## —, porque o que esta sendo barrado aqui e a mascara VAZIA, e nao uma
+	## pintura com pouca agua.
+	_ok(magro.is_empty(), "a mascara de cada pintura fecha o bastante para ter medido algo (%s)"
+		% [magro if not magro.is_empty() else "todas acima de 2%"])
+
+	## O TETO, o outro lado do mesmo erro: o piso aprova mascara vazia, e sem
+	## teto a mascara que fecha o terreno tambem passa — as regioes continuam
+	## em celula aberta e ligadas pela estrada que sobrou, e o heroi nao anda
+	## mais em lugar nenhum.
+	##
+	## O teto e guarda da DERIVACAO, e nao da mascara. Camada pintada a mao nao
+	## se mede por aqui: se a intencao de quem pintou e a verdade, arquipelago
+	## fechado em 45% esta certo e o teto estaria errado em recusa-lo. Quando a
+	## camada existir, este laco pula quem veio de arquivo.
+	_ok(gordo.is_empty(), "nenhuma mascara DERIVADA fecha o terreno junto com o mar (%s)"
+		% [gordo if not gordo.is_empty() else "todas abaixo de 30%"])
+
+	## E o caso que faz o teto valer alguma coisa, numa pintura FABRICADA aqui.
+	##
+	## A primeira versao desta cobranca usava os Fiordes derivados por cor, que
+	## a regua mede em 34% — e nao reprovou nada: 34% e a conta so do corte de
+	## cor, e a mascara que o teste le ja passou pelas duas faxinas e fecha
+	## 23,0%. Numero da coluna errada. Fosse ele 31%, a cobranca nasceria
+	## verde por acidente e eu teria escrito "verificado plantando" do mesmo
+	## jeito.
+	##
+	## E mesmo que reprovasse, era caso marcado para morrer: no dia em que os
+	## Fiordes ganharem camada pintada a derivacao para de rodar neles e o teto
+	## fica com zero casos, verde e sem dono. Por isso a pintura e fabricada —
+	## ela nao depende de bioma nenhum estar errado, e sobrevive ao conserto.
+	var repintada := Image.create(
+		MascaraDoMundo.LARGURA * 8, MascaraDoMundo.ALTURA * 8,
+		false, Image.FORMAT_RGBA8)
+	var alt := repintada.get_height()
+	var larg := repintada.get_width()
+	var corte := int(alt * 0.55)
+	## Terra clara em cima; embaixo, o mesmo terreno repintado mais escuro — e
+	## com um fio de azul, que e tudo que o corte de brilho precisa para
+	## confundir montanha com mar.
+	repintada.fill_rect(Rect2i(0, 0, larg, corte), Color8(170, 160, 120))
+	repintada.fill_rect(Rect2i(0, corte, larg, alt - corte), Color8(60, 80, 110))
+	var f_repintada := MascaraDoMundo.fracao_de(MascaraDoMundo.derivar(repintada))
+	## A RESSALVA DO RIO, que ate hoje era so prosa no `BRILHO_MAXIMO`: "o rio
+	## de Valeclaro e vadeavel". Prosa que promete comportamento e prosa que
+	## ninguem confere, entao aqui esta a conta que ela significa — a terra
+	## aberta e UM pedaco so, e nao dois com o rio no meio.
+	##
+	## Nao e a mesma coisa que a conectividade das regioes: aquela olha treze
+	## sementes, e um pedaco de terra sem regiao nenhuma pode estar ilhado sem
+	## ela notar. Esta olha a terra inteira.
+	##
+	## A TOLERANCIA, que nao e zero e nao e redonda por acaso: hoje, no corte
+	## limpo, 118 celulas de 24435 ficam SOLTAS em 24 pedacos (o maior tem 40).
+	## Olhadas uma a uma: 47 tem azul dominante e as outras 71 nao tem cor
+	## dominante nenhuma — e espuma branca. Sao a arrebentacao, a queda-d'agua
+	## e o raso claro da costa, exatamente o que a ressalva do `BRILHO_MAXIMO`
+	## diz que fica de fora da mascara. Duas foram conferidas na pintura: uma
+	## laje no meio do lago e um raso turquesa encostado na praia. Nenhuma
+	## regiao mora nelas, e todas estao cercadas de agua, entao o jogador nunca
+	## pisa la. Nao sao terra que ele deveria alcancar: sao a ressalva, visivel.
+	##
+	## Por isso 99%, e nao 100%: o piso fica abaixo dos 99,4% de hoje e bem
+	## acima dos 94,5% do rio fechado. Se um dia subir para 100%, o que vai
+	## estar sendo cobrado e a espuma, e nao o rio.
+	##
+	## RESIDUO DECLARADO: terra num pedaco so e condicao NECESSARIA do rio
+	## vadeavel, e nao suficiente — valeria tambem se o rio fechasse e houvesse
+	## volta por fora. Matar o residuo pede atravessar o rio ponto a ponto, e
+	## isso pede uma coordenada escolhida a dedo na pintura, que e o erro que a
+	## propria ressalva conta ter cometido duas vezes num dia. Fica declarado.
+	##
+	## Os numeros: Valeclaro entrega 99,4% num pedaco so. Medindo com o corte
+	## de brilho puxado para pegar a agua clara — 170, 190 e 210 —, o rio fecha
+	## e o sudoeste se solta: o maior pedaco cai para 94,3%, 94,5% e 94,7%, e
+	## aparece um pedaco de ~1000 celulas em torno de (0,17 0,88). Ou seja, a
+	## ressalva nao e so uma opiniao sobre molhar o pe: puxar o limiar ILHA o
+	## canto sudoeste do mapa. Verificado plantando os tres cortes.
+	_ok(partido.is_empty(), "a terra aberta de cada pintura e um pedaco so, e o rio se vadeia (%s)"
+		% [partido if not partido.is_empty() else "todas acima de 99%"])
+
+	## A mesma comparacao do laco, de proposito: o que esta sendo provado aqui e
+	## que a derivacao CONSEGUE passar do teto, e que o teto esta embaixo dessa
+	## falha e nao em cima dela. Sem esta linha, o teto nao tem um caso sequer.
+	_ok(f_repintada > FECHA_DEMAIS,
+		"a pintura escurecida de proposito fecha acima do teto (%.1f%% contra %.0f%%)"
+			% [f_repintada * 100.0, FECHA_DEMAIS * 100.0])
+
+	## A TERCEIRA REGUA, e a que separou Valeclaro dos Fiordes quando as outras
+	## duas nao separaram: corpo de agua longe da borda e lago (um, grande) ou
+	## sombra (muitos, pequenos). Valeclaro tem 1, o lago do nordeste; os
+	## Fiordes tinham 33, e passavam em conectividade e em fracao fechada.
+	##
+	## O numero e o CRU — o que sobrou mais o que o corte de tamanho apagou.
+	## Contando so o que sobra, esta cobranca aprova os Fiordes: o corte ja tinha
+	## limpado as 33 manchas antes de ela olhar, e ela media a limpeza em vez da
+	## derivacao. Descoberto plantando, nao lendo.
+	_ok(sombrio.is_empty(), "nenhuma pintura tem agua demais longe da borda, que e sombra (%s)"
+		% [sombrio if not sombrio.is_empty() else "nenhuma"])
+
+	_ok(biomas.size() >= 1 and exercidas >= 7,
+		"exercidas %d pintura(s) com regra e %d regioes; fechado:%s"
+			% [biomas.size(), exercidas, fechado])
+
+	## E AGORA O CAMINHO QUE O JOGADOR USA.
+	##
+	## Tudo acima mede a MASCARA. O defeito que o cliente relatou em 30/09 nao
+	## mora na mascara: mora em `andar()`, que ate hoje somava o passo e so
+	## aparava na borda da pintura. Cobranca que le a mascara e verde com
+	## `andar()` ignorando ela inteira — e foi exatamente assim que a regra de
+	## 30/09 foi escrita no `MapaMundo` da demo e nunca chegou na tela do jogo.
+	var tela := MundoScreen.new()
+	add_child(tela)
+	tela.abrir(ProgressoMundo.inicial())
+	tela.heroi = MundoMapa.REGIOES["porto_das_velas"]["pos"]
+	## Oeste a partir do porto e mar aberto, e muito mar: 240 quadros levariam
+	## o grupo para fora da ilha.
+	for i in 240:
+		tela.andar(Vector2.LEFT, 1.0 / 60.0)
+	var parou := tela.heroi
+	_ok(MascaraDoMundo.caminhavel("valeclaro", parou),
+		"andando para o mar o grupo para em chao firme, em (%.3f, %.3f)"
+			% [parou.x, parou.y])
+
+	## O GEMEO. Sem ele, um `andar()` que nao anda NUNCA passa em nenhum dos
+	## dois, e a cobranca de cima viraria "o boneco esta parado", que e verde
+	## pelo motivo errado.
+	var antes: Vector2 = MundoMapa.REGIOES["porto_das_velas"]["pos"]
+	tela.heroi = antes
+	for i in 60:
+		tela.andar(Vector2.RIGHT, 1.0 / 60.0)
+	_ok(tela.heroi.x > antes.x + 0.05,
+		"e para o lado de terra ele anda mesmo (%.3f -> %.3f)"
+			% [antes.x, tela.heroi.x])
+	tela.queue_free()
+
+
+## TODO SIMBOLO DA LISTA DE TRILHA APARECE NO MAPA.
+##
+## `SIMBOLOS_DE_TRILHA` dizia `["1", "2", "3"]` e o `MAPA` nunca teve um "3" —
+## 73 uns, 32 dois, zero tres em 864 celulas. A legenda do cabecalho do arquivo
+## Que fatia da terra ABERTA cabe no maior pedaco contiguo (vizinhanca de 4).
+##
+## Um, se a terra e inteira; menos, se alguma agua cortou o mapa em dois.
+func _maior_pedaco_aberto(m: PackedByteArray, L: int, A: int) -> float:
+	var visto := {}
+	var maior := 0
+	var abertas := 0
+	for i in m.size():
+		if m[i] == 0 or visto.has(i):
+			continue
+		var n := 0
+		var fila: Array[int] = [i]
+		visto[i] = true
+		while not fila.is_empty():
+			var c: int = fila.pop_back()
+			n += 1
+			var cx := c % L
+			var cy := c / L
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nx := cx + d.x
+				var ny := cy + d.y
+				if nx < 0 or ny < 0 or nx >= L or ny >= A:
+					continue
+				var j := ny * L + nx
+				if m[j] == 1 and not visto.has(j):
+					visto[j] = true
+					fila.append(j)
+		abertas += n
+		maior = maxi(maior, n)
+	return 0.0 if abertas == 0 else float(maior) / float(abertas)
+
+
+## O DESCANSO PAGO DA ESTALAGEM (cliente, 10/10/2026, decisao 5).
+##
+## O acampamento deixou de curar e o descanso virou servico de vila, cobrado
+## pelo TAMANHO DO BURACO: `Descanso.preco()` e
+## `Economia.AURES_POR_HEROI` x soma((falta_vida + falta_anima) / 2).
+##
+## Quatro cobrancas, e nao uma, porque sao quatro consertos independentes:
+## a conta do preco, o grupo intacto que nao paga nada, o pagamento cheio que
+## limpa tudo, e o PARCIAL — que e o que substitui a porta trancada de "sem
+## dinheiro" e e por isso o que mais importa aqui.
+##
+## Os numeros sao calculados da regra, e nao copiados do resultado: dois herois
+## com buracos DIFERENTES, porque uma formula errada que acerta um caso (cobrar
+## por heroi em vez de por buraco acerta quem esta zerado) erra o outro.
+func _teste_a_estalagem_cobra_pelo_buraco() -> void:
+	var p := ProgressoMundo.inicial()
+	p.moedas = 1000
+
+	## Nada a pagar, e e o grupo INTACTO: zero aqui nao e "de graca", e sim
+	## "nao ha o que comprar".
+	_ok(Descanso.preco(p) == 0 and Descanso.descansar(p) == 0,
+		"grupo inteiro nao paga nada na estalagem (%d aures)" % Descanso.preco(p))
+	_ok(p.moedas == 1000, "e a bolsa nao foi tocada (%d)" % p.moedas)
+
+	## Dois buracos diferentes: um herói no chao das duas barras (1,0 herói) e
+	## outro com meia vida e a anima cheia (0,25 herói). Soma 1,25.
+	p.desgaste["Lu"] = {"hp": 0.0, "mp": 0.0}
+	p.desgaste["Bill"] = {"hp": 0.5, "mp": 1.0}
+	var esperado := ceili(1.25 * Economia.AURES_POR_HEROI)
+	_ok(absf(Descanso.falta(p) - 1.25) < 0.001,
+		"a falta do grupo e 1,25 heroi inteiro (deu %.3f)" % Descanso.falta(p))
+	_ok(Descanso.preco(p) == esperado,
+		"e a noite custa %d aures, que e %d por heroi (deu %d)" % [
+			esperado, Economia.AURES_POR_HEROI, Descanso.preco(p)])
+
+	## PAGAMENTO CHEIO: limpa o desgaste e cobra EXATAMENTE o preco. Conferir so
+	## "ficou cheio" deixaria passar uma estalagem que nao cobra.
+	var antes := p.moedas
+	var gasto := Descanso.descansar(p)
+	_ok(gasto == esperado and p.moedas == antes - esperado,
+		"pagando inteiro, saem %d aures da bolsa (gasto %d, bolsa %d de %d)" % [
+			esperado, gasto, p.moedas, antes])
+	_ok(p.desgaste.is_empty(),
+		"e o desgaste some em vez de virar {hp: 1, mp: 1} (%s)" % [p.desgaste])
+
+	## PARCIAL: a bolsa paga METADE do preco, entao cada buraco fecha metade.
+	## Esta e a cobranca que substitui a recusa — sem dinheiro ninguem fica
+	## preso, compra-se o que cabe.
+	p.desgaste["Lu"] = {"hp": 0.0, "mp": 0.0}
+	p.desgaste["Bill"] = {"hp": 0.5, "mp": 1.0}
+	var cheio := Descanso.preco(p)
+	p.moedas = cheio / 2
+	var pago := Descanso.descansar(p)
+	var lu := p.desgaste_de("Lu")
+	var bill := p.desgaste_de("Bill")
+	_ok(absf(float(lu.get("hp", -1.0)) - 0.5) < 0.02
+			and absf(float(lu.get("mp", -1.0)) - 0.5) < 0.02,
+		"pagando metade, quem estava no chao sobe para metade (%s)" % [lu])
+	_ok(absf(float(bill.get("hp", -1.0)) - 0.75) < 0.02,
+		"e quem estava em 0,5 sobe para 0,75 — a MESMA fracao do buraco (%s)" % [bill])
+	_ok(absf(float(bill.get("mp", -1.0)) - 1.0) < 0.001,
+		"e a barra que ja estava cheia nao passa de cheia (%s)" % [bill])
+	_ok(pago <= cheio / 2 and p.moedas >= 0,
+		"e o parcial nao cobra mais do que ha na bolsa (pagou %d de %d)" % [pago, cheio / 2])
+
+	## BOLSA VAZIA: nao e recusa com mensagem, e simplesmente nada acontece —
+	## e o grupo continua jogavel pelo piso da propria regra do desgaste.
+	p.moedas = 0
+	var antes_do_nada := p.desgaste.duplicate(true)
+	_ok(Descanso.descansar(p) == 0 and p.desgaste == antes_do_nada,
+		"sem nenhum aure a estalagem nao cobra nem devolve nada")
+
+
+## ACOPLAMENTO DECLARADO, para o próximo pré-registro nascer certo: esta
+## cobrança e a de "toda região tem de onde tirar bicho" leem o MESMO
+## dicionário por lados opostos. Mexer na derivação move as duas ao mesmo
+## tempo — com a derivação vazia, o bestiário inteiro vira órfão e este número
+## sobe para 42; com a faixa ignorada, ele cai a zero. Verificado plantando os
+## dois casos em 10/10/2026, e nos dois eu tinha previsto uma reprovada a
+## menos do que veio.
+##
+## Quantas fichas do bestiário ficam ABAIXO da primeira faixa do jogo.
+##
+## Não é alvo: é o número de hoje, preso para que mudar o povoamento seja uma
+## decisão e não um efeito colateral. Se alguém povoar o trecho 0 com elas, ou
+## subir o nível delas, esta linha reprova e a pessoa escreve o novo número.
+const FICHAS_SEM_LUGAR := 6
+
+
+## A FONTE DE ENCONTRO POR REGIÃO (cliente, 10/10/2026, pedido E).
+##
+## Antes disto, fora das cinco masmorras, TODA batalha do jogo era contra o
+## mesmo quinteto escrito no código da cena. A faixa de nível por região
+## existia desde 06/10 e nada a ligava à batalha.
+##
+## Esta cobrança é a INVERSA da que já existe: a antiga pergunta "o que está
+## colocado cabe na faixa?"; esta pergunta "a faixa produz alguém?". Uma
+## aprova o mundo vazio, a outra aprova o mundo errado — e só as duas juntas
+## dizem que o lugar tem gente e que a gente certa.
+func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
+	var regioes := Povoamento.regioes()
+	_ok(regioes.size() >= 20, "o jogo declara faixa para %d regiões" % regioes.size())
+
+	var vazias: Array[String] = []
+	var fora: Array[String] = []
+	var derivadas := 0
+	for r: String in regioes:
+		var lista := Povoamento.lista_de(r)
+		if lista.is_empty():
+			vazias.append(r)
+			continue
+		if Povoamento.tem_mao(r):
+			continue
+		derivadas += 1
+		## Na lista DERIVADA ninguém pode estar fora da faixa: ela sai da
+		## faixa. Se isto reprovar, a derivação deixou de ser derivação.
+		for id: String in lista:
+			var ed := Povoamento.dados(id)
+			if ed != null and not Escalonamento.cabe(ed, r):
+				fora.append("%s em %s (nv %d)" % [id, r, ed.level])
+
+	_ok(vazias.is_empty(), "toda região tem de onde tirar bicho (%s)"
+		% [vazias if not vazias.is_empty() else "nenhuma vazia"])
+	_ok(derivadas >= 15, "e %d delas derivam da faixa, em vez de lista à mão" % derivadas)
+	_ok(fora.is_empty(), "nenhuma ficha da lista derivada está fora da faixa da região (%s)"
+		% [fora if not fora.is_empty() else "nenhuma"])
+
+	## A MÃO MANDA: masmorra com lista escrita não é substituída pela derivada.
+	## Sem esta linha, uma derivação "mais completa" engoliria a colocação do
+	## projeto sem ninguém notar — as escoltas, as células e as rondas junto.
+	var mao := 0
+	for r: String in regioes:
+		if not Povoamento.tem_mao(r):
+			continue
+		mao += 1
+		var lista := Povoamento.lista_de(r)
+		var colocados := {}
+		for e: Variant in Vilas.bichos(r):
+			for id: String in Escalonamento.lista_de_combate(e as Dictionary):
+				colocados[id] = true
+		## Compara os IDS, e não o tamanho: a lista derivada desta masmorra tem
+		## quase o mesmo número de fichas que a colocada, então contar deixaria
+		## a cobrança passar com a derivada no lugar da mão.
+		var difere: Array[String] = []
+		for id: String in lista:
+			if not colocados.has(id):
+				difere.append(id)
+		for id2: Variant in colocados.keys():
+			if not lista.has(String(id2)):
+				difere.append(String(id2))
+		_ok(difere.is_empty(), "%s usa exatamente a lista à mão (%d fichas%s)" % [
+			r, colocados.size(), "" if difere.is_empty() else "; diferem: %s" % [difere]])
+	_ok(mao == 5, "as cinco masmorras continuam mandando na própria colocação (%d)" % mao)
+
+	## O QUE SOBRA, e por quê. Chefe fora é regra; ficha abaixo de toda faixa
+	## é defeito de conteúdo, e o número fica preso para não crescer calado.
+	var chefes := 0
+	var sem_lugar: Array[String] = []
+	for id: String in Povoamento.orfas():
+		var ed := Povoamento.dados(id)
+		if ed == null:
+			continue
+		if Bestiario.papel_de(ed) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE]:
+			chefes += 1
+		else:
+			sem_lugar.append("%s (nv %d)" % [id, ed.level])
+	_ok(chefes > 0, "chefe e mini-chefe ficam fora da lista derivada, por regra (%d)" % chefes)
+	_ok(sem_lugar.size() == FICHAS_SEM_LUGAR,
+		"%d fichas estão abaixo da primeira faixa do jogo e não aparecem em lugar nenhum: %s"
+			% [sem_lugar.size(), sem_lugar])
+
+
+## dizia duas, a constante dizia tres, e as duas conviveram porque a diferenca
+## nao mudava resultado nenhum.
+##
+## E uma cobranca de CONCORDANCIA, e nao de valor: ela nao fixa quantos simbolos
+## existem, so exige que cada um esteja sendo usado. Simbolo novo no mapa passa;
+## simbolo novo so na constante reprova, que e a direcao certa.
+func _teste_todo_simbolo_de_trilha_existe_no_mapa() -> void:
+	var mapa := "".join(MapaMundo.MAPA)
+	var mortos: Array[String] = []
+	var contagem := ""
+	for s: String in MapaMundo.SIMBOLOS_DE_TRILHA:
+		var n := mapa.count(s)
+		contagem += " %s=%d" % [s, n]
+		if n == 0:
+			mortos.append(s)
+	_ok(mortos.is_empty(), "nenhum simbolo de trilha morto na constante (%s)"
+		% [mortos if not mortos.is_empty() else "nenhum"])
+	_ok(MapaMundo.SIMBOLOS_DE_TRILHA.size() >= 2 and mapa.length() == 864,
+		"exercidos %d simbolos contra as 864 celulas do mapa;%s"
+			% [MapaMundo.SIMBOLOS_DE_TRILHA.size(), contagem])

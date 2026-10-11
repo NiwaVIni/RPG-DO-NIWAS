@@ -291,15 +291,23 @@ func desgaste_de(nome: String) -> Dictionary:
 	return (d as Dictionary) if typeof(d) == TYPE_DICTIONARY else {}
 
 
-## Guarda o fim de uma batalha, já com a META VOLTA aplicada.
+## Guarda o fim de uma batalha, já com a VOLTA aplicada.
 ##
-## A conta é sobre o PERDIDO, e não sobre o que sobrou: volta metade do buraco.
-## Quem terminou com 40% de ânima recomeça com 70%, e não com 20% nem com 90%.
+## A conta é sobre o PERDIDO, e não sobre o que sobrou — e as duas barras têm
+## fatores DIFERENTES: volta metade do buraco de vida e **um quarto** do de
+## ânima (`VOLTA_DE_VIDA`, `VOLTA_DE_ANIMA`). Quem terminou com 40% recomeça
+## com **70% de vida e 55% de ânima**, e não com 20% nem com 90%.
+##
+## Dois exemplos e não um, de propósito: este comentário já esteve errado por
+## usar o fator da vida num enunciado sobre ânima, e "desgaste médio" é o nome
+## do nível escolhido, não a conta. Os quatro números acima estão FIXADOS em
+## `tests/CenariosTests.gd`, na cobrança dos exemplos deste comentário.
 ##
 ## O herói CAÍDO cai nesta mesma conta e não precisa de regra própria: perdeu
-## tudo, metade de tudo volta, e ele levanta na metade. Era a borda que mais
-## preocupava — fração zero guardada faria o grupo entrar na luta seguinte com
-## um morto em campo —, e a regra do cliente já a resolve sem exceção escrita.
+## tudo, e levanta com **metade da vida e um quarto da ânima**. Era a borda que
+## mais preocupava — fração zero guardada faria o grupo entrar na luta seguinte
+## com um morto em campo —, e a regra do cliente já a resolve sem exceção
+## escrita.
 func guardar_desgaste(unidades: Array) -> void:
 	for u: TacticalUnit in unidades:
 		if u == null or not u.is_ally or u.unit_name == "":

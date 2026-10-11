@@ -61,6 +61,16 @@ class Golpe extends RefCounted:
 	## a cena — e ela precisa mostrar o dano antes de mostrar a devolução.
 	var devolve_hp: float = 0.0
 	var devolve_mp: float = 0.0
+	## Este golpe veio de habilidade que NAO ataca (apoio ou cura).
+	##
+	## Existe porque a cena precisava distinguir bencao de golpe absorvido, e
+	## "dano == 0" nao distingue: os dois chegam com zero. Quem sabe a diferenca
+	## e quem escolheu a habilidade, entao o dado vem de la em vez de ser
+	## adivinhado aqui.
+	var apoio: bool = false
+	## O que este golpe PENDUROU no alvo, ou "". E o que a cena mostra no lugar
+	## da pose de dano.
+	var condicao: String = ""
 
 
 ## -1 = alvo está de costas para quem ataca (o pior caso para o alvo).

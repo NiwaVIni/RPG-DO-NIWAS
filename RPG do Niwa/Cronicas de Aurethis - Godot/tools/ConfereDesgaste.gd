@@ -11,7 +11,12 @@ extends SceneTree
 ##   guarda    `ProgressoMundo` persiste a fracao e o save velho abre cheio;
 ##   volta     metade do PERDIDO volta entre uma luta e a seguinte;
 ##   provisao  vencer nao repoe mais provisao;
-##   descansa  o acampamento devolve tudo (cobranca PROPRIA, nao efeito de outra).
+##   descansa  `descansar()` devolve tudo (cobranca PROPRIA, nao efeito de outra).
+##
+## ATENCAO AO NOME: ate 10/10/2026 quem chamava `descansar()` era o ACAMPAMENTO,
+## de graca. O cliente fechou essa porta (decisao 5) e hoje quem chama e a
+## ESTALAGEM, cobrando pelo tamanho do buraco (`scripts/tactics/Descanso.gd`).
+## A funcao e a mesma; o dono dela mudou. O que esta cobrado aqui e a funcao.
 ##
 ## ## A armadilha que esta medicao evita de proposito
 ##
@@ -108,11 +113,11 @@ func _rodar() -> void:
 	_ok(ProgressoMundo.PROVISAO_POR_VITORIA == 0,
 		"e a constante esta em zero (%d)" % ProgressoMundo.PROVISAO_POR_VITORIA)
 
-	## --- DESCANSA: o acampamento devolve tudo ---
+	## --- DESCANSA: `descansar()` devolve tudo (hoje e a estalagem quem chama) ---
 	p.desgaste["Lu"] = {"hp": 0.2, "mp": 0.2}
 	p.desgaste["Bill"] = {"hp": 0.3, "mp": 0.3}
 	p.descansar()
-	_ok(p.desgaste.is_empty(), "o acampamento limpa o desgaste de todo mundo")
+	_ok(p.desgaste.is_empty(), "o descanso limpa o desgaste de todo mundo")
 	var depois := l.unidade("Lu")
 	_ok(_perto(depois.hp, depois.max_hp) and _perto(depois.mp, depois.max_mp),
 		"e o heroi volta a entrar cheio depois dele")

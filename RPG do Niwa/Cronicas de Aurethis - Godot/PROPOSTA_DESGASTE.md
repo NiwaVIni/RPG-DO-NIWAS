@@ -172,10 +172,28 @@ decisão do cliente porque muda o valor do dinheiro.
 ## Dependências que não são minhas
 
 - **As cinco masmorras fora da faixa vêm antes**, e isto é mais grave do que
-  parecia: tudo acima deste documento só vale porque medi no trecho III. Nos
-  trechos IV a VII **não existe bicho não-chefe** (o bestiário pára no nível 14),
-  então lá o desgaste não teria efeito nenhum — as lutas duram 4 rodadas e cobram
-  2%. Desgaste aprovado hoje valeria em dois trechos de sete.
+  parecia: tudo acima deste documento só vale porque medi no trecho III.
+
+  > **CORREÇÃO, 10/10/2026 — a frase que estava aqui era falsa e precisa ficar
+  > registrada, não apagada.** Este parágrafo afirmava que *"nos trechos IV a VII
+  > não existe bicho não-chefe (o bestiário pára no nível 14)"* e concluía que o
+  > desgaste não teria efeito nenhum lá, valendo "em dois trechos de sete".
+  > **Errado por dez níveis.** O bestiário vai até o **nível 24**, e **34 das 83
+  > fichas estão no nível 15 ou acima** — contadas uma a uma, não estimadas. A
+  > conclusão que se tirava disso — que não valia medir desgaste no fim da
+  > campanha — era o contrário da verdade.
+  >
+  > E o dano desta frase não foi ela estar errada: foi ela ser **o motivo
+  > escrito** pelo qual ninguém mediu desgaste tardio durante semanas. Uma
+  > afirmação falsa dentro de um documento de proposta não fica parada; ela
+  > dispensa o trabalho que a desmentiria. Quando a medição foi feita (ver
+  > `_prova_desgaste.gd`, seções da regra severa contra o nível e no trecho
+  > tardio), o trecho tardio tinha bicho, tinha luta longa e tinha desgaste a
+  > cobrar.
+  >
+  > Fica aqui em vez de ser apagada porque **documento com acusação errada dentro
+  > é pior que documento faltando** — mas documento com a correção dentro é melhor
+  > que os dois.
 - Mexer em quando o herói se cura toca o acampamento, a masmorra, a loja e o save
   — era a razão de isto ser proposta e não conserto. **Foi implementado em
   03/10/2026; ver a nota de fechamento.**

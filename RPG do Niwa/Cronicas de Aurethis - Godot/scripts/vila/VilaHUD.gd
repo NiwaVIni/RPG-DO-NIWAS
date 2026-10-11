@@ -14,6 +14,8 @@ extends CanvasLayer
 
 var caixa: CaixaDeDialogo = null
 var loja: LojaPainel = null
+## O balcao da estalagem. Irmao do da loja: mesma moldura, mesma tecla de sair.
+var estalagem: EstalagemPainel = null
 
 var _titulo: Label
 var _dica: Label
@@ -99,6 +101,10 @@ func _montar() -> void:
 	loja = LojaPainel.new()
 	loja.name = "Loja"
 	raiz.add_child(loja)
+
+	estalagem = EstalagemPainel.new()
+	estalagem.name = "Estalagem"
+	raiz.add_child(estalagem)
 
 
 func nomear(texto: String) -> void:

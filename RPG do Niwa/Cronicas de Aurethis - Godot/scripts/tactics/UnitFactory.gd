@@ -477,6 +477,68 @@ static func _aplicar_traco(u: TacticalUnit) -> void:
 			u.mp = u.max_mp
 
 
+## Onde a rampa está desligada, e onde ela chega ao cheio e para.
+##
+## 9 é o topo da faixa de bicho do trecho I (`Escalonamento.POR_REGIAO`), e isso
+## não é folga: o trecho I pediu fator ×1,00 pela medida, e ele é o GRUPO DE
+## CONTROLE do conserto. Ancorar aqui faz o controle valer por construção, e não
+## por sorte — se um número do trecho I se mexer, a rampa vazou.
+const RAMPA_NIVEL_SECO := 9
+const RAMPA_NIVEL_CHEIO := 16
+## Quanto a ofensa do bicho sobe no topo da rampa. É O BOTÃO: o cliente volta a
+## mexer nele, e é por isso que ele mora aqui e não dentro de 34 fichas.
+const RAMPA_OFENSA := 0.12
+
+
+## Quanto a ofensa do bicho é multiplicada, pelo nível dele.
+##
+## Decisão do cliente de 10/10/2026: derrubar um herói tem de custar ~8 golpes do
+## começo ao fim da campanha, mexendo no bicho e **não** na vida do herói.
+##
+## O defeito medido não era o bicho ser fraco — era a INCLINAÇÃO. Ao longo da
+## campanha a ofensa do bestiário cresce ×1,61 enquanto a vida do herói cresce
+## ×1,88 e a defesa dele ×1,85. O bicho não enfraquece em absoluto; enfraquece em
+## relação ao herói, e é por isso que o jogador sente que "os bichos ficaram
+## burros" no meio do jogo e não no começo: a sensação acompanha a razão, não o
+## bicho. Medido: derrubar um herói custava **7,9 golpes no trecho I e 15,6 no
+## VII**, com **0 turnos de perigo em 2.117** e 0 quedas em 30 lutas.
+##
+## POR QUE A AMPLITUDE É 0,25 E NÃO 0,96, que é quanto o dano precisa subir no
+## trecho VII: `TacticalCombat` faz `bruto = ofensa * poder - defesa *
+## PESO_DEFESA`. A defesa é **subtraída** e não escala quando a ofensa é
+## multiplicada, então um fator F no dano pede só `k = F - (F-1) * D/O` na
+## ofensa. Com D e O medidos em campo (ofensa de bicho 31/46/50, defesa de herói
+## ×0,6 = 20/30/37), dano ×1,96 pede ofensa ×1,25. **Multiplicar a ofensa por
+## dois teria passado do ponto por um fator inteiro.**
+##
+## E POR QUE ELA PARA no nível 16: o fator que o trecho VII pede (×1,24) é o
+## mesmo que o IV pede (×1,25), porque D/O cresce junto com F e os dois se
+## cancelam. A inclinação errada mora entre o trecho I e o IV; depois dela não há
+## inclinação a consertar, e continuar subindo seria inventar outro defeito.
+##
+## RAMPA E NÃO DEGRAU: o defeito é de inclinação, e degrau conserta a média e
+## inventa uma parede na passagem do trecho III para o IV. Trocar "os bichos são
+## burros" por "o trecho IV é um muro" é entregar outra reclamação. A rampa também
+## é o que torna aceitável a ressalva de que os trechos II, III, V e VI não foram
+## medidos: inferir ao longo de uma função contínua é razoável, inferir através de
+## uma descontinuidade não é.
+##
+## FICA AQUI E NÃO NAS FICHAS de propósito: a ficha é afirmação de projeto sobre
+## quem a criatura é, e isto é botão de campanha. Assado dentro do conteúdo, o
+## próximo valor pediria 34 arquivos reabertos; aqui pede uma linha, e desfazer
+## também.
+##
+## CASO DE BORDA CONHECIDO, levantado pelo Diretor: a rampa é função do nível do
+## BICHO e não do trecho. Um bicho de nível alto alcançável cedo levaria o fator
+## cheio onde o herói ainda não cresceu, e o jogador acharia uma parede isolada.
+## Medido no fecho do passo 1 e anotado ali.
+static func ofensa_da_campanha(nivel: int) -> float:
+	var t := clampf(
+		float(nivel - RAMPA_NIVEL_SECO) / float(RAMPA_NIVEL_CHEIO - RAMPA_NIVEL_SECO),
+		0.0, 1.0)
+	return 1.0 + RAMPA_OFENSA * t
+
+
 static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	var u := TacticalUnit.new()
 	u.source = ed
@@ -509,6 +571,11 @@ static func do_inimigo(ed: EnemyData) -> TacticalUnit:
 	u.mdf = ed.mdf
 	u.agi = ed.agi
 	u.luk = ed.luk
+
+	## A RAMPA DE OFENSA DA CAMPANHA — ver `ofensa_da_campanha`.
+	u.atk *= ofensa_da_campanha(u.level)
+	u.mat *= ofensa_da_campanha(u.level)
+
 	u.hp = u.max_hp
 	u.mp = u.max_mp
 

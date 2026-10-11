@@ -207,6 +207,8 @@ Foi colocado um primeiro pacote de 20 NPCs autorais em `art/npcs_generated/` (fo
 
 **Confirmação para Claude:** os sprites foram enviados e estão disponíveis no projeto. Consulte também `CLAUDE_NPCS_ENVIADOS.md`.
 
+**NPC de história — Rossi:** as folhas atuais em `art/npcs_historia/` são `rossi-folha-v2.png` (caminhada, 8 quadros × 4 direções) e `rossi-parado-conversa-v2.png` (repouso e gestos, 4 quadros de cada por direção). A v2 corrige a aparência conforme a referência mais recente: pele clara e cabelo curto liso. Veja `art/npcs_historia/LEIA-ME.md`. Arte ainda não integrada às cenas/animações.
+
 - **A arte própria do bestiário.** É o maior item em aberto. Com a câmera
   afastada, Alcateia e Cardume voltam a ser o mesmo bicho. Os 10 chefes vêm
   primeiro.

@@ -223,6 +223,9 @@ var terreno: TerrainBuilder = null
 var _placa: Sprite3D = null
 ## Seta apontando para baixo em cima de quem está na vez.
 var _seta: Sprite3D = null
+## O respiro entre o alto da cabeça e a ponta do marcador, em unidades de
+## mundo. Pequeno de propósito: marcador longe da cabeça deixa de apontar.
+const FOLGA_DA_SETA := 0.12
 ## Qual das três vistas está desenhada, e se ela sai espelhada. Guardados
 ## para só redesenhar quando um dos dois muda — recalcular o sprite a cada
 ## quadro custaria uma imagem inteira por unidade por quadro.
@@ -426,6 +429,8 @@ func _montar_seta() -> void:
 	## do que marcador nenhum: o jogador procura e não acha.
 	_seta.no_depth_test = true
 	_seta.render_priority = 4
+	## A altura definitiva vem de `_assentar_placa`, que conhece a textura. Esta
+	## aqui é só o lugar de partida do quadro em que o boneco nasce.
 	_seta.position.y = altura_efeito() * 1.12
 	_seta.visible = false
 	add_child(_seta)
@@ -1590,6 +1595,14 @@ func _assentar_placa(tex: Texture2D) -> void:
 		return
 	_placa.pixel_size = float(ajuste["pixel_size"])
 	_placa.offset = Vector2(0.0, float(ajuste["offset_y"]))
+	## O marcador acompanha a CABEÇA desenhada, e não o alto da célula: ver
+	## `escala_da_placa`. Fica aqui, e não em `_montar_seta`, porque a altura
+	## depende da textura que está na placa AGORA — pose e folha mudam.
+	if _seta != null:
+		## A PONTA do marcador é que tem de ficar logo acima da cabeça, e o
+		## `Sprite3D` se posiciona pelo CENTRO: sem somar a meia altura dele, o
+		## triângulo desce por cima do desenho.
+		_seta.position.y = float(ajuste["topo"]) + FOLGA_DA_SETA + 8.0 * _seta.pixel_size
 
 
 ## O `pixel_size` e o `offset` que esta textura pede, em função da RESOLUÇÃO
@@ -1636,9 +1649,20 @@ static func escala_da_placa(tex: Texture2D, px := PIXEL) -> Dictionary:
 	## sem esticar nem cortar a arte.
 	var relacao_pe := 2.0 * (float(SpriteFactory.CHAO) - float(SpriteFactory.A) * 0.5) * k
 	var offset_pe := relacao_pe - base_real + float(tex.get_height()) * 0.5
+	## A ALTURA DA CABEÇA, em mundo, acima da origem: do alto do que está
+	## DESENHADO até a linha do chão, e não até o alto da célula.
+	##
+	## Foi por confundir as duas que o marcador de "este é você" ficava
+	## flutuando no vazio: a arte HD da vila ocupa só parte da célula, então o
+	## alto da célula fica muito acima da cabeça. Em Águas Claras o marcador
+	## pousava nos PÉS da estalajadeira, a uns 110 pixels de tela acima do
+	## herói, e dois leitores atentos — eu e o Diretor — leram a cena errada por
+	## causa dele. O jogador olha por dois segundos.
 	return {
 		"pixel_size": px / k,
 		"offset_y": offset_pe,
+		"topo": (offset_pe + float(tex.get_height()) * 0.5
+			- float(usada.position.y)) * (px / k),
 	}
 
 

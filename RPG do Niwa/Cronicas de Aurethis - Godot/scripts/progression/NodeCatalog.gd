@@ -413,6 +413,16 @@ const HABILIDADES := {
 		"poder": 1.32, "recarga": 1, "elemento": Elements.LUZ,
 		"fx": "eco", "cor": Color(0.62, 0.34, 0.62),
 	},
+	## ATENÇÃO: esta ficha é SOBREPOSTA. `AJUSTES_DE_IDENTIDADE` tem uma segunda
+	## definição de `leo_sangria`, e é ela que vale em jogo — `habilidade_do_grid`
+	## faz `base.merge(AJUSTES_DE_IDENTIDADE, true)`. A de lá tem alcance 2-4,
+	## poder 0.90, elemento Luz e **`provoca: 2`**; esta aqui tem alcance 1-1,
+	## poder 1.42 e condição veneno, e **nada disto chega ao campo**.
+	##
+	## O aviso existe porque a ausência de aviso já enganou: em 10/10/2026 eu
+	## afirmei ao Diretor que nenhum herói concedia provocação depois de ler só
+	## esta definição. A linha parece completa, e é isso que engana — quem lê daqui
+	## não tem sinal de que existe uma segunda palavra sobre o mesmo id.
 	"leo_sangria": {
 		"id": "leo_sangria", "nome": "Lâmina Arremessada", "tipo_no": FISICO,
 		"descricao": "A unica coisa que ele alcanca longe. Solta a lamina, ela vai, e volta para a mao.",

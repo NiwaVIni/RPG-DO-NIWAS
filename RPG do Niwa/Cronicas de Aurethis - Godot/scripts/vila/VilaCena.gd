@@ -98,6 +98,9 @@ var _pilha: Array[Dictionary] = []
 var progresso: ProgressoMundo = null
 ## O lojista com quem se está falando: quando a conversa termina, abre o balcão.
 var _loja_pendente := {}
+## O mesmo, para a estalagem: o balcao abre quando a conversa fecha, e nao por
+## cima dela.
+var _estalagem_pendente := {}
 
 ## Os bichos a vista, em masmorra: id -> UnitSprite3D, e o estado da ronda.
 ## Vazios em povoado e em sala.
@@ -388,8 +391,8 @@ func _montar_gente() -> void:
 		## `_bonecos`, e a conversa acontece so quando o jogador aperta Enter.
 		_bonecos[String(n["id"])] = b
 		## O lojista fica no balcao: quem volta para comprar tem de acha-lo onde
-		## o deixou.
-		if n.has("loja"):
+		## o deixou. A estalajadeira tambem: o balcao dela e um balcao.
+		if n.has("loja") or n.has("estalagem"):
 			continue
 		## Cada um comeca com uma espera propria, tirada do id: sem isso os
 		## quatro moradores da praca dariam o primeiro passo no mesmo quadro, e
@@ -525,6 +528,8 @@ func _montar_hud() -> void:
 	hud.caixa.terminou.connect(_fala_terminou)
 	hud.loja.fechou.connect(_loja_fechou)
 	hud.loja.comprou.connect(func(_item: String) -> void: progresso_mudou.emit())
+	hud.estalagem.fechou.connect(_loja_fechou)
+	hud.estalagem.descansou.connect(func(_gasto: int) -> void: progresso_mudou.emit())
 
 
 ## --- Entrada ---
@@ -595,7 +600,7 @@ func _process(delta: float) -> void:
 	if hud.caixa.aberta():
 		_ancorar_fala()
 		return
-	if hud.loja.aberta():
+	if hud.loja.aberta() or hud.estalagem.aberta():
 		return
 
 	var passo := Vector2i.ZERO
@@ -616,6 +621,10 @@ func _tecla(e: InputEventKey) -> void:
 		hud.loja.tecla(e.keycode)
 		get_viewport().set_input_as_handled()
 		return
+	if hud.estalagem.aberta():
+		hud.estalagem.tecla(e.keycode)
+		get_viewport().set_input_as_handled()
+		return
 	## Enquanto alguém fala, o teclado inteiro pertence à caixa. Deixar o grupo
 	## andar durante a fala poria o jogador longe de quem está falando com ele,
 	## e a conversa seguiria vinda do outro lado da praça.
@@ -632,7 +641,12 @@ func _tecla(e: InputEventKey) -> void:
 	## é o morador e quem caminha, pelo `facing`.
 	match e.keycode:
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-			_falar()
+			## A soleira vem ANTES de falar: pisar nela e ato deliberado, e a
+			## dica ja esta dizendo que o Enter atravessa. Um morador parado em
+			## frente a uma porta continua alcancavel de qualquer outra casa
+			## vizinha — e a dica nunca promete os dois.
+			if not atravessar():
+				_falar()
 		KEY_ESCAPE, KEY_BACKSPACE:
 			sair()
 	## As setas NAO sao tratadas aqui: quem anda e `_process`, lendo a tecla
@@ -681,14 +695,80 @@ func andar_para(dir: Vector2i) -> void:
 	if _conferir_encontro():
 		return
 
-	if destino == Vector2i(Vilas.obter(id)["saida"]):
-		sair()
-		return
-	var porta := Vilas.porta_em(id, destino)
-	if not porta.is_empty():
-		entrar_em(String(porta["para"]), destino)
-		return
+	## PISAR NA SOLEIRA NAO ATRAVESSA MAIS (cliente, 08/10/2026: "somente entro
+	## em alguma casa quando eu interagir com a porta").
+	##
+	## Ate hoje o passo fazia as duas coisas: andava e entrava. Quem so queria
+	## passar em frente a casa era engolido por ela, e a unica forma de voltar
+	## era atravessar de novo. Agora o passo PARA na soleira e a dica muda; a
+	## travessia e do botao, como falar, abrir bau e comprar.
+	##
+	## A saida do povoado foi junto, pela mesma razao: ser ejetado da vila por
+	## andar demais para a beirada e o mesmo defeito com outro nome. O Esc
+	## continua saindo de qualquer lugar — isso e menu, nao soleira.
+	##
+	## O que NAO mudou: o bicho continua comecando a briga a vista, sem botao.
+	## Encontro nao e travessia — ele acontece com o jogador, nao por escolha
+	## dele.
 	_atualizar_dica()
+
+
+## A TRAVESSIA SOB OS PES: a porta em que o grupo esta parado, ou a saida do
+## povoado. Vazio quando nao ha nenhuma.
+##
+## Uma funcao so, consultada pela DICA e pelo ENTER, de proposito. Dica que
+## promete uma coisa e botao que faz outra sao duas contas que discordam, e
+## este projeto ja pagou por isso mais de uma vez. Enquanto as duas saem daqui,
+## nao ha como a tela mentir sobre o que a tecla faz.
+func travessia_aqui() -> Dictionary:
+	if _unidade == null or not Vilas.existe(id):
+		return {}
+	var c := _unidade.cell
+	if c == Vector2i(Vilas.obter(id)["saida"]):
+		return {"tipo": "saida", "nome": _nome_da_saida()}
+	var p := Vilas.porta_em(id, c)
+	if not p.is_empty():
+		return {"tipo": "porta", "para": String(p["para"]), "nome": String(p["nome"])}
+	return {}
+
+
+## QUE TIPO de saida e esta: "rua" (de dentro de uma casa), "masmorra" ou
+## "vila". Uma fonte so, porque duas frases diferentes falam dela — a de quem
+## esta em cima da soleira e a de quem esta chegando — e as duas tem de
+## concordar sobre o lugar. "Sai da vila" numa caverna foi o que a captura
+## pegou, e e esse o erro que isto impede de voltar por um dos dois caminhos.
+func _tipo_da_saida() -> String:
+	if not _pilha.is_empty():
+		return "rua"
+	return "masmorra" if Vilas.e_masmorra(id) else "vila"
+
+
+## O que o Enter FAZ, para quem ja esta na soleira.
+func _nome_da_saida() -> String:
+	match _tipo_da_saida():
+		"rua": return "volta para a rua"
+		"masmorra": return "sai da masmorra"
+	return "sai da vila"
+
+
+## Onde o proximo passo CHEGA, para quem ainda esta na rua olhando a soleira.
+func _saida_a_frente() -> String:
+	match _tipo_da_saida():
+		"rua": return "porta de volta para a rua"
+		"masmorra": return "saida da masmorra"
+	return "saida da vila"
+
+
+## Atravessa o que estiver sob os pes. E o que o Enter chama.
+func atravessar() -> bool:
+	var t := travessia_aqui()
+	if t.is_empty():
+		return false
+	if String(t["tipo"]) == "saida":
+		sair()
+		return true
+	entrar_em(String(t["para"]), _unidade.cell)
+	return true
 
 
 ## Atravessa uma porta. `de_onde` e a casa em que o jogador estava na rua, e e
@@ -747,7 +827,7 @@ func _passear(delta: float) -> void:
 ## quem anda ao acaso e facil demais; com perseguicao, ele escolhe entre passar
 ## pelo corredor curto e brigar, ou dar a volta.
 func _rondar(delta: float) -> void:
-	if _ronda.is_empty() or _encontro or hud.caixa.aberta() or hud.loja.aberta():
+	if _ronda.is_empty() or _encontro or hud.caixa.aberta() or hud.loja.aberta() or hud.estalagem.aberta():
 		return
 	for chave: String in _ronda:
 		var sp: UnitSprite3D = _bichos.get(chave)
@@ -1165,6 +1245,7 @@ func _falar() -> void:
 		b.unidade.facing = _rumo(b.unidade.cell, _unidade.cell)
 	_falando = b
 	_loja_pendente = n if n.has("loja") else {}
+	_estalagem_pendente = n if n.has("estalagem") else {}
 	hud.esconder_dica(true)
 	hud.caixa.abrir(Falas.conversa(String(n["dialogo"])))
 	_ancorar_fala()
@@ -1201,6 +1282,10 @@ func _fala_terminou() -> void:
 		abrir_loja(_loja_pendente)
 		_loja_pendente = {}
 		return
+	if not _estalagem_pendente.is_empty():
+		abrir_estalagem(_estalagem_pendente)
+		_estalagem_pendente = {}
+		return
 	hud.esconder_dica(false)
 	_atualizar_dica()
 
@@ -1221,6 +1306,71 @@ func abrir_loja(n: Dictionary) -> void:
 	## A CIDADE vai junto: o estoque e o preco sao dela (`Lojas.POR_CIDADE`), e
 	## a lista do lojista so vale para cidade que ainda nao esta na tabela.
 	hud.loja.abrir(String(n["nome"]), n.get("loja", []), progresso, id)
+
+
+## Abre o balcao da estalagem (cliente, 10/10/2026, decisao 5: o acampamento
+## deixou de descansar e o descanso virou servico pago da hospedaria).
+##
+## Sem cidade no meio, ao contrario da loja: o preco do descanso nao e de
+## tabela, sai do tamanho do buraco do grupo — ver `Descanso`.
+func abrir_estalagem(n: Dictionary) -> void:
+	if progresso == null:
+		progresso = ProgressoMundo.inicial()
+	hud.esconder_dica(true)
+	hud.estalagem.abrir(String(n["nome"]), progresso, figuras_na_tela())
+
+
+## Onde esta cada figura do quadro, em FRACAO de tela: o personagem do jogador
+## e todos os moradores. Quem esta atras da camera fica de fora.
+##
+## Serve para o balcao da estalagem nao cobrir ninguem que importe; ver
+## `EstalagemPainel.abrir`. Publica porque a regua pergunta a MESMA funcao que
+## a tela usa — numero medido por fora seria outra conta.
+func figuras_na_tela() -> Array:
+	var camera := _mundo.get_camera_3d() if _mundo != null else null
+	if camera == null:
+		return []
+	var tela := camera.get_viewport().get_visible_rect().size
+	if tela.x <= 0.0 or tela.y <= 0.0:
+		return []
+	var nos: Array = []
+	if _lider != null:
+		nos.append(["o personagem do jogador", _lider])
+	for chave: Variant in _bonecos.keys():
+		var b: UnitSprite3D = _bonecos[chave]
+		if b != null:
+			nos.append([String(chave), b])
+	var fora: Array = []
+	for par: Array in nos:
+		var no: Node3D = par[1]
+		if camera.is_position_behind(no.global_position):
+			continue
+		var p := camera.unproject_position(no.global_position)
+		fora.append(Vector2(p.x / tela.x, p.y / tela.y))
+	return fora
+
+
+## O mesmo, com o nome de cada um ao lado: `[[quem, Vector2], ...]`.
+##
+## Serve para a regua dizer QUEM esta onde, em vez de so quantos. Duas vezes
+## num dia so eu disse de quem era uma silhueta olhando a captura, e as duas
+## vezes a silhueta era de outro.
+func figuras_com_nome() -> Array:
+	var camera := _mundo.get_camera_3d() if _mundo != null else null
+	if camera == null:
+		return []
+	var tela := camera.get_viewport().get_visible_rect().size
+	var fora: Array = []
+	if _lider != null and not camera.is_position_behind(_lider.global_position):
+		var pl := camera.unproject_position(_lider.global_position)
+		fora.append(["o personagem do jogador", Vector2(pl.x / tela.x, pl.y / tela.y)])
+	for chave: Variant in _bonecos.keys():
+		var b: UnitSprite3D = _bonecos[chave]
+		if b == null or camera.is_position_behind(b.global_position):
+			continue
+		var p := camera.unproject_position(b.global_position)
+		fora.append([String(chave), Vector2(p.x / tela.x, p.y / tela.y)])
+	return fora
 
 
 func _loja_fechou() -> void:
@@ -1267,6 +1417,13 @@ func _ponto_de_tela(p: Vector3) -> Vector2:
 ## linha de comandos fixa é decoração; esta é informação.
 func _atualizar_dica() -> void:
 	var frente := _unidade.cell + _unidade.facing
+	## Primeiro o que esta SOB OS PES, porque e o que o Enter vai fazer.
+	var aqui := travessia_aqui()
+	if not aqui.is_empty():
+		hud.dizer("Enter %s   ·   Esc sair" % (
+			String(aqui["nome"]) if String(aqui["tipo"]) == "saida"
+			else "entra em %s" % String(aqui["nome"])))
+		return
 	var n := _npc_para_falar()
 	if not n.is_empty():
 		hud.dizer("Enter %s %s   ·   Esc sair" % [
@@ -1274,20 +1431,16 @@ func _atualizar_dica() -> void:
 		return
 	var porta := Vilas.porta_em(id, frente)
 	if not porta.is_empty():
-		hud.dizer("Um passo à frente entra em %s   ·   Esc sair"
+		hud.dizer("Um passo à frente chega à porta de %s   ·   Esc sair"
 			% String(porta["nome"]))
 		return
 	if frente == Vector2i(Vilas.obter(id)["saida"]):
-		## O nome do lugar de onde se sai muda com o lugar. "Sai da vila" numa
-		## caverna foi o que a captura mostrou, e foi ela quem pegou: o grupo
-		## nasce de frente para a soleira, entao essa e a PRIMEIRA linha que o
-		## jogador le ao entrar numa masmorra.
-		var de_onde := "sai da vila"
-		if not _pilha.is_empty():
-			de_onde = "volta para a rua"
-		elif Vilas.e_masmorra(id):
-			de_onde = "sai da masmorra"
-		hud.dizer("Um passo à frente %s   ·   Esc sair" % de_onde)
+		## Dica de APROXIMACAO: aqui o grupo ainda esta na rua, olhando a
+		## soleira. Quem nomeia o lugar de onde se sai e `_nome_da_saida()`, e
+		## ele so aparece quando o grupo JA esta em cima dela — "sai da vila"
+		## numa caverna foi o que a captura pegou, e e por isso que o nome mora
+		## numa funcao so.
+		hud.dizer("Um passo à frente chega à %s   ·   Esc sair" % _saida_a_frente())
 		return
 	if Vilas.e_masmorra(id):
 		var alvo := bicho_na_frente()

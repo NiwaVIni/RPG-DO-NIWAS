@@ -252,7 +252,36 @@ func _uma_batalha(cen: Dictionary, nivel: int, mult: float, semente: int) -> Dic
 		var plano := TacticsAI.decidir(b, u)
 		if plano != null:
 			if plano.destino != u.cell:
-				b.mover_para(plano.destino)
+				## COMO A CENA MOVE, e nao como o jogador move. CONSERTO 09/10/2026.
+				##
+				## Aqui estava `b.mover_para(plano.destino)`, que e a via do
+				## JOGADOR: exige `pode_mover()` e que o destino esteja em
+				## `alcance.paradas` daquele instante, e **recusa calada** no turno
+				## da IA — devolve lista vazia e a unidade fica onde estava.
+				## Resultado: NINGUEM ANDAVA nesta bancada, nem bicho nem heroi.
+				## Quem nao comecava dentro do alcance nunca encostava, a magia
+				## saia de longe e `usar_habilidade` devolvia lista vazia.
+				##
+				## O que isso fez com os numeros deste arquivo: medido na bancada
+				## irma (`_prova_foco_ferido.gd`), o dano por turno inimigo do
+				## trecho IV passou de 4,2 para 33,1 — oito vezes — e a razao
+				## cura/dano caiu de x15,4 para x2,19. A "inversao" em que o jogo
+				## ficava menos perigoso conforme avanca era ISTO, e nao o jogo.
+				## **Todo numero deste arquivo anterior a esta data saiu de um
+				## mundo em que ninguem anda.**
+				##
+				## O contrato de verdade e `scenes/tactics/TacticsScene.gd:2426-2442`:
+				## varrer, achar a rota, e `grid.colocar` direto. A animacao e
+				## enfeite; o que move a unidade e aquela linha.
+				##
+				## DIVIDA REGISTRADA, nao consertada: tres bancadas reimplementam
+				## o laco de turno da cena, e a cena e a unica certa. Enquanto for
+				## copia, havera uma quarta divergencia. A saida e a cena e as
+				## bancadas chamarem a MESMA funcao, e isso mexe em arquivo que
+				## nao e desta frente — entao e proposta, nao conserto.
+				## Ver `TacticsAI.mover_pela_ia`: anda E tira a Muralha.
+				TacticsAI.mover_pela_ia(b, u, plano.destino)
+				u.moved = true
 			if plano.acao == "habilidade" and plano.habilidade != null:
 				b.usar_habilidade(plano.habilidade, plano.alvo)
 			elif plano.acao == "atacar":

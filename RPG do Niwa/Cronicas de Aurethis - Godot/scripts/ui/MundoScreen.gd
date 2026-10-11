@@ -250,13 +250,20 @@ func _process(delta: float) -> void:
 func andar(dir: Vector2, delta: float) -> void:
 	if dir == Vector2.ZERO:
 		return
-	heroi += Vector2(dir.x, dir.y * PROPORCAO_ARTE) * VELOCIDADE_HEROI * delta
-	heroi = heroi.clamp(Vector2(0.02, 0.03), Vector2(0.98, 0.97))
+	var antes := heroi
+	heroi = _ate_onde_da(antes,
+		Vector2(dir.x, dir.y * PROPORCAO_ARTE) * VELOCIDADE_HEROI * delta)
 	## O chão coberto, na mesma unidade da passada: fração da LARGURA. O passo
-	## em Y é corrigido por `PROPORCAO_ARTE` ali em cima justamente para que as
-	## duas direções andem o mesmo NA TELA, então a distância andada é o
-	## comprimento da direção vezes a velocidade — sem a proporção de novo.
-	_dist_andada += dir.length() * VELOCIDADE_HEROI * delta
+	## em Y é corrigido por `PROPORCAO_ARTE` lá em cima justamente para que as
+	## duas direções andem o mesmo NA TELA, então aqui a correção é desfeita
+	## para a distância sair em tela e não em pintura.
+	##
+	## Sai do que ANDOU, e não do que foi PEDIDO. Com a conta no pedido, o grupo
+	## encostado no mar ficava batendo perna parado na areia: a caminhada é
+	## desenhada a partir desta distância (`quadro_do_heroi`), e distância que
+	## cresce sem ninguém sair do lugar é exatamente um boneco correndo parado.
+	var andou := heroi - antes
+	_dist_andada += Vector2(andou.x, andou.y / PROPORCAO_ARTE).length()
 	_andando = true
 	if absf(dir.x) >= absf(dir.y):
 		olhar = Vector2i(1 if dir.x > 0.0 else -1, 0)
@@ -264,6 +271,36 @@ func andar(dir: Vector2, delta: float) -> void:
 		olhar = Vector2i(0, 1 if dir.y > 0.0 else -1)
 	_dica.text = _dica_do_lugar()
 	_mapa.queue_redraw()
+
+
+## Ate onde o passo chega sem entrar no mar.
+##
+## Barrado numa direcao, o passo DESLIZA na outra. Sem isso, andar na diagonal
+## contra a costa gruda o grupo: as duas componentes morrem juntas porque UMA
+## delas nao cabia, e o jogador fica empurrando a seta contra uma parede que
+## nao esta na direcao em que ele esta indo.
+##
+## A borda da pintura continua sendo um `clamp` e nao a mascara: ela vale para
+## as quatro pinturas, inclusive as tres que ainda nao tem regra de terreno.
+func _ate_onde_da(de: Vector2, passo: Vector2) -> Vector2:
+	var alvo := (de + passo).clamp(Vector2(0.02, 0.03), Vector2(0.98, 0.97))
+	if _caminhavel(alvo):
+		return alvo
+	if passo.x != 0.0 and _caminhavel(Vector2(alvo.x, de.y)):
+		return Vector2(alvo.x, de.y)
+	if passo.y != 0.0 and _caminhavel(Vector2(de.x, alvo.y)):
+		return Vector2(de.x, alvo.y)
+	return de
+
+
+## Da para pisar neste ponto da pintura?
+##
+## A pergunta vai para o bioma QUE ESTA NA TELA e nao para o do grupo, porque e
+## na pintura da tela que o boneco esta sendo desenhado. Pintura sem derivacao
+## conferida responde SIM para tudo — hoje tres das quatro, e o porque de cada
+## uma esta em `scripts/mundo/MascaraDoMundo.gd`.
+func _caminhavel(p: Vector2) -> bool:
+	return MascaraDoMundo.caminhavel(_bioma_visto, p)
 
 
 ## O lugar debaixo do boneco, ou "". So os da pintura em que ele esta.

@@ -596,6 +596,52 @@ func enquadrar_povoado() -> void:
 	_sem_teto = false
 
 
+## --- Onde a lente MIRA num campo de batalha ---------------------------------
+##
+## A camera segue a unidade da vez (guia §5), e ate 09/10/2026 ela mirava a
+## unidade e so. Medido em captura, isso quebrava o enquadramento dos dois
+## lados ao mesmo tempo:
+##
+## - o grupo nasce na BEIRADA de perto, entao a metade de baixo do quadro caia
+##   fora do tabuleiro: em seis campos conferidos, de 30% a 42% da altura da
+##   tela era a lateral da plataforma e o poco atras dela;
+## - e o lado de la, que e onde estao os inimigos, ficava ACIMA da moldura.
+##   Conferido em seis de seis; na `escarpa` os inimigos nao apareciam de jeito
+##   nenhum. Num tatico isso nao e feiura: e decidir o turno sem ver o outro
+##   lado.
+##
+## Os dois sao o mesmo defeito — a lente mirando a beirada em vez do tabuleiro.
+## Mirar o centro resolveria os dois e acabaria com o "segue a unidade da vez",
+## entao a mira anda do personagem PARA o centro e para no meio do caminho.
+##
+## O teto existe porque a fracao sozinha nao serve: num campo grande, 0,6 do
+## caminho ate o centro sao muitas unidades, e quem sai do quadro passa a ser a
+## propria unidade da vez. Dois e meio e pouco menos da metade da altura
+## visivel do quadro (6,1 unidades a distancia de jogo), entao a unidade nunca
+## se afasta mais do que isso do meio da tela.
+##
+## Medido em `mata`: o rodape fora do tabuleiro cai de 42% para ~12%, e o
+## inimigo do alto entra inteiro. Em `vaelthar`, `escarpa` e `jardim` o ganho e
+## o mesmo. Ver `tools/MedeCenarioDeBatalha.gd`.
+const VIES_DO_CAMPO := 0.6
+const VIES_TETO := 2.5
+
+
+## A mira de batalha: a posicao da unidade, puxada para o centro do campo.
+##
+## Publica e aqui, e nao escondida na `TacticsScene`, porque a cobranca precisa
+## perguntar a MESMA funcao que o jogo usa. Enquadramento conferido por uma
+## conta paralela prova a conta paralela.
+##
+## A vila nao chama isto: la a lente segue quem anda e nao ha tabuleiro para
+## centralizar.
+static func mira_de_campo(pos: Vector3, meio: Vector3) -> Vector3:
+	var d := Vector3(meio.x - pos.x, 0.0, meio.z - pos.z) * VIES_DO_CAMPO
+	if d.length() > VIES_TETO:
+		d = d.normalized() * VIES_TETO
+	return pos + d
+
+
 func focar_unidade(pos: Vector3) -> void:
 	acordar()
 	## Enquadrar é a cena retomando a câmera: o arraste do jogador acaba aqui.

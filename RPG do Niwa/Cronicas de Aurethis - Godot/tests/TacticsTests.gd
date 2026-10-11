@@ -81,6 +81,10 @@ func _ready() -> void:
 	_teste_o_turno_nao_apaga_a_direcao_escolhida()
 	_teste_a_ia_e_o_jogo_contam_o_mesmo_dano()
 	_teste_a_ia_nao_bate_em_quem_e_imune()
+	_teste_a_provocacao_ganha_do_foco()
+	_teste_a_ia_concentra_no_ferido()
+	_teste_o_bando_nao_se_aglomera()
+	_teste_quem_a_ia_moveu_perde_a_muralha()
 	_teste_a_ia_enxerga_o_perigo_do_tile()
 	_teste_condicao_cobra_e_expira()
 	_teste_modificador_vai_e_volta()
@@ -4554,6 +4558,72 @@ func _teste_a_ia_nao_bate_em_quem_e_imune() -> void:
 		"e o golpe físico nele continua valendo a pena")
 
 
+## A PROPORÇÃO, e esta é a cobrança que importa mais das duas.
+##
+## `PESO_FOCO` (20) tem de ficar ABAIXO de `PESO_PROVOCADO` (35), e o motivo está
+## argumentado no `TacticsAI`: o jogador precisa poder PUXAR o foco de cima do
+## ferido. Foco ganhando de provocação seria concentração sem resposta na tela, e
+## o cabeçalho do arquivo chama isso de injusto, não de difícil.
+##
+## Cobro a proporção pelo COMPORTAMENTO e não comparando as duas constantes: `20
+## < 35` passaria com o termo do foco somado no lugar errado, ou somado duas
+## vezes. O que importa é que o provocador ganhe do ferido no fim da conta.
+func _teste_a_provocacao_ganha_do_foco() -> void:
+	print("
+[provocar tira o bando de cima do ferido]")
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.inimigos[0]
+	var ferido: TacticalUnit = b.aliados[0]
+	var gritando: TacticalUnit = b.aliados[1]
+	## O ferido no pior caso que o foco sabe pontuar: um fio de vida.
+	ferido.hp = maxf(1.0, ferido.max_hp * 0.05)
+	gritando.provocando = 2
+	var n_ferido := TacticsAI._nota_golpe(b, u, ferido, 1.0, false, Elements.FISICO)
+	var n_grita := TacticsAI._nota_golpe(b, u, gritando, 1.0, false, Elements.FISICO)
+	_ok(n_grita > n_ferido,
+		"quem grita puxa o golpe mesmo do quase morto (grita %.0f, ferido %.0f — o grito tinha de render mais)" % [
+			n_grita, n_ferido])
+
+	## Guarda contra cobrança vazia: se o ferido não estiver pontuando NADA de
+	## foco, a comparação acima passa por não haver foco nenhum, e o teste diria
+	## "a proporção vale" sobre um termo que não existe.
+	var cheio := TacticsAI._nota_golpe(b, u, gritando, 1.0, false, Elements.FISICO)
+	gritando.provocando = 0
+	var sem_grito := TacticsAI._nota_golpe(b, u, gritando, 1.0, false, Elements.FISICO)
+	_ok(cheio > sem_grito, "e a provocação está de fato somando (com grito %.0f, sem grito %.0f — o primeiro tinha de ser maior)" % [
+		cheio, sem_grito])
+
+
+## A PROPRIEDADE: entre dois alvos iguais em tudo menos vida, o mais ferido rende
+## mais. Propriedade e não caso escrito à mão — "o Eco bate no Lu" ficaria
+## vermelho no dia em que alguém mexesse no Lu.
+func _teste_a_ia_concentra_no_ferido() -> void:
+	print("
+[a IA fecha em quem já está ferido]")
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.inimigos[0]
+	var medidos := 0
+	var fora: Array[String] = []
+	## Varre a escala inteira em vez de um par só: um degrau mal posto passa num
+	## par e aparece na escala. O 1,00 entra para cobrar que vida cheia não ganha
+	## bônus nenhum.
+	var escala := [1.00, 0.75, 0.50, 0.25, 0.05]
+	var anterior := -1.0
+	for f: float in escala:
+		var alvo: TacticalUnit = b.aliados[0]
+		alvo.hp = maxf(1.0, alvo.max_hp * f)
+		var n := TacticsAI._nota_golpe(b, u, alvo, 1.0, false, Elements.FISICO)
+		medidos += 1
+		if anterior >= 0.0 and n <= anterior:
+			fora.append("a %.0f%% de vida rendeu %.0f, não mais que os %.0f de antes" % [
+				f * 100.0, n, anterior])
+		anterior = n
+	_ok(fora.is_empty(), "quanto menos vida, mais o alvo rende — nos %d degraus%s" % [
+		medidos, "" if fora.is_empty() else " — " + "; ".join(fora)])
+	_ok(medidos == escala.size(),
+		"e a escala inteira foi exercida (%d de %d degraus)" % [medidos, escala.size()])
+
+
 func _teste_a_ia_enxerga_o_perigo_do_tile() -> void:
 	print("
 [a IA enxerga onde dói parar]")
@@ -5822,3 +5892,227 @@ func _teste_cada_heroi_comemora_de_um_jeito() -> void:
 	_ok(fx_ruins.is_empty(), "todo efeito pedido tem nome conhecido em BattleFX%s"
 		% ("" if fx_ruins.is_empty() else " — " + ", ".join(fx_ruins)))
 
+
+## NAO SE AGLOMERAR: companheiro colado custa nota ao tile, e so contra area.
+##
+## A cobranca mede o TERMO e nao o resultado da batalha, de proposito: a bancada
+## ja mostrou que media de luta dilui situaçao pontual ate ela desaparecer — o
+## `PESO_FOCO` tem efeito abaixo da resoluçao dela. Entao aqui eu comparo o MESMO
+## tile com e sem a porta aberta, que isola exatamente o que o peso faz.
+## QUEM A IA MOVEU PERDE A MURALHA, medido na DEFESA e nao na chave.
+##
+## O defeito que esta cobranca guarda (achado em 10/10/2026): `andou` era escrito
+## **so** por `TacticsBattle.mover_para`, que e a via do jogador. A cena move a
+## IA com `grid.colocar` direto e nunca escrevia `andou`, entao a unidade movida
+## pela IA atravessava o tabuleiro inteiro mantendo os +40% de defesa da Muralha.
+## E `TacticsAI._desconto_de_ficar` descontava o perigo "se ela ficar parada"
+## mexendo em `andou` — ou seja a IA pagava um preco imaginario por ficar parada.
+## Defeito de defesa E de decisao.
+##
+## MEDE PELA CONSEQUENCIA, de proposito: a cobranca le o **dano esperado contra o
+## Kobbin**, que e o que o jogador sente, e nunca o valor de `andou`. Ler a chave
+## provaria que a chave mudou; ler o dano prova que o bonus caiu. Se alguem
+## trocar o nome do campo, ou mover a leitura da Muralha para outro lugar, esta
+## linha continua valendo — e e por isso que ela nao cita `andou` em nenhuma
+## asserçao.
+##
+## O Kobbin esta aqui porque a Muralha e dele (`Identidades`), e inimigo nao tem
+## traco nenhum — `UnitFactory.do_inimigo` nao escreve `u.traco`. Sem ele a
+## cobranca seria vacua, e e por isso que a primeira linha confere o traco.
+func _teste_quem_a_ia_moveu_perde_a_muralha() -> void:
+	print("
+[quem a IA moveu perde a Muralha]")
+	var b := TacticsBattle.new(SEMENTE)
+	var kob := UnitFactory.do_personagem("Kobbin", 8)
+	var lu := UnitFactory.do_personagem("Lu", 8)
+	var inimigos := UnitFactory.carregar_inimigos(["Eco_Comum", "Eco_Comum"])
+	b.iniciar("vaelthar", [kob, lu], inimigos)
+
+	## GUARDA DE VACUIDADE, primeira porque tudo depende dela: sem o traco, as
+	## tres linhas de baixo comparam um numero com ele mesmo e passam.
+	_ok(kob.tem_traco(Identidades.MURALHA) and not kob.andou,
+		"o Kobbin chega com a Muralha e sem ter andado (traco %s)" % [kob.traco])
+
+	var bicho: TacticalUnit = b.vivos(b.inimigos)[0]
+	var origem := kob.cell
+	var parado := TacticalCombat.dano_esperado(b.grid, bicho, kob, 1.0, false,
+		Elements.FISICO)
+
+	## Um tile vizinho alcancavel, escolhido pelo proprio alcance da unidade —
+	## nao um palpite de coordenada, que mudaria com o mapa.
+	var alcance := GridPathfinder.varrer(b.grid, kob)
+	var destino := origem
+	for c: Vector2i in alcance.paradas:
+		if c != origem:
+			destino = c
+			break
+	var rota: Array = TacticsAI.mover_pela_ia(b, kob, destino)
+	_ok(not rota.is_empty() and kob.cell != origem and parado > 0.0,
+		"e a IA de fato o moveu, com dano medido maior que zero (%s -> %s, dano parado %.1f)" % [
+			str(origem), str(kob.cell), parado])
+
+	var andando := TacticalCombat.dano_esperado(b.grid, bicho, kob, 1.0, false,
+		Elements.FISICO)
+	_ok(andando > parado,
+		"andou e passou a doer mais: %.1f contra %.1f parado" % [andando, parado])
+
+	## MOVIMENTO QUE NAO ACONTECE NAO TIRA A MURALHA — e esta linha e a que
+	## bloqueia um conserto chapado. Quem escrevesse `andou = true` sem conferir
+	## se a unidade andou passaria nas duas linhas de cima e cairia aqui.
+	##
+	## Pedir o destino em que ela JA esta e o jeito de a rota sair vazia sem
+	## depender de geografia: nenhum mapa precisa ter um canto inalcancavel para
+	## esta cobranca existir.
+	var lu2 := UnitFactory.do_personagem("Kobbin", 8)
+	var b2 := TacticsBattle.new(SEMENTE)
+	b2.iniciar("vaelthar", [lu2, UnitFactory.do_personagem("Lu", 8)],
+		UnitFactory.carregar_inimigos(["Eco_Comum", "Eco_Comum"]))
+	var bicho2: TacticalUnit = b2.vivos(b2.inimigos)[0]
+	var antes2 := TacticalCombat.dano_esperado(b2.grid, bicho2, lu2, 1.0, false,
+		Elements.FISICO)
+	var falhou: Array = TacticsAI.mover_pela_ia(b2, lu2, lu2.cell)
+	var depois2 := TacticalCombat.dano_esperado(b2.grid, bicho2, lu2, 1.0, false,
+		Elements.FISICO)
+	_ok(falhou.is_empty() and not lu2.andou and is_equal_approx(antes2, depois2),
+		"e movimento que nao acontece nao tira a Muralha (%.1f contra %.1f)" % [
+			depois2, antes2])
+
+	## RESSALVA MEDIDA, nao suposta: o dano contra o Kobbin parado encosta no
+	## `DANO_MINIMO`, entao a comparacao de cima e "saiu do piso" contra "no
+	## piso", e nao uma diferenca de 40% lida em pontos. Ela discrimina o
+	## defeito — sem o conserto os dois valores sao iguais —, mas quem for
+	## afinar a Muralha nao deve ler estes numeros como a medida do bonus.
+	_ok(parado <= TacticalCombat.DANO_MINIMO + 0.01,
+		"e fica dito que o parado estava no piso do dano (%.1f, piso %.1f)" % [
+			parado, TacticalCombat.DANO_MINIMO])
+
+
+func _teste_o_bando_nao_se_aglomera() -> void:
+	var b := _batalha_simples()
+	var u: TacticalUnit = b.aliados[0]
+	var alvos: Array = b.vivos(b.inimigos)
+	var repertorio: Array = b.habilidades_usaveis(u)
+	## O MAPA DE AMEACA DE VERDADE, e nao um dicionario vazio.
+	##
+	## A primeira versao desta cobranca passava `{}` aqui. Quando a escala do
+	## termo virou a ameaca do tile, `{}` daria penalidade zero em todo tile e a
+	## cobranca teria reprovado por culpa do apoio, nao do codigo. Entao ela usa o
+	## mapa que a propria IA usa.
+	var real: Dictionary = TacticsAI._mapa_de_ameaca(b, u, alvos)
+	## O MAPA REAL DESTA BATALHA NAO AMEACA O TILE QUE INTERESSA, e isso e fato
+	## do cenario e nao do termo: no `_batalha_simples` os lados comecam longe, e
+	## `_mapa_de_ameaca` so marca tile que o outro lado alcanca neste turno.
+	## Entao a ameaca entra INJETADA, com valor conhecido, e a cobranca mede o
+	## contrato do termo: *dada uma ameaca neste tile, colar custa uma fracao
+	## dela*. Que o mapa real se encha em batalha de verdade e outra pergunta — a
+	## linha `maior` abaixo a reporta em vez de a supor.
+	var destino: Vector2i = b.aliados[1].cell + Vector2i(1, 0)
+	var ameaca := real.duplicate()
+	ameaca[destino] = 30.0
+	var maior := 0.0
+	for c: Vector2i in real:
+		maior = maxf(maior, float(real[c]))
+
+	var com := TacticsAI._avaliar(b, u, destino, alvos, repertorio, ameaca, 1.0, true)
+	var sem := TacticsAI._avaliar(b, u, destino, alvos, repertorio, ameaca, 1.0, false)
+	var colados: int = com["colados"]
+
+	## GUARDA DE VACUIDADE, e agora ela cobra DUAS coisas: companheiro colado e
+	## ameaca no tile. Sem a segunda, a penalidade e zero com razao e a cobranca
+	## passaria sem exercer nada — foi o que aconteceu com a versao anterior dela.
+	_ok(colados > 0 and float(ameaca.get(destino, 0.0)) > 0.0,
+		"o tile medido tem colado E ameaca (%d colado(s), ameaca injetada %.1f; maior do mapa real deste cenario %.1f)" % [
+			colados, float(ameaca.get(destino, 0.0)), maior])
+
+	_ok(com["nota"] < sem["nota"],
+		"colar custa nota quando o outro lado tem area pronta (com a porta aberta %.1f, fechada %.1f — a primeira tinha de ser menor)" % [
+			float(com["nota"]), float(sem["nota"])])
+
+	## O TETO, e esta linha mudou porque a primeira era tautologica.
+	##
+	## Eu conferia `desconto <= TETO_AGLOMERAR * ameaca`, lendo a mesma constante
+	## que queria guardar: subir o teto para 10,0 continuaria passando. E a
+	## segunda forma do mesmo erro hoje — a outra foi conferir o valor exato
+	## derivando a expectativa da propria constante.
+	##
+	## Entao o que se cobra e o TETO DE DESENHO contra um numero escrito aqui:
+	## aglomeracao nunca pode apagar mais de metade da ameaca do tile, porque
+	## acima disso ela deixa de ser desempate e passa a decidir sozinha onde o
+	## bando pisa. **Ressalva: o teto de tempo de execucao nao e exercido neste
+	## cenario** — ele so morde com tres ou quatro colados e aqui ha um.
+	_ok(TacticsAI.TETO_AGLOMERAR <= 0.5,
+		"e o teto de desenho nao deixa a aglomeracao apagar mais de metade da ameaca (teto %.2f)" % [
+			TacticsAI.TETO_AGLOMERAR])
+
+	## E ESCALA COM O PERIGO, que e o conserto de hoje: a mesma aglomeraçao custa
+	## mais num tile mais ameacado. Sem esta linha, pontos fixos voltariam sem
+	## ninguem notar — foi exatamente o defeito que a bancada pegou (luta 50% mais
+	## longa no trecho I, 16,8 para 25,2 rodadas).
+	var dobro := ameaca.duplicate()
+	dobro[destino] = float(ameaca.get(destino, 0.0)) * 2.0
+	var com_dobro := TacticsAI._avaliar(b, u, destino, alvos, repertorio, dobro, 1.0, true)
+	_ok(float(com_dobro["desconto_aglomerar"]) > float(com["desconto_aglomerar"]),
+		"e dobrar a ameaca do tile dobra o que colar custa (%.1f contra %.1f)" % [
+			float(com_dobro["desconto_aglomerar"]),
+			float(com["desconto_aglomerar"])])
+
+	## A PORTA: sem area do outro lado, o termo nao existe.
+	##
+	## COM AMEACA INJETADA NO TILE, e isso e o conserto de 10/10/2026. Antes a
+	## ameaca daquele tile era ZERO, e com ameaca zero o desconto e zero por
+	## aritmetica — entao a clausula das notas era `0 == 0` e **nao podia
+	## reprovar nunca**. A linha provava "o codigo conta 0 colados" e se chamava
+	## "tile sozinho nao paga nada", que e outra afirmacao. Nome da regra nao e a
+	## regra.
+	##
+	## Com 30 de ameaca no tile as duas clausulas ganham dentes ao mesmo tempo: se
+	## alguem fizer o desconto valer sem colado — tratando 0 como 1, ou tirando o
+	## `colados` da conta —, o `colados` continua 0 e **as notas passam a
+	## diferir**, e a linha cai pela segunda clausula. Era so a primeira que
+	## sustentava a cobranca.
+	var longe := _tile_sem_companheiro(b, u)
+	var ameaca_no_longe := ameaca.duplicate()
+	var real_no_longe := float(ameaca.get(longe, 0.0))
+	ameaca_no_longe[longe] = 30.0
+	var com_longe := TacticsAI._avaliar(b, u, longe, alvos, repertorio,
+		ameaca_no_longe, 1.0, true)
+	var sem_longe := TacticsAI._avaliar(b, u, longe, alvos, repertorio,
+		ameaca_no_longe, 1.0, false)
+	_ok(int(com_longe["colados"]) == 0 and is_equal_approx(
+			float(com_longe["nota"]), float(sem_longe["nota"])),
+		"e tile sozinho nao paga nada MESMO COM AMEACA (colados %d, ameaca injetada 30.0 onde o mapa real tinha %.1f, notas %.1f e %.1f)" % [
+			int(com_longe["colados"]), real_no_longe,
+			float(com_longe["nota"]), float(sem_longe["nota"])])
+
+
+## Um tile sozinho POR POUCO: companheiro mais proximo a distancia exatamente 2.
+##
+## A primeira versao procurava "nenhum companheiro a distancia 1" e devolvia o
+## primeiro tile do tabuleiro que servia — que estava longe de TODOS. A cobranca
+## da porta virou `0 == 0`: eu plantei a exclusao de `u` e plantei o raio 3, e
+## **nenhum dos dois a derrubou**, porque num tile isolado de tudo nenhuma
+## mudanca na regra de contagem muda o resultado.
+##
+## Cobranca que nao reprova com o conserto desfeito nao conta, e o defeito nao
+## estava na asserçao: estava no APOIO que escolhia o caso. Distancia exatamente
+## 2 e o caso que discrimina — no raio certo ele paga zero, e se alguem alargar o
+## raio ele passa a pagar e a linha reprova.
+func _tile_sem_companheiro(b: TacticsBattle, u: TacticalUnit) -> Vector2i:
+	var melhor := u.cell
+	var achou := false
+	for x in range(b.grid.width):
+		for y in range(b.grid.height):
+			var c := Vector2i(x, y)
+			var perto := 99
+			for quem: TacticalUnit in b.aliados:
+				if quem == null or quem == u or not quem.is_alive():
+					continue
+				var d: Vector2i = quem.cell - c
+				perto = mini(perto, absi(d.x) + absi(d.y))
+			if perto == 2:
+				melhor = c
+				achou = true
+				break
+		if achou:
+			break
+	return melhor

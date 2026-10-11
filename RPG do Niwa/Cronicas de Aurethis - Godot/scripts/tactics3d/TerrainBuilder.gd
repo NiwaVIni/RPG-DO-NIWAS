@@ -80,6 +80,59 @@ const _REGIOES := 2
 ## serras, os terraços — não há ninguém para esconder e o teto não se aplica.
 const TETO_DENTRO := 2.2
 
+## O TETO DE ARENA DO GUIA, em unidades de mundo.
+##
+## `02-Conhecimento/Guia-de-Estilo-Cenarios.md` §6, armadilha 2: nenhum
+## obstaculo de arena passa de **0,8 H**, e 1 H e 1,31 unidades. Acima disso a
+## peca esconde um personagem e o jogador perde a propria unidade atras do
+## cenario.
+##
+## **Ele NAO substitui o `TETO_DENTRO` logo acima, soma-se a ele.** Os dois
+## dizem coisas diferentes e as duas sao verdade: o de cima e sobre VOLUME
+## (coluna fina e alta nao esconde, copa larga e alta esconde) e nasceu de
+## captura; este e um teto liso que o guia fixa e o cliente le. Apagar o
+## primeiro para por o segundo jogaria fora o raciocinio que o produziu.
+##
+## Medido em 09/10/2026, antes deste teto: arvore de **0,90 H** em mata,
+## clareira, turfeira e jardim, coluna de **0,82 H** em outros seis campos.
+## Nenhum deles passava do teto de volume — por isso ele sozinho nao bastava.
+const TETO_ARENA := 0.80 * 1.31
+
+static var _alto_natural := {}
+
+## A peca de bloqueio mais alta que este campo colocou, em unidades de mundo e
+## medida DO PISO PARA CIMA — que e a altura que esconde um personagem.
+##
+## Existe porque ninguem de fora consegue medir isto sem errar. Tentei por
+## `MultiMesh.get_instance_transform` numa ferramenta e ela devolveu tudo com
+## escala 1: a tabela inteira de alturas que eu tinha era a caixa da MALHA, e
+## nao a peca em campo. Quem sabe a altura e quem escolheu a escala, entao e ele
+## que responde. Ver `tools/MedeCenarioDeBatalha.gd`.
+var _bloqueio_mais_alto := 0.0
+var _bloqueio_sem_teto := 0.0
+var _bloqueio_largura := 0.0
+
+
+## A altura da peca de bloqueio mais alta deste campo, em unidades de mundo.
+## Zero quando o campo nao tem nenhuma. Divida por `1.31` para ler em H.
+func altura_do_bloqueio() -> float:
+	return _bloqueio_mais_alto
+
+
+## A medida da peca mais alta: largura, altura, e a altura que ela TERIA sem o
+## `TETO_ARENA`. Os tres juntos porque a pergunta util e a razao entre eles.
+##
+## Existe por uma leitura que nenhum dos cinco numeros do guia pega: cortar a
+## altura sem mexer na largura transforma o cone da arvore num disco, e
+## floresta feita de arbusto e um defeito diferente do que o teto conserta.
+## Numero nenhum reprova isso; quem viu foi o olho na captura.
+func medida_do_bloqueio() -> Dictionary:
+	return {
+		"largura": _bloqueio_largura,
+		"altura": _bloqueio_mais_alto,
+		"altura_sem_teto": _bloqueio_sem_teto,
+	}
+
 ## --- Biomas -------------------------------------------------------------
 ##
 ## O que muda de um campo para outro, e por que está aqui e não no mapa: o
@@ -1046,6 +1099,7 @@ func construir(g: BattleGrid) -> void:
 	if _chao_continuo():
 		_montar_chao_rua(mat_piso)
 	_montar_tapete()
+	_montar_rasteiro()
 	_montar_entorno(mat_parede, mat_coluna)
 	if _mobiliado():
 		_montar_tapetes_da_sala()
@@ -1306,6 +1360,29 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	## esconde ninguém, copa larga e alta esconde. A largura entra na conta
 	## para as duas coisas caberem na mesma regra.
 	alta = minf(alta, TETO_DENTRO / maxf(largo, 0.6))
+	## E o teto liso do guia, sobre a altura final da peca montada — tronco MAIS
+	## copa, que sao duas malhas nas mesmas poses. Medir so o tronco devolvia
+	## 0,53 H para uma arvore de 0,90 H, e foi assim que ela passou despercebida.
+	var sem_teto := alta
+	## O TETO ENCOLHE A PECA, e nao a achata.
+	##
+	## A primeira versao cortava so o `alta`. A largura ficava onde estava, e o
+	## cone da arvore virava DISCO: medida a razao largura/altura das onze
+	## pecas, ela saltou de 0,23-0,77 para 0,59-1,00, e `passo` chegou a 1,00 —
+	## tao largo quanto alto. Floresta feita de arbusto e um defeito diferente
+	## do que o teto conserta, e **nenhum dos cinco numeros do guia reprova**:
+	## quem viu foi o olho na captura, e a razao medida depois confirmou.
+	##
+	## Multiplicando os tres eixos pelo mesmo fator, a arvore fica pequena e
+	## continua arvore.
+	var fator := minf(1.0, TETO_ARENA / maxf(alta * _alto_natural_do_bloqueio(), 0.01))
+	alta *= fator
+	largo *= fator
+	var desta := alta * _alto_natural_do_bloqueio()
+	if desta >= _bloqueio_mais_alto:
+		_bloqueio_mais_alto = desta
+		_bloqueio_sem_teto = sem_teto * _alto_natural_do_bloqueio()
+		_bloqueio_largura = largo * _largo_natural_do_bloqueio()
 	var t := Transform3D(Basis.IDENTITY.scaled(Vector3(largo, alta, largo)),
 		Vector3(float(c.x) * TILE, base, float(c.y) * TILE))
 	## Casa gira em QUARTOS de volta; o resto do cenário, em vinte e quatro
@@ -1315,6 +1392,42 @@ func _pose_bloqueio(c: Vector2i) -> Transform3D:
 	## trinta graus não lê como povoado, lê como terremoto.
 	var passos := 4.0 if casa else 24.0
 	return t.rotated_local(Vector3.UP, float(k % int(passos)) * (TAU / passos))
+
+
+## A altura da peca de bloqueio deste bioma com escala 1, do pe ao ponto mais
+## alto — contando a segunda camada, que e a copa da arvore.
+##
+## Guardada por bioma porque a malha e a mesma o campo inteiro e montar uma
+## malha por celula so para medir custaria mais que o resto da montagem.
+func _largo_natural_do_bloqueio() -> float:
+	var id := String(_b["bloqueio"]) + "#largo"
+	if _alto_natural.has(id):
+		return float(_alto_natural[id])
+	var largo := 0.0
+	var m := _malha_bloqueio()
+	if m != null:
+		largo = maxf(m.get_aabb().size.x, m.get_aabb().size.z)
+	var extra := _camada_extra()
+	if not extra.is_empty() and extra["malha"] != null:
+		var a := (extra["malha"] as Mesh).get_aabb()
+		largo = maxf(largo, maxf(a.size.x, a.size.z))
+	_alto_natural[id] = largo
+	return largo
+
+
+func _alto_natural_do_bloqueio() -> float:
+	var id := String(_b["bloqueio"])
+	if _alto_natural.has(id):
+		return float(_alto_natural[id])
+	var alto := 0.0
+	var m := _malha_bloqueio()
+	if m != null:
+		alto = m.get_aabb().end.y
+	var extra := _camada_extra()
+	if not extra.is_empty() and extra["malha"] != null:
+		alto = maxf(alto, (extra["malha"] as Mesh).get_aabb().end.y)
+	_alto_natural[id] = alto
+	return alto
 
 
 ## Rocha maciça no lugar do abismo. Só a caverna usa: lá o vazio não é um poço,
@@ -1648,6 +1761,127 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 ## o mesmo desenho, um nó por quadrante em vez de um nó por tufo, e o descarte
 ## por quadrante continua existindo — que é justamente o que um MultiMesh único
 ## do mapa inteiro jogaria fora.
+## --- Peca rasteira: moita e pedra solta ------------------------------------
+##
+## O guia (§4) pede **1 objeto a cada 3 celulas** no campo de batalha, e nomeia
+## quatro: arvore de copa cheia, moita, pedra solta, tronco caido. Medido em
+## 09/10/2026, o construtor so tinha o primeiro — e 18 dos 20 campos ficavam
+## fora da conta, oito deles com **zero** objeto. `Tapete` e `Cacos` existem mas
+## sao decalque rente ao chao: sujeira do §3, nao objeto do §4.
+##
+## O guia tambem diz **"nada fica sozinho: peca grande sempre leva uma pequena
+## ao pe"**, e nenhuma levava, porque nao havia peca pequena para levar.
+##
+## ## Por que a peca rasteira NAO BLOQUEIA
+##
+## O bloqueio sai da grade (`#`/`H`), que e regra de jogo. Encher o campo
+## acrescentando celulas bloqueadas mudaria o tabuleiro e o equilibrio das
+## lutas, que nao e enfeite e nao e desta frente.
+##
+## Entao a peca rasteira e CENARIO: nasce em celula onde se PISA. Isso impoe o
+## tamanho dela — se ela parecer obstaculo, a tela passa a mentir sobre a regra,
+## que e o defeito que este projeto persegue desde a tela de titulo. Dai o teto
+## baixo: moita ate 0,35 H, pedra ate 0,25 H. Um terco de pessoa nao se confunde
+## com parede.
+const RASTEIRO_MOITA := 0.35 * 1.31
+const RASTEIRO_PEDRA := 0.25 * 1.31
+## O guia: uma peca a cada tres celulas de chao.
+const CELULAS_POR_PECA := 3
+
+
+## Espalha moita e pedra solta pelo chao ate o campo ter uma peca a cada tres
+## celulas, garantindo primeiro uma peca ao pe de cada bloqueio.
+func _montar_rasteiro() -> void:
+	## Rua, sala e povoado tem a propria mobilia e a propria regra de limpeza; o
+	## guia conta peca por celula numa linha propria para cada um.
+	##
+	## `entorno == "sala"` entra na guarda por fora dos outros tres: um comodo
+	## pode nao ser mobiliado nem ter fachada — a sala de masmorra e assim — e
+	## sem esta linha ele ganharia pedra solta espalhada pelo assoalho. Pedra no
+	## chao de uma taberna nao e adorno, e a mesma leitura de LIXO que tirou o
+	## caco da rua calcada (ver `_montar_tapete`).
+	if _chao_continuo() or _mobiliado() or _com_fachada():
+		return
+	if String(_b["entorno"]) == "sala":
+		return
+	var chao: Array[Vector2i] = []
+	var bloqueios: Array[Vector2i] = []
+	for y in range(grid.height):
+		for x in range(grid.width):
+			var c := Vector2i(x, y)
+			var t := grid.terreno(c)
+			if t == "mar" or t == "abismo":
+				continue
+			if grid.pisavel(c):
+				chao.append(c)
+			else:
+				bloqueios.append(c)
+	if chao.is_empty():
+		return
+	var alvo := int(ceil(float(chao.size()) / float(CELULAS_POR_PECA))) - bloqueios.size()
+	if alvo <= 0 and bloqueios.is_empty():
+		return
+
+	## PRIMEIRO a companhia: cada bloqueio ganha uma peca ao pe. "Nada fica
+	## sozinho" e o item que a densidade sozinha nao cumpre — um campo pode
+	## bater a conta com pecas grandes espalhadas e continuar sem nenhuma
+	## pequena em lugar nenhum, que e como os onze campos estavam.
+	var escolhidas := {}
+	for b: Vector2i in bloqueios:
+		var k := _chave(b)
+		for i in 4:
+			var d: Vector2i = [Vector2i(1, 0), Vector2i(0, 1),
+				Vector2i(-1, 0), Vector2i(0, -1)][(k + i) % 4]
+			var v := b + d
+			if grid.dentro(v) and grid.pisavel(v) and not escolhidas.has(v):
+				escolhidas[v] = true
+				break
+
+	## DEPOIS o resto, por ordem de chave — espalhamento determinista que acerta
+	## a contagem na mosca, em vez de um `k % n` que erra o alvo por campo.
+	if escolhidas.size() < alvo:
+		var sobra := chao.duplicate()
+		sobra.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return _chave(a) < _chave(b))
+		for c: Vector2i in sobra:
+			if escolhidas.size() >= alvo:
+				break
+			escolhidas[c] = true
+
+	var com_folha := String(_b["bloqueio"]) == "arvore"
+	var moitas := _novas_regioes()
+	var pedras := _novas_regioes()
+	for c: Vector2i in escolhidas:
+		var k := _chave(c)
+		## Moita so onde a mata e a peca grande do bioma. Arbusto verde numa
+		## geleira nao e peca pequena: e peca errada, e o guia pede que o adorno
+		## EXPLIQUE o terreno (ver `_alvo_do_tapete`).
+		if com_folha and k % 2 == 0:
+			moitas[_regiao(c)].append(_pose_rasteira(c, k, RASTEIRO_MOITA, 0.62))
+		else:
+			pedras[_regiao(c)].append(_pose_rasteira(c, k, RASTEIRO_PEDRA, 0.50))
+	_emitir(_raiz_cenario, "Moita", _malha_copa(),
+		RetroTexture.material(RetroTexture.folhagem(31, _b["musgo_b"])), moitas)
+	_emitir(_raiz_cenario, "Pedra", _malha_rocha(),
+		RetroTexture.material(_tex_pedra(32, _b["coluna"])), pedras)
+
+
+## A pose de uma peca rasteira: encostada na BEIRADA da celula, e nao no meio.
+##
+## No meio ela fica debaixo do boneco, que e onde o jogador precisa enxergar o
+## proprio personagem e a marca de alcance. Na beirada ela some sob o pe de
+## ninguem e ainda quebra a linha reta do quadriculado, que e metade do servico.
+func _pose_rasteira(c: Vector2i, k: int, alto: float, largo: float) -> Transform3D:
+	var natural := maxf(_malha_copa().get_aabb().end.y, 0.01)
+	var escala := Vector3(largo, alto / natural, largo)
+	var canto := Vector2(0.30, 0.30) * Vector2(
+		1.0 if k % 2 == 0 else -1.0, 1.0 if (k / 2) % 2 == 0 else -1.0)
+	var pos := Vector3(float(c.x) * TILE + canto.x,
+		float(grid.altura(c)) * DEGRAU, float(c.y) * TILE + canto.y)
+	var t := Transform3D(Basis.IDENTITY.scaled(escala), pos)
+	return t.rotated_local(Vector3.UP, float(k % 24) * (TAU / 24.0))
+
+
 func _montar_tapete() -> void:
 	## Rua nao tem caco no chao.
 	##

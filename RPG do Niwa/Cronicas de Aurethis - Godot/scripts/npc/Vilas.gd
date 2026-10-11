@@ -361,9 +361,12 @@ const VILAS := {
 			{"id": "aguas_claras_2", "nome": "Pescador do rio",
 				"cell": Vector2i(10, 1), "morador": "npc_pescador",
 				"dialogo": "aguas_claras_2"},
+			## ESTALAGEM: descanso pago (cliente, 10/10/2026, decisao 5). O
+			## acampamento deixou de curar e o descanso mudou para ca; o preco
+			## sai do tamanho do buraco do grupo, em `Descanso`.
 			{"id": "aguas_claras_3", "nome": "Dona da hospedaria",
 				"cell": Vector2i(7, 6), "morador": "npc_estalajadeira",
-				"dialogo": "aguas_claras_3"},
+				"dialogo": "aguas_claras_3", "estalagem": true},
 			{"id": "aguas_claras_loja", "nome": "Aguadeiro",
 				"cell": Vector2i(12, 5), "morador": "npc_padeiro",
 				"dialogo": "aguas_claras_loja", "loja": ["provisao", "essencia_clara"]},
@@ -1123,9 +1126,13 @@ const VILAS := {
 		],
 		"tapetes": [Vector2i(3, 2), Vector2i(3, 3)],
 		"npcs": [
+			## A segunda estalagem. O NOME DELA NAO BATE com o servico — ela e
+			## "Contratadora de guias" e a sala e que se chama estalagem —, e
+			## isso fica anotado em vez de renomeado: nome de morador e arte e
+			## texto do cliente, nao decisao de quem liga o botao.
 			{"id": "oasis_tamara_estalagem_dono", "nome": "Contratadora de guias",
 				"cell": Vector2i(3, 1), "morador": "npc_arquivista",
-				"dialogo": "oasis_tamara_estalagem_dono"},
+				"dialogo": "oasis_tamara_estalagem_dono", "estalagem": true},
 		],
 	},
 	"pedra_clara_oficina": {

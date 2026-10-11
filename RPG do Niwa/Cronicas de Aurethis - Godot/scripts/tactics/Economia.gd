@@ -42,6 +42,25 @@ static func quanto(n: int) -> String:
 ## sentir o ganho, e não dá para comprar tudo.
 const PRECO_POR_GRAU := {1: 80, 2: 220, 3: 500, 4: 1200}
 
+## O descanso da estalagem, por HEROI INTEIRO recuperado (cliente, 10/10/2026).
+##
+## Nao e preco de item: entra na conta de `Descanso.preco()`, que cobra pelo
+## tamanho do buraco. Um heroi com as duas barras no chao custa este numero;
+## meia barra custa um quarto dele.
+##
+## A CONTA que gerou o 40: a descida de seis lutas rende 150 aures e termina
+## com vida em 88% e anima em 58% (`tools/MedeDescidaReal.gd`), o que da um
+## buraco de 5 x (0,12 + 0,42) / 2 = 1,35 heroi inteiro. Para o descanso tipico
+## custar perto de um terco da renda da descida — a curva "da para sentir, nao
+## da para comprar tudo" que esta tabela declara —, 50 / 1,35 = 37, arredondado
+## para 40, que cai na faixa da tabela (pedra-brasa 40, po-de-ancora 45).
+##
+## O ALVO NAO E ESTE NUMERO, e sim os 36% da renda da descida que ele produz
+## hoje. A renda e fixa (25 por vitoria) e a falta vai crescer com o desgaste
+## severo: se a fracao passar de perto de 70%, o caso vai ao cliente em vez de
+## ser ajustado aqui.
+const AURES_POR_HEROI := 40
+
 const PRECOS := {
 	"provisao": 6,
 	"erva_vaelthar": 45,

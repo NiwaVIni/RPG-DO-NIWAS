@@ -59,8 +59,17 @@ const REGRAS := [
 ##
 ## O segundo e uma luta DENTRO DA FAIXA: trecho III (12-15), grupo no nivel
 ## esperado e os melhores bichos que o bestiario tem nessa faixa. E a unica
-## medicao honesta de desgaste que o jogo permite hoje, porque acima do nivel 14
-## nao existe bicho nao-chefe.
+## medicao honesta de desgaste que o jogo permitia quando esta prova foi escrita.
+##
+## **A FRASE QUE ESTAVA AQUI VENCEU, e ela errava por dez niveis.** Ela dizia que
+## "acima do nivel 14 nao existe bicho nao-chefe", e era verdade na data. Hoje
+## existe bicho nao-chefe ate o **24**: Vidro Chorado 24, Geleiforme Nutriz e
+## Boca de Fornalha 23, Bigorna Cega, Fagulha Tecida e Borralho Andante 22.
+##
+## E o custo dessa frase nao foi um numero errado: foi o motivo ESCRITO de nunca
+## se medir desgaste no fim do jogo. Comentario que justifica um limite vira o
+## limite — ninguem reconfere a razao de nao fazer uma coisa. Por isso a secao do
+## fim deste arquivo mede trecho VII, que esta frase dizia ser impossivel.
 const CENARIOS := [
 	{"nome": "necropole COMO ESTA (fora da faixa)", "nivel": 19,
 		"bichos": ["Ossada_Rasa", "Ossada_Armada", "Eco_Comum"]},
@@ -84,6 +93,8 @@ func _init() -> void:
 		_uma_tabela(GRUPO, "com o Reger", cen)
 		_uma_tabela(SEM_CURANDEIRO, "SEM curandeiro", cen)
 	_teto_do_jogador()
+	_a_severa_contra_o_nivel()
+	_a_severa_num_trecho_TARDIO()
 	quit()
 
 
@@ -140,20 +151,21 @@ func _uma_tabela(grupo: Array, rotulo: String, cen: Dictionary) -> void:
 
 
 ## Uma descida inteira, media nas sementes.
-func _uma_descida(grupo: Array, regra: Dictionary, cen: Dictionary) -> Dictionary:
+func _uma_descida(grupo: Array, regra: Dictionary, cen: Dictionary,
+		sementes: Array = SEMENTES) -> Dictionary:
 	var rodadas := 0.0
 	var mp_por_luta := 0.0
 	var mp_no_fim := 0.0
 	var hp_no_fim := 0.0
 	var lutas_ate_secar := 0.0
-	for semente: int in SEMENTES:
+	for semente: int in sementes:
 		var r := _descida_com_semente(grupo, regra, semente, cen)
 		rodadas += float(r["rodadas"])
 		mp_por_luta += float(r["mp_por_luta"])
 		mp_no_fim += float(r["mp_no_fim"])
 		hp_no_fim += float(r["hp_no_fim"])
 		lutas_ate_secar += float(r["lutas_ate_secar"])
-	var n := float(SEMENTES.size())
+	var n := float(sementes.size())
 	var secou := lutas_ate_secar / n
 	var veredito := "chega ao chefe de pe"
 	if secou < LUTAS_DA_DESCIDA:
@@ -259,9 +271,139 @@ func _rodar_batalha(b: TacticsBattle) -> void:
 		var plano := TacticsAI.decidir(b, u)
 		if plano != null:
 			if plano.destino != u.cell:
-				b.mover_para(plano.destino)
+				## COMO A CENA MOVE, e nao como o jogador move. CONSERTO 09/10/2026.
+				##
+				## Aqui estava `b.mover_para(plano.destino)`, que e a via do
+				## JOGADOR: exige `pode_mover()` e que o destino esteja em
+				## `alcance.paradas` daquele instante, e **recusa calada** no turno
+				## da IA — devolve lista vazia e a unidade fica onde estava.
+				## Resultado: NINGUEM ANDAVA nesta bancada, nem bicho nem heroi.
+				## Quem nao comecava dentro do alcance nunca encostava, a magia
+				## saia de longe e `usar_habilidade` devolvia lista vazia.
+				##
+				## O que isso fez com os numeros deste arquivo: medido na bancada
+				## irma (`_prova_foco_ferido.gd`), o dano por turno inimigo do
+				## trecho IV passou de 4,2 para 33,1 — oito vezes — e a razao
+				## cura/dano caiu de x15,4 para x2,19. A "inversao" em que o jogo
+				## ficava menos perigoso conforme avanca era ISTO, e nao o jogo.
+				## **Todo numero deste arquivo anterior a esta data saiu de um
+				## mundo em que ninguem anda.**
+				##
+				## O contrato de verdade e `scenes/tactics/TacticsScene.gd:2426-2442`:
+				## varrer, achar a rota, e `grid.colocar` direto. A animacao e
+				## enfeite; o que move a unidade e aquela linha.
+				##
+				## DIVIDA REGISTRADA, nao consertada: tres bancadas reimplementam
+				## o laco de turno da cena, e a cena e a unica certa. Enquanto for
+				## copia, havera uma quarta divergencia. A saida e a cena e as
+				## bancadas chamarem a MESMA funcao, e isso mexe em arquivo que
+				## nao e desta frente — entao e proposta, nao conserto.
+				## Ver `TacticsAI.mover_pela_ia`: anda E tira a Muralha.
+				TacticsAI.mover_pela_ia(b, u, plano.destino)
+				u.moved = true
 			if plano.acao == "habilidade" and plano.habilidade != null:
 				b.usar_habilidade(plano.habilidade, plano.alvo)
 			elif plano.acao == "atacar":
 				b.atacar(plano.alvo)
 		b.avancar_turno()
+
+
+## ----------------------------------------------------------------------------
+## A SEVERA E ALAVANCA DE PROGRESSAO OU E PAREDE? (09/10/2026)
+##
+## Secao ACRESCENTADA, e as linhas de cima nao mudaram: outra frente le aquelas
+## tabelas e mexer nelas e mexer na regua de todo mundo.
+##
+## A pergunta, e ela e do balanco e nao do desgaste: a regra severa quebra o
+## grupo no nivel do roteiro — HP no fim 0%, parando na luta 4,6 de 6. **Ela
+## continua quebrando com o grupo dois ou tres niveis acima?**
+##
+## Por que isso decide a escolha do cliente: o desgaste devolve PORCENTAGEM do
+## maximo e o dano do bicho e ABSOLUTO. Subir nivel aumenta o maximo e dilui o
+## dano, entao em tese a severa deixa de quebrar sozinha com o progresso. Se for
+## verdade, ela e **alavanca de farmar**: a parede existe e subir nivel a derruba,
+## que e exatamente o que o cliente pediu. Se ela quebrar igual com o grupo mais
+## forte, ela e **parede** e nao responde o pedido dele.
+##
+## *Alavanca de dificuldade so vira alavanca de progressao se o progresso mexer
+## nela.*
+##
+## Os bichos NAO mudam: e o trio do trecho III, o mesmo da tabela de cima. So o
+## nivel do grupo varia. E o piso de ruido vem junto, com outras cinco sementes,
+## porque com cinco sementes uma luta que vira decide um decimo da media.
+const SEMENTES_B := [5, 19, 29, 43, 59]
+
+
+func _a_severa_contra_o_nivel() -> void:
+	var severa: Dictionary = REGRAS[REGRAS.size() - 1]
+	var trio: Dictionary = CENARIOS[1]
+	print("")
+	print("######## A SEVERA CONTRA O NIVEL DO GRUPO (trecho III, mesmo trio) ########")
+	print("regra medida: %s | bichos: %s" % [severa["nome"], ", ".join(trio["bichos"])])
+	print("  %-16s │ %-10s │ %-10s │ %s" % [
+		"nivel do grupo", "MP no fim", "HP no fim", "aguenta as 6 lutas?"])
+	for nivel: int in [13, 14, 15, 16, 17, 19]:
+		var cen := {"nome": "trecho III nv %d" % nivel, "nivel": nivel,
+			"bichos": trio["bichos"]}
+		var r := _uma_descida(GRUPO, severa, cen)
+		print("  %-16s │ %7.0f%%  │ %7.0f%%  │ %s" % [
+			"%d%s" % [nivel, " (roteiro)" if nivel == 13 else " (%+d)" % (nivel - 13)],
+			r["mp_no_fim"] * 100.0, r["hp_no_fim"] * 100.0, r["veredito"]])
+
+	## O PISO DE RUIDO: mesma regra, mesmo nivel do roteiro, outras cinco
+	## sementes. Semente fixa da saida identica se eu rodar duas vezes, entao
+	## rodar duas vezes mediria zero sem medir nada — a variacao desta bancada e
+	## ENTRE sementes. O que isto mover e o que a tabela acima precisa superar.
+	var cen_ref := {"nome": "piso", "nivel": 13, "bichos": trio["bichos"]}
+	var a := _uma_descida(GRUPO, severa, cen_ref)
+	var b2 := _uma_descida(GRUPO, severa, cen_ref, SEMENTES_B)
+	print("  ---- piso de ruido (nivel 13, outras 5 sementes) ----")
+	print("  sementes A │ HP no fim %3.0f%% · para na luta %.1f" % [
+		a["hp_no_fim"] * 100.0, a["lutas_ate_secar"]])
+	print("  sementes B │ HP no fim %3.0f%% · para na luta %.1f" % [
+		b2["hp_no_fim"] * 100.0, b2["lutas_ate_secar"]])
+	print("  variacao da propria regua: HP %+.0f pp · luta %+.1f" % [
+		(float(b2["hp_no_fim"]) - float(a["hp_no_fim"])) * 100.0,
+		float(b2["lutas_ate_secar"]) - float(a["lutas_ate_secar"])])
+
+
+## O "+2" SE MANTEM NO FIM DO JOGO, OU CRESCE? (09/10/2026)
+##
+## Se no trecho VII a severa exigir +5 em vez de +2, o jogo passa a pedir farm
+## crescente e a alavanca muda de natureza no meio da campanha sem ninguem ter
+## decidido isso — e farm exigido que cresce com o trecho e o mesmo que dizer que
+## o escalonamento do bicho corre a frente do grupo.
+##
+## O TRIO FOI ESCOLHIDO ANTES DE RODAR, e pelo mesmo desenho do trecho III
+## (tanque / magico / suporte), tudo dentro da faixa [22,24] e nenhum chefe nem
+## mini-chefe. Escolher o trio depois de ver o numero seria escolher a janela
+## onde eu quero acertar.
+const TRIO_TARDIO := ["Bigorna_Cega", "Boca_de_Fornalha", "Geleiforme_Nutriz"]
+
+
+func _a_severa_num_trecho_TARDIO() -> void:
+	var severa: Dictionary = REGRAS[REGRAS.size() - 1]
+	print("")
+	print("######## A SEVERA NO TRECHO VII (faixa 22-24), mesma forma ########")
+	print("trio: %s | regra: %s" % [", ".join(TRIO_TARDIO), severa["nome"]])
+	print("  %-16s │ %-10s │ %-10s │ %s" % [
+		"nivel do grupo", "MP no fim", "HP no fim", "aguenta as 6 lutas?"])
+	for nivel: int in [24, 25, 26, 27, 28, 30]:
+		var cen := {"nome": "trecho VII nv %d" % nivel, "nivel": nivel,
+			"bichos": TRIO_TARDIO}
+		var r := _uma_descida(GRUPO, severa, cen)
+		print("  %-16s │ %7.0f%%  │ %7.0f%%  │ %s" % [
+			"%d%s" % [nivel, " (roteiro)" if nivel == 24 else " (%+d)" % (nivel - 24)],
+			r["mp_no_fim"] * 100.0, r["hp_no_fim"] * 100.0, r["veredito"]])
+
+	var cen_ref := {"nome": "piso", "nivel": 24, "bichos": TRIO_TARDIO}
+	var a := _uma_descida(GRUPO, severa, cen_ref)
+	var b2 := _uma_descida(GRUPO, severa, cen_ref, SEMENTES_B)
+	print("  ---- piso de ruido (nivel 24, outras 5 sementes) ----")
+	print("  sementes A │ HP no fim %3.0f%% · para na luta %.1f" % [
+		a["hp_no_fim"] * 100.0, a["lutas_ate_secar"]])
+	print("  sementes B │ HP no fim %3.0f%% · para na luta %.1f" % [
+		b2["hp_no_fim"] * 100.0, b2["lutas_ate_secar"]])
+	print("  variacao da propria regua: HP %+.0f pp · luta %+.1f" % [
+		(float(b2["hp_no_fim"]) - float(a["hp_no_fim"])) * 100.0,
+		float(b2["lutas_ate_secar"]) - float(a["lutas_ate_secar"])])

@@ -608,6 +608,14 @@ func usar_habilidade(s: TacticalSkill, centro: Vector2i) -> Array:
 			if s.condicao != "" and alvo.is_alive():
 				aplicar_condicao(alvo, s.condicao, _poder_de_condicao(atual, s),
 					s.condicao_turnos)
+				## A CENA precisa saber o que foi pendurado, senao o alvo faz a
+				## pose de DANO com um "0" na cara — que e o que o Duende fazia
+				## ate 08/10/2026. Marcado aqui porque aqui e o unico lugar que
+				## conhece a habilidade; `TacticalCombat` so ve numeros.
+				gc.condicao = s.condicao
+			## Marcado FORA do `if` da condicao: cura tambem e apoio, e a cena
+			## usa este campo para saber que nao houve ataque.
+			gc.apoio = true
 			saida.append(gc)
 			continue
 		## Fogo amigo fica de fora no protótipo: a leitura da área ainda não é

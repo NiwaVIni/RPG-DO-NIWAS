@@ -575,6 +575,36 @@ func _iniciar_batalha() -> void:
 			await get_tree().process_frame
 			_vila.andar_para(Vector2i(0, -1))
 			_vila._falar()
+		## `--demo-estalagem` abre o balcao da estalagem, para a captura mostrar
+		## o descanso pago (cliente, 10/10/2026). Passa pela MESMA funcao que a
+		## conversa com a estalajadeira chama — `abrir_estalagem` —, e nao por
+		## uma montagem propria.
+		##
+		## O DESGASTE E SEMEADO AQUI, e isso esta dito em vez de escondido: uma
+		## captura do grupo intacto mostraria "O grupo esta inteiro" e nenhuma
+		## conta. Os numeros semeados sao os que uma luta de verdade deixaria —
+		## a volta de quem termina em 40%, que e 70% de vida e 55% de anima — e
+		## o caido, que levanta em 50% e 55%.
+		if OS.get_cmdline_user_args().has("--demo-estalagem") and _vila != null:
+			await get_tree().process_frame
+			var mundo := _loadout.mundo
+			if mundo.desgaste.is_empty():
+				for quem: String in _loadout.ordem:
+					mundo.desgaste[quem] = {"hp": 0.7, "mp": 0.55}
+				if not _loadout.ordem.is_empty():
+					mundo.desgaste[String(_loadout.ordem[0])] = {"hp": 0.5, "mp": 0.55}
+			for n: Variant in Vilas.obter(_vila.id).get("npcs", []):
+				if (n as Dictionary).has("estalagem"):
+					var figs := _vila.figuras_na_tela()
+					var onde: Array = EstalagemPainel.melhor_lugar(figs)
+					print("BALCAO %s: %d figuras no quadro -> %s %s, tapando %d"
+						% [_vila.id, figs.size(),
+							"topo" if int(onde[0]) == BoxContainer.ALIGNMENT_BEGIN else "rodape",
+							"esquerda" if int(onde[1]) == BoxContainer.ALIGNMENT_BEGIN
+								else ("direita" if int(onde[1]) == BoxContainer.ALIGNMENT_END else "centro"),
+							int(onde[2])])
+					_vila.abrir_estalagem(n as Dictionary)
+					break
 		## `--demo-porta` atravessa a primeira porta do povoado, para a captura
 		## mostrar o INTERIOR. Entra pelo mesmo `entrar_em` que a soleira chama:
 		## um atalho que montasse a sala por fora provaria que a sala existe e
@@ -851,7 +881,7 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 	## Conferência do passo de escolher a direção: aguarda de cara, para cair
 	## direto na pergunta que fecha o turno.
 	if u.is_ally and _demo_tela == "encarar":
-		cam.focar_unidade(terreno.topo(u.cell))
+		cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 		## `--girar N` dá N quartos de volta antes da foto. É assim que se PROVA em
 		## imagem que girar a câmera não vira ninguém: a mesma cena, dois ângulos,
 		## os mesmos bonecos no mesmo desenho.
@@ -884,14 +914,14 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 			print("[previa] %s anda %d, alcanca %d; %s anda %d" % [
 				perto.unit_name, perto.move_range, perto.attack_range,
 				u.unit_name, u.move_range])
-		cam.focar_unidade(terreno.topo(u.cell))
+		cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 		cam.aproximar(0.7)
 		return
 
 	## Conferência do alcance da magia AINDA NO MENU, antes de mirar.
 	if u.is_ally and _demo_tela == "previa_magia":
 		u = batalha.atual
-		cam.focar_unidade(terreno.topo(u.cell))
+		cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 		u.moved = true
 		batalha.fase = TacticsBattle.Fase.MENU
 		_entrar_menu()
@@ -919,7 +949,7 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 		return
 
 	if u.is_ally and (_demo_menu or _demo_tela != ""):
-		cam.focar_unidade(terreno.topo(u.cell))
+		cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 		u.moved = true
 		batalha.fase = TacticsBattle.Fase.MENU
 		_entrar_menu()
@@ -1147,7 +1177,7 @@ func _ao_turno_iniciar(u: TacticalUnit) -> void:
 
 	if u.is_ally and not _demo_auto:
 		hud.anunciar_turno("Turno de %s" % u.unit_name, Color(0.78, 0.92, 1.0))
-		cam.focar_unidade(terreno.topo(u.cell))
+		cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 		_entrar_mover()
 	else:
 		hud.anunciar_turno("%s age" % u.unit_name, Color(1.0, 0.76, 0.72))
@@ -1315,7 +1345,7 @@ func _entrar_menu() -> void:
 		"nota": ""})
 
 	hud.abrir_menu(itens)
-	cam.focar_unidade(terreno.topo(u.cell))
+	cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 	## Ja no quadro da abertura, para a caixa nao piscar no canto antes de
 	## achar o dono.
 	_ancorar_menu_na_unidade()
@@ -2182,6 +2212,27 @@ func _aplicar_visual_do_golpe(autor: TacticalUnit, g: TacticalCombat.Golpe, pos:
 		hud.mostrar_unidade(g.alvo)
 		return
 
+	## APOIO QUE SO PENDURA CONDICAO — bencao e maldicao.
+	##
+	## Ate 08/10/2026 isto caia no galho FINAL e o alvo fazia a POSE DE DANO com
+	## um "0" na cara. O Duende do Lucca da `poder 0.0` e `condicao "barreira"`:
+	## `acertou` verdadeiro, dano zero, cura zero, MP zero — nenhum dos `return`
+	## acima pegava. O cliente viu no Duende, mas valia para as SETE condicoes,
+	## e as 18 cobrancas de `AnimacoesTests` nao pegaram nenhuma.
+	##
+	## Pergunta `apoio`, e NAO "dano == 0": golpe de ataque absorvido tambem
+	## chega aqui com zero, e esse tem de continuar mostrando impacto. Foi por
+	## isso que o conserto precisou de DADO NOVO no `Golpe` em vez de um `if`.
+	if g.apoio and g.condicao != "":
+		BattleFX.etiqueta(fx, pos, Condicoes.nome_de(g.condicao),
+			Condicoes.cor_de(g.condicao))
+		## O clarao e de bencao. Maldicao pendurada por apoio — o Mirim faz isso
+		## — passa por este mesmo galho e NAO pode brilhar como cura.
+		if alvo_sprite and Condicoes.eh_boa(g.condicao):
+			alvo_sprite.curar_efeito()
+		hud.mostrar_unidade(g.alvo)
+		return
+
 	if not g.acertou:
 		## Errar é o segundo resultado mais comum de um ataque neste jogo, e era
 		## o único sem imagem: saía a palavra "Errou" e o alvo continuava no
@@ -2399,17 +2450,19 @@ func _turno_ia(u: TacticalUnit) -> void:
 	cam.travar(true)
 	## Um instante olhando para quem vai agir: sem isso o inimigo age fora da
 	## tela e o jogador só vê o resultado.
-	cam.focar_unidade(terreno.topo(u.cell))
+	cam.focar_unidade(TacticsCamera.mira_de_campo(terreno.topo(u.cell), terreno.centro()))
 	await get_tree().create_timer(0.5).timeout
 
 	var plano := TacticsAI.decidir(batalha, u)
 
 	if plano.destino != u.cell:
-		var alcance := GridPathfinder.varrer(batalha.grid, u)
-		var rota := GridPathfinder.caminho(alcance, u.cell, plano.destino)
+		## Pela `TacticsAI.mover_pela_ia`, que anda E tira a Muralha. Antes esta
+		## cena fazia `varrer`/`caminho`/`grid.colocar` a mao e nunca escrevia
+		## `andou`, entao unidade movida pela IA atravessava o tabuleiro com os
+		## +40% de defesa da Muralha de pe. Ver o cabecalho da funcao.
+		var rota := TacticsAI.mover_pela_ia(batalha, u, plano.destino)
 		if not rota.is_empty():
 			overlay.pintar("ataque", [plano.destino])
-			batalha.grid.colocar(u, plano.destino)
 			var s: UnitSprite3D = _sprites.get(u, null)
 			if s:
 				if _demo_andar and Snapshot.tira_pedida():
@@ -2529,8 +2582,15 @@ func _ao_fim(vitoria: bool) -> void:
 	_estado = Estado.FIM
 	_loadout.mundo.acertar_bolsa(batalha.inventario)
 	## O DESGASTE atravessa a porta (cliente, 02/10/2026, nível médio): o que
-	## sobrou de vida e de ânima fica guardado no mundo, com metade do perdido
-	## voltando. A próxima batalha monta o grupo assim.
+	## sobrou de vida e de ânima fica guardado no mundo, com PARTE do perdido
+	## voltando — ver `ProgressoMundo.VOLTA_DE_VIDA` e `VOLTA_DE_ANIMA`, que são
+	## fatores DIFERENTES. A próxima batalha monta o grupo assim.
+	##
+	## O número não se repete aqui de propósito. Este comentário é sobre a
+	## porta, não sobre a conta, e quando ele dizia "metade do perdido" estava
+	## errado — a quarta cópia da mesma frase, em quatro arquivos de três
+	## autores. Texto que afirma o que não é o seu assunto não é mantido por
+	## ninguém. Só um lugar diz os números, e é o que tem teste.
 	##
 	## Aqui e não no começo da próxima: é aqui que as unidades da batalha ainda
 	## existem com o estado final delas. Um quadro depois a cena já se desmontou.
@@ -2665,30 +2725,30 @@ func _voltar_a_masmorra(vitoria: bool) -> void:
 
 ## Sai do acampamento para a preparação. As duas telas são irmãs e não se
 ## empilham: quem está escolhendo o slot não precisa da lista de builds atrás.
-## O ACAMPAMENTO é o descanso: sair dele para uma batalha é sair INTEIRO.
 ##
-## Cliente, 02/10/2026: o nível médio do desgaste inclui o acampamento entre
-## masmorras. O desgaste pesa DENTRO de uma descida — luta após luta, com metade
-## do perdido voltando — e passar pelo acampamento zera a conta. Sem isso ele
-## acumularia para sempre e a vigésima descida começaria perdida, que é o nível
-## severo e não foi o escolhido.
+## ## O ACAMPAMENTO NÃO DESCANSA MAIS (cliente, 10/10/2026, decisão 5)
 ##
-## Aqui, na SAÍDA, e não na abertura da tela: o que o jogador faz no acampamento
-## (mexer na rede, trocar arma, ver ficha) não deveria depender de quando a conta
-## foi zerada, e sair dele é o gesto que começa a descida seguinte.
+## Até aqui, sair do acampamento para a batalha chamava
+## `_descansar_ao_sair_do_acampamento()` e devolvia tudo, de graça. Duas coisas
+## derrubaram isso, as duas medidas em `tools/MedeBuracoDoAcampamento.gd`:
 ##
-## PENDÊNCIA QUE NÃO É MINHA PARA DECIDIR, e está no relatório: o jogo ABRE no
-## acampamento, então sair e voltar ao jogo também descansa. Enquanto o salvar e
-## o carregar passarem por aqui, guardar o desgaste no save não impede o jogador
-## de recarregar para se curar. Ou o acampamento deixa de ser a porta de entrada,
-## ou o descanso passa a custar alguma coisa — as duas são decisão do cliente.
-func _descansar_ao_sair_do_acampamento() -> void:
-	if _loadout != null and _loadout.mundo != null:
-		_loadout.mundo.descansar()
-
-
+## - **era de graça e bastava um ciclo**: sair do jogo e voltar devolvia 461 de
+##   vida e 176 de ânima num grupo de cinco, 100% do que a luta tinha custado,
+##   sem custar moeda, provisão nem tempo;
+## - **e valia só por UMA das duas saídas**: quem saía pelo mapa-múndi
+##   (`_ao_abrir_mundo`) continuava desgastado. Duas portas da mesma tela com
+##   respostas diferentes, e o jogador que escolhia o caminho mais longo era
+##   punido por isso.
+##
+## Agora as duas portas se comportam igual: **nenhuma descansa**. O descanso
+## mudou para a hospedaria de Águas Claras e a estalagem do Oásis Tâmara, e
+## custa moeda — a regra está em `scripts/tactics/Descanso.gd`, com o preço em
+## função do tamanho do buraco.
+##
+## `ProgressoMundo.descansar()` continua existindo: é o que a estalagem usa no
+## pagamento cheio, e é o que as ferramentas de medição chamam para começar uma
+## descida do zero.
 func _ao_sair_do_acampamento() -> void:
-	_descansar_ao_sair_do_acampamento()
 	if acampamento != null:
 		acampamento.fechar()
 	## A preparação mostra só quem vai (pedido do cliente em 13/09/2026).

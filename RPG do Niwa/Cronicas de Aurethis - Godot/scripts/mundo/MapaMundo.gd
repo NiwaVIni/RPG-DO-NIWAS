@@ -109,7 +109,19 @@ static func grade() -> BattleGrid:
 ## curto e ficaria errado no dia em que alguem escrevesse um "." no mapa: a
 ## coincidencia some sem avisar e o grupo volta a andar onde nao devia. O mapa
 ## ASCII e a fonte, e e dele que a pergunta se responde.
-const SIMBOLOS_DE_TRILHA := ["1", "2", "3"]
+##
+## **Esta lista ja teve um "3" que nao existia no mapa.** A legenda la em cima
+## diz `"1"/"2" trilha` — duas — e a constante dizia tres. Contados os 864
+## simbolos do `MAPA`: 73 uns, 32 dois e NENHUM tres. A legenda estava certa e a
+## constante estava errada, e o "3" era so uma terceira altura de laje que a
+## ilha nunca teve (ela tem tres niveis: praia 0, terra 1, planalto 2).
+##
+## O "3" nao fazia mal nenhum — tirar ou deixar da a mesma mascara hoje, e e por
+## isso que ele sobreviveu. O mal e de leitura: quem le a constante acredita que
+## existe um quarto nivel, e vai procurar onde ele e usado. `CenariosTests`
+## agora cobra que todo simbolo daqui APARECA no mapa, que e a cobranca que
+## teria pego isto no dia.
+const SIMBOLOS_DE_TRILHA := ["1", "2"]
 
 static var _caminhavel := {}
 

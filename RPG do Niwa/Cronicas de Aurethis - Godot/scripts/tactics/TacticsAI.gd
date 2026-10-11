@@ -50,6 +50,114 @@ const PESO_AMEACA := -45.0
 ## morrer, que é o contrário de segurar dano.
 const PESO_PROVOCADO := 35.0
 
+## Quanto pesa o alvo já estar FERIDO. Multiplicado pela fração de vida que
+## falta, somado por alvo: a 90% de vida vale 2, a 30% vale 14.
+##
+## É o que faz dois inimigos que alcançam o mesmo herói baterem nele em vez de
+## um em cada — o cabeçalho de `_prova_escalonamento` já dizia, por escrito, que
+## a IA "foca alvo" pior que gente.
+##
+## O GATILHO É A VIDA QUE FALTA, e não "levou dano nesta rodada". O motor não
+## guarda a segunda coisa, e inventá-la pediria campo novo em `TacticalUnit`.
+## Mas a escolha é melhor que o contorno: fração não precisa ser APAGADA. Curou,
+## o bônus cai sozinho; encheu, zera. Uma marca de rodada que alguém esquecesse
+## de limpar empilharia o bando no primeiro herói que apanhou, para sempre — a
+## versão injusta chegando pela porta da implementação em vez da do design.
+##
+## 20, e a proporção é a regra: ABAIXO de `PESO_PROVOCADO` (35) de propósito.
+## O jogador tem de poder PUXAR o foco — gritar com o Léo tira o bando de cima
+## do ferido. Foco acima de provocação seria concentração sem resposta na tela,
+## e o cabeçalho do arquivo chama isso de injusto, não de difícil. Abaixo de
+## `PESO_MATAR` (60) pela mesma razão que a provocação: terminar alguém continua
+## valendo mais que insistir no mais machucado.
+##
+## Contínuo e não degrau: a 90% de vida o bônus é quase nada. Sem isso, um
+## arranhão transformaria o herói em alvo marcado, que é o que se quis evitar.
+## EFEITO MEDIDO ABAIXO DA RESOLUCAO DA BANCADA (09/10/2026).
+##
+## `_prova_foco_ferido.gd`, 10 sementes, grupo entrando ferido nos tres trechos,
+## contrato de movimento da cena: a diferenca entre este peso e zero chega a
+## **+0,10 queda de 5**, contra um piso de ruido da propria regua de **0,30**
+## (medido trocando as dez sementes). **A bancada nao enxerga o efeito.**
+##
+## Fica por LEGIBILIDADE, e nao por numero: o bando fechar em quem esta ferido e
+## leitura que o jogador faz. O que sustenta o comportamento sao duas asserções
+## em `TacticsTests`, verificadas por reversao — alvo com menos vida e preferido,
+## e a provocacao ganha do foco. Elas afirmam o comportamento na situacao em que
+## ele existe; a media da bancada dilui essa situacao ate ela desaparecer.
+##
+## **Duas coisas que NAO se deve fazer com esta constante**, e sao as duas
+## tentacoes de quem abrir o arquivo e achar um peso sem efeito demonstrado:
+##   APAGAR — as duas asserções reprovam, e o comportamento tem valor de leitura.
+##   SUBIR ATE O NUMERO MEXER — a 400 a vida do grupo cai 7 pontos e o relatorio
+##   fica apresentavel, mas 400 quebra a proporcao contra PESO_PROVOCADO (35) e o
+##   jogador perde o direito de puxar o foco com o Leo. Afinar dificuldade aqui e
+##   afinar no lugar errado: a razao cura/dano e x1,86 a x2,88, e e la que mora.
+##
+## Hipotese da inercia, nao medida: `PESO_MATAR` (60) ja dispara no heroi a 10%
+## de vida, entao o foco chegaria tarde, na faixa que o abate ja cobre.
+const PESO_FOCO := 20.0
+
+## NAO SE AGLOMERAR: cada companheiro colado custa nota ao tile (09/10/2026).
+##
+## **Negativo e pequeno de proposito: isto e desempate, nao estrategia.** Seis
+## pontos nao viram nada sozinhos — um golpe vale 39 a 51 nesta bancada. Eles
+## decidem entre dois tiles que atacam o mesmo alvo pelo mesmo dano, e e so para
+## isso que servem. Se fosse grande, o bando passaria o turno se espalhando em
+## vez de brigar, que e a burrice oposta e mais visivel.
+##
+## **E so conta quando o outro lado tem area PRONTA PARA USAR.** Espalhar-se
+## contra quem nao tem magia de area e superstiçao: custa posiçao e nao compra
+## nada. "Tem no kit" nao basta — a pergunta e se da para lancar agora, e quem
+## responde isso e `TacticsBattle.pode_usar`, que filtra as tres condicoes
+## (existir, ter MP, nao estar em recarga). Eu conferi isso antes de usar a
+## funcao, em vez de supor: se ela nao filtrasse MP e recarga, o bando se
+## espalharia contra uma magia que o inimigo nao pode pagar.
+##
+## **A vizinhanca contada e `losango` de raio 1** — distancia de Manhattan 1 — e
+## nao os oito vizinhos. E a forma que as magias de area deste bestiario de fato
+## usam: `Esporo`, `Bafo` e `Estouro Arcano` sao todas `losango` tam 1, medido
+## ficha por ficha. Contar a diagonal penalizaria uma posiçao que nenhuma area do
+## jogo alcanca.
+## **O LIMITE DA REGUA, escrito junto do numero e nao depois dele:** este termo
+## so liga quando o outro lado tem area pronta para pagar. Na bancada, quem joga
+## o grupo e a mesma IA, e ela pode quase nunca chegar nessa condiçao. No jogo e
+## o cliente que **escolhe** quando ter area pronta. Entao a visibilidade deste
+## comportamento depende do kit de quem joga, e a bancada nao representa quem
+## joga — ele pode valer bem mais em partida real do que em qualquer numero que a
+## gente produza, e o contrario tambem.
+## FRACAO e nao pontos, e o nome mudou porque a coisa mudou (09/10/2026).
+##
+## A primeira versao era `PESO_AGLOMERAR := -6.0`, pontos fixos, e a bancada
+## reprovou-a: no trecho I a luta ficou **50% mais longa** (16,8 para 25,2
+## rodadas, nove vezes o piso de ruido) enquanto no VII o termo era desempate
+## como eu queria.
+##
+## A causa e do meu desenho: `_nota_golpe` devolve dano **absoluto**, e o dano do
+## jogo triplica na campanha — 9,7 por turno de bicho no trecho I contra 25,1 no
+## VII. Seis pontos fixos sao fatia grande onde o dano e pequeno e fatia pequena
+## onde e grande, ou seja **o desempate mordia mais onde havia menos o que
+## desempatar**. E 25 rodadas na primeira masmorra nao e legibilidade, e enfado:
+## derrota o proprio motivo do comportamento.
+##
+## Agora e fraçao da **AMEACA daquele tile** — o dano esperado que cai ali, que
+## `_mapa_de_ameaca` ja calcula —, e nao do ataque que o tile rende. Doze por
+## cento por companheiro colado, com teto de trinta e cinco por cento.
+##
+## **Por que a ameaca e nao o ataque, e isto responde a pergunta certa:** a
+## primeira versao desta correçao usava o valor de ataque do tile, e aí o tile que
+## **nao alcança ninguem** pagaria zero — ou seja, amontoar sairia de graça
+## exatamente na aproximaçao, que e a rodada em que o bando mais se amontoa. Isso
+## anularia metade do comportamento.
+##
+## A ameaca nao tem esse furo e diz a coisa certa: **quanto mais perigoso o tile,
+## mais importa nao estar colado nele.** Ela existe na aproximaçao, porque magia
+## de area alcança 2 a 4 casas; ela escala com o trecho, porque e dano; e ela e
+## zero quando nada alcança aquele tile — e aí amontoar e de fato inofensivo, que
+## e a resposta correta e nao um furo.
+const FRACAO_AGLOMERAR := 0.12
+const TETO_AGLOMERAR := 0.35
+
 ## --- O segundo ato do chefe --------------------------------------------------
 ##
 ## Cliente, 22/09/2026: abaixo de METADE da vida o chefe muda de padrão. Acima
@@ -92,6 +200,70 @@ static func cura_o_time(alvo: TacticalUnit) -> bool:
 		if s.tipo == "cura":
 			return true
 	return false
+
+
+## ANDA A UNIDADE PELA VIA DA IA, e perde a Muralha ao andar.
+##
+## Devolve a rota andada, ou vazia quando nao havia caminho — quem chama decide
+## o que fazer com ela (a cena anima, as bancadas ignoram).
+##
+## POR QUE ISTO EXISTE, 10/10/2026. `TacticsBattle.mover_para` e a via do
+## JOGADOR: exige `pode_mover()` e que o destino esteja em `alcance.paradas`, e
+## **recusa calada no turno da IA**. Por isso a cena move com `grid.colocar`
+## direto. So que `mover_para` tambem e o **unico lugar do projeto que escrevia
+## `andou`** (`TacticsBattle:376`), e `andou` e o que a MURALHA le
+## (`TacticalCombat:188` e `:294`, +40% de defesa enquanto a unidade nao andou).
+##
+## Consequencia do que faltava: **unidade movida pela IA atravessava o tabuleiro
+## inteiro e mantinha os +40%.** E pior que um bonus a mais — `_desconto_de_ficar`
+## desconta o perigo "se ela ficar parada" mexendo em `andou`, ou seja a IA pagava
+## um preco imaginario por ficar parada e decidia ficar parada mais vezes do que
+## devia. O defeito era de defesa E de decisao.
+##
+## Alcance medido, nao suposto: `UnitFactory.do_inimigo` nao escreve `u.traco`,
+## entao inimigo nao tem traco nenhum, e a Muralha e do **Kobbin**. O defeito
+## mordia na batalha automatica e em toda bancada com o Kobbin no grupo.
+##
+## A SEMANTICA E A DO MOTOR, copiada de proposito: `andou` fala de onde a unidade
+## TERMINOU e nao de quantos passos deu — voltar a casa de origem devolve a
+## Muralha (cliente, 13/09/2026). Por isso a comparacao e contra a origem e nao
+## um `true` chapado.
+##
+## UMA LIMITACAO DECLARADA, achada pelo teste que a cobra: a comparacao e contra
+## a casa em que ESTA CHAMADA comecou, e nao contra a origem do TURNO. Para a via
+## da IA as duas coincidem, porque a cena e as bancadas movem **uma vez por
+## turno** — a unidade nunca sai e volta no mesmo turno. Se algum dia um chamador
+## mover duas vezes, a origem do turno tem de entrar por parametro, e **nao pode
+## sair de `b.origem_do_turno`**: aquele campo so e atualizado quando
+## `atual.is_ally` (`TacticsBattle:285` chama `_recalcular_alcance` so para
+## aliado), entao para inimigo ele guarda valor velho do ultimo turno de heroi.
+##
+## Por isso a cobranca desta funcao **nao** mede ida-e-volta: aquele caso e da
+## via do jogador, onde ele e alcancavel, e ja tem cobranca propria ("na origem
+## conta como parado"). Cobrar aqui um caso que esta via nao produz seria cobrar
+## o que nao acontece.
+##
+## O QUE ELA NAO FAZ: nao toca `moved`. A cena marca `moved` fora do `if` e as
+## bancadas marcam dentro, e essa divergencia esta registrada e adiada — resolver
+## as duas coisas no mesmo passo esconderia qual delas o teste cobra.
+##
+## Esta funcao existe tambem porque a cobranca precisa ALCANCAR o conserto: com o
+## movimento escrito cinco vezes em cinco arquivos, nenhum teste podia exercer o
+## que a cena faz sem virar a sexta copia.
+static func mover_pela_ia(b: TacticsBattle, u: TacticalUnit,
+		destino: Vector2i) -> Array:
+	if b == null or u == null:
+		return []
+	var origem := u.cell
+	if destino == origem:
+		return []
+	var alcance := GridPathfinder.varrer(b.grid, u)
+	var rota := GridPathfinder.caminho(alcance, origem, destino)
+	if rota.is_empty():
+		return []
+	b.grid.colocar(u, destino)
+	u.andou = u.cell != origem
+	return rota
 
 
 static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
@@ -142,11 +314,13 @@ static func decidir(b: TacticsBattle, u: TacticalUnit) -> Plano:
 	## todo mundo; menor para quem tem MURALHA, que ganha quarenta por cento de
 	## defesa por segurar posição.
 	var desconto := _desconto_de_ficar(b, u, alvos)
+	## Uma vez por decisao: ver `PESO_AGLOMERAR`.
+	var area_contra := _o_outro_lado_tem_area(b, u)
 
 	var melhor_nota := -INF
 	for destino in destinos:
 		var avaliacao := _avaliar(b, u, destino, alvos, repertorio,
-			ameaca, desconto if destino == u.cell else 1.0)
+			ameaca, desconto if destino == u.cell else 1.0, area_contra)
 		var nota: float = avaliacao["nota"]
 		## EMPATE FICA PARADO.
 		##
@@ -283,6 +457,19 @@ static func _plano_de_cura(b: TacticsBattle, u: TacticalUnit,
 ##    pode estar sem MP para a habilidade ou preso atrás de alguém; o erro é
 ##    para MAIS perigo, e uma IA que superestima o risco erra para o lado
 ##    cauteloso, que é o lado em que o erro não parece burrice.
+## O outro lado tem area PRONTA, agora? Calculado uma vez por decisao e nao por
+## tile: sao duas varreduras do time inteiro e elas nao mudam entre tiles.
+static func _o_outro_lado_tem_area(b: TacticsBattle, u: TacticalUnit) -> bool:
+	var outros: Array = b.inimigos if u.is_ally else b.aliados
+	for quem: TacticalUnit in outros:
+		if quem == null or not quem.is_alive():
+			continue
+		for s2: TacticalSkill in b.habilidades_usaveis(quem):
+			if s2 != null and s2.area_ativa():
+				return true
+	return false
+
+
 static func _mapa_de_ameaca(b: TacticsBattle, u: TacticalUnit,
 		alvos: Array) -> Dictionary:
 	var mapa := {}
@@ -350,7 +537,7 @@ static func _desconto_de_ficar(b: TacticsBattle, u: TacticalUnit,
 ## IA ficaria refém da sorte na hora de escolher onde pisar.
 static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 		alvos: Array, repertorio: Array, ameaca: Dictionary = {},
-		desconto := 1.0) -> Dictionary:
+		desconto := 1.0, area_contra := false) -> Dictionary:
 	var saida := {
 		"nota": 0.0, "acao": "aguardar",
 		"alvo": destino, "habilidade": null,
@@ -514,7 +701,25 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 	var risco := minf(1.0,
 		float(ameaca.get(destino, 0.0)) * desconto / maxf(1.0, u.hp))
 
-	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA
+	## AGLOMERACAO: quantos do proprio time ficariam colados neste tile. Conta
+	## so se o outro lado tem area pronta — ver `PESO_AGLOMERAR`. `u` nao se
+	## conta: ele E quem esta neste tile.
+	var colados := 0
+	if area_contra:
+		for quem: TacticalUnit in (b.aliados if u.is_ally else b.inimigos):
+			if quem == null or quem == u or not quem.is_alive():
+				continue
+			var d2: Vector2i = quem.cell - destino
+			if absi(d2.x) + absi(d2.y) <= 1:
+				colados += 1
+
+	## A escala e a AMEACA crua do tile, em pontos de dano: ver `FRACAO_AGLOMERAR`.
+	var desconto_aglomerar := minf(float(colados) * FRACAO_AGLOMERAR,
+		TETO_AGLOMERAR) * float(ameaca.get(destino, 0.0))
+
+	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA - desconto_aglomerar
+	saida["colados"] = colados
+	saida["desconto_aglomerar"] = desconto_aglomerar
 	return saida
 
 
@@ -628,6 +833,14 @@ static func _nota_golpe(b: TacticsBattle, u: TacticalUnit, alvo: TacticalUnit,
 	## inclusive as de área — sem um segundo lugar para esquecer de conferir.
 	if alvo.provocando > 0:
 		nota += PESO_PROVOCADO
+	## Concentrar fogo: o bando fecha em quem já está ferido. Ver `PESO_FOCO`.
+	##
+	## A guarda do `max_hp > 0` não é hipótese remota: ficha pela metade faria a
+	## divisão devolver `nan`, e `nan` não acende nada — ele compara falso com
+	## tudo, e o alvo simplesmente nunca seria escolhido. Defeito silencioso em
+	## suíte verde. `chefe_ferido` se protege do mesmo jeito, logo acima.
+	if alvo.max_hp > 0.0:
+		nota += PESO_FOCO * clampf(1.0 - alvo.hp / alvo.max_hp, 0.0, 1.0)
 	## Segundo ato: o chefe ferido caça quem cura. Ver `chefe_ferido`.
 	if chefe_ferido(u) and cura_o_time(alvo):
 		nota += PESO_CHEFE_CACA_CURA

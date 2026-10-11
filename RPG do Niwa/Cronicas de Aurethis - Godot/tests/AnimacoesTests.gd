@@ -37,6 +37,7 @@ func _ready() -> void:
 	_teste_folha_e_da_habilidade_de_hoje()
 	_teste_folha_assenta_na_ancora()
 	_teste_battlefx_toca_a_folha_primeiro()
+	_teste_apoio_nao_chega_como_golpe_de_dano()
 
 	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -261,3 +262,92 @@ func _teste_battlefx_toca_a_folha_primeiro() -> void:
 	var i_assin := fonte.find("ASSINATURAS.has(assinatura)")
 	_ok(i_folha >= 0 and i_assin >= 0 and i_folha < i_assin,
 		"a folha vem antes das assinaturas procedurais no BattleFX")
+
+## HABILIDADE QUE SO PENDURA CONDICAO nao pode chegar na tela como golpe.
+##
+## O cliente viu no Duende do Lucca em 08/10/2026: tomar uma BENCAO fazia o
+## aliado dar a pose de dano e levar um "0" na cara. A causa nao era do Duende
+## — `TacticsScene._aplicar_visual_do_golpe` e uma cascata de `return` por caso
+## (MP, cura, errou, imune) e **todo o resto caia no galho final**, que bate e
+## imprime numero. Qualquer habilidade de condicao pura passava por ali: as
+## SETE condicoes, bencao e maldicao.
+##
+## E o conserto nao foi um `if`: o `Golpe` nao TINHA como dizer que pendurou
+## alguma coisa. Ganhou `apoio` e `condicao`, preenchidos no ramo de apoio de
+## `TacticsBattle`, que e o unico lugar que conhece a habilidade.
+##
+## Esta cobranca mede o DADO, que e o que a cena le, e varre o catalogo inteiro
+## em vez de citar o Duende: cobranca escrita sobre um caso nomeado fica verde
+## no dia em que alguem renomear o caso.
+func _teste_apoio_nao_chega_como_golpe_de_dano() -> void:
+	print("
+[habilidade que so pendura condicao nao vira golpe de dano]")
+	var so_condicao: Array = []
+	for id: String in TacticalSkillbook.MAGIAS:
+		var d: Dictionary = TacticalSkillbook.MAGIAS[id]
+		if String(d.get("tipo", "")) == "apoio" and String(d.get("condicao", "")) != "" 				and float(d.get("poder", 0.0)) == 0.0:
+			so_condicao.append([id, d])
+	for id2: String in NodeCatalog.habilidades_do_grid():
+		var d2: Dictionary = NodeCatalog.habilidade_do_grid(id2)
+		if String(d2.get("tipo", "")) == "apoio" and String(d2.get("condicao", "")) != "" 				and float(d2.get("poder", 0.0)) == 0.0:
+			so_condicao.append([id2, d2])
+
+	## Guarda contra cobranca vazia: se um dia nao houver habilidade de condicao
+	## pura, as asserçoes abaixo passam sem ter medido nada, e e ESTA linha que
+	## acende em vez de o verde mentir.
+	_ok(not so_condicao.is_empty(),
+		"existem %d habilidades de condicao pura para medir" % so_condicao.size())
+	if so_condicao.is_empty():
+		return
+
+	var sem_marca: Array[String] = []
+	var bateram: Array[String] = []
+	var nao_exercidas: Array[String] = []
+	for par: Array in so_condicao:
+		var id3: String = par[0]
+		var b := TacticsBattle.new()
+		var heroi := UnitFactory.do_personagem("Niwa", 20)
+		var amigo := UnitFactory.do_personagem("Reger", 20)
+		var bicho := UnitFactory.do_inimigo(
+			load("res://data/enemies/Eco_Comum.tres") as EnemyData)
+		b.iniciar("vaelthar", [heroi, amigo], [bicho])
+		b.atual = heroi
+		heroi.iniciar_turno()
+		heroi.mp = 9999.0
+		b.fase = TacticsBattle.Fase.MENU
+		## Tres alvos tentados, e nao um: entre as 18 ha bencao em si mesmo,
+		## bencao no companheiro e maldicao no inimigo, com alcance minimo
+		## diferente. Mirar so na propria casa deixava SEIS sem lancar — e
+		## cobranca que nao lanca a habilidade nao cobra nada dela.
+		var golpes: Array = []
+		for onde: Vector2i in [heroi.cell, amigo.cell, bicho.cell]:
+			golpes = b.usar_habilidade(
+				TacticalSkill.criar(par[1] as Dictionary), onde)
+			if not golpes.is_empty():
+				break
+			## Lancar de novo precisa do turno aberto: `usar_habilidade` marca
+			## `acted`, e a segunda tentativa sairia vazia por isso e nao pelo
+			## alvo — o que faria a cobranca mentir na direcao do verde.
+			heroi.iniciar_turno()
+			heroi.mp = 9999.0
+			b.fase = TacticsBattle.Fase.MENU
+		if golpes.is_empty():
+			nao_exercidas.append(id3)
+			continue
+		for g: TacticalCombat.Golpe in golpes:
+			if not g.apoio or g.condicao == "":
+				sem_marca.append("%s (apoio=%s, condicao=%s)" % [
+					id3, g.apoio, g.condicao])
+			if g.dano > 0.0:
+				bateram.append("%s (dano %.1f)" % [id3, g.dano])
+
+	_ok(nao_exercidas.is_empty(),
+		"e todas foram realmente lancadas%s" % (
+			"" if nao_exercidas.is_empty()
+			else " — sem golpe nenhum: " + ", ".join(nao_exercidas)))
+	_ok(sem_marca.is_empty(),
+		"o golpe diz que foi APOIO e QUAL condicao pendurou%s" % (
+			"" if sem_marca.is_empty() else " — mudos: " + ", ".join(sem_marca)))
+	_ok(bateram.is_empty(),
+		"e nenhuma delas leva dano junto%s" % (
+			"" if bateram.is_empty() else " — bateram: " + ", ".join(bateram)))

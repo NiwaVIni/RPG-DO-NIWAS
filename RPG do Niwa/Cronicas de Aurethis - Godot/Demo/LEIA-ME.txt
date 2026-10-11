@@ -1,0 +1,42 @@
+DEMO — como testar o progresso
+Pedido do cliente, 11/10/2026.
+
+O QUE É ESTA PASTA
+
+Um único arquivo: DEMO.bat. Clique duas vezes e escolha um número.
+
+Ele mostra SÓ o ciclo atual — o que acabou de ficar pronto — e é reescrito a
+cada ciclo fechado. O que saiu do ciclo anterior sai daqui.
+
+POR QUE ELE NÃO É O TESTAR.bat
+
+    TESTES\TESTAR.bat   o catálogo inteiro, que só cresce. Tudo que já foi
+                        ajustado desde setembro, 23 opções e subindo.
+    Demo\DEMO.bat       só o ciclo atual, curto, para você ver o progresso
+                        sem procurar o que é novo no meio do que é velho.
+
+Os dois continuam existindo. Para conferir uma coisa antiga, o TESTAR; para
+ver o que avançou agora, este.
+
+A REGRA DE QUEM ESCREVE
+
+1. Só entra aqui o que está FECHADO e conferido — nunca o que ainda está
+   sendo medido. Demo com coisa pela metade faz você perder tempo procurando
+   um defeito que é só trabalho inacabado.
+
+2. Toda opção traz O QUE MUDOU e O QUE CONFERIR, com o que era antes escrito
+   junto. Sem isso você não tem como saber se o que está vendo é o conserto.
+
+3. Toda opção traz também O QUE AINDA NÃO É VERDADE, quando a entrega é
+   parcial. O mar do Valeclaro fecha; os outros três mapas não. Isso é dito
+   na tela, não escondido.
+
+4. A última opção do menu é sempre o que NÃO está na demo — o que está em
+   medição e o que espera decisão sua. Para você não procurar o que ainda não
+   existe.
+
+5. O arquivo .bat não leva acento. O cmd do Windows com chcp 65001 não é
+   confiável com acento em `echo` nem em argumento; este LEIA-ME leva, porque
+   é lido no editor.
+
+CICLO ATUAL: 10 e 11 de outubro de 2026

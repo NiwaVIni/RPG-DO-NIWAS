@@ -59,6 +59,8 @@ func _ready() -> void:
 	_teste_o_inimigo_escala_pela_regiao()
 	_teste_a_regua_mede_a_lista_de_combate()
 	_teste_toda_masmorra_e_povoada_na_faixa()
+	_teste_toda_regiao_tem_de_onde_sortear_bicho()
+	_teste_todo_papel_tem_habilidade_declarada()
 	_teste_o_chefe_tem_segundo_ato()
 	_teste_o_elite_conjura()
 	_teste_todo_bicho_responde_sobre_item()
@@ -875,6 +877,81 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 			medidos, lugares])
 
 
+## TODA REGIÃO DECLARADA TEM DE ONDE SORTEAR BICHO.
+##
+## Esta cobrança nasce VERMELHA de propósito, e o número dela é o defeito:
+## **20 das 25 regiões não têm bicho nenhum de onde sortear.** Só as cinco
+## masmorras têm lista. Fora delas, `TacticsScene._grupo_inimigo()` cai num
+## quinteto fixo escrito no código — os mesmos cinco bichos em toda região e em
+## todo trecho do jogo.
+##
+## POR QUE ELA EXISTE, e por que é cobrança e não aviso: o vizinho de cima,
+## `_teste_toda_masmorra_e_povoada_na_faixa`, faz `continue` quando o lugar não
+## tem bichos. Ou seja região sem roster era **pulada em silêncio** pela única
+## cobrança que olhava colocação, e passava por verde. Em 10/10/2026 isso custou
+## um dia inteiro de calibração de dano: o balanço foi afinado três vezes contra
+## elencos que o jogador não encontra — primeiro fichas órfãs, depois masmorras
+## reais, e no fim descobriu-se que não existe colocação por região nenhuma.
+## Quatro dos defeitos daquele dia foram instrumento falhando calado e passando
+## por verde, e **aviso é exatamente o mecanismo que falhou**: aviso espera
+## alguém notar, cobrança reprova.
+##
+## O que ela NÃO cobra, de propósito: se o roster é bom, se cabe na faixa (isso é
+## do vizinho de cima), ou se o sorteio é variado. Só cobra que **existe de onde
+## sortear**. Uma cobrança que pergunta uma coisa só é uma cobrança que se sabe
+## ler quando reprova.
+##
+## LÊ A `Povoamento`, QUE É O QUE A BATALHA LÊ — e isso é metade da cobrança.
+##
+## A primeira versão desta linha (10/10/2026) lia `Escalonamento` mais as
+## colocações do `Vilas`, porque era o único lugar onde roster existia, e
+## reprovava com 20 das 25 regiões secas. Quando a fonte nasceu, apontá-la para
+## cá deixou de ser arrumação e passou a ser obrigação: **cobrança que continua
+## lendo a fonte velha reprova com o mundo já consertado.** É o mesmo defeito de
+## ler `habilidade_de` quando o campo usa `habilidades_de` — a régua tem de ler
+## por onde o jogo lê, e `TacticsScene._grupo_inimigo` lê a `Povoamento`.
+func _teste_toda_regiao_tem_de_onde_sortear_bicho() -> void:
+	print("
+[toda região declarada tem de onde sortear bicho]")
+	var secas: Array[String] = []
+	var regioes := 0
+	var menor := 9999
+	var total := 0
+	for regiao: String in Povoamento.regioes():
+		regioes += 1
+		var lista: Array = Povoamento.lista_de(regiao)
+		if lista.is_empty():
+			secas.append(regiao)
+			continue
+		menor = mini(menor, lista.size())
+		total += lista.size()
+
+	## A mensagem é cortada em cinco nomes: uma reversão que despeja vinte linhas
+	## esconde o número, que é a parte que importa.
+	var amostra: Array[String] = []
+	for i in mini(5, secas.size()):
+		amostra.append(secas[i])
+	_ok(secas.is_empty(), "as %d regiões têm bicho de onde sortear (a mais magra tem %d; %d colocações possíveis somadas)%s" % [
+		regioes, menor if menor < 9999 else 0, total,
+		"" if secas.is_empty() else " — %d SECAS: %s%s" % [
+			secas.size(), ", ".join(amostra),
+			", ..." if secas.size() > 5 else ""]])
+
+	## Guarda contra cobrança vazia. Se a `POR_REGIAO` encolher, a linha de cima
+	## passa sem ter olhado nada — e passaria justamente por não achar região
+	## para cobrar.
+	_ok(regioes >= 20, "e olhou região de verdade (%d declaradas)" % [regioes])
+
+	## E A MAIS MAGRA AINDA DEIXA ESCOLHER. Sem esta linha, uma fonte que
+	## devolvesse UMA ficha por região passaria na primeira: "tem de onde
+	## sortear" seria verdade e "sortear" seria mentira, e o jogador veria o mesmo
+	## bicho em toda luta daquele lugar — que é o defeito do quinteto fixo de
+	## volta com outro nome.
+	_ok(menor < 9999 and menor >= 3,
+		"e a mais magra ainda deixa escolher (%d fichas; o quinteto fixo dava UM encontro possível)" % [
+			menor if menor < 9999 else 0])
+
+
 ## A regra que não se quebra: o inimigo escala pela progressão ESPERADA da
 ## região, nunca por uma cópia do nível do jogador.
 func _teste_o_inimigo_escala_pela_regiao() -> void:
@@ -1672,3 +1749,84 @@ func _teste_o_debuff_sobrevive_a_imunidade() -> void:
 		load("res://data/enemies/Colosso_Elite.tres") as EnemyData).mat
 	_ok(chefe.mat < mat_cheio,
 		"e a conjuração dele caiu na ficha (%.1f contra %.1f)" % [chefe.mat, mat_cheio])
+
+
+## TODO BICHO RECEBE HABILIDADE, E TODO PAPEL NOVO TEM DE SE DECLARAR.
+##
+## **Esta cobrança nasceu VERMELHA por um motivo que vale mais que ela.** Eu a
+## escrevi para nascer verde, como rede, depois de passar o dia convencido de um
+## defeito que não existia — e ela reprovou na primeira corrida, achando um
+## OITAVO papel que a minha contagem não enxergava: `comum`, **18 fichas**.
+##
+## Por que eu não o vi: contei os papéis com `grep "^papel ="` nos `.tres`, e
+## `comum` é o valor PADRÃO de `EnemyData.papel` — ele nunca está escrito em
+## arquivo nenhum. A minha régua contava o que está escrito e o jogo usa o que
+## está em vigor. Terceira vez hoje que a janela que eu escolhi era o problema.
+##
+## E o histórico do engano que veio antes: `POR_PAPEL` tem quatro chaves e as
+## fichas usam oito papéis, do que eu concluí que 38 fichas herdavam habilidade
+## calada. Era falso — existe `MAGIAS_DO_PAPEL`, que cobre `magico`,
+## `mini_chefe` e `chefe`, e são duas tabelas POR DESENHO: a primeira é o ofício
+## que define o bicho, a segunda é a magia que amplia o repertório (o chefe leva
+## as três porque é a batalha inteira; o mini-chefe leva só o estouro porque é o
+## tenente e não o ato final). O erro foi ler `Bestiario.habilidade_de`
+## (singular), que cai em `da_familia`, e tratá-la como o que o bicho usa em
+## campo. Quem monta é `habilidades_de` (plural).
+##
+## Por isso a cobrança principal abaixo pergunta pelo **resultado** e não pela
+## tabela: o bicho recebe habilidade? Essa não tem isenção e não depende de eu
+## saber quantas tabelas existem — que é exatamente o que eu não sabia.
+func _teste_todo_papel_tem_habilidade_declarada() -> void:
+	var papeis := {}
+	var sem_kit: Array[String] = []
+	var fichas := 0
+	for arquivo: String in DirAccess.get_files_at("res://data/enemies"):
+		if not arquivo.ends_with(".tres"):
+			continue
+		var ed := load("res://data/enemies/%s" % arquivo) as EnemyData
+		if ed == null:
+			continue
+		fichas += 1
+		var p := Bestiario.papel_de(ed)
+		if not papeis.has(p):
+			papeis[p] = []
+		papeis[p].append(ed.enemy_name)
+		## Pelo caminho de verdade, o plural, e nao pelo acessorio singular.
+		if Bestiario.habilidades_de(ed).is_empty():
+			sem_kit.append("%s (papel %s)" % [ed.enemy_name, p])
+
+	## A mensagem mostra NO MÁXIMO cinco nomes e conta o resto. A primeira versão
+	## despejou os 83 numa linha quando a reversão a derrubou: falha que inunda o
+	## log esconde as outras falhas da mesma corrida, e quem lê precisa de um
+	## exemplo e de um tamanho, não da lista inteira.
+	var amostra := sem_kit.slice(0, mini(5, sem_kit.size()))
+	_ok(sem_kit.is_empty(),
+		"todo bicho sai da ficha com pelo menos uma habilidade (%d fichas, %d papéis)%s" % [
+			fichas, papeis.size(),
+			"" if sem_kit.is_empty() else " — %d sem nenhuma, entre elas %s" % [
+				sem_kit.size(), ", ".join(PackedStringArray(amostra))]])
+
+	## A SEGUNDA, com a isenção escrita por nome e com o motivo.
+	##
+	## `comum` não tem entrada nas duas tabelas e NÃO é defeito: bicho comum é
+	## justamente o que leva a habilidade da família, e `da_familia` é o galho
+	## certo para ele. A isenção fica por nome, e não por "se não achar, deixa
+	## passar" — assim um papel inventado em dezembro ainda reprova aqui.
+	const ISENTO := "comum"
+	var orfaos: Array[String] = []
+	for p: String in papeis:
+		if p == ISENTO:
+			continue
+		if not TacticalSkillbook.POR_PAPEL.has(p) and not TacticalSkillbook.MAGIAS_DO_PAPEL.has(p):
+			orfaos.append("%s (%d fichas, p.ex. %s)" % [
+				p, papeis[p].size(), papeis[p][0]])
+
+	_ok(orfaos.is_empty(),
+		"e todo papel fora de '%s' se declara numa das duas tabelas (%s)%s" % [
+			ISENTO, ", ".join(PackedStringArray(papeis.keys())),
+			"" if orfaos.is_empty() else " — sem entrada em nenhuma: %s" % ", ".join(PackedStringArray(orfaos))])
+
+	## GUARDA DE VACUIDADE: sem ela, uma pasta vazia ou um `papel_de` devolvendo
+	## string vazia fariam as duas passarem sem conferir nada.
+	_ok(papeis.size() >= 5 and fichas >= 40,
+		"e conferiu de verdade (%d fichas, %d papéis distintos)" % [fichas, papeis.size()])

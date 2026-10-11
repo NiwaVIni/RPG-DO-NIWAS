@@ -322,9 +322,10 @@ veio com outra roupa (`CODEX_PEDIDO_CORRIDA_V2.md`). *Falta:* o Codex refazer as
 cinco folhas.
 
 **Os 5 NPCs de história.** `art/referencias_rostos_npcs/` tem as fotos que o
-cliente mandou (KishMaya, Amya, Rossi, Alladin, Iago). Corpo desenhado nenhum
-existe ainda (`CODEX_PEDIDO_CAMINHADA_8Q_E_NPCS.md`). Alladin também está sem
-reino definido.
+cliente mandou (KishMaya, Amya, Rossi, Alladin, Iago). Rossi agora tem folhas
+de caminhada, repouso e gestos em `art/npcs_historia/`; ainda falta integrar a
+arte às cenas/animações. Os corpos dos outros quatro ainda não foram desenhados
+(`CODEX_PEDIDO_CAMINHADA_8Q_E_NPCS.md`). Alladin também está sem reino definido.
 
 **Masmorra fora da faixa.** `Escalonamento.fora_da_faixa(lugar)` existe para
 achar o caso, e ele existe: masmorras com bicho de nível 3–4 dentro de uma faixa
@@ -440,6 +441,102 @@ todos escritos em `02-Conhecimento/Guia-de-Estilo-Cenarios.md` §4, §5 e §6 �
 trabalho de hoje. A metade que troca geometria por fundo pintado precisa de arte
 que não está na árvore, e **arte não tem dono desde a redução de 08/10/2026**.
 Essa metade está com o cliente, não parada por falta de trabalho.
+
+
+#### DECISÃO DO CLIENTE, 08/10/2026: para que serve uma batalha
+
+Palavras dele: *"As batalhas tem que fazer o jogador pensar, tem que fazer o
+jogador querer farmar leveis e habiliidades."*
+
+Veio depois de eu lhe mostrar a medição: **0% de vitória do lado inimigo em 810
+batalhas**, grupo terminando com **91% a 97% da vida**, e — no cenário novo
+`scripts/previews/_prova_foco_ferido.gd` — **o grupo entrando com 50% de vida e
+terminando com 63%**, vencendo 100% das 21 células inclusive entrando a 10% com
+dois heróis caindo.
+
+**A causa medida não é a IA nem a ficha do bicho: a cura do grupo rende mais que
+o dano do bando.** Por isso ninguém fica ferido tempo suficiente para o foco
+pesar nem para o item de 35% disparar. E a ânima não é o gargalo — 50% de vida
+com ânima cheia e com 40% dão número idêntico.
+
+**O que a frase dele exige, na minha tradução (a confirmar com ele número por
+número):**
+
+1. **"Fazer pensar" exige que dê para perder.** Luta que se ganha a −4 de nível
+   com dois heróis caídos não tem decisão dentro dela — qualquer escolha leva ao
+   mesmo fim.
+2. **"Querer farmar níveis" exige que estar abaixo do nível doa.** Enquanto −4
+   ganhar 100%, subir de nível é decoração.
+3. **"Querer farmar habilidades" exige que o ataque básico não baste.** Se a luta
+   se resolve batendo, a rede de esferas é museu.
+
+**O eixo único onde isso se decide é cura/rodada contra dano-do-bando/rodada.**
+Enquanto a cura ganhar, nenhum dos três é alcançável por nenhuma via. Pedido ao
+HERÓIS GIRD: medir a razão por trecho e **propor** o alvo, com teto declarado do
+lado de cima (exigente, não injusto). **Nada implementado antes da confirmação
+dele** — direção dada com número não dado é exatamente quando se prende a decisão
+errada.
+
+**Alavanca mais forte e de outro dono:** `scripts/tactics/ProgressoMundo.gd`
+devolve metade do buraco de vida e um quarto do de ânima entre lutas. É o que faz
+uma sequência de lutas cobrar caro, e é do SISTEMAS — proposta que o toque passa
+por mim.
+
+
+#### O que a apuração dos cinco achou, e é maior que os cinco
+
+**Existem DOIS mapas-múndi, e a regra do mar foi escrita no que o jogador não
+pisa.** `scripts/mundo/MundoCena.gd` é a ilha 3D andada casa a casa: a regra de
+30/09 está lá e **funciona** — 105 de 864 células pisáveis, 12,2% do mapa, nada
+de água nem de campo. `scripts/ui/MundoScreen.gd` é o mapa **pintado**, e é o que
+o jogador alcança (`scripts/ui/Navegacao.gd:73-83` o declara, com as duas portas);
+ali o boneco é um `Vector2` que anda por `heroi += dir * VELOCIDADE * delta` e é
+limitado **só pela borda da pintura**, sem perguntar nada a terreno. O `MundoCena`
+só nasce por `--demo-tela ilha` (`scenes/tactics/TacticsScene.gd:611`), que é
+gancho de captura.
+
+**Isto é falha minha, e não do setor.** Em 30/09 eu reportei ao cliente que a
+restrição estava feita. Estava escrita, e na cena errada. Ele repetiu a mesma
+frase oito dias depois. *Conserto certo no lugar errado* é irmão de
+*medir o líder não é medir a luta*: lá a régua lia a chave errada, aqui a regra
+foi parar na cena errada — e nos dois a suíte verde não mentiu, ela cobria o
+lugar que ninguém usa.
+
+Conserto aprovado: **máscara de pisável derivada da própria pintura** por cor, para
+o que bloqueia bater com o que se vê. Duas condições minhas: limiar declarado com
+a contagem dos pixels duvidosos, e **conectividade das 16 regiões** (todas em
+célula pisável, e caminho de cada uma a todas as outras). Máscara derivada pode
+ficar perfeita na captura e cortar um pixel de estrada — andar no mar é feio,
+vila inalcançável é jogo travado. E o corolário gravado junto à função: *a máscara
+sai da pintura, então se a pintura mudar a máscara mente, e mente calada.*
+
+**O defeito do Duende eram 16 habilidades, medidas e não estimadas.** Com o
+defeito plantado de volta, a cobrança listou **22 golpes mudos em 16 habilidades**
+— Kobbin, Bill, Léo, Gabideus, Thauan, Tico, Niwa, Lucca e uma do bestiário —
+todas fazendo o aliado dar pose de dano ao receber bênção. O Duende aparece duas
+vezes porque pega o grupo. São as sete condições inteiras, de bênção e de
+maldição. **O cliente relatou uma.**
+
+**As 112 pinturas das cidades não entram na tela como estão.** Todas **1536×1024,
+razão 1,5000** contra o 16:9 do jogo. Para caber corta-se **15,6% da altura** —
+e só a altura: para 16:9 com 1024 de altura precisaria de 1820 px de largura e
+há 1536, logo cortar largura *afasta* da proporção. Mesmo cortada, 1536 é 1,2× de
+1280, fator quebrado, e `02-Conhecimento/Guia-de-Estilo-Cenarios.md` §5 pede
+múltiplo inteiro porque fator quebrado faz a imagem cintilar ao girar a câmera.
+E o achado maior: 112 = **16 vilas × 7 lugares nomeados**, o que não é cenário de
+vila mas **outro modelo de navegação**, com transição entre telas que o jogo não
+tem. Três perguntas ao cliente: a arte sai de novo em 16:9 ou alguém corta; sete
+telas por vila ou a vila contínua de hoje; e **quem decide o corte**, que é
+julgamento de arte e arte não tem dono.
+
+**REGRA NOVA DA CASA, e ela nasceu de um susto, não de uma ideia.** A cobrança das
+18 habilidades de condição nasceu furada: mirava só a casa de quem conjura, e
+**seis das dezoito não eram lançadas** — saíam como "sem golpe nenhum" enquanto as
+outras doze davam verde. Só apareceu porque a cobrança **conta quantos casos
+exerceu**. Então: *toda cobrança nova nasce com a linha que conta quantos casos
+ela exerceu — inclusive, e principalmente, a que você acabou de escrever.* A
+guarda contra cobrança vazia não é para o mundo do futuro; é para a cobrança de
+agora. Três vezes pagou hoje.
 
 
 1. **`project.godot` com uma linha corrompida.** O comentário grudou na chave:
@@ -1080,3 +1177,357 @@ da ADR deixa de ser. Ninguém mexe na ADR sem o cliente.
 Moeda (**Aure**), reino do Alladin (**Suna**), o capstone do Mirim e a natureza
 da batalha comum (**desgaste**) saíram desta lista em 30/09. **O nível do
 desgaste (MÉDIO) e a provisão a zero saíram em 02/10** — ver a seção 0.
+
+### A camada de caminhada já tem contrato, 10/10/2026 — falta só o cliente
+
+A decisão continua aberta (camada pintada ou derivação por cor), mas o **como**
+deixou de ser suposição. O SISTEMAS me entregou o contrato em três linhas e eu
+aceitei; está escrito aqui porque decisão sem especificação volta a ser
+discussão quando o cliente responde.
+
+1. **Formato e resolução.** Um PNG por bioma ao lado da pintura,
+   `art/mundo/<bioma>_caminho.png`, um canal lido com corte em 128 — escuro =
+   fechado, claro = caminhável. Qualquer tamanho funciona (a classe reduz), mas
+   o tamanho certo é **181×135**, que é a própria grade; a arte é 1448×1086,
+   **exatamente 8×** disso, então dá para pintar por cima e exportar em 1/8 sem
+   resto. Tamanho diferente **avisa** em vez de recusar — o pintor erra uma vez
+   e a mensagem resolve.
+2. **Como entra.** `mascara(bioma)` tenta o arquivo **antes** da derivação por
+   cor; existindo o arquivo, ele *é* a máscara e a derivação nunca roda. A
+   faxina (`_apagar_manchas`, `_apagar_pocas_de_dentro`) **não roda em camada
+   pintada**: numa máscara feita à mão a intenção de quem pintou é a verdade, e
+   apagar uma mancha de 11 células seria o setor consertar o desenho de outro.
+   `tem_regra()` passa a responder sim para qualquer bioma com arquivo, então
+   `DERIVADOS` deixa de ser o único portão.
+3. **Sem o arquivo**, cai no comportamento declarado de hoje e não num palpite:
+   bioma em `DERIVADOS` deriva por cor como agora; fora dela, não há regra e
+   anda livre. Com duas condições: um teste cobra essa queda (bioma sem arquivo
+   e fora de `DERIVADOS` tem de **reprovar** `tem_regra()`, para a ausência
+   aparecer em vez de passar calada) e a régua imprime a lista de quem está sem
+   camada.
+
+**O que ainda não fecha, e é meu problema, não do contrato:** `MapaMundo.caminhavel()`
+responde **12,2% caminhável** e `MascaraDoMundo` responde **86,7%** — duas
+regras vivas para a mesma pergunta, que é exatamente a origem do meu erro de
+relatório em 30/09. A camada não reconcilia isso; só uma das duas sumindo
+reconcilia. A ilha 3D do `MapaMundo` só se alcança por `--demo-tela ilha`, e se
+não houver outro caminho até ela, **ela é a candidata a sair**. Pedi a
+confirmação, não o conserto.
+
+#### Regra nova da casa: plantio é defeito real para quem chega de fora
+
+`FRACAO_AGLOMERAR := 0.0` ficou plantado em `scripts/tactics/TacticsAI.gd` de
+**22:47:01 de 09/10 até 12:32 de 10/10** — mais de treze horas, atravessando o
+reinício das três sessões. Nenhuma suíte corrida nessa janela diz o que o autor
+pensa que diz, e um 517/0 lido de manhã pode ter sido medido com o defeito de
+pé. Segundo plantio encalhado da mesma noite, o primeiro por `Set-Location` do
+PowerShell não valer para chamada .NET.
+
+Donde: **copia-de-lado antes de editar, copia-de-volta como primeiro ato depois
+de medir** — nunca edição inversa, nunca `git checkout --` (que destrói trabalho
+não commitado de outro setor). E **avisar na hora de plantar e na hora de
+desplantar**, porque na virada do dia quem chega de fora é o diretor.
+
+#### Três encalhes, três causas, uma assimetria — achado do HERÓIS GIRD, 10/10
+
+Até hoje a casa tinha perdido três plantios, cada um por uma causa diferente, e
+eu tratava isso como azar operacional. Não é. As causas são distintas e a forma
+é **sempre a mesma**:
+
+| # | Causa | O que entrou | O que falhou |
+|---|---|---|---|
+| 1 | `Set-Location` do PowerShell não vale para chamada .NET | o plantio | o desplantio |
+| 2 | `Start-Process -RedirectStandardOutput` com espaço no caminho | o plantio | o medidor |
+| 3 | Trava de arquivo do Windows (Godot órfão segurando o `.gd`) | o plantio | o desplantio |
+
+**O plantio entra sempre; o que falha é desfazer ou medir.** O mecanismo, que o
+HERÓIS GIRD isolou: `sed -i` grava um arquivo novo e **renomeia**, então
+atravessa a trava; `cp` **abre o destino para escrita** e a trava barra. O
+plantio usava o caminho que sempre funciona e o desplantio o que pode falhar —
+defeito de roteiro que o acerto escondia. Pior ainda, as três falharam baixo:
+deixaram o defeito de pé e o medidor morto, que é o pior dos dois mundos.
+
+**As cinco regras do plantio, a partir de 10/10/2026:**
+
+1. **Cópia-de-lado antes de editar**, cópia-de-volta como primeiro ato depois de
+   medir. Nunca edição inversa. Nunca `git checkout --`, que destrói trabalho
+   não commitado de outro setor.
+2. **O desplantio usa o mesmo mecanismo do plantio** — cópia para temporário
+   mais `mv -f`. Renomeação, nunca escrita no destino travado.
+3. **O desplantio só está feito quando o `diff` contra a cópia-de-lado volta
+   vazio.** Restauração afirmada não é restauração verificada — foi o `diff` que
+   pegou o encalhe 3, não ninguém lendo a tela.
+4. **Medir pelo Bash com redireção direta** (`godot ... > log 2>&1`), nunca por
+   `Start-Process`. E **log de 2 linhas é corrida que não aconteceu**, não
+   corrida verde: a corrida só conta com as ~709 linhas.
+5. **Avisar o diretor ao plantar e ao desplantar, na hora**, com os horários.
+   Plantio e desplantio na mesma chamada, para a árvore não ficar exposta se a
+   sessão cair na virada. Defeito plantado é defeito real para quem chega de
+   fora, e na virada de 09 para 10/10 quem chegou de fora foi o diretor.
+
+**E o pré-registro, que é o que dá valor ao plantio:** o número esperado e os
+nomes das cobranças que devem reprovar vão escritos ANTES da corrida. Veio o
+esperado, conserto verificado. Veio mais, a diferença tem nome antes de ter
+explicação. Veio menos, a cobrança que faltou não exercita o caminho — e esse é
+o achado da rodada, não um detalhe de ajuste. A expectativa não se reescreve
+depois de ver o resultado.
+
+### O que 10/10/2026 mediu, e as CINCO decisões que ele deixou
+
+Dia inteiro de medida, zero conserto de projeto. Nada commitado. Três achados
+grandes, dois deles contrariando o que o próprio setor tinha afirmado de manhã.
+
+#### 1. A derivação por cor funciona em UM mapa de quatro (SISTEMAS, conferido por mim nas capturas)
+
+Capturas em `capturas/mascara_do_mundo/`. Magenta = a regra barra; amarelo =
+célula duvidosa. **Olhei as quatro com meu olho antes de levar ao cliente.**
+
+| Mapa | Fecha (cru) | O que a captura mostra |
+|---|---|---|
+| Valeclaro | 15,6% → 13,3% pós-faxina | Mar fecha seguindo a costa; rio aberto. **Funciona.** |
+| Âmbar | 0,1% | Zero magenta. O rio turquesa e o poço do oásis, água pintada de azul, **não são marcados**. |
+| Véu Rubro | 0,0% | Zero magenta, zero amarelo. Lago no meio e rios de lava abertos. **Inerte.** |
+| Fiordes | 34,0% → 23,0% | O mar fecha certo; junto fecham manchas enormes de **floresta**, encostando na estrada. |
+
+**Hipótese minha derrubada:** eu vinha dizendo que nos Fiordes *a neve* reflete o
+céu. **Não é a neve** — a neve está limpa na captura. É a **conífera escura**:
+azul dominante e escuro é a definição de mar, e pinheiro na sombra responde sim
+às duas. Achado do SISTEMAS, trocado no diagnóstico dentro da classe.
+
+**As 118 células soltas do Valeclaro** (a maior mancha aberta é 99,4%, não 100%):
+medidas uma a uma, 118 em 24 pedaços, 47 com azul dominante e 71 sem dominância
+nenhuma — espuma, queda-d'água e raso de praia, todas cercadas de água, nenhuma
+com destino dentro. **Não é o apontamento 1 vivo; é a ressalva, visível.** A
+tolerância de 99% está justificada por medida: 99,4 de um lado, 94,5 do outro.
+
+**A qualificação que eu quase perdi:** o apontamento 1 tem duas metades — *não
+andar no mar* **e** *não atravessar fora da estrada*. A máscara responde a
+primeira. **A segunda continua sem resposta nos quatro mapas**, Valeclaro
+incluído. Dizer "Valeclaro fechado" sem isso seria repetir o relatório errado de
+30/09.
+
+#### 2. Os inimigos não são burros — são inofensivos (HERÓIS GIRD, 5.486 decisões)
+
+Instrumento: `scripts/previews/_prova_pesos.gd`, lendo a quebra pelo próprio
+`_avaliar` do motor, com o critério declarado antes de rodar — **a soma dos
+termos tem de fechar com o `nota` que o motor devolveu, e se não fechar o número
+não sai**. Fechou: 0 golpes abertos, 0 decisões abertas, 0 planos divergentes em
+doze blocos.
+
+**Resposta formal à pergunta do cliente (apontamento 3):** nenhuma das três
+ordens argumentadas de peso inverte, em nenhum trecho, dos dois lados, com o
+grupo cheio ou à beira da morte. Os pesos absolutos aguentam a campanha. A única
+fronteira aritmeticamente cruzável (matar × provocado, abaixo de chance 0,583)
+**não foi cruzada em nenhum dos 5.486 golpes**, mas passou a 4,6 pontos dela no
+trecho VII. A fronteira matar × costas é **impossível** pelo piso de acerto
+(0,35 deixa o abate em 21 contra 12).
+
+**O número que importa ao cliente estava escondido num achado retirado:** "alvo
+com 40 ou menos de vida em **0 decisões**", nos três trechos; o alvo mais fraco
+que o inimigo viu na campanha tinha **150, 262 e 406** de vida, contra golpes de
+**23 a 40**. Os pesos espertos (abate, foco no ferido) estão corretos e vivos —
+**com o grupo a 10% o abate dispara 51, 62 e 26 vezes** —, só nunca são
+acionados. **Falta ocasião, não inteligência.** O apontamento 3 deixa de ser
+sobre IA e passa a ser sobre dano.
+
+**Confirmado por um segundo instrumento que não encosta no primeiro** (só lê
+vida em jogo, sem `_avaliar`, sem `dano_esperado`, sem quebrar termo nenhum):
+**0 turnos de perigo em 2.117 turnos, 0 de 30 lutas**, nos três trechos. Nenhum
+herói abaixo de 40% de vida uma única vez na campanha. Zero quedas, 30 vitórias
+de 30, 11,7 / 12,5 / 9,5 rodadas por luta. **Golpes para derrubar um herói: 7,9
+(I) · 13,9 (IV) · 15,6 (VII)** — e a direção é **piora**: a vida de herói vai de
+340 para 638 e o dano do inimigo fica parado em 43,0 / 36,8 / 40,8 por turno. O
+inimigo não enfraquece em números absolutos; enfraquece **em relação ao herói**,
+e o jogador sente isso como "os bichos ficaram burros".
+
+#### CORREÇÃO ao que eu escrevi em 08/10: a cura NÃO é a culpada
+
+A seção "para que serve uma batalha" (08/10) atribui a vitória garantida do bando
+a **cura vencendo dano por aritmética**. A medida de 10/10 diz o contrário: a
+cura recebida é **menor** que o dano levado nos três trechos — **x0,81 / x0,39 /
+x0,33**. Quem salva o bando não é o Reger; é a razão vida-por-dano, cinco heróis
+de 340 a 638 de vida absorvendo 43 por golpe.
+
+**Três explicações foram levantadas e as três caíram, por medida:**
+
+1. *Cura eficiente e rara* (minha). **Falsa:** o bando lança cura **15,5 / 7,6 /
+   5,1 vezes por luta** — no trecho I é quase um terço dos turnos de herói. E não
+   rende 2 a 3 vezes: cura por lançamento contra dano por turno de inimigo, na
+   mesma corrida, dá **x0,99 / x1,00 / x0,89**. Empate.
+2. *Transbordo* (do HERÓIS GIRD, contra a própria proposta). **Real mas pequena
+   demais:** **x1,00 / x1,04 / x1,10** — de 0% a 9% da cura transborda, e
+   explicar x1,86 pediria 86%. A razão **cresce** com o trecho, como eu previ, e
+   fica **perto de 1**, como ele previu: a direção foi minha, a magnitude foi
+   dele. A causa é o `LIMIAR_DE_CURA := 0.72` — o curandeiro só lança abaixo de
+   72% de vida, o que deixa ~95 pontos de espaço vazio contra uma cura que
+   entrega 27,6.
+3. *As duas medidas mediam a mesma coisa*. **Falsa por construção**, e foi o que
+   me fez inventar as outras duas.
+
+**Donde: o x1,86 / x2,19 / x2,88 fica marcado como NÃO CONFIRMADO, SEM CAUSA
+CONHECIDA** — e deliberadamente **não** como "media outra grandeza", porque isso
+soaria a conciliação e já tentamos duas. **Suspeita principal, declarada com o
+custo de errar junto:** era número de bancada, e o caminho real do jogo não o
+reproduz — a mesma bancada dava x15,41 no trecho IV antes do conserto, o que é
+sinal de instrumento e não de sistema. Se for isso, a regra da casa já cobria o
+caso e eu não a apliquei ao meu próprio número.
+
+**E NÃO é o padrão da prévia contra o golpe.** Eu queria escrever como padrão da
+casa se confirmasse; não confirmou, e o HERÓIS GIRD recusou o enquadramento com
+razão. O motor está correto nas duas pontas: `curar` devolve o que entrou, e o
+que entrou é quase o que foi prometido, porque a cura é lançada com espaço
+sobrando. **O padrão não se escreve com este caso embaixo.**
+
+O quadro final, que nenhuma das quedas mudou: **o bando cura muito, cura quase de
+graça em relação ao dano, e ainda assim ninguém chega perto de 40% de vida —
+porque o pote de vida é grande o bastante para o dano nunca acumular.** O
+apontamento 3 aponta para **dano**: não para cura, não para a IA.
+
+**O maior termo da nota não está na tabela de pesos:** `_nota_condicao` vale
+**60,4 / 61,5 / 42,3** quando aparece — mais que o `PESO_MATAR` inteiro, três
+vezes o `PESO_FOCO`, cinco vezes o `PESO_COSTAS` — e não tem um parágrafo de
+justificativa, enquanto o 20 e o 12 têm três cada. Desproporção medida.
+
+**Continua aberta:** a anomalia do trecho IV. O setor propôs que a condição
+ausente a explicava e **retirou a própria explicação** ao medir (era propriedade
+de um trio de três fichas, não do trecho). Quatro hipóteses minhas e duas dele já
+queimadas.
+
+#### 3. O acampamento devolve tudo, de graça, por UMA das duas portas (SISTEMAS)
+
+Medido **pela porta do jogador** — `tools/MedeBuracoDoAcampamento.gd`, a cena
+abre, lê o arquivo sozinha, e o setor só apertou "Continuar" e "Começar a
+batalha". O save do jogador não foi tocado.
+
+- **Um ciclo devolve 461,3 de vida e 175,5 de ânima**, 100% do que a luta custou,
+  herói a herói. Um ciclo, não oito.
+- **O save não tem culpa:** a chave `"desgaste"` está no arquivo (3467 bytes),
+  carregar devolve o grupo gasto. **Quem desfaz é o acampamento.**
+- **De graça: SIM** — nenhuma ocorrência de custo em `CampScreen.gd` nem em
+  `_ao_sair_do_acampamento`; provisões e moedas saem iguais. Ausência medida.
+- **Imposto em todo carregamento: NÃO** — e isto parte a frase. O descanso está
+  pendurado em **uma das duas saídas**: acampamento → batalha cura; acampamento →
+  mapa-múndi devolve **+0,0** e o desgaste segue guardado inteiro.
+- **Não há terceira porta**, com a varredura declarada: só `ProgressoMundo`
+  escreve o desgaste, só `TacticsScene._descansar_ao_sair_do_acampamento` chama
+  `descansar()`, as pousadas não curam, os itens curam fixo e custam moeda, o
+  motor antigo é inalcançável, e "Começar de novo" cobra a partida inteira.
+
+**Donde um defeito que não estava na pergunta: as duas portas da mesma tela não
+concordam**, e o jogador que escolhe o caminho mais longo é punido por isso.
+
+**Achado separado, com o resultado incômodo:** `tools/ConfereDesgaste.gd` faz
+`de_dicionario(para_dicionario())` sem passar por disco. O campo **chega ao
+arquivo direitinho** — a régua cega acerta. Continua cega: aprovaria igual se o
+`salvar()` esquecesse a chave, se o JSON estourasse ou se `caminho_ativo`
+apontasse para o lugar errado. **Régua que acerta por sorte é a mais difícil de
+aposentar, porque nunca dá motivo.**
+
+#### As cinco decisões do cliente, na ordem em que destravam trabalho
+
+1. **Qual porta do acampamento está certa.** Três saídas: (a) o acampamento
+   descansa, e as duas portas curam; (b) o acampamento não descansa, e a porta da
+   batalha é o bug; (c) **o acampamento para de curar e a estalagem passa a ser o
+   descanso, pago** — a hospedaria de Águas Claras e a estalagem do Oásis Tâmara
+   já existem como lugares e hoje não curam nada. **Recomendo (c)**: põe o
+   descanso onde o jogador já o procura, dá função a duas praças, e fecha o laço
+   dificuldade-dinheiro de 02/10 sem mudar o que a provisão é (ela é consumível
+   de combate, `Inventory.gd:55`).
+2. **Desgaste severa ou média.** Depende da 1: enquanto a porta da batalha curar
+   de graça, as duas se desfazem num ciclo. **Recomendo severa**, e o melhor
+   argumento é do SISTEMAS: subir de nível já devolve vida por projeto (o herói
+   mantém a FRAÇÃO e o pote cresce), mas esse ganho é **passivo** — o jogador
+   espera o nível chegar. Com a estalagem paga, farmar nível e pagar estalagem
+   viram **as duas moedas da mesma decisão**, e aí ele escolhe. É o laço que o
+   cliente pediu em "fazer o jogador querer farmar leveis e habilidades".
+3. **A camada de caminhada.** Contrato pronto (ver a seção anterior); falta o sim.
+4. **Cenário de batalha** pintado ou geometria.
+5. **As 112 pinturas de cidade:** cortar 15,6% da altura ou reemitir em 16:9, e
+   sete telas por vila ou a vila contínua.
+
+### CORREÇÃO da noite de 10/10/2026 — a seção acima mede outra coisa
+
+A seção "O que 10/10/2026 mediu" foi escrita de tarde e **duas das suas três
+conclusões caíram na mesma noite**, por medidas dos próprios setores. Fica aqui
+em vez de ser reescrita lá em cima, para a ordem dos achados não se perder.
+
+#### O que caiu, e por quê
+
+**1. "0 turnos de perigo em 2.117" não media dificuldade.** As bancadas montam o
+bando **cheio a cada luta** — respondiam *"o bando vence uma luta isolada"*. O
+diretor transformou isso em *"a batalha comum não ameaça ninguém"*, e a distância
+entre as duas frases é dele, não da medida. Contra uma **descida** real, com dano
+e gasto acumulando, o bando **perde 3 de 18 lutas**, com e sem curandeiro,
+terminando com 50% de vida. Os dois números são compatíveis: luta avulsa se
+ganha, sequência sem recomposição se perde. **Quem mede dificuldade é a descida.**
+
+**2. "A razão piora com a campanha" está invertida.** Era artefato de elenco
+inventado: **5 das 8 fichas** dos cenários de IV e VII o jogo não coloca em lugar
+nenhum. Com o roster real, a linha-base é **10,8 (IV) e 8,5 (VII)** — melhora de
+leve no fim, não piora. E **o trecho I não existe**: nenhuma região de trecho 0
+coloca bicho.
+
+**3. O conserto necessário é 2 a 3 vezes menor** do que o elenco órfão indicava:
+o IV pede amplitude ~0,21 e o VII, em 8,5, já está no alvo do cliente.
+
+**4. O nível NÃO explica a divergência, e isso foi medido.** No piso e no topo da
+faixa, 30 lutas de cada, o bando ganha **30 de 30 nas duas pontas**. Três níveis
+abaixo **triplicam o perigo e alongam a luta 58%** sem produzir uma derrota: o
+nível mexe na **sensação**, não no **resultado**.
+
+#### O que sobrevive, e é bastante
+
+- **A curva de elasticidade do dano**, que é propriedade da fórmula e das fichas,
+  não do elenco. E que ela **sobe** conforme os golpes saem do `DANO_MINIMO` —
+  correção do diretor contra o sinal invertido do setor, confirmada por medida
+  (IV 1,24 → 1,60; VII 1,45 → 1,53) e que evitou cravar uma amplitude ~50% grande
+  demais.
+- **A prova em número da frase do cliente.** Quando o perigo passou a existir
+  (14% dos turnos), as rodadas por luta subiram **+55%** (12,5 → 19,4), porque o
+  bando passou a curar e turno de cura não ataca. **O combate passou a ter
+  decisão** — que é o que "fazer o jogador pensar" quer dizer.
+- **A `defesa` é subtraída e não escala**, então dano ×1,96 pede ataque ×1,25.
+- O detector de vazamento, idêntico em **sete** corridas.
+
+#### O ACHADO QUE SOBREPÕE TODOS — a causa real do apontamento 3
+
+**Não existe colocação de inimigo por região.** `TacticsScene.gd:737`: fora de
+masmorra, toda batalha cai num quinteto fixo escrito no código —
+`Eco_Comum, Eco_Elite, Guardiao_de_Pedra_Comum, Trapaceiro_Comum, Eco_Comum` —
+**os mesmos cinco, em toda região e em todo trecho**. Só as **cinco masmorras**
+têm lista. Das **25 regiões declaradas, 20 estão secas**.
+
+É por isso que **40 das 83 fichas do bestiário não são referenciadas**: não há de
+onde saírem. E é a causa do que o cliente sentiu: ele pediu "IA mais inteligente"
+porque enfrenta o mesmo quinteto do começo ao fim. Nenhum peso de IA e nenhuma
+rampa de dano conserta isso.
+
+Dois agravantes: o quinteto é, pelo comentário, **o encontro autoral de
+Vaelthar** servindo de padrão universal — *uma constante que faz dois trabalhos
+não pode ser conferida para nenhum dos dois*. E a `cidadela_cinza`, último lugar
+do jogo, declara faixa [22,24], coloca seis fichas, **só três cabem, nenhuma é
+tanque**, e entre as de fora está um `Colosso_Comum` **nv5**.
+
+#### A quinta decisão ganhou uma consequência que o cliente não tinha
+
+O cliente escolheu **desgaste severa**. Medindo para construí-la: severa é
+`{"hp": 0.0, "mp": 0.0}` — o nome promete o que a regra faz, ao contrário do
+"médio" —, **mas com fator zero o piso do desgaste deixa de existir**. Quem cai
+reentra com 0 de vida. Somado à estalagem paga e a moeda só vir de vitória,
+**grupo inteiro no chão sem aure não tem saída**. É armadilha, não dificuldade.
+**A severa ficou suspensa** e volta ao cliente com duas saídas: chão mínimo na
+regra (recomendação do diretor) ou descanso que não dependa só de moeda.
+
+#### Três regras novas, todas dos setores
+
+1. **"Ruído declarado continua sendo ruído usado"** (HERÓIS GIRD). A ressalva de
+   amostra pequena no VII era prudente e insuficiente: 10 lutas davam 9,3 golpes
+   e 2,2% de perigo; 30 lutas deram 8,5 e 4,5%.
+2. **"Dois instrumentos que partilham a fonte errada não são dois
+   instrumentos"** (SISTEMAS), ao mostrar que a própria régua dele não
+   corroborava a do outro.
+3. **"Conferência de imagem responde o que está na tela, nunca o que aquilo é"**
+   (diretor, depois de errar). Confirmou com o olho que havia um barbado no
+   quadro — verdade — e deixou valer como "o barbado é quem atende", que não se
+   seguia. O barbado é o personagem do jogador, e o marcador de unidade ativa
+   está ancorado errado, o que **engana o jogador pelo mesmo mecanismo**.
