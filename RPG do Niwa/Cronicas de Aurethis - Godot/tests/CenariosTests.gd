@@ -3256,10 +3256,12 @@ func _teste_os_numeros_do_desgaste_que_o_comentario_promete() -> void:
 	u.mp = u.max_mp * 0.4
 	m.guardar_desgaste([u])
 	var d: Dictionary = m.desgaste_de(u.unit_name)
-	_ok(is_equal_approx(snappedf(float(d.get("hp", -1.0)), 0.0001), 0.7),
-		"quem termina com 40%% de VIDA recomeça com 70%% (deu %.4f)" % float(d.get("hp", -1.0)))
-	_ok(is_equal_approx(snappedf(float(d.get("mp", -1.0)), 0.0001), 0.55),
-		"e com 40%% de ÂNIMA recomeça com 55%%, não 70%% (deu %.4f)" % float(d.get("mp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d.get("hp", -1.0)), 0.0001), 0.4),
+		"na SEVERA, quem termina com 40%% de VIDA recomeça com 40%% (deu %.4f)"
+			% float(d.get("hp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d.get("mp", -1.0)), 0.0001), 0.4),
+		"e com 40%% de ÂNIMA recomeça com 40%%: nada volta (deu %.4f)"
+			% float(d.get("mp", -1.0)))
 
 	## O caído, que é a borda que o comentário diz não precisar de regra própria.
 	var caido := UnitFactory.do_personagem("Reger", 20)
@@ -3268,10 +3270,54 @@ func _teste_os_numeros_do_desgaste_que_o_comentario_promete() -> void:
 	var m2 := ProgressoMundo.new()
 	m2.guardar_desgaste([caido])
 	var d2: Dictionary = m2.desgaste_de(caido.unit_name)
-	_ok(is_equal_approx(snappedf(float(d2.get("hp", -1.0)), 0.0001), 0.5),
-		"o caído levanta com metade da vida (deu %.4f)" % float(d2.get("hp", -1.0)))
-	_ok(is_equal_approx(snappedf(float(d2.get("mp", -1.0)), 0.0001), 0.25),
-		"e com um QUARTO da ânima, não metade (deu %.4f)" % float(d2.get("mp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d2.get("hp", -1.0)), 0.0001),
+			ProgressoMundo.PISO_DE_VIDA),
+		"o caído levanta no CHÃO e não em zero (deu %.4f)" % float(d2.get("hp", -1.0)))
+	_ok(is_equal_approx(snappedf(float(d2.get("mp", -1.0)), 0.0001),
+			ProgressoMundo.PISO_DE_ANIMA),
+		"e a ânima dele também (deu %.4f)" % float(d2.get("mp", -1.0)))
+
+	## O CHÃO SÓ SOBE QUEM ESTÁ ABAIXO DELE. Sem esta linha, um chão que
+	## nivelasse todo mundo passaria nas duas de cima — e seria o médio com
+	## outro nome, devolvendo vida a quem terminou bem.
+	var inteiro := UnitFactory.do_personagem("Bill", 20)
+	inteiro.hp = inteiro.max_hp * 0.8
+	inteiro.mp = inteiro.max_mp * 0.8
+	var m3 := ProgressoMundo.new()
+	m3.guardar_desgaste([inteiro])
+	var d3: Dictionary = m3.desgaste_de(inteiro.unit_name)
+	_ok(is_equal_approx(snappedf(float(d3.get("hp", -1.0)), 0.0001), 0.8),
+		"quem terminou em 80%% continua em 80%%: o chão não devolve nada a ele (deu %.4f)"
+			% float(d3.get("hp", -1.0)))
+
+	## A CONSEQUÊNCIA, e não a constante: o chão existe para o grupo arrasado
+	## conseguir se reerguer, e reerguer-se é vencer E PAGAR a estalagem. Um
+	## chão baixo demais faz a noite custar mais do que a descida inteira rende,
+	## e aí o jogador vence sem sair do lugar — preso com outro nome.
+	##
+	## Medido em 11/10/2026, grupo de cinco no chão, descida de seis lutas:
+	## chão 0,10 → 0 vitórias em 18; chão 0,20 → 7 a 9, e a noite custava 101%
+	## da renda; chão 0,30 → 14 a 15 vitórias, noite a 57% da renda.
+	## O grupo arrasado é montado PELA REGRA e não pelas constantes: cinco
+	## heróis que terminaram a luta zerados, passados por `guardar_desgaste`.
+	##
+	## Escrever `{"hp": PISO_DE_VIDA, ...}` à mão aqui seria a cobrança
+	## escolhendo o próprio insumo — ela passaria mesmo se o chão sumisse da
+	## regra, porque o chão estaria no teste. Montando pela regra, tirar o
+	## `maxf` derruba esta linha junto com as outras.
+	var arrasado := ProgressoMundo.inicial()
+	var caidos: Array = []
+	for quem: String in ["Lu", "Bill", "Reger", "Mirim", "Kobbin"]:
+		var h := UnitFactory.do_personagem(quem, 20)
+		h.hp = 0.0
+		h.mp = 0.0
+		caidos.append(h)
+	arrasado.guardar_desgaste(caidos)
+	var renda := 6 * ProgressoMundo.MOEDAS_POR_VITORIA
+	var noite := Descanso.preco(arrasado)
+	_ok(noite < renda * 0.70,
+		"a noite do grupo arrasado custa %d aures, menos de 70%% da renda de uma descida (%d)"
+			% [noite, renda])
 	## Guarda contra cobrança vazia: se um dia `guardar_desgaste` deixar de
 	## guardar, os quatro `get` acima caem no padrão e comparam -1 com os
 	## números — reprovam, mas pelo motivo errado. Esta linha diz qual é.

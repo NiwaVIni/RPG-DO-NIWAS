@@ -1531,3 +1531,68 @@ regra (recomendação do diretor) ou descanso que não dependa só de moeda.
    quadro — verdade — e deixou valer como "o barbado é quem atende", que não se
    seguia. O barbado é o personagem do jogador, e o marcador de unidade ativa
    está ancorado errado, o que **engana o jogador pelo mesmo mecanismo**.
+
+### Depois do commit `a9081104` — três achados que custaram caro
+
+#### O commit que quase gravou um jogo travado
+
+A ligação da batalha à `Povoamento` foi escrita, reportada como *"escrita e não
+exercida"*, e **estava quebrada em tempo de execução**: chamava `regiao_atual()`
+num `MundoScreen` (CanvasLayer) quando a função vive em `MundoCena` — **os dois
+mapas-múndi de novo**, o mesmo par de classes do erro de relatório de 30/09.
+
+O jogo **compilava**. `TacticsTests` 522/0 e `BalancoTests` 165/0. E a batalha
+fora de masmorra **travava na primeira luta**. Custo de descobrir: **45
+segundos** de uma corrida de verdade.
+
+**A causa de atravessar: nenhuma das 687 cobranças passa por
+`_grupo_inimigo()`.** E não é descuido — **caminho novo não tem cobrança por
+construção, porque ele é novo.** Suíte verde não diz nada sobre código que
+acabou de nascer. **Regra: ligação nova se exerce com uma corrida antes de ser
+reportada.** Sétimo caso do padrão do dia, e o mais caro, porque chegou à beira
+do commit.
+
+**Duas lições, uma de cada lado:**
+- *(diretor)* Eu tratei relatório como verificação e aceitei "as suítes estão
+  verdes" como prova de árvore íntegra, no mesmo dia em que escrevi seis vezes
+  que verde de quem não olhou não vale nada. **O que eu for commitar, eu
+  exerço.**
+- *(HERÓIS GIRD, recusando metade da autocrítica acima)* **"Ressalva não
+  compensa reportar cedo"** — e número verde ao lado de ressalva faz a ressalva
+  parecer modéstia. A forma certa era não reportar a ligação antes dos 45
+  segundos, nem como feita nem como não exercida.
+
+Restaurado pela cópia-de-lado, `diff` vazio, e o estado restaurado **exercido**
+(zero `SCRIPT ERROR`) antes de eu gravar.
+
+#### Título que promete não se salva com corpo honesto
+
+O commit chamava-se *"…o povoamento das 25 regiões…"* e o povoamento **não
+estava ligado**. O corpo dizia isso com todas as letras. Achado do SISTEMAS,
+nas palavras dele: **"o título do commit promete o que o jogo não faz, e isso é
+pior do que não ter commitado, porque agora existe um registro dizendo que está
+pronto."** Mensagem emendada (local, não empurrada) para *"…a FONTE de
+povoamento das 25 regiões, e o quinteto ainda de pé"*.
+
+#### O sorteio com reposição devolvia a queixa do cliente
+
+`pick_random()` cinco vezes é **com reposição**. Medido pelo SISTEMAS, 20.000
+sorteios por região:
+
+| lista | 1+ repetido | 3+ iguais | distintos em 5 |
+|---|---|---|---|
+| 6 fichas (trecho VI, observatório) | **91%** | **21%** | 3,6 |
+| 9–10 (trechos IV e V) | 70–75% | 9–10% | 4,0–4,1 |
+| 19–20 (trechos 0 e I) | 42–44% | 2,4% | 4,5 |
+
+**Uma em cada cinco batalhas do último trecho teria três ou mais inimigos
+idênticos** — e cinco Ecos iguais saídos da fonte nova são indistinguíveis do
+quinteto velho para quem joga. **O defeito morde exatamente onde o bestiário é
+mais escasso, que é onde o cliente mais olha.** Conserto de uma linha: embaralhar
+e tirar sem repor enquanto a lista der.
+
+**Forma do erro de pré-registro, que vale guardar:** o autor acertou as **cinco**
+linhas de "pelo menos um repetido" com precisão incomum e errou por **quatro a
+cinco vezes** a única que decidia (previu 3–5% para "3+ iguais", deu 21%).
+**Acertar a medida fácil e errar a decisiva é o pré-registro mais perigoso**,
+porque os acertos dão confiança à conta que não foi conferida.

@@ -88,6 +88,8 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 	var vitorias := 0
 	## Somado por semente e dividido no fim, como os outros numeros daqui.
 	var preco_do_descanso := 0
+	var erguidos_hp := {}
+	var erguidos_mp := {}
 	var derrotas := 0
 	## O PISO: o grupo comeca a descida ja no pior estado que a regra permite.
 	## `_depois_da_volta` le o FIM de cada luta e nao acumula, entao quem termina
@@ -107,8 +109,11 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 		l.mundo.descansar()
 		if do_piso:
 			for quem: String in grupo:
+				## O PISO de verdade: com a severa, `VOLTA_*` é zero e quem
+				## segura o grupo é `PISO_*`. Semear na volta seria semear em
+				## zero, que é o grupo morto e não o pior estado jogável.
 				l.mundo.desgaste[quem] = {
-					"hp": ProgressoMundo.VOLTA_DE_VIDA, "mp": ProgressoMundo.VOLTA_DE_ANIMA}
+					"hp": ProgressoMundo.PISO_DE_VIDA, "mp": ProgressoMundo.PISO_DE_ANIMA}
 
 		for luta in range(LUTAS):
 			var b := TacticsBattle.new(semente + luta * 7)
@@ -137,6 +142,21 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 				mp_depois += u.mp
 			rodadas += float(b.rodada)
 			mp_por_luta += maxf(0.0, mp_antes - mp_depois) / maxf(1.0, pote)
+
+			## QUANTAS VEZES O CHÃO LEVANTA CADA UM.
+			##
+			## Com `VOLTA_DE_VIDA` e `VOLTA_DE_ANIMA` em zero — a severa —, o
+			## que a regra guardaria sem o chão é exatamente a fração que
+			## sobrou, então comparar `hp / max_hp` com o piso dá o mesmo
+			## resultado que a regra. **Se a volta deixar de ser zero, esta
+			## conta para de valer e tem de ser refeita.**
+			for u: TacticalUnit in b.aliados:
+				if u == null or not u.is_ally or u.unit_name == "":
+					continue
+				if u.max_hp > 0.0 and u.hp / u.max_hp < ProgressoMundo.PISO_DE_VIDA:
+					erguidos_hp[u.unit_name] = int(erguidos_hp.get(u.unit_name, 0)) + 1
+				if u.max_mp > 0.0 and u.mp / u.max_mp < ProgressoMundo.PISO_DE_ANIMA:
+					erguidos_mp[u.unit_name] = int(erguidos_mp.get(u.unit_name, 0)) + 1
 
 			if b.vivos(b.inimigos).is_empty():
 				vitorias += 1
@@ -180,6 +200,16 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 	var renda := LUTAS * ProgressoMundo.MOEDAS_POR_VITORIA
 	print("  descanso na estalagem: %d aures, %.0f%% da renda da descida (%d)" % [
 		preco_do_descanso, 100.0 * preco_do_descanso / float(renda), renda])
+	## O QUE SOBRA depois de dormir, que é a pergunta que "ele consegue pagar?"
+	## não responde: vencer e sair sem nada é estar preso com outro nome.
+	print("  o chao levanta, por heroi, em quantas das %d lutas:" % LUTAS)
+	for quem: String in grupo:
+		print("     %-9s vida %.1f de %d   anima %.1f de %d" % [
+			quem, float(erguidos_hp.get(quem, 0)) / n, LUTAS,
+			float(erguidos_mp.get(quem, 0)) / n, LUTAS])
+	print("  sobra depois de dormir: %d aures (%.0f%% da renda)" % [
+		renda - preco_do_descanso,
+		100.0 * (renda - preco_do_descanso) / float(renda)])
 	## QUEM secou, e nao so quanto: a proposta avisa que o pote varia 3,2 vezes e
 	## que uma regra global pesa sobre quem tem o pote pequeno. Este recorte e o
 	## que mostra isso em numero em vez de em principio.

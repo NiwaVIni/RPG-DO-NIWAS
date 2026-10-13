@@ -59,7 +59,7 @@ const PRECO_POR_GRAU := {1: 80, 2: 220, 3: 500, 4: 1200}
 ## hoje. A renda e fixa (25 por vitoria) e a falta vai crescer com o desgaste
 ## severo: se a fracao passar de perto de 70%, o caso vai ao cliente em vez de
 ## ser ajustado aqui.
-const AURES_POR_HEROI := 40
+const AURES_POR_HEROI := 25
 
 const PRECOS := {
 	"provisao": 6,

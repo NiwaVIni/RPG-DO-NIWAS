@@ -9,6 +9,15 @@ extends Node
 
 const SEMENTE := 20260822
 
+## O SCRIPT DA CENA DE BATALHA, carregado para alcançar as estáticas dele.
+##
+## `TacticsScene.gd` não tem `class_name` — é script de cena, não classe global —
+## então `TacticsScene.sortear(...)` não resolve. Carregar o script e chamar a
+## estática nele é o caminho, e ele existe porque **nenhuma das 687 cobranças
+## passava por `_grupo_inimigo()`** até 11/10/2026, e foi por esse buraco que uma
+## ligação que travava o jogo na primeira batalha passou por duas suítes verdes.
+const CENA_DA_BATALHA := preload("res://scenes/tactics/TacticsScene.gd")
+
 var _passou := 0
 var _falhou := 0
 
@@ -85,6 +94,7 @@ func _ready() -> void:
 	_teste_a_ia_concentra_no_ferido()
 	_teste_o_bando_nao_se_aglomera()
 	_teste_quem_a_ia_moveu_perde_a_muralha()
+	_teste_o_grupo_da_batalha_sai_da_lista_da_regiao()
 	_teste_a_ia_enxerga_o_perigo_do_tile()
 	_teste_condicao_cobra_e_expira()
 	_teste_modificador_vai_e_volta()
@@ -5899,6 +5909,102 @@ func _teste_cada_heroi_comemora_de_um_jeito() -> void:
 ## ja mostrou que media de luta dilui situaçao pontual ate ela desaparecer — o
 ## `PESO_FOCO` tem efeito abaixo da resoluçao dela. Entao aqui eu comparo o MESMO
 ## tile com e sem a porta aberta, que isola exatamente o que o peso faz.
+## O GRUPO DA BATALHA SAI DA LISTA DA REGIAO, E SEM REPETIR ENQUANTO DER.
+##
+## Esta cobranca existe por uma razao exata: em 11/10/2026 a ligacao da batalha a
+## fonte de povoamento **travou o jogo na primeira batalha** e atravessou
+## `TacticsTests` 522/0 e `BalancoTests` 165/0 — porque **nenhuma das 687
+## cobrancas passava por `_grupo_inimigo()`**. Caminho novo nao tem cobranca por
+## construcao: ele e novo. Esta e a linha que fecha aquele buraco.
+##
+## O CASO E ESCOLHIDO SOZINHO, e na fronteira: a regiao mais magra ENTRE AS QUE
+## SORTEIAM. As cinco masmorras tem lista a mao e nelas a batalha usa o grupo que
+## o bicho trouxe, entao o sorteio nao passa por la — cobrar numa masmorra seria
+## cobrar o ramo errado. E a mais magra e onde o defeito do sorteio COM reposicao
+## aparecia: com lista de 6, `pick_random` cinco vezes dava repetido em 91% das
+## batalhas e tres iguais em 21%. Numa regiao de 20 fichas a mesma cobranca
+## passaria quase sempre por sorte.
+##
+## Nao fixo o nome da regiao de proposito: se o mundo mudar e outra ficar mais
+## magra, a cobranca se muda para ela sozinha, em vez de continuar guardando um
+## lugar que deixou de ser o caso difícil.
+func _teste_o_grupo_da_batalha_sai_da_lista_da_regiao() -> void:
+	print("\n[o grupo da batalha sai da lista da regiao, sem repetir enquanto der]")
+
+	## A mais magra entre as que sorteiam.
+	var alvo := ""
+	var menor := 9999
+	for regiao: String in Povoamento.regioes():
+		if Povoamento.tem_mao(regiao):
+			continue
+		var n := Povoamento.lista_de(regiao).size()
+		if n > 0 and n < menor:
+			menor = n
+			alvo = regiao
+
+	## GUARDA DE VACUIDADE, primeira: sem regiao com lista suficiente, tudo
+	## abaixo compara listas vazias e passa.
+	_ok(alvo != "" and menor >= CENA_DA_BATALHA.BICHOS_POR_ENCONTRO,
+		"ha regiao que sorteia com lista suficiente (%s, %d fichas, grupo de %d)" % [
+			alvo, menor if menor < 9999 else 0, CENA_DA_BATALHA.BICHOS_POR_ENCONTRO])
+	if alvo == "":
+		return
+
+	var lista: Array = Povoamento.lista_de(alvo)
+	var sorteados: Array = CENA_DA_BATALHA.sortear(lista, CENA_DA_BATALHA.BICHOS_POR_ENCONTRO)
+
+	var intrusos: Array[String] = []
+	for id: String in sorteados:
+		if not lista.has(id):
+			intrusos.append(id)
+	_ok(sorteados.size() == CENA_DA_BATALHA.BICHOS_POR_ENCONTRO and intrusos.is_empty(),
+		"o grupo tem %d bichos e todos saem da lista de %s%s" % [
+			sorteados.size(), alvo,
+			"" if intrusos.is_empty() else " — INTRUSOS: " + ", ".join(intrusos)])
+
+	## A LINHA DO CONSERTO, E ELA COBRA VINTE SORTEIOS E NAO UM.
+	##
+	## Um sorteio so bastaria para a afirmacao ser verdadeira, e nao bastaria para
+	## a cobranca ter dentes: a regressao que ela guarda — voltar ao
+	## `pick_random` com reposicao — e ESTOCASTICA. Com lista de 6 e grupo de 5,
+	## a reposicao sai toda distinta em cerca de 9% das vezes, entao uma cobranca
+	## de um sorteio deixaria o defeito passar em uma corrida de cada onze. Isso e
+	## pior que nao ter cobranca, porque passa a maior parte do tempo e inocenta.
+	##
+	## Com vinte sorteios, a chance de a reposicao passar e 0,09^20 — zero para
+	## qualquer efeito pratico. **Cobranca de defeito aleatorio se mede em
+	## repeticao, nao em caso.**
+	var repetiu_em := 0
+	var pior_distintos := 99
+	for _tentativa in 20:
+		var um: Array = CENA_DA_BATALHA.sortear(lista, CENA_DA_BATALHA.BICHOS_POR_ENCONTRO)
+		var vistos := {}
+		for id: String in um:
+			vistos[id] = true
+		pior_distintos = mini(pior_distintos, vistos.size())
+		if vistos.size() < um.size():
+			repetiu_em += 1
+	_ok(repetiu_em == 0,
+		"e nenhum repete em 20 sorteios, porque a lista da (pior sorteio deu %d distintos em %d; repetiu em %d de 20)" % [
+			pior_distintos, CENA_DA_BATALHA.BICHOS_POR_ENCONTRO, repetiu_em])
+
+	## E QUANDO A LISTA NAO DA, a repeticao e inevitavel e tem de ser MINIMA.
+	## Sem esta linha, um sorteio que repetisse o primeiro id quatro vezes numa
+	## lista de dois passaria nas de cima — todos saem da lista, e a de cima so
+	## vale quando a lista alcanca o grupo.
+	var curta: Array = [String(lista[0]), String(lista[1])]
+	var de_curta: Array = CENA_DA_BATALHA.sortear(curta, 5)
+	var conta := {}
+	for id: String in de_curta:
+		conta[id] = int(conta.get(id, 0)) + 1
+	var pior := 0
+	for id: String in conta:
+		pior = maxi(pior, int(conta[id]))
+	_ok(de_curta.size() == 5 and conta.size() == 2 and pior <= 3,
+		"e com lista de 2 para grupo de 5 ele usa as duas e repete o minimo (pior id saiu %d vezes)" % [
+			pior])
+
+
 ## QUEM A IA MOVEU PERDE A MURALHA, medido na DEFESA e nao na chave.
 ##
 ## O defeito que esta cobranca guarda (achado em 10/10/2026): `andou` era escrito

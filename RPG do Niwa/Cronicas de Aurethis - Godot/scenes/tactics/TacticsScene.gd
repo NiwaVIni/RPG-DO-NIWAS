@@ -705,12 +705,75 @@ func _ao_confirmar_preparacao() -> void:
 	_montar_batalha()
 
 
+## O ENCONTRO AUTORAL DE VAELTHAR, e só dele.
+##
+## Estes cinco eram o `return` final de `_grupo_inimigo()` e, por isso, eram o
+## grupo de **toda batalha fora de masmorra, em toda região e em todo trecho** —
+## porque nada enchia `_grupo_do_encontro` fora das cinco masmorras. Uma luta
+## escrita à mão para um campo servia de padrão universal.
+##
+## **Uma constante que faz dois trabalhos não pode ser conferida para nenhum dos
+## dois** (10/10/2026): não dava para cobrar "o encontro de Vaelthar é este" sem
+## cobrar "toda região sorteia estes cinco", e a segunda era um defeito
+## disfarçado de padrão. Agora é uma coisa só.
+const ENCONTRO_DE_VAELTHAR := [
+	"Eco_Comum", "Eco_Elite", "Guardiao_de_Pedra_Comum",
+	"Trapaceiro_Comum", "Eco_Comum",
+]
+
+## Quantos bichos o sorteio de região monta. Cinco porque era quantos o encontro
+## autoral tinha: trocar identidade e tamanho do grupo no mesmo passo mudaria o
+## ritmo junto com o elenco, e nenhuma medida saberia a qual dos dois responder.
+const BICHOS_POR_ENCONTRO := 5
+
+
+## SORTEIO SEM REPOSIÇÃO.
+##
+## A primeira versão desta ligação fazia `lista.pick_random()` cinco vezes, que é
+## **com** reposição. Medido em vinte mil sorteios por região: com lista de 6
+## fichas, **91% das batalhas saíam com pelo menos um repetido e 21% com três ou
+## mais idênticos**, média de 3,6 distintos em 5. Ou seja devolvia a queixa do
+## cliente **exatamente onde o bestiário é mais escasso**, e cinco Ecos iguais
+## saídos da fonte nova são indistinguíveis do quinteto velho para quem joga.
+##
+## O saco esvazia antes de ser refeito: enquanto a lista der, ninguém repete.
+## Repetição só acontece com lista menor que o grupo, e aí é inevitável e mínima.
+##
+## É `static` de propósito. Até 11/10/2026 **nenhuma das 687 cobranças passava
+## por `_grupo_inimigo()`**, e foi por isso que uma ligação que travava o jogo na
+## primeira batalha atravessou duas suítes verdes — caminho novo não tem cobrança
+## por construção, ele é novo. Estática, ela é cobrável sem montar a cena.
+static func sortear(lista: Array, quantos: int) -> Array[String]:
+	var saida: Array[String] = []
+	if lista.is_empty() or quantos <= 0:
+		return saida
+	var saco: Array = []
+	while saida.size() < quantos:
+		if saco.is_empty():
+			saco = lista.duplicate()
+			saco.shuffle()
+		saida.append(String(saco.pop_back()))
+	return saida
+
+
 ## O grupo inimigo da batalha.
 ##
-## O padrão é fixo porque é o encontro desenhado para Vaelthar. Mas ele traz
-## três famílias das oito, e as outras cinco nunca apareciam em jogo — nem
-## para conferir desenho, nem para conferir habilidade. Dois argumentos de
-## linha de comando resolvem isso sem mexer no encontro:
+## Fora de masmorra o grupo é SORTEADO da lista da região (`Povoamento`), que dá
+## de 6 a 20 fichas conforme o lugar. A ordem: o grupo que o bicho da masmorra
+## trouxe manda em tudo; depois os argumentos de conferência; depois o sorteio da
+## região; e o encontro autoral só quando não há região — que é o campo dele.
+##
+## A REGIÃO SAI DO PROGRESSO, e não de tela nenhuma: `_loadout.mundo.regiao`, o
+## mesmo campo que o `MundoScreen` escreve antes de emitir `entrar_no_campo`
+## (`MundoScreen:394-395`). A primeira versão perguntou ao nó `mapa_mundi` e
+## **travou o jogo na primeira batalha**: `mapa_mundi` é um `MundoScreen`
+## (CanvasLayer, tela) e `regiao_atual()` vive no `MundoCena` (o mundo 3D). São
+## dois mapas-múndi de nome parecido e já relataram errado antes. Progresso não é
+## tela, então ler dele tira a pergunta "qual dos dois" do caminho inteiro.
+##
+## O encontro autoral traz três famílias das oito, e as outras cinco nunca
+## apareciam em jogo — nem para conferir desenho, nem para conferir habilidade.
+## Dois argumentos de linha de comando resolvem isso sem mexer no encontro:
 ##
 ##   --familia "Feras da Mare"   monta os três postos daquela família
 ##   --bicho Colosso_Ancestral    monta cinco cópias de um bicho só
@@ -742,10 +805,44 @@ func _grupo_inimigo() -> Array[TacticalUnit]:
 			push_warning("--familia %s não casa com nenhum .tres." % familia)
 		else:
 			return UnitFactory.carregar_inimigos(ids)
-	return UnitFactory.carregar_inimigos([
-		"Eco_Comum", "Eco_Elite", "Guardiao_de_Pedra_Comum",
-		"Trapaceiro_Comum", "Eco_Comum",
-	])
+	## `--demo-onde <regiao>` tambem manda aqui, e nao so na tela da ilha. Sem
+	## isto a prova do sorteio so rodaria na regiao que o save guarda — que e o
+	## comeco do jogo, lista de 20 fichas, o caso CONFORTAVEL. Prova boa roda no
+	## caso difícil: a regiao de lista curta, onde a repeticao apareceria se o
+	## sorteio sem reposicao nao tivesse pegado.
+	var regiao: String = Snapshot.arg("--demo-onde", "")
+	var de_onde := "--demo-onde"
+	if regiao == "" and _loadout != null and _loadout.mundo != null:
+		regiao = String(_loadout.mundo.regiao)
+		de_onde = "progresso"
+	## A DEMO DIZ QUAL RAMO PEGOU, SEMPRE — inclusive quando cai no autoral.
+	##
+	## A primeira prova desta ligação imprimiu NADA e eu quase li o silêncio como
+	## sucesso: sem região, a função caía no encontro autoral calada, e o log
+	## ficava igual ao de uma ligação funcionando. Ramo que não se anuncia é a
+	## mesma família do `continue` que pulava região seca — o instrumento não
+	## olhou e passou por verde.
+	if _demo_auto and regiao == "":
+		print("[grupo inimigo] SEM REGIAO (loadout %s, mundo %s) — encontro autoral de Vaelthar" % [
+			"nulo" if _loadout == null else "ok",
+			"nulo" if _loadout == null or _loadout.mundo == null else "ok"])
+	if regiao != "":
+		var lista: Array = Povoamento.lista_de(regiao)
+		if lista.is_empty():
+			## GRITA, e nao cai calado no autoral. Regiao declarada sem lista e
+			## defeito de povoamento, e o jogador veria uma luta plausivel em vez
+			## de um erro — que e como defeito atravessa meses de suite verde.
+			push_error("Povoamento: regiao '%s' sem bicho de onde sortear; caindo no encontro de Vaelthar." % regiao)
+		else:
+			var sorteados := sortear(lista, BICHOS_POR_ENCONTRO)
+			## Imprime SO na demo: uma linha por batalha no jogo publicado seria
+			## ruido, e sem ela quem confere nao tem o que olhar no log.
+			if _demo_auto:
+				print("[grupo inimigo] regiao %s (por %s), lista de %d, sorteados: %s" % [
+					regiao, de_onde, lista.size(), ", ".join(sorteados)])
+			return UnitFactory.carregar_inimigos(sorteados)
+
+	return UnitFactory.carregar_inimigos(ENCONTRO_DE_VAELTHAR)
 
 
 ## Uma unidade entrou no tabuleiro com a batalha em curso.

@@ -916,6 +916,13 @@ func _teste_toda_regiao_tem_de_onde_sortear_bicho() -> void:
 	var secas: Array[String] = []
 	var regioes := 0
 	var menor := 9999
+	var nome_da_magra := ""
+	## A mais magra ENTRE AS QUE SORTEIAM. As cinco masmorras têm lista à mão, e
+	## nelas a batalha usa o grupo que o bicho trouxe — o sorteio não passa por
+	## lá. Então a região que merece olho é a mais magra entre as DERIVADAS, e é
+	## ela que o nome serve para apontar: prova de sorteio roda no caso difícil.
+	var menor_sorteada := 9999
+	var nome_da_sorteada := ""
 	var total := 0
 	for regiao: String in Povoamento.regioes():
 		regioes += 1
@@ -923,7 +930,12 @@ func _teste_toda_regiao_tem_de_onde_sortear_bicho() -> void:
 		if lista.is_empty():
 			secas.append(regiao)
 			continue
-		menor = mini(menor, lista.size())
+		if lista.size() < menor:
+			menor = lista.size()
+			nome_da_magra = regiao
+		if not Povoamento.tem_mao(regiao) and lista.size() < menor_sorteada:
+			menor_sorteada = lista.size()
+			nome_da_sorteada = regiao
 		total += lista.size()
 
 	## A mensagem é cortada em cinco nomes: uma reversão que despeja vinte linhas
@@ -931,8 +943,9 @@ func _teste_toda_regiao_tem_de_onde_sortear_bicho() -> void:
 	var amostra: Array[String] = []
 	for i in mini(5, secas.size()):
 		amostra.append(secas[i])
-	_ok(secas.is_empty(), "as %d regiões têm bicho de onde sortear (a mais magra tem %d; %d colocações possíveis somadas)%s" % [
-		regioes, menor if menor < 9999 else 0, total,
+	_ok(secas.is_empty(), "as %d regiões têm bicho de onde sortear (a mais magra é %s com %d; a mais magra que SORTEIA é %s com %d; %d colocações somadas)%s" % [
+		regioes, nome_da_magra, menor if menor < 9999 else 0,
+		nome_da_sorteada, menor_sorteada if menor_sorteada < 9999 else 0, total,
 		"" if secas.is_empty() else " — %d SECAS: %s%s" % [
 			secas.size(), ", ".join(amostra),
 			", ..." if secas.size() > 5 else ""]])

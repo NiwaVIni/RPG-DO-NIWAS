@@ -117,8 +117,63 @@ var desgaste := {}
 ## O severo (nada volta) fazia o grupo parar na luta 5,6 de 6 e chegar ao chefe
 ## com 13% de vida — chegar morto com um passo a mais. O brando (só MP)
 ## terminava em 82% e 100%: lembrete, não pressão.
-const VOLTA_DE_VIDA := 0.5
-const VOLTA_DE_ANIMA := 0.25
+## **SEVERA desde 11/10/2026** (cliente: "agora decida o desgaste severo",
+## depois de aprovar a severa em 10/10 e de a estalagem paga fechar o buraco do
+## acampamento). Nada volta entre uma luta e a seguinte: o que sobrou é o que
+## entra na próxima. Eram 0,5 e 0,25 — a regra média, que devolvia metade do
+## buraco de vida e um quarto do de ânima.
+##
+## O nome, desta vez, diz o que a regra faz: zero é zero. Compare com o médio,
+## em que "meia volta" valia para a vida e um quarto para a ânima — ver o
+## parágrafo acima e `nome-da-regra-nao-e-a-regra`.
+const VOLTA_DE_VIDA := 0.0
+const VOLTA_DE_ANIMA := 0.0
+
+## O CHÃO: ninguém sai de uma luta guardado abaixo disto.
+##
+## Existe porque a severa, sozinha, é uma ARMADILHA e não uma dificuldade: com
+## fator zero quem termina caído reentra com 0 de vida, perde de novo, e como
+## moeda só vem de vitória não há como pagar a estalagem. O jogo trancaria sem
+## tela de derrota, sem aviso e sem saída.
+##
+## É `maxf(piso, o que sobrou)`, para todo mundo e não só para o caído: uma
+## linha, conferível, e quem está acima do chão continua guardando exatamente
+## o que lhe sobrou — que é a severa inteira.
+##
+## Os números são MEDIDOS e não escolhidos: ver `tools/MedeDescidaReal.gd` e o
+## relatório de 11/10. O critério foi o MENOR chão em que o grupo ainda vence,
+## porque é vencendo que ele compra o descanso.
+##
+## ## O CHÃO DE ÂNIMA É UM ORÇAMENTO, E ISSO FOI ESCOLHIDO (cliente, 12/10/2026)
+##
+## Medido antes de decidir: numa descida de seis lutas, o chão **levanta a ânima
+## da Lu em 6 de 6 lutas e a do Juka em 5,7 de 6; a do Bill e a do Mirim, em
+## nenhuma.** Para quem gasta muito, o chão não é rede de emergência que dispara
+## numa hora ruim: é **o orçamento de ânima por luta** — "você tem 30% do seu
+## pote, sempre". Um teto de consumo com nome de piso.
+##
+## Isso significa que **há duas experiências de desgaste rodando ao mesmo
+## tempo**, e quem decide qual se aplica a cada herói é a TAXA DE GASTO dele, não
+## o tamanho do pote (o chão é fração, então já é proporcional ao pote). Quem
+## queima 30% ou mais por luta vive no chão; quem queima pouco carrega a severa
+## inteira. É a pendência de 02/10 — potes variando 3,2 vezes — reaparecendo por
+## outra porta.
+##
+## **O cliente olhou esse quadro e escolheu mantê-lo**, em 12/10/2026. Não é
+## efeito colateral tolerado: é regra. O que estava errado antes era o silêncio,
+## porque regra que ninguém escolheu é a que volta a morder daqui a um mês.
+##
+## Esta seção é DECLARAÇÃO e não tem cobrança própria — o que se pode cobrar
+## (`maxf`, o chão que não devolve nada a quem está acima dele, e a noite do
+## grupo arrasado caber na renda de uma descida) já está em
+## `tests/CenariosTests.gd`. Dizer que a intenção tem teste quando ela não tem
+## seria pior do que não dizer nada.
+##
+## **E não se tira o chão de ânima achando que é limpeza**: medido em 11/10, sem
+## ele as derrotas DOBRAM (de 3 para 6 em 18). O que ele protege é o placar — a
+## vida fica em 30% com ou sem ele.
+const PISO_DE_VIDA := 0.30
+const PISO_DE_ANIMA := 0.30
 
 ## --- O que se compra e nao e item de batalha ---------------------------------
 ##
@@ -291,30 +346,31 @@ func desgaste_de(nome: String) -> Dictionary:
 	return (d as Dictionary) if typeof(d) == TYPE_DICTIONARY else {}
 
 
-## Guarda o fim de uma batalha, já com a VOLTA aplicada.
+## Guarda o fim de uma batalha: o que sobrou é o que entra na próxima.
 ##
-## A conta é sobre o PERDIDO, e não sobre o que sobrou — e as duas barras têm
-## fatores DIFERENTES: volta metade do buraco de vida e **um quarto** do de
-## ânima (`VOLTA_DE_VIDA`, `VOLTA_DE_ANIMA`). Quem terminou com 40% recomeça
-## com **70% de vida e 55% de ânima**, e não com 20% nem com 90%.
+## **SEVERA COM CHÃO, desde 11/10/2026.** O nome completo da regra importa,
+## porque "severa" sozinha promete o absoluto e a regra não é absoluta:
 ##
-## Dois exemplos e não um, de propósito: este comentário já esteve errado por
-## usar o fator da vida num enunciado sobre ânima, e "desgaste médio" é o nome
-## do nível escolhido, não a conta. Os quatro números acima estão FIXADOS em
-## `tests/CenariosTests.gd`, na cobrança dos exemplos deste comentário.
+##     nada volta ACIMA DO CHÃO; abaixo dele, sobe até o chão.
 ##
-## O herói CAÍDO cai nesta mesma conta e não precisa de regra própria: perdeu
-## tudo, e levanta com **metade da vida e um quarto da ânima**. Era a borda que
-## mais preocupava — fração zero guardada faria o grupo entrar na luta seguinte
-## com um morto em campo —, e a regra do cliente já a resolve sem exceção
-## escrita.
+## Em conta: `maxf(PISO, fração que sobrou)`. Quem termina com 40% de vida
+## recomeça com 40% — nada voltou. Quem termina com 10%, ou caído, recomeça
+## com `PISO_DE_VIDA`. Não há regra própria para o caído: o chão já o cobre.
+##
+## Era o MÉDIO até 10/10/2026 — `VOLTA_DE_VIDA` 0,5 e `VOLTA_DE_ANIMA` 0,25,
+## metade do buraco de vida e um QUARTO do de ânima, com o caído levantando em
+## 50% e 55%. Aquele texto está morto; se encontrar a frase "metade do perdido
+## volta" em algum arquivo, ela é dele e está errada agora.
+##
+## Os quatro números desta regra estão FIXADOS em `tests/CenariosTests.gd`, na
+## cobrança dos exemplos deste comentário.
 func guardar_desgaste(unidades: Array) -> void:
 	for u: TacticalUnit in unidades:
 		if u == null or not u.is_ally or u.unit_name == "":
 			continue
 		desgaste[u.unit_name] = {
-			"hp": _depois_da_volta(u.hp, u.max_hp, VOLTA_DE_VIDA),
-			"mp": _depois_da_volta(u.mp, u.max_mp, VOLTA_DE_ANIMA),
+			"hp": maxf(PISO_DE_VIDA, _depois_da_volta(u.hp, u.max_hp, VOLTA_DE_VIDA)),
+			"mp": maxf(PISO_DE_ANIMA, _depois_da_volta(u.mp, u.max_mp, VOLTA_DE_ANIMA)),
 		}
 
 
