@@ -1770,9 +1770,183 @@ static func habilidades_do_grid() -> Dictionary:
 
 
 static func habilidade_do_grid(id: String) -> Dictionary:
+	## O DEGRAU não está na tabela: ele é CALCULADO do kit de quem o usa (ver
+	## abaixo). Entra por aqui para que toda a interface e toda a batalha o
+	## achem pelo mesmo caminho das outras.
+	var dono := heroi_do_degrau(id)
+	if dono != "":
+		return degrau_de(dono)
 	var base: Dictionary = HABILIDADES.get(id, {}).duplicate(true)
 	base.merge(AJUSTES_DE_IDENTIDADE.get(id, {}), true)
 	return base
+
+
+## --- O DEGRAU DE CUSTO ZERO (cliente, 12/10/2026) -----------------------------
+##
+## ## Por que existe
+##
+## Com o desgaste severo, ficar sem ânima passou a ser a experiência normal do
+## fim de uma descida. E **nenhuma das 261 habilidades do jogo custa zero** —
+## 184 aqui nos kits, 77 no livro de papéis de bicho. Então a ânima acabar não
+## enfraquece o herói: **apaga o kit inteiro de uma vez**. O Mirim seco deixa de
+## ser alquimista e vira um boneco que dá socos; o Reger seco leva junto a cura
+## do grupo. Não existe o degrau barato de reserva que o gênero costuma ter.
+##
+## O degrau é esse degrau: **uma habilidade de custo zero por herói, no núcleo
+## do tabuleiro** — que já vem adquirido por todos, então ninguém compra nada.
+##
+## ## Os números NÃO são escolhidos: são derivados
+##
+## Dezesseis números a dedo precisariam de uma régua separada, e régua separada
+## drena do conteúdo com o tempo. Aqui a conta **é** a fonte:
+##
+##   referência  a habilidade mais barata do próprio herói que não cura e que
+##               DIFERE DO ATAQUE BÁSICO em alcance, elemento, área ou condição
+##   poder       `DEGRAU_FRACAO` do poder dela
+##   recarga     a dela MAIS UM, com piso `DEGRAU_RECARGA_MINIMA`
+##   o resto     herdado inteiro — forma, alvo, alcance, elemento, condição, fx
+##
+## **"A mais barata que DIFERE", e não "a mais barata":** o degrau não concorre
+## com a habilidade de onde veio, concorre com o **ataque básico**, que é grátis,
+## imediato e vale poder 1,0 (`TacticsBattle.atacar`). Diferir só em FORÇA faria
+## o degrau perder para o soco por construção, qualquer que fosse a fração —
+## medido: pela mais barata simples, o da Lu, do Tico e do Niwa era soco pior com
+## outro nome. Pela que difere, os dezesseis fazem algo que o soco não faz.
+##
+## **A recarga é o freio, e a invariante é ela:** o degrau é SEMPRE mais raro que
+## a habilidade paga de onde veio. **Pagar compra frequência.** Sem isso, cortar
+## o poder pela metade não freia nada quando o valor da habilidade é a condição —
+## 55% do dano, 100% da cegueira, todo turno. O piso de 2 morde num caso real: a
+## referência do Alan tem recarga ZERO, e sem ele o degrau dele sairia de graça e
+## repetível, que é o pior caso possível.
+##
+## Teto na recarga foi considerado e RECUSADO: qualquer teto faz o degrau de quem
+## já tem referência lenta EMPATAR com ela, e empate é o fim da invariante. E o
+## peso do "+1" é relativo, não absoluto — Juka paga +100%, Mirim +33%: quem já
+## era lento paga menos, não mais.
+##
+## **Nenhum degrau cura**, e isso é regra e não gosto: cura de graça numa luta de
+## 16 a 22 rodadas é sustentação infinita, e o desgaste de vida deixaria de
+## existir. A seleção pula `tipo == "cura"`.
+const DEGRAU_PREFIXO := "degrau_"
+const DEGRAU_FRACAO := 0.55
+const DEGRAU_RECARGA_MINIMA := 2
+## A faixa em que `poder` é multiplicador e não valor absoluto. O Éter do Mirim
+## marca `poder` 20,0, que é ânima devolvida: sem este corte, o degrau dele sairia
+## com poder 11.
+const DEGRAU_PODER_MINIMO := 0.30
+const DEGRAU_PODER_MAXIMO := 3.00
+
+## O nome e a descrição de cada degrau — a única parte escrita à mão, porque é
+## texto que o jogador lê. Cada um ecoa a habilidade de onde o degrau veio, em
+## tom mais humilde: é a assinatura do herói a meia força.
+const DEGRAU := {
+	"Lu": {"id": "degrau_lu", "nome": "Faca de Sobra",
+		"descricao": "A lâmina que ela não aponta para ninguém importante."},
+	"Bill": {"id": "degrau_bill", "nome": "Toque de Repique",
+		"descricao": "Um repique curto, só para lembrar que ele está ali."},
+	"Reger": {"id": "degrau_reger", "nome": "Fagulha do Ofício",
+		"descricao": "O resto de luz que fica na mão depois do trabalho."},
+	"Mirim": {"id": "degrau_mirim", "nome": "Frasco Rachado",
+		"descricao": "O frasco que vazou no bolso. Ainda estoura, e ainda cega."},
+	"Kobbin": {"id": "degrau_kobbin", "nome": "Sussurro de Esquina",
+		"descricao": "Meia ameaça dita baixo, e o outro já não enxerga direito."},
+	"Juka": {"id": "degrau_juka", "nome": "Tiro de Aviso",
+		"descricao": "Passa raspando na perna. Serve mais para atrasar que para ferir."},
+	"Ronin": {"id": "degrau_ronin", "nome": "Ponta Seca",
+		"descricao": "A ponta sem impulso, só o alcance do braço estendido."},
+	"Bradesko": {"id": "degrau_bradesko", "nome": "Conta de Padaria",
+		"descricao": "A conta rápida, feita de cabeça, que ainda assim fecha em cima de todos."},
+	"Léo": {"id": "degrau_leo", "nome": "Lasca do Juramento",
+		"descricao": "Uma lasca da lâmina jurada, atirada sem cerimônia."},
+	"Gabideus": {"id": "degrau_gabideus", "nome": "Ponta da Corda",
+		"descricao": "Só a ponta da laçada, jogada para marcar distância."},
+	"Thauan": {"id": "degrau_thauan", "nome": "Corda Solta",
+		"descricao": "Uma corda desafinada de propósito. Incomoda mais do que soa."},
+	"Alan": {"id": "degrau_alan", "nome": "Tiro de Sobra",
+		"descricao": "O último da cadência, disparado sem mirar duas vezes."},
+	"MV": {"id": "degrau_mv", "nome": "Risco da Sentença",
+		"descricao": "O risco no chão antes da sentença. Já congela os pés de quem leu."},
+	"Tico": {"id": "degrau_tico", "nome": "Cutucão",
+		"descricao": "Nem soco nem golpe: um cutucão sujo, com o que estiver na unha."},
+	"Niwa": {"id": "degrau_niwa", "nome": "Talho Raso",
+		"descricao": "Corte raso que não derruba ninguém, mas abre o que não fecha sozinho."},
+	"Lucca": {"id": "degrau_lucca", "nome": "Página Rasgada",
+		"descricao": "Meia página do pacto. Vem o que couber nela, e vai embora logo."},
+}
+
+
+## O id do degrau deste herói, ou "" se ele não tem.
+static func degrau_id(quem: String) -> String:
+	var d: Variant = DEGRAU.get(quem, null)
+	return "" if d == null else String((d as Dictionary)["id"])
+
+
+## De quem é este id de degrau, ou "" se não for um.
+static func heroi_do_degrau(id: String) -> String:
+	if not id.begins_with(DEGRAU_PREFIXO):
+		return ""
+	for quem: String in DEGRAU:
+		if degrau_id(quem) == id:
+			return quem
+	return ""
+
+
+## EM QUE esta habilidade difere do ataque básico (poder 1,0, físico, custo
+## zero, alcance 1, alvo único, sem condição). Vazia quer dizer "é o soco com
+## outro nome".
+static func difere_do_soco(h: Dictionary) -> Array[String]:
+	var dif: Array[String] = []
+	if int(h.get("alcance_max", 1)) > 1:
+		dif.append("alcance")
+	if h.get("elemento", Elements.FISICO) != Elements.FISICO:
+		dif.append("elemento")
+	if String(h.get("forma", "unico")) != "unico" or int(h.get("tamanho", 1)) > 1:
+		dif.append("area")
+	if String(h.get("condicao", "")) != "":
+		dif.append("condicao")
+	return dif
+
+
+## A habilidade de onde o degrau deste herói é derivado. Vazia se não houver.
+static func referencia_do_degrau(quem: String) -> Dictionary:
+	var melhor := {}
+	for anel in range(0, 6):
+		for item: Variant in conteudo_pessoal(quem, anel):
+			var par := item as Array
+			if par.size() < 2 or String(par[0]) != "skill":
+				continue
+			var h := habilidade_do_grid(String(par[1]))
+			if h.is_empty() or String(h.get("tipo", "")) == "cura":
+				continue
+			var p := float(h.get("poder", 0.0))
+			if p < DEGRAU_PODER_MINIMO or p > DEGRAU_PODER_MAXIMO:
+				continue
+			if difere_do_soco(h).is_empty():
+				continue
+			if melhor.is_empty() or float(h["custo_mp"]) < float(melhor["custo_mp"]):
+				melhor = h
+	return melhor
+
+
+## O degrau montado: a referência inteira, com custo zero, poder cortado,
+## recarga subida, e nome e descrição próprios.
+static func degrau_de(quem: String) -> Dictionary:
+	var ficha: Variant = DEGRAU.get(quem, null)
+	if ficha == null:
+		return {}
+	var ref := referencia_do_degrau(quem)
+	if ref.is_empty():
+		push_error("NodeCatalog: %s não tem referência para o degrau." % quem)
+		return {}
+	var d := ref.duplicate(true)
+	d["id"] = String((ficha as Dictionary)["id"])
+	d["nome"] = String((ficha as Dictionary)["nome"])
+	d["descricao"] = String((ficha as Dictionary)["descricao"])
+	d["custo_mp"] = 0.0
+	d["poder"] = snappedf(float(ref.get("poder", 0.0)) * DEGRAU_FRACAO, 0.01)
+	d["recarga"] = maxi(DEGRAU_RECARGA_MINIMA, int(ref.get("recarga", 1)) + 1)
+	return d
 
 
 ## --- Arquétipos --------------------------------------------------------------

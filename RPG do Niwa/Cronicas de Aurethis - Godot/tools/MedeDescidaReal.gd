@@ -29,8 +29,27 @@ extends SceneTree
 ## numeros nao sao diretamente comparaveis com a tabela da proposta, e eu digo
 ## isso no relatorio em vez de fingir que sao.
 
-const COM_REGER := ["Lu", "Bill", "Reger", "Mirim", "Kobbin"]
-const SEM_CURANDEIRO := ["Lu", "Bill", "Mirim", "Kobbin", "Juka"]
+## OS DOIS GRUPOS, refeitos em 12/10/2026 — e o motivo é um defeito desta régua.
+##
+## Os antigos eram `["Lu", "Bill", "Reger", "Mirim", "Kobbin"]` e
+## `["Lu", "Bill", "Mirim", "Kobbin", "Juka"]`, e o segundo se chamava "sem
+## curandeiro". **Ele tinha dois.** A cura não vinha da rede nem da assinatura:
+## vinha da ÂNCORA — `cantico` ("Cura em grupo", o Refrão de Vigília) no Kobbin
+## e no Thauan, `vigilia` (o Bálsamo de Vaelthar) no Reger e no **Bill**.
+##
+## Três medidas inteiras foram **curandeiro contra curandeiro**, e o empate de
+## 15 de 18 que elas devolveram não precisava da teoria que se construiu em
+## cima dele. A armadilha é a que o caderno da casa já registrava com outro
+## nome: *a âncora entra por fora*.
+##
+## Agora os dois grupos diferem em UMA pessoa — Alan troca por Reger — e
+## ninguém mais tem âncora de cura. `_conferir_grupos()` confere isso rodando,
+## pela tabela, e grita em vez de deixar passar: nome de grupo não é prova de
+## composição.
+const COM_REGER := ["Lu", "Mirim", "Juka", "Ronin", "Reger"]
+const SEM_CURANDEIRO := ["Lu", "Mirim", "Juka", "Ronin", "Alan"]
+## As âncoras que trazem habilidade de cura junto (`BuildLibrary`).
+const ANCORAS_QUE_CURAM := ["vigilia", "cantico"]
 const SEMENTES := [11, 23, 37, 49, 61]
 const LUTAS := 6
 const NIVEL := 13
@@ -52,6 +71,36 @@ const NIVEL := 13
 const MASMORRA := "santuario_raizes"
 
 
+## QUEM CURA EM CADA GRUPO, dito pela tabela e não pelo nome do grupo.
+##
+## Existe porque o nome mentiu por três medidas: "sem curandeiro" tinha dois.
+## Confere a âncora (de onde a cura entrava por fora) e o kit da rede, e grita
+## quando o grupo de controle tem alguém que cura. Régua que não confere a
+## própria montagem mede outra coisa e não avisa.
+func _conferir_grupos() -> void:
+	for par: Array in [["com curandeiro", COM_REGER], ["controle", SEM_CURANDEIRO]]:
+		var rotulo := String(par[0])
+		var grupo: Array = par[1]
+		var curam: Array[String] = []
+		for quem: String in grupo:
+			var motivos: Array[String] = []
+			if ANCORAS_QUE_CURAM.has(Identidades.ancora(quem)):
+				motivos.append("ancora %s" % Identidades.ancora(quem))
+			for anel in range(0, 6):
+				for item: Variant in NodeCatalog.conteudo_pessoal(quem, anel):
+					var it := item as Array
+					if it.size() >= 2 and String(it[0]) == "skill" 							and String(NodeCatalog.habilidade_do_grid(String(it[1])).get("tipo", "")) == "cura":
+						motivos.append("kit")
+						break
+			if not motivos.is_empty():
+				curam.append("%s (%s)" % [quem, ", ".join(motivos)])
+		print("  grupo %-16s %s  ->  cura: %s" % [
+			rotulo, grupo, curam if not curam.is_empty() else "ninguem"])
+		if rotulo == "controle" and not curam.is_empty():
+			push_error("MedeDescidaReal: o grupo de CONTROLE tem quem cure — %s" % [curam])
+	print("")
+
+
 ## Os grupos de inimigos desta masmorra, um por encontro colocado.
 static func _grupos_da_masmorra() -> Array:
 	var fora: Array = []
@@ -70,8 +119,10 @@ func _init() -> void:
 		LUTAS, NIVEL, quantas,
 		"os encontros colocados em %s (%d grupos)" % [
 			MASMORRA, _grupos_da_masmorra().size()]])
-	print("regra em vigor: volta %.0f%% da vida perdida e %.0f%% da anima perdida\n" % [
+	print("regra em vigor: volta %.0f%% da vida perdida e %.0f%% da anima perdida" % [
 		ProgressoMundo.VOLTA_DE_VIDA * 100.0, ProgressoMundo.VOLTA_DE_ANIMA * 100.0])
+	print("rampa de ofensa do bicho: %.2f\n" % UnitFactory.RAMPA_OFENSA)
+	_conferir_grupos()
 
 	for cen: Array in [["com Reger", COM_REGER], ["sem curandeiro", SEM_CURANDEIRO]]:
 		_medir(String(cen[0]), cen[1] as Array, quantas)
@@ -90,6 +141,8 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 	var preco_do_descanso := 0
 	var erguidos_hp := {}
 	var erguidos_mp := {}
+	cura_entregue = 0.0
+	cura_por_autor = {}
 	var derrotas := 0
 	## O PISO: o grupo comeca a descida ja no pior estado que a regra permite.
 	## `_depois_da_volta` le o FIM de cada luta e nao acumula, entao quem termina
@@ -218,13 +271,37 @@ func _medir(rotulo: String, grupo: Array, quantas: int) -> void:
 		var media := float(por_heroi_mp[quem]) / n
 		secos.append("%s %.0f%%" % [quem, media * 100.0])
 	secos.sort()
-	print("  anima no fim, por heroi: %s\n" % ", ".join(secos))
+	print("  anima no fim, por heroi: %s" % ", ".join(secos))
+	print("  cura entregue por luta : %.0f pontos de vida"
+		% (cura_entregue / (n * float(LUTAS))))
+	var autores: Array[String] = []
+	for a: String in cura_por_autor:
+		autores.append("%s %.0f" % [a, float(cura_por_autor[a]) / (n * float(LUTAS))])
+	autores.sort()
+	print("  de quem veio, por luta : %s\n" % ", ".join(autores))
+
+
+## A CURA ENTREGUE na última batalha rodada, somada em pontos de vida.
+##
+## É o desempate entre dois modelos de por que o grupo perde (Diretor, 12/10):
+## se com dano maior o grupo sem curandeiro piorar, é o TAMANHO DO GOLPE que
+## derruba; se o empate persistir, é preciso saber se a cura subiu (as duas
+## forças se cancelaram) ou ficou igual (é o ACÚMULO que derruba).
+##
+## Mede somando os ganhos de vida de aliados entre uma ação e a seguinte — a
+## única cura que existe em campo. Não separa quem curou: a pergunta é quanta
+## cura o grupo recebeu, não de quem.
+var cura_entregue := 0.0
+var cura_por_autor := {}
 
 
 func _rodar_batalha(b: TacticsBattle) -> void:
 	var limite := 400
 	while b.fase != TacticsBattle.Fase.FIM and limite > 0:
 		limite -= 1
+		var antes := {}
+		for a: TacticalUnit in b.aliados:
+			antes[a] = a.hp
 		var u := b.atual
 		if u == null or not u.is_alive():
 			b.avancar_turno()
@@ -237,4 +314,16 @@ func _rodar_batalha(b: TacticsBattle) -> void:
 				b.usar_habilidade(plano.habilidade, plano.alvo)
 			elif plano.acao == "atacar":
 				b.atacar(plano.alvo)
+		## Só conta quem GANHOU vida entre uma ação e a seguinte: é a única cura
+		## que existe em campo.
+		for a2: TacticalUnit in b.aliados:
+			var subiu: float = a2.hp - float(antes.get(a2, a2.hp))
+			if subiu > 0.0:
+				cura_entregue += subiu
+				## DE QUEM veio: a cura é creditada a quem agiu naquele passo.
+				## "Sem curandeiro" não quer dizer "sem cura" — 212 pontos por
+				## luta entram mesmo sem o Reger em campo, e saber de onde muda
+				## o que o empate de 15 de 18 queria dizer.
+				var autor := "%s (%s)" % [u.unit_name, plano.acao if plano != null else "-"]
+				cura_por_autor[autor] = float(cura_por_autor.get(autor, 0.0)) + subiu
 		b.avancar_turno()

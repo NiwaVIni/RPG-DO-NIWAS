@@ -35,6 +35,21 @@ var _ok_n := 0
 var _falhou := 0
 var _fichas: Array[EnemyData] = []
 
+## Quantos `.tres` existem na pasta, contados antes de qualquer `load`.
+##
+## Existe para a guarda de vacuidade ter com o que se comparar. A guarda era
+## `_fichas.size() >= 27` com **83 fichas na pasta** — ou seja ela pegava o vazio
+## total e **não pegava perda parcial**: se o `load` devolvesse nulo para
+## cinquenta fichas, as 38 cobranças deste arquivo varreriam 33 e passariam todas
+## verdes, porque **todas elas afirmam "nenhuma ficha violou a regra"** e ficha
+## que não carregou não viola nada.
+##
+## E perda parcial não é hipótese remota: `load(...) as EnemyData` devolve nulo em
+## silêncio quando a classe muda de nome, quando o `.tres` é salvo por uma versão
+## incompatível, ou quando o script da classe não compila. **Trunca calado em vez
+## de recusar**, que é a família de defeito mais caro deste projeto.
+var _tres_na_pasta := 0
+
 
 func _ready() -> void:
 	_carregar()
@@ -100,6 +115,9 @@ func _carregar() -> void:
 	for arquivo in arquivos:
 		if not arquivo.ends_with(".tres"):
 			continue
+		## Conta o ARQUIVO antes de tentar carregar, e é isso que dá à guarda de
+		## vacuidade um número contra o qual se comparar. Ver `_tres_na_pasta`.
+		_tres_na_pasta += 1
 		var ed := load(PASTA + arquivo) as EnemyData
 		if ed != null:
 			_fichas.append(ed)
@@ -144,7 +162,22 @@ func _vida_media_da_familia(familia: String) -> float:
 
 func _teste_toda_ficha_tem_papel() -> void:
 	print("\n[todo bicho declara a função dele]")
-	_ok(_fichas.size() >= 27, "o bestiário tem %d fichas" % _fichas.size())
+	## A GUARDA DE VACUIDADE DE TODO ESTE ARQUIVO, e ela compara com a PASTA.
+	##
+	## As 38 cobranças daqui varrem `_fichas` e afirmam "nenhuma violou a regra".
+	## Ficha que não carregou não viola nada, então **toda cobrança deste arquivo
+	## fica mais fraca na proporção das fichas perdidas** — e perdidas em silêncio,
+	## porque `load(...) as EnemyData` devolve nulo sem reclamar. Esta é a única
+	## linha que separa "conferi as 83" de "conferi as 33 que carregaram".
+	##
+	## Era `>= 27` contra 83 na pasta: pegava o vazio total e deixava passar a
+	## perda de dois terços. Agora é IGUALDADE com a contagem de arquivos, que é o
+	## único número que não envelhece quando se acrescenta bicho ao bestiário —
+	## um `>= 80` chapado reprovaria no dia em que alguém somasse a 84ª ficha, e
+	## um limiar que incomoda é um limiar que alguém afrouxa.
+	_ok(_tres_na_pasta > 0 and _fichas.size() == _tres_na_pasta,
+		"as %d fichas da pasta carregaram todas (%d lidas)" % [
+			_tres_na_pasta, _fichas.size()])
 
 	## Os OITO papéis que o cliente listou têm de existir de verdade. Antes desta
 	## passada faltavam dois: nenhum inimigo curava, e nenhum pagava caro por ser
@@ -1563,6 +1596,47 @@ func _teste_toda_familia_esta_registrada() -> void:
 	var familias := {}
 	for ed: EnemyData in _fichas:
 		familias[ed.family] = true
+
+	## A ÂNCORA DA POPULAÇÃO DE FAMÍLIAS, posta aqui em 22/10/2026 porque é aqui
+	## que as fichas são carregadas.
+	##
+	## Tudo abaixo varre `familias` e afirma "nenhuma família faltou nos cinco
+	## dicionários". **Família que não foi lida não falta em nada**, então sem esta
+	## linha o teste inteiro enfraquece na proporção das fichas perdidas — a mesma
+	## forma da guarda do `_teste_toda_ficha_tem_papel`, que era `>= 27` com 83
+	## fichas na pasta e só pegava o vazio total.
+	##
+	## A âncora é a IGUALDADE entre o que as fichas declaram e o que a tabela
+	## registra, e não um número escrito. Eu tentei escrever "oito famílias",
+	## citando um comentário do `UnitFactory` — e **a minha âncora é que estava
+	## errada**: as fichas declaram 28 e a tabela tem 28; o comentário é de quando
+	## eram oito. **Citar comentário como fonte é citar algo que ninguém
+	## atualiza.** Comparar as duas coleções não envelhece: quando o bestiário
+	## crescer, a tabela cresce junto ou esta linha reprova e alguém decide.
+	## E COBRA PERTENCIMENTO, NÃO TAMANHO — conserto de 23/10/2026, no dia
+	## seguinte ao de escrever esta linha, e achado pela reversão dela própria.
+	##
+	## A primeira versão era `POR_FAMILIA.size() == familias.size()`. Plantei a
+	## família `Cardume` renomeada na tabela e ela **passou verde**: renomear não
+	## muda o tamanho, e **duas coleções do mesmo tamanho podem ser disjuntas.**
+	## A mensagem dizia "as 28 famílias das fichas têm entrada na tabela", que é
+	## afirmação de pertencimento, e o código conferia contagem — **nome da regra
+	## não era a regra**, dentro de uma cobrança escrita para impedir exatamente
+	## esse tipo de coisa.
+	##
+	## É a mesma forma da "âncora que se compara a outra âncora": comparar dois
+	## números deixa passar tudo que mantém os números e troca o conteúdo.
+	var sem_entrada: Array[String] = []
+	for f: String in familias:
+		if not TacticalSkillbook.POR_FAMILIA.has(f):
+			sem_entrada.append(f)
+	var amostra_fam: Array[String] = []
+	for i in mini(5, sem_entrada.size()):
+		amostra_fam.append(sem_entrada[i])
+	_ok(familias.size() > 0 and sem_entrada.is_empty(),
+		"as %d famílias das fichas têm entrada na tabela (a tabela tem %d)%s" % [
+			familias.size(), TacticalSkillbook.POR_FAMILIA.size(),
+			"" if sem_entrada.is_empty() else " — SEM ENTRADA: " + ", ".join(amostra_fam)])
 
 	## "elemento" saiu da lista em 11/09/2026, com os elementos.
 	##

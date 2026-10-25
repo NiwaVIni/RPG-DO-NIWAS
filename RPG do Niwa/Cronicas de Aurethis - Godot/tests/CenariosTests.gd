@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 
 ## Testes dos campos de batalha — a Frente C (Cenários).
 ##
@@ -85,6 +85,7 @@ func _ready() -> void:
 	_teste_a_costa_nao_rasga()
 	_teste_a_estalagem_cobra_pelo_buraco()
 	_teste_toda_regiao_tem_de_onde_tirar_bicho()
+	_teste_o_degrau_nao_domina_nem_cura()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -2504,11 +2505,12 @@ func _teste_o_mapa_andado() -> void:
 
 	var alvo := "campina_do_sol"
 	var destino: Vector2 = MundoMapa.REGIOES[alvo]["pos"]
-	var passos := 0
-	while tela.lugar_aqui() != alvo and passos < 600:
-		tela.andar((destino - tela.heroi).normalized(), 1.0 / 30.0)
-		passos += 1
-	_ok(tela.lugar_aqui() == alvo, "andando pela pintura se chega a Campina do Sol (%d quadros)" % passos)
+	## ANDA PELA ESTRADA, e não em linha reta. Desde 25/10/2026 fora da estrada
+	## barra (decisão do cliente), então reta por cima do campo não chega a
+	## lugar nenhum — e um teste que insistisse na reta estaria cobrando a
+	## regra velha e reprovando a nova.
+	var passos := _andar_pela_estrada(tela, destino, 600)
+	_ok(tela.lugar_aqui() == alvo, "andando pela ESTRADA se chega a Campina do Sol (%d quadros)" % passos)
 	_ok(tela.confirmar() == "" and p.regiao == alvo
 		and vilas == [String(MundoMapa.vila_de(alvo)["id"])],
 		"e confirmar ali entra na vila (%s)" % [vilas])
@@ -2553,6 +2555,122 @@ func _teste_o_mapa_andado() -> void:
 ## de passagem; o quadro sai da DISTÂNCIA e não do relógio (a mesma distância em
 ## dez chamadas e em cem dá o mesmo desenho); andar de leve não faz o desenho
 ## oscilar; e a passada é MEDIDA no desenho de cada herói.
+## Quantas regiões deste bioma se alcançam a partir da primeira, andando só
+## onde `anda` permite.
+func _regioes_ligadas(bioma: String, anda: PackedByteArray) -> int:
+	var L := MascaraDoMundo.LARGURA
+	var A := MascaraDoMundo.ALTURA
+	var ids := MundoMapa.regioes_do_bioma(bioma)
+	if ids.is_empty() or anda.is_empty():
+		return 0
+	var casa := {}
+	for id: String in ids:
+		var p: Vector2 = MundoMapa.REGIOES[id]["pos"]
+		casa[id] = clampi(int(p.y * A), 0, A - 1) * L + clampi(int(p.x * L), 0, L - 1)
+	var raiz: int = int(casa[ids[0]])
+	var visto := {raiz: true}
+	var fila: Array[int] = [raiz]
+	while not fila.is_empty():
+		var c: int = fila.pop_back()
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx := c % L + d.x
+			var ny := c / L + d.y
+			if nx < 0 or ny < 0 or nx >= L or ny >= A:
+				continue
+			var j := ny * L + nx
+			if anda[j] == 1 and not visto.has(j):
+				visto[j] = true
+				fila.append(j)
+	var n := 0
+	for id: String in ids:
+		if visto.has(int(casa[id])):
+			n += 1
+	return n
+
+
+## O começo do trecho RETO de estrada mais longo deste bioma, em fração de
+## pintura. Serve para as cobranças que são sobre o DESENHO do boneco e não
+## sobre o mapa: elas precisam de um lugar onde andar em linha reta funcione.
+func _trecho_reto_de_estrada(bioma: String, comprimento: int) -> Vector2:
+	var L := MascaraDoMundo.LARGURA
+	var A := MascaraDoMundo.ALTURA
+	var e := MascaraDoMundo.estrada(bioma)
+	if e.is_empty():
+		return Vector2(0.5, 0.5)
+	var melhor_x := 0
+	var melhor_y := 0
+	var melhor_n := 0
+	for y in A:
+		var n := 0
+		for x in L:
+			if e[y * L + x] == 1:
+				n += 1
+				if n > melhor_n:
+					melhor_n = n
+					melhor_x = x - n + 1
+					melhor_y = y
+			else:
+				n = 0
+	if melhor_n < 2:
+		return Vector2(0.5, 0.5)
+	## Começa no pé do trecho, para a caminhada ter pista pela frente.
+	return Vector2((melhor_x + 0.5) / L, (melhor_y + 0.5) / A)
+
+
+## ANDA ATÉ UM PONTO SEGUINDO A ESTRADA, e devolve quantos quadros levou.
+##
+## Existe porque a regra mudou: com "fora da estrada barra", caminhar em linha
+## reta pelo campo não chega a lugar nenhum. O teste passa a fazer o que o
+## jogador faz — segue a trilha —, e para isso precisa saber onde ela está:
+## varre as células de estrada em largura, do ponto onde o boneco está até o
+## destino, e empurra o `andar` de célula em célula.
+##
+## Se o bioma não distinguir estrada de terreno, a varredura usa a máscara e o
+## comportamento é o de antes.
+func _andar_pela_estrada(tela: MundoScreen, destino: Vector2, limite: int) -> int:
+	var bioma: String = tela._bioma_visto
+	var L := MascaraDoMundo.LARGURA
+	var A := MascaraDoMundo.ALTURA
+	var anda := MascaraDoMundo.estrada(bioma)
+	if anda.is_empty() or not MascaraDoMundo.tem_estrada(bioma):
+		anda = MascaraDoMundo.mascara(bioma)
+	var de := clampi(int(tela.heroi.y * A), 0, A - 1) * L + clampi(int(tela.heroi.x * L), 0, L - 1)
+	var ate := clampi(int(destino.y * A), 0, A - 1) * L + clampi(int(destino.x * L), 0, L - 1)
+	var veio := {de: -1}
+	var fila: Array[int] = [de]
+	while not fila.is_empty():
+		var c: int = fila.pop_front()
+		if c == ate:
+			break
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nx := c % L + d.x
+			var ny := c / L + d.y
+			if nx < 0 or ny < 0 or nx >= L or ny >= A:
+				continue
+			var j := ny * L + nx
+			if (anda.is_empty() or anda[j] == 1) and not veio.has(j):
+				veio[j] = c
+				fila.append(j)
+	if not veio.has(ate):
+		return 0
+	var caminho: Array[int] = []
+	var atual := ate
+	while atual != de:
+		caminho.push_front(atual)
+		atual = int(veio[atual])
+	var passos := 0
+	for celula: int in caminho:
+		var centro := Vector2((celula % L + 0.5) / L, (celula / L + 0.5) / A)
+		var presa := 0
+		while passos < limite and presa < 30 and tela.heroi.distance_to(centro) > 0.004:
+			tela.andar((centro - tela.heroi).normalized(), 1.0 / 30.0)
+			passos += 1
+			presa += 1
+		if passos >= limite:
+			break
+	return passos
+
+
 func _teste_a_perna_anda_no_mapa_mundi() -> void:
 	print("\n[a perna anda no mapa-mundi]")
 	var tela := MundoScreen.new()
@@ -2562,7 +2680,13 @@ func _teste_a_perna_anda_no_mapa_mundi() -> void:
 
 	## Um trecho andado para a direita: a vista é o perfil, e os quatro quadros
 	## dela têm de aparecer.
-	tela.heroi = Vector2(0.5, 0.5)
+	##
+	## O ponto de partida é um TRECHO RETO DE ESTRADA achado na própria camada,
+	## e não o meio da pintura: desde 25/10/2026 fora da estrada barra, e o
+	## boneco parado no campo não anima coisa nenhuma. A cobrança é sobre o
+	## desenho da perna, então ela precisa de chão onde a perna ande — e esse
+	## chão agora tem lugar certo.
+	tela.heroi = _trecho_reto_de_estrada(tela._bioma_visto, 24)
 	var vistos := {}
 	for i in 240:
 		tela.andar(Vector2.RIGHT, 1.0 / 60.0)
@@ -2623,7 +2747,7 @@ func _teste_a_perna_anda_no_mapa_mundi() -> void:
 	add_child(c)
 	c.abrir(ProgressoMundo.inicial())
 	c.arte_do_heroi = "thauan_final"
-	c.heroi = Vector2(0.5, 0.5)
+	c.heroi = _trecho_reto_de_estrada(c._bioma_visto, 24)
 	var meio := MundoScreen.passada_na_pintura("thauan_final") * 0.5
 	var dt := meio / MundoScreen.VELOCIDADE_HEROI
 	c.andar(Vector2.RIGHT, dt)
@@ -2640,7 +2764,7 @@ func _teste_a_perna_anda_no_mapa_mundi() -> void:
 	add_child(d)
 	d.abrir(ProgressoMundo.inicial())
 	d.arte_do_heroi = "thauan_final"
-	d.heroi = Vector2(0.5, 0.5)
+	d.heroi = _trecho_reto_de_estrada(d._bioma_visto, 24)
 	var anterior := -1
 	var saltos := 0
 	var voltas := 0
@@ -3487,6 +3611,7 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 	var magro: Array[String] = []
 	var gordo: Array[String] = []
 	var partido: Array[String] = []
+	var pintadas := 0
 	var sombrio: Array[String] = []
 	for bioma: String in biomas:
 		var m := MascaraDoMundo.mascara(bioma)
@@ -3494,17 +3619,34 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 		var A := MascaraDoMundo.ALTURA
 		var f := MascaraDoMundo.fracao_fechada(bioma)
 		fechado += " %s=%.1f%%" % [bioma, f * 100.0]
-		if f < FECHA_DE_MENOS:
+
+		## AS GUARDAS DA DERIVAÇÃO PULAM A CAMADA PINTADA, e isso estava escrito
+		## no contrato antes de a camada existir.
+		##
+		## Piso, teto, terra inteira e corpos de dentro foram escritos para pegar
+		## **a cor errando**: máscara vazia, máscara que engoliu o terreno, rio
+		## que fechou e partiu o mapa, sombra confundida com água. Numa camada
+		## feita à mão as quatro medem outra coisa — e REPROVAM o desenho certo:
+		## o cânion do Âmbar parte a terra de propósito (97,4% no maior pedaço) e
+		## os fossos do Véu Rubro são 44 corpos de dentro, que é o mapa dele.
+		##
+		## O que NÃO pula, e vale para as quatro: **região em célula fechada** e
+		## **conectividade a pé**. Essas duas são sobre o jogador chegar aonde
+		## precisa, e valem para qualquer máscara, venha de onde vier.
+		var pintada := MascaraDoMundo.tem_camada(bioma)
+		if pintada:
+			pintadas += 1
+		if not pintada and f < FECHA_DE_MENOS:
 			magro.append("%s (%.2f%%)" % [bioma, f * 100.0])
-		if f > FECHA_DEMAIS:
+		if not pintada and f > FECHA_DEMAIS:
 			gordo.append("%s (%.1f%%)" % [bioma, f * 100.0])
 		var inteiro := _maior_pedaco_aberto(m, L, A)
-		if inteiro < TERRA_INTEIRA:
+		if not pintada and inteiro < TERRA_INTEIRA:
 			partido.append("%s (maior pedaco tem %.1f%% da terra)" % [bioma, inteiro * 100.0])
 		## O numero CRU: o que sobrou mais o que foi apagado por ser sombra.
 		## Contar so o que sobrou mede a limpeza, e nao a derivacao.
 		var crus := MascaraDoMundo.corpos_de_dentro(bioma).size() 			+ MascaraDoMundo.sombras_apagadas(bioma)
-		if crus > CORPOS_DE_DENTRO_DEMAIS:
+		if not pintada and crus > CORPOS_DE_DENTRO_DEMAIS:
 			sombrio.append("%s (%d corpos)" % [bioma, crus])
 
 		var ids := MundoMapa.regioes_do_bioma(bioma)
@@ -3552,6 +3694,78 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 		% [fora if not fora.is_empty() else "nenhuma"])
 	_ok(ilhadas.is_empty(), "da primeira regiao se alcanca todas as outras a pe (%s)"
 		% [ilhadas if not ilhadas.is_empty() else "nenhuma ilhada"])
+
+	## QUANTAS SÃO PINTADAS, e isto não é estatística: é a cobrança de que a
+	## camada está LIGADA. Se alguém mover os arquivos, renomear o sufixo ou
+	## quebrar a leitura, este número cai e o jogo volta a derivar por cor sem
+	## ninguém notar — que é exatamente como o quinteto fixo de bichos
+	## sobreviveu meses. Zero aqui com arquivo no disco é defeito.
+	_ok(pintadas == 4,
+		"as quatro pinturas têm camada de caminhada LIDA do arquivo (%d de 4)" % pintadas)
+
+	## E A CAMADA TEM TERRENO, não só estrada e mar.
+	##
+	## Esta cobrança nasceu de um defeito que passou verde: o tom do terreno
+	## era gravado em 127 e o corte é 128, então as quatro camadas voltavam do
+	## leitor com o terreno inteiro FECHADO (fechado + estrada = 100,0%). Nada
+	## reprovava — a regra da estrada barra o cinza de qualquer jeito, logo
+	## andar não mudava, e as guardas da derivação pulam camada pintada. Quem
+	## pegou foi a captura, olhada.
+	##
+	## O CRITÉRIO NÃO PODE DEPENDER DO QUE O DEFEITO APAGA. A primeira versão
+	## desta cobrança media "terreno aberto fora da estrada" e pulava o bioma
+	## quando `tem_estrada()` era falso — e numa camada degenerada `tem_estrada`
+	## é falso POR CONSTRUÇÃO, porque não existe célula aberta fora da estrada.
+	## Plantado o defeito, a cobrança pulou os quatro e passou verde: `continue`
+	## numa cobrança é caso não contado.
+	##
+	## O que se cobra é o TETO DO FECHADO, que não desaparece com o defeito:
+	## camada sadia fecha 9,8 a 19,6% do mapa, e a degenerada fechava 94%. O
+	## teto em 50% tem os quatro casos bem abaixo e é guarda, não medida — e
+	## vale igual para camada de dois tons, que fecha o mesmo tanto.
+	var fecha_demais: Array[String] = []
+	for bioma: String in biomas:
+		if not MascaraDoMundo.tem_camada(bioma):
+			continue
+		var fracao := MascaraDoMundo.fracao_de(MascaraDoMundo.mascara(bioma))
+		if fracao > 0.50:
+			fecha_demais.append("%s fecha %.1f%%" % [bioma, 100.0 * fracao])
+	_ok(fecha_demais.is_empty(),
+		"e nenhuma camada fecha mais da metade do mapa (%s)"
+		% [fecha_demais if not fecha_demais.is_empty() else "a maior fecha menos de 50%"])
+
+	## E A CAMADA DISTINGUE ESTRADA DE TERRENO nos quatro. Sem isto
+	## `na_estrada()` devolve verdadeiro em tudo — é a compatibilidade com o
+	## arquivo de dois tons — e a regra que o cliente pediu em 25/10/2026 fica
+	## ligada sem barrar nada, em silêncio.
+	var pisos := 0
+	for bioma: String in biomas:
+		if MascaraDoMundo.tem_estrada(bioma):
+			pisos += 1
+	_ok(pisos == 4,
+		"e as quatro distinguem estrada de terreno (%d de 4)" % pisos)
+
+	## E A CONECTIVIDADE PELA ESTRADA, que é a cobrança da regra nova.
+	##
+	## Desde 25/10/2026 fora da estrada barra (decisão do cliente), então "as
+	## regiões se alcançam a pé" deixou de ser a pergunta: a pergunta é se elas
+	## se alcançam **pela trilha**. A de cima continua valendo para o mar; esta
+	## vale para a estrada, e é ela que reprova se a malha for desenhada
+	## incompleta.
+	##
+	## Medido quando a malha não existia: barrar sem estrada deixava **21 das
+	## 25 regiões** inalcançáveis — cada bioma com a inicial e mais nada.
+	var sem_estrada: Array[String] = []
+	for bioma: String in biomas:
+		if not MascaraDoMundo.tem_estrada(bioma):
+			continue
+		var ligadas := _regioes_ligadas(bioma, MascaraDoMundo.estrada(bioma))
+		var quantas := MundoMapa.regioes_do_bioma(bioma).size()
+		if ligadas != quantas:
+			sem_estrada.append("%s (%d de %d)" % [bioma, ligadas, quantas])
+	_ok(sem_estrada.is_empty(),
+		"e todas as regiões se alcançam PELA ESTRADA (%s)"
+			% [sem_estrada if not sem_estrada.is_empty() else "todas ligadas"])
 
 	## A OUTRA METADE: mascara que nao fecha nada passa no alcance sem ter
 	## medido nada. Dois por cento e baixo de proposito — Valeclaro fecha quinze
@@ -3681,13 +3895,18 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 	## O GEMEO. Sem ele, um `andar()` que nao anda NUNCA passa em nenhum dos
 	## dois, e a cobranca de cima viraria "o boneco esta parado", que e verde
 	## pelo motivo errado.
+	## O gêmeo anda PELA ESTRADA, e não em linha reta para o leste: desde
+	## 25/10/2026 fora da estrada barra, então a reta encosta na borda da
+	## trilha em meia dúzia de quadros e o gêmeo reprovaria por obedecer à
+	## regra nova. Ele continua respondendo à mesma pergunta — "`andar()` anda?"
+	## — só que pelo caminho que o jogador tem.
 	var antes: Vector2 = MundoMapa.REGIOES["porto_das_velas"]["pos"]
 	tela.heroi = antes
-	for i in 60:
-		tela.andar(Vector2.RIGHT, 1.0 / 60.0)
-	_ok(tela.heroi.x > antes.x + 0.05,
-		"e para o lado de terra ele anda mesmo (%.3f -> %.3f)"
-			% [antes.x, tela.heroi.x])
+	var longe: Vector2 = MundoMapa.REGIOES["campina_do_sol"]["pos"]
+	_andar_pela_estrada(tela, longe, 400)
+	_ok(tela.heroi.distance_to(antes) > 0.05,
+		"e pela estrada ele anda mesmo ((%.3f, %.3f) -> (%.3f, %.3f))"
+			% [antes.x, antes.y, tela.heroi.x, tela.heroi.y])
 	tela.queue_free()
 
 
@@ -3826,6 +4045,68 @@ const FICHAS_SEM_LUGAR := 6
 ## colocado cabe na faixa?"; esta pergunta "a faixa produz alguém?". Uma
 ## aprova o mundo vazio, a outra aprova o mundo errado — e só as duas juntas
 ## dizem que o lugar tem gente e que a gente certa.
+## O DEGRAU DE CUSTO ZERO (cliente, 12/10/2026): cinco cobranças, e a quinta é a
+## que impede o desenho de dar errado do jeito mais provável.
+##
+## As quatro primeiras são o contrato — um degrau por herói, de graça, que faz
+## algo que o soco não faz, e que não cura. A quinta é a INVARIANTE:
+##
+##     a recarga do degrau é sempre MAIOR que a da habilidade paga de onde ele
+##     veio, e nunca menor que o piso.
+##
+## Ela existe porque cortar o poder pela metade não corta a condição: o degrau do
+## Mirim tem 25% do dano e **100% da cegueira**, em área. Sem a invariante, a
+## versão de graça seria tão frequente quanto a paga e passaria a ser a ação
+## dominante justamente de quem vive do efeito e não do dano. Pagar tem de
+## comprar FREQUÊNCIA.
+##
+## Nada aqui compara contra número escrito à mão: os valores saem da mesma conta
+## que o jogo usa, e o que se cobra é que a conta foi APLICADA.
+func _teste_o_degrau_nao_domina_nem_cura() -> void:
+	print("\n[o degrau de custo zero]")
+	var sem: Array[String] = []
+	var pago: Array[String] = []
+	var igual_ao_soco: Array[String] = []
+	var curam: Array[String] = []
+	var rapidos: Array[String] = []
+	var fracos: Array[String] = []
+	for quem: String in NodeCatalog.DEGRAU:
+		var d := NodeCatalog.degrau_de(quem)
+		if d.is_empty():
+			sem.append(quem)
+			continue
+		var ref := NodeCatalog.referencia_do_degrau(quem)
+		if float(d.get("custo_mp", -1.0)) != 0.0:
+			pago.append("%s (%.0f)" % [quem, float(d["custo_mp"])])
+		if NodeCatalog.difere_do_soco(d).is_empty():
+			igual_ao_soco.append(quem)
+		if String(d.get("tipo", "")) == "cura":
+			curam.append(quem)
+		if int(d.get("recarga", 0)) <= int(ref.get("recarga", 0)) 				or int(d.get("recarga", 0)) < NodeCatalog.DEGRAU_RECARGA_MINIMA:
+			rapidos.append("%s (degrau %d, paga %d)" % [
+				quem, int(d.get("recarga", 0)), int(ref.get("recarga", 0))])
+		## O poder tem de ser o corte da referência, e não um número solto: é o
+		## que faz a régua ser a fonte em vez de um valor paralelo que envelhece.
+		var esperado := snappedf(float(ref.get("poder", 0.0)) * NodeCatalog.DEGRAU_FRACAO, 0.01)
+		if absf(float(d.get("poder", -1.0)) - esperado) > 0.001:
+			fracos.append("%s (%.2f, esperado %.2f)" % [quem, float(d.get("poder", -1.0)), esperado])
+
+	_ok(sem.is_empty(), "os %d heróis têm degrau montado (%s)"
+		% [NodeCatalog.DEGRAU.size(), sem if not sem.is_empty() else "nenhum sem"])
+	_ok(pago.is_empty(), "e nenhum degrau cobra ânima (%s)"
+		% [pago if not pago.is_empty() else "todos de graça"])
+	_ok(igual_ao_soco.is_empty(),
+		"e cada um faz algo que o ataque básico não faz — alcance, elemento, área ou condição (%s)"
+			% [igual_ao_soco if not igual_ao_soco.is_empty() else "todos diferem"])
+	_ok(curam.is_empty(), "e nenhum CURA, que apagaria o desgaste de vida (%s)"
+		% [curam if not curam.is_empty() else "nenhum cura"])
+	_ok(rapidos.is_empty(),
+		"e todo degrau é mais raro que a habilidade paga de onde veio — pagar compra frequência (%s)"
+			% [rapidos if not rapidos.is_empty() else "todos mais lentos"])
+	_ok(fracos.is_empty(), "e o poder de cada um é o corte da própria referência (%s)"
+		% [fracos if not fracos.is_empty() else "todos derivados"])
+
+
 func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 	var regioes := Povoamento.regioes()
 	_ok(regioes.size() >= 20, "o jogo declara faixa para %d regiões" % regioes.size())

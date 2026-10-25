@@ -299,8 +299,19 @@ func _ate_onde_da(de: Vector2, passo: Vector2) -> Vector2:
 ## na pintura da tela que o boneco esta sendo desenhado. Pintura sem derivacao
 ## conferida responde SIM para tudo — hoje tres das quatro, e o porque de cada
 ## uma esta em `scripts/mundo/MascaraDoMundo.gd`.
+## **FORA DA ESTRADA BARRA** (cliente, 25/10/2026). O apontamento 1 dele tinha
+## duas metades — *"não posso andar no meio do mar"* e *"não posso atravessar os
+## caminhos fora a estrada"* — e esta linha é a segunda. A primeira é a máscara.
+##
+## Quem decide o que "fora da estrada" significa é ESTA função, e não a camada:
+## a camada só diz **onde é estrada**. Separar as duas é o que permite trocar
+## barrar por atrasar sem repintar nada.
+##
+## Bioma cuja camada não distingue estrada de terreno responde SIM para tudo que
+## se anda — ver `MascaraDoMundo.na_estrada` —, e por isso esta regra não mexe em
+## pintura que ainda não foi desenhada.
 func _caminhavel(p: Vector2) -> bool:
-	return MascaraDoMundo.caminhavel(_bioma_visto, p)
+	return MascaraDoMundo.caminhavel(_bioma_visto, p) 		and MascaraDoMundo.na_estrada(_bioma_visto, p)
 
 
 ## O lugar debaixo do boneco, ou "". So os da pintura em que ele esta.

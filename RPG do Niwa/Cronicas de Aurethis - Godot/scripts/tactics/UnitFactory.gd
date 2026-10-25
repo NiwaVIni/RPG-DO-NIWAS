@@ -615,8 +615,21 @@ static func _carregar_personagem(nome: String) -> Resource:
 
 
 ## Todos os ids de uma família, em ordem de posto. Serve ao harness de
-## captura: sem isto, cinco das oito famílias nunca aparecem em jogo, porque
-## o grupo do mapa é fixo e só traz três delas.
+## captura: sem isto, a maioria das famílias nunca aparece em jogo, porque o
+## grupo do mapa é fixo e só traz umas poucas.
+##
+## **O NÚMERO SAIU DAQUI DE PROPÓSITO, 23/10/2026.** Esta linha dizia "cinco das
+## **oito** famílias", e oito era verdade quando foi escrita. Hoje as fichas
+## declaram **28 famílias distintas** (contadas pelo campo `family` dos `.tres`),
+## e o comentário continuou dizendo oito — **envelheceu sem ninguém perceber,
+## porque nada lê comentário senão gente.** Uma cobrança foi ancorada nele e
+## reprovou contra a verdade.
+##
+## Donde a regra que ficou: **documento > dado > comentário.** Se precisar do
+## número de famílias, conte o campo `family` das fichas — é dado, muda junto com
+## o mundo. A cobrança que guarda isso vive em `BalancoTests`
+## (`_teste_toda_familia_esta_registrada`) e compara **pertencimento**, não
+## contagem: duas coleções do mesmo tamanho podem ser disjuntas.
 ##
 ## A família sai do `.tres` lido, e não do nome do arquivo: nome de arquivo
 ## é convenção, `family` é dado.

@@ -57,8 +57,22 @@ func _initialize() -> void:
 		## Recontar aqui seria uma segunda fonte de verdade sobre o mesmo
 		## numero, e e exatamente assim que uma ferramenta de medicao passa a
 		## concordar consigo mesma e discordar do jogo.
-		print("%-10s regra=%s  cor %5.1f%%  mascara %5.1f%%  duvidosas %5.2f%% (%d de %d)"
+		## AS TRES COLUNAS RESPONDEM A COISAS DIFERENTES, e desde que a camada
+		## pintada existe duas delas falam da DERIVACAO e nao do que o jogo usa:
+		##
+		##   cor        o que o limiar fecharia — derivacao, contada aqui;
+		##   mascara    o que o jogo USA, perguntado a classe (camada, se houver);
+		##   duvidosas  a fronteira do LIMIAR, nao a da camada.
+		##
+		## Por isso a linha diz de onde a mascara veio. Ler "fiordes, duvidosas
+		## 23%" como fragilidade da camada e erro: a camada e um PNG preto e
+		## branco com corte em 128 e nao tem fronteira nenhuma. O 23% e a
+		## fragilidade da RECEITA que gerou o rascunho — se alguem repintar a
+		## arte e rodar o gerador de novo, e naquele bioma que o resultado mais
+		## se mexe.
+		print("%-10s regra=%s (%s)  cor %5.1f%%  mascara %5.1f%%  duvidosas-do-limiar %5.2f%% (%d de %d)"
 			% [bioma, "sim" if MascaraDoMundo.tem_regra(bioma) else "NAO",
+				"camada" if MascaraDoMundo.tem_camada(bioma) else "derivada",
 				100.0 * fecha / n, 100.0 * MascaraDoMundo.fracao_fechada(bioma),
 				100.0 * duvida / n, duvida, n])
 		_corpos_de_dentro(bioma)

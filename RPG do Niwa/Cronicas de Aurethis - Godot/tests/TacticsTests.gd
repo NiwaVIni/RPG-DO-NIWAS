@@ -57,6 +57,7 @@ func _ready() -> void:
 	_teste_batalha_inteira_termina()
 	_teste_a_pessoa_define_a_funcao()
 	_teste_os_dezesseis_perfis()
+	_teste_o_chao_das_populacoes_varridas()
 	_teste_identidades()
 	_teste_loadout_resiste_a_lixo()
 	_teste_segredo_dispara_uma_vez()
@@ -1238,6 +1239,116 @@ func _teste_batalha_inteira_termina() -> void:
 ##   2. a assinatura sobrevive à troca de build;
 ##   3. todo traço muda um número de verdade, e o teste MEDE a diferença em
 ##      vez de acreditar na tabela.
+## O CHÃO QUE TODOS OS LAÇOS PISAM: o tamanho das populações varridas.
+##
+## POR QUE UMA COBRANÇA E NÃO QUATORZE. A varredura de 22/10/2026 achou 14
+## cobranças desta suíte que varrem uma população viva e **não imprimem quantos
+## casos exerceram**. Se a coleção encolhesse, elas passariam verdes tendo
+## conferido quase nada, e a saída seria idêntica à de hoje — porque todas
+## afirmam "nenhum caso violou a regra", e caso que não existe não viola nada.
+## Quatorze guardas seriam quatorze lugares para esquecer; isto é um lugar para
+## olhar. **O que faltava não era guarda em cada laço: era o chão que todos
+## pisam.**
+##
+## DE ONDE VEM CADA NÚMERO, e esta é a regra que faz a cobrança valer: **o
+## tamanho é afirmação do PROJETO, não leitura do objeto conferido.** Ler o
+## tamanho do próprio objeto reconstruiria o defeito que esta linha existe para
+## impedir — `TacticsTests.gd:2667` faz `l.elenco.size() == Identidades.nomes()
+## .size()` e **parece** verificação: é concordância, e as duas podem encolher
+## juntas e ficar verdes. **Âncora que se compara a outra âncora não é âncora.**
+## Por isso cada linha abaixo **cita a fonte** do número: daqui a um mês ninguém
+## sabe se um "16" veio de uma decisão ou de uma contagem.
+##
+## O QUE ESTA COBRANÇA NÃO FAZ. Não ancora `Identidades.nomes()` — isso já é
+## feito em `_teste_identidades`, com `nomes.size() == 16` contra literal. Eu
+## reportei que não existia; **existia, e o meu `grep` não a alcançou** porque o
+## código liga a uma variável antes (`var nomes := ...`) e o meu padrão exigia a
+## expressão inteira dentro do `_ok`. **O código estava mais legível que o meu
+## padrão**, e padrão que só acha o jeito deselegante de escrever relata ausência
+## justamente onde alguém escreveu bem. Quinta ausência falsa minha na mesma
+## semana; quem vier escrever o próximo `grep` que leia isto antes.
+##
+## E AS QUE NÃO TÊM NÚMERO DE PROJETO SÓ IMPRIMEM. Para `_especies_do_bestiario`,
+## `SpriteFactory.POSES` e `BuildLibrary.ids()` eu não achei número declarado em
+## documento nenhum. Ancorar no que o código devolve hoje seria inventar o
+## alicerce, então a linha **imprime a contagem e não reprova**, com o motivo
+## escrito. Zero sem justificativa reprova; contagem sem decisão imprime e espera.
+func _teste_o_chao_das_populacoes_varridas() -> void:
+	print("\n[o chão que todos os laços pisam]")
+
+	## ÁRVORES: uma roda por herói — e a âncora é a RELAÇÃO, não um dezesseis
+	## copiado. Conserto de 23/10/2026, pela hierarquia abaixo.
+	##
+	## **documento > dado > comentário.** Documento é decisão registrada e alguém
+	## o revisa. Dado é o que o projeto declara em forma estruturada — as fichas,
+	## a tabela — e muda junto com o mundo. **Comentário é prosa ao lado do
+	## código, e é a única das três que envelhece sem ninguém perceber**, porque
+	## nada a lê senão gente.
+	##
+	## A primeira versão desta linha era `== 16` citando o comentário de
+	## `PERSONAGENS_COM_GRID`. Ela concordava com o mundo — **e concordava por
+	## sorte**, exatamente como o "oito famílias" do `UnitFactory` concordou até o
+	## bestiário crescer para 28. Âncora em comentário é dívida com data
+	## desconhecida.
+	##
+	## POR QUE ESTA COMPARAÇÃO **NÃO** É A "âncora que se compara a outra
+	## âncora": "uma roda por herói" é **regra de projeto**, e o número de heróis
+	## tem **literal próprio** em `_teste_identidades` (`nomes.size() == 16`).
+	## Então o dezesseis está preso a um literal num lugar e aqui se cobra a
+	## relação. **A dependência é declarada:** se alguém apagar aquela linha 1244,
+	## esta vira comparação flutuante e as duas podem encolher juntas.
+	_ok(NodeCatalog.ARVORES.size() == Identidades.nomes().size(),
+		"uma árvore por herói: %d árvores para %d heróis (o 16 é ancorado contra literal em _teste_identidades)" % [
+			NodeCatalog.ARVORES.size(), Identidades.nomes().size()])
+
+	## FAMÍLIAS: esta linha NASCEU ERRADA e fica registrado o porquê.
+	##
+	## Eu a ancorei em OITO, citando o comentário de `UnitFactory.ids_da_familia`
+	## ("cinco das oito famílias nunca aparecem em jogo"). Ela reprovou com 28 — e
+	## **a errada era a minha âncora, não o código**: as fichas do bestiário
+	## declaram **28 famílias distintas** e a tabela tem exatamente 28 entradas.
+	## As duas casam. O comentário é velho, de quando eram oito, e o bestiário
+	## cresceu (ver o commit das 23 espécies novas).
+	##
+	## **Citar comentário como fonte é citar algo que ninguém atualiza.** A fonte
+	## boa para esta população é a PASTA — quantas famílias distintas as fichas
+	## declaram —, que é externa à tabela e não envelhece quando o bestiário
+	## cresce. Mas quem carrega as fichas é o `BalancoTests`, e duplicar o
+	## carregador aqui criaria uma sexta cópia de coisa que já existe: **a âncora
+	## das famílias foi para lá**, contra `_fichas`, e aqui fica só a contagem.
+	_ok(TacticalSkillbook.POR_FAMILIA.size() > 0,
+		"tabela de famílias: %d entradas (âncora contra as fichas vive no BalancoTests, que as carrega)" % [
+			TacticalSkillbook.POR_FAMILIA.size()])
+
+	## CONDIÇÕES: o projeto registra SETE, em `CLAUDE.md` ("7 elementos, 7
+	## condições") e no `BRIEFING_INVOCACOES_DE_APOIO.md` ("as sete condições
+	## temporárias que já existem").
+	##
+	## ESTA LINHA REPROVA HOJE, e é de propósito: a `Condicoes.TABELA` tem
+	## **catorze** chaves. A pergunta não é qual número escrever aqui — é **qual
+	## dos dois está errado**, o documento ou a tabela, e essa é decisão do
+	## cliente. Ancorar em catorze "porque é o que tem" seria a tabela
+	## escrevendo o próprio gabarito.
+	_ok(Condicoes.TABELA.size() == 7,
+		"7 condições (fonte: CLAUDE.md, '7 elementos, 7 condições') — tem %d; se a tabela estiver certa, o DOCUMENTO está velho, e isso é decisão do cliente" % [
+			Condicoes.TABELA.size()])
+
+	## E AS SEM NÚMERO DE PROJETO: imprimem e não reprovam. `_especies_do_bestiario`
+	## leva destaque porque **duas** cobranças dependem dela e ela sai de
+	## `ArteImportada.ARQUETIPO_DE_INIMIGO` por DEDUPLICAÇÃO — encolher ali não faz
+	## barulho nenhum.
+	var esp := _especies_do_bestiario().size()
+	_ok(esp > 0,
+		">>> espécies do bestiário: %d (sem número de projeto; 2 cobranças dependem, e ela sai de ARQUETIPO_DE_INIMIGO por deduplicação — perda aqui é silenciosa)" % [esp])
+	_ok(SpriteFactory.POSES.size() > 0,
+		"poses de sprite: %d (sem número de projeto declarado)" % [SpriteFactory.POSES.size()])
+	_ok(BuildLibrary.ids().size() > 0,
+		"builds: %d (sem número de projeto declarado)" % [BuildLibrary.ids().size()])
+	_ok(NodeCatalog.HABILIDADES.size() > 0,
+		"habilidades do tabuleiro: %d (sem número de projeto declarado)" % [
+			NodeCatalog.HABILIDADES.size()])
+
+
 func _teste_identidades() -> void:
 	print("\n[os dezesseis, cada um o seu]")
 	var nomes := Identidades.nomes()

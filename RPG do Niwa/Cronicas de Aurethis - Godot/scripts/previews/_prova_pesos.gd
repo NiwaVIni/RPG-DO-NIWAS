@@ -48,6 +48,35 @@ extends SceneTree
 ## bicho nao tem a mesma forma, e a media dos dois seria um numero de ninguem.
 ##
 ## ---------------------------------------------------------------------------
+## ---------------------------------------------------------------------------
+## ESTES NUMEROS DESCREVEM LUTA DE MASMORRA. Nao "a batalha do jogo".
+##
+## Os cenarios de IV e VII sao os rosters reais de `necropole_areias` e
+## `cidadela_cinza`, que sao masmorras — e batalha de masmorra vem do bicho em
+## que o jogador encostou (`_grupo_do_encontro`). **Fora de masmorra o jogo
+## SORTEIA da lista da regiao** desde 11/10/2026 (`Povoamento`), e esta bancada
+## nao modela isso: ela usa trio fixo.
+##
+## Entao: o que sai daqui vale para masmorra, e nao vale para campo aberto. Fica
+## escrito porque implicito e o que vira erro de relatorio — foi assim que o
+## `faixa[1]`, que era o centro de uma varredura, virou "o nivel do jogador" sem
+## ninguem decidir nada.
+##
+## ---------------------------------------------------------------------------
+## E A SEVERA NAO CHEGA AQUI, tambem por construcao.
+##
+## O desgaste severo (chao de 0,30, nada volta acima dele) cobra entre uma luta e
+## a seguinte. `_uma_batalha` monta o bando CHEIO a cada semente, entao desgaste
+## acumulado nao tem como entrar neste numero. Provado e nao suposto: a
+## linha-base rodada depois da severa gravada voltou **identica digito a digito**
+## a de antes dela (IV 9,7 golpes, 19 de 2.370 turnos de perigo, 12,0 rodadas;
+## VII 8,3 golpes, 83 de 845, 4,3 rodadas).
+##
+## Isso **nao** e defeito: e o recorte desta regua. Mas quer dizer que nenhuma
+## mudanca de desgaste, descanso ou economia move um numero deste arquivo, e quem
+## quiser medir o efeito dessas coisas tem de usar a regua da DESCIDA.
+##
+## ---------------------------------------------------------------------------
 ## O LIMITE QUE ESTA BANCADA NAO DECLARAVA, e que custou um dia — 10/10/2026
 ##
 ## **Esta bancada monta o bando CHEIO a cada luta.** `_uma_batalha` chama
@@ -237,6 +266,43 @@ const CONTROLE := {"regiao": "porto_das_velas", "trecho": "CONTROLE <=nv9",
 		"Guardiao_de_Pedra_Comum"]}
 
 const GRUPO := ["Léo", "Lu", "Bill", "Reger", "Mirim"]
+
+## GRUPO SEM NENHUMA FONTE DE CURA, para separar o que a cura faz do que o dano
+## faz — 17/10/2026.
+##
+## Por que ele existe: o diretor levantou que "golpes para derrubar um heroi"
+## podia estar contaminado por cura, porque golpe desfeito por cura contaria como
+## golpe a mais. Vale para uma regua que conta pancadas ate o colapso; **esta nao
+## e essa** — ela e a razao `max_hp` sobre `dano por turno de inimigo que
+## machuca`, e cura acontece em turno de HEROI e vai para balde proprio. Mas isso
+## e raciocinio sobre o proprio instrumento, que e exatamente o que nao se aceita
+## nesta casa, entao mede-se.
+##
+## A COMPOSICAO SE CONFERE POR SAIDA E NAO POR NOME. Curandeiro escondido por
+## ANCORA ja contaminou duas reguas neste projeto: o Kobbin curava em grupo por
+## `cantico` e o Bill tambem, e os dois estavam num grupo rotulado "sem
+## curandeiro". Entao o criterio e: rodar e exigir **`lancamentos de cura` e
+## `cura recebida` iguais a ZERO**. Se nao vierem zero, o grupo nao esta limpo e
+## o numero nao se usa. Ver [[kit-montado-e-a-verdade]].
+const GRUPO_SEM_CURA := ["Lu", "Mirim", "Juka", "Ronin", "Alan"]
+
+## O GRUPO DA CALIBRAÇÃO — decisão do diretor, 17/10/2026.
+##
+## Nem o "com cura" que eu vinha usando, nem o sem cura nenhuma, e o motivo é de
+## registro e não de gosto: **o projeto decidiu em setembro que "só o Reger
+## cura"**. Mas o Kobbin cura por âncora `cantico` e o Bill por `vigilia` — a
+## mesma do Reger —, **sem ninguém ter escolhido**. Então o grupo com os três não
+## é "o jogo como ele é": é o jogo **mais duas curas que contradizem uma decisão
+## registrada**, e calibrar contra elas seria desenhar em cima de um defeito.
+## Zero cura seria desenhar em cima de um jogo que não existe, porque o Reger
+## existe de propósito. O meio certo é o projeto como foi decidido: **um
+## curandeiro, o Reger**, mais quatro de âncora conferida que não curam.
+##
+## CONFERE-SE PELA SAÍDA: a linha `QUEM curou` tem de trazer **só o Reger**. Se
+## aparecer outro autor, o grupo não serve e há uma quarta fonte que ninguém
+## achou.
+const GRUPO_DA_CALIBRACAO := ["Reger", "Lu", "Mirim", "Juka", "Ronin"]
+
 const SEMENTES := [11, 23, 37, 49, 61, 73, 87, 99, 103, 117]
 
 ## AMOSTRA EXTRA, para o cenário que rende poucos golpes por luta.
@@ -318,13 +384,29 @@ func _init() -> void:
 	print("   caminhos que nao se encostam, a conclusao fica de pe sem depender de nenhum.")
 	print("   'turno de perigo' = turno que termina com algum heroi abaixo de 40%% de vida.")
 	print("   Grupo CHEIO sempre: a pergunta e sobre a luta comum, nao sobre a excecao.")
+	## OS DOIS GRUPOS NA MESMA CORRIDA, e nao em dias diferentes.
+	##
+	## Comparar numero de hoje com numero de anteontem ja custou caro nesta casa:
+	## entre as duas corridas o mundo muda (elenco, desgaste, sorteio) e a
+	## diferenca passa a ter duas causas possiveis e nenhuma separavel. Na mesma
+	## corrida, a unica coisa que difere e o grupo.
+	##
+	## `com cura` tem **duas** fontes e nao uma: o Reger de proposito e o **Bill
+	## por ancora `vigilia`, a mesma do Reger** — ninguem escolheu a segunda.
+	## `sem cura` tem de sair com `lancamentos de cura` ZERO, e e assim que ele se
+	## confere: pela saida, nunca pelo nome. Ver `GRUPO_SEM_CURA`.
 	for cen: Dictionary in CENARIOS:
-		_perigo(cen)
+		_perigo(cen, GRUPO_DA_CALIBRACAO, "CALIBRACAO (so o Reger cura)")
+		## O grupo antigo rodado DE NOVO, agora com a atribuicao por autor: nunca
+		## se mediu QUEM curava nele, e a planura que ele mostra foi atribuida ao
+		## Bill sem prova. O Leo tem SEDE, que devolve vida ao bater e que esta
+		## contabilidade conta como cura — pode ser dele e nao do Bill.
+		_perigo(cen, GRUPO, "ANTIGO (quem cura aqui?)")
 	print("")
 	print("  -- DETECTOR DE VAZAMENTO: toda ficha em nivel <= 9, onde a rampa de")
 	print("     ofensa devolve exatamente 1,0. Se algum numero daqui se mexer com a")
 	print("     amplitude da rampa, a rampa vazou. Ver `CONTROLE`.")
-	_perigo(CONTROLE)
+	_perigo(CONTROLE, GRUPO, "com cura (Reger + Bill por ancora)")
 	quit()
 
 
@@ -374,7 +456,7 @@ func _menor_fracao(lista: Array) -> float:
 ## uma cura que entrega 27,6 em media. O espaco e tres vezes maior que o remendo,
 ## entao quase nada deveria transbordar. Se eu estiver certo, **a minha hipotese
 ## do transbordo cai e o x1,86 tem outra causa que nenhum de nos viu ainda.**
-func _perigo(cen: Dictionary) -> void:
+func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	var regiao := String(cen["regiao"])
 	var faixa: Array = Escalonamento.faixa_do_grupo(regiao)
 	if faixa.is_empty():
@@ -402,6 +484,10 @@ func _perigo(cen: Dictionary) -> void:
 	## hipotese que isto testa: a cura pode render muito por lancamento E pouco
 	## no total, se for eficiente e RARA.
 	var lancamentos_cura := 0
+	var autores_de_cura := {}
+	var cura_remendo := 0.0
+	var cura_dreno := 0.0
+	var cura_sem_origem := 0.0
 	var cura_nominal := 0.0
 	var cura_entregue := 0.0
 	var curas_contadas := 0
@@ -426,7 +512,7 @@ func _perigo(cen: Dictionary) -> void:
 	for semente: int in _sementes(cen):
 		var b := TacticsBattle.new(semente)
 		var aliados: Array[TacticalUnit] = []
-		for quem: String in GRUPO:
+		for quem: String in grupo:
 			var h := UnitFactory.do_personagem(quem, nivel)
 			_acender_nos(h, quem)
 			aliados.append(h)
@@ -482,13 +568,17 @@ func _perigo(cen: Dictionary) -> void:
 						golpes_saida = [um]
 			## O NOMINAL sai do motor, do proprio `Golpe` que ele devolveu.
 			var prometido := 0.0
+			var prometido_cura := 0.0
+			var prometido_dreno := 0.0
 			for g: TacticalCombat.Golpe in golpes_saida:
 				if g == null:
 					continue
 				if g.cura > 0.0:
 					prometido += g.cura
+					prometido_cura += g.cura
 				if g.devolve_hp > 0.0:
 					prometido += g.devolve_hp
+					prometido_dreno += g.devolve_hp
 				## Censo do piso, so nos golpes do bicho que de fato acertaram.
 				if not u.is_ally and g.acertou and g.dano > 0.0:
 					golpes_do_bicho += 1
@@ -514,6 +604,36 @@ func _perigo(cen: Dictionary) -> void:
 			elif depois > antes:
 				cura += depois - antes
 				lancamentos_cura += 1
+				## OS DOIS BALDES, repartidos pela proporcao do NOMINAL do motor.
+				##
+				## `g.cura` e remendo lancado em alguem; `g.devolve_hp` e DRENO que
+				## volta para quem bateu (Sede do Leo, Rapina do Alan). Esta conta
+				## somava os dois, porque olhava so a subida de vida do bando num
+				## turno de heroi — e a mistura fabricou uma semana de conclusao
+				## errada: o grupo antigo parecia ter DOIS curandeiros, e a planura
+				## da campanha foi atribuida a um curandeiro por engano. Medido
+				## depois, o Bill nunca curou e a segunda fonte era a Sede do Leo —
+				## no trecho IV, a fonte MAIOR (200 contra 159 do Reger).
+				##
+				## Reparte pela proporcao do nominal e nao por unidade, porque o
+				## mesmo turno pode curar E drenar.
+				var nom := prometido_cura + prometido_dreno
+				if nom > 0.0:
+					cura_remendo += (depois - antes) * prometido_cura / nom
+					cura_dreno += (depois - antes) * prometido_dreno / nom
+				else:
+					cura_sem_origem += depois - antes
+				## QUEM curou, e nao so quantas vezes.
+				##
+				## Contar lancamentos nao distingue "o Reger curou dez vezes" de
+				## "o Reger curou cinco e alguem que nao devia curar curou
+				## cinco". Duas reguas deste projeto foram contaminadas por
+				## curandeiro escondido em ANCORA — o Kobbin por `cantico` e o
+				## Bill por `vigilia`, a mesma do Reger —, e as duas acreditaram
+				## no rotulo do grupo. Atribuir por autor e a unica forma de
+				## conferir a composicao pela SAIDA em vez de pelo nome.
+				autores_de_cura[u.unit_name] = int(
+					autores_de_cura.get(u.unit_name, 0)) + 1
 			turnos += 1
 			if _menor_fracao(aliados) < 0.40:
 				turnos_perigo += 1
@@ -533,16 +653,37 @@ func _perigo(cen: Dictionary) -> void:
 				quedas += 1
 
 	var n := float(_sementes(cen).size())
-	var media_vida := vida_heroi / (n * float(GRUPO.size()))
+	var media_vida := vida_heroi / (n * float(grupo.size()))
 	var media_dano := dano / float(maxi(1, golpes))
 	print("")
-	print("  TRECHO %s (nivel %d) — %d lutas" % [cen["trecho"], nivel, int(n)])
+	print("  TRECHO %s (nivel %d) — %d lutas — GRUPO %s" % [cen["trecho"], nivel, int(n), rotulo])
 	print("    vida media de heroi %.0f | dano medio por turno de inimigo que machuca %.1f" % [
 		media_vida, media_dano])
-	print("    >>> GOLPES PARA DERRUBAR UM HEROI: %.1f" % [media_vida / maxf(1.0, media_dano)])
+	## AS DUAS RAZOES LADO A LADO, e a de cima fica para a de baixo ser julgada.
+	##
+	## POR TURNO (a antiga) divide o dano pelos turnos de inimigo que machucaram.
+	## Ela tem um vies que eu declarei em 17/10 e que o diretor mostrou ser pior
+	## do que eu achava: a media e tirada sobre os turnos que a luta POR ACASO
+	## tem, e luta esticada dilui — os turnos do fim tem menos bicho vivo agindo.
+	## Como a duracao varia **sistematicamente** entre os trechos (sem cura, 6,5
+	## rodadas no IV contra 3,1 no VII), o vies **anda junto com a variavel que se
+	## compara**. Vies que correlaciona com o que se mede nao e ruido: e o
+	## resultado. A "inversao" entre IV e VII podia ser inteiramente dele.
+	##
+	## POR GOLPE (a nova) divide o mesmo dano pelo numero de golpes de bicho que
+	## de fato machucaram. Turno sem bicho vivo nao produz golpe, entao a conta
+	## deixa de depender de quantos turnos a luta teve.
+	##
+	## As duas ficam impressas de proposito: apagar a velha esconderia o tamanho
+	## do vies, e o tamanho e que diz se a conclusao antiga sobrevive.
+	var por_golpe := dano / float(maxi(1, golpes_do_bicho))
+	print("    >>> GOLPES PARA DERRUBAR UM HEROI: %.1f (por GOLPE, %.1f de dano em %d golpes)" % [
+		media_vida / maxf(0.01, por_golpe), por_golpe, golpes_do_bicho])
+	print("        e pela razao ANTIGA, por turno: %.1f (%.1f de dano por turno que machuca)" % [
+		media_vida / maxf(1.0, media_dano), media_dano])
 	## O e D medios, e o fator de ataque que cada fator de dano pediria.
 	var med_o := ofensa_inimigo / (n * float(cen["bichos"].size()))
-	var med_d := (defesa_heroi / (n * float(GRUPO.size()))) * 0.6
+	var med_d := (defesa_heroi / (n * float(grupo.size()))) * 0.6
 	var fator_dano := (media_vida / 8.0) / maxf(1.0, media_dano)
 	print("    ofensa media de bicho %.0f | defesa de heroi x0,6 = %.0f | para 8 golpes o DANO pede x%.2f" % [
 		med_o, med_d, fator_dano])
@@ -566,6 +707,17 @@ func _perigo(cen: Dictionary) -> void:
 	var por_turno_inimigo := dano / float(maxi(1, turnos_inimigo))
 	print("    lancamentos de cura %.1f por luta (%d em %d) | cura por lancamento %.1f" % [
 		float(lancamentos_cura) / n, lancamentos_cura, int(n), por_lancamento])
+	var quem_curou: Array[String] = []
+	for nome: String in autores_de_cura:
+		quem_curou.append("%s %d" % [nome, int(autores_de_cura[nome])])
+	quem_curou.sort()
+	print("    QUEM curou: %s" % [
+		"ninguem" if quem_curou.is_empty() else ", ".join(quem_curou)])
+	## OS DOIS BALDES IMPRESSOS SEPARADOS. Ver o comentario no laco: somar
+	## remendo com dreno fabricou uma semana de conclusao errada, entao os dois
+	## saem sempre lado a lado, com o total velho para a comparacao ser possivel.
+	print("    REMENDO %.0f | DRENO %.0f | sem origem %.0f  (o total velho, somado, era %.0f)" % [
+		cura_remendo, cura_dreno, cura_sem_origem, cura])
 	print("    dano por turno de inimigo %.1f (%d turnos de inimigo) — cura por lancamento contra ele: x%.2f" % [
 		por_turno_inimigo, turnos_inimigo, por_lancamento / maxf(0.01, por_turno_inimigo)])
 	if golpes_do_bicho == 0:

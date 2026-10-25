@@ -1,54 +1,54 @@
-class_name ProgressoMundo
+﻿class_name ProgressoMundo
 extends RefCounted
 
-## Onde o grupo está no mundo, o que já venceu e quanta provisão tem.
+## Onde o grupo estÃ¡ no mundo, o que jÃ¡ venceu e quanta provisÃ£o tem.
 ##
-## ## Por que a provisão NÃO mora no `Inventory`
+## ## Por que a provisÃ£o NÃƒO mora no `Inventory`
 ##
-## O primeiro desenho gastava item da bolsa para viajar, porque a bolsa já é do
-## grupo e a frente de combate sugeriu ligar o mapa-múndi ao que o jogador já
-## entende. A ideia é boa e o lugar é errado: o `Inventory` é a bolsa de
-## BATALHA — tudo que entra nele vira opção do menu de item, via
-## `Inventory.como_habilidade`. Uma provisão de estrada apareceria no meio do
+## O primeiro desenho gastava item da bolsa para viajar, porque a bolsa jÃ¡ Ã© do
+## grupo e a frente de combate sugeriu ligar o mapa-mÃºndi ao que o jogador jÃ¡
+## entende. A ideia Ã© boa e o lugar Ã© errado: o `Inventory` Ã© a bolsa de
+## BATALHA â€” tudo que entra nele vira opÃ§Ã£o do menu de item, via
+## `Inventory.como_habilidade`. Uma provisÃ£o de estrada apareceria no meio do
 ## combate como algo para usar num inimigo.
 ##
-## Então a provisão fica aqui, e a mecânica é a mesma que o jogador já conhece:
-## um número que se gasta e se repõe. O que não se repete é o LUGAR.
+## EntÃ£o a provisÃ£o fica aqui, e a mecÃ¢nica Ã© a mesma que o jogador jÃ¡ conhece:
+## um nÃºmero que se gasta e se repÃµe. O que nÃ£o se repete Ã© o LUGAR.
 ##
-## ## Onde isto é salvo
+## ## Onde isto Ã© salvo
 ##
 ## No mesmo `user://loadout.json` do `PartyLoadout`, sob a chave `mundo`. Dois
-## arquivos de save é como dois sistemas de progressão nascem, mesmo quando os
-## dados não se sobrepõem — um dia um salva e o outro não, e o jogador perde
+## arquivos de save Ã© como dois sistemas de progressÃ£o nascem, mesmo quando os
+## dados nÃ£o se sobrepÃµem â€” um dia um salva e o outro nÃ£o, e o jogador perde
 ## metade. E, pelo mesmo motivo do `PartyLoadout`, ler daqui NUNCA pode falhar:
-## um save antigo ou corrompido devolve o começo da campanha em vez de derrubar
+## um save antigo ou corrompido devolve o comeÃ§o da campanha em vez de derrubar
 ## o jogo. Ver `de_dicionario`.
 
-## Provisão com que a campanha começa, e teto.
+## ProvisÃ£o com que a campanha comeÃ§a, e teto.
 ##
 ## ## O que mudou em 22/09/2026
 ##
-## A provisão DEIXOU de ser gasta para viajar, por decisão do cliente: agora a
-## viagem é a pé, andando pela pintura do mapa, e travar a estrada por comida
-## seria prender o jogador num canto do mundo por dinheiro. O número continua
-## aqui, continua sendo comprado no balcão e continua sendo salvo — o que falta
-## é dizer o que ele FAZ em batalha, e isso é do cliente: comida não pode fechar
-## ferida (só o Reger cura, ADR-018).
+## A provisÃ£o DEIXOU de ser gasta para viajar, por decisÃ£o do cliente: agora a
+## viagem Ã© a pÃ©, andando pela pintura do mapa, e travar a estrada por comida
+## seria prender o jogador num canto do mundo por dinheiro. O nÃºmero continua
+## aqui, continua sendo comprado no balcÃ£o e continua sendo salvo â€” o que falta
+## Ã© dizer o que ele FAZ em batalha, e isso Ã© do cliente: comida nÃ£o pode fechar
+## ferida (sÃ³ o Reger cura, ADR-018).
 ##
 ## Doze era a conta da estrada: a rota mais cara custava 4 e a mais longa
-## encadeava três trechos.
+## encadeava trÃªs trechos.
 const PROVISAO_INICIAL := 12
 const PROVISAO_MAXIMA := 24
-## Quanto vencer um campo repõe. **ZERO desde 02/10/2026**, com o desgaste.
+## Quanto vencer um campo repÃµe. **ZERO desde 02/10/2026**, com o desgaste.
 ##
-## Era 2. Com HP e MP atravessando a porta da batalha, devolver provisão por
-## vitória desfazia o desgaste pela porta dos fundos: o grupo gastava a cura na
-## luta e ganhava a cura de volta por ter vencido. Das três travas que impediam
-## o desgaste, esta é a que não está em `UnitFactory` e por isso é a que se
-## esquece — é a economia desfazendo o que o combate cobrou.
+## Era 2. Com HP e MP atravessando a porta da batalha, devolver provisÃ£o por
+## vitÃ³ria desfazia o desgaste pela porta dos fundos: o grupo gastava a cura na
+## luta e ganhava a cura de volta por ter vencido. Das trÃªs travas que impediam
+## o desgaste, esta Ã© a que nÃ£o estÃ¡ em `UnitFactory` e por isso Ã© a que se
+## esquece â€” Ã© a economia desfazendo o que o combate cobrou.
 ##
-## Provisão agora só se COMPRA, e isso liga a dificuldade ao dinheiro de
-## propósito (decisão do cliente, 02/10/2026, junto com o nível médio).
+## ProvisÃ£o agora sÃ³ se COMPRA, e isso liga a dificuldade ao dinheiro de
+## propÃ³sito (decisÃ£o do cliente, 02/10/2026, junto com o nÃ­vel mÃ©dio).
 const PROVISAO_POR_VITORIA := 0
 
 ## Moedas, gastas nas lojas das vilas (ver `Lojas`). Sessenta compram dez
@@ -73,104 +73,104 @@ var achados: Array[String] = []
 
 ## --- O DESGASTE: o que atravessa a porta da batalha --------------------------
 ##
-## nome do herói -> {"hp": fração, "mp": fração}, cada uma entre 0 e 1. Quem não
-## está aqui entra CHEIO, que é o estado de quem nunca lutou.
+## nome do herÃ³i -> {"hp": fraÃ§Ã£o, "mp": fraÃ§Ã£o}, cada uma entre 0 e 1. Quem nÃ£o
+## estÃ¡ aqui entra CHEIO, que Ã© o estado de quem nunca lutou.
 ##
-## ## Por que FRAÇÃO, e não o número de pontos
+## ## Por que FRAÃ‡ÃƒO, e nÃ£o o nÃºmero de pontos
 ##
-## É a decisão de desenho desta peça, e ela resolve sozinha três problemas que
-## de outra forma seriam três conferências na borda:
+## Ã‰ a decisÃ£o de desenho desta peÃ§a, e ela resolve sozinha trÃªs problemas que
+## de outra forma seriam trÃªs conferÃªncias na borda:
 ##
-## 1. **Nunca passa do máximo.** Guardando pontos, bastaria o jogador trocar uma
+## 1. **Nunca passa do mÃ¡ximo.** Guardando pontos, bastaria o jogador trocar uma
 ##    armadura por outra que desse menos Vida para o guardado ficar ACIMA do
-##    novo máximo — e um herói com 240 de 200 é ficha quebrada. Com fração isso
-##    é impossível por construção: 0,8 de qualquer máximo é 80% dele.
-## 2. **Subir de nível não cura nem pune.** Esta é a escolha que o diretor pediu
-##    que fosse ESCRITA, e não efeito colateral: ao subir de nível, o herói
-##    mantém a FRAÇÃO. Quem terminou a masmorra com 60% de ânima continua com
+##    novo mÃ¡ximo â€” e um herÃ³i com 240 de 200 Ã© ficha quebrada. Com fraÃ§Ã£o isso
+##    Ã© impossÃ­vel por construÃ§Ã£o: 0,8 de qualquer mÃ¡ximo Ã© 80% dele.
+## 2. **Subir de nÃ­vel nÃ£o cura nem pune.** Esta Ã© a escolha que o diretor pediu
+##    que fosse ESCRITA, e nÃ£o efeito colateral: ao subir de nÃ­vel, o herÃ³i
+##    mantÃ©m a FRAÃ‡ÃƒO. Quem terminou a masmorra com 60% de Ã¢nima continua com
 ##    60% depois de subir, com mais pontos absolutos porque o pote cresceu.
-##    Guardar pontos faria subir de nível piorar a situação relativa (o mesmo
-##    número num pote maior), e zerar o desgaste no nível faria do nível uma
-##    poção. Nenhum dos dois é o que o cliente pediu.
-## 3. **É a mesma grandeza da proposta.** O balanceamento fechou o nível médio
-##    com "60% de ânima e 91% de vida ao fim de seis lutas". Guardar a fração é
+##    Guardar pontos faria subir de nÃ­vel piorar a situaÃ§Ã£o relativa (o mesmo
+##    nÃºmero num pote maior), e zerar o desgaste no nÃ­vel faria do nÃ­vel uma
+##    poÃ§Ã£o. Nenhum dos dois Ã© o que o cliente pediu.
+## 3. **Ã‰ a mesma grandeza da proposta.** O balanceamento fechou o nÃ­vel mÃ©dio
+##    com "60% de Ã¢nima e 91% de vida ao fim de seis lutas". Guardar a fraÃ§Ã£o Ã©
 ##    guardar exatamente o que foi medido e aprovado; guardar pontos obrigaria a
-##    converter nos dois sentidos toda vez que alguém quisesse conferir.
+##    converter nos dois sentidos toda vez que alguÃ©m quisesse conferir.
 var desgaste := {}
 
-## Quanto do PERDIDO volta entre uma luta e a seguinte — o nível MÉDIO fechado
+## Quanto do PERDIDO volta entre uma luta e a seguinte â€” o nÃ­vel MÃ‰DIO fechado
 ## pelo cliente em 02/10/2026.
 ##
-## **A VIDA e a ÂNIMA voltam em proporções DIFERENTES, e isto não é engano.**
-## O nome da regra na proposta é "médio (os dois, meia volta)", e o briefing que
-## chegou até aqui dizia "metade do que se perdeu volta". Mas a tabela que o
+## **A VIDA e a Ã‚NIMA voltam em proporÃ§Ãµes DIFERENTES, e isto nÃ£o Ã© engano.**
+## O nome da regra na proposta Ã© "mÃ©dio (os dois, meia volta)", e o briefing que
+## chegou atÃ© aqui dizia "metade do que se perdeu volta". Mas a tabela que o
 ## cliente aprovou saiu do instrumento do balanceamento
-## (`scripts/previews/_prova_desgaste.gd`), e lá a regra média é
-## `{"hp": 0.5, "mp": 0.25}`: metade da vida perdida, um QUARTO da ânima.
+## (`scripts/previews/_prova_desgaste.gd`), e lÃ¡ a regra mÃ©dia Ã©
+## `{"hp": 0.5, "mp": 0.25}`: metade da vida perdida, um QUARTO da Ã¢nima.
 ##
-## São os números que produziram o resultado aprovado — 60% de ânima e 91% de
+## SÃ£o os nÃºmeros que produziram o resultado aprovado â€” 60% de Ã¢nima e 91% de
 ## vida ao fim de seis lutas, com curandeiro; 66% e 83% sem. Devolver metade da
-## ânima também faria o grupo terminar bem acima dos 60%, ou seja, com menos
-## pressão do que o cliente escolheu ao olhar aquela linha da tabela. O nome
-## arredondou; a medição é que vale.
+## Ã¢nima tambÃ©m faria o grupo terminar bem acima dos 60%, ou seja, com menos
+## pressÃ£o do que o cliente escolheu ao olhar aquela linha da tabela. O nome
+## arredondou; a mediÃ§Ã£o Ã© que vale.
 ##
 ## O severo (nada volta) fazia o grupo parar na luta 5,6 de 6 e chegar ao chefe
-## com 13% de vida — chegar morto com um passo a mais. O brando (só MP)
-## terminava em 82% e 100%: lembrete, não pressão.
+## com 13% de vida â€” chegar morto com um passo a mais. O brando (sÃ³ MP)
+## terminava em 82% e 100%: lembrete, nÃ£o pressÃ£o.
 ## **SEVERA desde 11/10/2026** (cliente: "agora decida o desgaste severo",
 ## depois de aprovar a severa em 10/10 e de a estalagem paga fechar o buraco do
-## acampamento). Nada volta entre uma luta e a seguinte: o que sobrou é o que
-## entra na próxima. Eram 0,5 e 0,25 — a regra média, que devolvia metade do
-## buraco de vida e um quarto do de ânima.
+## acampamento). Nada volta entre uma luta e a seguinte: o que sobrou Ã© o que
+## entra na prÃ³xima. Eram 0,5 e 0,25 â€” a regra mÃ©dia, que devolvia metade do
+## buraco de vida e um quarto do de Ã¢nima.
 ##
-## O nome, desta vez, diz o que a regra faz: zero é zero. Compare com o médio,
-## em que "meia volta" valia para a vida e um quarto para a ânima — ver o
-## parágrafo acima e `nome-da-regra-nao-e-a-regra`.
+## O nome, desta vez, diz o que a regra faz: zero Ã© zero. Compare com o mÃ©dio,
+## em que "meia volta" valia para a vida e um quarto para a Ã¢nima â€” ver o
+## parÃ¡grafo acima e `nome-da-regra-nao-e-a-regra`.
 const VOLTA_DE_VIDA := 0.0
 const VOLTA_DE_ANIMA := 0.0
 
-## O CHÃO: ninguém sai de uma luta guardado abaixo disto.
+## O CHÃƒO: ninguÃ©m sai de uma luta guardado abaixo disto.
 ##
-## Existe porque a severa, sozinha, é uma ARMADILHA e não uma dificuldade: com
-## fator zero quem termina caído reentra com 0 de vida, perde de novo, e como
-## moeda só vem de vitória não há como pagar a estalagem. O jogo trancaria sem
-## tela de derrota, sem aviso e sem saída.
+## Existe porque a severa, sozinha, Ã© uma ARMADILHA e nÃ£o uma dificuldade: com
+## fator zero quem termina caÃ­do reentra com 0 de vida, perde de novo, e como
+## moeda sÃ³ vem de vitÃ³ria nÃ£o hÃ¡ como pagar a estalagem. O jogo trancaria sem
+## tela de derrota, sem aviso e sem saÃ­da.
 ##
-## É `maxf(piso, o que sobrou)`, para todo mundo e não só para o caído: uma
-## linha, conferível, e quem está acima do chão continua guardando exatamente
-## o que lhe sobrou — que é a severa inteira.
+## Ã‰ `maxf(piso, o que sobrou)`, para todo mundo e nÃ£o sÃ³ para o caÃ­do: uma
+## linha, conferÃ­vel, e quem estÃ¡ acima do chÃ£o continua guardando exatamente
+## o que lhe sobrou â€” que Ã© a severa inteira.
 ##
-## Os números são MEDIDOS e não escolhidos: ver `tools/MedeDescidaReal.gd` e o
-## relatório de 11/10. O critério foi o MENOR chão em que o grupo ainda vence,
-## porque é vencendo que ele compra o descanso.
+## Os nÃºmeros sÃ£o MEDIDOS e nÃ£o escolhidos: ver `tools/MedeDescidaReal.gd` e o
+## relatÃ³rio de 11/10. O critÃ©rio foi o MENOR chÃ£o em que o grupo ainda vence,
+## porque Ã© vencendo que ele compra o descanso.
 ##
-## ## O CHÃO DE ÂNIMA É UM ORÇAMENTO, E ISSO FOI ESCOLHIDO (cliente, 12/10/2026)
+## ## O CHÃƒO DE Ã‚NIMA Ã‰ UM ORÃ‡AMENTO, E ISSO FOI ESCOLHIDO (cliente, 12/10/2026)
 ##
-## Medido antes de decidir: numa descida de seis lutas, o chão **levanta a ânima
+## Medido antes de decidir: numa descida de seis lutas, o chÃ£o **levanta a Ã¢nima
 ## da Lu em 6 de 6 lutas e a do Juka em 5,7 de 6; a do Bill e a do Mirim, em
-## nenhuma.** Para quem gasta muito, o chão não é rede de emergência que dispara
-## numa hora ruim: é **o orçamento de ânima por luta** — "você tem 30% do seu
+## nenhuma.** Para quem gasta muito, o chÃ£o nÃ£o Ã© rede de emergÃªncia que dispara
+## numa hora ruim: Ã© **o orÃ§amento de Ã¢nima por luta** â€” "vocÃª tem 30% do seu
 ## pote, sempre". Um teto de consumo com nome de piso.
 ##
-## Isso significa que **há duas experiências de desgaste rodando ao mesmo
-## tempo**, e quem decide qual se aplica a cada herói é a TAXA DE GASTO dele, não
-## o tamanho do pote (o chão é fração, então já é proporcional ao pote). Quem
-## queima 30% ou mais por luta vive no chão; quem queima pouco carrega a severa
-## inteira. É a pendência de 02/10 — potes variando 3,2 vezes — reaparecendo por
+## Isso significa que **hÃ¡ duas experiÃªncias de desgaste rodando ao mesmo
+## tempo**, e quem decide qual se aplica a cada herÃ³i Ã© a TAXA DE GASTO dele, nÃ£o
+## o tamanho do pote (o chÃ£o Ã© fraÃ§Ã£o, entÃ£o jÃ¡ Ã© proporcional ao pote). Quem
+## queima 30% ou mais por luta vive no chÃ£o; quem queima pouco carrega a severa
+## inteira. Ã‰ a pendÃªncia de 02/10 â€” potes variando 3,2 vezes â€” reaparecendo por
 ## outra porta.
 ##
-## **O cliente olhou esse quadro e escolheu mantê-lo**, em 12/10/2026. Não é
-## efeito colateral tolerado: é regra. O que estava errado antes era o silêncio,
-## porque regra que ninguém escolheu é a que volta a morder daqui a um mês.
+## **O cliente olhou esse quadro e escolheu mantÃª-lo**, em 12/10/2026. NÃ£o Ã©
+## efeito colateral tolerado: Ã© regra. O que estava errado antes era o silÃªncio,
+## porque regra que ninguÃ©m escolheu Ã© a que volta a morder daqui a um mÃªs.
 ##
-## Esta seção é DECLARAÇÃO e não tem cobrança própria — o que se pode cobrar
-## (`maxf`, o chão que não devolve nada a quem está acima dele, e a noite do
-## grupo arrasado caber na renda de uma descida) já está em
-## `tests/CenariosTests.gd`. Dizer que a intenção tem teste quando ela não tem
-## seria pior do que não dizer nada.
+## Esta seÃ§Ã£o Ã© DECLARAÃ‡ÃƒO e nÃ£o tem cobranÃ§a prÃ³pria â€” o que se pode cobrar
+## (`maxf`, o chÃ£o que nÃ£o devolve nada a quem estÃ¡ acima dele, e a noite do
+## grupo arrasado caber na renda de uma descida) jÃ¡ estÃ¡ em
+## `tests/CenariosTests.gd`. Dizer que a intenÃ§Ã£o tem teste quando ela nÃ£o tem
+## seria pior do que nÃ£o dizer nada.
 ##
-## **E não se tira o chão de ânima achando que é limpeza**: medido em 11/10, sem
-## ele as derrotas DOBRAM (de 3 para 6 em 18). O que ele protege é o placar — a
+## **E nÃ£o se tira o chÃ£o de Ã¢nima achando que Ã© limpeza**: medido em 11/10, sem
+## ele as derrotas DOBRAM (de 3 para 6 em 18). O que ele protege Ã© o placar â€” a
 ## vida fica em 30% com ou sem ele.
 const PISO_DE_VIDA := 0.30
 const PISO_DE_ANIMA := 0.30
@@ -212,7 +212,7 @@ func meios() -> Array[String]:
 	return MundoMapa.meios_de(vencidos)
 
 
-## As regiões alcançáveis a partir de onde o grupo está, com o que ele tem.
+## As regiÃµes alcanÃ§Ã¡veis a partir de onde o grupo estÃ¡, com o que ele tem.
 func destinos() -> Array:
 	var saida: Array = []
 	for r: Dictionary in MundoMapa.rotas_de(regiao):
@@ -220,13 +220,13 @@ func destinos() -> Array:
 		saida.append({
 			"para": r["para"], "nome": r["nome"], "meio": m,
 			"custo": int(r["custo"]),
-			## A provisão NÃO trava mais rota nenhuma (cliente, 22/09/2026): a
-			## viagem passou a ser a pé, pela pintura do mapa, e o que decide é
-			## só o MEIO — barca, salvo-conduto. O `custo` das rotas continua na
-			## tabela do mundo como distância escrita, e não é mais cobrado.
+			## A provisÃ£o NÃƒO trava mais rota nenhuma (cliente, 22/09/2026): a
+			## viagem passou a ser a pÃ©, pela pintura do mapa, e o que decide Ã©
+			## sÃ³ o MEIO â€” barca, salvo-conduto. O `custo` das rotas continua na
+			## tabela do mundo como distÃ¢ncia escrita, e nÃ£o Ã© mais cobrado.
 			"pode": meios().has(m),
-			## Por que NÃO pode, para a tela poder dizer em vez de só apagar.
-			## Item cinza mudo é o jeito mais rápido de o jogador achar que o
+			## Por que NÃƒO pode, para a tela poder dizer em vez de sÃ³ apagar.
+			## Item cinza mudo Ã© o jeito mais rÃ¡pido de o jogador achar que o
 			## jogo travou.
 			"motivo": _motivo(m, int(r["custo"])),
 		})
@@ -239,8 +239,8 @@ func _motivo(meio: String, _custo: int) -> String:
 	return ""
 
 
-## Viaja para a região vizinha. Devolve falso quando falta o MEIO — e é a única
-## coisa que pode faltar desde 22/09/2026: a provisão não trava mais estrada.
+## Viaja para a regiÃ£o vizinha. Devolve falso quando falta o MEIO â€” e Ã© a Ãºnica
+## coisa que pode faltar desde 22/09/2026: a provisÃ£o nÃ£o trava mais estrada.
 func viajar(para: String) -> bool:
 	for d: Dictionary in destinos():
 		if String(d["para"]) == para and bool(d["pode"]):
@@ -249,7 +249,7 @@ func viajar(para: String) -> bool:
 	return false
 
 
-## Registra a vitória num campo. Repõe provisão e pode destravar um meio.
+## Registra a vitÃ³ria num campo. RepÃµe provisÃ£o e pode destravar um meio.
 func vencer(campo: String) -> void:
 	if not vencidos.has(campo):
 		vencidos.append(campo)
@@ -263,7 +263,7 @@ func bolsa_de_batalha() -> Inventory:
 	var inv := Inventory.inicial()
 	for item: String in bolsa:
 		inv.guardar(item, int(bolsa[item]))
-	## A PROVISÃO entra como frasco (cliente, 23/09/2026): ela deixou de ser
+	## A PROVISÃƒO entra como frasco (cliente, 23/09/2026): ela deixou de ser
 	## gasta na estrada em 22/09 e virou a cura fraca do jogo. O contador do
 	## mundo continua sendo onde ela mora fora da luta, e aqui ele vira item.
 	if provisoes > 0:
@@ -272,7 +272,7 @@ func bolsa_de_batalha() -> Inventory:
 
 
 ## Depois da batalha, o que sobrou da bolsa comprada. Gasta-se primeiro o que
-## veio de graça: o comprado so diminui quando a batalha usou mais do que a bolsa
+## veio de graÃ§a: o comprado so diminui quando a batalha usou mais do que a bolsa
 ## inicial tinha. Espolio achado em campo nao entra na bolsa salva.
 func acertar_bolsa(inv: Inventory) -> void:
 	if inv == null:
@@ -307,10 +307,10 @@ func abrir_bau(bau: Dictionary) -> String:
 	var qtd := int(bau.get("qtd", 1))
 	if item == Lojas.PROVISAO:
 		provisoes = mini(PROVISAO_MAXIMA, provisoes + qtd)
-		ganhos.append("%d provisões" % qtd)
+		ganhos.append("%d provisÃµes" % qtd)
 	elif item != "" and Lojas.pode_vender(item):
 		bolsa[item] = mini(int(bolsa.get(item, 0)) + qtd, BOLSA_MAXIMA_POR_ITEM)
-		ganhos.append("%d× %s" % [qtd, Lojas.nome(item)])
+		ganhos.append("%dÃ— %s" % [qtd, Lojas.nome(item)])
 	return ", ".join(ganhos)
 
 
@@ -327,7 +327,7 @@ func venceu(campo: String) -> bool:
 	return vencidos.has(campo)
 
 
-## Os campos da região atual que ainda não foram vencidos.
+## Os campos da regiÃ£o atual que ainda nÃ£o foram vencidos.
 func campos_pendentes() -> Array[String]:
 	var saida: Array[String] = []
 	if not MundoMapa.existe(regiao):
@@ -338,32 +338,32 @@ func campos_pendentes() -> Array[String]:
 	return saida
 
 
-## --- Serialização -------------------------------------------------------
+## --- SerializaÃ§Ã£o -------------------------------------------------------
 
-## O que sobrou do herói, para a próxima batalha montá-lo assim. Vazio = cheio.
+## O que sobrou do herÃ³i, para a prÃ³xima batalha montÃ¡-lo assim. Vazio = cheio.
 func desgaste_de(nome: String) -> Dictionary:
 	var d: Variant = desgaste.get(nome, null)
 	return (d as Dictionary) if typeof(d) == TYPE_DICTIONARY else {}
 
 
-## Guarda o fim de uma batalha: o que sobrou é o que entra na próxima.
+## Guarda o fim de uma batalha: o que sobrou Ã© o que entra na prÃ³xima.
 ##
-## **SEVERA COM CHÃO, desde 11/10/2026.** O nome completo da regra importa,
-## porque "severa" sozinha promete o absoluto e a regra não é absoluta:
+## **SEVERA COM CHÃƒO, desde 11/10/2026.** O nome completo da regra importa,
+## porque "severa" sozinha promete o absoluto e a regra nÃ£o Ã© absoluta:
 ##
-##     nada volta ACIMA DO CHÃO; abaixo dele, sobe até o chão.
+##     nada volta ACIMA DO CHÃƒO; abaixo dele, sobe atÃ© o chÃ£o.
 ##
-## Em conta: `maxf(PISO, fração que sobrou)`. Quem termina com 40% de vida
-## recomeça com 40% — nada voltou. Quem termina com 10%, ou caído, recomeça
-## com `PISO_DE_VIDA`. Não há regra própria para o caído: o chão já o cobre.
+## Em conta: `maxf(PISO, fraÃ§Ã£o que sobrou)`. Quem termina com 40% de vida
+## recomeÃ§a com 40% â€” nada voltou. Quem termina com 10%, ou caÃ­do, recomeÃ§a
+## com `PISO_DE_VIDA`. NÃ£o hÃ¡ regra prÃ³pria para o caÃ­do: o chÃ£o jÃ¡ o cobre.
 ##
-## Era o MÉDIO até 10/10/2026 — `VOLTA_DE_VIDA` 0,5 e `VOLTA_DE_ANIMA` 0,25,
-## metade do buraco de vida e um QUARTO do de ânima, com o caído levantando em
-## 50% e 55%. Aquele texto está morto; se encontrar a frase "metade do perdido
-## volta" em algum arquivo, ela é dele e está errada agora.
+## Era o MÃ‰DIO atÃ© 10/10/2026 â€” `VOLTA_DE_VIDA` 0,5 e `VOLTA_DE_ANIMA` 0,25,
+## metade do buraco de vida e um QUARTO do de Ã¢nima, com o caÃ­do levantando em
+## 50% e 55%. Aquele texto estÃ¡ morto; se encontrar a frase "metade do perdido
+## volta" em algum arquivo, ela Ã© dele e estÃ¡ errada agora.
 ##
-## Os quatro números desta regra estão FIXADOS em `tests/CenariosTests.gd`, na
-## cobrança dos exemplos deste comentário.
+## Os quatro nÃºmeros desta regra estÃ£o FIXADOS em `tests/CenariosTests.gd`, na
+## cobranÃ§a dos exemplos deste comentÃ¡rio.
 func guardar_desgaste(unidades: Array) -> void:
 	for u: TacticalUnit in unidades:
 		if u == null or not u.is_ally or u.unit_name == "":
@@ -381,12 +381,12 @@ func _depois_da_volta(agora: float, maximo: float, volta: float) -> float:
 	return clampf(sobrou + (1.0 - sobrou) * volta, 0.0, 1.0)
 
 
-## O ACAMPAMENTO devolve tudo (cliente, 02/10/2026: o nível médio inclui o
+## O ACAMPAMENTO devolve tudo (cliente, 02/10/2026: o nÃ­vel mÃ©dio inclui o
 ## acampamento entre masmorras).
 ##
-## É o respiro que separa uma descida da seguinte: o desgaste pesa DENTRO da
+## Ã‰ o respiro que separa uma descida da seguinte: o desgaste pesa DENTRO da
 ## masmorra, e sair dela limpa a conta. Sem isto o jogo acumularia para sempre e
-## a vigésima descida começaria perdida — que é o severo, e o cliente não o
+## a vigÃ©sima descida comeÃ§aria perdida â€” que Ã© o severo, e o cliente nÃ£o o
 ## escolheu.
 func descansar() -> void:
 	desgaste.clear()
@@ -401,13 +401,13 @@ func para_dicionario() -> Dictionary:
 		"desgaste": desgaste.duplicate(true)}
 
 
-## Nunca falha. Chave faltando, tipo errado, região que não existe mais depois
-## de um redesenho do mundo — tudo cai no começo da campanha, campo a campo, em
+## Nunca falha. Chave faltando, tipo errado, regiÃ£o que nÃ£o existe mais depois
+## de um redesenho do mundo â€” tudo cai no comeÃ§o da campanha, campo a campo, em
 ## vez de derrubar o carregamento inteiro.
 ##
-## O caso da REGIÃO QUE SUMIU é o que justifica a checagem uma a uma: se o mundo
-## for redesenhado e uma região deixar de existir, um save que aponta para ela
-## deixaria o grupo num lugar sem rotas — um jogo salvo que não anda mais, sem
+## O caso da REGIÃƒO QUE SUMIU Ã© o que justifica a checagem uma a uma: se o mundo
+## for redesenhado e uma regiÃ£o deixar de existir, um save que aponta para ela
+## deixaria o grupo num lugar sem rotas â€” um jogo salvo que nÃ£o anda mais, sem
 ## erro nenhum na tela.
 static func de_dicionario(d: Variant) -> ProgressoMundo:
 	var p := ProgressoMundo.new()
@@ -422,7 +422,7 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 	if typeof(lista) == TYPE_ARRAY:
 		for c: Variant in lista:
 			var campo := String(c)
-			## Campo que não existe mais é descartado em silêncio; guardá-lo
+			## Campo que nÃ£o existe mais Ã© descartado em silÃªncio; guardÃ¡-lo
 			## faria `meios_de` conceder um meio por um campo fantasma.
 			if TerrainMaps.existe(campo) and not p.vencidos.has(campo):
 				p.vencidos.append(campo)
@@ -448,7 +448,7 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 
 	## Save de antes do desgaste (02/10/2026) nao tem `desgaste`: o grupo entra
 	## CHEIO, que e o estado de quem nunca lutou. Quem salvou antes desta regra
-	## nao pode ser punido pela migracao — ele guardou um jogo em que o recurso
+	## nao pode ser punido pela migracao â€” ele guardou um jogo em que o recurso
 	## nao atravessava a porta, e abrir o save nao pode cobrar dele um desgaste
 	## que ele nunca sofreu.
 	##

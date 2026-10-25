@@ -211,19 +211,63 @@ static var _cache := {}
 ## `_apagar_pocas_de_dentro`. Ver `sombras_apagadas`.
 static var _sombras := {}
 
+## As celulas de estrada de cada bioma, preenchidas ao ler a camada.
+static var _estradas := {}
+
+
+## O sufixo do arquivo da CAMADA DE CAMINHADA, ao lado da pintura. Ver o
+## contrato no cabecalho.
+const SUFIXO_DA_CAMADA := "_caminho.png"
+## OS TRES TONS DA CAMADA (cliente, 25/10/2026: "pode barrar fora da estrada").
+##
+##   abaixo de `CORTE_DA_CAMADA`   preto   FECHA    — mar, canion, lava
+##   entre os dois                 cinza   terreno  — aberto e fora da estrada
+##   acima de `CORTE_DA_ESTRADA`   branco  ESTRADA
+##
+## COMPATIBILIDADE DE GRACA, e ela foi desenhada antes de existir o terceiro
+## tom: camada de DOIS tons — preto e branco — nao tem cinza, entao tudo que
+## nao fecha le como estrada e barrar fora dela nao muda nada. Arquivo velho
+## continua valendo e a migracao e bioma a bioma.
+const CORTE_DA_CAMADA := 128
+const CORTE_DA_ESTRADA := 192
+
+
+## O caminho da camada deste bioma, exista ela ou nao.
+static func caminho_da_camada(bioma: String) -> String:
+	var arte := String(MundoMapa.macrobioma(bioma).get("arte", ""))
+	return "" if arte == "" else arte.get_basename() + SUFIXO_DA_CAMADA
+
+
+## Este bioma tem camada PINTADA ao lado da arte?
+static func tem_camada(bioma: String) -> bool:
+	var c := caminho_da_camada(bioma)
+	return c != "" and ResourceLoader.exists(c)
+
 
 ## A pintura deste bioma tem regra de caminhada?
+##
+## Duas portas: camada pintada ao lado da arte, ou derivacao conferida. A
+## camada manda — ver `mascara`.
 static func tem_regra(bioma: String) -> bool:
-	return DERIVADOS.has(bioma)
+	return tem_camada(bioma) or DERIVADOS.has(bioma)
 
 
 ## A mascara do bioma: `LARGURA * ALTURA` bytes, 1 anda e 0 barra. Vazia quando
 ## o bioma nao tem regra conferida.
+##
+## A CAMADA PINTADA VEM PRIMEIRO, e quando ela existe a derivacao nao roda.
+## Tambem nao roda a faxina (`_apagar_manchas`, `_apagar_pocas_de_dentro`):
+## numa mascara feita a mao a intencao de quem pintou e a verdade, e apagar uma
+## mancha de onze celulas seria consertar o desenho de outro.
 static func mascara(bioma: String) -> PackedByteArray:
-	if not tem_regra(bioma):
-		return PackedByteArray()
 	if _cache.has(bioma):
 		return _cache[bioma]
+	var da_camada := _ler_camada(bioma)
+	if not da_camada.is_empty():
+		_cache[bioma] = da_camada
+		return da_camada
+	if not DERIVADOS.has(bioma):
+		return PackedByteArray()
 	var macro := MundoMapa.macrobioma(bioma)
 	var tex := load(String(macro.get("arte", ""))) as Texture2D
 	if tex == null:
@@ -231,6 +275,83 @@ static func mascara(bioma: String) -> PackedByteArray:
 		return PackedByteArray()
 	_cache[bioma] = derivar(tex.get_image(), bioma)
 	return _cache[bioma]
+
+
+## Le a camada pintada. Vazia quando nao ha arquivo.
+##
+## TAMANHO DIFERENTE NAO E RECUSA, e sim reducao COM AVISO: o pintor erra o
+## tamanho uma vez, e a mensagem resolve. Recusar calado deixaria o bioma sem
+## regra sem ninguem saber, que e o pior dos dois.
+static func _ler_camada(bioma: String) -> PackedByteArray:
+	if not tem_camada(bioma):
+		return PackedByteArray()
+	var tex := load(caminho_da_camada(bioma)) as Texture2D
+	if tex == null:
+		push_error("MascaraDoMundo: a camada de %s nao abriu" % bioma)
+		return PackedByteArray()
+	var img := tex.get_image().duplicate() as Image
+	img.convert(Image.FORMAT_RGBA8)
+	if img.get_width() != LARGURA or img.get_height() != ALTURA:
+		push_warning("MascaraDoMundo: a camada de %s veio %dx%d e o certo e %dx%d; reduzindo."
+			% [bioma, img.get_width(), img.get_height(), LARGURA, ALTURA])
+		img.resize(LARGURA, ALTURA, ENCOLHE)
+	var m := PackedByteArray()
+	m.resize(LARGURA * ALTURA)
+	var trilha := PackedByteArray()
+	trilha.resize(LARGURA * ALTURA)
+	for y in ALTURA:
+		for x in LARGURA:
+			## Um canal so, dois cortes: escuro fecha, cinza anda fora da
+			## estrada, claro e estrada.
+			##
+			## `roundi`, e nao `int`: o byte volta do PNG como fracao, e
+			## 128/255 x 255 da 127,99999..., que `int` TRUNCA para 127 — um
+			## abaixo do corte. Com o cinza gravado em 128 isso fechava o
+			## terreno inteiro dos quatro mapas (fechado + estrada = 100,0%),
+			## e nenhuma cobranca via: a regra da estrada barra o cinza de
+			## qualquer jeito, entao andar nao mudava. Quem pegou foi a
+			## captura. Por isso o tom gravado tambem saiu da fronteira.
+			var v := roundi(img.get_pixel(x, y).r * 255.0)
+			var i := y * LARGURA + x
+			m[i] = 0 if v < CORTE_DA_CAMADA else 1
+			trilha[i] = 1 if v >= CORTE_DA_ESTRADA else 0
+	_estradas[bioma] = trilha
+	return m
+
+
+## As celulas de ESTRADA deste bioma, 1 onde ha estrada. Vazia quando o bioma
+## nao tem camada.
+static func estrada(bioma: String) -> PackedByteArray:
+	mascara(bioma)
+	return _estradas.get(bioma, PackedByteArray())
+
+
+## A camada deste bioma distingue estrada de terreno?
+##
+## Camada de DOIS tons nao distingue — tudo que nao fecha e claro, logo tudo e
+## estrada —, e e assim que o arquivo velho continua valendo sem mudar o jogo.
+static func tem_estrada(bioma: String) -> bool:
+	var t := estrada(bioma)
+	if t.is_empty():
+		return false
+	var m := mascara(bioma)
+	for i in t.size():
+		if m[i] == 1 and t[i] == 0:
+			return true
+	return false
+
+
+## Este ponto da pintura (0..1) esta na estrada?
+##
+## Sem camada que distinga, TUDO que se anda e estrada: e o que faz a regra de
+## barrar fora dela nao mexer em bioma que ainda nao foi desenhado.
+static func na_estrada(bioma: String, p: Vector2) -> bool:
+	if not tem_estrada(bioma):
+		return true
+	var t := estrada(bioma)
+	var x := clampi(int(p.x * LARGURA), 0, LARGURA - 1)
+	var y := clampi(int(p.y * ALTURA), 0, ALTURA - 1)
+	return t[y * LARGURA + x] == 1
 
 
 ## A DERIVACAO, de uma pintura qualquer — e nao so das quatro do jogo.
