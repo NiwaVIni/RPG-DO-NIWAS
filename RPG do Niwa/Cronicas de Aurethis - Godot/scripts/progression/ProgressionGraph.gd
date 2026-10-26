@@ -62,16 +62,43 @@ func _construir() -> void:
 	_ligar_radial()
 
 
+## O NÚCLEO É ONDE MORA O DEGRAU DE CUSTO ZERO (cliente, 12/10/2026).
+##
+## Ele é o único nó que todo mundo já tem adquirido — `CharacterProgress`
+## garante isso, e não dá para não ter —, então pôr o degrau aqui é o mesmo que
+## dizer "ninguém compra, ninguém escolhe, todo herói entra em campo com ele".
+## Qualquer outro anel faria do degrau uma compra, e uma habilidade de reserva
+## que se compra não é reserva: é mais uma habilidade.
+##
+## O degrau NÃO está na tabela de habilidades: ele é derivado do kit do próprio
+## herói, e `NodeCatalog.habilidade_do_grid()` resolve o id. Daqui ele entra no
+## kit pelo caminho de todas as outras (`CharacterProgress.habilidades()` ->
+## `UnitFactory`), e é isso que se cobra — não a tabela, a UNIDADE MONTADA.
+##
+## A rede GENÉRICA (sem personagem) não ganha degrau, e está certo: degrau é
+## derivado de quem o usa, e sem dono não há de quem derivar.
+##
+## O rótulo continua "Semente". O nó não mudou de papel — ele é a origem da
+## rede, e passar a se chamar pelo nome do golpe esconderia isso. Mas a
+## DESCRIÇÃO nomeia o que ele dá, porque tabuleiro que concede sem dizer o quê
+## é tela que mente por omissão.
 func _criar_nucleo() -> void:
+	var efeito := {}
+	var descricao := "O ponto de onde toda trilha parte. Já é seu."
+	var degrau: Dictionary = NodeCatalog.DEGRAU.get(personagem, {})
+	if not degrau.is_empty():
+		efeito = {"skill": String(degrau["id"])}
+		descricao = ("O ponto de onde toda trilha parte. Já é seu, e já dá %s — "
+			+ "de graça, para quando a ânima acabar.") % [String(degrau["nome"])]
 	_registrar({
 		"id": NodeCatalog.NUCLEO,
 		"tipo": NodeCatalog.ESPECIAL,
 		"anel": 0, "setor": "", "indice": 0,
 		"pos": Vector2.ZERO,
 		"custo": 0,
-		"efeito": {},
+		"efeito": efeito,
 		"rotulo": "Semente",
-		"descricao": "O ponto de onde toda trilha parte. Já é seu.",
+		"descricao": descricao,
 	})
 
 

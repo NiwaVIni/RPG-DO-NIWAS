@@ -1348,6 +1348,58 @@ func _teste_o_chao_das_populacoes_varridas() -> void:
 		"habilidades do tabuleiro: %d (sem número de projeto declarado)" % [
 			NodeCatalog.HABILIDADES.size()])
 
+	## AS DUAS QUE A SEGUNDA VARREDURA ACHOU — 25/10/2026.
+	##
+	## A primeira varredura separou as cobranças em "imprime número" e "não
+	## imprime", e eu contei **9** no primeiro grupo. **A heurística casava
+	## QUALQUER dígito**, e isso superestimou a classe por três vezes: olhando o
+	## que cada uma imprime, **só 3 das 25 contam a população que varrem**. As
+	## outras 6 imprimem **coordenada, duração, distância ou atributo** —
+	## `(0, -1)`, `0,80 s`, `12.0 < 14.5`, `33 e 18`.
+	##
+	## **Um número que não conta nada é mais convincente que silêncio**, porque
+	## silêncio levanta a pergunta e o número a responde errado. A heurística fica
+	## registrada junto do conserto: quem escrever a próxima que leia esta.
+	##
+	## A LINHA DO `HEROIS` FOI RETIRADA, e o motivo fica escrito porque ele é a
+	## armadilha desta semana na forma mais pura.
+	##
+	## Eu reportei que `Identidades.HEROIS.keys()` era "uma terceira coleção, sem
+	## âncora", e escrevi `HEROIS.size() == nomes().size()` como relação de
+	## projeto. **Errado: `Identidades.nomes()` É `HEROIS.keys()`** — a função
+	## percorre as chaves de `HEROIS` e devolve os nomes ordenados
+	## (`Identidades.gd:663`). A comparação era **a coleção consigo mesma**:
+	## tautologia, zero dentes, impossível de reprovar.
+	##
+	## É *"âncora que se compara a outra âncora"* na forma extrema, escrita **um
+	## dia depois** de eu registrar essa regra. E o que a pegou não foi plantar —
+	## foi **ler o que `nomes()` faz antes de plantar**, com o empréstimo do
+	## arquivo já na mão.
+	##
+	## E a conclusão prática é que não havia o que consertar: **a população que
+	## `_teste_o_pe_de_todo_heroi_fica_no_152` varre JÁ está ancorada**, pelo
+	## literal `nomes.size() == 16` de `_teste_identidades`, porque é a mesma
+	## coleção. Linha redundante sai; linha tautológica sai duas vezes.
+
+	## `TerrainMaps.ORDEM` É A FORMA MAIS COMPLETA DO PADRÃO, e é por isso que ela
+	## ganha linha própria mesmo sem reprovar.
+	##
+	## `_teste_o_cenario_nao_passa_na_frente_da_camera` afirma *"em TODO campo o
+	## cenário alto começa depois da órbita"* — **afirmação universal** sobre uma
+	## **população sem âncora**, com **saída numérica convincente** (imprime
+	## folgas e distâncias, "12.0 < 14.5"). Os três juntos: se `ORDEM` encolher,
+	## ela passa verde tendo olhado menos campos e imprimindo números que parecem
+	## prova.
+	##
+	## **Imprime e NÃO reprova** porque eu não achei número de projeto para a
+	## quantidade de campos em documento nenhum, e ancorar no que o código devolve
+	## hoje seria inventar o alicerce — o mesmo erro do "oito famílias". Quando
+	## houver decisão sobre quantos campos o jogo tem, esta linha troca o `> 0`
+	## pelo número e passa a reprovar.
+	_ok(TerrainMaps.ORDEM.size() > 0,
+		"campos de batalha: %d (sem número de projeto; afirmação universal de '_teste_o_cenario_nao_passa_na_frente_da_camera' depende desta contagem)" % [
+			TerrainMaps.ORDEM.size()])
+
 
 func _teste_identidades() -> void:
 	print("\n[os dezesseis, cada um o seu]")

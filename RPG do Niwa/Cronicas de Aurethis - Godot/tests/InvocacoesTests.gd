@@ -156,15 +156,45 @@ func _teste_kit_do_lucca_e_so_invocacao() -> void:
 	var campo_cheio := TacticsBattle.new(5)
 	campo_cheio.iniciar("vaelthar", [u], [UnitFactory.do_inimigo(
 		load("res://data/enemies/Eco_Comum.tres") as EnemyData)])
+	## ## ESTAS DUAS REPROVAM DESDE 25/10/2026, E A REPROVACAO E UMA PERGUNTA
+	##
+	## O degrau de custo zero entrou no nucleo da rede, e o do Lucca deriva de
+	## `lucca_chamado_shiva` — a Morana —, que e uma invocacao. Entao a roda tem
+	## 16 invocacoes e existem 17 habilidades de invocacao no kit dele.
+	##
+	## QUAL DOS DOIS NUMEROS E O CERTO DEPENDE DO DESENHO, e nao do balanco. Os
+	## tres numeros ja estao medidos em faixa (nivel 15 contra a faixa [13,16] do
+	## santuario_raizes): o degrau NAO poe corpo no tabuleiro (349 unidades antes
+	## e depois, em 41 lancamentos), sai 1,37 vezes por luta — 21% dos turnos
+	## dele, contra um teto de 25% pela recarga 3 — e entrega 8,2% da vida de um
+	## bicho. Nada disso assusta.
+	##
+	## O que decide e isto: `Invocacoes.POR_HABILIDADE` e chaveada por id de
+	## habilidade, e `degrau_lucca` nao e chave. HOJE O DEGRAU DELE NAO DESENHA
+	## CRIATURA NENHUMA — e magia de gelo em area sem bicho. Se a criatura
+	## voltar, ele passa a ser invocacao de verdade e o numero certo e 17; se o
+	## degrau ficar sem criatura de proposito, o numero certo continua 16 e e a
+	## COBRANCA que muda, para contar so as que desenham criatura.
+	##
+	## Decisao do cliente, pendente desde 25/10/2026. A reprovacao fica de pe de
+	## proposito: reprovacao que explica e pergunta, reprovacao calada e defeito
+	## pendente, e quem rodar a suite amanha nao tem como distinguir as duas
+	## sozinho. NAO conserte nenhuma das duas antes da resposta.
 	_ok(campo_cheio.habilidades_de(u).size() == 16,
-		"e com a roda inteira o menu mostra as 16 (%d)" % campo_cheio.habilidades_de(u).size())
+		("e com a roda inteira o menu mostra as 16 (%d) — PENDENTE: o degrau do "
+		+ "Lucca e o 17o e nao desenha criatura; o numero certo depende do "
+		+ "desenho (cliente, desde 25/10)") % campo_cheio.habilidades_de(u).size())
 	var intrusas: Array[String] = []
 	for s: TacticalSkill in u.skills:
 		if not Invocacoes.tem(s.id):
 			intrusas.append(s.id)
 	_ok(u.skills.size() == 16 and intrusas.is_empty(),
-		"com a roda inteira sao as 16 invocacoes e nada mais (%d)%s" % [u.skills.size(),
-			"" if intrusas.is_empty() else " — sobrou: " + ", ".join(intrusas)])
+		("com a roda inteira sao as 16 invocacoes e nada mais (%d)%s%s") % [
+			u.skills.size(),
+			"" if intrusas.is_empty() else " — sobrou: " + ", ".join(intrusas),
+			"" if intrusas.is_empty() else
+				" — PENDENTE: 16 na roda contra 17 habilidades de invocacao;"
+				+ " qual numero vale depende do desenho (ver a nota acima)"])
 
 	## E a regra e so dele: os outros continuam abrindo o menu pela assinatura.
 	var outro := UnitFactory.do_personagem("Niwa", 8)

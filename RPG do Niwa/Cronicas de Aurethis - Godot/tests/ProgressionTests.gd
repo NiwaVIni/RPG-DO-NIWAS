@@ -51,6 +51,7 @@ func _ready() -> void:
 	_teste_arma_e_no_nao_repetem_o_bonus()
 	_teste_toda_habilidade_pessoal_tem_mp()
 	_teste_toda_tela_e_alcancavel()
+	_teste_degrau_chega_na_unidade()
 	_teste_party_de_demonstracao()
 
 	print("\n%d passou, %d falhou" % [_passou, _falhou])
@@ -1529,7 +1530,13 @@ func _teste_toda_habilidade_pessoal_tem_mp() -> void:
 				var h: Dictionary = NodeCatalog.habilidade_do_grid(String(spec[1]))
 				if float(h.get("custo_mp", 0.0)) <= 0.0:
 					sem_mp.append(String(spec[1]))
-	_ok(sem_mp.is_empty(), "nenhuma habilidade pessoal e de graca%s" % (
+	## "DA RODA", e nao "pessoal": esta varredura passeia por
+	## `NodeCatalog.ARVORES`, que sao os ANEIS, e nunca toca o NUCLEO. Desde
+	## 25/10/2026 o nucleo concede o degrau de custo zero, de modo que a frase
+	## "nenhuma habilidade pessoal e de graca" passou a ser FALSA na unidade
+	## montada enquanto esta cobranca continuava verde. O escopo agora esta no
+	## texto, e o degrau tem cobranca propria logo abaixo.
+	_ok(sem_mp.is_empty(), "nenhuma habilidade da RODA e de graca%s" % (
 		"" if sem_mp.is_empty() else " — " + ", ".join(sem_mp)))
 
 	var l := PartyLoadout.sugestao()
@@ -1721,6 +1728,49 @@ func _codigo_contem(nome: String) -> bool:
 ## projeto tem: ela precisa ficar boa sem ninguem ter jogado antes. As tres
 ## assercoes abaixo sao as tres formas de essa promessa quebrar, e cada uma
 ## quebra calada — o jogo abre, nao da erro, e quem decepciona e a tela.
+## O DEGRAU DE CUSTO ZERO CHEGA A UNIDADE MONTADA (cliente, 12/10/2026).
+##
+## Esta cobranca mede `UnitFactory.do_personagem()`, e nao a tabela, por um
+## motivo medido: a derivacao do degrau estava certa no `NodeCatalog` desde
+## 12/10 e NAO CHEGAVA A BATALHA — o nucleo nascia com `efeito` vazio, e
+## `tools/MedeDegrau.gd`, que mede a derivacao, dizia "todos tem referencia" o
+## tempo todo. Tabela certa e campo vazio ao mesmo tempo.
+##
+## E tem uma armadilha a mais, que custou uma medicao inteira: com
+## `progresso = null` o `UnitFactory` PULA a rede ("if progresso != null"), e
+## medir assim devolve zero para sempre. Dai o progresso de verdade abaixo.
+func _teste_degrau_chega_na_unidade() -> void:
+	print("
+[o degrau de custo zero chega na unidade montada]")
+
+	var sem_degrau: Array[String] = []
+	var de_graca_alheias: Array[String] = []
+	for quem: String in NodeCatalog.DEGRAU:
+		var esperado := String((NodeCatalog.DEGRAU[quem] as Dictionary)["id"])
+		var u := UnitFactory.do_personagem(quem, 20,
+			CharacterProgress.inicial(quem, 20))
+		var achou := false
+		for h: TacticalSkill in u.skills:
+			if h.id == esperado:
+				achou = true
+				if h.custo_mp > 0.0:
+					sem_degrau.append("%s cobra %d" % [quem, int(h.custo_mp)])
+			elif h.custo_mp <= 0.0 and not h.eh_item:
+				de_graca_alheias.append("%s: %s" % [quem, h.id])
+		if not achou:
+			sem_degrau.append(quem)
+	_ok(sem_degrau.is_empty(),
+		"todo heroi entra em campo com o degrau, e de graca (%s)"
+		% [sem_degrau if not sem_degrau.is_empty() else "16 de 16"])
+
+	## E O DEGRAU E O UNICO DE GRACA. A regra do cliente e "uma", nao "pelo
+	## menos uma": se outra habilidade zerar o custo, a reserva deixa de ser
+	## reserva e vira a jogada que se repete sem pensar.
+	_ok(de_graca_alheias.is_empty(),
+		"e e a UNICA de graca no kit de cada um (%s)"
+		% [de_graca_alheias if not de_graca_alheias.is_empty() else "nenhuma outra"])
+
+
 func _teste_party_de_demonstracao() -> void:
 	var l := Demonstracao.loadout()
 	var semente := PartyLoadout.sugestao()
