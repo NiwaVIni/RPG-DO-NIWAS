@@ -367,6 +367,7 @@ const TERMOS := ["dano", "costas", "matar", "provocado", "foco", "chefe_cura",
 
 
 func _init() -> void:
+	_anunciar_de_onde_vem_o_grupo()
 	print("== FRACAO DE CADA PESO NA NOTA — trechos I, IV, VII ==")
 	print("   os dois lados, so acao de golpe, tudo verificado por fechamento")
 	print("   cada cenario leva um tanque: e a unica ficha que concede provocacao")
@@ -513,8 +514,7 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 		var b := TacticsBattle.new(semente)
 		var aliados: Array[TacticalUnit] = []
 		for quem: String in grupo:
-			var h := UnitFactory.do_personagem(quem, nivel)
-			_acender_nos(h, quem)
+			var h := _montar_heroi(quem, nivel)
 			aliados.append(h)
 		var inimigos: Array[TacticalUnit] = []
 		for id: String in cen["bichos"]:
@@ -752,6 +752,88 @@ func _vivos(lista: Array) -> int:
 ## reimplementado a progressao certa. O que entra e o dicionario final de
 ## `habilidade_do_grid`, que e o MESMO que o jogo monta — inclusive o merge com
 ## `AJUSTES_DE_IDENTIDADE`, que e onde vive o `provoca` do Leo.
+## ANUNCIA EM QUE RÉGUA a corrida está, e mede o lado INIMIGO para provar que
+## ele não andou junto.
+##
+## O anúncio existe porque a primeira corrida de três réguas de 26/10 saiu com
+## os TRÊS números iguais: `Snapshot.arg` lê `OS.get_cmdline_user_args()`, que
+## só vê o que vem depois de `--`, e espera `--grupo-de valor` com ESPAÇO. Eu
+## passei `--grupo-de=jogo` sem o `--` e rodei "seco" três vezes sem saber.
+## Número igual nas três colunas não é achado de que o progresso não importa: é
+## a chave não tendo virado. Bancada que não diz qual ramo tomou deixa isso
+## passar, e já me custou uma tarde antes.
+##
+## A IMPRESSÃO DO LADO INIMIGO é condição do diretor: se o bicho mudasse junto
+## com o herói, a comparação teria duas peças andando e nenhum dos três números
+## significaria o que se quer que signifique. A digital tem de sair IDÊNTICA nas
+## três corridas.
+func _anunciar_de_onde_vem_o_grupo() -> void:
+	var de := String(Snapshot.arg("--grupo-de", "seco"))
+	var rotulo: String = {
+		"seco": "SEM PROGRESSO (o que foi publicado)",
+		"jogo": "PELO FUNIL DO JOGO (piso do jogador: nucleo + no de entrada)",
+		"roda": "RODA INTEIRA ACESA (teto declarado, nao e caminho de jogo)",
+	}.get(de, "DESCONHECIDO '%s' — caiu no seco" % de)
+	print("== GRUPO MONTADO: %s ==" % rotulo)
+	var hp := 0
+	var atk := 0
+	var mat := 0
+	var fichas := 0
+	for cen: Dictionary in CENARIOS:
+		for id: String in cen["bichos"]:
+			var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
+			if ed == null:
+				continue
+			var u := UnitFactory.do_inimigo(ed)
+			fichas += 1
+			hp += u.max_hp
+			atk += u.atk
+			mat += u.mat
+	print("   lado INIMIGO (tem de ser igual nas tres reguas): %d fichas, hp %d, atk %d, mat %d" % [
+		fichas, hp, atk, mat])
+	print("")
+
+
+## De onde SAI o grupo, e são três lugares diferentes de propósito.
+##
+## A pergunta do diretor em 26/10: os números que esta bancada publicou saíram
+## de `do_personagem(quem, nivel)`, **sem progresso** — e o jogador nunca tem
+## herói sem progresso. Medido no funil do jogo (`PartyLoadout.unidade`), a Lu
+## de nível 8 sai com 33 de agilidade e aqui saía com 30; o +3 vem do nó de
+## ENTRADA, que `semear()` acende desde 22/09/2026.
+##
+## As três colunas, e nenhuma delas se chama "o jogador":
+##   "seco" — sem progresso. É O QUE FOI PUBLICADO, e fica sendo o padrão para
+##            a linha publicada continuar reproduzível enquanto não houver com
+##            que substituí-la;
+##   "jogo" — o funil do jogo, `PartyLoadout.unidade`: núcleo + nó de entrada.
+##            É o PISO do jogador, o que ele tem no nível 1 sem gastar nada;
+##   "roda" — roda inteira acesa. TETO declarado meu: não existe caminho de
+##            jogo que acenda a roda sozinho, porque acender é o jogador
+##            gastando AP na tela. Inventar "o jogador do nível 20" seria
+##            caminho novo, e caminho novo não tem cobrança por construção.
+## O jogador real mora ENTRE o piso e o teto.
+##
+## ARMA E VESTES ENTRAM VAZIAS no modo "jogo" de propósito: o funil equipa pelo
+## que o save tiver, e equipamento mudando junto faria a comparação medir duas
+## diferenças ao mesmo tempo. Aqui a única diferença entre as colunas é o
+## progresso.
+func _montar_heroi(quem: String, nivel: int) -> TacticalUnit:
+	var h: TacticalUnit
+	match String(Snapshot.arg("--grupo-de", "seco")):
+		"jogo", "roda":
+			var l := PartyLoadout.sugestao()
+			l.nivel = nivel
+			if String(Snapshot.arg("--grupo-de", "seco")) == "roda":
+				var p := l.progresso_de(quem)
+				p.adquiridos.assign(ProgressionGraph.obter(quem).ordem)
+			h = l.unidade(quem, "", [])
+		_:
+			h = UnitFactory.do_personagem(quem, nivel)
+	_acender_nos(h, quem)
+	return h
+
+
 func _acender_nos(u: TacticalUnit, quem: String) -> void:
 	if not NOS_ACESOS.has(quem):
 		return
@@ -907,8 +989,7 @@ func _uma_batalha(cen: Dictionary, nivel: int, semente: int,
 	var aliados: Array[TacticalUnit] = []
 	var com_provocacao := 0
 	for quem: String in GRUPO:
-		var h := UnitFactory.do_personagem(quem, nivel)
-		_acender_nos(h, quem)
+		var h := _montar_heroi(quem, nivel)
 		for s: TacticalSkill in h.skills:
 			if s != null and s.provoca > 0:
 				com_provocacao += 1

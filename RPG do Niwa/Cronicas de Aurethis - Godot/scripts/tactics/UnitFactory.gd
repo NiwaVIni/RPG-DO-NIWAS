@@ -495,26 +495,38 @@ const RAMPA_OFENSA := 0.12
 ## Decisão do cliente de 10/10/2026: derrubar um herói tem de custar ~8 golpes do
 ## começo ao fim da campanha, mexendo no bicho e **não** na vida do herói.
 ##
-## O defeito medido não era o bicho ser fraco — era a INCLINAÇÃO. Ao longo da
-## campanha a ofensa do bestiário cresce ×1,61 enquanto a vida do herói cresce
-## ×1,88 e a defesa dele ×1,85. O bicho não enfraquece em absoluto; enfraquece em
-## relação ao herói, e é por isso que o jogador sente que "os bichos ficaram
-## burros" no meio do jogo e não no começo: a sensação acompanha a razão, não o
-## bicho. Medido: derrubar um herói custava **7,9 golpes no trecho I e 15,6 no
-## VII**, com **0 turnos de perigo em 2.117** e 0 quedas em 30 lutas.
+## O DEFEITO NÃO ERA O BICHO SER FRACO — era a INCLINAÇÃO: ao longo da campanha
+## a ofensa do bestiário cresce menos que a vida e a defesa do herói. O bicho não
+## enfraquece em absoluto; enfraquece EM RELAÇÃO ao herói, e é por isso que o
+## jogador sente que "os bichos ficaram burros" no meio do jogo e não no começo —
+## a sensação acompanha a razão, não o bicho.
 ##
-## POR QUE A AMPLITUDE É 0,25 E NÃO 0,96, que é quanto o dano precisa subir no
-## trecho VII: `TacticalCombat` faz `bruto = ofensa * poder - defesa *
-## PESO_DEFESA`. A defesa é **subtraída** e não escala quando a ofensa é
-## multiplicada, então um fator F no dano pede só `k = F - (F-1) * D/O` na
-## ofensa. Com D e O medidos em campo (ofensa de bicho 31/46/50, defesa de herói
-## ×0,6 = 20/30/37), dano ×1,96 pede ofensa ×1,25. **Multiplicar a ofensa por
-## dois teria passado do ponto por um fator inteiro.**
+## ONDE MORAM OS NÚMEROS, e por que não estão aqui: a medida vive em
+## `scripts/previews/_prova_pesos.gd`, que a reproduz, e a leitura de cada rodada
+## no `STATUS.md`. Comentário que carrega número vira mentira sem ninguém
+## perceber, porque nada o lê senão gente — e este bloco já foi mentira duas
+## vezes: dizia uma amplitude que a constante acima não tem, e carregava como
+## fato de projeto uma medida RETRATADA em 22/10/2026 ("zero turnos de perigo"),
+## que media luta avulsa com elenco inventado em vez da descida real. A
+## retratação está no `STATUS.md`.
 ##
-## E POR QUE ELA PARA no nível 16: o fator que o trecho VII pede (×1,24) é o
-## mesmo que o IV pede (×1,25), porque D/O cresce junto com F e os dois se
-## cancelam. A inclinação errada mora entre o trecho I e o IV; depois dela não há
-## inclinação a consertar, e continuar subindo seria inventar outro defeito.
+## E EM 26/10/2026 descobriu-se que a bancada montava o grupo SEM progresso,
+## enquanto o jogador tem no mínimo o núcleo e o nó de entrada acesos. Os números
+## desta decisão estão sendo remedidos em três réguas — sem progresso, pelo funil
+## do jogo e com a roda cheia — antes de qualquer valor novo ser cravado.
+##
+## POR QUE A AMPLITUDE É PEQUENA, e isto é relação e não medida: `TacticalCombat`
+## faz `bruto = ofensa * poder - defesa * PESO_DEFESA`. A defesa é SUBTRAÍDA e não
+## escala quando a ofensa é multiplicada, então um fator F no dano pede só
+## `k = F - (F-1) * D/O` na ofensa, com D a defesa e O a ofensa medidas em campo.
+## Multiplicar a ofensa pelo mesmo fator que se quer no dano passaria do ponto por
+## um fator inteiro.
+##
+## E POR QUE ELA PARA no nível do topo: o fator que o último trecho pede é
+## praticamente o mesmo que o primeiro trecho errado pede, porque D/O cresce junto
+## com F e os dois se cancelam. A inclinação errada mora no começo da campanha;
+## depois dela não há inclinação a consertar, e continuar subindo seria inventar
+## outro defeito.
 ##
 ## RAMPA E NÃO DEGRAU: o defeito é de inclinação, e degrau conserta a média e
 ## inventa uma parede na passagem do trecho III para o IV. Trocar "os bichos são

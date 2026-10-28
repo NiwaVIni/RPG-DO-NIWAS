@@ -145,3 +145,156 @@ Donde três regras que ficam:
 - **da primeira região se alcançam todas as outras a pé**, pela estrada;
 - **nenhuma região cai em célula fechada** — necessária e **não suficiente**:
   ela testa o ponto, não o acesso. Quem responde pelo acesso é a conectividade.
+
+---
+
+# 26/10/2026 — A estrada deixou de ser parede, e três derivações que não existem
+
+## A queixa, e a troca de ideia informada do cliente
+
+Em 25/10 ele disse *"não posso atravessar os caminhos fora a estrada"*, e
+`MundoScreen._caminhavel()` passou a exigir `na_estrada()`. Em 26/10, **depois de
+jogar**: *"ao tentar andar no mapa eu fico agarrado na cidade, adicione um
+comando para eu entrar na cidade porém deixe eu passar por cima dela livremente
+mas mantenha sem poder subir montanhas ou andar nos rios fora dos caminhos
+corretos"*.
+
+As duas frases ficam lado a lado, como a malha cheia → mínima: é troca de ideia
+**informada**, não hesitação. E a leitura foi decidida por medida, não por gosto —
+se a estrada continuasse sendo a única coisa andável, a frase sobre montanha e rio
+seria *redundante*, porque fora da estrada já barrava tudo, montanha e rio
+inclusive. Ele só precisa pedir "mantenha montanha e rio" num mundo em que o resto
+passa a andar.
+
+Os números que fecharam a leitura:
+
+| o que | medida |
+|---|---|
+| a casa das 25 regiões | **estrada nas 25**, abre nas 25, anda nas 8 direções |
+| um jogador que segura uma direção | chegou ao vizinho em **0 de 50 trechos** |
+| do traço que ele PINTOU, quanto virou fita | **9,6 / 10,6 / 9,8 / 11,6 %** (piso) |
+| da fita gravada, quanto tem traço embaixo | **51,9 / 52,0 / 53,5 / 54,7 %** (teto) |
+
+Ele seguiu com os olhos a estrada que desenhou e bateu em parede invisível, porque
+**a estrada que anda quase não é a estrada que ele desenhou**. A cidade nunca foi
+parede: a parede era a fita. Depois da mudança, o andarilho burro vai a **27 de 50**.
+
+## A leitura é por BANDA, e não por corte
+
+O tom não é mais comparado com corte: ele vai para o **centro mais próximo** de uma
+tabela declarada. Tolerância de **±22** em vez de **±1**, e um byte de erro deixa de
+mudar de classe.
+
+| tom | classe | anda? | o que é |
+|---|---|---|---|
+| 0 | MAR | não | mar, cânion, lava |
+| 50 | MONTANHA | não | pedido de 26/10 |
+| 100 | RIO | não | rio fora de travessia |
+| 160 | TERRENO | **sim** | aberto, fora da estrada |
+| 210 | TRAVESSIA | **sim** | ponte e vau |
+| 255 | ESTRADA | **sim** | a rota pintada |
+
+É **tabela e não rampa**: 160 cai entre RIO e TRAVESSIA na reta dos tons e ainda
+assim é TERRENO, porque 160 é exatamente o tom que o gravador de 25/10 escreveu —
+escolhendo este centro, todo arquivo já gravado continua significando o mesmo, sem
+repintura e sem migração. Conferido: fechado 9,8 / 18,8 / 13,8 / 19,6 % e estrada
+6,0 / 6,3 / 6,2 / 6,0 %, **idênticos** aos do corte.
+
+## Os três NEGATIVOS, que é por isto que este trecho existe
+
+Negativo mora em documento e não em mensagem de setor, porque **positivo alguém
+reencontra; negativo alguém "corrige" por parecer que ninguém tentou**.
+
+### 1. A montanha NÃO deriva destas quatro pinturas
+
+Três sinais, medidos sobre o terreno que hoje anda, em p10 / mediana / p90:
+
+| sinal | valeclaro | âmbar | fiordes | véu rubro |
+|---|---|---|---|---|
+| brilho | 50 / 95 / 155 | 82 / 149 / 212 | 59 / 116 / 212 | 53 / 89 / 141 |
+| cinzice | 8 / 31 / 64 | 35 / 80 / 112 | 5 / 14 / 41 | 16 / 39 / 78 |
+| textura | 19 / 28 / 43 | 20 / 35 / 47 | 24 / 42 / 56 | 17 / 26 / 42 |
+
+**As faixas se sobrepõem em tudo.** Nenhum limiar separa montanha de duna, de mata
+ou de basalto. A armadilha prevista — *montanha nevada responde "claro como
+estrada"* — **nem chegou a ser testada**, porque o sinal morre antes dela. Caminhos
+que restam: o cliente pinta a máscara, ou se pinta à mão com captura olhada. Não há
+terceiro que se saiba medir. Ferramenta: `tools/MedeClassesNovas.gd`.
+
+### 2. O rio é quase só CONTABILIDADE
+
+A água de dentro — candidata a RIO — **já fecha hoje**, é `mascara == 0`:
+**612 / 2021 / 175 / 3295** células. Chamá-la de RIO muda o rótulo e não o mundo.
+O pedido só tem efeito onde há água **ABERTA**: Valeclaro **1915** células (7,8 % do
+mapa, é o vau), Âmbar **0**, Véu Rubro **0**.
+
+**O 6380 dos Fiordes foi RECUSADO**, e por regra e não por conveniência: ele veio de
+dominância de azul, que é o detector que esta casa **já provou errado ali** — é a
+conífera respondendo azul, a mesma que a textura teve de separar em 21/10. Filtro
+aplicado nos dois lados, não só no resultado incômodo.
+
+Então **"não andar nos rios" já está satisfeito em três dos quatro mapas**, e o único
+rio aberto é o vau do Valeclaro, **aberto de propósito** e escrito no `DEMO.bat`.
+Fechá-lo revoga decisão antiga, precisa da palavra do cliente, e precisa de travessia
+desenhada — senão parte o Valeclaro em dois.
+
+### 3. A travessia NÃO deriva da estrada
+
+A ideia era boa e é falsa: ponte e vau seriam onde a fita cruza o rio. Medido,
+células de fita sobre fechado: **0 nos quatro**. O traçado **nunca pagou
+`CUSTO_PONTE`**. Ponte e vau não têm de onde ser derivados hoje.
+
+## O portão é o ALAGAMENTO, e o 27 NÃO é portão
+
+Dos 23 trechos que o andarilho não atravessou, **23 TÊM caminho e 0 não têm**. O
+mundo é inteiro em todos os pares. Logo **27 de 50 mede o instrumento, não o mundo** —
+e portão que mede o instrumento *sobe sozinho* quando alguém melhora o instrumento,
+sem o mundo ter mudado.
+
+- **portão**: alagamento de **quatro** vizinhos — diagonal passa por fresta de uma
+  célula, e fresta de uma célula não é caminho — ligando as casas de todas as regiões
+  do bioma. Hoje: **0 pares sem caminho**;
+- **piso declarado, não portão**: o andarilho burro em **27 de 50**. Não pode
+  regredir, e **não vira critério de aceitação**.
+
+## As seis recusas, antes de gravar qualquer PNG
+
+| | recusa |
+|---|---|
+| a | tom que não seja **exatamente** um centro da tabela — e a releitura é **do disco, por `MascaraDoMundo._ler_camada`**, não da `Image` em memória |
+| b | andável (terreno + travessia + estrada) **abaixo de 40 %** do mapa |
+| c | casa de alguma região em célula **fechada** |
+| d | bioma com rio e **zero travessia** |
+| e | classe pedida que saiu **vazia nos quatro** |
+| f | **conectividade**: da casa de uma região não se alcançam as casas de todas as outras do bioma — e a recusa **nomeia as cidades que ficaram fora** |
+
+A (a) relê do disco porque *gerador não lê o próprio produto sem conferir*: entre a
+`Image` e o jogo há gravação em PNG e há o caminho de importação, e é no meio que tom
+escorrega. **Verde que vem da memória é verde de quem não olhou o produto.**
+
+A (f) é a mais importante das seis e foi a última a entrar. As outras cinco conferem
+**célula e classe**; nenhuma confere se o mundo é **um mundo só**. Uma serra fechada
+de ponta a ponta passa nas cinco e entrega cidade ilhada com a casa abertinha — é a
+família das 20 de 25 regiões secas, em que cada conferência individual passava.
+
+## O comando de entrar já existia, e a dica é que falhou
+
+Medido por **evento de verdade** (`InputEventAction` de `ui_accept` por
+`Input.parse_input_event`), e não por chamada direta de `confirmar()`: o sinal sai
+(`entrar_na_vila`). E **chegar perto não entra sozinho** — antes do evento, nenhum
+sinal; depois, o sinal.
+
+Então o pedido *"adicione um comando para eu entrar na cidade"* é um comando que **já
+existe**, e isso não é "já estava certo": é a **dica tendo falhado**. Doze pixels no pé
+da tela, enquanto ele estava ocupado descobrindo que não conseguia andar. O convite tem
+de aparecer **junto do ponto do lugar**, onde a placa já é desenhada; o rodapé fica, mas
+deixa de ser o único que diz.
+
+## `na_estrada()` saiu do caminho quente — e é aí que defeito dorme
+
+Varrido por campo: depois da mudança, **nenhum consumidor de jogo** chama
+`na_estrada()`. Sobram captura e bancada. Ela fica de pé **de propósito**, porque
+`_caminhavel()` separa *onde é estrada* de *o que fora dela significa* — se um dia andar
+fora dela tiver de custar algo, o lugar é **tempo ou encontro, nunca parede**. Chave que
+para de ser usada é onde o defeito dorme: está declarada aqui para não ser reencontrada
+como morta.

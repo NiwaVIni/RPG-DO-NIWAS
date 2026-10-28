@@ -1596,3 +1596,261 @@ linhas de "pelo menos um repetido" com precisão incomum e errou por **quatro a
 cinco vezes** a única que decidia (previu 3–5% para "3+ iguais", deu 21%).
 **Acertar a medida fácil e errar a decisiva é o pré-registro mais perigoso**,
 porque os acertos dão confiança à conta que não foi conferida.
+
+
+---
+
+## 26/10/2026 — "fico agarrado na cidade": a queixa que inverteu a decisão de ontem
+
+O cliente jogou e escreveu: *"ao tentar andar no mapa eu fico agarrado na cidade,
+adicione um comando para eu entrar na cidade porém deixe eu passar por cima dela
+livremente mas mantenha sem poder subir montanhas ou andar nos rios fora dos
+caminhos corretos"*.
+
+### A medida que desmontou as minhas duas hipóteses
+
+Eu li a queixa como *cidade é parede* e mandei conserto antes do número. Errado
+nas duas pontas, e as duas caíram por medida:
+
+| o que eu supus | o que foi medido |
+|---|---|
+| a casa da cidade barra | **abre** e **é estrada** nas 25 regiões |
+| sair da cidade barra em alguma direção | andam **8 de 8** direções nas 25 |
+| a varredura de 24 mil células engasga o jogo | **264 µs** por chamada de andar, 1,6% do quadro de 60 fps |
+| falta o comando de entrar | `ui_accept` dispara por evento, e chegar perto nunca entrou sozinho |
+
+O número que importava era outro, e só apareceu quando a pergunta virou *o que o
+JOGADOR faz*: **um jogador que só segura uma direção chegava a 0 de 50 trechos
+entre cidades**. A cidade não agarrava — a **estrada** agarrava, e o jogador
+morria de duas a quatro células fora da praça, numa fita de 2 células de 181.
+
+**A suíte estava verde porque o banco dela tinha um poder que a cena não dá a
+ninguém:** `_andar_pela_estrada` faz busca de caminho a cada quadro. Caso novo da
+família *instrumento que não olhou passa verde*, e o primeiro em que o instrumento
+não é cego — é **mais capaz** que o jogador.
+
+### A leitura da frase, e por que a terceira metade decide
+
+Eu li *"mantenha sem poder subir montanhas ou andar nos rios"* como freio: *não
+tire as barreiras enquanto conserta*. Com 0 de 50 na mão, a leitura certa é a
+literal — **se a estrada continuasse sendo a única coisa andável, a frase sobre
+montanha e rio seria redundante**, porque fora da estrada já barra tudo, montanha
+e rio inclusive. Ele só precisa pedir montanha e rio num mundo em que o resto
+passa a andar. É troca de ideia informada, como a malha cheia → mínima de 25/10,
+e as duas frases ficam registradas.
+
+**Decisão: fora da estrada deixa de barrar; quem barra é a classe de terreno.**
+`_caminhavel()` parou de exigir `na_estrada()`.
+
+Resultado: **0 → 27 de 50**. E a coluna que faltava é a que decide o portão:
+**dos 23 que não chegaram, 23 TÊM caminho e 0 não têm.** Logo o 27 mede a
+burrice do instrumento, não o mundo.
+
+> **Regra nova: portão que mede o instrumento sobe sozinho quando alguém melhora
+> o instrumento.** O portão é o alagamento (zero pares de cidade sem caminho);
+> o 27 fica como piso declarado que não pode regredir, e está escrito no código,
+> ao lado da linha que o imprime, que ele **não é critério de aceitação**.
+
+### A estrada que anda quase não é a estrada que ele pintou
+
+Medido sem reusar os 82–95% circulares do traçador:
+
+| | valeclaro | âmbar | fiordes | véu rubro |
+|---|---|---|---|---|
+| do traço PINTADO virou fita (piso) | 9,6% | 10,6% | 9,8% | 11,6% |
+| da fita gravada tem traço embaixo (teto) | 51,9% | 52,0% | 53,5% | 54,7% |
+
+A malha mínima deixou de fora a grande maioria da estrada que o cliente pintou, e
+perto de metade do que ela desenhou é invenção sobre a arte dele. **Ele seguiu com
+os olhos a estrada que pintou e bateu em parede invisível.** Enquanto a fita era a
+única coisa andável isso era dívida grave; com o terreno andando, a estrada volta a
+ser rota pintada e as duas frações deixam de ser dívida.
+
+### Três resultados NEGATIVOS, e nenhum PNG gravado
+
+O SISTEMAS parou por conta própria em vez de escolher limiar no escuro:
+
+- **a montanha não deriva destas quatro pinturas.** Brilho, cinzice e textura
+  medidos por bioma em p10/mediana/p90: **as faixas se sobrepõem em tudo**. A
+  armadilha prevista (neve respondendo "claro como estrada") não chegou a ser
+  testada porque o sinal morre antes;
+- **o rio é quase só contabilidade.** A água de dentro já fecha hoje
+  (612/2021/175/3295 células). O único rio **aberto** é o vau do Valeclaro
+  (1915 células, 7,8%), aberto de propósito. O 6380 dos Fiordes foi **recusado
+  pelo próprio autor da medida**, por vir do detector de azul que a casa já
+  provou errado ali;
+- **a travessia não deriva:** 0 células de fita sobre fechado nos quatro. O
+  traçado nunca pagou `CUSTO_PONTE`, então ponte e vau não têm de onde sair.
+
+> **"Mantenha" pressupõe que existe.** Montanha nunca barrou: em dois dos quatro
+> mapas a única coisa barrada é o mar. Corrigir essa crença do cliente é parte do
+> trabalho — ele pediu para manter o que não existia.
+
+### A leitura por BANDA, em vez de corte contra tom
+
+O defeito de um byte de 25/10 (terreno em 127 contra corte em 128) nasceu de
+**corte**. A camada passa a ser lida por **banda mais próxima** de uma tabela
+declarada de centros — mar/cânion/lava 0, montanha 50, rio 100, terreno 160,
+travessia 210, estrada 255 —, e a tolerância sai de ±1 para ±22. O 160 foi
+escolhido para ser **exatamente o tom gravado ontem**, então arquivo antigo não
+muda de significado ao ser relido: medido, fechado e estrada idênticos ao corte
+nos quatro biomas.
+
+Seis recusas, todas **antes** de escrever, e duas delas entraram por emenda minha:
+
+- **(a)** todo tom gravado é exatamente um centro — e a releitura é **do disco,
+  pela função que o jogo usa**, não da `Image` em memória. Verde que vem da
+  memória é verde de quem não olhou o produto;
+- **(f)** o alagamento sobre o andável, saindo de uma cidade, alcança **todas** as
+  cidades do bioma — e, falhando, **nomeia** as que ficaram fora. As cinco
+  recusas originais conferiam célula e classe; nenhuma conferia se o mundo é um
+  mundo só, e **serra fechada de ponta a ponta passa em todas elas com a casa da
+  cidade abertinha**. É a família das 20 de 25 regiões secas: cada conferência
+  individual passa.
+
+### O baú fala errado, e a ausência foi afirmada sem varredura
+
+`scripts/tactics/ProgressoMundo.gd` tem 132 linhas com mojibake commitadas. O
+setor leu o arquivo e me disse: *"todas são linhas `##`, nenhuma string de tela"*.
+Duas não são — as duas do baú, em `:310` e `:313`. O retorno vai para
+`VilaCena:1272` → `hud.dizer("Baú aberto: %s.")`. **O jogador lia "Baú aberto: 3
+provisÃµes."**, com o "Baú" certo na mesma frase — o que faz parecer fonte
+quebrada e não texto quebrado.
+
+**Três lições, uma de cada lado:**
+
+- *afirmar ausência pede varredura por campo*, e o campo aqui era "linha com
+  mojibake que não começa com `##`" — uma linha de comando. Duas em 132 é a
+  densidade em que ler não acha e varrer acha;
+- **e a minha varredura também era leitura disfarçada**: eu enumerei pares
+  (`Ã©`, `Ã£`, `Ã§`…) em vez de varrer o campo, e `Ã—` não estava na lista — achei
+  as duas por sorte do segundo grep. Refeito com `Ã`/`Â`/`â` seguido de byte
+  não-ASCII: **1 arquivo, 132 linhas**. A conclusão sobreviveu ao método ruim, o
+  que não torna o método bom;
+- **nem essa regra fecha**: ela acusa `tests/InvocacoesTests.gd:65`, a tabela
+  legítima de tirar acento (`"áàâãéêíóôõúç"`), onde as acentuadas são vizinhas de
+  propósito. A regra que fecha não é padrão nenhum, é o **ida-e-volta**: texto é
+  mojibake se, lido como Latin-1 e decodificado como UTF-8, a decodificação der
+  certo e der texto DIFERENTE. **Quando a lista de sintomas falha nas duas pontas,
+  troque a lista pela definição.**
+
+E o detector **sofreu o defeito que media**: o primeiro trazia os marcadores
+acentuados no fonte, eles se corromperam no mesmo caminho auditado, e ele acusou
+oito arquivos limpos. Marcador vai por escape.
+
+#### E o conserto achou um terceiro defeito que o mojibake escondia
+
+A frase dizia **"1 provisões"**. Ninguém lê a concordância de "provisÃµes": o
+plural errado só ficou legível quando a palavra parou de sair quebrada. Agora sai
+*"Baú aberto: 40 aures, 1 provisão."*
+
+### A suíte não estava só cega: estava afirmando o falso
+
+534 cobranças de herói, corridas com progresso plantado (plantio avisado, com
+cópia para mim, desplantio com md5 idêntico e `git diff` vazio). Duas amplitudes,
+porque **não existe caminho de jogo que acenda a roda sozinho** — acender é o
+jogador gastando AP, e inventar "o jogador do nível 20" seria caminho novo:
+
+- **piso A** = `CharacterProgress.inicial`, o mesmo que o jogo entrega a herói sem
+  rede salva;
+- **teto C** = roda inteira acesa. O jogador real mora entre A e C, e nenhum dos
+  dois se chama "o jogador".
+
+| | vereditos mudados | medidas mudadas |
+|---|---|---|
+| A (piso) | 2 | 4 |
+| C (teto) | 4 | 22 |
+
+O setor me entregou isso como **"descoberta zero, as duas são ruído do plantio"**.
+Recusei, e a recusa se provou:
+
+- `tests/TacticsTests.gd:1456` afirma que o Lucca "que é só a rede" tem
+  **exatamente 1** habilidade. O funil do jogo entrega **2** —
+  `lucca_chamado_duende` e `degrau_lucca`. O degrau entrou no **núcleo** em
+  `4b40550a`: a afirmação ficou falsa **ontem**, e a suíte não podia ver porque
+  monta herói sem progresso;
+- `tests/TacticsTests.gd:2613` é pior: afirma que a agi que sai é a do perfil
+  cru. Perfil cru 30; herói do jogo **33**. O +3 vem do **nó de entrada**,
+  não do núcleo — medido isolando os dois —, e entrada é o que `semear()` acende
+  desde o tabuleiro de esferas, **22/09**. **Mais de um mês afirmando o falso.**
+
+> **O critério que separa os dois casos:** vermelha de plantio é aquela cuja
+> premissa **o plantio** tornou falsa; vermelha de descoberta é aquela cuja
+> premissa **o jogo** já tornou falsa e que só o plantio deixou ver. O teste é
+> desplantar e perguntar no idioma do jogo. Deu 2, e com isso *"a suíte não
+> afirma nada falso"* virou o contrário.
+>
+> **Cegueira que afirma é pior que cegueira que se cala.**
+
+#### Uma terceira classe de vermelha, declarada em vez de forçada
+
+Em C apareceram duas que não são descoberta nem ruído: **cobrança que fica VAZIA
+por saturação**. Com a roda cheia, a defesa sobe tanto que os três casos de "a
+escala inteira ordena: resiste < neutro < fraqueja" batem no `DANO_MINIMO` e a
+cobrança **perde os dentes** — não afirma nada falso, fica impossível de reprovar.
+É estado que o jogador alcança, logo é notícia sobre o jogo; mas o conserto é
+**mudar o caso, não a afirmação**. O setor declarou a classe em vez de empurrá-la
+para uma das minhas duas, e isso é o comportamento certo.
+
+A novidade sobre o já catalogado *critério saturado*: a saturação pode vir do
+**progresso**, e não do mundo.
+
+### As quatro bancadas de balanço montam herói pobre
+
+Pior que as duas vermelhas, e achado pela mesma pergunta:
+
+| bancada | por onde o grupo entra |
+|---|---|
+| `_prova_pesos.gd:516`, `:910` | `do_personagem(quem, nivel)`, **sem progresso** |
+| `_prova_escalonamento.gd:159`, `:232` | sem progresso |
+| `_prova_foco_ferido.gd:258`, `:501`, `:515`, `:544`, `:553` | sem progresso |
+| `_prova_desgaste.gd:121-123` / `:201` | **MISTA**: custo de MP com roda cheia, batalha sem progresso |
+
+**Nenhuma passa pelo funil do jogo.** As duas do `_prova_pesos` são as que
+produziram o dano por golpe e o volume de cura que eu levei ao cliente.
+
+E a mista é a pior linha: **a mesma bancada mede duas coisas com dois heróis
+diferentes**, e os dois números saem lado a lado na mesma folha sem que a folha
+diga isso. Quem lê soma as duas metades e acredita estar lendo um grupo. É a
+família do *medir no cenário errado*, agravada — lá o cenário estava errado; aqui
+há dois cenários na mesma saída.
+
+**Não houve retratação, e a razão é técnica:** a direção do erro é desconhecida. O
+herói mais pobre tem menos vida e menos defesa, o que **aumenta** os golpes para
+derrubá-lo, mas também mata o bicho mais devagar — e a suíte mostrou a luta
+fechando em 6 turnos em vez de 15 quando o herói enriquece. Os dois efeitos
+empurram para lados opostos na mesma régua. Dizer "os números estavam otimistas"
+sem medir seria supor mecanismo pela quinta vez no mês.
+
+Corrida aprovada em vez de retratação: `_prova_pesos` e `_prova_desgaste` medidos
+**três vezes na mesma régua** — sem progresso (o publicado), pelo funil do jogo
+(piso), roda cheia (teto) —, com a previsão escrita **antes** de rodar. Até o
+número existir, o publicado continua sendo o que é, com dono e data: valor de
+medição não dorme na árvore.
+
+### Dívida que o commit de ontem carrega, achada na varredura
+
+`scripts/tactics/UnitFactory.gd:502-506` carrega, commitada, a medida que eu
+**retratei em 22/10**: *"0 turnos de perigo em 2.117"* e *"7,9 golpes no trecho I
+e 15,6 no VII"*. Aquele zero media luta avulsa com elenco inventado; na descida
+real perde-se 3 de 18. E duas linhas abaixo o comentário diz *"POR QUE A AMPLITUDE
+É 0,25"* com a constante em `0.12`.
+
+**Comentário que carrega número vira mentira sozinho**; comentário que aponta onde
+o número mora não vira. Os dois saem na mesma edição, sem número, apontando para
+cá — e a retratação mora neste documento, que é o lugar dela.
+
+### Esperando a palavra do cliente
+
+1. **montanha** — ele rabisca com pincel grosso sobre uma cópia da pintura (a casa
+   binariza), ou pintamos à mão com ele conferindo captura. Recomendado: ele
+   rabisca. Onde acaba a serra e começa o pé dela é decisão de autor;
+2. **vau do Valeclaro** — fica aberto (recomendado) ou fecha com travessia
+   desenhada. Fechar sem travessia **parte o Valeclaro em dois**;
+3. **as condições** — sete nos documentos, catorze na tabela, todas as catorze em
+   uso. Três caminhos dados a ele e nenhum escolhido ainda;
+4. **o desenho do degrau**, que também decide 16 ou 17 invocações;
+5. **o degrau chega no nível 1**, porque mora no núcleo. É consequência correta do
+   desenho — o núcleo é o único nó que todos já têm adquirido, e foi por isso que
+   ele foi escolhido —, mas chega mais cedo do que uma leitura rápida sugeriria.
+   Se for cedo demais para o gosto dele, é decisão e não conserto.

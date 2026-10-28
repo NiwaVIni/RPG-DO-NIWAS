@@ -60,6 +60,60 @@ func _initialize() -> void:
 			100.0 * quantas / n,
 			alcance.size(), ids.size(),
 			"" if alcance.size() == ids.size() else "FALTAM: %s" % [_faltando(ids, alcance)]])
+
+	## ## AS DUAS FRACOES, E NENHUMA DELAS E CIRCULAR (pergunta do Diretor, 26/10)
+	##
+	## A conta do `TracaEstradas` ("82% a 95% segue traco") pergunta ao caminho o
+	## que o caminho foi escolhido para ser: ele foi tracado POR custo baixo em
+	## cima de traco, logo seguir traco esta garantido. Ela esta anotada como
+	## circular na propria ferramenta.
+	##
+	## Estas duas nao se perguntam ao caminho, e sao DUAS porque medem coisas
+	## diferentes e podem discordar:
+	##
+	##   A) do TRACO PINTADO, quanto a fita gravada cobre? Fracao baixa quer
+	##      dizer que a malha minima jogou estrada desenhada fora.
+	##   B) da FITA GRAVADA, quanto tem traco pintado embaixo? Fracao baixa quer
+	##      dizer que a fita foi INVENTADA em cima da arte do cliente.
+	##
+	## O detector e CEGO por construcao — acende por claridade local e pega um
+	## terco do mapa —, entao (A) e PISO e (B) e TETO, e as duas estao escritas
+	## como tal. O olho do Diretor ja confirmou que o excesso do detector e
+	## cegueira dele, nao invencao nossa.
+	print("
+== AS DUAS FRACOES DA ESTRADA ==")
+	print("%-11s %9s %9s   %s" % ["bioma", "A) traco", "B) fita", "o que cada uma diz"])
+	for macro2: Dictionary in MundoMapa.MACROBIOMAS:
+		var bioma2 := String(macro2["id"])
+		var tex2 := load(String(macro2["arte"])) as Texture2D
+		if tex2 == null:
+			continue
+		var fita := MascaraDoMundo.estrada(bioma2)
+		if fita.is_empty():
+			print("%-11s   (sem camada de estrada)" % bioma2)
+			continue
+		var fechado2 := MascaraDoMundo.mascara(bioma2)
+		var traco := _estrada_da_pintura(tex2.get_image(), fechado2)
+		var so_traco := 0
+		var traco_coberto := 0
+		var so_fita := 0
+		var fita_com_traco := 0
+		for i2 in fita.size():
+			if traco[i2] == 1:
+				so_traco += 1
+				if fita[i2] == 1:
+					traco_coberto += 1
+			if fita[i2] == 1:
+				so_fita += 1
+				if traco[i2] == 1:
+					fita_com_traco += 1
+		print("%-11s %8.1f%% %8.1f%%   traco %d cel, fita %d cel" % [
+			bioma2,
+			100.0 * traco_coberto / maxf(1.0, float(so_traco)),
+			100.0 * fita_com_traco / maxf(1.0, float(so_fita)),
+			so_traco, so_fita])
+	print("(A) e PISO e (B) e TETO: o detector e cego e acende demais.")
+
 	quit(0)
 
 

@@ -213,23 +213,58 @@ static var _sombras := {}
 
 ## As celulas de estrada de cada bioma, preenchidas ao ler a camada.
 static var _estradas := {}
+## AS CLASSES CRUAS da camada, por bioma: uma classe por celula. Guardadas
+## porque o gravador precisa CONFERIR classe por classe o que o jogo leu do
+## disco, e `mascara()` ja perdeu essa informacao — ela so diz anda ou nao.
+static var _classes := {}
 
 
 ## O sufixo do arquivo da CAMADA DE CAMINHADA, ao lado da pintura. Ver o
 ## contrato no cabecalho.
 const SUFIXO_DA_CAMADA := "_caminho.png"
-## OS TRES TONS DA CAMADA (cliente, 25/10/2026: "pode barrar fora da estrada").
+## AS SEIS CLASSES DA CAMADA, por TOM DECLARADO (cliente, 26/10/2026).
 ##
-##   abaixo de `CORTE_DA_CAMADA`   preto   FECHA    — mar, canion, lava
-##   entre os dois                 cinza   terreno  — aberto e fora da estrada
-##   acima de `CORTE_DA_ESTRADA`   branco  ESTRADA
+## Historia curta, porque ela e o motivo da forma: em 25/10 a camada tinha tres
+## tons lidos por CORTE (`v < 128` fecha, `v >= 192` e estrada). O tom do
+## terreno saiu gravado em 127 — um abaixo do corte — e o terreno inteiro dos
+## quatro mapas voltou FECHADO, com a suite verde. Corte contra tom tem
+## tolerancia de UM BYTE.
 ##
-## COMPATIBILIDADE DE GRACA, e ela foi desenhada antes de existir o terceiro
-## tom: camada de DOIS tons — preto e branco — nao tem cinza, entao tudo que
-## nao fecha le como estrada e barrar fora dela nao muda nada. Arquivo velho
-## continua valendo e a migracao e bioma a bioma.
-const CORTE_DA_CAMADA := 128
-const CORTE_DA_ESTRADA := 192
+## Agora o tom nao e comparado com corte nenhum: ele e levado a BANDA MAIS
+## PROXIMA desta tabela. A tolerancia passa a ser metade da distancia entre
+## centros vizinhos — no pior caso +-22 —, e um byte de erro nao muda de classe.
+##
+##   tom    classe       anda?   o que e
+##   ----   ----------   -----   ------------------------------------------
+##     0    MAR          nao     mar, canion, lava — o que sempre fechou
+##    50    MONTANHA     nao     serra: pedido do cliente em 26/10
+##   100    RIO          nao     rio fora de travessia, idem
+##   160    TERRENO      SIM     aberto e fora da estrada
+##   210    TRAVESSIA    SIM     ponte e vau: os "caminhos corretos" dele
+##   255    ESTRADA      SIM     a rota pintada
+##
+## E TABELA, NAO RAMPA, e a nao-monotonia e deliberada: 160 esta entre RIO e
+## TRAVESSIA na reta dos tons, mas e TERRENO na tabela. O motivo e que 160 e
+## exatamente o tom que o gravador de 25/10 escreveu para o terreno — escolhendo
+## este centro, todo arquivo de tres tons ja gravado continua significando o
+## mesmo ao ser relido, sem repintura e sem migracao.
+##
+## COMPATIBILIDADE DE DOIS TONS, que vem de antes e continua: arquivo com so
+## preto e branco le como MAR e ESTRADA, nao tem TERRENO, e e assim que camada
+## velha anda igual ao que andava.
+const CLASSE_MAR := 0
+const CLASSE_MONTANHA := 1
+const CLASSE_RIO := 2
+const CLASSE_TERRENO := 3
+const CLASSE_TRAVESSIA := 4
+const CLASSE_ESTRADA := 5
+
+const TOM_DA_CLASSE: Array[int] = [0, 50, 100, 160, 210, 255]
+const NOME_DA_CLASSE: Array[String] = [
+	"mar", "montanha", "rio", "terreno", "travessia", "estrada"]
+## Quais FECHAM. Mexer aqui muda o mundo; e por isso que esta linha existe em
+## vez de a pergunta ser feita por `classe <= 2` em cinco lugares.
+const FECHA_A_CLASSE: Array[bool] = [true, true, true, false, false, false]
 
 
 ## O caminho da camada deste bioma, exista ela ou nao.
@@ -299,10 +334,12 @@ static func _ler_camada(bioma: String) -> PackedByteArray:
 	m.resize(LARGURA * ALTURA)
 	var trilha := PackedByteArray()
 	trilha.resize(LARGURA * ALTURA)
+	var classe := PackedByteArray()
+	classe.resize(LARGURA * ALTURA)
 	for y in ALTURA:
 		for x in LARGURA:
-			## Um canal so, dois cortes: escuro fecha, cinza anda fora da
-			## estrada, claro e estrada.
+			## Um canal so, e BANDA e nao corte: o tom vai para o centro
+			## mais proximo da tabela de classes. Ver o cabecalho das classes.
 			##
 			## `roundi`, e nao `int`: o byte volta do PNG como fracao, e
 			## 128/255 x 255 da 127,99999..., que `int` TRUNCA para 127 — um
@@ -313,9 +350,12 @@ static func _ler_camada(bioma: String) -> PackedByteArray:
 			## captura. Por isso o tom gravado tambem saiu da fronteira.
 			var v := roundi(img.get_pixel(x, y).r * 255.0)
 			var i := y * LARGURA + x
-			m[i] = 0 if v < CORTE_DA_CAMADA else 1
-			trilha[i] = 1 if v >= CORTE_DA_ESTRADA else 0
+			var c := classe_do_tom(v)
+			classe[i] = c
+			m[i] = 0 if FECHA_A_CLASSE[c] else 1
+			trilha[i] = 1 if c == CLASSE_ESTRADA else 0
 	_estradas[bioma] = trilha
+	_classes[bioma] = classe
 	return m
 
 
@@ -324,6 +364,66 @@ static func _ler_camada(bioma: String) -> PackedByteArray:
 static func estrada(bioma: String) -> PackedByteArray:
 	mascara(bioma)
 	return _estradas.get(bioma, PackedByteArray())
+
+
+## ESQUECE o que foi lido, para o bioma ou para todos.
+##
+## Existe por um perigo medido em 25/10/2026: o gerador de camada LE a camada
+## que ele mesmo grava, e `_cache`/`_estradas`/`_classes` sao para a vida do
+## processo. Sem esta funcao, gravar e reler no mesmo processo devolve o
+## conteudo VELHO — e foi assim que uma camada estragada virou entrada da
+## rodada seguinte e se propagou para os quatro mapas.
+##
+## AVISO QUE ELA NAO RESOLVE, e esta escrito aqui para ninguem confiar demais:
+## `_ler_camada` abre por `load()`, ou seja pelo CACHE DE IMPORTACAO do Godot.
+## Esquecer o cache daqui nao faz o `load()` ver bytes novos no mesmo processo —
+## para isso e preciso `godot --headless --import` e OUTRA corrida. Quem quiser
+## conferir o que o jogo le de um PNG recem-gravado tem de fazer em duas fases.
+static func esquecer(bioma := "") -> void:
+	if bioma == "":
+		_cache.clear()
+		_sombras.clear()
+		_estradas.clear()
+		_classes.clear()
+		return
+	_cache.erase(bioma)
+	_sombras.erase(bioma)
+	_estradas.erase(bioma)
+	_classes.erase(bioma)
+
+
+## A CLASSE de um tom: a banda mais proxima, e nao um corte.
+##
+## Empate e impossivel com a tabela de hoje (as distancias entre centros sao
+## pares diferentes), mas se um dia houver, ganha a classe de indice menor — e
+## isto esta escrito para que a resposta nunca dependa da ordem do laco.
+static func classe_do_tom(v: int) -> int:
+	var melhor := 0
+	var perto := absi(v - TOM_DA_CLASSE[0])
+	for c in range(1, TOM_DA_CLASSE.size()):
+		var d := absi(v - TOM_DA_CLASSE[c])
+		if d < perto:
+			perto = d
+			melhor = c
+	return melhor
+
+
+## As classes desta camada, uma por celula. Vazia quando o bioma nao tem camada.
+static func classes(bioma: String) -> PackedByteArray:
+	mascara(bioma)
+	return _classes.get(bioma, PackedByteArray())
+
+
+## Quantas celulas de cada classe. Para o gravador conferir e para a captura
+## dizer o que desenhou.
+static func conta_das_classes(bioma: String) -> Array[int]:
+	var saida: Array[int] = []
+	saida.resize(TOM_DA_CLASSE.size())
+	saida.fill(0)
+	var c := classes(bioma)
+	for i in c.size():
+		saida[c[i]] += 1
+	return saida
 
 
 ## A camada deste bioma distingue estrada de terreno?

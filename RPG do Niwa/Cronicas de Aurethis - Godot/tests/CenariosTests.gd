@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 ## Testes dos campos de batalha — a Frente C (Cenários).
 ##
@@ -2498,6 +2498,41 @@ func _teste_o_mapa_andado() -> void:
 		"o mapa nao aceita mais clique")
 	_ok(tela.lugar_aqui() == p.regiao, "o boneco abre em cima do lugar do grupo (%s)" % p.regiao)
 
+	## O CONVITE DIZ A MESMA COISA QUE O RODAPÉ, nas 25.
+	##
+	## Desde 27/10/2026 duas coisas na tela dizem o que o Enter faz: o rodapé e
+	## um rótulo em cima da cidade. Nasceram de uma frase repetida, e frase
+	## repetida em dois lugares diverge no primeiro conserto por recado — foi por
+	## isso que o verbo saiu para `_o_que_fazer_em()`. Esta cobrança é o que
+	## IMPEDE que alguém volte a escrever a frase à mão num dos dois.
+	##
+	## O que ela NÃO cobre, e está dito para ninguém se enganar: ela não prova
+	## que o rótulo foi DESENHADO nem onde. Isso só a captura diz, e a captura
+	## foi olhada.
+	var frase_errada: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		var frase: String = tela._o_que_fazer_em(id)
+		var v := MundoMapa.vila_de(id)
+		var certo := "entrar em %s" % String(v["nome"]) if not v.is_empty() 			else ("descer em %s" % Vilas.nome(id) if Vilas.e_masmorra(id)
+				else "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"]))
+		if frase != certo:
+			frase_errada.append("%s: '%s' em vez de '%s'" % [id, frase, certo])
+	_ok(frase_errada.is_empty(),
+		"o convite e o rodapé dizem a mesma frase nas 25 (%s)"
+		% [frase_errada if not frase_errada.is_empty() else "as 25 iguais"])
+
+	## E O CONVITE SÓ EXISTE EM CIMA DO LUGAR. Ele é desenhado sob a condição
+	## `id == lugar_aqui()`, e não à distância do nome (três raios de chegada):
+	## convite que aparece onde o Enter não faz nada é promessa falsa. Aqui se
+	## cobra a condição — a três raios, `lugar_aqui()` tem de ser vazio.
+	var casa: Vector2 = MundoMapa.REGIOES[p.regiao]["pos"]
+	tela.heroi = casa + Vector2(MundoScreen.RAIO_CHEGADA * 2.5, 0.0)
+	var longe_demais := tela.lugar_aqui()
+	tela.heroi = casa
+	_ok(longe_demais == "" and tela.lugar_aqui() == p.regiao,
+		"a dois raios e meio o convite não vale, em cima dele vale ('%s' -> '%s')"
+		% [longe_demais, tela.lugar_aqui()])
+
 	var vilas: Array[String] = []
 	tela.entrar_na_vila.connect(func(id: String) -> void: vilas.append(id))
 	var masmorras: Array[String] = []
@@ -2505,12 +2540,12 @@ func _teste_o_mapa_andado() -> void:
 
 	var alvo := "campina_do_sol"
 	var destino: Vector2 = MundoMapa.REGIOES[alvo]["pos"]
-	## ANDA PELA ESTRADA, e não em linha reta. Desde 25/10/2026 fora da estrada
-	## barra (decisão do cliente), então reta por cima do campo não chega a
-	## lugar nenhum — e um teste que insistisse na reta estaria cobrando a
-	## regra velha e reprovando a nova.
-	var passos := _andar_pela_estrada(tela, destino, 600)
-	_ok(tela.lugar_aqui() == alvo, "andando pela ESTRADA se chega a Campina do Sol (%d quadros)" % passos)
+	## ANDA COMO O JOGADOR ANDA. Desde 27/10/2026 quem barra é o TERRENO e não a
+	## estrada, então mirar o destino é o que uma pessoa faz — e é por isso que
+	## esta cobrança voltou a ser sobre o mundo e não sobre a trilha.
+	var passos := _andar_mirando(tela, destino, 3000)
+	_ok(tela.lugar_aqui() == alvo,
+		"andando como o jogador anda se chega a Campina do Sol (%d quadros)" % passos)
 	_ok(tela.confirmar() == "" and p.regiao == alvo
 		and vilas == [String(MundoMapa.vila_de(alvo)["id"])],
 		"e confirmar ali entra na vila (%s)" % [vilas])
@@ -2542,59 +2577,13 @@ func _teste_o_mapa_andado() -> void:
 		and tela.lugar_aqui() == "oasis_tamara",
 		"e a fronteira leva a outra pintura, com o boneco no lugar de chegada")
 	tela.queue_free()
-
-
-## A PERNA anda no mapa-mundi (cliente, 02/10/2026: "o boneco desliza com a
-## perna parada").
-##
-## Até 02/10 `quadro_do_heroi` devolvia 9, 5 ou 1 — e os três são o PARADO de
-## cada vista. O boneco cruzava a pintura inteira com o mesmo desenho, e nove
-## décimos dos 192 chibis nunca chegaram à tela.
-##
-## Cobra: andar mostra os quatro quadros da vista certa; parar volta ao quadro
-## de passagem; o quadro sai da DISTÂNCIA e não do relógio (a mesma distância em
-## dez chamadas e em cem dá o mesmo desenho); andar de leve não faz o desenho
-## oscilar; e a passada é MEDIDA no desenho de cada herói.
-## Quantas regiões deste bioma se alcançam a partir da primeira, andando só
-## onde `anda` permite.
-func _regioes_ligadas(bioma: String, anda: PackedByteArray) -> int:
-	var L := MascaraDoMundo.LARGURA
-	var A := MascaraDoMundo.ALTURA
-	var ids := MundoMapa.regioes_do_bioma(bioma)
-	if ids.is_empty() or anda.is_empty():
-		return 0
-	var casa := {}
-	for id: String in ids:
-		var p: Vector2 = MundoMapa.REGIOES[id]["pos"]
-		casa[id] = clampi(int(p.y * A), 0, A - 1) * L + clampi(int(p.x * L), 0, L - 1)
-	var raiz: int = int(casa[ids[0]])
-	var visto := {raiz: true}
-	var fila: Array[int] = [raiz]
-	while not fila.is_empty():
-		var c: int = fila.pop_back()
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var nx := c % L + d.x
-			var ny := c / L + d.y
-			if nx < 0 or ny < 0 or nx >= L or ny >= A:
-				continue
-			var j := ny * L + nx
-			if anda[j] == 1 and not visto.has(j):
-				visto[j] = true
-				fila.append(j)
-	var n := 0
-	for id: String in ids:
-		if visto.has(int(casa[id])):
-			n += 1
-	return n
-
-
-## O começo do trecho RETO de estrada mais longo deste bioma, em fração de
-## pintura. Serve para as cobranças que são sobre o DESENHO do boneco e não
-## sobre o mapa: elas precisam de um lugar onde andar em linha reta funcione.
 func _trecho_reto_de_estrada(bioma: String, comprimento: int) -> Vector2:
 	var L := MascaraDoMundo.LARGURA
 	var A := MascaraDoMundo.ALTURA
-	var e := MascaraDoMundo.estrada(bioma)
+	## MÁSCARA e não fita: era sobre a estrada enquanto fora dela barrava, e
+	## desde 27/10/2026 cobrança de sprite volta a ser sobre ter PISTA pela
+	## frente, que nunca foi a mesma coisa que ter estrada.
+	var e := MascaraDoMundo.mascara(bioma)
 	if e.is_empty():
 		return Vector2(0.5, 0.5)
 	var melhor_x := 0
@@ -2617,58 +2606,75 @@ func _trecho_reto_de_estrada(bioma: String, comprimento: int) -> Vector2:
 	return Vector2((melhor_x + 0.5) / L, (melhor_y + 0.5) / A)
 
 
-## ANDA ATÉ UM PONTO SEGUINDO A ESTRADA, e devolve quantos quadros levou.
+## ANDA ATÉ UM PONTO COMO O JOGADOR ANDA, e devolve quantos quadros levou.
 ##
-## Existe porque a regra mudou: com "fora da estrada barra", caminhar em linha
-## reta pelo campo não chega a lugar nenhum. O teste passa a fazer o que o
-## jogador faz — segue a trilha —, e para isso precisa saber onde ela está:
-## varre as células de estrada em largura, do ponto onde o boneco está até o
-## destino, e empurra o `andar` de célula em célula.
+## O que havia aqui antes fazia BUSCA EM LARGURA a cada passo: varria as
+## células de estrada e empurrava o `andar` de uma para a seguinte. Ele existiu
+## por um dia — enquanto "fora da estrada barra" valeu — e saiu em 27/10/2026
+## junto com a regra, porque **banco que procura caminho não faz o que a cena
+## faz**. O jogador não busca: ele segura uma direção. Com o antigo, a suíte
+## andava de Porto das Velas a Campina do Sol e passava verde **com o cliente
+## preso** — o banco tinha um poder que a cena não dá a ninguém.
 ##
-## Se o bioma não distinguir estrada de terreno, a varredura usa a máscara e o
-## comportamento é o de antes.
-func _andar_pela_estrada(tela: MundoScreen, destino: Vector2, limite: int) -> int:
-	var bioma: String = tela._bioma_visto
+## Este mira o eixo que falta mais e, quando barra, tenta o outro. É o mais
+## burro possível de propósito: não sabe nada que o jogador não saiba. Logo
+## trecho que ele atravessa, qualquer um atravessa — é PISO, e por isso serve.
+func _andar_mirando(tela: MundoScreen, destino: Vector2, limite: int) -> int:
+	var passos := 0
+	while passos < limite:
+		var falta := destino - tela.heroi
+		if falta.length() < 0.03:
+			return passos
+		var dir := Vector2(signf(falta.x), 0.0) if absf(falta.x) >= absf(falta.y) 			else Vector2(0.0, signf(falta.y))
+		var antes := tela.heroi
+		tela.andar(dir, 1.0 / 60.0)
+		passos += 1
+		if tela.heroi.distance_to(antes) < 0.00001:
+			var outro := Vector2(0.0, signf(falta.y)) if dir.x != 0.0 				else Vector2(signf(falta.x), 0.0)
+			if outro == Vector2.ZERO:
+				return passos
+			tela.andar(outro, 1.0 / 60.0)
+			passos += 1
+			if tela.heroi.distance_to(antes) < 0.00001:
+				return passos
+	return passos
+
+
+## Deste ponto se alcança aquele a pé, alagando o andável por QUATRO vizinhos?
+##
+## Quatro e não oito: diagonal passa por fresta de uma célula, e fresta de uma
+## célula não é caminho para quem tem largura. É este o PORTÃO do mundo andado —
+## o andarilho burro acima é piso, e os dois medem coisas diferentes: ele diz se
+## uma pessoa consegue, isto diz se existe caminho.
+func _alcanca_a_pe(bioma: String, de: Vector2, para: Vector2) -> bool:
+	var m := MascaraDoMundo.mascara(bioma)
+	if m.is_empty():
+		return true
 	var L := MascaraDoMundo.LARGURA
 	var A := MascaraDoMundo.ALTURA
-	var anda := MascaraDoMundo.estrada(bioma)
-	if anda.is_empty() or not MascaraDoMundo.tem_estrada(bioma):
-		anda = MascaraDoMundo.mascara(bioma)
-	var de := clampi(int(tela.heroi.y * A), 0, A - 1) * L + clampi(int(tela.heroi.x * L), 0, L - 1)
-	var ate := clampi(int(destino.y * A), 0, A - 1) * L + clampi(int(destino.x * L), 0, L - 1)
-	var veio := {de: -1}
-	var fila: Array[int] = [de]
+	var ini := clampi(int(de.y * A), 0, A - 1) * L + clampi(int(de.x * L), 0, L - 1)
+	var fim := clampi(int(para.y * A), 0, A - 1) * L + clampi(int(para.x * L), 0, L - 1)
+	if m[ini] == 0 or m[fim] == 0:
+		return false
+	var visto := PackedByteArray()
+	visto.resize(m.size())
+	visto[ini] = 1
+	var fila: Array[int] = [ini]
 	while not fila.is_empty():
-		var c: int = fila.pop_front()
-		if c == ate:
-			break
+		var c: int = fila.pop_back()
+		if c == fim:
+			return true
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var nx := c % L + d.x
 			var ny := c / L + d.y
 			if nx < 0 or ny < 0 or nx >= L or ny >= A:
 				continue
 			var j := ny * L + nx
-			if (anda.is_empty() or anda[j] == 1) and not veio.has(j):
-				veio[j] = c
-				fila.append(j)
-	if not veio.has(ate):
-		return 0
-	var caminho: Array[int] = []
-	var atual := ate
-	while atual != de:
-		caminho.push_front(atual)
-		atual = int(veio[atual])
-	var passos := 0
-	for celula: int in caminho:
-		var centro := Vector2((celula % L + 0.5) / L, (celula / L + 0.5) / A)
-		var presa := 0
-		while passos < limite and presa < 30 and tela.heroi.distance_to(centro) > 0.004:
-			tela.andar((centro - tela.heroi).normalized(), 1.0 / 30.0)
-			passos += 1
-			presa += 1
-		if passos >= limite:
-			break
-	return passos
+			if visto[j] == 1 or m[j] == 0:
+				continue
+			visto[j] = 1
+			fila.append(j)
+	return false
 
 
 func _teste_a_perna_anda_no_mapa_mundi() -> void:
@@ -3745,27 +3751,31 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 	_ok(pisos == 4,
 		"e as quatro distinguem estrada de terreno (%d de 4)" % pisos)
 
-	## E A CONECTIVIDADE PELA ESTRADA, que é a cobrança da regra nova.
+	## E A CONECTIVIDADE A PÉ, que é o PORTÃO do mundo andado.
 	##
-	## Desde 25/10/2026 fora da estrada barra (decisão do cliente), então "as
-	## regiões se alcançam a pé" deixou de ser a pergunta: a pergunta é se elas
-	## se alcançam **pela trilha**. A de cima continua valendo para o mar; esta
-	## vale para a estrada, e é ela que reprova se a malha for desenhada
-	## incompleta.
+	## Era "pela estrada" por um dia — enquanto fora dela barrava. Mudou com a
+	## regra em 27/10/2026: quem fecha é o TERRENO, logo a pergunta certa volta
+	## a ser se da casa de uma região se alcançam as casas de TODAS as outras do
+	## bioma, alagando o andável por quatro vizinhos.
 	##
-	## Medido quando a malha não existia: barrar sem estrada deixava **21 das
-	## 25 regiões** inalcançáveis — cada bioma com a inicial e mais nada.
-	var sem_estrada: Array[String] = []
+	## POR QUE O PORTÃO É ESTE, E NÃO "QUANTOS TRECHOS O JOGADOR ATRAVESSA".
+	## Medido em 26/10/2026: dos trechos que o andarilho burro não atravessou,
+	## **23 de 23 TINHAM caminho e 0 não tinham**. Contar quantos ele atravessa
+	## mede a burrice do instrumento, e portão que mede o instrumento **sobe
+	## sozinho** quando alguém melhora o instrumento, sem o mundo ter mudado.
+	## Aqui se mede o mundo.
+	var ilhadas_a_pe: Array[String] = []
 	for bioma: String in biomas:
-		if not MascaraDoMundo.tem_estrada(bioma):
+		var ids := MundoMapa.regioes_do_bioma(bioma)
+		if ids.size() <= 1:
 			continue
-		var ligadas := _regioes_ligadas(bioma, MascaraDoMundo.estrada(bioma))
-		var quantas := MundoMapa.regioes_do_bioma(bioma).size()
-		if ligadas != quantas:
-			sem_estrada.append("%s (%d de %d)" % [bioma, ligadas, quantas])
-	_ok(sem_estrada.is_empty(),
-		"e todas as regiões se alcançam PELA ESTRADA (%s)"
-			% [sem_estrada if not sem_estrada.is_empty() else "todas ligadas"])
+		var casa: Vector2 = MundoMapa.REGIOES[ids[0]]["pos"]
+		for k in range(1, ids.size()):
+			if not _alcanca_a_pe(bioma, casa, MundoMapa.REGIOES[ids[k]]["pos"]):
+				ilhadas_a_pe.append("%s/%s" % [bioma, ids[k]])
+	_ok(ilhadas_a_pe.is_empty(),
+		"e da casa de uma região se alcançam todas as outras A PÉ (%s)"
+			% [ilhadas_a_pe if not ilhadas_a_pe.is_empty() else "todas ligadas"])
 
 	## A OUTRA METADE: mascara que nao fecha nada passa no alcance sem ter
 	## medido nada. Dois por cento e baixo de proposito — Valeclaro fecha quinze
@@ -3895,17 +3905,13 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 	## O GEMEO. Sem ele, um `andar()` que nao anda NUNCA passa em nenhum dos
 	## dois, e a cobranca de cima viraria "o boneco esta parado", que e verde
 	## pelo motivo errado.
-	## O gêmeo anda PELA ESTRADA, e não em linha reta para o leste: desde
-	## 25/10/2026 fora da estrada barra, então a reta encosta na borda da
-	## trilha em meia dúzia de quadros e o gêmeo reprovaria por obedecer à
-	## regra nova. Ele continua respondendo à mesma pergunta — "`andar()` anda?"
-	## — só que pelo caminho que o jogador tem.
+	## O gêmeo mira o destino, que é o que o jogador faz desde 27/10/2026.
 	var antes: Vector2 = MundoMapa.REGIOES["porto_das_velas"]["pos"]
 	tela.heroi = antes
 	var longe: Vector2 = MundoMapa.REGIOES["campina_do_sol"]["pos"]
-	_andar_pela_estrada(tela, longe, 400)
+	_andar_mirando(tela, longe, 1200)
 	_ok(tela.heroi.distance_to(antes) > 0.05,
-		"e pela estrada ele anda mesmo ((%.3f, %.3f) -> (%.3f, %.3f))"
+		"e mirando o destino ele anda mesmo ((%.3f, %.3f) -> (%.3f, %.3f))"
 			% [antes.x, antes.y, tela.heroi.x, tela.heroi.y])
 	tela.queue_free()
 

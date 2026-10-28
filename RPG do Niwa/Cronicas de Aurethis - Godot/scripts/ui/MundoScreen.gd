@@ -296,22 +296,36 @@ func _ate_onde_da(de: Vector2, passo: Vector2) -> Vector2:
 ## Da para pisar neste ponto da pintura?
 ##
 ## A pergunta vai para o bioma QUE ESTA NA TELA e nao para o do grupo, porque e
-## na pintura da tela que o boneco esta sendo desenhado. Pintura sem derivacao
-## conferida responde SIM para tudo — hoje tres das quatro, e o porque de cada
-## uma esta em `scripts/mundo/MascaraDoMundo.gd`.
-## **FORA DA ESTRADA BARRA** (cliente, 25/10/2026). O apontamento 1 dele tinha
-## duas metades — *"não posso andar no meio do mar"* e *"não posso atravessar os
-## caminhos fora a estrada"* — e esta linha é a segunda. A primeira é a máscara.
+## na pintura da tela que o boneco esta sendo desenhado. Pintura sem camada
+## responde SIM para tudo.
 ##
-## Quem decide o que "fora da estrada" significa é ESTA função, e não a camada:
-## a camada só diz **onde é estrada**. Separar as duas é o que permite trocar
-## barrar por atrasar sem repintar nada.
+## ## QUEM BARRA E O TERRENO, E NAO A ESTRADA (cliente, 26/10/2026)
 ##
-## Bioma cuja camada não distingue estrada de terreno responde SIM para tudo que
-## se anda — ver `MascaraDoMundo.na_estrada` —, e por isso esta regra não mexe em
-## pintura que ainda não foi desenhada.
+## Em 25/10 ele disse *"nao posso atravessar os caminhos fora a estrada"* e esta
+## funcao passou a exigir `na_estrada()`. Em 26/10, depois de jogar: *"ao tentar
+## andar no mapa eu fico agarrado na cidade, adicione um comando para eu entrar
+## na cidade porem deixe eu passar por cima dela livremente mas mantenha sem
+## poder subir montanhas ou andar nos rios fora dos caminhos corretos"*.
+##
+## As duas frases ficam escritas lado a lado porque a segunda e troca de ideia
+## INFORMADA, igual a malha cheia -> minima: ele jogou e viu. E o que decidiu a
+## leitura foi medida, nao gosto — se a estrada continuasse sendo a unica coisa
+## andavel, a frase sobre montanha e rio seria redundante, porque fora da
+## estrada ja barrava tudo, montanha e rio inclusive. Ele so precisa pedir
+## "mantenha montanha e rio" num mundo em que o RESTO passa a andar.
+##
+## O numero que fechou a leitura: um jogador que segura uma direcao chegou ao
+## lugar vizinho em 0 de 50 trechos, e da estrada que ele PINTOU so 10% virou
+## fita andavel, enquanto metade da fita e invencao nossa em cima da arte dele.
+## Ele seguiu com os olhos a estrada que desenhou e bateu em parede invisivel.
+##
+## A ESTRADA NAO PERDE FUNCAO: ela continua sendo a rota pintada, e e por ela
+## que o tracado existe na arte. Se um dia andar fora dela tiver de custar algo,
+## o lugar e TEMPO ou ENCONTRO, e nunca parede — e e por isso que
+## `MascaraDoMundo.na_estrada()` fica de pe, fora do caminho quente, em vez de
+## ser apagada. O que fecha agora e classe de terreno: mar, montanha e rio.
 func _caminhavel(p: Vector2) -> bool:
-	return MascaraDoMundo.caminhavel(_bioma_visto, p) 		and MascaraDoMundo.na_estrada(_bioma_visto, p)
+	return MascaraDoMundo.caminhavel(_bioma_visto, p)
 
 
 ## O lugar debaixo do boneco, ou "". So os da pintura em que ele esta.
@@ -351,19 +365,28 @@ func _fronteira(id: String) -> Dictionary:
 	return {}
 
 
+## O QUE O ENTER FAZ NESTE LUGAR, em uma frase.
+##
+## Extraida de `_dica_do_lugar()` em 27/10/2026 porque agora DUAS coisas dizem a
+## mesma frase — o rodape e o rotulo em cima da cidade — e frase repetida em
+## dois lugares e frase que divergence no primeiro conserto por recado. Quem
+## mudar o verbo muda aqui, e os dois mudam juntos.
+func _o_que_fazer_em(id: String) -> String:
+	var v := MundoMapa.vila_de(id)
+	if not v.is_empty():
+		return "entrar em %s" % String(v["nome"])
+	if Vilas.e_masmorra(id):
+		return "descer em %s" % Vilas.nome(id)
+	return "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"])
+
+
 func _dica_do_lugar() -> String:
 	var id := lugar_aqui()
 	if id == "":
 		return DICA_ANDAR
 	if not _aberto(id):
 		return _motivo_de(id)
-	var o_que := "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"])
-	var v := MundoMapa.vila_de(id)
-	if not v.is_empty():
-		o_que = "entrar em %s" % String(v["nome"])
-	elif Vilas.e_masmorra(id):
-		o_que = "descer em %s" % Vilas.nome(id)
-	var texto := "Enter / A: %s" % o_que
+	var texto := "Enter / A: %s" % _o_que_fazer_em(id)
 	if not (MundoMapa.REGIOES[id]["campos"] as Array).is_empty():
 		texto += "    ·    1-%d: batalhas" % (MundoMapa.REGIOES[id]["campos"] as Array).size()
 	var f := _fronteira(id)
@@ -544,6 +567,23 @@ func _desenhar_mapa() -> void:
 			_rotulo_com_fundo(c + Vector2(0.0, 10.0 * _escala),
 				String(MundoMapa.REGIOES[id]["nome"]), int(13.0 * _escala),
 				Color(1, 1, 1) if alcance.has(id) else Color(0.78, 0.74, 0.70), true)
+			## O CONVITE ONDE A CIDADE ESTA (cliente, 26/10/2026).
+			##
+			## Ele pediu *"adicione um comando para eu entrar na cidade"* — e o
+			## comando JA EXISTIA: `ui_accept`, medido por evento de verdade, com
+			## a frase no rodape. Entao o que falhou nao foi a tecla, foi a DICA:
+			## treze pixels no pe da tela, enquanto ele estava ocupado
+			## descobrindo que nao conseguia andar. Pedido de comando que ja
+			## existe e relatorio de dica invisivel.
+			##
+			## O convite aparece so quando ele esta EM CIMA do lugar (e nao a
+			## tres raios, que e a distancia do nome), porque convite que
+			## aparece onde o Enter nao faz nada e promessa falsa — a tela
+			## prometendo escolha que nao existe.
+			if id == lugar_aqui() and _aberto(id):
+				_rotulo_com_fundo(c + Vector2(0.0, 28.0 * _escala),
+					"Enter / A: %s" % _o_que_fazer_em(id), int(12.0 * _escala),
+					TelaEstilo.PONTO, true)
 
 	_desenhar_heroi(area)
 

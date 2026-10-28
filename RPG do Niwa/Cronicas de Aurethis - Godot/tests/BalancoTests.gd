@@ -91,6 +91,7 @@ func _ready() -> void:
 	_teste_toda_familia_esta_registrada()
 	_teste_o_mirim_e_o_debuffer()
 	_teste_o_debuff_sobrevive_a_imunidade()
+	_teste_nenhum_arquivo_da_arvore_tem_texto_quebrado()
 
 	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -1917,3 +1918,137 @@ func _teste_todo_papel_tem_habilidade_declarada() -> void:
 	## string vazia fariam as duas passarem sem conferir nada.
 	_ok(papeis.size() >= 5 and fichas >= 40,
 		"e conferiu de verdade (%d fichas, %d papéis distintos)" % [fichas, papeis.size()])
+
+
+## Nenhum arquivo de texto da árvore tem texto quebrado por encoding.
+##
+## O defeito, achado em 26/10/2026: `scripts/tactics/ProgressoMundo.gd` tinha
+## 134 linhas escritas em UTF-8 e relidas como cp1252, duas delas STRINGS DE
+## TELA — o jogador abria um baú e lia "3 provis<quebrado>es" com o "Baú" certo
+## na mesma frase, o que parece fonte quebrada e é texto quebrado. Documento
+## corrompido é chato; string corrompida o jogador vê.
+##
+## POR QUE ESTA COBRANÇA EXISTE DEPOIS DO CONSERTO: o defeito não entra por
+## ninguém o escrever — entra por colagem, por uma ferramenta que grava sem
+## declarar o encoding, por um editor que salva no codepage do sistema. Pode
+## voltar amanhã em qualquer arquivo, e ninguém vai reler 500 arquivos.
+##
+## COMO SE DETECTA, e isto é a parte que já errou três vezes num dia:
+##   - enumerar PARES ("A-til c-cedilha", "A-til e-agudo"...) é lista, e lista
+##     fica incompleta: a minha primeira varredura não tinha os dois pares que
+##     eram exatamente as duas linhas de tela;
+##   - `A-til` cru casa 40 arquivos legítimos, por causa do "NÃO" maiúsculo;
+##   - dois acentuados vizinhos casa a árvore inteira, porque "ção" é isso.
+## A definição do defeito é o IDA-E-VOLTA: texto é quebrado se, recodificado
+## no caminho que o gerou (cp1252, senão latin-1) e decodificado como UTF-8, a
+## decodificação der certo e der texto DIFERENTE. O que esta cobrança faz é a
+## forma barata disso: as três letras que abrem toda sequência quebrada
+## (`0xC3`, `0xC2`, `0xE2`) seguidas de um caractere que NENHUMA palavra
+## portuguesa põe depois delas — símbolo da faixa `0x80`-`0xBF`, `×`, `÷`, ou
+## qualquer coisa acima de `0x100`. Letra acentuada depois delas NÃO conta, e é
+## por isso que a tabela de tirar acento do `InvocacoesTests` passa.
+##
+## E OS MARCADORES VÃO POR CÓDIGO, nunca com o caractere no fonte: aviso do
+## SISTEMAS, que escreveu a varredura com os acentos literais, viu os próprios
+## marcadores se corromperem no caminho que ele media e acusou oito arquivos
+## limpos. Instrumento que passa pelo caminho que audita não audita nada.
+func _teste_nenhum_arquivo_da_arvore_tem_texto_quebrado() -> void:
+	print("\n[nenhum arquivo da árvore tem texto quebrado]")
+	## MARCADOR DE CITAÇÃO, declarado HOJE, com ZERO usos. No dia em que um
+	## `.gd` precisar citar texto quebrado — e vai, no dia em que alguém
+	## escrever a conversão —, a linha carrega este marcador e a cobrança a
+	## pula. Está aqui agora porque **escape declarado antes da vermelha é
+	## guarda; escape inventado depois da vermelha é silenciador**: um nome de
+	## arquivo acrescentado à lista no dia em que a cobrança reprova é
+	## indistinguível de desligá-la, e desligar calado já está no caderno.
+	const MARCA_DE_CITACAO := "TEXTO-QUEBRADO-CITADO"
+	var abridores := [0xC3, 0xC2, 0xE2]
+	var quebrados: Array[String] = []
+	var arquivos := 0
+	var linhas_lidas := 0
+	for caminho: String in _varrer_texto("res://"):
+		arquivos += 1
+		var f := FileAccess.open(caminho, FileAccess.READ)
+		if f == null:
+			continue
+		var n := 0
+		while not f.eof_reached():
+			var linha := f.get_line()
+			n += 1
+			if linha.contains(MARCA_DE_CITACAO):
+				continue
+			for i: int in range(linha.length() - 1):
+				if not abridores.has(linha.unicode_at(i)):
+					continue
+				var depois := linha.unicode_at(i + 1)
+				if (depois >= 0x80 and depois <= 0xBF) or depois == 0xD7 \
+						or depois == 0xF7 or depois >= 0x100:
+					quebrados.append("%s:%d" % [caminho, n])
+					break
+		linhas_lidas += n
+		f.close()
+
+	_ok(quebrados.is_empty(),
+		"nenhum arquivo de texto da árvore tem encoding quebrado%s" % [
+			"" if quebrados.is_empty() else " — %d linha(s), p.ex. %s" % [
+				quebrados.size(), ", ".join(PackedStringArray(quebrados.slice(0, 4)))]])
+
+	## GUARDA DE VACUIDADE: a varredura é recursiva e devolve lista; se ela
+	## voltasse vazia — pasta errada, extensão errada, `res://` fechado — a
+	## cobrança acima passaria verde sem ter aberto arquivo nenhum. É o defeito
+	## que mais nos custou este mês, e ele passa verde por construção.
+	_ok(arquivos > 400 and linhas_lidas > 50000,
+		"e varreu de verdade (%d arquivos, %d linhas)" % [arquivos, linhas_lidas])
+
+	## E NENHUM ARQUIVO COMEÇA COM BOM, que é a variante que a cobrança de cima
+	## NÃO PODE pegar.
+	##
+	## Em 26/10/2026 a mesma ferramenta reescreveu dois arquivos sem ter nada
+	## para mudar neles: um saiu com BOM **e** 132 linhas quebradas, o outro só
+	## com BOM e zero linhas quebradas. O ida-e-volta é a definição certa do
+	## texto quebrado e por isso mesmo é cego ao segundo: **não há nada para
+	## desfazer**. Critério que depende do que o defeito APAGA só acha onde havia
+	## acento para estragar.
+	##
+	## A assinatura que qualquer um de nós reconhece no `git diff`, e que é mais
+	## útil que as duas cobranças juntas: **N inserções, N remoções e nenhuma
+	## mudança de sentido é dano de codificação, não trabalho.**
+	var com_bom: Array[String] = []
+	for caminho: String in _varrer_texto("res://"):
+		var f := FileAccess.open(caminho, FileAccess.READ)
+		if f == null:
+			continue
+		var tres := f.get_buffer(3)
+		f.close()
+		if tres.size() == 3 and tres[0] == 0xEF and tres[1] == 0xBB and tres[2] == 0xBF:
+			com_bom.append(caminho)
+	_ok(com_bom.is_empty(), "e nenhum deles começa com BOM%s" % [
+		"" if com_bom.is_empty() else " — %d: %s" % [
+			com_bom.size(), ", ".join(PackedStringArray(com_bom.slice(0, 4)))]])
+
+
+## Todo arquivo de TEXTO debaixo de uma pasta, recursivo. As extensões são
+## lista fechada de propósito: `.png` e `.ttf` casariam a cobrança acima por
+## acidente, porque bytes de imagem contêm qualquer sequência.
+func _varrer_texto(pasta: String) -> Array[String]:
+	## ESCOPO: o que o MOTOR carrega, e o motivo é de campo. O defeito que
+	## machuca é texto que chega ao jogador, e o que chega ao jogador passa por
+	## aqui. Prosa nossa em `.md` não chega a ninguém — e documentar um defeito
+	## exige CITÁ-LO, então o `STATUS.md` de 26/10 tem três linhas quebradas de
+	## propósito. O ida-e-volta é a definição certa do defeito e por isso mesmo
+	## não distingue citação de ocorrência: não tem como, e fazê-lo adivinhar
+	## intenção pioraria uma regra boa.
+	const EXTENSOES := ["gd", "tres", "tscn", "json"]
+	var saida: Array[String] = []
+	var dir := DirAccess.open(pasta)
+	if dir == null:
+		return saida
+	for arquivo: String in dir.get_files():
+		if EXTENSOES.has(arquivo.get_extension().to_lower()):
+			saida.append(pasta.path_join(arquivo))
+	for sub: String in dir.get_directories():
+		## `.godot` é cache do motor e `.git` não é nosso texto.
+		if sub.begins_with("."):
+			continue
+		saida.append_array(_varrer_texto(pasta.path_join(sub)))
+	return saida
