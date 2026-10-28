@@ -17,7 +17,7 @@ rem
 rem  Sem acento neste arquivo: cmd com chcp 65001 nao e confiavel com acento.
 rem ---------------------------------------------------------------------------
 
-set "CICLO=14 a 25 de outubro de 2026"
+set "CICLO=26 e 27 de outubro de 2026"
 
 set "GODOT=godot"
 where godot >nul 2>&1 || set "GODOT=%LOCALAPPDATA%\Microsoft\WinGet\Links\godot.exe"
@@ -30,142 +30,193 @@ echo    CRONICAS DE AURETHIS - DEMO
 echo    Ciclo de %CICLO%
 echo   ================================================================
 echo.
-echo    O MAPA-MUNDI - seu apontamento 1, as duas metades
-echo    [1]  Nao se anda no mar, no canion nem na lava
-echo    [2]  So se anda na ESTRADA
+echo    A SUA QUEIXA DE ONTEM
+echo    [1]  Andar no mapa sem ficar agarrado
+echo    [2]  Entrar na cidade, e passar por cima dela
 echo.
-echo    A BATALHA
-echo    [3]  Cada regiao tem os seus bichos
-echo    [4]  Desgaste severo: nada volta entre as lutas
+echo    TEXTO NA TELA
+echo    [3]  O bau voltou a falar portugues
 echo.
 echo    SEM ROTEIRO
-echo    [5]  Abrir o jogo, e mais nada
+echo    [4]  Abrir o jogo, e mais nada
 echo.
-echo    [9]  O que AINDA NAO esta aqui
+echo    [8]  O que esta ESPERANDO VOCE decidir
+echo    [9]  O que ainda NAO esta aqui
 echo    [0]  Sair
 echo.
 set "OP="
 set /p "OP=   Escolha: "
 
-if "%OP%"=="1" goto CAMADA
-if "%OP%"=="2" goto ESTRADA
-if "%OP%"=="3" goto BICHOS
-if "%OP%"=="4" goto SEVERA
-if "%OP%"=="5" goto JOGAR
+if "%OP%"=="1" goto ANDAR
+if "%OP%"=="2" goto ENTRAR
+if "%OP%"=="3" goto BAU
+if "%OP%"=="4" goto JOGAR
+if "%OP%"=="8" goto DECIDIR
 if "%OP%"=="9" goto PENDENTE
 if "%OP%"=="0" exit /b 0
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:CAMADA
+:ANDAR
 cls
 echo.
-echo   A CAMADA DE CAMINHADA. Voce anda no mapa-mundi.
+echo   ANDAR NO MAPA. Era a sua queixa: "fico agarrado na cidade".
 echo.
-echo   O QUE MUDOU
-echo   Antes, so o mar do Valeclaro fechava, e os outros tres mapas nao
-echo   tinham barreira nenhuma - dava para andar dentro da lava e dentro
-echo   do canion. A deteccao por cor achava 0,1%% do Ambar e 0,0%% do Veu
-echo   Rubro. Agora cada mapa tem uma camada desenhada por cima, que diz
-echo   onde se anda.
+echo   O QUE ESTAVA ACONTECENDO
+echo   Nao era a cidade. Era a ESTRADA. Ela tinha duas celulas de largura
+echo   num mapa de 181, e fora dela tudo barrava. Voce saia da praca, dava
+echo   tres passos e morria ali.
 echo.
-echo   O QUE CONFERIR, mapa por mapa
-echo   - Valeclaro: o mar fecha seguindo a costa; o RIO continua
-echo     atravessavel de proposito - ele e vadeavel;
-echo   - Ambar: o CANION fecha. E a primeira vez que aquele mapa tem
-echo     barreira, e a estrada atravessa ele inteiro;
-echo   - Veu Rubro: a LAVA fecha, e o lago turquesa do meio tambem;
-echo   - Fiordes: o mar fecha e a FLORESTA nao. Era o caso dificil: a
-echo     conifera escura tem a mesma assinatura de cor do mar.
+echo   Medido: um jogador que so segura uma direcao chegava a ZERO dos 50
+echo   trechos entre cidades. Agora chega a 27 - e os 23 que faltam TEM
+echo   caminho, so exigem virar a tecla. Nenhuma cidade ficou ilhada.
+echo.
+echo   E a suite estava VERDE, porque o teste dela procurava caminho a cada
+echo   quadro. Voce nao procura nada: segura uma tecla. O teste tinha um
+echo   poder que o jogo nao da a ninguem. Aquelas 49 linhas de busca foram
+echo   APAGADAS, nao remendadas.
+echo.
+echo   O QUE CONFERIR
+echo   - saia de qualquer cidade e ande em linha reta: voce atravessa campo,
+echo     duna e neve;
+echo   - siga a costa: o mar continua fechado;
+echo   - no Ambar, tente entrar no CANION: continua fechado;
+echo   - no Veu Rubro, tente entrar na LAVA: continua fechada;
+echo   - Q e E folheiam as outras pinturas.
+echo.
+echo   O QUE AINDA NAO BARRA, e espera a sua palavra: MONTANHA. Ela nunca
+echo   barrou - em dois dos quatro mapas a unica coisa barrada e o mar. Veja
+echo   a opcao [8].
 echo.
 pause
 "%GODOT%" --path . -- --demo-tela mundo --mundo-livre
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:ESTRADA
+:ENTRAR
 cls
 echo.
-echo   SO NA ESTRADA. A segunda metade do seu apontamento 1.
+echo   ENTRAR NA CIDADE. Voce pediu um comando; ele ja existia.
+echo.
+echo   O QUE ESTAVA ACONTECENDO
+echo   Enter (ou A no controle) sempre entrou, e chegar perto NUNCA entrou
+echo   sozinho. Isso foi conferido com tecla de verdade e nao com chamada
+echo   de funcao. O defeito era a DICA: doze pixels no pe da tela, enquanto
+echo   voce estava ocupado descobrindo que nao conseguia andar.
 echo.
 echo   O QUE MUDOU
-echo   Antes, fora da estrada se andava a vontade - duna, campo, neve.
-echo   Agora o personagem anda SO na estrada pintada.
+echo   O convite passou a ser desenhado EM CIMA DA CIDADE, junto do ponto
+echo   do lugar - "Enter / A: entrar em Porto das Velas". O verbo mora num
+echo   lugar so, para o rodape e o mapa nao poderem dizer coisas diferentes.
 echo.
 echo   O QUE CONFERIR
-echo   - saia da trilha em qualquer direcao: o boneco para;
-echo   - siga a estrada de uma cidade a outra: todas as 25 regioes do
-echo     jogo sao alcancaveis a pe, pela estrada;
-echo   - a largura da estrada (2 celulas) foi MEDIDA no seu desenho, nao
-echo     escolhida - e a mediana do traco nas quatro pinturas.
-echo.
-echo   DECISAO SUA, 25/10, tomada com as duas capturas na frente
-echo   A malha e MINIMA: existe UM caminho entre cada par de cidades.
-echo   Ir de A a C passa por B, e voltar e refazer o trecho. Nao ha
-echo   atalho nem volta por fora. A alternativa (malha cheia, com rotas
-echo   alternativas) foi medida e recusada: deixava o mapa teiado.
-echo.
-echo   CONSEQUENCIA VISIVEL, para nao parecer defeito
-echo   No centro dos Fiordes ha uma estrada pintada, larga, descendo da
-echo   ponte - e ela NAO esta na malha. Voce vai ve-la e andar em volta.
-echo   E a malha minima funcionando.
+echo   - ande ate uma cidade: o convite aparece sobre ela;
+echo   - passe POR CIMA dela sem apertar nada: nao entra, e e isso que voce
+echo     pediu;
+echo   - afaste-se um pouco: o convite some. Ele nao vale de longe.
 echo.
 pause
 "%GODOT%" --path . -- --demo-tela mundo --mundo-livre
 goto MENU
 
 rem ---------------------------------------------------------------------------
-:BICHOS
+:BAU
 cls
 echo.
-echo   OS BICHOS DE CADA REGIAO. Uma batalha jogada pela maquina.
+echo   O BAU VOLTOU A FALAR PORTUGUES.
 echo.
-echo   O QUE MUDOU
-echo   Antes, FORA das cinco masmorras, toda batalha do jogo era contra
-echo   os mesmos cinco bichos - do primeiro trecho ao ultimo, escritos
-echo   fixos no codigo. Por isso 40 das 83 fichas do bestiario nunca
-echo   apareciam: nao havia de onde elas sairem.
+echo   O QUE ESTAVA ACONTECENDO
+echo   Abrir um bau escrevia a palavra "provisoes" com o acento estourado
+echo   em dois caracteres latinos - logo depois de um "Bau" perfeito na
+echo   mesma frase. Parecia fonte quebrada, e por isso ninguem reclamou.
 echo.
-echo   O QUE CONFERIR
-echo   - cada regiao sorteia de 6 a 20 fichas, pela faixa de nivel dela;
-echo   - os cinco inimigos saem DIFERENTES entre si - o sorteio nao
-echo     repete enquanto a lista der. Antes, numa regiao magra, uma em
-echo     cada cinco batalhas tinha tres bichos identicos.
+echo   Entrou ANTEONTEM, num commit que nao mexia nesse arquivo: 135 linhas
+echo   tiradas e 135 postas, sem uma mudanca de sentido. O arquivo foi
+echo   reescrito inteiro por uma ferramenta que nao tinha o que mudar nele.
 echo.
-pause
-"%GODOT%" --path . -- --demo-auto --demo-onde bastiao_fornalhas --grupo Kobbin,Reger,Niwa,Alan
-goto MENU
-
-rem ---------------------------------------------------------------------------
-:SEVERA
-cls
-echo.
-echo   DESGASTE SEVERO. Voce desce uma masmorra e faz lutas seguidas.
-echo.
-echo   O QUE MUDOU
-echo   Antes, entre uma luta e outra o grupo recuperava metade da vida
-echo   perdida e um quarto da anima. Agora nao recupera NADA - o que
-echo   sobrou e o que entra na proxima.
+echo   E O CONSERTO ACHOU UM SEGUNDO DEFEITO que o primeiro escondia: a
+echo   frase dizia "1 provisoes". Ninguem le a concordancia de uma palavra
+echo   quebrada. Agora sai "1 provisao" e "3 provisoes", cada uma na sua.
 echo.
 echo   O QUE CONFERIR
-echo   - faca duas ou tres lutas seguidas sem passar por estalagem;
-echo   - a diferenca aparece da segunda luta em diante;
-echo   - as lutas ficam 20%% a 45%% mais longas, e o grupo passa a viver
-echo     no chao: secos, lutando no tapa. Mesmas vitorias, outro folego.
+echo   Abre o Santuario das Raizes. Ha quatro baus: um com 40 aures, um com
+echo   uma essencia, um com TRES PROVISOES - e esse e o que mostra a palavra
+echo   certa - e um com pedra e moeda juntas. Ande de frente para o bau e
+echo   aperte Enter.
 echo.
-echo   O CHAO, e por que ele existe
-echo   Ninguem fica abaixo de 30%% das barras. Sem esse chao a severa
-echo   trancava o jogo: quem cai reentra em zero, perde de novo, e moeda
-echo   so vem de vitoria. A noite na estalagem caiu de 40 para 25 aures
-echo   por heroi, porque a severa dobra o buraco.
+echo   Agora ha duas cobrancas na suite para isso nao voltar, e nenhuma das
+echo   duas acredita no proprio verde: as duas foram provadas com defeito
+echo   plantado de proposito antes de virarem guarda.
 echo.
 pause
-"%GODOT%" --path .
+"%GODOT%" --path . -- --demo-tela vila --demo-vila santuario_raizes
 goto MENU
 
 rem ---------------------------------------------------------------------------
 :JOGAR
 "%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
+:DECIDIR
+cls
+echo.
+echo   ESPERANDO VOCE DECIDIR
+echo   ----------------------------------------------------------------
+echo.
+echo   TRES PALAVRAS SOBRE O MAPA. Nenhuma camada sera gravada antes delas.
+echo.
+echo   MONTANHA - voce rabisca, ou nos pintamos?
+echo     Montanha nunca barrou, e nao da para descobrir onde ela esta
+echo     olhando a sua pintura: brilho, cor e textura da serra se sobrepoem
+echo     aos da duna, da mata e do basalto. Nenhum limiar separa.
+echo     Caminho 1 (recomendado): voce abre uma copia de cada mapa e passa
+echo     um pincel grosso, de qualquer cor, por cima das serras. Sem
+echo     precisao - a casa binariza o rabisco. A ferramenta que le isso ja
+echo     esta pronta, e acha o rabisco por DIFERENCA contra a arte, entao
+echo     qualquer cor serve.
+echo     Caminho 2: nos pintamos a mao e voce confere por captura.
+echo     O motivo da recomendacao: onde acaba a serra e comeca o pe dela e
+echo     decisao de autor, nao de medida.
+echo.
+echo   VAU - fica aberto, ou o rio fecha?
+echo     A agua de dentro dos mapas JA fecha. O unico rio aberto nos quatro
+echo     e o vau do Valeclaro, 7,8%% do mapa, aberto de proposito.
+echo     E uma coisa mudou desde ontem: a sua arte TEM PONTE PINTADA sobre
+echo     o rio, no alto a direita do Valeclaro. Entao fechar o rio nao pede
+echo     mais inventar travessia - pede marcar a que voce ja desenhou.
+echo.
+echo   PASSO - a estrada atravessa a serra, ou a serra corta a estrada?
+echo     Medido nos dois sentidos. Com a estrada atravessando, a serra pega
+echo     4,2%% do mapa e nada fica inalcancavel. Com a serra cortando,
+echo     QUATRO cidades do Valeclaro ficam sem caminho.
+echo     Recomendado: a estrada atravessa. Pela sua propria frase - "fora
+echo     dos caminhos corretos" -, estrada subindo a serra E o caminho
+echo     correto: e um passo de montanha.
+echo.
+echo   ----------------------------------------------------------------
+echo.
+echo   E AS TRES DE ANTES, que continuam abertas
+echo.
+echo   AS CONDICOES - sete nos documentos, catorze na tabela, e as catorze
+echo     estao em uso. Cortar para sete apaga o efeito de mais de trinta
+echo     habilidades, a cegueira do Mirim e o veneno em treze kits.
+echo     Diga: catorze, sete (nomeando quais), ou tirar as quatro avulsas
+echo     (protecao, barreira, reflexo, pressa - uma aparicao cada, nenhuma
+echo     em bicho), que leva a dez.
+echo.
+echo   O DESENHO DO DEGRAU - a habilidade de graca desenha como a
+echo     habilidade de onde veio? Sim: o Mirim volta a jogar frasco, o
+echo     Lucca volta a invocar, e o jogo tem dezessete invocacoes. Nao:
+echo     ficar seco e visualmente mais pobre de proposito, e sao dezesseis.
+echo     Recomendado: sim. O balanco ja confirmou que e seguro.
+echo.
+echo   O DEGRAU CHEGA NO NIVEL 1, porque mora no nucleo da roda. E
+echo     consequencia correta do desenho - o nucleo e o unico no que todos
+echo     ja tem aceso -, mas chega mais cedo do que parece. Se for cedo
+echo     demais para o seu gosto, e decisao sua e nao conserto.
+echo.
+pause
 goto MENU
 
 rem ---------------------------------------------------------------------------
@@ -175,24 +226,33 @@ echo.
 echo   O QUE AINDA NAO ESTA NESTA DEMO
 echo   ----------------------------------------------------------------
 echo.
-echo   ESPERANDO VOCE DECIDIR
-echo   - AS CONDICOES: os documentos dizem SETE, o codigo tem CATORZE.
-echo     Qual dos dois esta certo? A suite carrega uma reprovada de
-echo     proposito ate voce responder;
-echo   - o dano dos bichos: a campanha e desigual, e o quanto depende de
-echo     QUEM esta no grupo. Com um time o meio e o fim pedem o mesmo;
-echo     com outro, o meio e mole e o fim ja morde. Medido, sem causa
-echo     conhecida - e a decisao e se a dificuldade deve depender disso;
-echo   - os Ancestrais parados no nivel 20 enquanto as faixas vao a 24;
-echo   - um Colosso Comum de nivel 5 marcado como mini-chefe na Cidadela;
-echo   - seis fichas abaixo da primeira faixa, que nao aparecem em lugar
-echo     nenhum - parecem o bestiario de um comeco mais manso;
-echo   - as 112 pinturas de cidade.
+echo   SENDO MEDIDO AGORA
+echo   - o dano dos bichos. Duas contagens novas, e as duas lhe dao razao:
+echo     no fim da campanha, contra um heroi que gastou AP, CEM POR CENTO
+echo     dos golpes de bicho que acertam sao magicos; e no meio da
+echo     campanha, 55%% dos golpes saem no minimo - a defesa do heroi
+echo     absorve mais da metade por completo. O lado fisico do bestiario
+echo     fica decorativo contra um heroi investido.
+echo     As bancadas que decidiram a rampa de dano montavam heroi SEM
+echo     progresso, isto e, mais pobre do que o seu. A rampa continua FORA
+echo     do jogo ate a remedicao sair, e o seu alvo de "uns oito golpes
+echo     para derrubar um heroi" vai ter de ser recalibrado.
 echo.
-echo   ESCRITO E NAO LIGADO
-echo   - a habilidade de custo zero de cada heroi. Esta pronta e cobrada,
-echo     e nenhum heroi a tem em campo ainda - de proposito, para nao
-echo     contaminar a medida do dano.
+echo   DIVIDA DE CONTEUDO, achada no censo
+echo   - a regua que confere o nivel dos bichos nao pode reprovar: ela
+echo     ISENTA chefe e mini-chefe, e 10 das 11 colocacoes isentas estao
+echo     fora da faixa. Quatro delas estao ABAIXO - mini-chefe mais fraco
+echo     que o bicho comum da regiao nao e mini-chefe;
+echo   - os sete Ancestrais parados no nivel 20 enquanto as faixas vao a 24;
+echo   - um Colosso Comum de nivel 5 marcado como mini-chefe na Cidadela,
+echo     numa regiao de faixa 22 a 24;
+echo   - seis fichas abaixo da primeira faixa do mundo, que nao aparecem em
+echo     lugar nenhum.
+echo.
+echo   NAO COMECADO
+echo   - as 112 pinturas de cidade;
+echo   - os niveis e as lojas das 16 cidades;
+echo   - os 5 rostos de NPC, as 5 folhas de corrida e os 5 corpos.
 echo.
 echo   RETOQUE QUE AINDA FALTA
 echo   - a estalagem do Oasis chama-se estalagem, e quem atende e a
