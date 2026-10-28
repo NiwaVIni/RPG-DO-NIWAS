@@ -2,26 +2,30 @@ rem Marca do ultimo FECHAMENTO, escrita pelo diretor. O TESTAR.bat compara
 rem com ela e grita quando um total CAI: total que cai com zero falhas nao e
 rem teste a menos, e arquivo que nao compila levando o bloco inteiro junto.
 rem
-rem Fechamento de 27/10/2026, arvore parada e CONGELADA nos dois setores,
-rem conferido que nenhum arquivo de codigo mudou durante a corrida, as sete
+rem Fechamento de 28/10/2026, arvore parada com os DOIS setores fora, as sete
 rem rodadas por CENA (res://tests/<X>.tscn) e nao por --script: rodar por
-rem --script nao executa suite nenhuma e devolve SILENCIO, e silencio e
-rem indistinguivel de verde. Foi esse o erro que quase passou hoje.
+rem --script nao executa suite nenhuma e devolve SILENCIO, que e
+rem indistinguivel de verde.
 rem
-rem 1690 cobrancas, 3 falhas. As TRES falhas sao perguntas declaradas ao
-rem cliente e ficam de pe de proposito: as condicoes (7 nos documentos
-rem contra 14 na tabela) e as invocacoes (16 na roda contra 17 habilidades).
+rem 1690 cobrancas, 5 falhas, e as CINCO sao declaradas, com a classe escrita
+rem na propria mensagem (no SUFIXO, nunca na afirmacao — afirmacao de cobranca
+rem e impressa nos dois estados e tem de ser verdadeira nos dois):
+rem   pergunta ao cliente (3): as condicoes 7 contra 14; as invocacoes 16
+rem     contra 17, em duas linhas;
+rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa,
+rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 12 chefes que
+rem     nao aparecem em lugar nenhum.
 rem
-rem A marca conta o que PASSOU. InvocacoesTests cai de 56 para 54 por isso,
-rem e nao por teste a menos: as duas vermelhas declaradas sairam da coluna
-rem do passou. Se um dia elas forem respondidas, o total SOBE para 56.
-rem Subiram: Cenarios 540->598, Tactics 508->533, Progression 375->377,
-rem Balanco 159->169 (as duas cobrancas de texto quebrado e de BOM),
-rem Animacoes 18->22.
-CenariosTests=598
+rem A marca conta o que PASSOU, entao duas se mexem sem teste a menos:
+rem   BalancoTests 169 -> 168, porque a cobranca da faixa ficou VERMELHA
+rem     quando Escalonamento.cabe() passou a liberar so para cima;
+rem   CenariosTests 598 -> 599, cobranca nova dos chefes sem lugar (que
+rem     tambem reprova).
+rem No dia em que as cinco forem respondidas, os totais SOBEM.
+CenariosTests=599
 TacticsTests=533
 ProgressionTests=377
-BalancoTests=169
+BalancoTests=168
 Tests=37
 InvocacoesTests=54
 AnimacoesTests=22
