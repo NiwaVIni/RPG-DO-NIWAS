@@ -28,7 +28,7 @@ A REGRA DE QUEM ESCREVE
    junto. Sem isso você não tem como saber se o que está vendo é o conserto.
 
 3. Toda opção traz também O QUE AINDA NÃO É VERDADE, quando a entrega é
-   parcial. O mar do Valeclaro fecha; os outros três mapas não. Isso é dito
+   parcial. Montanha e rio não barram em nenhum dos quatro mapas. Isso é dito
    na tela, não escondido.
 
 4. A última opção do menu é sempre o que NÃO está na demo — o que está em
@@ -39,4 +39,22 @@ A REGRA DE QUEM ESCREVE
    confiável com acento em `echo` nem em argumento; este LEIA-ME leva, porque
    é lido no editor.
 
-CICLO ATUAL: 10 e 11 de outubro de 2026
+CICLO ATUAL: 26 e 27 de outubro de 2026
+
+
+E O JOGAR.bat (28/10/2026)
+
+Pedido seu: um .bat para testar tudo "como se fosse uma pessoa jogando o
+projeto pronto". Então ele é o contrário dos outros dois — não tem opção de
+tela, não tem atalho, não passa bandeira nenhuma para o jogo:
+
+    Demo\JOGAR.bat      abre o jogo do jeito que ele sai: tela de título,
+                        acampamento, mapa do mundo, cidade, batalha.
+
+O que olhar em cada parada está em Demo\ROTEIRO-DE-JOGO.txt, que o próprio
+.bat abre ao lado se você pedir. O roteiro segue a regra 3 desta pasta: cada
+seção diz também o que AINDA NÃO é verdade, com o número medido junto.
+
+Antes de abrir o jogo, o JOGAR.bat faz uma cópia do seu save. "NOVO JOGO" na
+tela de título sobrescreve a partida anterior no primeiro salvamento, e a
+opção [V] traz a cópia de volta.

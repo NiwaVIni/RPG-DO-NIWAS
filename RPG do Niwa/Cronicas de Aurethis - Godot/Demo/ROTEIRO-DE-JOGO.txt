@@ -1,0 +1,179 @@
+CRÔNICAS DE AURETHIS — ROTEIRO DE JOGO
+O que olhar, em que ordem, e o que já se sabe que falta.
+Escrito em 28/10/2026, para o Demo\JOGAR.bat.
+
+Este roteiro acompanha o jogo ABERTO SEM ATALHO. Nada aqui pede bandeira de
+linha de comando: tudo se alcança jogando, na ordem em que o jogo apresenta.
+
+Onde um número aparece, ele foi MEDIDO e o roteiro diz com o quê. Onde não há
+medida, está escrito que não há.
+
+
+===========================================================================
+ 1. TELA DE TÍTULO
+===========================================================================
+
+"CONTINUAR" só aparece se houver save — num primeiro jogo a tela tem duas
+linhas, não três, e "NOVO JOGO" já vem escolhida.
+
+  · Setas movem, Enter confirma. Esc NÃO fecha o jogo aqui, de propósito.
+
+Atenção: "NOVO JOGO" começa do zero em memória e, no primeiro salvamento,
+sobrescreve a sua partida de antes. O JOGAR.bat guarda uma cópia do save
+antes de abrir, e a opção [V] dele traz essa cópia de volta.
+
+
+===========================================================================
+ 2. ACAMPAMENTO
+===========================================================================
+
+É de onde tudo sai. Cinco botões: Rede de habilidades, Trocar arma,
+Pôr/Tirar de campo, Mapa do mundo, Começar a batalha.
+
+  · A linha de cada herói mostra a arma equipada e o que ela faz na ficha.
+  · Regra de 13/09: a arma equipada muda a FICHA e não o DESENHO. Se o boneco
+    não mudar ao trocar a arma, está certo.
+  · Só o Reger cura. O Mirim (que entrou na vaga do Vicent) usa frasco como
+    ataque, e não cura ninguém.
+
+
+===========================================================================
+ 3. REDE DE HABILIDADES (o tabuleiro de esferas)
+===========================================================================
+
+AP virou passos, e as esferas acendem os nós. Não existe mais "build", "slot"
+nem "trilha": é UMA rede por herói.
+
+  · O nó de entrada de cada um já vem aceso — por isso a agilidade do Lucca
+    aparece em 33 e não nos 30 do perfil cru.
+  · O degrau de custo zero foi ligado em 25/10 e está em 16 de 16 heróis.
+
+
+===========================================================================
+ 4. MAPA DO MUNDO  —  A SUA QUEIXA DE 27/10
+===========================================================================
+
+  · WASD, setas ou controle andam. Q / E folheiam as quatro pinturas.
+    F / Y seguem a fronteira para a pintura vizinha. Esc fecha.
+  · Chegando perto de uma cidade, o convite aparece EM CIMA DELA
+    ("Enter / A: entrar em Porto das Velas") e não só na linha de baixo.
+    Em masmorra o verbo é "descer em". Chegar perto nunca entra sozinho.
+  · 1..9 escolhem campo de batalha, quando a região tem campos.
+
+O QUE MUDOU, MEDIDO: antes, um jogador segurando UMA direção completava
+0 de 50 trechos entre cidades vizinhas. Agora completa 27 de 50. Os 23 que
+ainda falham TÊM caminho por outro lado — nenhuma cidade ficou isolada.
+(Ferramenta: tools\ConfereAgarrado.gd.)
+
+O QUE AINDA NÃO ESTÁ LÁ, E É DECISÃO SUA: montanha e rio NÃO barram.
+Medido hoje, pelo leitor do próprio jogo, nas quatro pinturas:
+
+   mapa          escuro(mar/cânion/lava)   montanha   rio   estrada
+   valeclaro            2389                   0       0     1458
+   ambar                4585                   0       0     1551
+   fiordes              3368                   0       0     1506
+   veu_rubro            4794                   0       0     1467
+
+Zero célula de montanha e zero de rio, nos quatro. Hoje só o escuro barra.
+Isso espera as suas três palavras — montanha, vau, passo —, porque a camada
+que barra é pintada e ninguém aqui decide por você onde a montanha começa.
+(Ferramenta: tools\CensoDaCamada.gd.)
+
+E um aviso sobre o que você vai achar fechado: os lugares abrem conforme se
+vence. Num jogo novo, só o Porto das Velas e o que se alcança a pé dele.
+
+
+===========================================================================
+ 5. A CIDADE POR DENTRO
+===========================================================================
+
+  · Setas/WASD andam, Enter fala, Esc sai. A caminhada é contínua: o quadro
+    sai da distância andada, oito quadros, com corrida e freio próprios.
+  · A LOJA é um morador: a conversa com ele termina e o balcão abre. As
+    moedas e a bolsa sobrevivem ao fechamento do jogo.
+  · A loja NÃO cura. O item cura HP, e sempre por menos que a magia (a régua
+    é 55%, e tem teste).
+  · A cidade que se joga é a de GRADE — o mesmo pixel, a mesma altura de
+    degrau e o mesmo boneco do combate. A cidade PINTADA (as 112 telas) não
+    existe ainda.
+
+
+===========================================================================
+ 6. MASMORRA
+===========================================================================
+
+  · Salas e baús. O baú agora diz, em português e no singular certo:
+    "Baú aberto: 40 aures, 1 provisão."
+    Vinha dizendo "provisÃµes"; consertar isso descobriu um segundo defeito
+    na mesma linha, "1 provisões". Os dois saíram juntos.
+  · Bicho à vista começa a batalha, e a masmorra não sobrevive ao encontro:
+    voltar para ela depois da luta poria você em cima do bicho que acabou
+    de morrer.
+
+
+===========================================================================
+ 7. PREPARAÇÃO E BATALHA
+===========================================================================
+
+  · Preparação: setas veem cada um, Enter começa, Esc volta ao acampamento.
+  · Em campo você ANDA LIVRE pela área azul até agir. Terminar fora da
+    origem conta como "andou" — e é isso que a troca em campo e a Muralha
+    cobram.
+  · Cada um dos 16 tem a SUA comemoração; o que é exclusivo é a coreografia.
+  · A invocação do Lucca entra, age e sai, e só então o turno fecha.
+  · As animações de habilidade são desenhadas por código, a partir do kit da
+    engine.
+
+
+===========================================================================
+ 8. O QUE VOCÊ VAI ESTRANHAR, E JÁ ESTÁ MEDIDO
+===========================================================================
+
+Nada nesta lista é surpresa para nós. Está aqui para você não caçar defeito
+que já tem nome.
+
+ 1. Montanha e rio não barram (a tabela da seção 4). Espera você.
+ 2. Sete vilas não têm campo de batalha. Com campo, por bioma: 4 de 4,
+    4 de 4, 1 de 4 e 0 de 4 — o trabalho parou no meio do terceiro mapa.
+    É frente interrompida, não defeito de código.
+ 3. Doze chefes e mini-chefes não estão colocados em lugar nenhum, cinco
+    deles com nome próprio. Jogando, você não encontra nenhum dos doze.
+ 4. Seis colocações de bicho estão fora da faixa da região. Uma delas é um
+    Colosso Comum nível 5 marcado como mini-chefe na Cidadela, numa região
+    de [22,24]: ele bate MENOS que os bichos comuns de lá. Tirar ou mudar
+    de nível é conteúdo, e conteúdo é seu.
+ 5. O descanso tem buraco conhecido: voltando pela BATALHA cura tudo de
+    graça; voltando pelo MAPA-MÚNDI não cura nada.
+ 6. A magia do meio da campanha derruba um herói em 20 golpes, contra o seu
+    alvo de uns 8 — e PIORA com investimento, indo a 33 com a roda cheia.
+    As outras três metades (físico do meio, físico do fim, magia do fim)
+    estão no alvo ou perto. As duas explicações candidatas foram medidas e
+    as duas caíram, então não há mecanismo consertado: há o fato.
+ 7. As condições temporárias são sete, e a conferência pergunta se deviam
+    ser catorze. É pergunta sua, não defeito.
+
+A corrida do diretor com a árvore parada, em 28/10: 1.690 cobranças,
+5 falhas — três são perguntas suas e duas são dívida de conteúdo medida.
+Nenhuma é defeito solto.
+
+
+===========================================================================
+ 9. ESPERANDO VOCÊ
+===========================================================================
+
+  · MONTANHA — você rabisca com pincel grosso sobre uma cópia de cada mapa
+    (recomendado), ou pintamos à mão e você confere.
+  · VAU — o vau de Valeclaro fica aberto (recomendado), ou o rio fecha. Ficou
+    mais barato depois que sua arte mostrou uma PONTE pintada no alto à
+    direita de Valeclaro.
+  · PASSO — a estrada atravessa a serra (recomendado, pela sua própria frase
+    "fora dos caminhos corretos"), ou a serra corta a estrada, o que deixa
+    quatro cidades de Valeclaro inalcançáveis.
+  · As CONDIÇÕES: sete, catorze (dizendo quais), ou tirar as quatro
+    solitárias e ficar em dez.
+  · O DESENHO DO DEGRAU: ele se desenha como a sua referência? A resposta
+    também decide se as invocações são 16 ou 17.
+  · O COLOSSO COMUM da Cidadela: muda de nível ou sai.
+  · UM BOTÃO OU DOIS para o dano dos bichos: hoje é um só, e ele move ataque
+    e magia juntos — não há como consertar a magia do meio sem estragar o
+    resto.
