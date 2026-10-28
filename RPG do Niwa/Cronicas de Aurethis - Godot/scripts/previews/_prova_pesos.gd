@@ -462,7 +462,7 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	var faixa: Array = Escalonamento.faixa_do_grupo(regiao)
 	if faixa.is_empty():
 		return
-	var nivel := int(faixa[0] if NIVEL_NO_PISO else faixa[1])
+	var nivel := int(faixa[0] if _no_piso() else faixa[1])
 
 	var vida_heroi := 0.0
 	var dano := 0.0
@@ -502,6 +502,12 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	## para saber se a conta do trecho e dominada por `mat` contra `mdf`, que tem
 	## outro D/O e portanto outra elasticidade.
 	var golpes_do_bicho := 0
+	## A RÉGUA DIVIDIDA, por tipo de dano. Ver o bloco antes do print.
+	var golpes_fis := 0
+	var golpes_mag := 0
+	var dano_fis := 0.0
+	var dano_mag := 0.0
+	var trocaram_de_coluna := 0
 	var golpes_no_piso := 0
 	var golpes_nao_fisicos := 0
 	var turnos_perigo := 0
@@ -568,6 +574,11 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 						golpes_saida = [um]
 			## O NOMINAL sai do motor, do proprio `Golpe` que ele devolveu.
 			var prometido := 0.0
+			## Nominal do motor NESTE turno, repartido por tipo. Serve de
+			## proporcao para repartir o dano ENTREGUE, do mesmo jeito que os
+			## dois baldes de cura ja fazem — ver `cura_remendo`/`cura_dreno`.
+			var nom_fis := 0.0
+			var nom_mag := 0.0
 			var prometido_cura := 0.0
 			var prometido_dreno := 0.0
 			for g: TacticalCombat.Golpe in golpes_saida:
@@ -586,6 +597,21 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 						golpes_no_piso += 1
 					if g.elemento != Elements.FISICO:
 						golpes_nao_fisicos += 1
+					## A DIVISAO SAI DA BANDEIRA DO MOTOR, nao do elemento.
+					##
+					## `g.magico` diz qual conta o `TacticalCombat` cobrou —
+					## MAT/MDF ou ATK/DEF (`:182-183`). O elemento era PROXY: um
+					## golpe fisico com elemento cairia na coluna errada. A linha
+					## de baixo conta quantos golpes o proxy classificava errado,
+					## porque conserto sem o tamanho do erro que ele conserta e fe.
+					if g.magico != (g.elemento != Elements.FISICO):
+						trocaram_de_coluna += 1
+					if g.magico:
+						golpes_mag += 1
+						nom_mag += g.dano
+					else:
+						golpes_fis += 1
+						nom_fis += g.dano
 			if prometido > 0.0:
 				var entrou := 0.0
 				for q: TacticalUnit in (aliados + inimigos):
@@ -601,6 +627,12 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 				if depois < antes:
 					dano += antes - depois
 					golpes += 1
+					## O numerador combinado continua sendo o mesmo de sempre;
+					## o que se reparte e uma COPIA dele.
+					var nom := nom_fis + nom_mag
+					if nom > 0.0:
+						dano_fis += (antes - depois) * nom_fis / nom
+						dano_mag += (antes - depois) * nom_mag / nom
 			elif depois > antes:
 				cura += depois - antes
 				lancamentos_cura += 1
@@ -681,6 +713,27 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 		media_vida / maxf(0.01, por_golpe), por_golpe, golpes_do_bicho])
 	print("        e pela razao ANTIGA, por turno: %.1f (%.1f de dano por turno que machuca)" % [
 		media_vida / maxf(1.0, media_dano), media_dano])
+	## A RÉGUA DIVIDIDA — e por que a combinada acima NAO sai.
+	##
+	## Em 27/10/2026 a linha de cima se mostrou uma media sobre populacao de
+	## COMPOSICAO VARIAVEL: `TacticalCombat` cobra defesa no golpe fisico e NAO
+	## cobra na magia, e a fracao de golpes nao-fisicos andou de 70% para 100%
+	## quando o grupo enriqueceu. Resultado: no trecho VII o heroi ganhou 21% de
+	## defesa e o dano POR GOLPE SUBIU, o que nenhuma conta do motor permite.
+	## Enquanto a mistura e estavel a media funciona; quando a composicao anda,
+	## a media anda e nada na saida diz por que.
+	##
+	## A combinada fica impressa para sempre porque e ela que mostra o TAMANHO
+	## do vies — sem ela ninguem sabe se a divisao mudou a leitura em 2% ou em
+	## 200%. Mesma regra da razao por turno acima.
+	##
+	## E CELULA SEM OBSERVACAO NAO IMPRIME NUMERO: se um dos dois tipos nao
+	## acertou nenhum golpe, sai "SEM MEDIDA". Razao calculada sobre zero
+	## observacao foi o que quase fez um 24,7 virar fato de projeto.
+	print("        dividida: %s" % _regua_do_tipo("FISICO", dano_fis, golpes_fis, media_vida))
+	print("        dividida: %s" % _regua_do_tipo("MAGICO", dano_mag, golpes_mag, media_vida))
+	print("        (proxy do elemento classificava %d de %d golpes na coluna errada)" % [
+		trocaram_de_coluna, golpes_do_bicho])
 	## O e D medios, e o fator de ataque que cada fator de dano pediria.
 	var med_o := ofensa_inimigo / (n * float(cen["bichos"].size()))
 	var med_d := (defesa_heroi / (n * float(grupo.size()))) * 0.6
@@ -738,6 +791,21 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			100.0 * (1.0 - cura_entregue / maxf(1.0, cura_nominal))])
 
 
+
+## Uma ponta da regua dividida. Devolve texto e nao numero de proposito: o caso
+## "nenhum golpe deste tipo acertou" tem de sair escrito, e nao como zero nem
+## como razao sobre denominador inventado.
+func _regua_do_tipo(tipo: String, dano_tipo: float, golpes_tipo: int,
+		media_vida: float) -> String:
+	if golpes_tipo == 0:
+		return "%s: SEM MEDIDA — nenhum golpe deste tipo acertou, nao e zero" % tipo
+	var por_golpe := dano_tipo / float(golpes_tipo)
+	if por_golpe <= 0.0:
+		return "%s: SEM MEDIDA — %d golpes acertaram e nenhum tirou vida" % [
+			tipo, golpes_tipo]
+	return "%s %.1f golpes para derrubar (%.1f de dano em %d golpes)" % [
+		tipo, media_vida / por_golpe, por_golpe, golpes_tipo]
+
 func _vivos(lista: Array) -> int:
 	var c := 0
 	for u: TacticalUnit in lista:
@@ -752,6 +820,56 @@ func _vivos(lista: Array) -> int:
 ## reimplementado a progressao certa. O que entra e o dicionario final de
 ## `habilidade_do_grid`, que e o MESMO que o jogo monta — inclusive o merge com
 ## `AJUSTES_DE_IDENTIDADE`, que e onde vive o `provoca` do Leo.
+## ONDE, DENTRO DA FAIXA, o grupo é montado — e é escolha, não natureza.
+##
+## `faixa[1]` é o TOPO da faixa declarada do grupo, e esta bancada rodou nele
+## desde sempre. É o ponto MAIS FAVORÁVEL AO HERÓI de uma faixa legítima, e o
+## cabeçalho antigo dizia "grupo e bichos no nivel 19", afirmando paridade onde
+## o desenho declara desnível. A montagem está certa; a frase ao lado do número
+## é que mentia — e foi ela que fez uma conclusão soar mais forte do que a
+## medida sustenta.
+##
+## Fica como ARGUMENTO e não só como constante, para as duas pontas da faixa
+## saírem na mesma rodada sem editar o arquivo: o cliente decide sobre a FAIXA,
+## não sobre um ponto dela.
+func _no_piso() -> bool:
+	return bool(Snapshot.arg("--nivel-na-faixa", "topo") == "piso") 		or (NIVEL_NO_PISO and Snapshot.arg("--nivel-na-faixa", "") == "")
+
+
+## O cabeçalho do trecho, dizendo ONDE na faixa o grupo está.
+func _onde_na_faixa(faixa: Array, nivel: int) -> String:
+	return "grupo no nivel %d (%s da faixa [%d,%d])" % [
+		nivel, "PISO" if _no_piso() else "TOPO", int(faixa[0]), int(faixa[1])]
+
+
+## E os níveis que os bichos de fato têm, com o desnível escrito por extenso.
+##
+## A ficha do inimigo é ABSOLUTA (ver `UnitFactory.do_inimigo`): o nível dela
+## não é ajustado para o trecho, e nesta bancada ninguém o ajusta. Então dizer
+## "bichos no nivel 19" era falso — as fichas do IV estão em 15 a 18. O desnível
+## sai escrito porque é ele que o leitor precisa para não ler a medida como luta
+## de igual para igual.
+func _niveis_dos_bichos(cen: Dictionary, regiao: String, nivel: int) -> String:
+	var niveis: Array[int] = []
+	for id: String in cen["bichos"]:
+		var ed := load("res://data/enemies/%s.tres" % id) as EnemyData
+		if ed != null:
+			niveis.append(int(ed.level))
+	if niveis.is_empty():
+		return "SEM FICHA DE BICHO — nada a comparar"
+	niveis.sort()
+	var faixa_b: Array = Escalonamento.faixa_dos_bichos(regiao)
+	var menor := nivel - niveis[niveis.size() - 1]
+	var maior := nivel - niveis[0]
+	var texto := ", ".join(PackedStringArray(niveis.map(
+		func(n: int) -> String: return str(n))))
+	return "contra bichos nos niveis %s (ficha absoluta%s) — o heroi esta de %d a %d niveis ACIMA" % [
+		texto,
+		"" if faixa_b.is_empty() else ", faixa de bicho [%d,%d]" % [
+			int(faixa_b[0]), int(faixa_b[1])],
+		menor, maior]
+
+
 ## ANUNCIA EM QUE RÉGUA a corrida está, e mede o lado INIMIGO para provar que
 ## ele não andou junto.
 ##
@@ -774,7 +892,8 @@ func _anunciar_de_onde_vem_o_grupo() -> void:
 		"jogo": "PELO FUNIL DO JOGO (piso do jogador: nucleo + no de entrada)",
 		"roda": "RODA INTEIRA ACESA (teto declarado, nao e caminho de jogo)",
 	}.get(de, "DESCONHECIDO '%s' — caiu no seco" % de)
-	print("== GRUPO MONTADO: %s ==" % rotulo)
+	print("== GRUPO MONTADO: %s | NIVEL NO %s DA FAIXA ==" % [
+		rotulo, "PISO" if _no_piso() else "TOPO"])
 	var hp := 0
 	var atk := 0
 	var mat := 0
@@ -899,11 +1018,12 @@ func _um_trecho(cen: Dictionary) -> void:
 	if faixa.is_empty():
 		print("  regiao %s sem faixa — trecho pulado" % regiao)
 		return
-	var nivel := int(faixa[0] if NIVEL_NO_PISO else faixa[1])
+	var nivel := int(faixa[0] if _no_piso() else faixa[1])
 
 	print("")
-	print("== TRECHO %s (%s) — grupo e bichos no nivel %d ==" % [
-		cen["trecho"], regiao, nivel])
+	print("== TRECHO %s (%s) — %s ==" % [
+		cen["trecho"], regiao, _onde_na_faixa(faixa, nivel)])
+	print("   %s" % _niveis_dos_bichos(cen, regiao, nivel))
 	for cond: Dictionary in CONDICOES:
 		var acc := {}
 		for lado: String in LADOS:

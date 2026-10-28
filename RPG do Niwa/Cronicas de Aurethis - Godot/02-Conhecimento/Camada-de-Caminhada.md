@@ -298,3 +298,33 @@ Varrido por campo: depois da mudança, **nenhum consumidor de jogo** chama
 fora dela tiver de custar algo, o lugar é **tempo ou encontro, nunca parede**. Chave que
 para de ser usada é onde o defeito dorme: está declarada aqui para não ser reencontrada
 como morta.
+
+## A ausência que foi varrida: ninguém cobra a estrada pintada fora da malha
+
+Registrado em 27/10/2026 porque **"ninguém cobra isso" é exatamente o tipo de
+afirmação que alguém reafirma de memória dois meses depois**, sem varrer de novo.
+
+A malha mínima deixa de fora a grande maioria do traço que o cliente pintou — a
+fita cobre 9,6 / 10,6 / 9,8 / 11,6 % dele, e isso é **piso**. A pergunta era se
+alguma cobrança trata esse descarte como defeito. **Não trata.**
+
+Varrido por três termos em `tests/`: `fitas_nao_usadas`, `_fitas` e "traço
+pintado". **Zero ocorrências.** Nenhuma suíte reprova por traço pintado ficar
+fora da fita gravada.
+
+E está **certo assim**, por dois motivos que vale separar:
+
+1. a malha é mínima **por decisão do cliente de 25/10/2026**, tomada com as duas
+   capturas dos Fiordes na frente. Descartar traço é o que a decisão dele faz,
+   não um acidente a ser cobrado;
+2. desde 26/10/2026 **o terreno anda**, e a estrada deixou de ser parede. Enquanto
+   a fita era a única coisa andável, o traço descartado era dívida grave — o
+   jogador seguia com os olhos a estrada que desenhou e batia em parede
+   invisível. Com o terreno andando, o traço fora da fita deixou de custar
+   caminho a quem joga, e virou só pintura que a rota não aproveitou.
+
+**O que mudaria isso:** se um dia andar fora da estrada passar a custar tempo ou
+encontro — e esse é o lugar declarado para o custo, nunca parede —, então traço
+pintado fora da fita volta a ter consequência de jogo, e aí a ausência desta
+cobrança passa a ser dívida. Até lá, ela é intencional e está escrita aqui para
+não ser reencontrada como esquecimento.

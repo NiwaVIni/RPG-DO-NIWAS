@@ -2517,6 +2517,77 @@ func _teste_o_mapa_andado() -> void:
 				else "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"]))
 		if frase != certo:
 			frase_errada.append("%s: '%s' em vez de '%s'" % [id, frase, certo])
+	## A ÂNCORA QUE FALTAVA NA `TerrainMaps.ORDEM`: **mundo -> ORDEM**.
+	##
+	## Três cobranças já cobriam direções vizinhas (`:356` órfão da ORDEM,
+	## `:363` região apontando campo inexistente, e a de ORDEM contra `MAPAS`),
+	## e esta é a que ninguém cobria: **campo usado por uma região, existente em
+	## `MAPAS`, e ausente da `ORDEM`**. Ele passa nas três e some da lista de
+	## seleção do jogador, porque é a `ORDEM` que monta a lista.
+	##
+	## COMPARA PERTENCIMENTO, E NÃO TAMANHO. São 20 de cada lado hoje, e por
+	## tamanho isto passaria para sempre — mas **duas coleções do mesmo tamanho
+	## podem ser disjuntas**. Verificado por reversão em 27/10/2026 com um nome
+	## trocado por outro de grafia parecida, mantendo VINTE contra VINTE: a
+	## cobrança reprovou nomeando os dois lados, o que também provou que as duas
+	## fontes são INDEPENDENTES — `TerrainMaps.gd:881` de um lado, os `campos`
+	## das regiões em `MundoMapa.gd:116` do outro. Se fossem a mesma lista lida
+	## duas vezes, renomear teria renomeado os dois e ela teria passado.
+	##
+	## NÃO repete a direção de `:356`: cobrança que duplica outra divide o
+	## diagnóstico em duas linhas vermelhas que dizem a mesma coisa.
+	var na_ordem := {}
+	for campo: Variant in TerrainMaps.ORDEM:
+		na_ordem[String(campo)] = true
+	var fora_da_lista: Array[String] = []
+	for id: String in MundoMapa.REGIOES:
+		for campo2: Variant in (MundoMapa.REGIOES[id].get("campos", []) as Array):
+			if not na_ordem.has(String(campo2)):
+				fora_da_lista.append("%s/%s" % [id, campo2])
+	_ok(fora_da_lista.is_empty(),
+		"todo campo usado por uma região está na ORDEM, que monta a lista (%d na lista; fora dela: %s)"
+		% [na_ordem.size(),
+			fora_da_lista if not fora_da_lista.is_empty() else "nenhum"])
+
+	## AS SETE REGIÕES SEM CAMPO DE BATALHA, nomeadas.
+	##
+	## Medido em 27/10/2026, e o número não era o que a aritmética sugeria: 20
+	## campos para 25 regiões parece "cinco de fora", mas duas regiões carregam
+	## dois campos cada, e as sem campo são SETE.
+	##
+	## E o padrão diz que isto NÃO é decisão de desenho: toda masmorra e todo
+	## lugar que não é vila têm campo nos QUATRO biomas; o buraco é só de vila, e
+	## só nos dois últimos — Valeclaro 4 de 4, Âmbar 4 de 4, Fiordes 1 de 4, Véu
+	## Rubro 0 de 4. É conteúdo feito de frente para trás e interrompido.
+	##
+	## A cobrança CONGELA O BURACO CONHECIDO: região sem campo que não esteja
+	## nesta lista reprova, para ninguém descobrir a oitava por acidente. Encolher
+	## NÃO reprova — uma vila ganhando campo é a frente andando —, mas a linha
+	## imprime quantas faltam, para o encolhimento ser visto.
+	##
+	## QUANDO AS SETE FOREM PREENCHIDAS esta cobrança fica vazia e perde os
+	## dentes. Está dito aqui para que nesse dia ela seja APAGADA e não deixada
+	## verde por inércia: cobrança que passou a comparar nada com nada é pior que
+	## cobrança ausente, porque parece guarda.
+	const SEM_CAMPO_CONHECIDAS := ["porto_aurora", "pinho_branco", "veio_de_ferro",
+		"enxofre_baixo", "terracos_cinza", "lago_de_vidro", "sentinela_rubra"]
+	var secas: Array[String] = []
+	var inesperadas: Array[String] = []
+	for id2: String in MundoMapa.REGIOES:
+		if not (MundoMapa.REGIOES[id2].get("campos", []) as Array).is_empty():
+			continue
+		secas.append(id2)
+		if not (id2 in SEM_CAMPO_CONHECIDAS):
+			inesperadas.append(id2)
+	## Mesma forma da outra: a afirmação vale nos dois estados, e os NOMES só
+	## aparecem quando reprova. A contagem das secas fica no verde de propósito —
+	## ela é verdadeira nos dois estados e é ela que mostra o buraco encolhendo.
+	_ok(inesperadas.is_empty(),
+		"nenhuma região NOVA sem campo de batalha (%d das %d conhecidas ainda secas)%s"
+		% [secas.size(), SEM_CAMPO_CONHECIDAS.size(),
+			"" if inesperadas.is_empty()
+			else " — DÍVIDA DE CONTEÚDO MEDIDA, novas: %s" % [inesperadas]])
+
 	_ok(frase_errada.is_empty(),
 		"o convite e o rodapé dizem a mesma frase nas 25 (%s)"
 		% [frase_errada if not frase_errada.is_empty() else "as 25 iguais"])
@@ -4170,17 +4241,69 @@ func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 
 	## O QUE SOBRA, e por quê. Chefe fora é regra; ficha abaixo de toda faixa
 	## é defeito de conteúdo, e o número fica preso para não crescer calado.
+	## OS ENCONTROS COLOCADOS À MÃO, que são a SEGUNDA fonte de bicho no jogo.
+	## Sem varrer esta também, "ficha órfã" conta errado — e contou: uma
+	## varredura só de `Vilas` deu 54 órfãs onde são 18, porque ignorava a lista
+	## derivada. Afirmar ausência pede varrer TODAS as fontes.
+	var colocado_a_mao := {}
+	for lugar3: String in Vilas.VILAS:
+		for b3: Variant in Vilas.bichos(lugar3):
+			var d3 := b3 as Dictionary
+			for id3: String in Escalonamento.lista_de_combate(d3):
+				colocado_a_mao[id3] = true
+			if String(d3.get("bicho", "")) != "":
+				colocado_a_mao[String(d3["bicho"])] = true
+
 	var chefes := 0
 	var sem_lugar: Array[String] = []
+	var chefes_em_lugar_nenhum: Array[String] = []
 	for id: String in Povoamento.orfas():
 		var ed := Povoamento.dados(id)
 		if ed == null:
 			continue
 		if Bestiario.papel_de(ed) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE]:
 			chefes += 1
+			if not colocado_a_mao.has(id):
+				chefes_em_lugar_nenhum.append("%s (nv %d)" % [id, ed.level])
 		else:
 			sem_lugar.append("%s (nv %d)" % [id, ed.level])
-	_ok(chefes > 0, "chefe e mini-chefe ficam fora da lista derivada, por regra (%d)" % chefes)
+
+	## DÍVIDA DE CONTEÚDO MEDIDA — e esta linha era um VERDE QUE AFIRMAVA O
+	## FALSO até 27/10/2026.
+	##
+	## Ela dizia "chefe e mini-chefe ficam fora da lista derivada, POR REGRA" e
+	## contava 12. A regra existe porque chefe sai da lista derivada **por ser
+	## colocado à mão**. Medido: dos 12, **zero** estavam colocados à mão. A
+	## cláusula de isenção cobria doze casos e justificava nenhum — a mesma
+	## forma da isenção do `Escalonamento.cabe()`, que desligava a régua de
+	## faixa inteira: **a frase ao lado do número diz por que está tudo bem, e
+	## ninguém conferiu se a frase vale.**
+	##
+	## Verde mentiroso é pior que vermelha honesta, porque vermelha alguém lê e
+	## verde ninguém abre.
+	##
+	## SEM LISTA DE EXCEÇÃO, de propósito: congelar os doze nomes seria a
+	## isenção voltando com outro nome. A vermelha ENCOLHE sozinha conforme cada
+	## um for colocado, e a linha imprime quantos faltam.
+	##
+	## DATA DE MORTE: no dia em que der zero, esta cobrança se APAGA. Ela não
+	## fica verde por inércia — cobrança que passou a comparar nada com nada
+	## parece guarda e não é.
+	## A AFIRMAÇÃO É VERDADEIRA NOS DOIS ESTADOS; classe, diagnóstico e nomes
+	## moram no SUFIXO que só existe quando reprova.
+	##
+	## A primeira versão desta linha começava com "DÍVIDA DE CONTEÚDO MEDIDA:"
+	## dentro da própria afirmação — e `_ok` imprime a mensagem nos DOIS estados.
+	## No dia em que os doze forem colocados, ela sairia VERDE anunciando uma
+	## dívida que acabou de ser paga, e mentiria justamente no estado em que
+	## ninguém lê com atenção. É nome da regra não é a regra, dentro da própria
+	## ferramenta que existe para pegar isso.
+	_ok(chefes_em_lugar_nenhum.is_empty(),
+		"todo chefe fora da lista derivada está colocado à mão (%d de %d)%s"
+		% [chefes - chefes_em_lugar_nenhum.size(), chefes,
+			"" if chefes_em_lugar_nenhum.is_empty()
+			else " — DÍVIDA DE CONTEÚDO MEDIDA, %d em lugar nenhum: %s" % [
+				chefes_em_lugar_nenhum.size(), chefes_em_lugar_nenhum]])
 	_ok(sem_lugar.size() == FICHAS_SEM_LUGAR,
 		"%d fichas estão abaixo da primeira faixa do jogo e não aparecem em lugar nenhum: %s"
 			% [sem_lugar.size(), sem_lugar])

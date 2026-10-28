@@ -107,15 +107,39 @@ static func faixa_dos_bichos(regiao: String) -> Array:
 	return (POR_REGIAO.get(regiao, {}) as Dictionary).get("bichos", [])
 
 
-## Este bicho cabe na faixa desta região? Chefe e mini-chefe NÃO são medidos
-## aqui: eles são o teto do trecho, e é deles o direito de passar da faixa.
+## Este bicho cabe na faixa desta região?
+##
+## Chefe e mini-chefe têm o direito de passar do TETO — eles são o teto do
+## trecho. **Só do teto.** Até 27/10/2026 esta função os isentava de QUALQUER
+## nível, e a diferença entre o que ela dizia e o que ela fazia desligou a
+## régua inteira sem ninguém notar:
+##
+##   · `fora_da_faixa()` devolvia ZERO para as 25 regiões — mundo limpo;
+##   · censo das colocações: 50 MEDIDAS pela faixa, 11 ISENTAS por papel;
+##   · **10 das 11 isentas reprovariam se medidas**. 91% da população isenta
+##     estava fora da faixa, e isso não é tolerância: é a régua desligada com
+##     outro nome.
+##
+## Quatro delas estavam ABAIXO do piso, que é o caso que nenhuma leitura da
+## intenção quer: `cidadela_cinza/Colosso_Comum` nível **5** contra faixa
+## [22,24], mais Ancestrais de 20 em regiões de 22. **Mini-chefe mais fraco que
+## o bicho comum da região não é mini-chefe.**
+##
+## O conserto não escolhe número novo: ele faz o CÓDIGO dizer o que o
+## COMENTÁRIO já dizia. Teto é para cima.
 static func cabe(ed: EnemyData, regiao: String) -> bool:
 	if ed == null or not tem(regiao):
 		return true
+	var f := faixa_dos_bichos(regiao)
+	if f.size() < 2:
+		return true
+	## SÓ PARA CIMA: acima do teto é direito do papel; abaixo do piso é defeito
+	## de colocação, e vale para todo mundo.
+	if ed.level < int(f[0]):
+		return false
 	if Bestiario.papel_de(ed) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE]:
 		return true
-	var f := faixa_dos_bichos(regiao)
-	return ed.level >= int(f[0]) and ed.level <= int(f[1])
+	return ed.level <= int(f[1])
 
 
 ## QUEM ENTRA EM CAMPO neste encontro, pelos ids, sem repetir.

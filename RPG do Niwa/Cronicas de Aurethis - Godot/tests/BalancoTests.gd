@@ -900,8 +900,42 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 					fora.append("%s (nível %d) em %s/%s, faixa %s" % [
 						ed.enemy_name, int(ed.level), lugar,
 						String(e.get("id", "?")), str(Escalonamento.faixa_dos_bichos(regiao))])
+	## Vermelha de classe DÍVIDA DE CONTEÚDO MEDIDA, e não pergunta ao cliente.
+	##
+	## Acesa em 27/10/2026 pelo conserto do `Escalonamento.cabe()`, do SISTEMAS:
+	## a isenção de chefe e mini-chefe valia para QUALQUER nível, quando o
+	## comentário dela sempre disse "teto" — para cima. Com o código dizendo o
+	## que o comentário já dizia, seis colocações abaixo do piso apareceram.
+	##
+	## O conserto óbvio — subir o `level` até caber — está RECUSADO e medido: a
+	## ficha do inimigo sai inteira e absoluta do `.tres` (`UnitFactory:564-589`)
+	## e o `level` entra em duas coisas só, o rótulo e `ofensa_da_campanha`, que
+	## multiplica atk e mat. Subir o nível trocaria o rótulo, apagaria esta
+	## vermelha e levantaria a ofensa, deixando vida, def, mdf, agi e sorte onde
+	## estão. E o fator dessa rampa é `RAMPA_OFENSA := 0.12`, declarado pendente
+	## de remedição — conteúdo pegando carona num conserto de rótulo, com um
+	## número que já foi dito ao cliente como não decidido.
+	##
+	## Então ela fica de pé até a remedição da rampa. Medido o que ela esconde:
+	## dos seis Ancestrais colocados, três dominam a região em que estão; o
+	## Geleiforme está no trecho 6 e só dominaria até o 3; e o Trapaceiro
+	## Ancestral não domina em trecho nenhum do jogo.
+	##
+	## E o par que este achado fecha, porque as duas pontas vieram de frentes
+	## diferentes no mesmo dia: o `level` do bicho não mexe em vida, def, mdf,
+	## agi nem sorte, e o cabeçalho de trecho da bancada dizia "nivel 19" com as
+	## fichas em 15 a 18. **O número que se lê e o bicho que se enfrenta são duas
+	## afirmações diferentes, e só uma delas é verificada.**
+	##
+	## A CLASSE MORA NO SUFIXO e não na afirmação, de propósito: o `_ok` imprime
+	## a mensagem nos DOIS estados, então ela tem de ser verdadeira nos dois. Uma
+	## linha VERDE começando com "DÍVIDA DE CONTEÚDO MEDIDA" mentiria exatamente
+	## no dia em que a dívida fosse paga — e mentiria no estado em que ninguém lê
+	## com atenção, porque está verde.
 	_ok(fora.is_empty(), "nenhum bicho fora da faixa nas %d colocações de %d lugares%s" % [
-		medidos, lugares, "" if fora.is_empty() else " — " + "; ".join(fora)])
+		medidos, lugares, "" if fora.is_empty() else
+		" — DÍVIDA DE CONTEÚDO MEDIDA, o conserto espera a remedição de "
+		+ "UnitFactory.RAMPA_OFENSA: " + "; ".join(fora)])
 
 	## Guarda contra cobrança vazia, que é o jeito desta cobrança morrer: se um dia
 	## `Vilas.bichos` devolver vazio para todos, ou a pasta de fichas mudar de

@@ -52,6 +52,15 @@ class Golpe extends RefCounted:
 	var mp: float = 0.0
 	## Multiplicador de resistencia aplicado. 1.0 = neutro, 0.0 = imune.
 	var fator_elemental: float = 1.0
+	## Esta conta cobrou MAT/MDF em vez de ATK/DEF.
+	##
+	## Fica no golpe porque quem mede do lado de fora nao tem como saber: o
+	## `elemento` e PROXY e nao a bandeira — golpe fisico com elemento
+	## cairia na coluna errada. Entrou em 27/10/2026 porque a divisao da regua
+	## de balanco (fisico contra magico) virou base de decisao do cliente, e
+	## decisao tomada sobre aproximacao NAO DECLARADA e como um fator de rampa
+	## entra na arvore sem ninguem ter decidido.
+	var magico: bool = false
 	var elemento: String = Elements.FISICO
 	var alvo: TacticalUnit = null
 	var matou: bool = false
@@ -141,6 +150,9 @@ static func resolver(grid: BattleGrid, atacante: TacticalUnit, alvo: TacticalUni
 	var r := rng if rng != null else _rng_padrao()
 	var g := Golpe.new()
 	g.alvo = alvo
+	## ANTES do retorno por erro: golpe que nao acertou tambem tem tipo, e
+	## quem conta por tipo precisa dele para nao perder a tentativa.
+	g.magico = magico
 	## Aqui morava Brasa Viva, que trocava o elemento do golpe comum do Bradesko.
 	## Saiu com o traco em 11/09/2026: elementos ficaram fora do jogo e o traco
 	## dele virou Conta Longa, que mexe em alcance e movimento, na ficha.
