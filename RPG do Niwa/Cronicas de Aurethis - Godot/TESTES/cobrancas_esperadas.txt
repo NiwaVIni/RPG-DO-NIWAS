@@ -8,7 +8,7 @@ rem --script nao executa suite nenhuma e devolve SILENCIO, que e
 rem indistinguivel de verde.
 rem
 rem 1690 cobrancas, 5 falhas, e as CINCO sao declaradas, com a classe escrita
-rem na propria mensagem (no SUFIXO, nunca na afirmacao — afirmacao de cobranca
+rem na propria mensagem (no SUFIXO, nunca na afirmacao - afirmacao de cobranca
 rem e impressa nos dois estados e tem de ser verdadeira nos dois):
 rem   pergunta ao cliente (3): as condicoes 7 contra 14; as invocacoes 16
 rem     contra 17, em duas linhas;
