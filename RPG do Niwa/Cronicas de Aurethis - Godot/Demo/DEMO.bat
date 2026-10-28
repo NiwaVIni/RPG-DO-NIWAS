@@ -227,16 +227,28 @@ echo   O QUE AINDA NAO ESTA NESTA DEMO
 echo   ----------------------------------------------------------------
 echo.
 echo   SENDO MEDIDO AGORA
-echo   - o dano dos bichos. Duas contagens novas, e as duas lhe dao razao:
-echo     no fim da campanha, contra um heroi que gastou AP, CEM POR CENTO
-echo     dos golpes de bicho que acertam sao magicos; e no meio da
-echo     campanha, 55%% dos golpes saem no minimo - a defesa do heroi
-echo     absorve mais da metade por completo. O lado fisico do bestiario
-echo     fica decorativo contra um heroi investido.
-echo     As bancadas que decidiram a rampa de dano montavam heroi SEM
-echo     progresso, isto e, mais pobre do que o seu. A rampa continua FORA
-echo     do jogo ate a remedicao sair, e o seu alvo de "uns oito golpes
-echo     para derrubar um heroi" vai ter de ser recalibrado.
+echo   - o dano dos bichos. UMA contagem resistiu a duas correcoes, e e a
+echo     que vale: no MEIO da campanha, entre 50%% e 55%% dos golpes de
+echo     bicho saem no dano MINIMO. A defesa do heroi absorve metade dos
+echo     golpes por completo.
+echo.
+echo     RETIRADO em 27/10, e fica escrito porque esteve nesta tela: "no
+echo     fim da campanha 100%% dos golpes sao magicos" era falso. Saiu de
+echo     uma classificacao por APROXIMACAO que errava 29%% dos golpes. O
+echo     numero certo e cerca de 70%%, e os 30%% fisicos sao os golpes
+echo     mais duros do jogo inteiro.
+echo.
+echo     E com a classificacao exata o defeito e UM SO, e nao uma
+echo     inclinacao de campanha: a MAGIA DO MEIO DA CAMPANHA derruba um
+echo     heroi em 20 golpes contra um alvo de 8 - e PIORA com o
+echo     investimento, indo a 33 com a roda cheia. As outras tres metades
+echo     (fisico do meio, fisico do fim, magia do fim) estao no alvo ou
+echo     perto dele.
+echo     Consequencia: a rampa de dano e UM BOTAO so, que move ataque e
+echo     magia juntos, e um botao nao conserta uma metade sem estragar a
+echo     outra. A rampa continua FORA do jogo.
+echo     As bancadas que a decidiram montavam heroi SEM progresso, mais
+echo     pobre do que o seu, e isso tambem esta sendo remedido.
 echo.
 echo   DIVIDA DE CONTEUDO, achada no censo
 echo   - a regua que confere o nivel dos bichos nao pode reprovar: ela
