@@ -374,9 +374,17 @@ ninguém se enganou. O custo de apagar não é a mentira — é a **confiança i
 documento sem retratação parece ter sempre estado certo, e quem o lê passa a
 confiar mais do que deveria em todo o resto dele.
 
-**Cronologia longa enterra conclusão.** Seção com histórico e pré-registros põe o
-**estado atual no topo**, em uma tela, antes da cronologia — histórico é
-justamente a parte que envelhece.
+**A doença não é tamanho, é DENSIDADE DE RETRATAÇÃO.** Seção corrigida três vezes
+carrega três camadas de histórico vivo, e o leitor atravessa todas antes do estado
+atual. O conserto é pôr o **estado atual no topo**, em uma tela, antes da
+cronologia — histórico é justamente a parte que envelhece.
+
+Medido em 30/10/2026, e a primeira versão desta regra estava escrita pela
+variável errada: eu havia dito "cronologia longa", e a varredura mostrou que
+tamanho não prediz nada — as duas seções maiores depois do 5.1 (159 e 100 linhas)
+**já abrem pela conclusão**. O 5.1 era singular por ter acumulado **três
+pré-registros e três retratações no mesmo dia**. *Varredura que acha um caso e não
+acha outro igual é varredura que mediu a coisa errada.*
 
 **Encontrou contradição entre decisão e código? Registra e pergunta. Não escolhe
 qual está certa.**
