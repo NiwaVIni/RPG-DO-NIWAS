@@ -65,6 +65,7 @@ func _ready() -> void:
 	_teste_as_masmorras()
 	_teste_a_rua_da_foto()
 	_teste_o_pacote_nao_leva_o_que_nao_deve()
+	_teste_todo_papel_escrito_existe()
 	_teste_o_mapa_andado()
 	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
@@ -4504,3 +4505,122 @@ func _teste_todo_simbolo_de_trilha_existe_no_mapa() -> void:
 	_ok(MapaMundo.SIMBOLOS_DE_TRILHA.size() >= 2 and mapa.length() == 864,
 		"exercidos %d simbolos contra as 864 celulas do mapa;%s"
 			% [MapaMundo.SIMBOLOS_DE_TRILHA.size(), contagem])
+
+
+func _teste_todo_papel_escrito_existe() -> void:
+	print("\n[todo papel escrito na ficha existe de verdade]")
+	## ESTA COBRANÇA NÃO TAPA UM BURACO: ela troca uma guarda INDIRETA de alcance
+	## desconhecido por uma DIRETA de alcance medido. Quem ler isto daqui a seis
+	## meses precisa dos números abaixo, senão vai concluir que papel torto
+	## passava calado e que esta linha consertou — e as duas coisas são falsas.
+	##
+	## 30/10/2026, plantio do Diretor (`papel = "bobagem"` no Afogado de Coral):
+	## 180 passou / 1 falhou na árvore limpa, 178 / 3 com o defeito. Caíram duas,
+	## e NENHUMA DAS DUAS lê o papel:
+	##
+	##   tests/BalancoTests.gd:309  o papel diz qual MP a ficha devia ter, e
+	##                              compara com o `mmp` escrito
+	##   tests/BalancoTests.gd:348  o papel diz qual faixa de golpes vale, e
+	##                              compara com a ficha
+	##
+	## Lido como comum, o bicho continua com os NÚMEROS do papel verdadeiro, e são
+	## os números que não batem. Eu havia predito suíte verde e errei: meu censo
+	## varreu os dez pontos onde o papel é LIDO (todos por `Bestiario.papel_de`,
+	## que engole papel desconhecido em "comum") e concluiu que nada podia cair.
+	## **Censo de leitura não acha cobrança que cai por CONSEQUÊNCIA.**
+	##
+	## ## O alcance que esta linha acrescenta, medido
+	##
+	## `tools/MedeSeparacaoDePapel.gd` perguntou, ficha por ficha, se as duas
+	## guardas indiretas separariam o papel verdadeiro do "comum":
+	##
+	##   rapido      12 fichas: MP pega  1, faixa pega 0  -> 11 ESCAPAM
+	##   magico      16 fichas: MP pega 14, faixa pega 0  ->  2 escapam
+	##   suporte      5 fichas: MP pega  4, faixa pega 1  ->  1 escapa
+	##   tanque 7, raro 3, mini_chefe 12, chefe 10        -> zero escapam
+	##
+	## **14 de 65.** Nessas quatorze, hoje, escrever o papel torto não reprova
+	## nada, e é exatamente isso que esta linha acrescenta.
+	##
+	## O pior caso é o `rapido`, e a razão é geométrica: a faixa dele é [2,10] e a
+	## do comum é [3,10] — o comum está CONTIDO no rápido, então só o caso de dois
+	## golpes cai fora. E a geometria que importa é a do DESTINO do erro e não a
+	## do papel de origem: `rapido -> raro` não escapa de ninguém, porque a faixa
+	## do raro é [1,3]. Todo papel torto cai no comum, e é a vizinhança com o
+	## comum que decide.
+	##
+	## ## O que esta linha NÃO pega, declarado
+	##
+	## Papel trocado por OUTRO QUE EXISTE: a chave está em `PAPEIS` e esta linha
+	## fica verde. Medido: 13 pares de 49 têm ficha que passa calada, 31
+	## colocações no total — piores, rapido->comum 11 de 12, rapido->magico 3,
+	## tanque->suporte 3, mini_chefe->tanque 2 (Wyrm Ancestral e Wyrm Elite).
+	##
+	## ## O ENCOLHIMENTO, com a distinção que importa
+	##
+	## As cobranças POR PAPEL não reprovam quando o papel sai errado: elas
+	## **encolhem**. `BalancoTests:129-134` seleciona a população por `papel_de`,
+	## então a ficha de papel errado SAI da lista, e a linha 490 ("todo rápido
+	## passa da régua de agilidade do nível dele") passa verde sobre onze sujeitos
+	## em vez de doze. Não é vermelho e não é cegueira: é um sujeito a menos, com
+	## o placar idêntico. A guarda de vacuidade não salva, porque ela só acende no
+	## zero e o menor papel tem três fichas.
+	##
+	## E o encolhimento tem DUAS ORIGENS, e esta linha pega uma delas:
+	##
+	##   · chave INVÁLIDA: a ficha sai da lista do papel, as cobranças daquele
+	##     papel encolhem, e ESTA LINHA FICA VERMELHA nomeando a causa. Coberto.
+	##   · chave VÁLIDA e errada: a ficha sai de uma lista e ENTRA em outra, esta
+	##     linha fica verde, e só as indiretas podem pegar. Descoberto, e o
+	##     tamanho são as 31 colocações acima.
+	##
+	## Ou seja: o encolhimento não é uma terceira categoria de buraco, é o
+	## MECANISMO que explica por que as cobranças do papel não acendem. O terceiro
+	## grupo é descoberta sobre COMO a suíte falha, não sobre QUANTO falta.
+	##
+	## ## Duas escolhas de construção, com o motivo
+	##
+	## A ficha que OMITE a chave NÃO é defeito: `scripts/resources/EnemyData.gd:46`
+	## declara `@export var papel: String = "comum"` e o Godot omite do `.tres`
+	## tudo que é igual ao padrão do recurso. São 18 fichas, e omissão quer dizer
+	## VALOR PADRÃO, não valor faltando. Eu afirmei o contrário neste mesmo dia,
+	## com a contagem certa na mão, por ter ido ao DADO sem ler a DECLARAÇÃO.
+	##
+	## Por isso se lê o TEXTO e não `ed.papel`: as duas formas pegariam o torto,
+	## porque `ed.papel` guarda "bobagem" tal e qual, mas a propriedade NÃO
+	## distingue a chave omitida da chave escrita com o valor padrão — e é essa
+	## distinção que esta cobrança afirma. Consequência declarada: esta linha é
+	## cobrança de ÁRVORE DE FONTE, e num pacote exportado o `.tres` não é mais
+	## este texto.
+	var tortos: Array[String] = []
+	var escritos := 0
+	for arquivo: String in DirAccess.get_files_at("res://data/enemies"):
+		if not arquivo.ends_with(".tres"):
+			continue
+		var f := FileAccess.open("res://data/enemies/" + arquivo, FileAccess.READ)
+		if f == null:
+			continue
+		var aspas := char(34)
+		while not f.eof_reached():
+			var linha := f.get_line().strip_edges()
+			if not linha.begins_with("papel"):
+				continue
+			var partes := linha.split("=", true, 1)
+			if partes.size() != 2:
+				continue
+			var valor := partes[1].strip_edges().trim_prefix(aspas).trim_suffix(aspas)
+			escritos += 1
+			if not Bestiario.PAPEIS.has(valor):
+				tortos.append("%s: papel = %s" % [arquivo.get_basename(), valor])
+			break
+	## A LINHA QUE NOMEIA O DEFEITO VEM PRIMEIRO, antes da guarda de contexto: em
+	## 08/10 uma guarda acendeu na frente e a mensagem mandou o leitor caçar o
+	## defeito errado.
+	_ok(tortos.is_empty(), "todo papel escrito existe em PAPEIS%s" % (
+		"" if tortos.is_empty() else " — tortos: " + ", ".join(tortos)))
+	## Guarda de vacuidade: se um gerador reescrever as fichas sem a chave, a
+	## linha de cima passa por não ter o que conferir. Não duplico a cobrança dos
+	## oito papéis (`BalancoTests:192`), que já acende se um papel ficar sem
+	## representante; aqui só conto o universo, para ele não sumir calado.
+	_ok(escritos > 0,
+		"há papel escrito para conferir (%d fichas escrevem a chave)" % escritos)

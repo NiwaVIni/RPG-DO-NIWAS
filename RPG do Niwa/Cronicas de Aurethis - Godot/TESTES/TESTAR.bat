@@ -546,9 +546,28 @@ echo   saida canalizada a queda levava o buffer junto, e a suite aparecia em
 echo   BRANCO no menu - parecendo sumida, estando verde. Por isso cada uma
 echo   tambem vem CONTADA: conta o que chegou ao arquivo antes da queda.
 echo.
+rem POR QUE CADA SUITE TEM LIMITE DE TEMPO, medido em 30/10/2026 com uma sonda
+rem descartavel: o `get_tree().quit()` de uma suite e a ULTIMA linha do _ready.
+rem Erro de EXECUCAO no meio - nao cobranca vermelha, ERRO - aborta o _ready, o
+rem quit() nunca roda, e a cena fica sentada com o laco principal girando vazio.
+rem A sonda saiu com codigo 124, morta pelo limite, e o total NUNCA foi impresso.
+rem
+rem Sem limite isso pendura a corrida INTEIRA: oito chamadas em serie, e quem
+rem clicou aqui espera para sempre sem uma linha dizendo por que. O total em
+rem branco nao daria falso verde - o findstr nao acha nada -, mas tambem nao
+rem daria nada: daria espera.
+rem
+rem A REGUA PARA DISTINGUIR, que vale fora daqui: tempo de CPU separa LENTO de
+rem PARADO, e relogio de parede nao separa. Processo com 6 min de relogio e 5
+rem min de CPU trabalha; com 6 min de relogio e 0,8 s de CPU esta parado. E ela
+rem so vale lida por NOME no mesmo instante, e nunca por PID guardado de uma
+rem consulta anterior: PID e reaproveitado, e em 30/10 uma leitura dessas pegou
+rem um grep que havia herdado o numero de um Godot que ja tinha saido.
+rem
 for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests OpcoesTests) do (
   echo   ---------------- %%S ----------------
-  "%GODOT%" --headless --path . res://tests/%%S.tscn > "%TEMP%\aurethis_%%S.txt" 2>&1
+  rem COM LIMITE DE TEMPO: ver a nota logo acima do laco.
+  powershell -NoProfile -Command "$o='%TEMP%\aurethis_%%S.txt'; $e=$o+'.err'; $p=Start-Process -FilePath '%GODOT%' -ArgumentList @('--headless','--path','.','res://tests/%%S.tscn') -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -NoNewWindow; if (-not $p.WaitForExit(900000)) { try { $p.Kill(); $p.WaitForExit() } catch {}; Add-Content $o ''; Add-Content $o 'PENDUROU: passou de 15 minutos e foi encerrada. Suite nao reprova por erro de EXECUCAO: ela para no erro, nunca alcanca o quit() do fim, e a cena fica viva. A ultima linha do log e onde ela parou.' }; Get-Content $e -ErrorAction SilentlyContinue ^| Add-Content $o; Remove-Item $e -ErrorAction SilentlyContinue"
   findstr /C:"passou," /C:"FALHA" "%TEMP%\aurethis_%%S.txt"
   powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $b='%~dp0cobrancas_esperadas.txt'; $t=(Select-String -Path $f -Pattern '([0-9]+) passou, ([0-9]+) falhou' ^| Select-Object -Last 1); if ($t) { $n=[int]$t.Matches[0].Groups[1].Value; $r=[int]$t.Matches[0].Groups[2].Value } else { $n=0; $r=-1 }; $v=0; if (Test-Path $b) { $l=(Select-String -Path $b -Pattern '^%%S=([0-9]+)$' ^| Select-Object -Last 1); if ($l) { $v=[int]$l.Matches[0].Groups[1].Value } }; Write-Host ('      cobrancas: ' + $n + '   falhas: ' + $r + '   marca: ' + $v); if ($v -gt 0 -and $n -lt $v) { Write-Host ('      ATENCAO: CAIU de ' + $v + ' para ' + $n + '. Total que cai COM ZERO FALHAS nao e teste a menos: e arquivo que NAO COMPILA e levou o bloco inteiro junto.') }; if ($v -gt 0 -and $n -gt $v) { Write-Host ('      (subiu de ' + $v + ' para ' + $n + ' - cobranca nova. A marca se atualiza no fechamento.)') }"
   echo      log completo: %TEMP%\aurethis_%%S.txt
