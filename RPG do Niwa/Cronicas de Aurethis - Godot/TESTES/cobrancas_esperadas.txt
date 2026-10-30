@@ -6,8 +6,9 @@ rem Fechamento de 29/10/2026, arvore parada, as OITO rodadas por CENA
 rem (res://tests/<X>.tscn) e nao por --script: rodar por --script nao executa
 rem suite nenhuma e devolve SILENCIO, que e indistinguivel de verde.
 rem
-rem 2010 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10; hoje passaram por 1986,
-rem 1998 e agora 2010, e so esta ultima saiu de corrida COMPLETAMENTE limpa.
+rem 2011 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10; hoje passaram por 1986,
+rem 1998, 2010 e agora 2011, e as duas ultimas sairam de corrida com as duas
+rem fotos de mtime IDENTICAS.
 rem
 rem ESTA MARCA FOI RODADA TRES VEZES, e a TERCEIRA e a que vale. A primeira
 rem fechou em 1984; depois dela uma cobranca-andaime foi apagada (a que
@@ -73,8 +74,12 @@ rem       consertado por outro setor). Eu a gravei assim mesmo e escrevi por que
 rem       aquele arquivo estava fora do commit e suite nenhuma o carrega. Era o
 rem       motivo da regra contra a letra dela, e continua defensavel - mas era uma
 rem       excecao argumentada, e esta nao precisa de argumento.
-rem   5a) 2010, ESTA, com os tres setores congelados por pedido explicito e as duas
-rem       fotos de mtime BATENDO byte a byte. Nenhuma excecao a declarar.
+rem   5a) 2010, com os tres setores congelados por pedido explicito e as duas
+rem       fotos de mtime BATENDO byte a byte.
+rem   6a) 2011, ESTA, repetindo as oito porque o GIRD instrumentou um arquivo do
+rem       MOTOR (scripts/tactics/TacticsAI.gd), que varias suites carregam - uma
+rem       suite verde nao prova que as outras sete continuam de pe. Fotos
+rem       identicas de novo, e nenhum total caiu.
 rem
 rem O QUE MUDOU EM CADA TOTAL DESDE A 3a, e nenhum caiu:
 rem   CenariosTests 719 -> 724, mais cinco: a cobranca de papel ESCRITO que nao
@@ -97,6 +102,14 @@ rem     seis excecoes repartidas entre VIVAS - que a varredura tem de alcancar, 
 rem     servem de controle positivo dela - e tres MORTAS, que o filtro ja pulava e
 rem     viraram arame de tropeco.
 rem
+rem   BalancoTests 180 -> 181, mais uma: a SENTINELA do contador de triplas da
+rem     TacticsAI. O contador nasce INERTE em -1, e nao em 0, porque zero parece
+rem     medida plausivel e -1 nao parece nada; a cobranca exige que ele esteja em
+rem     repouso, porque instrumentacao esquecida LIGADA num pacote e classico e
+rem     contador contando e invisivel. Verificada por reversao: trocando o -1 por
+rem     0 deu 180/2, e a vermelha imprimiu 542 - o que prova de uma vez que a
+rem     sentinela reprova E que o contador conta de verdade quando ligado.
+rem
 rem AS QUATRO QUE REPROVAM continuam as mesmas, nem uma a mais, todas declaradas:
 rem   pergunta ao cliente (2): as invocacoes 16 contra 17, esperando ele dizer se o
 rem     degrau do Lucca se desenha como a referencia;
@@ -108,7 +121,7 @@ rem
 CenariosTests=724
 TacticsTests=537
 ProgressionTests=384
-BalancoTests=180
+BalancoTests=181
 Tests=37
 InvocacoesTests=54
 AnimacoesTests=22

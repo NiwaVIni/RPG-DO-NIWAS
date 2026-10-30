@@ -93,6 +93,7 @@ func _ready() -> void:
 	_teste_o_mirim_e_o_debuffer()
 	_teste_o_debuff_sobrevive_a_imunidade()
 	_teste_nenhum_arquivo_da_arvore_tem_texto_quebrado()
+	_teste_o_contador_de_triplas_esta_em_repouso()
 
 	print("\n%d passou, %d falhou" % [_ok_n, _falhou])
 	get_tree().quit(1 if _falhou > 0 else 0)
@@ -2058,6 +2059,24 @@ func _teste_todo_papel_tem_habilidade_declarada() -> void:
 ## SISTEMAS, que escreveu a varredura com os acentos literais, viu os próprios
 ## marcadores se corromperem no caminho que ele media e acusou oito arquivos
 ## limpos. Instrumento que passa pelo caminho que audita não audita nada.
+## O SENTINELA DO INSTRUMENTO DE MEDIDA, e nao e zelo: instrumentacao deixada
+## LIGADA dentro de um pacote e um classico, e esta e invisivel — um contador
+## contando nao muda nada na tela, nao escreve log e nao reprova nada. Sem
+## esta linha, a unica coisa entre o jogo e um contador rodando em toda
+## decisao de IA e alguem lembrar de desligar.
+##
+## `-1` e o valor de repouso declarado em `TacticsAI`, e ele foi escolhido
+## justamente para nao poder ser confundido com uma contagem: zero seria
+## numero plausivel.
+func _teste_o_contador_de_triplas_esta_em_repouso() -> void:
+	print("
+[o instrumento do 6.6 nao fica ligado sozinho]")
+	_ok(TacticsAI.triplas_avaliadas == -1,
+		"TacticsAI.triplas_avaliadas em repouso vale -1 (vale %d) — se nao"
+			% TacticsAI.triplas_avaliadas
+			+ " valer, a medida do 6.6 ficou ligada e o jogo esta contando")
+
+
 func _teste_nenhum_arquivo_da_arvore_tem_texto_quebrado() -> void:
 	print("\n[nenhum arquivo da árvore tem texto quebrado]")
 	## MARCADOR DE CITAÇÃO, declarado HOJE, com ZERO usos. No dia em que um

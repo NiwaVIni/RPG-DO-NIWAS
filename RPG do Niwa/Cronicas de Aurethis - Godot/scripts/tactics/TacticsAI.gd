@@ -10,6 +10,34 @@ extends RefCounted
 ## jogador consegue ver na tela — distância, altura, costas do alvo, HP do alvo —
 ## e escolhe o melhor.
 
+## INSTRUMENTO DE MEDIDA DO ITEM 6.6 — conta quantas triplas
+## (tile de destino x alvo x habilidade) esta IA AVALIA de verdade.
+##
+## POR QUE EXISTE: o rabo de tempo de quadro (1 em 10 ao dobro do orcamento)
+## era atribuido a esta funcao sem ninguem ter medido. A cronometragem ja
+## absolveu a `decidir` (p95 de 2,8 a 5,3 ms, ZERO estouros em 1.921
+## chamadas). Esta contagem responde a outra metade: se o custo que existe e
+## LARGURA DE BUSCA ou outra coisa. Tempo diz se custa; isto diz do que.
+##
+## POR QUE AQUI DENTRO E NAO NA BANCADA: contar de fora seria refazer a conta
+## do laco, e conta refeita e PROXY — um proxy ja fabricou nesta casa uma
+## assimetria que chegou a ser publicada. E uma copia da regra envelhece
+## sozinha ate concordar consigo mesma e discordar do jogo.
+##
+## FICA INERTE: `-1` quer dizer NINGUEM MEDIU. Zero seria contagem plausivel,
+## e valor inicial que parece medida e o disfarce que nenhuma revisao desfaz.
+## So conta se alguem zerar de proposito. `BalancoTests` cobra que o valor em
+## repouso seja -1, porque instrumentacao esquecida LIGADA num pacote e
+## classico e um contador contando nao faz barulho nenhum.
+##
+## CONDICAO DE SAIDA, escrita aqui porque regra sobre um artefato mora no
+## artefato: estas linhas saem quando o item 6.6 fechar com causa achada e o
+## numero de triplas nao estiver mais citado em nenhum documento. Enquanto o
+## numero estiver no `Falta-Para-o-Beta.md`, o instrumento que o mediu fica,
+## senao o numero publicado deixa de ter como ser conferido.
+static var triplas_avaliadas: int = -1
+
+
 ## Plano fechado de um turno. A cena executa na ordem: anda, depois age.
 class Plano extends RefCounted:
 	var destino: Vector2i = Vector2i.ZERO
@@ -670,6 +698,12 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 		for skill: TacticalSkill in repertorio:
 			if skill == null or d < skill.alcance_min or d > skill.alcance_max:
 				continue
+			## DEPOIS do `continue`, de proposito: o que se quer e a tripla
+			## AVALIADA e nao a possivel. Caso que o `continue` pula e caso NAO
+			## contado, e foi assim que 20 de 25 regioes secas atravessaram meses
+			## de verde nesta arvore.
+			if triplas_avaliadas >= 0:
+				triplas_avaliadas += 1
 			## Habilidade de area tambem e centrada no alvo: mirar no tile vazio ao
 			## lado so faria sentido com fogo amigo, que o prototipo nao tem.
 			var centro: Vector2i = alvo.cell

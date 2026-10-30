@@ -538,6 +538,23 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	## A chave e atacante + habilidade porque as duas perguntas sao a mesma: a
 	## mesma habilidade na mao de duas fichas e o achado do espelho.
 	var por_habilidade := {}
+	## ITEM 6.6: QUANTO CUSTA A DECISAO DA IA.
+	##
+	## O rabo de tempo de quadro (1 em 10 ao dobro do orcamento) nunca foi
+	## atribuido a ninguem — "e a IA" esta a caminho de virar verdade por
+	## repeticao, e nao ha medida em lugar nenhum. Aqui ela existe.
+	##
+	## INIMIGO E ALIADO SEPARADOS de proposito: no jogo de verdade quem decide
+	## pelo aliado e o JOGADOR, e a `decidir` so roda por ele nesta bancada.
+	## Somar os dois faria a amostra falar de um caminho que o jogo nao anda.
+	var t_decidir_inimigo: Array[float] = []
+	var t_decidir_aliado: Array[float] = []
+	## A CONTAGEM DE TRIPLAS SO LIGA POR BANDEIRA (`--contar-triplas sim`), e a
+	## corrida que conta NAO vale como cronometragem: a ramificacao a mais
+	## dentro do laco quente da IA muda o tempo que ela mesma mediria. As duas
+	## medidas existem juntas e se leem separadas.
+	var contando := String(Snapshot.arg("--contar-triplas", "nao")) == "sim"
+	var triplas_por_chamada: Array[float] = []
 	var golpes_no_piso := 0
 	var golpes_nao_fisicos := 0
 	var turnos_perigo := 0
@@ -585,7 +602,22 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			var antes_de_cada := {}
 			for q: TacticalUnit in (aliados + inimigos):
 				antes_de_cada[q] = q.hp
+			## O relogio fica COLADO na chamada: qualquer coisa entre as duas
+			## leituras entra na conta como se fosse da IA.
+			if contando:
+				TacticsAI.triplas_avaliadas = 0
+			var t0_decidir := Time.get_ticks_usec()
 			var plano := TacticsAI.decidir(b, u)
+			var ms_decidir := float(Time.get_ticks_usec() - t0_decidir) / 1000.0
+			if contando and not u.is_ally:
+				triplas_por_chamada.append(float(TacticsAI.triplas_avaliadas))
+				## DEVOLVE AO REPOUSO na mesma passada: instrumento que fica ligado
+				## depois da medida e o defeito que a cobranca da suite vigia.
+				TacticsAI.triplas_avaliadas = -1
+			if u.is_ally:
+				t_decidir_aliado.append(ms_decidir)
+			else:
+				t_decidir_inimigo.append(ms_decidir)
 			var golpes_saida: Array = []
 			## A ESCOLHA DESTE TURNO, por nome. O ataque basico entra com nome
 			## proprio porque e ele o padrao de comparacao: um feitico só e
@@ -864,6 +896,19 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	## Habilidade escolhida que nao acertou nada aparece com lancamentos e
 	## ZERO golpes, de proposito: e o caso que uma tabela por golpe apaga, e
 	## pode ser a resposta do contraste do VII.
+	## 6.6: o custo da decisao, com o TAMANHO do que foi medido na mesma
+	## linha. Numero sem denominador nao se confere.
+	print("        custo de TacticsAI.decidir, em %d lutas (%d turnos de inimigo):" % [
+		n, turnos_inimigo])
+	print("          INIMIGO (o caminho que o jogo anda): %s" % _percentis_ms(
+		t_decidir_inimigo))
+	print("          aliado  (so existe nesta bancada):   %s" % _percentis_ms(
+		t_decidir_aliado))
+	if contando:
+		print("          TRIPLAS avaliadas por chamada de inimigo: %s" % (
+			_percentis_crus(triplas_por_chamada)))
+		print("          (esta corrida NAO vale como cronometragem: o contador"
+			+ " esta ligado dentro do laco)")
 	print("        por habilidade escolhida (lanc = escolhas da IA):")
 	if por_habilidade.is_empty():
 		print("          SEM MEDIDA — nenhum bicho escolheu acao nesta celula")
@@ -1005,6 +1050,56 @@ func _nomes_por_magia(mapa: Dictionary) -> Array:
 		saida.append(restam[melhor])
 		restam.remove_at(melhor)
 	return saida
+
+
+## Percentis de uma amostra de tempos, em milissegundos.
+##
+## Devolve TEXTO e nao numero: amostra vazia tem de sair ESCRITA, porque
+## "0,000 ms" parece medida plausivel e valor inicial que parece medida e o
+## disfarce que nenhum olhar de revisao desfaz. Foi assim que `false` virou
+## "fisico" em 13 linhas desta mesma bancada, hoje.
+##
+## O p95 esta aqui porque e nele que o criterio do item 6.6 foi declarado,
+## ANTES da medida: acima de 16,7 ms derruba quadro, abaixo de 5 ms a
+## suspeita morre. Os outros percentis vao junto para a leitura nao depender
+## de um corte so.
+func _percentis_ms(v: Array[float]) -> String:
+	if v.is_empty():
+		return "SEM MEDIDA — nenhuma chamada cronometrada, nao e zero"
+	var c := v.duplicate()
+	c.sort()
+	var n_am := c.size()
+	## QUANTAS ESTOURARAM O ORCAMENTO, contadas e nao inferidas do percentil.
+	## O criterio do 6.6 e sobre ESTOURAR quadro, e percentil nao diz quantas
+	## passaram de um corte — diz onde esta o corte. Sao perguntas diferentes,
+	## e deduzir uma da outra e inventar o numero que falta.
+	var acima_do_quadro := 0
+	var acima_do_dobro := 0
+	for t: float in c:
+		if t > 16.7:
+			acima_do_quadro += 1
+		if t > 33.4:
+			acima_do_dobro += 1
+	return ("n=%d | mediana %.3f | p90 %.3f | p95 %.3f | p99 %.3f | pior %.3f ms"
+			+ " | >16,7ms: %d (%.2f%%) | >33,4ms: %d") % [
+		n_am, c[n_am / 2], c[int(n_am * 0.90)], c[int(n_am * 0.95)],
+		c[int(n_am * 0.99)], c[n_am - 1], acima_do_quadro,
+		100.0 * float(acima_do_quadro) / float(n_am), acima_do_dobro]
+
+
+## Percentis de uma amostra sem unidade (contagens). Mesma regra do
+## `_percentis_ms`: amostra vazia sai ESCRITA e nao como zero.
+func _percentis_crus(v: Array[float]) -> String:
+	if v.is_empty():
+		return "SEM MEDIDA — a bandeira --contar-triplas nao ligou, nao e zero"
+	var c := v.duplicate()
+	c.sort()
+	var n_am := c.size()
+	var soma := 0.0
+	for x: float in c:
+		soma += x
+	return "n=%d | media %.0f | mediana %.0f | p95 %.0f | pior %.0f" % [
+		n_am, soma / float(n_am), c[n_am / 2], c[int(n_am * 0.95)], c[n_am - 1]]
 
 
 ## As chaves do maior para o menor numero de LANCAMENTOS. Ordem de leitura.

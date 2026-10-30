@@ -1010,6 +1010,93 @@ tela de opções faz** (item 3.1).
 
 ---
 
+**RESULTADO, 30/10 — NÃO É A IA, e o 6.6 NÃO fecha: ele troca de pergunta.**
+
+`TacticsAI.decidir` cronometrada com o relógio colado na chamada, **1.921
+chamadas de inimigo em 140 lutas**, sete células:
+
+| célula | n | mediana | p95 | pior | **> 16,7 ms** |
+|---|---|---|---|---|---|
+| I calibração | 114 | 2,38 | 3,85 | 7,57 | **0** |
+| I grupo antigo | 190 | 1,82 | 2,78 | 3,77 | **0** |
+| IV calibração | 392 | 2,78 | 4,52 | 5,73 | **0** |
+| IV grupo antigo | 661 | 2,07 | 3,50 | 5,66 | **0** |
+| VII calibração | 190 | 3,45 | **5,35** | 5,88 | **0** |
+| VII grupo antigo | 237 | 2,57 | 4,84 | 6,17 | **0** |
+| controle ≤nv9 | 137 | 2,03 | 3,08 | 3,44 | **0** |
+
+**O argumento que decide não é o p95: são as frequências.** O rabo de tempo de
+quadro acontece em **1 quadro de cada 10**. `decidir` passou do orçamento de
+16,7 ms em **0 de 1.921 chamadas**. Dez por cento contra zero em mil novecentas
+— não podem ser o mesmo fenômeno. **A suspeita "é a IA" está morta, e paramos
+de repeti-la.**
+
+**O que NÃO morre, e está escrito antes do número por exigência do diretor:**
+morre *"a `decidir` é cara"*. Não morre *"alguma coisa no quadro é cara"*. O
+engasgo continua existindo e agora está **sem suspeito**, que é pior que
+suspeito errado, porque pergunta sem suspeito ninguém persegue.
+
+**O pré-registro: a minha previsão caiu como escrita, em 1 das 7 células.** Eu
+declarei p95 entre 1 e 5 ms e o VII calibração deu **5,35**. A substância — que
+não é a IA — ficou de pé e foi confirmada por um argumento mais forte que o meu;
+o número que eu escrevi antes, não. Pelo critério do diretor, seis células caem
+em "a suspeita morre" e uma em "custa e não derruba".
+
+**E a medida ensinou uma coisa sobre si mesma: a coluna "pior" é a menos
+reprodutível.** Na primeira corrida o IV grupo antigo acusou **17,742 ms** de
+pior caso; na segunda, **5,655** — mesma semente, mesmas decisões, ruído de
+relógio. Mediana e p95 mal se mexeram (2,811 → 2,783; 4,559 → 4,522). **Se eu
+tivesse rodado uma vez só, teria publicado que `decidir` estoura o orçamento.**
+
+**Duas corridas separadas, como declarado:** esta é a cronometragem, com o
+contador de triplas **inexistente** no código — não apenas desligado. A contagem
+de triplas vai em corrida própria, porque uma ramificação no laço quente mudaria
+o tempo que ela mesma mede.
+
+**A PERGUNTA NOVA, nomeada como o diretor exigiu:** o custo está na CPU (chamadas
+de desenho constantes, tempo idêntico em três resoluções), não está na decisão da
+IA, e **`TIME_PROCESS` não serve de instrumento** — a própria ferramenta de 29/10
+registra que ele já deu 118% do quadro, porque é suavizado entre quadros. Então
+a próxima medida tem de ser um **relógio colado no trabalho da cena**, do mesmo
+jeito que este foi colado na chamada da IA, e não mais um monitor da engine.
+
+**A CONTAGEM DE TRIPLAS, e a previsão que caiu por uma ordem de grandeza.**
+Corrida própria, com a bandeira ligada: média de **10 a 31 triplas avaliadas
+por chamada**, mediana de 2 a 23, p95 de 34 a 97, pior 134. Eu havia previsto
+**300 a 1.500**. Os testes de alcance derrubam quase tudo antes da avaliação: a
+busca é **estreita**, não larga.
+
+**E a queda fortalece a conclusão em vez de enfraquecê-la: 30 triplas não gastam
+3 ms.** Daria uns 100 microssegundos por tripla, absurdo para um punhado de
+contas de ponto flutuante. **O laço das triplas está fora.** Previsão que cai e
+ainda aponta na mesma direção é mais informativa que previsão que acerta, porque
+ela **elimina um mecanismo** em vez de confirmar um número — e o candidato que
+eu nomeei antes de medir (a montagem dos `destinos`, que é busca de caminho e
+nunca entrou na conta) sai daqui mais forte do que entrou.
+
+**UMA RESSALVA ARITMÉTICA DO DIRETOR, e ela corrige o alcance da conclusão.**
+"Zero de 1.921 passou de 16,7 ms" diz que `decidir` nunca estoura o orçamento
+**sozinha**. Não diz que ela nunca **contribui** para um quadro estourado: 5,35
+ms são 32% do orçamento, e num quadro que já estivesse em 12 ms por outro motivo
+ela seria a palha. Então, com precisão:
+
+- **sustentado:** `decidir` **não é a causa** do rabo — causa suficiente ela
+  não é, e a frequência prova (1 em 10 contra 0 em 1.921);
+- **NÃO medido, e esta frase não deve aparecer:** "`decidir` não tem nada a ver
+  com o rabo".
+
+**PERGUNTA ABERTA NOMEADA, que separa as duas:** *os quadros ruins coincidem com
+turnos de inimigo?* Se o rabo de 1 em 10 cair **fora** dos turnos de inimigo,
+`decidir` está inocente de tudo. Se coincidir, ela é co-autora de alguns, e
+mexer nela volta a valer — não como causa, como **margem**.
+
+**A sentinela do instrumento, verificada por reversão** (`BalancoTests`):
+plantando `0` no lugar do `-1`, a suíte vai de **181/1 a 180/2** e a falha
+imprime o valor que leu — **542**, triplas que as próprias batalhas da suíte
+acumularam. Isso verifica duas coisas com uma vermelha: a sentinela reprova, e o
+contador realmente conta quando ligado. Reposto por cópia de arquivo guardada
+fora da árvore, bytes idênticos, e a suíte de volta em 181/1.
+
 ## 7. Documentos que dizem o que já não é verdade
 
 Não é burocracia: quando alguém de fora lê o projeto, é por aqui que entra, e
@@ -1102,3 +1189,36 @@ Declarado para ninguém confundir silêncio com ausência:
 - se alguma das cobranças verdes já cobre algo desta lista. Eu li as cinco
   vermelhas; as 1.685 verdes, não — então um item daqui pode estar sendo
   cobrado por um teste que eu não abri.
+
+**PRÉ-REGISTRO DA MEDIDA DA DECISÃO, 30/10, escrito antes de instrumentar.**
+Duas medidas na mesma corrida: o tempo de `TacticsAI.decidir` separado do
+quadro, e quantas triplas (tile de destino × alvo × habilidade) ela **avalia**
+por chamada. Uma sozinha não decide: o tempo diz **se** custa, a contagem diz
+se o custo é **largura de busca** — e são consertos diferentes.
+
+**O critério do diretor, declarado por ele antes de eu medir:** p95 acima de
+16,7 ms derruba quadro; acima de ~33 ms é engasgo visível; **abaixo de 5 ms a
+suspeita morre** e paramos de dizer que é a IA. Entre 5 e 16,7 custa e não
+derruba, e aí quem decide é a contagem.
+
+**A minha previsão, separada da dele e contrária à suspeita corrente: p95 entre
+1 e 5 ms — ou seja, a IA NÃO é a culpada do rabo de tempo de quadro.** A razão
+vem do modelo de custo, escrita antes do número: `destinos` é da ordem de
+algumas dezenas de tiles alcançáveis, `alvos` são no máximo seis heróis vivos e
+o repertório medido dos bichos é de 2 a 4 habilidades. Isso dá centenas de
+triplas por chamada, não dezenas de milhares, e cada tripla é um punhado de
+contas de ponto flutuante.
+
+**Previsão secundária:** entre 300 e 1.500 triplas avaliadas por chamada, e o
+custo escalando com `destinos` muito mais que com o repositório.
+
+**O que me derruba:** p95 acima de 16,7 ms. Nesse caso o palpite de todo mundo
+estava certo e o meu modelo de custo subestimou alguma coisa — o candidato que
+eu já nomeio é o cálculo dos próprios `destinos`, que é busca de caminho e não
+entra na conta das triplas.
+
+**Limite declarado da medida:** isto cronometra a função numa bancada sem
+desenho, não na cena. Mede o custo de `decidir`, que é do que o critério trata;
+não mede interação com renderização. E o contador roda em corrida **separada**
+da cronometragem, porque uma ramificação a mais dentro do laço quente mudaria o
+tempo que ela mesma mede.
