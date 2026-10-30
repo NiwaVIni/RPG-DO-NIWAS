@@ -875,3 +875,70 @@ typo entre dois papéis de números parecidos poderia não mover nem o `mp_de` n
 a faixa. O SISTEMAS vai escrever a cobrança direta na `CenariosTests` lendo
 `ed.papel` — e ela **não tapa buraco**: troca uma guarda indireta de alcance
 desconhecido por uma direta de alcance conhecido, e é isso que fica na nota dela.
+
+
+## 30/10/2026 — Item 5.1: a manchete é falsa, e o mecanismo não é o que eu disse
+
+A lista do beta dizia que a magia de meio de campanha era fraca. **É falsa**, e
+quem mediu foi o HERÓIS GIRD, repartindo a coluna do trecho IV: a lançadora
+mágica (Garganta de Duna, papel mágico) derruba em **7,1 golpes** — melhor que o
+físico do mesmo trecho (7,5) e dentro do alvo do cliente. Os "20,0 de dano médio"
+publicados eram **219 golpes de valor 1 somados com 116 de 68,8**.
+
+O fecho que sustenta a repartição vem de um contador separado, que ninguém
+tocou: 159 + 60 = **219**, e a linha de PISO contava 219 de 492 golpes no
+`DANO_MINIMO` (44,5%).
+
+### O mecanismo, corrigido — e a primeira versão era minha
+
+Eu escrevi "magia de FAMÍLIA na mão de ficha FÍSICA". O GIRD foi buscar o
+espelho e ele existe: `atolo` é **física**, poder 0,70, e na mão da Garganta
+(mágica, atk 33,6) dá bruto **−4,3**, piso. No trecho VII a mesma coisa aparece
+de novo, e mais limpa ainda: `vidro_quente` (física, poder 1,40) entrega
+**100,4 e 103,5** nas duas fichas físicas e **22,0** na ficha mágica; `baforada`
+(mágica) entrega **67,5** na mágica e **−6,4 / −4,2**, piso, nas duas físicas.
+
+Então o mecanismo não é sobre magia. É: **a habilidade é distribuída por FAMÍLIA
+e o dano é pago pelo atributo da FICHA, e a família mistura papéis opostos.** A
+direção do estrago só depende de qual atributo a ficha tem.
+
+### E defeito de ficha NÃO é defeito em jogo
+
+Esta é a parte que impede a conclusão de crescer sozinha. O trecho VII tem a
+**mesma** doença na ficha e **não produziu nada em jogo**: o piso do VII é
+**0 de 220 golpes**, e a coluna mágica dele é **100% Boca de Fornalha** (109 de
+109). Os dois do piso lançaram **zero** vez em 30 lutas. No IV, os dois do piso
+lançaram 219.
+
+As duas habilidades têm a mesma forma — losango, tamanho 1, alvo tile, tipo
+mágico, recarga 2, mp 11 contra 12 — e as duas penduram condição. **Ninguém sabe
+por que uma é lançada e a outra não, e não se chuta.** O que falta medir é a
+ESCOLHA, e a medida está nomeada: repartir por HABILIDADE e não por atacante —
+quantas vezes cada uma é lançada, por quem, com que dano.
+
+### Duas ressalvas do próprio GIRD, contra ele mesmo
+
+**O censo lê FICHA, não luta.** A ficha da Garganta promete 46,1 e 54,2; a
+bancada mediu 68,8 entregues por golpe mágico. O censo fica de **27% a 49%
+abaixo** do entregue, porque não tem multiplicador de traço nem redução de
+condição. Número do censo é leitura de ficha; dano é do `_prova_pesos`.
+
+**"159 golpes" não é "159 lançamentos".** `canto_de_areia` é de ÁREA, então um
+lançamento rende vários golpes. Contar golpe e dizer lançamento é contar evento e
+chamar de volume.
+
+**O "piora com investimento" é PREVISÃO não medida**, e fica declarada como tal:
+a previsão dele é que os 219 não mudam (já são negativos) e só a Garganta cai,
+piorando a combinada por composição. Pede a corrida `--grupo-de roda`.
+
+### O critério de aceitação do censo era inventado, e a invenção saiu de mim
+
+O GIRD escreveu duas vezes que a aceitação seria "as 83 fichas saindo". O censo
+percorre **sete** — os 4 do IV e os 3 do VII, lista própria em
+`_censo_mat_mdf.gd:28-33`. Ele pegou o 83 de uma mensagem minha sobre
+`data/enemies/` e o colou num instrumento que nunca iterou aquilo. **Número de
+uma fonte aplicado a outra**, e ele virou critério de aceitação — que é o lugar
+onde um número errado faz mais estrago, porque decide se a coisa está pronta.
+
+Nenhum conserto de conteúdo foi proposto: **tirar a habilidade da família, dar
+`mat`/`atk` à ficha, ou mexer no piso são decisões do cliente.**
