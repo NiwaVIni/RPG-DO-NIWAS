@@ -360,6 +360,24 @@ Trabalho liberado, em ordem:
 apareciam em lugar nenhum, 16 árvores prontas e invisíveis, e uma prova de layout
 que aprovava telas vazias.
 
+**TÍTULO FALSO É DEFEITO, não estilo — e se troca sem pedir aval.** Varrer número
+velho por padrão não alcança isso: título não é número. Um cabeçalho que afirma o
+que a própria seção derruba **pesa mais que o parágrafo**, porque é o que
+sobrevive à leitura rápida — quem lê só os títulos leva a afirmação inteira e
+nenhuma das ressalvas. Medido em 30/10/2026: o item 5.1 manteve por horas o
+título "a magia do meio da campanha é fraca" enquanto o corpo dele já media a
+lançadora derrubando em 7,1 golpes.
+
+**E o antigo não se apaga: fica citado num bloco de retratação, com a razão.**
+Retirar um título falso sem dizer que ele existiu faz o próximo leitor achar que
+ninguém se enganou. O custo de apagar não é a mentira — é a **confiança indevida**:
+documento sem retratação parece ter sempre estado certo, e quem o lê passa a
+confiar mais do que deveria em todo o resto dele.
+
+**Cronologia longa enterra conclusão.** Seção com histórico e pré-registros põe o
+**estado atual no topo**, em uma tela, antes da cronologia — histórico é
+justamente a parte que envelhece.
+
 **Encontrou contradição entre decisão e código? Registra e pergunta. Não escolhe
 qual está certa.**
 
