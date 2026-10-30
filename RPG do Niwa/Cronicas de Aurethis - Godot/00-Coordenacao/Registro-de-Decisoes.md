@@ -942,3 +942,57 @@ onde um número errado faz mais estrago, porque decide se a coisa está pronta.
 
 Nenhum conserto de conteúdo foi proposto: **tirar a habilidade da família, dar
 `mat`/`atk` à ficha, ou mexer no piso são decisões do cliente.**
+
+
+## 30/10/2026 (mais tarde) — o 5.1 outra vez: quem escolhe o feitiço é o BANDO
+
+A leitura que eu levei ao cliente horas antes está **falsificada**, e quem a
+falsificou foi quem a mediu. O número não mudou; a explicação dele mudou.
+
+Eu disse: o trecho VII tem a mesma doença de ficha do IV e **não produziu nada em
+jogo** — piso 0 de 220 golpes contra 219 no IV. A medida continua verdadeira. A
+leitura natural dela — *"o trecho explica"* — caiu numa terceira célula.
+
+**Mesmos três bichos, mesmas fichas, mesmas habilidades, mesmo trecho, duas
+réguas diferentes:**
+
+| | `Fagulha Tecida / baforada` | `Borralho Andante / baforada` |
+|---|---|---|
+| grupo CALIBRAÇÃO | **zero** escolhas | **zero** escolhas |
+| grupo ANTIGO | **35** escolhas (45 golpes, 45 no piso) | **22** escolhas (45 golpes, 45 no piso) |
+
+Do lado do bicho nada muda entre as duas linhas. O que muda é **o bando que ele
+enfrenta**. Logo a causa está do lado do HERÓI — posição, quantos estão no
+alcance, quem está adjacente. **Trecho e ficha saem da lista de candidatos.**
+
+### E isso é mais grave que o 5.1, porque é método
+
+**A IA do bicho reage ao bando.** Então a população de golpes de uma corrida não é
+só de composição variável: ela é **escolhida em função de quem está na frente**.
+Toda medida por tipo, por atacante e por habilidade é **condicional ao bando**, e
+nenhuma delas dizia isso. É um andar abaixo de "média sobre composição variável
+não é régua": lá a mistura variava, aqui **a amostra é selecionada pelo próprio
+sujeito medido**.
+
+### O pré-registro: um acertou, dois caíram
+
+1. **Acertou** — golpes por lançamento 1,83 / 2,00 / 1,87, dentro da faixa 1,5–3
+   declarada antes. Logo os "159 golpes" do Dorso são **87 lançamentos**.
+2. **Acertou na calibração e CAIU no grupo antigo** (é a célula acima).
+3. **Caiu inteira** — a previsão era o Dorso escolhendo `canto_de_areia` mais que o
+   ataque básico. Ele escolheu o **básico 115** contra **87** do feitiço. A IA não
+   prefere o feitiço de piso: ela mistura, e o básico ganha na contagem.
+
+### Um defeito na tabela, achado e consertado pelo autor dela
+
+O rótulo de tipo saía de `bh["magico"]`, gravado **dentro** do laço dos golpes. Em
+linha de ZERO golpes ele era o `false` do balde — e `false` impresso como
+"fisico" é **padrão disfarçado de medida**. `anteparo_de_bruma`, que é `tipo
+apoio` e não resolve golpe nenhum, saiu rotulada "fisico". Eram **13 linhas**
+rotuladas erradas. Agora saem **SEM TIPO**.
+
+### A próxima medida, aprovada
+
+O que no bando faz a IA escolher o feitiço de piso: **quantos alvos a área pega**
+e **se o alvo estava fora do alcance do básico**. Isso separa "escolheu por área"
+de "escolheu porque o básico não alcançava" — e são **consertos opostos**.

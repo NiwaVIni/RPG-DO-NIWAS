@@ -375,16 +375,41 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 		"scripts/previews/PortoContinuo.gd": "ferramenta de conferência, não é jogo",
 		"scenes/battle/BattleScene3D.gd": "a batalha antiga, que o jogo não abre",
 	}
+	## A GUARDA DE VACUIDADE DESTA VARREDURA, e ela faltava.
+	##
+	## Esta cobrança afirma "nenhuma tela ficou sem porta", e tela que não foi
+	## examinada não fica sem nada. Então ela vale o que a varredura alcançou — e
+	## `_arquivos_de_script` tem um `continue` quando `DirAccess.open` devolve
+	## nulo, que é o jeito do Godot dizer "não abri" sem reclamar. Pasta que não
+	## abre dá lista VAZIA, `faltando` vazia, e a cobrança VERDE sobre zero
+	## arquivos. Achado em 30/10/2026 numa varredura minha pelo padrão que o
+	## SISTEMAS descreveu em outro arquivo: expectativa que não toca o dado.
+	##
+	## As três linhas abaixo são o conserto, e a mais forte é a terceira: a LISTA
+	## DE EXCEÇÕES É O CONTROLE POSITIVO DA VARREDURA. Aqueles seis arquivos são
+	## conhecidos por terem tratador de entrada E `InputEventKey` — é por isso que
+	## estão na lista. Se a varredura não os encontrar, ela não está varrendo, e
+	## isso reprova com o nome do que faltou. Um piso chapado (`> 40`) não serviria:
+	## ele passa com a varredura meio quebrada, e limiar que incomoda é limiar que
+	## alguém afrouxa.
+	var todos := _arquivos_de_script()
+	_ok(todos.size() > 0, ">>> a varredura achou %d scripts em scripts/ e scenes/"
+		% [todos.size()])
+
 	var faltando: Array[String] = []
-	for caminho: String in _arquivos_de_script():
+	var examinadas: Array[String] = []
+	for caminho: String in todos:
 		var texto := FileAccess.get_file_as_string("res://" + caminho)
 		if texto == "":
+			## Arquivo que não leu não entra calado: ele é CONTADO como não
+			## examinado, e a linha de cima é que diz quantos eram.
 			continue
 		if not (texto.contains("func _input(") or texto.contains("func _unhandled_input(")
 				or texto.contains("func _gui_input(")):
 			continue
 		if not texto.contains("InputEventKey"):
 			continue
+		examinadas.append(caminho)
 		if fora.has(caminho):
 			continue
 		if not texto.contains("Controles.na_porta"):
@@ -392,9 +417,53 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 	_ok(faltando.is_empty(),
 		"toda tela que lê tecla chama Controles.na_porta (sem porta: %s)"
 		% ", ".join(faltando))
+	_ok(examinadas.size() > 0,
+		"a varredura examinou %d telas que leem tecla (zero aqui é varredura quebrada, não jogo sem telas)"
+		% [examinadas.size()])
+
+	## AS EXCEÇÕES SE DIVIDEM EM DUAS, e a divisão saiu de medir em 30/10/2026,
+	## não de escolher: três das seis **não eram alcançadas pela varredura**.
+	##
+	## `file_exists` conferia o DISCO e não a VARREDURA — o arquivo podia estar lá
+	## e a varredura não ter passado por ele, que é exatamente o caso em que a
+	## cobrança mente. Ao trocar por `examinadas.has(...)`, três reprovaram, e o
+	## motivo é que **o filtro já as pulava**: `NodeCanvas.gd` e
+	## `AnimacaoVitoria.gd` têm tratador de entrada e ZERO `InputEventKey`, e
+	## `PortoContinuo.gd` tem `InputEventKey` e ZERO tratador.
+	##
+	## Ou seja, eram **exceções mortas**: dispensavam da regra arquivos que a regra
+	## nunca alcançaria. Entrada morta numa lista de exceções é pior que ausente,
+	## porque documenta uma decisão que ninguém está aplicando e faz a lista
+	## parecer trabalhar mais do que trabalha.
+	##
+	## As três não saem: viram ARAME DE TROPEÇO. Cobra-se que elas continuem FORA
+	## do alcance — e no dia em que uma delas passar a ler tecla de verdade, esta
+	## linha reprova e alguém tem de decidir se ela entra pela porta ou se a
+	## dispensa é real. É a mesma troca que a cobrança do papel fez: guarda de
+	## alcance desconhecido por guarda de alcance conhecido.
+	var alcancadas := {}
 	for caminho: String in fora:
+		alcancadas[caminho] = examinadas.has(caminho)
+
+	## AS TRÊS VIVAS são o controle positivo da varredura: elas têm tratador E
+	## `InputEventKey`, então é obrigatório que a varredura as encontre.
+	for caminho: String in ["scripts/ui/TelaDeOpcoes.gd", "scripts/ui/MenuDePausa.gd",
+			"scenes/battle/BattleScene3D.gd"]:
+		_ok(bool(alcancadas.get(caminho, false)),
+			"a exceção VIVA “%s” foi alcançada pela varredura — %s" % [
+				caminho, fora.get(caminho, "")])
+
+	## AS TRÊS QUE O FILTRO NÃO ALCANÇA, com o motivo medido em cada uma.
+	for par: Array in [
+			["scripts/progression/NodeCanvas.gd", "tem tratador e nenhum InputEventKey"],
+			["scripts/tactics3d/AnimacaoVitoria.gd", "tem tratador e nenhum InputEventKey"],
+			["scripts/previews/PortoContinuo.gd", "tem InputEventKey e nenhum tratador"]]:
+		var caminho := String(par[0])
 		_ok(FileAccess.file_exists("res://" + caminho),
-			"a exceção “%s” ainda existe — %s" % [caminho, fora[caminho]])
+			"a exceção “%s” ainda existe no disco" % caminho)
+		_ok(not bool(alcancadas.get(caminho, false)),
+			"e ela continua FORA do alcance da varredura (%s) — se esta linha reprovar, ela passou a ler tecla e a dispensa precisa ser decidida de novo"
+			% [String(par[1])])
 
 
 ## Ninguém pergunta a tecla SEGURADA direto ao `Input`.

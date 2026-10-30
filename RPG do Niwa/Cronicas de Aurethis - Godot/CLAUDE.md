@@ -301,6 +301,41 @@ Trabalho liberado, em ordem:
    reportou saída 0 ao ser morto. Confira a ÚLTIMA LINHA do log e o número que
    você foi buscar; a ausência dele é a prova, não o código de saída.
 
+6. **A expectativa tem de TOCAR O DADO**, e há **duas** famílias de não tocar.
+   Todas as instâncias abaixo foram medidas em 30/10/2026, uma em cada suíte e uma
+   de cada autor.
+
+   **(a) A expectativa não lê o dado.** A cobrança do ícone conferia
+   `contains(".ico")` — que aceita qualquer caminho — e depois `file_exists` de um
+   **literal escrito no teste**, nunca o caminho que o `.cfg` declara. Não tem
+   relação com o sujeito existir: ela simplesmente julga outra coisa. Conserto:
+   **ler o valor declarado**.
+
+   **(b) O sujeito sai da população e o verde fica mais fácil.** A cobrança não
+   reprova — ela **perde o que media**, com o placar igual. É a mesma doença em
+   três escalas:
+   - **um sujeito**: ficha de papel torto sai da lista do `_do_papel`, e a
+     cobrança do rápido passa sobre **onze** em vez de doze;
+   - **um arquivo**: `_ok(not get_file_as_string(X).contains(Y))` fica verde quando
+     **X desaparece** — medido com sonda: arquivo ausente dá 0 caracteres e `not
+     contains` devolve `true`;
+   - **uma pasta**: `DirAccess.open` devolve nulo em silêncio, a lista sai vazia, e
+     "nenhum violou" é verdade sobre **zero** arquivos.
+
+   **A regra curta, que cobre o caso que ainda não aconteceu:** toda cobrança que
+   **seleciona a própria população** precisa **dizer quantos selecionou**.
+
+   E a melhor forma disso não é contar, é **nomear**: quando existe uma lista de
+   exceções, ela é o **controle positivo** da varredura — aqueles arquivos *têm* de
+   ser alcançados, e reprovar diz qual faltou. Piso chapado (`> 40`) passa com a
+   varredura meio quebrada; alvo nomeado não.
+
+   **Exceção que o filtro já pula é exceção MORTA** — dispensa da regra quem a
+   regra nunca alcançaria, e faz a lista parecer trabalhar mais do que trabalha.
+   Medido: 3 das 6 exceções da `OpcoesTests` eram assim. Não se apagam: viram
+   **arame de tropeço** (cobra-se que continuem fora do alcance), e no dia em que
+   uma passar a ler tecla, a linha reprova e a dispensa é decidida de novo.
+
 **Suíte verde não prova tela certa.** Já houve onze personagens completos que não
 apareciam em lugar nenhum, 16 árvores prontas e invisíveis, e uma prova de layout
 que aprovava telas vazias.
