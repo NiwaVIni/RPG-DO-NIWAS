@@ -591,11 +591,37 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			## proprio porque e ele o padrao de comparacao: um feitico só e
 			## escolha ruim contra o que o bicho faria sem ele.
 			var id_hab := ""
+			var basico_alcancava := false
 			if plano != null:
 				if plano.destino != u.cell:
 					## Ver `TacticsAI.mover_pela_ia`: anda E tira a Muralha.
 					TacticsAI.mover_pela_ia(b, u, plano.destino)
 					u.moved = true
+				## O BASICO ALCANCAVA ALGUEM DAQUI?
+				##
+				## Esta e a pergunta que separa os DOIS consertos opostos do item
+				## 5.1: se o bicho lanca o feitico de piso TENDO o basico ao
+				## alcance, a escolha e cega ao dano e o conserto e na decisao ou
+				## na habilidade; se ele lanca por nao alcancar ninguem, o feitico
+				## de piso e o comportamento CERTO de um bicho sem opcao e o
+				## conserto e no alcance.
+				##
+				## A CONDICAO E DO MOTOR, copiada da propria IA
+				## (`TacticsAI.gd:656`: `d >= 1 and d <= u.attack_range`), com a
+				## mesma `BattleGrid.distancia` e a partir do tile de onde ele age.
+				## Refazer a conta aqui seria proxy, e proxy ja fabricou uma
+				## assimetria publicada nesta mesma bancada.
+				##
+				## Calculado DEPOIS do passo e ANTES da acao de proposito: o passo
+				## muda de onde ele mede, e a acao mata heroi e mudaria quem esta
+				## vivo para contar.
+				for alvo_possivel: TacticalUnit in aliados:
+					if alvo_possivel == null or not alvo_possivel.is_alive():
+						continue
+					var d_ate := BattleGrid.distancia(u.cell, alvo_possivel.cell)
+					if d_ate >= 1 and d_ate <= u.attack_range:
+						basico_alcancava = true
+						break
 				if plano.acao == "habilidade" and plano.habilidade != null:
 					id_hab = plano.habilidade.id
 					golpes_saida = b.usar_habilidade(plano.habilidade, plano.alvo)
@@ -620,6 +646,8 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			if not u.is_ally and id_hab != "":
 				var bl := _balde_da_habilidade(por_habilidade, u, id_hab)
 				bl["lancamentos"] = int(bl["lancamentos"]) + 1
+				if basico_alcancava:
+					bl["com_basico"] = int(bl["com_basico"]) + 1
 			var prometido_cura := 0.0
 			var prometido_dreno := 0.0
 			for g: TacticalCombat.Golpe in golpes_saida:
@@ -854,8 +882,12 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 		## na primeira corrida desta tabela.
 		var tipo_medido := "SEM TIPO" if gol == 0 else (
 			"magico" if bh["magico"] else "fisico")
-		print("          %-40s %-8s lanc %4d | golpes %4d | piso %4d | dano/golpe %s" % [
-			chave, tipo_medido, lanc, gol, piso, media_do_golpe])
+		var com_b: int = bh["com_basico"]
+		## `c/bas` = de quantos desses lancamentos o ataque BASICO alcancava
+		## alguem. Alto num feitico de piso = escolha cega ao dano. Zero =
+		## bicho sem opcao, e ai o feitico de piso e o certo.
+		print("          %-40s %-8s lanc %4d (c/bas %4d) | golpes %4d | piso %4d | dano/golpe %s" % [
+			chave, tipo_medido, lanc, com_b, gol, piso, media_do_golpe])
 	## O e D medios, e o fator de ataque que cada fator de dano pediria.
 	var med_o := ofensa_inimigo / (n * float(cen["bichos"].size()))
 	var med_d := (defesa_heroi / (n * float(grupo.size()))) * 0.6
@@ -951,7 +983,7 @@ func _balde_da_habilidade(mapa: Dictionary, u: TacticalUnit,
 	var chave := "%s / %s" % [u.unit_name, id_hab]
 	if not mapa.has(chave):
 		mapa[chave] = {"lancamentos": 0, "golpes": 0, "dano": 0.0,
-			"no_piso": 0, "magico": false}
+			"no_piso": 0, "magico": false, "com_basico": 0}
 	var b: Dictionary = mapa[chave]
 	return b
 

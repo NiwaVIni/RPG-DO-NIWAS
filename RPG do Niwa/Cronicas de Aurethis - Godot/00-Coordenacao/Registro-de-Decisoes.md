@@ -996,3 +996,50 @@ rotuladas erradas. Agora saem **SEM TIPO**.
 O que no bando faz a IA escolher o feitiço de piso: **quantos alvos a área pega**
 e **se o alvo estava fora do alcance do básico**. Isso separa "escolheu por área"
 de "escolheu porque o básico não alcançava" — e são **consertos opostos**.
+
+
+## 30/10/2026 (fecho) — 5.1 não tem UM conserto: tem dois, com efeitos opostos
+
+A medida da escolha, do HERÓIS GIRD, respondeu a pergunta que faltava — e a
+resposta **não escolhe** entre os dois consertos. Ela diz que **os dois defeitos
+existem**, em bichos diferentes, às vezes na mesma célula.
+
+A régua é `c/bas`: de quantos lançamentos daquele feitiço o **ataque básico
+alcançava alguém** (condição do próprio motor, `TacticsAI.gd:656`).
+
+| bicho | feitiço | básico ao alcance | leitura |
+|---|---|---|---|
+| Manto de Areia | `canto_de_areia` | **0 de 30**, nos dois bandos | **CERTO.** No grupo antigo bateu 30 vezes com `c/bas` 30. Repartição perfeita: bate quando alcança, lança quando não alcança |
+| Fagulha Tecida | `baforada` | **4 de 35** | mesmo caso |
+| Dorso de Gesso | `canto_de_areia` | **55 de 87** e **47 de 60** | lançou por 1 de dano **tendo básico de 63,7 ao alcance**, 102 vezes |
+| Borralho Andante | `baforada` | **21 de 22** | o mesmo, com `vidro_quente` de 105 no repertório |
+
+**A IA não é cega ao dano em geral — ela é cega em ALGUNS bichos.** Dois da mesma
+célula do VII fazem o oposto um do outro: 21 de 22 contra 4 de 35. **Ninguém sabe
+o que separa os dois, e não se chuta.** Papel não separa (Dorso é tanque,
+Borralho comum, Manto comum, Fagulha rápido).
+
+### O espelho apareceu no ataque básico, e ninguém o esperava
+
+`Garganta de Duna`, lançadora, dá **6 golpes de piso em 12** com o soco, 4,7 de
+dano médio; `Boca de Fornalha`, **4 de 6**, 3,7. Os mágicos batendo no piso com o
+soco, pelo mesmo motivo que os físicos lançam no piso com a magia: `atk` de ficha
+mágica contra `def` de herói. **A doença é simétrica e não é "sobre magia".**
+
+### A DECISÃO DO CLIENTE, e por que ela não pode ser uma só
+
+- **Mexer no alcance** conserta o Manto e a Fagulha, e **não toca** no Dorso.
+- **Mexer na decisão da IA ou na habilidade** conserta o Dorso e o Borralho, e
+  torna o Manto **PIOR** — tiraria dele a única ação que ele tem quando não
+  alcança ninguém.
+
+Nenhum conserto proposto: continua decisão de conteúdo.
+
+### O pré-registro, com a queda declarada pelo autor
+
+A previsão 1 **caiu como escrita** e não foi arredondada a favor: o GIRD declarou
+"acima de dois terços" e deu **63%** (55 de 87). A substância ficou de pé — é
+maioria, e são 55 escolhas com alternativa de 63,7 de dano — mas **o número
+escrito antes era 66,7% e não foi alcançado**. A previsão 3 **rachou ao meio**:
+alta no Borralho (95%), baixa na Fagulha (11%) — e **é essa racha que é o
+achado**.

@@ -554,7 +554,43 @@ nenhum em campo; é uma varredura que dá para fazer e não foi feita.
 
 ## 5. Balanço: o que já se sabe que está torto
 
-### 5.1 [A] A magia do meio da campanha é fraca, e piora com investimento
+### 5.1 [A] Habilidade distribuída por família, dano pago pelo atributo da ficha
+
+> **O título anterior desta seção era "a magia do meio da campanha é fraca, e
+> piora com investimento". Ele está FALSO e foi trocado em 30/10.** A magia do
+> meio não é fraca: a lançadora do trecho IV derruba um herói em **7,1 golpes**,
+> dentro do alvo do cliente e melhor que o físico do mesmo trecho (7,5). A linha
+> fica escrita porque o número dela circulou, e retirar um título falso sem
+> dizer que ele existiu faz o próximo leitor achar que ninguém se enganou.
+
+**O QUE ESTÁ MEDIDO, em uma tela.** O resto desta seção é a cronologia, com os
+três pré-registros e o que cada um derrubou.
+
+1. **O mecanismo.** A habilidade vem da **família** e o dano é pago pelo
+   **atributo da ficha** — e a família mistura papéis opostos. `canto_de_areia`
+   (poder 0,95) na mão de uma ficha de `mat` 18 dá bruto **negativo**; sobe ao
+   `DANO_MINIMO` e entrega 1. Vale nos dois sentidos: a lançadora também **soca
+   no piso**, 6 golpes de 12.
+2. **O tamanho.** No trecho IV, **219 dos 492 golpes** de inimigo são isso — e
+   os 219 fecham, contados por outro instrumento, com os 44,5% no `DANO_MINIMO`.
+3. **Não é o trecho nem a ficha: é o bando.** Os mesmos três bichos do VII
+   lançam o feitiço de piso **zero** vezes contra um grupo e **57** contra outro.
+   A IA do bicho reage ao bando, então toda medida aqui é condicional ao grupo.
+4. **E há DOIS defeitos, não um, com consertos opostos.** `Manto_de_Areia` e
+   `Fagulha_Tecida` só lançam quando não alcançam ninguém — **estão certos**, e
+   o que custa caro neles é o alcance. `Dorso_de_Gesso` e `Borralho_Andante`
+   lançam tendo golpe de 63 a 105 ao alcance. **Consertar "a IA" sem separar os
+   dois pioraria exatamente o bicho que está certo.**
+
+**NÃO MEDIDO, e declarado como tal:** o que separa o `Borralho_Andante` (95%) da
+`Fagulha_Tecida` (11%), dois bichos da mesma célula. Papéis não separam. Fica
+para depois da decisão do cliente, porque a decisão pode tornar a pergunta
+irrelevante.
+
+**Não há conserto proposto.** Tirar a habilidade da família, dar `mat`/`atk`,
+mexer no alcance ou mexer no piso são decisões de conteúdo.
+
+---
 
 **Medido:** no meio da campanha a magia dos bichos derruba um herói em **20
 golpes**, contra o seu alvo de uns 8 — e vai a **33** com a roda de
@@ -670,6 +706,77 @@ golpe sai. Em linha de zero golpes ele ainda era o `false` inicial, e `false`
 impresso como "físico" é **padrão disfarçado de medida** — `anteparo_de_bruma`,
 que é `tipo apoio` e não resolve golpe nenhum, saiu rotulada física. Eram **13
 linhas**. Agora sai `SEM TIPO`.
+
+**TERCEIRO PRÉ-REGISTRO, 30/10, antes de rodar a medida da ESCOLHA.** A coluna
+nova é `c/bas`: de quantos lançamentos daquele feitiço o **ataque básico
+alcançava alguém**. A condição é a do motor, copiada da própria IA
+(`TacticsAI.gd:656`, `d >= 1 and d <= u.attack_range`), medida do tile de onde o
+bicho age, depois do passo e antes da ação.
+
+1. **Espero `c/bas` ALTO nos 87 lançamentos de `canto_de_areia` do
+   `Dorso_de_Gesso`** — acima de dois terços. Ou seja: ele lança o feitiço de
+   1 de dano **tendo** o básico de 63,7 ao alcance. Se for isso, a escolha é
+   cega ao dano, e o conserto é na decisão ou na habilidade — não no alcance.
+2. **Razão declarada antes do número:** a IA pontua habilidade com bônus de
+   condição e de área (`_nota_condicao`, `_nota_apoio`), e `canto_de_areia`
+   carrega `cegueira` e pega 1,8 alvos por lançamento. O meu palpite é que o
+   bônus de condição paga mais que 62 pontos de dano.
+3. **No VII espero a mesma coisa nas 57 escolhas do grupo antigo.** Se `c/bas`
+   vier alto lá também, então a diferença entre os dois bandos **não** é
+   alcance, e a pergunta anda de novo — passaria a ser o que no bando muda a
+   PONTUAÇÃO, e o candidato óbvio vira quantos alvos a área pega.
+
+**O que me derruba:** `c/bas` perto de ZERO. Aí o bicho não tinha a quem bater,
+o feitiço de piso é o comportamento **certo** de quem não tem opção, o defeito
+muda de lugar inteiro e passa a ser alcance — e, nesse caso, parte do item 5.1
+deixa de ser defeito de balanço.
+
+**Vacuidade declarada:** `c/bas` só vale sobre balde com lançamentos; linha de
+poucas escolhas não mede preferência. E a coluna não diz **por que** a IA
+preferiu — diz apenas se havia alternativa. Atribuir o motivo pede ler a
+pontuação, que é outra medida.
+
+**RESULTADO DA MEDIDA DA ESCOLHA, 30/10 — e ela NÃO escolhe entre os dois
+consertos: diz que os dois existem, em bichos diferentes.**
+
+| bicho / feitiço de piso | célula | lançamentos | com básico ao alcance |
+|---|---|---|---|
+| `Manto_de_Areia` / `canto_de_areia` | IV, os dois bandos | 30 + 30 | **0 e 0** |
+| `Fagulha_Tecida` / `baforada` | VII grupo antigo | 35 | **4 (11%)** |
+| `Dorso_de_Gesso` / `canto_de_areia` | IV, os dois bandos | 87 + 60 | **55 e 47 (63% e 78%)** |
+| `Borralho_Andante` / `baforada` | VII grupo antigo | 22 | **21 (95%)** |
+
+**As duas primeiras linhas são bichos CERTOS.** O `Manto_de_Areia` nunca tinha a
+quem bater quando lançou — e no grupo antigo ele escolheu o básico 30 vezes,
+todas com alcance. Repartição perfeita: bate quando alcança, lança quando não
+alcança. Para ele o feitiço de piso é o comportamento correto de quem não tem
+opção, e o que custa 1 de dano é o **alcance**, não a decisão.
+
+**As duas últimas são o defeito.** O `Dorso_de_Gesso` lançou 1 de dano tendo o
+próprio básico de 63,7 ao alcance **102 vezes** somando os dois bandos. O
+`Borralho_Andante` fez o mesmo em 21 de 22, com `vidro_quente` de 105 no
+repertório.
+
+**Então a IA não é cega ao dano em geral — ela é cega em alguns bichos.** Dois
+da mesma célula do VII fazem o oposto um do outro: 95% contra 11%. O que separa
+os dois **não foi medido**, e papéis não separam (tanque, comum, comum, rápido).
+
+**Consequência prática, e ela muda a decisão:** não há um conserto. Mexer no
+alcance conserta o `Manto_de_Areia` e a `Fagulha_Tecida` e não toca no
+`Dorso_de_Gesso`; mexer na decisão ou na habilidade conserta o `Dorso_de_Gesso`
+e o `Borralho_Andante` e deixa o `Manto_de_Areia` **pior**, porque lhe tiraria a
+única ação disponível quando não alcança ninguém.
+
+**O pré-registro: a previsão 1 caiu como escrita.** Eu declarei `c/bas` acima de
+dois terços para o `Dorso_de_Gesso` e deu **63%** — maioria, mas abaixo dos
+66,7% que estavam escritos. A substância ficou de pé; o número previsto, não. A
+previsão 3 rachou ao meio, e a racha é que é o achado.
+
+**E o espelho apareceu no ataque básico, o que eu não esperava:**
+`Garganta_de_Duna` / `(ataque básico)` dá **6 golpes de piso em 12** (4,7 de
+média) e `Boca_de_Fornalha` / `(ataque básico)` dá **4 em 6** (3,7). Os
+lançadores socam no piso pelo mesmo motivo que os físicos lançam no piso: o
+atributo da ficha não paga a conta que a ação cobra.
 
 ### 5.2 Estado das cobranças
 
