@@ -520,6 +520,24 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	## conta de cima muda — estes baldes sao COPIA, igual ao que a divisao
 	## por tipo ja faz com o numerador combinado.
 	var por_atacante := {}
+	## E A REPARTICAO POR HABILIDADE, que e a unica que responde ESCOLHA.
+	##
+	## A reparticao por atacante disse QUEM bate. Ela nao diz por que o Dorso
+	## de Gesso gastou 159 golpes num feitico que entrega 1 tendo ataque basico
+	## que entrega uns 64 — nem por que as duas fichas fisicas do VII, com o
+	## mesmo defeito na ficha, lancaram ZERO em 30 lutas.
+	##
+	## O QUE CONTA AQUI E O LANCAMENTO, nao o golpe. Habilidade de area rende
+	## varios golpes por lancamento, entao contar golpe e dizer "escolheu" e
+	## contar evento e chamar de volume. Os dois numeros saem, lado a lado.
+	##
+	## O lancamento conta mesmo quando NADA acerta: a escolha da IA aconteceu
+	## antes do sorteio, e habilidade escolhida que errou tudo e exatamente o
+	## caso que uma contagem por golpe apaga.
+	##
+	## A chave e atacante + habilidade porque as duas perguntas sao a mesma: a
+	## mesma habilidade na mao de duas fichas e o achado do espelho.
+	var por_habilidade := {}
 	var golpes_no_piso := 0
 	var golpes_nao_fisicos := 0
 	var turnos_perigo := 0
@@ -569,18 +587,24 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 				antes_de_cada[q] = q.hp
 			var plano := TacticsAI.decidir(b, u)
 			var golpes_saida: Array = []
+			## A ESCOLHA DESTE TURNO, por nome. O ataque basico entra com nome
+			## proprio porque e ele o padrao de comparacao: um feitico só e
+			## escolha ruim contra o que o bicho faria sem ele.
+			var id_hab := ""
 			if plano != null:
 				if plano.destino != u.cell:
 					## Ver `TacticsAI.mover_pela_ia`: anda E tira a Muralha.
 					TacticsAI.mover_pela_ia(b, u, plano.destino)
 					u.moved = true
 				if plano.acao == "habilidade" and plano.habilidade != null:
+					id_hab = plano.habilidade.id
 					golpes_saida = b.usar_habilidade(plano.habilidade, plano.alvo)
 				elif plano.acao == "atacar":
 					## `atacar` devolve UM `Golpe` e `usar_habilidade` devolve
 					## um array deles. A diferenca de forma e do motor; o Sede
 					## do Leo devolve vida pelo ataque basico, entao este caso
 					## nao pode ser ignorado.
+					id_hab = "(ataque basico)"
 					var um: TacticalCombat.Golpe = b.atacar(plano.alvo)
 					if um != null:
 						golpes_saida = [um]
@@ -591,6 +615,11 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			## dois baldes de cura ja fazem — ver `cura_remendo`/`cura_dreno`.
 			var nom_fis := 0.0
 			var nom_mag := 0.0
+			## O lancamento, contado AQUI: antes do laco dos golpes, para nao
+			## depender de nenhum acertar.
+			if not u.is_ally and id_hab != "":
+				var bl := _balde_da_habilidade(por_habilidade, u, id_hab)
+				bl["lancamentos"] = int(bl["lancamentos"]) + 1
 			var prometido_cura := 0.0
 			var prometido_dreno := 0.0
 			for g: TacticalCombat.Golpe in golpes_saida:
@@ -619,6 +648,11 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 					if g.magico != (g.elemento != Elements.FISICO):
 						trocaram_de_coluna += 1
 					var bal := _balde_do_atacante(por_atacante, u)
+					var bh := _balde_da_habilidade(por_habilidade, u, id_hab)
+					bh["golpes"] = int(bh["golpes"]) + 1
+					bh["magico"] = g.magico
+					if g.dano <= TacticalCombat.DANO_MINIMO:
+						bh["no_piso"] = int(bh["no_piso"]) + 1
 					if g.magico:
 						golpes_mag += 1
 						nom_mag += g.dano
@@ -650,6 +684,14 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 						dano_mag += (antes - depois) * nom_mag / nom
 						var bd := _balde_do_atacante(por_atacante, u)
 						var ent := antes - depois
+						## SEM PROPORCAO AQUI, e de proposito: o turno tem UMA
+						## escolha, entao o entregue do turno e inteiro dela. A
+						## reparticao por tipo precisa de proporcao porque uma
+						## habilidade so pode render golpes dos dois tipos; a
+						## reparticao por habilidade nao precisa de nenhuma.
+						if id_hab != "":
+							var bq := _balde_da_habilidade(por_habilidade, u, id_hab)
+							bq["dano"] = float(bq["dano"]) + ent
 						bd["dano_fis"] = float(bd["dano_fis"]) + ent * nom_fis / nom
 						bd["dano_mag"] = float(bd["dano_mag"]) + ent * nom_mag / nom
 			elif depois > antes:
@@ -784,6 +826,36 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 			media_vida))
 		print("            %s" % _regua_do_tipo("MAGICO", d_mag, g_mag,
 			media_vida))
+	## POR HABILIDADE: a coluna que responde ESCOLHA.
+	##
+	## `lanc` e quantas vezes a IA ESCOLHEU aquilo, e e o numero que importa:
+	## conta antes de qualquer sorteio de acerto e nao e inflado por area.
+	## `golpes` e quantos golpes sairam dali, e `golpes/lanc` acima de 1 e
+	## area. `piso` e quantos desses golpes sairam valendo `DANO_MINIMO`.
+	##
+	## Habilidade escolhida que nao acertou nada aparece com lancamentos e
+	## ZERO golpes, de proposito: e o caso que uma tabela por golpe apaga, e
+	## pode ser a resposta do contraste do VII.
+	print("        por habilidade escolhida (lanc = escolhas da IA):")
+	if por_habilidade.is_empty():
+		print("          SEM MEDIDA — nenhum bicho escolheu acao nesta celula")
+	for chave: String in _chaves_por_lancamento(por_habilidade):
+		var bh: Dictionary = por_habilidade[chave]
+		var lanc: int = bh["lancamentos"]
+		var gol: int = bh["golpes"]
+		var dn: float = bh["dano"]
+		var piso: int = bh["no_piso"]
+		var media_do_golpe := "SEM MEDIDA" if gol == 0 else "%.1f" % (dn / float(gol))
+		## O TIPO SO E MEDIDO SE ALGUM GOLPE SAIU. `magico` e gravado dentro
+		## do laco dos golpes, entao numa linha de ZERO golpes ele ainda e o
+		## `false` do balde — e `false` impresso como "fisico" e PADRAO
+		## disfarcado de medida. Foi assim que `anteparo_de_bruma`, que e
+		## `tipo apoio` e nao resolve golpe nenhum, saiu rotulada "fisico"
+		## na primeira corrida desta tabela.
+		var tipo_medido := "SEM TIPO" if gol == 0 else (
+			"magico" if bh["magico"] else "fisico")
+		print("          %-40s %-8s lanc %4d | golpes %4d | piso %4d | dano/golpe %s" % [
+			chave, tipo_medido, lanc, gol, piso, media_do_golpe])
 	## O e D medios, e o fator de ataque que cada fator de dano pediria.
 	var med_o := ofensa_inimigo / (n * float(cen["bichos"].size()))
 	var med_d := (defesa_heroi / (n * float(grupo.size()))) * 0.6
@@ -871,6 +943,19 @@ func _balde_do_atacante(mapa: Dictionary, u: TacticalUnit) -> Dictionary:
 	return b
 
 
+## O balde desta habilidade NA MAO DESTE BICHO. A chave junta os dois porque a
+## mesma habilidade em fichas de papel oposto e o proprio achado: `canto_de_areia`
+## entrega 46 na Garganta e 1 no Dorso.
+func _balde_da_habilidade(mapa: Dictionary, u: TacticalUnit,
+		id_hab: String) -> Dictionary:
+	var chave := "%s / %s" % [u.unit_name, id_hab]
+	if not mapa.has(chave):
+		mapa[chave] = {"lancamentos": 0, "golpes": 0, "dano": 0.0,
+			"no_piso": 0, "magico": false}
+	var b: Dictionary = mapa[chave]
+	return b
+
+
 ## Os nomes do maior para o menor numero de golpes MAGICOS. E ordem de
 ## LEITURA e nada mais: nenhuma conta desta bancada depende dela, e o nome
 ## da funcao diz por qual coluna ela ordena para ninguem ler a ordem como
@@ -884,6 +969,22 @@ func _nomes_por_magia(mapa: Dictionary) -> Array:
 			var bi: Dictionary = mapa[restam[i]]
 			var bm: Dictionary = mapa[restam[melhor]]
 			if int(bi["golpes_mag"]) > int(bm["golpes_mag"]):
+				melhor = i
+		saida.append(restam[melhor])
+		restam.remove_at(melhor)
+	return saida
+
+
+## As chaves do maior para o menor numero de LANCAMENTOS. Ordem de leitura.
+func _chaves_por_lancamento(mapa: Dictionary) -> Array:
+	var restam: Array = mapa.keys()
+	var saida: Array = []
+	while not restam.is_empty():
+		var melhor: int = 0
+		for i: int in range(restam.size()):
+			var bi: Dictionary = mapa[restam[i]]
+			var bm: Dictionary = mapa[restam[melhor]]
+			if int(bi["lancamentos"]) > int(bm["lancamentos"]):
 				melhor = i
 		saida.append(restam[melhor])
 		restam.remove_at(melhor)

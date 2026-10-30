@@ -599,6 +599,78 @@ golpes não é medida de nada, e isso vale contra mim também: se a coluna do
 físico de algum bicho vier com punhado de golpes, ela não serve de prova de que
 o físico dele está bem.
 
+**SEGUNDO PRÉ-REGISTRO, 30/10, escrito antes de rodar a repartição por
+HABILIDADE.** A pergunta mudou: o mecanismo do dano está medido, e o que sobrou
+em aberto é a **escolha**. Mesma doença na ficha nos dois trechos, e **219
+golpes de piso no IV contra 0 de 220 no VII**.
+
+1. **`canto_de_areia` é de área, então `golpes/lançamento` vai dar acima de 1** —
+   espero entre 1,5 e 3. Se der isso, os 159 golpes do `Dorso_de_Gesso` são uns
+   50 a 100 lançamentos, e o número que importa passa a ser esse.
+2. **No VII espero ZERO lançamentos de `baforada`** nas duas fichas físicas: a IA
+   simplesmente não escolheu.
+3. **E espero o `Dorso_de_Gesso` escolhendo `canto_de_areia` mais vezes que o
+   próprio ataque básico**, que entrega uns 64 contra o 1 do feitiço.
+
+**O que derruba a 2, e muda a pergunta inteira:** `baforada` aparecer com
+**lançamentos acima de zero e zero golpes**. Aí a IA escolheu e o feitiço não
+pegou ninguém — problema de área e alvo, não de escolha — e a próxima medida
+deixa de ser a regra de decisão e passa a ser o alcance. O instrumento separa os
+dois casos de propósito, porque uma tabela contada por golpe os confunde: as
+duas sairiam como linha ausente.
+
+**Vacuidade declarada:** balde com poucos lançamentos não mede preferência
+nenhuma. Lançamento é contado antes de qualquer sorteio de acerto, e é por isso
+que ele serve: a escolha da IA aconteceu antes.
+
+**RESULTADO, 30/10 — e ele derruba a moldura, não só a previsão.** Corrida
+`_prova_pesos.gd --grupo-de seco`, 584 linhas, zero erro de execução.
+
+| célula | bicho / habilidade | escolhas | golpes | no piso | dano/golpe |
+|---|---|---|---|---|---|
+| IV calibração | `Dorso_de_Gesso` / `(ataque básico)` | **115** | 94 | 0 | 63,7 |
+| IV calibração | `Dorso_de_Gesso` / `canto_de_areia` | 87 | 159 | **159** | **1,0** |
+| IV calibração | `Manto_de_Areia` / `canto_de_areia` | 30 | 60 | **60** | **1,0** |
+| IV calibração | `Garganta_de_Duna` / `canto_de_areia` | 30 | 56 | 0 | 64,0 |
+| VII calibração | `Fagulha_Tecida` / `baforada` | **0** | — | — | — |
+| VII calibração | `Borralho_Andante` / `baforada` | **0** | — | — | — |
+| VII grupo antigo | `Fagulha_Tecida` / `baforada` | **35** | 45 | **45** | **1,0** |
+| VII grupo antigo | `Borralho_Andante` / `baforada` | **22** | 45 | **45** | **1,0** |
+
+**Não é o trecho e não é a ficha: é o GRUPO.** As quatro últimas linhas são os
+mesmos três bichos, as mesmas fichas, as mesmas habilidades, o mesmo trecho. Só
+o bando mudou — e o feitiço de piso passou de **zero escolhas** a **57**. Do lado
+do inimigo nada varia, então a causa está do lado do herói.
+
+Isso **não** desmente o número que foi ao cliente: "219 golpes de piso no IV
+contra 0 de 220 no VII" continua verdadeiro, e as duas células eram de
+calibração. O que morreu foi a leitura natural dele — *o trecho explica*.
+
+**O pré-registro: uma acertou, duas caíram.** Golpes por lançamento deu 1,83 /
+2,00 / 1,87, dentro da faixa prevista de 1,5 a 3 — logo os 159 golpes do Dorso
+são **87 escolhas**, e lançamento é que é a grandeza da escolha. A segunda
+acertou na calibração e caiu no grupo antigo. **A terceira caiu inteira:** eu
+previ o Dorso preferindo o feitiço ao próprio ataque básico, e ele escolheu o
+básico **115 vezes contra 87**. A IA não prefere o feitiço de piso; ela mistura.
+
+**A consequência de método é maior que o item.** A IA do bicho **reage ao
+bando**, então a população de golpes não é apenas de composição variável: ela é
+**selecionada pelo próprio sujeito medido**. Toda medida por tipo, por atacante e
+por habilidade é condicional ao bando, e nenhuma delas dizia isso.
+
+**A próxima medida separa dois consertos opostos**, e é por isso que ela vale:
+*escolheu porque a área pega mais de um* pede mexer na área ou no alvo;
+*escolheu porque o básico não alcançava* pede mexer no alcance — e nesse caso o
+feitiço de piso é o comportamento **certo** de um bicho sem opção, e o defeito
+muda de lugar.
+
+**Um defeito do próprio instrumento, achado na primeira corrida desta tabela e
+já consertado:** o rótulo de tipo saía do balde, que só é gravado quando um
+golpe sai. Em linha de zero golpes ele ainda era o `false` inicial, e `false`
+impresso como "físico" é **padrão disfarçado de medida** — `anteparo_de_bruma`,
+que é `tipo apoio` e não resolve golpe nenhum, saiu rotulada física. Eram **13
+linhas**. Agora sai `SEM TIPO`.
+
 ### 5.2 Estado das cobranças
 
 **Corrida de fechamento de 29/10, árvore parada: 1.986 cobranças, 4 falhas.**

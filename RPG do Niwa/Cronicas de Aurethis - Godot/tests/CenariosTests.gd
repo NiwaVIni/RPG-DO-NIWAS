@@ -2581,8 +2581,73 @@ func _teste_o_pacote_nao_leva_o_que_nao_deve() -> void:
 			linha_icone = l2.strip_edges()
 	_ok(linha_icone.contains(".ico"),
 		"o .exe tem icone proprio (%s)" % [linha_icone if linha_icone != "" else "sem linha"])
-	_ok(FileAccess.file_exists("res://art/marca/icone.ico"),
-		"e o arquivo do icone existe no disco")
+	## A EXPECTATIVA TEM DE TOCAR O DADO.
+	##
+	## Até 30/10/2026 esta linha era `file_exists("res://art/marca/icone.ico")`:
+	## ela testava um LITERAL MEU e nunca olhava para o caminho que o preset
+	## declara. A linha de cima, por sua vez, aceita qualquer coisa terminada em
+	## ".ico". Então caminho danificado — byte de controle comido por ferramenta,
+	## letra trocada, pasta renomeada — passava VERDE NAS DUAS, e o `.exe` sairia
+	## sem ícone com a suíte limpa.
+	##
+	## É a mesma doença da expectativa que atravessa a função sob cobrança, na
+	## forma "expectativa que nunca chega perto do dado". Agora o caminho é LIDO
+	## da linha e é ELE que tem de existir.
+	var caminho_icone := ""
+	if linha_icone.contains("="):
+		var cru := linha_icone.split("=", true, 1)[1].strip_edges()
+		caminho_icone = cru.trim_prefix(char(34)).trim_suffix(char(34))
+	## DOIS DEFEITOS NÃO SAEM PELA MESMA VERMELHA.
+	##
+	## A primeira versão desta emenda era uma linha só, com `ends_with(".ico")
+	## and file_exists(...)`. Dois defeitos diferentes acendiam a mesma mensagem:
+	## "o preset não declara ícone nenhum" e "o ícone declarado sumiu do disco"
+	## pedem consertos opostos — um se conserta no `.cfg`, o outro no disco — e
+	## quem lesse a vermelha não saberia qual dos dois tinha acontecido.
+	## Separadas, cada uma diz o seu nome.
+	var tem_declaracao := caminho_icone.ends_with(".ico")
+	_ok(tem_declaracao, "o preset declara um caminho de icone .ico (%s)"
+		% [caminho_icone if caminho_icone != "" else "NENHUM declarado"])
+	_ok(tem_declaracao and FileAccess.file_exists(caminho_icone),
+		"o icone DECLARADO existe no disco (%s)"
+			% [caminho_icone if caminho_icone != "" else "NENHUM declarado"])
+
+	## DANO DE BYTE NÃO APARECE NA LEITURA, E AS DUAS RÉGUAS ÓBVIAS SÃO CEGAS.
+	##
+	## 30/10/2026, no setor do Diretor: uma barra invertida comida por heredoc
+	## virou o byte BEL (0x07) dentro de um `.bat`. Os dois verificadores dele
+	## passaram — `grep -P '[^\x00-\x7F]'` devolveu 0 e o `file` disse "ASCII
+	## text" — porque **BEL ESTÁ no ASCII**. Procurar não-ASCII acha mojibake e
+	## não acha dano de byte.
+	##
+	## A régua certa conta byte de CONTROLE fora de TAB, LF e CR. Verificada com
+	## controle negativo antes de entrar aqui: num arquivo escrito de propósito
+	## com BEL, a régua de não-ASCII devolve 0 e esta devolve 1.
+	##
+	## Por que isto é cobrança de PACOTE e não de estilo: um byte invisível
+	## dentro de um caminho do `exclude_filter` faz aquela linha deixar de casar
+	## EM SILÊNCIO, e o que ela protegia entra no pacote. A pasta de fotos de
+	## pessoas reais é protegida por uma linha dessas.
+	##
+	## E UMA NOTA PARA QUEM FOR SIMPLIFICAR ESTE TESTE DEPOIS: as quatro
+	## cobranças que SOLETRAM a string — a pasta de fotos e os quatro itens do
+	## `include_filter` — continuam protegidas contra dano de byte pela FORMA
+	## delas, porque um byte no meio da string faz o `contains` falhar. Isso é
+	## acidente feliz e não projeto. Trocar aquelas por uma conferência
+	## genérica ("tem alguma pasta excluída?") perde essa proteção sem que nada
+	## fique vermelho.
+	var bytes := FileAccess.get_file_as_bytes("res://export_presets.cfg")
+	var controle := 0
+	for b: int in bytes:
+		if b == 127 or (b < 32 and b != 9 and b != 10 and b != 13):
+			controle += 1
+	_ok(controle == 0,
+		"o export_presets.cfg nao tem byte de controle (%d achados em %d bytes)"
+			% [controle, bytes.size()])
+	## Guarda de vacuidade, e não é decoração: se o arquivo não abrir, o laço não
+	## roda, `controle` fica 0 e a linha de cima passa VERDE SOBRE NADA.
+	_ok(bytes.size() > 0,
+		"o export_presets.cfg foi lido em bytes (%d)" % bytes.size())
 
 	## A IDENTIDADE DO EXECUTAVEL, que ate 29/10/2026 era toda vazia.
 	##

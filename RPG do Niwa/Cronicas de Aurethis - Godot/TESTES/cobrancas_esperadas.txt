@@ -6,7 +6,8 @@ rem Fechamento de 29/10/2026, arvore parada, as OITO rodadas por CENA
 rem (res://tests/<X>.tscn) e nao por --script: rodar por --script nao executa
 rem suite nenhuma e devolve SILENCIO, que e indistinguivel de verde.
 rem
-rem 1998 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10, e 1986 mais cedo hoje.
+rem 2010 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10; hoje passaram por 1986,
+rem 1998 e agora 2010, e so esta ultima saiu de corrida COMPLETAMENTE limpa.
 rem
 rem ESTA MARCA FOI RODADA TRES VEZES, e a TERCEIRA e a que vale. A primeira
 rem fechou em 1984; depois dela uma cobranca-andaime foi apagada (a que
@@ -60,41 +61,55 @@ rem     linha cada, documento contra dado;
 rem   CenariosTests, BalancoTests e InvocacoesTests continuam com as mesmas
 rem     vermelhas de antes, nem uma a mais.
 rem
-rem E HOUVE UMA QUARTA CORRIDA, que e esta, e ela e a marca. O cliente pediu o
-rem commit, e commit tem de levar marca que bate com a arvore que ele grava: a
-rem BalancoTests subiu de 168 para 180 com uma ancora nova - o documento conta
-rem as fichas que a pasta tem - e deixar 168 escrito seria gravar uma marca que
-rem o proprio .bat ja contradiz na primeira corrida de quem clonar.
+rem FORAM CINCO CORRIDAS HOJE E ESTA E A PRIMEIRA EM QUE AS DUAS FOTOS DE MTIME
+rem SAIRAM IDENTICAS. As outras quatro estao contadas acima e abaixo porque a
+rem diferenca entre elas e o metodo e nao o numero:
+rem   1a) 1984. Andaime trocado depois dela.
+rem   2a) 1986, e NAO VALEU: atravessou a reposicao de um arquivo. As oito suites
+rem       rodam em serie, entao nao viram a mesma arvore. Total certo nao e prova.
+rem   3a) 1986 com fotos identicas - valia, e era a marca ate o commit.
+rem   4a) 1998, com UM arquivo mexido no meio (scripts/previews/_censo_mat_mdf.gd,
+rem       consertado por outro setor). Eu a gravei assim mesmo e escrevi por que:
+rem       aquele arquivo estava fora do commit e suite nenhuma o carrega. Era o
+rem       motivo da regra contra a letra dela, e continua defensavel - mas era uma
+rem       excecao argumentada, e esta nao precisa de argumento.
+rem   5a) 2010, ESTA, com os tres setores congelados por pedido explicito e as duas
+rem       fotos de mtime BATENDO byte a byte. Nenhuma excecao a declarar.
 rem
-rem O QUE SE MEXEU DURANTE ESTA CORRIDA, dito por inteiro porque a regra e minha
-rem e ela pede exatamente isto: UM arquivo, e nao zero -
-rem   > 1793374453.4898991000 scripts/previews/_censo_mat_mdf.gd
-rem Nao e caso igual ao da segunda corrida, e a diferenca nao e de grau: aquele
-rem arquivo esta FORA do commit, e NENHUMA suite o carrega. Conferido por
-rem varredura, nao suposto: a unica mencao a ele em tests/, scripts/, scenes/ e
-rem tools/ e um COMENTARIO em tools/CensoDaCamada.gd:13. Bancada de
-rem scripts/previews/ nao e carregada por suite nenhuma; ela se roda a mao.
+rem O QUE MUDOU EM CADA TOTAL DESDE A 3a, e nenhum caiu:
+rem   CenariosTests 719 -> 724, mais cinco: a cobranca de papel ESCRITO que nao
+rem     existe em PAPEIS (lendo `ed.papel` cru e nunca por `papel_de`, que e a
+rem     funcao que engole o valor torto), a guarda de vacuidade dela, a de byte de
+rem     controle no export_presets.cfg com a guarda dela, e o icone - que virou
+rem     DUAS porque "o caminho declarado nao existe" e "nao e .ico" pedem
+rem     consertos opostos e nao podem sair pela mesma vermelha;
+rem   TacticsTests 535 -> 537, mais duas: as duas cobrancas negativas ganharam
+rem     guarda de existencia SEPARADA. Antes, `_ok(not texto.contains(X))` ficava
+rem     VERDE quando o arquivo desaparecia, porque texto vazio nao contem nada -
+rem     a afirmacao era verdadeira nos DOIS estados, que e a definicao de cobranca
+rem     que nao cobra;
+rem   BalancoTests 168 -> 180, mais doze: o documento tem de dizer o numero de
+rem     fichas que a pasta tem, ancorado por ASSUNTO DA LINHA e recortado por nome
+rem     de arquivo, para as tres mencoes historicas a "60 fichas" ficarem de pe;
+rem   OpcoesTests 67 -> 72, mais cinco: guarda de vacuidade da varredura (pasta que
+rem     nao abre dava lista vazia e a cobranca passava sobre ZERO arquivos), e as
+rem     seis excecoes repartidas entre VIVAS - que a varredura tem de alcancar, e
+rem     servem de controle positivo dela - e tres MORTAS, que o filtro ja pulava e
+rem     viraram arame de tropeco.
 rem
-rem Entao a regra "as duas fotos saem identicas" se aplica pelo MOTIVO dela e
-rem nao pela letra: o que ela protege e a suite nao ter visto duas arvores
-rem diferentes. Arquivo que nenhuma suite le nao e arvore que a suite viu.
-rem Aplicar a letra aqui e recusar a marca seria o nome da regra vencendo a
-rem regra - e esconder, atras de um formalismo, que a marca que ficaria no lugar
-rem (168) e a que esta errada.
+rem AS QUATRO QUE REPROVAM continuam as mesmas, nem uma a mais, todas declaradas:
+rem   pergunta ao cliente (2): as invocacoes 16 contra 17, esperando ele dizer se o
+rem     degrau do Lucca se desenha como a referencia;
+rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa,
+rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 1 chefe sem lugar
+rem     nenhum, o Grahl (nv 8), porque as duas primeiras regioes do jogo nao tem
+rem     masmorra e chefe so se coloca a mao dentro de uma.
 rem
-rem Conferido no .bat em vez de suposto (TESTES/TESTAR.bat:553): ele imprime
-rem ATENCAO so quando o total CAI (`$n -lt $v`), e numa SUBIDA imprime a nota
-rem calma "(subiu de X para Y - cobranca nova. A marca se atualiza no
-rem fechamento.)".
-rem
-rem A PROXIMA a mexer e a CenariosTests: o SISTEMAS vai escrever a cobranca de
-rem papel escrito e torto assim que a arvore voltar. Ela SOBE, nao cai.
-rem
-CenariosTests=719
-TacticsTests=535
+CenariosTests=724
+TacticsTests=537
 ProgressionTests=384
 BalancoTests=180
 Tests=37
 InvocacoesTests=54
 AnimacoesTests=22
-OpcoesTests=67
+OpcoesTests=72

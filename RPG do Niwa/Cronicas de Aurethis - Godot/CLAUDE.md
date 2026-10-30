@@ -325,6 +325,26 @@ Trabalho liberado, em ordem:
    **A regra curta, que cobre o caso que ainda não aconteceu:** toda cobrança que
    **seleciona a própria população** precisa **dizer quantos selecionou**.
 
+   **E o conserto são DUAS cobranças, não uma guarda.** "O arquivo sumiu" e "o
+   texto proibido voltou" pedem consertos diferentes, então não podem sair pela
+   mesma vermelha — uma linha que cobre as duas é correta e **não é acionável**.
+   Mesma coisa no `.cfg`: "o caminho declarado não existe" não é "o ícone não é
+   `.ico`".
+
+   **O teste de uma cobrança suspeita, na forma operacional:** *em que estado do
+   mundo esta linha ficaria VERMELHA?* Se não houver estado nenhum, ela não cobra.
+   E o caso do arquivo ausente é o **limite** dessa pergunta: havia estado, só que
+   era o estado em que **o sujeito não existe** — e esse é o que ninguém imagina ao
+   escrever. Mesma pergunta, de outro lado: *a afirmação é verdadeira nos DOIS
+   estados?* A versão antiga de `TacticsTests:1519` era verde com o arquivo real de
+   152.979 bytes **e** verde com o arquivo ausente de 0 — e afirmação verdadeira
+   nos dois estados é a definição de cobrança que não cobra nada. É a regra da
+   classe no sufixo da mensagem, aplicada ao **predicado** em vez de ao texto.
+
+   **E confira que a guarda mede o arquivo que você pensa:** faça a guarda
+   imprimir o tamanho e confronte com uma leitura por outro caminho. Dois
+   instrumentos dando o mesmo número (152.979 nos dois) é o que prova o alvo.
+
    E a melhor forma disso não é contar, é **nomear**: quando existe uma lista de
    exceções, ela é o **controle positivo** da varredura — aqueles arquivos *têm* de
    ser alcançados, e reprovar diz qual faltou. Piso chapado (`> 40`) passa com a

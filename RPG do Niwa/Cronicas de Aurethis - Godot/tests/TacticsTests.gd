@@ -1516,8 +1516,21 @@ func _teste_identidades() -> void:
 	## A mira da CENA não passa por nenhuma função que este arquivo chame: ela lia
 	## `Inventory.como_habilidade` direto, com o alcance cru do catálogo. Então se
 	## cobra o texto, igual à ligação das invocações.
-	_ok(not FileAccess.get_file_as_string("res://scenes/tactics/TacticsScene.gd").contains(
-			"Inventory.como_habilidade("),
+	## GUARDA DE EXISTENCIA ANTES DA NEGATIVA, e a razao e medida: caminho que
+	## nao existe faz `get_file_as_string` devolver texto VAZIO (medido: 0 bytes,
+	## erro 7), vazio nao contem nada, e `not` disso e VERDADEIRO. Sem esta
+	## linha a cobranca passa verde com o sujeito INEXISTENTE — e passa com mais
+	## forca do que quando ele existe, porque nao sobra o que contradizer.
+	##
+	## A afirmacao de baixo e impressa nos dois estados, entao ela tem de ser
+	## verdadeira nos dois: a de existencia e separada de proposito, para a
+	## vermelha dizer QUAL das duas coisas falhou.
+	var fonte_da_cena := FileAccess.get_file_as_string(
+		"res://scenes/tactics/TacticsScene.gd")
+	_ok(not fonte_da_cena.is_empty(),
+		"a cena da batalha existe e tem texto (%d bytes) — sem isto a cobranca de baixo passa vazia" % [
+			fonte_da_cena.length()])
+	_ok(not fonte_da_cena.contains("Inventory.como_habilidade("),
 		"e a cena monta o item pela batalha (item_de), para o traço valer na mira")
 
 	print("
@@ -3353,7 +3366,13 @@ func _teste_efeito_diz_o_que_a_habilidade_faz() -> void:
 		"custo_mp": 5.0, "alcance_max": 2})
 	_ok(not com_elemento.resumo().contains(Elements.nome(Elements.LUZ)),
 		"o resumo da caixa nao mostra o elemento (%s)" % com_elemento.resumo())
-	_ok(not FileAccess.get_file_as_string("res://scripts/tactics3d/StatusPanel.gd").contains('"Elemento"'),
+	## Mesma guarda, mesma razao: ver a nota da cobranca da TacticsScene.
+	var fonte_do_painel := FileAccess.get_file_as_string(
+		"res://scripts/tactics3d/StatusPanel.gd")
+	_ok(not fonte_do_painel.is_empty(),
+		"o painel de ficha existe e tem texto (%d bytes) — sem isto a cobranca de baixo passa vazia" % [
+			fonte_do_painel.length()])
+	_ok(not fonte_do_painel.contains('"Elemento"'),
 		"e a ficha nao tem mais a linha Elemento")
 
 
