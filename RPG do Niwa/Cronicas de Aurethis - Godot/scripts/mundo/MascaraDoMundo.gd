@@ -234,6 +234,21 @@ const SUFIXO_DA_CAMADA := "_caminho.png"
 ## PROXIMA desta tabela. A tolerancia passa a ser metade da distancia entre
 ## centros vizinhos — no pior caso +-22 —, e um byte de erro nao muda de classe.
 ##
+## OS NOMES `mar` E `rio` SAO HERANCA DO PRIMEIRO MAPA, e mentem hoje.
+##
+##   `mar` quer dizer FECHADO QUE ENCOSTA NA BORDA do mapa;
+##   `rio` quer dizer FECHADO QUE NAO ENCOSTA na borda.
+##
+## A regra que separa os dois e "encosta na borda", e ela foi escrita quando o
+## unico mapa era de agua. Hoje ela rotula LAVA no Veu Rubro e CANION DE ROCHA
+## no Ambar. O comportamento esta certo — os dois fecham — e a CONTABILIDADE e
+## que esta errada.
+##
+## Os identificadores NAO foram trocados de proposito: isso mexeria em save e
+## em camada ja gravada. Esta nota existe porque, sem ela, alguem que pedir
+## "atravessar lava de barco" vai ler `mar` e implementar a coisa errada pela
+## razao certa.
+##
 ##   tom    classe       anda?   o que e
 ##   ----   ----------   -----   ------------------------------------------
 ##     0    MAR          nao     mar, canion, lava — o que sempre fechou

@@ -54,6 +54,7 @@ var _tres_na_pasta := 0
 func _ready() -> void:
 	_carregar()
 	_teste_toda_ficha_tem_papel()
+	_teste_o_documento_conta_as_fichas_certas()
 	_teste_recompensa_bate_com_a_formula()
 	_teste_ninguem_e_invulneravel()
 	_teste_faixa_de_cada_papel()
@@ -190,6 +191,77 @@ func _teste_toda_ficha_tem_papel() -> void:
 			vazios.append(papel)
 	_ok(vazios.is_empty(), "os oito papéis têm ao menos um representante%s" % (
 		"" if vazios.is_empty() else " — faltam: " + ", ".join(vazios)))
+
+
+func _teste_o_documento_conta_as_fichas_certas() -> void:
+	print("\n[o documento conta as fichas que existem]")
+	## A ÂNCORA DO TEXTO QUE O CLIENTE LÊ, e ela existe porque o número andou
+	## sozinho de 60 para 83 sem nada reprovar.
+	##
+	## A guarda de vacuidade lá em cima compara `_fichas` com a PASTA, e por isso
+	## nunca envelhece — mas também nunca olha para fora do código. Em 30/10/2026
+	## o `README.md`, o `STATUS.md` em três linhas e o `Glossario.md` diziam 60
+	## fichas e "50 comuns + 10 chefes", e a pasta tinha 83 com doze mini-chefes.
+	## Foram vinte e três bichos acrescentados em semanas diferentes sem que nada
+	## obrigasse quem acrescentou a tocar no texto. O `STATUS.md` chegou a
+	## discordar de si mesmo: uma QUARTA linha dele já dizia "40 das 83 fichas".
+	##
+	## ## As três formas que esta cobrança NÃO tem, cada uma descartada por medida
+	##
+	## **Varrer todo "N fichas" dos documentos** reprovaria o certo. Medido: o
+	## `STATUS.md` fala de "5 das 8 fichas dos cenários", "6 fichas (trecho VI)" e
+	## "15 bichos" — recortes legítimos. Vermelha que grita no caso certo é
+	## vermelha que alguém afrouxa.
+	##
+	## **Exigir só que o arquivo contenha o número** passa de leve: um `83` em
+	## qualquer parágrafo deixaria a linha errada de pé com o `60` nela.
+	##
+	## **Fixar a frase inteira** — a primeira versão desta cobrança, escrita hoje
+	## mesmo — pune o conserto: reescrever a prosa sem mexer no número fica
+	## vermelho, e vermelho de redação ensina a desligar. A ressalva é do SISTEMAS,
+	## e é procedente.
+	##
+	## O que sobra é ancorar por ASSUNTO DA LINHA: o pedaço estável que diz do que
+	## a frase trata tem de existir, e a linha onde ele mora tem de carregar o
+	## número da pasta. A prosa em volta fica livre; o número, não. E o recorte é
+	## por NOME DE ARQUIVO, que é o que mantém de fora as três menções históricas
+	## preservadas de propósito: as "60 fichas antigas" que o `AfinarBestiario`
+	## regravou (comentário desta própria suíte), as "39 das 60 fichas velhas" do
+	## `BESTIARIO_15_A_24.md` e o item fechado do `Backlog.md`. Medida de estado
+	## passado não envelhece, e reescrevê-la apagaria o registro de uma rodada que
+	## aconteceu.
+	var contratos := [
+		["res://README.md", "Bestiário de"],
+		["res://STATUS.md", "fichas em `data/enemies/`"],
+		["res://STATUS.md", "fichas de bicho"],
+		["res://00-Coordenacao/Glossario.md", "lado a lado"],
+	]
+	var quantas := str(_tres_na_pasta)
+	for c: Array in contratos:
+		var caminho := String(c[0])
+		var assunto := String(c[1])
+		var texto := FileAccess.get_file_as_string(caminho)
+		## Documento que não abriu não é documento que concorda, e assunto que
+		## sumiu não é assunto que confere. Sem estas duas linhas, apagar o README
+		## — ou reescrever a frase até o assunto desaparecer — deixaria a cobrança
+		## VERDE: texto que não existe não contém número errado nenhum.
+		_ok(not texto.is_empty(), "%s abriu para ser conferido" % caminho)
+		var achadas: Array[String] = []
+		for linha: String in texto.split("\n"):
+			if linha.contains(assunto):
+				achadas.append(linha.strip_edges())
+		_ok(achadas.size() == 1, "%s tem UMA linha sobre \"%s\" (achei %d)" % [
+			caminho, assunto, achadas.size()])
+		if achadas.size() != 1:
+			continue
+		## E A LINHA DIZ O NÚMERO DA PASTA. A vermelha imprime a linha inteira
+		## porque dizer só "o número está errado" deixa quem lê a dois greps de
+		## saber qual número está lá — e essa distância é o que faz um leitor
+		## apressado consertar o lado errado da âncora: trocar o número do teste é
+		## mais fácil que contar a pasta.
+		_ok(achadas[0].contains(quantas),
+			"%s diz %s na linha sobre \"%s\" — a linha é: %s" % [
+				caminho, quantas, assunto, achadas[0]])
 
 
 func _teste_recompensa_bate_com_a_formula() -> void:

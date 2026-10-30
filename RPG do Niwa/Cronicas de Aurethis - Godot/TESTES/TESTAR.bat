@@ -53,8 +53,11 @@ echo    [21] Tela de titulo: a arte do cliente, e o menu que nao mente
 echo    [22] Masmorras: o bicho certo para o trecho, escolta inclusive
 echo    [23] Interiores: a sala diz o OFICIO, e nao so tem a peca
 echo.
+echo    O QUE MUDOU NA RODADA DE 29/10
+echo    [24] Opcoes, pausa e saida: teclas, volume e resolucao
+echo.
 echo    CONFERENCIA
-echo    [13] As sete suites de teste                      (~15 min)
+echo    [13] As oito suites de teste                      (~15 min)
 echo    [14] Medida da caminhada: todos andando a 60 fps   (~2 min)
 echo.
 echo    [0]  Sair
@@ -85,6 +88,7 @@ if "%OP%"=="17" goto DESGASTE
 if "%OP%"=="18" goto PERNA_MUNDO
 if "%OP%"=="19" goto SOMBRA
 if "%OP%"=="20" goto BAU
+if "%OP%"=="24" goto OPCOES
 if "%OP%"=="0" exit /b 0
 goto MENU
 
@@ -423,6 +427,43 @@ pause
 goto MENU
 
 rem ---------------------------------------------------------------------------
+:OPCOES
+cls
+echo.
+echo   OPCOES, PAUSA E SAIDA (29/10). Tres coisas que o jogo nao tinha.
+echo.
+echo   ANTES DESTA RODADA, medido: o jogo so tinha UM lugar que o fechava (a
+echo   opcao Sair do titulo), nenhum ajuste de volume, nenhuma tela cheia, e
+echo   nenhuma forma de sair de uma batalha comecada. Esc em combate cancelava
+echo   a selecao e mais nada.
+echo.
+echo   O QUE CONFERIR, na ordem
+echo   - no TITULO entrou "OPCOES", entre "NOVO JOGO" e "SAIR". Abra;
+echo   - VIDEO: as setas para o lado trocam a resolucao, e "Tela cheia" alterna
+echo     com Enter. A escolha fica gravada: feche o jogo e abra de novo;
+echo   - SOM: tres barras, Geral, Musica e Efeitos. A de Musica diz "sem musica
+echo     ainda" porque nao ha musica ainda - os canais existem e esperam voce;
+echo   - CONTROLES: escolha uma linha, aperte Enter, e aperte a tecla nova. Ela
+echo     vale na hora, em TODA tela. Esc desiste da troca;
+echo   - tente por em "Cima" a unica tecla que sobrou em "Voltar": ele RECUSA e
+echo     diz por que, em vez de deixar voce sem como voltar;
+echo   - "Restaurar o padrao" devolve tudo, inclusive as teclas;
+echo   - no jogo, aperte F10 (ou Start no controle): abre a PAUSA, e o mundo
+echo     para de verdade. Continuar, Opcoes, Voltar ao titulo, Sair do jogo;
+echo   - dentro de uma batalha, Esc sem nada selecionado tambem abre a pausa;
+echo   - "Voltar ao titulo" e "Sair do jogo" GRAVAM a partida antes de sair.
+echo.
+echo   O QUE AINDA NAO E VERDADE
+echo   - nao ha som para ouvir: so os canais e o volume;
+echo   - o controle foi escrito e NAO foi medido - nao ha controle na maquina
+echo     onde isto foi feito. Se o seu nao responder, e defeito e eu quero saber;
+echo   - o manche analogico nao esta mapeado de proposito. O direcional, sim.
+echo.
+pause
+"%GODOT%" --path .
+goto MENU
+
+rem ---------------------------------------------------------------------------
 :TITULO
 cls
 echo.
@@ -437,8 +478,8 @@ echo   - SEM partida salva: aparecem so "NOVO JOGO" e "SAIR". CONTINUAR nao
 echo     aparece, nem apagado. A maquete mostrava CONTINUAR sempre - e essa e
 echo     a mentira que a gente tirou da tela na rodada passada;
 echo   - COM partida salva: "CONTINUAR" entra na frente e ja vem escolhido;
-echo   - "OPCOES" nao entrou DE PROPOSITO: a tela de opcoes ainda nao existe,
-echo     e botao que nao leva a lugar nenhum e o mesmo defeito do avesso.
+echo   - "OPCOES" ENTROU em 29/10, entre NOVO JOGO e SAIR: a tela de opcoes
+echo     passou a existir, e so por isso o botao entrou. Ver o item [24].
 echo.
 pause
 "%GODOT%" --path .
@@ -505,7 +546,7 @@ echo   saida canalizada a queda levava o buffer junto, e a suite aparecia em
 echo   BRANCO no menu - parecendo sumida, estando verde. Por isso cada uma
 echo   tambem vem CONTADA: conta o que chegou ao arquivo antes da queda.
 echo.
-for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests) do (
+for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests OpcoesTests) do (
   echo   ---------------- %%S ----------------
   "%GODOT%" --headless --path . res://tests/%%S.tscn > "%TEMP%\aurethis_%%S.txt" 2>&1
   findstr /C:"passou," /C:"FALHA" "%TEMP%\aurethis_%%S.txt"

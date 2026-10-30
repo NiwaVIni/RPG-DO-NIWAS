@@ -2,30 +2,99 @@ rem Marca do ultimo FECHAMENTO, escrita pelo diretor. O TESTAR.bat compara
 rem com ela e grita quando um total CAI: total que cai com zero falhas nao e
 rem teste a menos, e arquivo que nao compila levando o bloco inteiro junto.
 rem
-rem Fechamento de 28/10/2026, arvore parada com os DOIS setores fora, as sete
-rem rodadas por CENA (res://tests/<X>.tscn) e nao por --script: rodar por
-rem --script nao executa suite nenhuma e devolve SILENCIO, que e
-rem indistinguivel de verde.
+rem Fechamento de 29/10/2026, arvore parada, as OITO rodadas por CENA
+rem (res://tests/<X>.tscn) e nao por --script: rodar por --script nao executa
+rem suite nenhuma e devolve SILENCIO, que e indistinguivel de verde.
 rem
-rem 1690 cobrancas, 5 falhas, e as CINCO sao declaradas, com a classe escrita
-rem na propria mensagem (no SUFIXO, nunca na afirmacao - afirmacao de cobranca
-rem e impressa nos dois estados e tem de ser verdadeira nos dois):
-rem   pergunta ao cliente (3): as condicoes 7 contra 14; as invocacoes 16
-rem     contra 17, em duas linhas;
+rem 1998 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10, e 1986 mais cedo hoje.
+rem
+rem ESTA MARCA FOI RODADA TRES VEZES, e a TERCEIRA e a que vale. A primeira
+rem fechou em 1984; depois dela uma cobranca-andaime foi apagada (a que
+rem vigiava as sete vilas sem campo, que chegou a data de morte escrita
+rem dentro dela quando as sete ganharam campo) e DUAS entraram no lugar: a
+rem propriedade sem lista de excecao - toda regiao tem campo - e a ancora
+rem mundo->ORDEM reposta, que tinha caido hoje numa reescrita de trecho e
+rem so foi notada porque alguem foi apagar a vizinha e nao a achou.
+rem Marca gravada com a arvore em outro estado e marca que ninguem mediu.
+rem
+rem A SEGUNDA tambem nao valeu, e a razao e o metodo e nao o numero: ela
+rem ATRAVESSOU uma mudanca de arvore. No meio dela um arquivo foi apagado
+rem por outro setor e reposto por mim (scripts/previews/_censo_mat_mdf.gd).
+rem As duas fotos de mtime da arvore - uma antes, uma depois - acusaram
+rem exatamente esse um arquivo:
+rem   > 1793319571.1081931000 scripts/previews/_censo_mat_mdf.gd
+rem Corrida que atravessa mudanca mede um estado que nao existe mais, mesmo
+rem quando devolve o total certo: as suites rodam em serie, e as oito nao
+rem viram a mesma arvore. A terceira rodou com os outros dois setores
+rem congelados e as duas fotos de mtime saindo IDENTICAS - e o total bateu
+rem com o da segunda, cobranca por cobranca. Numero igual nao era prova; a
+rem foto e.
+rem
+rem AS QUATRO QUE REPROVAM, todas declaradas, com a classe escrita no SUFIXO
+rem da mensagem e nunca na afirmacao - afirmacao de cobranca e impressa nos
+rem dois estados e tem de ser verdadeira nos dois:
+rem   pergunta ao cliente (2): as invocacoes 16 contra 17, em duas linhas,
+rem     esperando ele dizer se o degrau do Lucca se desenha como a referencia;
 rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa,
-rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 12 chefes que
-rem     nao aparecem em lugar nenhum.
+rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 1 chefe sem
+rem     lugar nenhum, o Grahl (nv 8), porque as duas primeiras regioes do
+rem     jogo nao tem masmorra e chefe so se coloca a mao dentro de uma.
 rem
-rem A marca conta o que PASSOU, entao duas se mexem sem teste a menos:
-rem   BalancoTests 169 -> 168, porque a cobranca da faixa ficou VERMELHA
-rem     quando Escalonamento.cabe() passou a liberar so para cima;
-rem   CenariosTests 598 -> 599, cobranca nova dos chefes sem lugar (que
-rem     tambem reprova).
-rem No dia em que as cinco forem respondidas, os totais SOBEM.
-CenariosTests=599
-TacticsTests=533
-ProgressionTests=377
-BalancoTests=168
+rem O QUE MUDOU EM CADA TOTAL, e nenhum caiu:
+rem   OpcoesTests 67, suite NOVA: controles, som, video, disco e as duas
+rem     cobrancas estruturais (toda tela que le tecla passa pela porta; e
+rem     ninguem pergunta tecla segurada direto ao Input);
+rem   CenariosTests 599 -> 719, mais 120: as onze cobrancas do pacote (fotos
+rem     no exclude_filter, licencas que viajam, nenhuma linha comecando com
+rem     '#', icone proprio), as duas do convite do mapa, e as cerca de 15 por
+rem     campo dos SETE campos novos - as sete cidades que nao tinham onde
+rem     lutar passaram a ter -, e a troca do andaime pelas duas de cima;
+rem   ProgressionTests 377 -> 384, mais 7: os autoloads declarados existem
+rem     mesmo. Ela mora AQUI e nao na OpcoesTests de proposito - sem o
+rem     autoload aquela suite nao compila e o Godot fica pendurado, entao a
+rem     cobranca nao reprovaria: ela nao chegaria a rodar;
+rem   TacticsTests 533 -> 535, mais 2: a das condicoes ficou VERDE (o cliente
+rem     decidiu em 29/10 que as catorze ficam e o documento e que estava
+rem     velho), e entrou a ancora nova - o Glossario descreve as catorze, uma
+rem     linha cada, documento contra dado;
+rem   CenariosTests, BalancoTests e InvocacoesTests continuam com as mesmas
+rem     vermelhas de antes, nem uma a mais.
+rem
+rem E HOUVE UMA QUARTA CORRIDA, que e esta, e ela e a marca. O cliente pediu o
+rem commit, e commit tem de levar marca que bate com a arvore que ele grava: a
+rem BalancoTests subiu de 168 para 180 com uma ancora nova - o documento conta
+rem as fichas que a pasta tem - e deixar 168 escrito seria gravar uma marca que
+rem o proprio .bat ja contradiz na primeira corrida de quem clonar.
+rem
+rem O QUE SE MEXEU DURANTE ESTA CORRIDA, dito por inteiro porque a regra e minha
+rem e ela pede exatamente isto: UM arquivo, e nao zero -
+rem   > 1793374453.4898991000 scripts/previews/_censo_mat_mdf.gd
+rem Nao e caso igual ao da segunda corrida, e a diferenca nao e de grau: aquele
+rem arquivo esta FORA do commit, e NENHUMA suite o carrega. Conferido por
+rem varredura, nao suposto: a unica mencao a ele em tests/, scripts/, scenes/ e
+rem tools/ e um COMENTARIO em tools/CensoDaCamada.gd:13. Bancada de
+rem scripts/previews/ nao e carregada por suite nenhuma; ela se roda a mao.
+rem
+rem Entao a regra "as duas fotos saem identicas" se aplica pelo MOTIVO dela e
+rem nao pela letra: o que ela protege e a suite nao ter visto duas arvores
+rem diferentes. Arquivo que nenhuma suite le nao e arvore que a suite viu.
+rem Aplicar a letra aqui e recusar a marca seria o nome da regra vencendo a
+rem regra - e esconder, atras de um formalismo, que a marca que ficaria no lugar
+rem (168) e a que esta errada.
+rem
+rem Conferido no .bat em vez de suposto (TESTES/TESTAR.bat:553): ele imprime
+rem ATENCAO so quando o total CAI (`$n -lt $v`), e numa SUBIDA imprime a nota
+rem calma "(subiu de X para Y - cobranca nova. A marca se atualiza no
+rem fechamento.)".
+rem
+rem A PROXIMA a mexer e a CenariosTests: o SISTEMAS vai escrever a cobranca de
+rem papel escrito e torto assim que a arvore voltar. Ela SOBE, nao cai.
+rem
+CenariosTests=719
+TacticsTests=535
+ProgressionTests=384
+BalancoTests=180
 Tests=37
 InvocacoesTests=54
 AnimacoesTests=22
+OpcoesTests=67

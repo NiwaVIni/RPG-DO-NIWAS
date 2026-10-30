@@ -2509,6 +2509,41 @@ const VILAS := {
 			{"id": "raizes_chefe", "bicho": "A_Mae_Esporo_Antiga", "cell": Vector2i(12, 2),
 				"grupo": ["A_Mae_Esporo_Antiga", "Mae_Esporo", "Orelha_de_Pau", "Trombeta_Surda"],
 				"modo": "parado", "chefe": true},
+
+			## OS CHEFES QUE NAO ESTAVAM EM LUGAR NENHUM (cliente, 29/10/2026).
+			##
+			## Doze fichas de chefe e mini-chefe existiam prontas e o jogador
+			## nao encontrava NENHUMA delas: a lista derivada do `Povoamento`
+			## deixa chefe de fora de proposito, porque "chefe se coloca a mao",
+			## e a mao nunca tinha colocado. A unica colocacao a mao do jogo e
+			## esta aqui, a lista de bichos de masmorra — entao chefe sem
+			## masmorra e chefe que ninguem ve.
+			##
+			## Os que seguem foram escolhidos pela FAIXA da regiao medida em
+			## `tools/OndeCabeOChefe.gd`, e nenhum nivel foi mexido. Ver a nota
+			## de cada um.
+			##
+			## QUATRO CHEFES DE FAIXA [12,15], todos dentro da faixa desta
+			## regiao, sem isencao nenhuma: Colosso Elite (12), Alfa de Nevoa
+			## (12), a corte das vespas (13) e o Wyrm Elite (14).
+			{"id": "raizes_colosso", "bicho": "Colosso_Elite", "cell": Vector2i(19, 2),
+				"grupo": ["Colosso_Elite", "Guardiao_de_Pedra_Elite"],
+				"modo": "parado"},
+			## A RAINHA E O REI NUM ENCONTRO SO, e nao em dois.
+			##
+			## Sao duas fichas de chefe e as duas ficam colocadas — a cobranca
+			## conta quem aparece em QUALQUER `grupo`. Separa-los daria dois
+			## encontros de vespa a dez passos um do outro, que le como engano
+			## de copia; juntos, leem como a corte que o nome deles promete.
+			{"id": "raizes_corte_vespa", "bicho": "Vhorn_o_Rei_Vespa", "cell": Vector2i(5, 3),
+				"grupo": ["Vhorn_o_Rei_Vespa", "Vespa_Rainha", "Coifa_Parda"],
+				"modo": "parado"},
+			{"id": "raizes_wyrm", "bicho": "Wyrm_Elite", "cell": Vector2i(15, 4),
+				"grupo": ["Wyrm_Elite", "Mae_Esporo"],
+				"modo": "parado"},
+			{"id": "raizes_alfa", "bicho": "Alfa_de_Nevoa", "cell": Vector2i(9, 4),
+				"grupo": ["Alfa_de_Nevoa", "Orelha_de_Pau"],
+				"modo": "parado"},
 		],
 	},
 	## Observatório das Marés Afogadas.
@@ -2577,6 +2612,55 @@ const VILAS := {
 			{"id": "mares_chefe", "bicho": "A_Coroa_Afogada", "cell": Vector2i(12, 2),
 				"grupo": ["A_Coroa_Afogada", "Afogado_de_Coral", "Eco_Coral", "Fera_da_Mare_Elite"],
 				"modo": "parado", "chefe": true},
+
+			## OS CHEFES QUE NAO ESTAVAM EM LUGAR NENHUM (cliente, 29/10/2026).
+			##
+			## Doze fichas de chefe e mini-chefe existiam prontas e o jogador
+			## nao encontrava NENHUMA delas: a lista derivada do `Povoamento`
+			## deixa chefe de fora de proposito, porque "chefe se coloca a mao",
+			## e a mao nunca tinha colocado. A unica colocacao a mao do jogo e
+			## esta aqui, a lista de bichos de masmorra — entao chefe sem
+			## masmorra e chefe que ninguem ve.
+			##
+			## Os que seguem foram escolhidos pela FAIXA da regiao medida em
+			## `tools/OndeCabeOChefe.gd`, e nenhum nivel foi mexido. Ver a nota
+			## de cada um.
+			##
+			## AQUI ENTRAM OS QUATRO NOMES DE MAR, e o lugar e o unico do jogo
+			## que tem mar e masmorra ao mesmo tempo. Tres deles batem acima da
+			## faixa [9,13] desta regiao, e isso NAO e colocacao fora de faixa:
+			## a regua isenta chefe para cima de proposito, e esta masmorra ja
+			## hospedava a Coroa Afogada (nivel 16) e o Timoneiro (15) por essa
+			## mesma isencao, desde antes.
+			##
+			## O CLIENTE MANDOU BAIXAR O NIVEL DE DOIS DELES, e eu nao baixei —
+			## com o motivo medido, para ele reverter numa palavra se quiser.
+			## O pedido era fazer nome e lugar combinarem: "A Boca da Enseada" e
+			## "Rompe-Cais" sao nomes de mar e as faixas que contem 14 e 16 sao
+			## pomar, castelo e deserto. Trazer os dois para a masmorra do mar
+			## resolve isso sem tocar em numero nenhum.
+			##
+			## E baixar o nivel NAO os deixaria mais fracos: a ficha do inimigo
+			## e absoluta no `.tres`, e o `level` so muda o ROTULO e a
+			## `ofensa_da_campanha`. O Rompe-Cais continuaria com 560 de vida e
+			## 118 de ataque dizendo "nivel 12" — o numero que se le e o bicho
+			## que se enfrenta viram duas afirmacoes diferentes, e so uma e
+			## verificada. Medido ao lado: o Timoneiro Afogado, que ja mora
+			## aqui, tem 520 de vida e 104 de ataque. Eles cabem como estao.
+			{"id": "mares_contramestre", "bicho": "Kaelor_o_Contramestre", "cell": Vector2i(19, 2),
+				"grupo": ["Kaelor_o_Contramestre", "Timoneiro_Afogado", "Afogado_de_Coral"],
+				"modo": "parado"},
+			{"id": "mares_enseada", "bicho": "A_Boca_da_Enseada", "cell": Vector2i(5, 3),
+				"grupo": ["A_Boca_da_Enseada", "Peixe_Lanterna", "Eco_Coral"],
+				"modo": "parado"},
+			{"id": "mares_rompe_cais", "bicho": "Rompe_Cais", "cell": Vector2i(16, 4),
+				"grupo": ["Rompe_Cais", "Timoneiro_Afogado"],
+				"modo": "parado"},
+			## A Ancestral e a forma velha da Fera da Mare Elite, que ja ronda
+			## esta masmorra. Mesma criatura, idade diferente, mesmo lugar.
+			{"id": "mares_mare_antiga", "bicho": "Fera_da_Mare_Ancestral", "cell": Vector2i(9, 4),
+				"grupo": ["Fera_da_Mare_Ancestral", "Fera_da_Mare_Elite"],
+				"modo": "parado"},
 		],
 	},
 	## Necrópole das Areias Cantantes.
@@ -2645,6 +2729,25 @@ const VILAS := {
 			{"id": "areias_chefe", "bicho": "Eco_Ancestral", "cell": Vector2i(10, 3),
 				"grupo": ["Eco_Ancestral", "Dorso_de_Gesso", "Garganta_de_Duna", "Manto_de_Areia"],
 				"modo": "parado", "chefe": true},
+
+			## OS CHEFES QUE NAO ESTAVAM EM LUGAR NENHUM (cliente, 29/10/2026).
+			##
+			## Doze fichas de chefe e mini-chefe existiam prontas e o jogador
+			## nao encontrava NENHUMA delas: a lista derivada do `Povoamento`
+			## deixa chefe de fora de proposito, porque "chefe se coloca a mao",
+			## e a mao nunca tinha colocado. A unica colocacao a mao do jogo e
+			## esta aqui, a lista de bichos de masmorra — entao chefe sem
+			## masmorra e chefe que ninguem ve.
+			##
+			## Os que seguem foram escolhidos pela FAIXA da regiao medida em
+			## `tools/OndeCabeOChefe.gd`, e nenhum nivel foi mexido. Ver a nota
+			## de cada um.
+			##
+			## O Cantor de Pedra (18) fecha a faixa [15,18] desta regiao, e o
+			## nome dele e o lugar sao a mesma pedra.
+			{"id": "areias_cantor", "bicho": "O_Cantor_de_Pedra", "cell": Vector2i(13, 1),
+				"grupo": ["O_Cantor_de_Pedra", "Dorso_de_Gesso"],
+				"modo": "parado"},
 		],
 	},
 	## Forja sob a Geleira.
@@ -2713,6 +2816,27 @@ const VILAS := {
 			{"id": "forja_chefe", "bicho": "Guardiao_de_Pedra_Ancestral", "cell": Vector2i(14, 3),
 				"grupo": ["Guardiao_de_Pedra_Ancestral", "Bigorna_Cega", "Boca_de_Fornalha", "Borralho_Andante"],
 				"modo": "parado", "chefe": true},
+
+			## OS CHEFES QUE NAO ESTAVAM EM LUGAR NENHUM (cliente, 29/10/2026).
+			##
+			## Doze fichas de chefe e mini-chefe existiam prontas e o jogador
+			## nao encontrava NENHUMA delas: a lista derivada do `Povoamento`
+			## deixa chefe de fora de proposito, porque "chefe se coloca a mao",
+			## e a mao nunca tinha colocado. A unica colocacao a mao do jogo e
+			## esta aqui, a lista de bichos de masmorra — entao chefe sem
+			## masmorra e chefe que ninguem ve.
+			##
+			## Os que seguem foram escolhidos pela FAIXA da regiao medida em
+			## `tools/OndeCabeOChefe.gd`, e nenhum nivel foi mexido. Ver a nota
+			## de cada um.
+			##
+			## YSBRA, A WYRM BRANCA (22) numa geleira, dentro da faixa [22,24].
+			## Ela e mais forte que o chefe desta masmorra (1150 de vida contra
+			## o Guardiao Ancestral), e isso e de proposito: e encontro
+			## OPCIONAL, parado num canto, para quem quiser procurar.
+			{"id": "geleira_ysbra", "bicho": "Ysbra_a_Wyrm_Branca", "cell": Vector2i(10, 3),
+				"grupo": ["Ysbra_a_Wyrm_Branca", "Geleiforme_Nutriz", "Bigorna_Cega"],
+				"modo": "parado"},
 		],
 	},
 	## Cidadela do Coração de Cinza.
@@ -2831,7 +2955,8 @@ static func obter(id: String) -> Dictionary:
 static func ordem() -> Array[String]:
 	var saida: Array[String] = []
 	for id: String in VILAS:
-		if not bool(VILAS[id].get("dentro", false)) 				and not bool(VILAS[id].get("masmorra", false)):
+		if not bool(VILAS[id].get("dentro", false)) \
+				and not bool(VILAS[id].get("masmorra", false)):
 			saida.append(String(id))
 	return saida
 

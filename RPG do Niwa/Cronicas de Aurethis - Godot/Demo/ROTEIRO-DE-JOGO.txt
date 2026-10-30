@@ -13,10 +13,12 @@ medida, está escrito que não há.
  1. TELA DE TÍTULO
 ===========================================================================
 
-"CONTINUAR" só aparece se houver save — num primeiro jogo a tela tem duas
-linhas, não três, e "NOVO JOGO" já vem escolhida.
+"CONTINUAR" só aparece se houver save — num primeiro jogo a tela tem três
+linhas, não quatro, e "NOVO JOGO" já vem escolhida.
 
   · Setas movem, Enter confirma. Esc NÃO fecha o jogo aqui, de propósito.
+  · "OPÇÕES" entrou em 29/10, entre NOVO JOGO e SAIR. É a tela que a sua
+    maquete pedia desde 06/10 e que não existia para o botão abrir.
 
 Atenção: "NOVO JOGO" começa do zero em memória e, no primeiro salvamento,
 sobrescreve a sua partida de antes. O JOGAR.bat guarda uma cópia do save
@@ -136,25 +138,67 @@ que já tem nome.
  2. Sete vilas não têm campo de batalha. Com campo, por bioma: 4 de 4,
     4 de 4, 1 de 4 e 0 de 4 — o trabalho parou no meio do terceiro mapa.
     É frente interrompida, não defeito de código.
- 3. Doze chefes e mini-chefes não estão colocados em lugar nenhum, cinco
-    deles com nome próprio. Jogando, você não encontra nenhum dos doze.
+ 3. RESOLVIDO EM 29/10: onze dos doze chefes entraram nas masmorras cuja
+    faixa de nível os aceita, parados num canto, como encontro opcional. O
+    Observatório dos Mares ficou com os quatro nomes de mar (Kaelor, A Boca
+    da Enseada, Rompe-Cais e a Fera da Maré Ancestral); o Santuário das
+    Raízes com cinco, incluindo a corte das vespas num encontro só; a
+    Necrópole com O Cantor de Pedra; e a Forja Geleira com a Ysbra.
+    Sobrou UM: o Grahl, o Alfa de Névoa, nível 8 — as duas primeiras regiões
+    do jogo não têm masmorra, e chefe só se coloca à mão dentro de uma.
  4. Seis colocações de bicho estão fora da faixa da região. Uma delas é um
     Colosso Comum nível 5 marcado como mini-chefe na Cidadela, numa região
     de [22,24]: ele bate MENOS que os bichos comuns de lá. Tirar ou mudar
     de nível é conteúdo, e conteúdo é seu.
- 5. O descanso tem buraco conhecido: voltando pela BATALHA cura tudo de
-    graça; voltando pelo MAPA-MÚNDI não cura nada.
+ 5. RETIRADO, e a culpa é minha: eu escrevi aqui, em 28/10, que o descanso
+    tinha buraco. NÃO TEM, e não tem desde 10/10, quando você fechou as duas
+    portas e mandou o descanso para a estalagem paga. Medi em 29/10 com a
+    régua que mediu o buraco original: as duas portas devolvem +0,0 de vida e
+    +0,0 de ânima. Eu tinha o instrumento na mão e escrevi de memória.
  6. A magia do meio da campanha derruba um herói em 20 golpes, contra o seu
     alvo de uns 8 — e PIORA com investimento, indo a 33 com a roda cheia.
     As outras três metades (físico do meio, físico do fim, magia do fim)
     estão no alvo ou perto. As duas explicações candidatas foram medidas e
     as duas caíram, então não há mecanismo consertado: há o fato.
- 7. As condições temporárias são sete, e a conferência pergunta se deviam
-    ser catorze. É pergunta sua, não defeito.
+ 7. RESPONDIDO POR VOCÊ EM 29/10: as condições são CATORZE, e o que estava
+    velho era o documento. Os cinco documentos que diziam "sete" foram
+    corrigidos, e o Glossário ganhou as sete linhas que nunca teve — entre
+    elas Proteção, Barreira, Reflexo e Pressa, que são as quatro do apoio do
+    Lucca, e Pés de Gelo, que você pediu como "congelamento" e foi negada
+    com o nome dizendo o que acontece.
 
 A corrida do diretor com a árvore parada, em 28/10: 1.690 cobranças,
 5 falhas — três são perguntas suas e duas são dívida de conteúdo medida.
 Nenhuma é defeito solto.
+
+
+===========================================================================
+ 8b. O QUE ENTROU EM 29/10, E VOCÊ PEDIU
+===========================================================================
+
+OPÇÕES, PAUSA E SAÍDA. Antes desta rodada o jogo tinha UM lugar que o fechava
+(o "Sair" do título), nenhum volume, nenhuma tela cheia, e nenhuma saída de
+uma batalha começada.
+
+  · OPÇÕES abre do título e de dentro do jogo. Três seções:
+    VÍDEO — resolução (←/→) e tela cheia. A escolha fica gravada.
+    SOM — Volume geral, Música e Efeitos. A linha da Música diz "sem música
+      ainda", porque não há: os canais existem e esperam os seus arquivos.
+    CONTROLES — as onze teclas. Escolha a linha, Enter, e aperte a tecla nova.
+      Vale na hora, em toda tela. Esc desiste.
+  · A troca RECUSA quando ia deixar você sem saída: tente pôr em "Cima" a
+    única tecla que sobrou em "Voltar" e ele diz por que não.
+  · PAUSA com F10 (ou Start): Continuar, Opções, Voltar ao título, Sair do
+    jogo. O mundo para de verdade. Em batalha, Esc sem nada selecionado
+    também abre.
+  · As duas saídas GRAVAM antes de sair. E sair do mapa-múndi também grava —
+    andar meia hora e fechar o jogo não perde mais o caminho andado.
+  · Os castelos pararam de mentir: "Enter: ficar em Castelo da Vigília Verde"
+    não fazia nada. Agora o Enter entra na primeira batalha do lugar.
+
+O QUE AINDA NÃO É VERDADE AQUI: não há som para ouvir, só o volume. E o
+CONTROLE foi escrito e NÃO foi medido — não há controle na máquina onde isto
+foi feito. Se o seu não responder, é defeito, e eu quero saber.
 
 
 ===========================================================================

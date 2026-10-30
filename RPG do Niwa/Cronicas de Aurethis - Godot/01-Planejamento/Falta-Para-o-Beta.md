@@ -1,0 +1,925 @@
+# O que falta para o beta
+
+**Levantado em 29/10/2026 pelo Diretor, com a árvore parada.** Pedido do
+cliente: *"uma listagem completa do que está faltando para que eu lance um beta
+do meu jogo, inclua todos os detalhes até mesmo os menores"*.
+
+## Como ler esta lista
+
+Cada item traz **o estado medido** e, quando existe, **a ferramenta que mediu**.
+Onde eu não medi, está escrito `NÃO MEDIDO` — e isso não é enfeite: metade dos
+erros deste projeto saiu de afirmação sem medida.
+
+Três coisas que esta lista **não** é:
+
+1. **Não é a Fase 6.** O [checklist de polimento](../04-Desenvolvimento/Fase-6-Polimento/Checklist.md)
+   continua valendo e é mais exigente que um beta. Aqui é o mínimo para
+   **outra pessoa jogar sem você por perto**.
+2. **Não é ordem de execução.** A ordem recomendada está na seção 9.
+3. **Não decide o escopo.** Isso é a seção 1, e é sua.
+
+---
+
+## 1. A pergunta que muda a lista inteira: que beta?
+
+A mesma lista tem dois tamanhos, e a diferença não é pequena.
+
+| | **A — beta fechado** | **B — beta público** |
+|---|---|---|
+| Quem joga | amigos, com você por perto ou no chat | qualquer um, sem você |
+| Som | pode sair sem (avisando) | **não pode** |
+| Ícone e nome do .exe | pode ficar o do Godot | **não pode** |
+| Licenças de terceiros no pacote | recomendável | **obrigatório** (MIT) |
+| História | pode não ter | precisa de alguma moldura |
+| Opções, pausa, sair | pode faltar | **não pode faltar** |
+| Itens bloqueantes hoje | **7** | **19** |
+
+**Recomendo o A, agora, e o B depois.** O motivo é o item 2.1: o jogo é
+**mudo**, e som não é acabamento, é metade da sensação de um RPG. Um beta
+fechado com um aviso de "sem som ainda" é honesto; um beta público mudo é
+julgado como jogo pronto e mudo.
+
+Esta lista marca cada item com **[A]** (bloqueia até o beta fechado) ou
+**[B]** (só bloqueia o público).
+
+---
+
+## 2. Bloqueio absoluto
+
+### 2.1 [A] Som: não existe nenhum
+
+**Medido:** zero `AudioStreamPlayer` em `scripts/` e `scenes/`, e zero arquivo
+`.ogg`, `.wav` ou `.mp3` em `art/` e `data/`. O jogo não tem música, não tem
+passo, não tem acerto de espada, não tem som de menu.
+
+Existe áudio em `outputs/` (75 MB de vídeo e áudio do trailer), que está fora
+do git e **não é usado pelo jogo**.
+
+O menor pacote que muda isso:
+
+- `[ ]` 1 música para a tela de título
+- `[ ]` 1 música de mapa-múndi, 1 de cidade, 1 de batalha
+- `[ ]` 6 efeitos: menu move, menu confirma, acerto físico, acerto mágico,
+  cura, derrota
+- `[ ]` um controle de volume (entra na tela de opções, item 3.1)
+
+Decisão sua embutida: **de onde vem o som.** Comprado em pacote, feito por
+alguém, ou gerado. O projeto nunca usou arte de terceiros (ver
+[TERCEIROS.md](../TERCEIROS.md)) e som pago muda essa regra.
+
+### 2.2 [A] As suas decisões — QUATRO RESPONDIDAS em 29/10
+
+**RESPONDIDAS EM 29/10/2026, e o que cada uma destravou:**
+
+| pergunta | resposta | efeito |
+|---|---|---|
+| autoria do `.exe` | **NiwaLuna Studios** | `company_name` e `copyright` gravados e conferidos caractere a caractere |
+| versão do beta | **0.2-beta** | `project.godot` e as duas versões do `.exe` (0.2.0.0) |
+| os 12 chefes | colocar, e baixar os dois do mar | 11 colocados; os dois do mar entraram **sem** baixar nível — ver 4.2 |
+| as condições: 7 ou 14 | **o documento estava velho** | as 14 ficam; cinco documentos corrigidos e o Glossário ganhou as sete linhas que faltavam |
+
+**AINDA ABERTAS:** montanha / vau / passo (em medição agora — o SISTEMAS parou
+antes de pintar porque três dos quatro mapas **não têm montanha pintada**, e
+isso muda a pergunta), o desenho do degrau (que decide 16 ou 17 invocações), o
+Colosso Comum da Cidadela, e um botão ou dois para o dano dos bichos.
+
+**E UMA NOVA, que nasceu hoje:** o Grahl, o Alfa de Névoa (nv 8) é o único dos
+doze chefes sem casa possível, porque as duas primeiras regiões do jogo não têm
+masmorra — ver 4.2.
+
+Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
+
+- `[ ]` **MONTANHA** — hoje montanha não barra em mapa nenhum. Medido pelo
+  leitor do próprio jogo: `montanha=0` e `rio=0` nas quatro pinturas
+  (`tools/CensoDaCamada.gd`). Você rabisca com pincel grosso sobre uma cópia de
+  cada mapa (recomendado) ou pintamos e você confere.
+- `[ ]` **VAU** — o vau de Valeclaro fica aberto (recomendado) ou o rio fecha.
+  Ficou mais barato depois que sua arte mostrou uma ponte pintada no alto à
+  direita de Valeclaro.
+- `[ ]` **PASSO** — a estrada atravessa a serra (recomendado, pela sua frase
+  "fora dos caminhos corretos") ou a serra corta a estrada, e aí quatro cidades
+  de Valeclaro ficam inalcançáveis.
+- `[ ]` **CONDIÇÕES** — sete (como hoje), catorze (dizendo quais), ou tirar as
+  quatro solitárias e ficar em dez. Duas das cinco falhas de teste são esta
+  pergunta.
+- `[ ]` **O DESENHO DO DEGRAU** — o degrau de custo zero se desenha como a sua
+  referência? A mesma resposta decide se as invocações são 16 ou 17.
+- `[ ]` **O COLOSSO COMUM da Cidadela** — nível 5 marcado como mini-chefe numa
+  região de [22,24]: bate menos que os bichos comuns de lá. Muda de nível ou
+  sai. Remover é conteúdo, e conteúdo é seu.
+- `[ ]` **UM BOTÃO OU DOIS** para o dano dos bichos. Hoje é um só
+  (`UnitFactory.RAMPA_OFENSA`), e ele move ataque e magia juntos. O defeito
+  medido é só na magia do meio da campanha, e um botão não conserta uma metade
+  sem estragar a outra.
+
+### 2.3 [x] O executável não tinha cara de jogo — FEITO em 29/10
+
+**Medido:** `project.godot` não tem `config/icon` nem `boot_splash`. O
+`.exe` sai com o ícone do Godot e a abertura mostra o logo do Godot.
+
+- `[x]` ícone `.ico` com **seis tamanhos dentro** (256 a 16). Seis, e não um:
+  quem reduz na barra de tarefas é o Windows, e ele reduz mal. A marca é
+  desenhada por código (`tools/DesenhaMarca.gd`): sol de ouro atrás de duas
+  serras, com a estrada descendo do passo — paisagem, porque a assinatura deste
+  jogo é andar pelo mundo pintado;
+- `[x]` imagem de abertura própria, com a cor de fundo declarada
+  (`boot_splash/bg_color`). Sem essa terceira linha o Godot pinta cinza padrão e
+  a marca aparece numa moldura clara;
+- `[x]` `config/version="0.2-beta"`, e `0.2.0.0` nos dois campos do `.exe`;
+- `[x]` autoria dentro do binário: **NiwaLuna Studios**, conferida lendo o
+  `.exe` e procurando o texto em UTF-16LE, que é como o Windows guarda o recurso
+  de versão. O `©` saiu inteiro.
+
+**O desenho falhou duas vezes antes de ficar de pé, e as duas foram pegas por
+captura olhada, não por suíte:** a 32 px a serra sumia (o cinza dela é quase o
+fundo) e sobrava "um ponto e um risco amarelos"; e a abertura em 16:9 com a
+mesma composição virou uma costura atravessando a tela, porque **paisagem não se
+estica**. Agora a abertura é a marca centrada num fundo liso.
+
+**`NÃO MEDIDO`, e está declarado:** ninguém VIU a abertura na tela. O `--snap`
+dispara noventa quadros depois dela, e o splash roda antes do nosso código — o
+que foi conferido é o `.png` e a configuração, não a tela. O mesmo vale para o
+ícone reduzido: foram conferidos os seis tamanhos gerados, não o que o Windows
+escolhe na barra. Para medir de verdade é preciso capturar a área de trabalho
+durante o arranque, **na sua máquina e com a sua autorização.**
+
+- `[ ]` `export_path` ainda aponta para `../Builds/alpha-0.1/`
+
+### 2.4 [x] As licenças de terceiros não iam no pacote — FEITO em 29/10
+
+**FEITO:** o `include_filter` passou a levar `TERCEIROS.md` e os três `LICENSE`
+dos addons, com cobrança que reprova se algum sair. O aviso MIT agora acompanha
+o jogo publicado, que é o que a própria licença exige e o que o `TERCEIROS.md`
+já mandava.
+
+**Medido:** o `exclude_filter` do export não exclui `TERCEIROS.md`, mas o
+`export_filter` é `all_resources` e o `include_filter` é só `*.json` — e `.md`
+não é recurso. Então **nem o `TERCEIROS.md` nem os três `LICENSE` dos addons
+entram no jogo exportado.**
+
+Os três addons são MIT, e o próprio `TERCEIROS.md` diz a regra: *"exige que o
+aviso de copyright acompanhe o jogo publicado"*. Hoje não acompanha.
+
+- `[ ]` acrescentar ao `include_filter`: `TERCEIROS.md, addons/*/LICENSE`
+- `[ ]` ou uma tela de créditos no jogo que inclua os três avisos (item 4.7)
+
+### 2.5 [x] As fotos de pessoas reais estavam protegidas só por coincidência — FECHADO em 29/10
+
+**FECHADO, e o diagnóstico mudou a forma do conserto.** Medidas as duas portas
+separadamente: a do **git** já estava fechada por regra (`.gitignore:45`, e
+`git ls-files` devolve zero arquivos rastreados). A do **pacote** estava aberta
+e só não vazava por duas coincidências favoráveis: o `.gdignore` impedir a
+importação e o `include_filter` ser `*.json`. **Coincidência não é proteção.**
+
+Agora a pasta está no `exclude_filter` por nome, e há cobrança que reprova se
+ela sair de lá — lendo o `export_presets.cfg` como **texto cru**, de propósito:
+se a cobrança lesse por `ConfigFile`, um `#` no arquivo apagaria a proteção e a
+cobrança **no mesmo instante**, as duas caladas (ver 3.1).
+
+**Medido e está certo hoje:** `art/referencias_rostos_npcs/` tem as 5 fotos
+(`alladin`, `amya`, `iago`, `kishmaya`, `rossi`), tem um `.gdignore`, e **zero**
+arquivos `.import` — então o Godot nunca as importou e o export não pode
+levá-las. A pasta também está fora do git.
+
+**O problema é a fragilidade, não o estado.** A proteção inteira é um arquivo
+oculto de zero byte, e:
+
+- o `exclude_filter` do export **não** nomeia essa pasta;
+- **nenhuma cobrança** confere que o `.gdignore` continua lá;
+- quem apagar o arquivo sem saber não vê nada quebrar, e o defeito só aparece
+  depois de publicar.
+
+- `[ ]` nomear `art/referencias_rostos_npcs/*` no `exclude_filter` (cinto e
+  suspensório, custo zero)
+- `[ ]` uma cobrança que falhe se o `.gdignore` sumir ou se aparecer `.import`
+  nessa pasta
+
+---
+
+## 3. Sem isto o jogador trava, se perde, ou não consegue sair
+
+### 3.1 [x] Não existia tela de opções, nem pausa, nem como sair — FEITO em 29/10
+
+**Medido:** `get_tree().quit()` aparece em **um** lugar só — a opção SAIR da
+tela de título. `get_tree().paused` não aparece em lugar nenhum.
+`fullscreen` não aparece em lugar nenhum.
+
+Consequências que qualquer jogador encontra na primeira hora:
+
+- começou uma batalha e quer parar? **Não há saída.** Esc na batalha cancela a
+  seleção; não há menu, não há fuga (a função `fugir()` existe só em
+  `scripts/core/BattleManager.gd`, que é a batalha **antiga e morta**).
+- quer fechar o jogo? Alt+F4. E o que não foi salvo se perde (ver 3.5).
+- quer jogar em tela cheia? Não tem como, a não ser maximizar a janela.
+- quer baixar o volume? Não há volume (ver 2.1).
+
+- `[x]` tela de opções alcançável do título **e** de dentro do jogo
+  (`scripts/ui/TelaDeOpcoes.gd`): resolução, tela cheia, três volumes e as
+  onze teclas, todas trocáveis;
+- `[x]` menu de pausa com Continuar / Opções / Voltar ao título / Sair
+  (`scripts/ui/MenuDePausa.gd`). Abre com F10 ou Start, e também com Esc em
+  combate quando não há nada para cancelar — onde o Esc não fazia nada;
+- `[x]` tela cheia, e a escolha sobrevive ao fechamento do jogo
+  (`user://opcoes.json`);
+- `[x]` "voltar ao título" sem fechar o jogo, gravando antes de sair.
+
+**O que isto trouxe de brinde, e não estava pedido:** o controle passou a
+funcionar em toda tela. O jogo lia botão de controle em UM lugar (o
+mapa-múndi); agora o botão é traduzido na porta de cada tela
+(`Controles.na_porta`) e vale em todas. **Não medido:** não há controle nesta
+máquina — a tabela é testada como função pura, mas que um controle físico
+produza esses botões, ninguém aqui viu.
+
+**O que o conserto custou de descoberta, e vale mais que o conserto:** o
+`[autoload]` do `project.godot` aceitou a declaração das `Opcoes` e o autoload
+**não existia**. Comentário em `.godot`/`.cfg` começa com `;`, nunca com `#`: a
+linha com `#` invalida e leva o **resto da seção** com ela, até o próximo
+`[cabeçalho]`. É o mesmo dano do item 6.4 pela outra face — lá o comentário
+comeu a chave da própria linha, aqui comeu o que vinha depois. O bloco de 11/09
+passou despercebido por ser a última coisa da seção. Hoje há cobrança
+(`ProgressionTests._teste_os_autoloads_declarados_existem`), e ela mora de
+propósito numa suíte que NÃO cita `Opcoes`: a primeira versão dela morava na
+suíte das opções, e lá ela não reprovava — sem o autoload aquela suíte não
+compila e o Godot fica pendurado. **Cobrança não pode morar na suíte que o
+defeito impede de carregar.**
+
+### 3.2 [x] Os quatro castelos prometiam Enter e não faziam nada — FEITO em 29/10
+
+**Medido em `MundoScreen.confirmar()`:** o Enter emite sinal para vila e para
+masmorra. Para **castelo** ele grava a região, remonta a tela e **não emite
+nada**, devolvendo sucesso. E o rótulo em cima do lugar diz
+*"Enter / A: ficar em Castelo da Vigília Verde"* — um verbo que não faz nada.
+
+São quatro: Castelo da Vigília Verde, Palácio do Sol de Bronze,
+Mosteiro-Fortaleza da Aurora, Bastião das Fornalhas. Cada um tem dois campos de
+batalha, que funcionam pelas teclas 1 e 2 — **a ação existe, o convite é que
+está errado.**
+
+- `[x]` o Enter entra na PRIMEIRA batalha do lugar — o que a tecla 1 já fazia —
+  e o verbo virou "lutar em". Vale para os quatro castelos e para toda região
+  de campo, que tinham o mesmo convite vazio;
+- `[x]` onde não há vila, masmorra nem campo, o rótulo não oferece mais Enter:
+  diz "Aqui só se passa.";
+- `[x]` cobrança nova em `CenariosTests`: o convite aparece se e somente se o
+  `confirmar()` tem o que emitir. A cobrança antiga comparava a frase com a
+  regra e as duas podiam concordar numa mentira — era o caso.
+
+É o mesmo defeito que já custou uma rodada: **tela que promete escolha que não
+existe.**
+
+### 3.3 [x] RETRATAÇÃO: o buraco do descanso não existe desde 10/10/2026
+
+**Eu errei aqui, e o erro chegou ao cliente duas vezes** — nesta lista e no
+`Demo/ROTEIRO-DE-JOGO.txt` de 28/10, que mandava ele não caçar esse defeito
+porque já tinha nome. Eu escrevi de memória, sem rodar a régua.
+
+**Medido em 29/10/2026**, com o instrumento que mediu o buraco original
+(`tools/MedeBuracoDoAcampamento.gd`, rodado como `--script`):
+
+    o que ESTA porta devolveu:  TOTAL  vida +0.0   anima +0.0
+
+As duas portas devolvem zero. O cliente fechou as duas em 10/10 (decisão 5) e o
+descanso virou serviço PAGO da estalagem (`scripts/tactics/Descanso.gd`), com
+preço proporcional ao buraco. O que estava velho era a minha frase, não o jogo.
+
+**A lição, e ela não é sobre descanso:** a régua que mediu um defeito continua
+na árvore justamente para medir o DEPOIS. Eu tinha o instrumento e descrevi o
+antes.
+
+### 3.4 [A] Quem abre o jogo pela primeira vez não sabe o que fazer
+
+Existe dica de rodapé em toda tela (medido: título, acampamento, mapa, cidade,
+preparação, baú, troca em campo). O que **não** existe:
+
+- `[x]` uma tela de controles — FEITO em 29/10: a seção CONTROLES da tela de
+  opções lista os onze comandos com a tecla **e** o botão de cada um, e o
+  jogador de controle lê ali que confirmar é A e ver a rede é Y;
+- `[ ]` qualquer explicação de **por que** ele está lutando (ver 4.5)
+- `[ ]` indicação de para onde ir primeiro. Num jogo novo só Porto das Velas e
+  a volta dele abrem — os outros lugares dizem o motivo do bloqueio quando você
+  chega perto, e isso funciona, mas ninguém diz "vá para cá".
+
+### 3.5 [A] O jogo salva em quatro momentos, e nenhum é "quando você quer"
+
+**Medido:** `salvar()` é chamado na vitória (espólio), na troca de arma, na
+compra na loja e na tela de progressão. **Não** é chamado ao perder, nem ao
+andar no mapa-múndi.
+
+Então: andar meia hora pelo mapa e fechar o jogo perde o caminho andado (a
+região fica gravada só na próxima gravação de outra coisa).
+
+- `[x]` gravar ao sair do mapa-múndi (`TacticsScene._ao_fechar_mundo`, 29/10);
+- `[x]` gravar ao sair do jogo pelo menu — as duas saídas da pausa ("voltar ao
+  título" e "sair do jogo") gravam antes (`TacticsScene._gravar_partida`);
+- `[ ]` decidir se existe "salvar" manual e quantos espaços de save (hoje é
+  **um**, automático, em `user://loadout.json`, versão 10). **Continua sua
+  decisão:** um espaço só significa que um jogo novo sobrescreve o antigo no
+  primeiro salvamento, e isso é desenho de jogo, não defeito.
+
+**O que já está certo e não precisa de trabalho:** o save migra de versões
+antigas (há código de migração, inclusive a troca do Vicent pelo Mirim), e save
+ilegível devolve a sugestão inicial em vez de travar.
+
+---
+
+## 4. Conteúdo que falta, com número
+
+### 4.1 [x] Sete cidades não tinham onde lutar — SETE CAMPOS NOVOS em 29/10
+
+**Medido (cobrança vermelha na suíte):** por bioma, as cidades com campo de
+batalha são **4 de 4, 4 de 4, 1 de 4 e 0 de 4**. O trabalho parou no meio do
+terceiro mapa. Sete cidades, portanto, são visita e loja e mais nada.
+
+**FEITO: sete campos novos, um para cada cidade.** Medido depois: **27 mapas de
+terreno, 27 usados, nenhuma cidade sem onde lutar.**
+
+| cidade | campo | pergunta do primeiro turno |
+|---|---|---|
+| Porto da Aurora | **Docas da Aurora** | pago 3 para cortar a água gelada, ou dou a volta pelo passadiço? |
+| Pinho Branco | **Pinhal Branco** | que corredor entre os troncos não é armadilha? (a neve funda custa 2) |
+| Veio de Ferro | **Galeria do Veio** | subo os patamares pela altura, ou corro pelo fundo plano? |
+| Enxofre Baixo | **Crosta de Enxofre** | a crosta que custa 2, ou a beira das poças que custa 3 e é curta? |
+| Terraços Cinza | **Terraços de Cinza** | subo de frente ficando à vista, ou contorno pela beira estreita? |
+| Lago de Vidro | **Lago de Vidro** | nenhuma — e é essa a resposta |
+| Sentinela Rubra | **Base da Sentinela** | que brecha do muro eu tomo, sem poder trocar depois? |
+
+**Não é sete vezes o mesmo campo.** A suíte cobra que nenhum par de campos
+tenha o mesmo perfil de terreno, e os sete passam: um é o mais caro de
+atravessar do jogo (as docas, 10 pontos de movimento contra 4 a 6 dos outros),
+um é o único em que **os dois caminhos custam caro**, dois têm quatro alturas,
+e um — o Lago de Vidro — **não pergunta nada de propósito**: não há coluna, nem
+degrau, nem corredor. Num jogo em que todo campo cobra uma decisão no primeiro
+turno, um campo que não cobra nada é o que faz o jogador sentir o que os outros
+cobravam dele.
+
+**O defeito que eu plantei e a cobrança pegou, porque ele é a regra do jogo
+escrita de novo:** a Base da Sentinela saiu com o muro a **dois degraus** do
+chão. Só se sobe **um** degrau por passo, então o campo nasceu PARTIDO — 42 de
+75 casas alcançáveis, com os pontos de partida do meio ilhados. A minha régua
+de autoria tinha dito "OK" porque conferia bloqueio e **não conferia altura**.
+Consertei os dois: o muro e a régua.
+
+**`--demo-campo <id>` entrou junto**, e era o que faltava para conferir campo
+sem jogar até ele: fotografar um campo custava quatro telas, e campo que custa
+quatro telas para fotografar é campo que ninguém confere. As sete capturas
+estão em `capturas/campos/`.
+
+### 4.2 [x] Doze chefes não estavam em lugar nenhum — ONZE COLOCADOS em 29/10
+
+**Medido (cobrança vermelha):** 12 chefes e mini-chefes existem como ficha e
+não estão colocados em nenhuma região. Cinco têm nome próprio — entre eles
+`A_Boca_da_Enseada (nv 14)` e `Ysbra_a_Wyrm_Branca (nv 22)`. Jogando, você não
+encontra nenhum dos doze.
+
+**PROPOSTA MEDIDA, 29/10/2026** (`tools/OndeCabeOChefe.gd`). Não coloquei
+nenhum: cinco têm nome próprio, e nome próprio é história, que é sua. O que a
+ferramenta fez foi estreitar a escolha até uma linha por chefe — as regiões
+cuja FAIXA contém o nível dele. Uma palavra sua em cada linha e eu coloco os
+doze numa passada.
+
+| chefe | nv | casa proposta | por quê |
+|---|---|---|---|
+| Grahl, o Alfa de Névoa | 8 | Campina do Sol | é o primeiro chefe com nome; a faixa só aceita ele e o Porto, e o Porto é a praia inicial |
+| Kaelor, o Contramestre | 11 | Observatório dos Mares (masmorra) | contramestre é gente de navio |
+| Alfa de Névoa | 12 | Santuário das Raízes (masmorra) | é a versão sem nome do Grahl; serve de escolta |
+| Colosso Elite | 12 | Castelo da Vigília Verde | colosso guardando muralha, e o castelo tem dois campos |
+| Vespa Rainha | 13 | Pomar Alto | vespa em pomar |
+| Vhorn, o Rei-Vespa | 13 | Pomar Alto | o nomeado no mesmo pomar que a rainha |
+| Wyrm Elite | 14 | Santuário das Raízes (masmorra) | |
+| O Cantor de Pedra | 18 | Pedra Clara | o nome e o lugar são a mesma pedra |
+| Fera da Maré Ancestral | 20 | Águas de Bruma | maré com água |
+| Ysbra, a Wyrm Branca | 22 | Forja Geleira (masmorra) | wyrm branca em geleira |
+
+**DOIS NÃO TÊM CASA, e é conflito de verdade, não esquecimento:**
+
+- **A Boca da Enseada (nv 14)** e **Rompe-Cais (nv 16)** são nomes de mar, e as
+  faixas que contêm esses níveis não têm nenhuma região de mar: 14 cai em Pomar
+  Alto / Vigília Verde / Santuário das Raízes, e 16 cai em Oásis Tâmara / Pedra
+  Clara / Passo das Caravanas / Necrópole das Areias — pomar, castelo, deserto e
+  necrópole. **Ou o nível desce para a faixa do Porto e das Águas Claras, ou
+  eles ficam onde o nível manda e o nome passa a não combinar com o lugar.** É
+  decisão sua, e eu não escolho por você.
+
+**Um aviso sobre a régua, porque ele quase me enganou:** `Escalonamento.cabe()`
+diz que a Ysbra, de nível 22, **cabe no Porto das Velas** — a primeira praia do
+jogo. Não é defeito: chefe é isento para CIMA de propósito. Mas "a régua
+aceita" não é "é o lugar certo", e quem ler a primeira como se fosse a segunda
+põe um chefe de 22 na primeira hora de jogo. A ferramenta imprime as duas
+listas separadas por isso.
+
+**FEITO, e com uma mudança de rota no meio que eu preciso declarar.**
+
+Você escolheu "os 10, e baixe os 2 do mar". **Coloquei onze e não baixei
+nenhum nível** — e os dois do mar foram os primeiros a entrar.
+
+O seu pedido era fazer nome e lugar combinarem. Medindo para executar,
+apareceram duas coisas:
+
+1. **Chefe só se coloca à mão dentro de masmorra.** É o único lugar do jogo com
+   lista escrita (`Vilas.bichos`); o resto deriva da faixa, e a lista derivada
+   exclui chefe de propósito. São cinco masmorras, e é por isso que a tabela
+   que eu te mandei falava em cidades que não podiam receber ninguém. **A
+   tabela estava errada no mecanismo, não na faixa.**
+2. **O Observatório dos Mares é a masmorra do mar, e ela aceita os dois.** Ela
+   já hospedava a Coroa Afogada (nível 16) e o Timoneiro Afogado (15) com a
+   faixa [9,13], pela isenção que a régua dá a chefe para cima. A Boca da
+   Enseada (14) e o Rompe-Cais (16) entram do mesmo jeito, em casa, com nome e
+   lugar combinando — **sem tocar em número nenhum.**
+
+E **baixar o nível não os deixaria mais fracos.** A ficha do inimigo é absoluta
+no `.tres`: o `level` muda só o rótulo e a `ofensa_da_campanha`. O Rompe-Cais
+continuaria com 560 de vida e 118 de ataque dizendo "nível 12" — o número que
+se lê e o bicho que se enfrenta viram duas afirmações diferentes, e só uma é
+verificada. Ao lado dele, o Timoneiro que já mora lá tem 520 e 104.
+
+**Se você quiser mesmo os dois mais fracos, isso é mexer na ficha** (vida,
+ataque, defesa), não no rótulo — uma palavra e eu faço com os números à vista.
+
+**Onde cada um ficou:**
+
+| masmorra | faixa | quem entrou |
+|---|---|---|
+| Observatório dos Mares | [9,13] | Kaelor, o Contramestre (11) · A Boca da Enseada (14) · Rompe-Cais (16) · Fera da Maré Ancestral (20) |
+| Santuário das Raízes | [12,15] | Colosso Elite (12) · Alfa de Névoa (12) · Vhorn, o Rei-Vespa **e** Vespa Rainha (13, no mesmo encontro) · Wyrm Elite (14) |
+| Necrópole das Areias | [15,18] | O Cantor de Pedra (18) |
+| Forja Geleira | [22,24] | Ysbra, a Wyrm Branca (22) |
+
+Todos **parados**, em canto, longe da entrada e dos encontros que já existiam:
+são encontros opcionais, de quem for procurar. A rainha e o rei das vespas
+ficaram num encontro só — dois encontros de vespa a dez passos um do outro
+leria como engano de cópia.
+
+**Medido depois de colocar:** a régua de faixa passou de 63 para **87**
+colocações e **nenhuma nova fora da faixa** — as seis do item 4.3 continuam
+sendo exatamente as mesmas seis. E a vermelha dos chefes encolheu de **12 para
+1**.
+
+**O que sobrou: Grahl, o Alfa de Névoa (nv 8), e ele não tem casa possível.**
+A faixa dele é [5,9], que é Porto das Velas e Campina do Sol — **e nenhuma das
+duas tem masmorra.** As primeiras horas do jogo não têm lugar de colocar chefe
+à mão. Três saídas, e a escolha é sua:
+
+- `[ ]` subir o Grahl para a faixa [12,15] e pô-lo no Santuário, junto do Alfa
+  de Névoa comum, que é a matilha dele (é a opção barata, e muda o rótulo dele
+  de 8 para 12 — com a mesma ressalva de cima: não muda a ficha);
+- `[ ]` deixá-lo fora até existir uma masmorra nas primeiras regiões;
+- `[ ]` construir essa masmorra, que é rodada de conteúdo.
+
+### 4.3 [A] Seis colocações de bicho estão fora da faixa da região
+
+**Medido (cobrança vermelha):** seis colocações, sendo uma delas o Colosso
+Comum do item 2.6. Mais: seis fichas estão abaixo da primeira faixa do mundo, e
+as fichas do trecho I estão em 3, 4, 10 e 11 contra uma faixa declarada de
+[5,9].
+
+**EU IA CONSERTAR ISTO HOJE E NÃO CONSERTEI, e o motivo está escrito dentro da
+própria cobrança, por quem a escreveu.** O conserto óbvio — subir o `level` até
+caber — **já foi recusado e medido**: a ficha do inimigo sai inteira e absoluta
+do `.tres`, e o `level` entra em duas coisas só, o rótulo e a
+`ofensa_da_campanha`, que multiplica ataque e magia. Subir o nível trocaria o
+rótulo, **apagaria esta vermelha** e levantaria a ofensa, deixando vida,
+defesa, mdf, agilidade e sorte onde estão — com o fator `RAMPA_OFENSA := 0.12`,
+que já foi dito a você como **não decidido**. Seria conteúdo pegando carona num
+conserto de rótulo.
+
+Então ela fica de pé até a remedição da rampa, e isso é decisão sua. O que a
+cobrança já mediu do que ela esconde: dos seis Ancestrais colocados, três
+dominam a região em que estão; o Geleiforme está no trecho 6 e só dominaria até
+o 3; e o Trapaceiro Ancestral não domina em trecho nenhum do jogo.
+
+### 4.4 [A] As dezesseis lojas são quase a mesma loja
+
+**Medido em `scripts/npc/Lojas.gd`:** `nivel: NIVEL_A_DEFINIR` em **16 de 16**
+cidades, `precos: {}` vazio em **16 de 16**, e todas vendem o mesmo
+`ESTOQUE_COMUM` (erva, quatro esferas de atributo, dois peitorais, dois
+acessórios) mais 1 a 3 itens próprios. Não há arma em balcão nenhum.
+
+- `[ ]` o nível de cada uma das 16 cidades (é decisão sua: define o que cada
+  lugar vende e quando)
+- `[ ]` preços próprios, ou a decisão explícita de que preço é igual em todo
+  lugar
+- `[ ]` decidir se loja vende arma
+
+### 4.5 [B] O jogo não tem história nenhuma dentro dele
+
+**Medido:** nenhum prólogo, nenhuma abertura, nenhuma missão, nenhum fim.
+`01-Planejamento/Narrativa-Inicial.md` existe, mas é texto resgatado da fase
+RPG Maker e descreve um mapa de **seis** regiões — o jogo tem **25 regiões em
+4 macrobiomas**, com 20 campos e 28 rotas (medido em `MundoMapa`). É intenção antiga, não estado do código.
+
+A ausência de missão foi **sua decisão** e continua valendo. O que um beta
+público pede não é missão, é **moldura**: por que estes dezesseis, contra o
+quê, e o que acontece se vencerem.
+
+- `[ ]` uma tela de abertura com três ou quatro parágrafos
+- `[ ]` um fim: hoje vencer tudo não leva a nada
+- `[ ]` decidir se o beta termina num ponto declarado ("o beta acaba aqui")
+
+### 4.6 [A] Os moradores falam pouco
+
+**Medido:** 102 NPCs, 102 conversas, nenhuma apontando para o vazio, nenhuma
+órfã — e **164 linhas de fala no total**, isto é **1,6 linha por morador**.
+Tecnicamente íntegro; de leitura, magro.
+
+- `[ ]` três a quatro linhas por morador nas cidades que o beta cobre
+
+### 4.7 [B] Não há créditos
+
+- `[ ]` tela de créditos, com os três avisos MIT do item 2.4
+
+### 4.8 [B] A arte que falta
+
+- `[ ]` **112 telas de cidade pintada.** A cidade que se joga hoje é a de
+  grade, com o mesmo pixel do combate. A cidade pintada foi decidida em
+  23/09/2026 e não começou.
+- `[ ]` **Arte própria do bestiário.** 83 fichas de bicho em `data/enemies/`;
+  o backlog registra 10 chefes e várias famílias com silhueta emprestada ou só
+  recoloração — de longe, Alcateia e Cardume voltam a ser o mesmo bicho.
+- `[ ]` 5 rostos de NPC, 5 folhas de corrida, 5 corpos (frente de arte que
+  parou em 08/10).
+- `[ ]` **Combate em 1x contra caminhada em HD.** Desde 16/09 a caminhada e o
+  parado estão em 256x320; o combate continua 1x. O checklist de polimento
+  cobra "nenhuma mistura de 64×80 com 128×160 na mesma tela" — `NÃO MEDIDO` se
+  hoje as duas aparecem juntas.
+- `[ ]` Nome da estalajadeira do Oásis ("Contratadora de guias").
+
+### 4.9 [B] Habilidade que só tem nome
+
+**Medido:** 104 nós no catálogo. O backlog registra que a lista documentada é
+maior do que o motor suporta — invocação, algumas condições, reflexo, ordem de
+turno e efeitos persistentes. `NÃO MEDIDO` quantos dos 104 não têm efeito
+nenhum em campo; é uma varredura que dá para fazer e não foi feita.
+
+---
+
+## 5. Balanço: o que já se sabe que está torto
+
+### 5.1 [A] A magia do meio da campanha é fraca, e piora com investimento
+
+**Medido:** no meio da campanha a magia dos bichos derruba um herói em **20
+golpes**, contra o seu alvo de uns 8 — e vai a **33** com a roda de
+progressão cheia. As outras três metades (físico do meio, físico do fim, magia
+do fim) estão no alvo ou perto: 7,5, 9,8 e 6,6.
+
+**As duas explicações candidatas foram medidas e as duas caíram:** a razão
+magia-contra-defesa-mágica é 1,59 no meio e 1,67 no fim, e a física é 1,47 a
+1,74 — praticamente a mesma coisa. Não é bicho fraco nem herói defendendo
+demais. **Não há mecanismo consertado; há o fato.**
+
+A próxima medida é a coluna mágica repartida **por atacante**, porque há
+indício de que bichos físicos do meio lançam magia fraca e afundam a média.
+
+**PRÉ-REGISTRO DE 30/10, escrito antes de rodar o instrumento.** O que eu
+espero, e o que me faria estar errado:
+
+1. **A coluna mágica do meio NÃO é dominada pela lançadora.** Dos 492 golpes de
+   bicho que acertaram no trecho IV, **335 foram mágicos (68%)**, e dos quatro
+   bichos da área só a `Garganta_de_Duna` tem papel mágico. Quatro bichos em
+   parte igual dariam a ela uns 123 golpes; 335 não cabem aí. Então eu espero
+   que **pelo menos 40% dos golpes mágicos venham dos outros três**. (Isto é
+   limite com hipótese de turnos iguais, não medida: se a lançadora sobrevive
+   muito mais que os outros, o limite cai sozinho — e é o próprio instrumento
+   que diz quantos turnos cada um teve.)
+2. **E espero que a média da coluna esteja entre duas populações opostas:** a
+   `Garganta_de_Duna` derrubando em bem **menos** de 20 golpes, e os outros em
+   bem **mais**. Se for isso, o 20,0 é artefato de composição um nível abaixo da
+   divisão que eu já tinha feito, e o conserto não é na magia: é em quem a
+   lança.
+
+**O que derruba as duas de uma vez:** se a `Garganta_de_Duna` ficar com a
+maioria dos golpes mágicos **e** o dano por golpe dela estiver perto da média
+da coluna. Aí a composição não explica nada e o defeito está na ficha da
+lançadora ou na conta da magia — e as duas explicações que eu já enterrei
+voltariam a ser as únicas candidatas.
+
+**Vacuidade declarada:** repartir multiplica os baldes pequenos. Balde sem
+golpe sai **SEM MEDIDA** e não zero, pela mesma `_regua_do_tipo` da coluna
+inteira, e cada linha sai com a contagem de golpes do lado. Linha de três
+golpes não é medida de nada, e isso vale contra mim também: se a coluna do
+físico de algum bicho vier com punhado de golpes, ela não serve de prova de que
+o físico dele está bem.
+
+### 5.2 Estado das cobranças
+
+**Corrida de fechamento de 29/10, árvore parada: 1.986 cobranças, 4 falhas.**
+(Em 28/10 eram 1.690 e 5.)
+
+| suíte | passou | falhou | mudou porque |
+|---|---|---|---|
+| CenariosTests | 719 | 1 | +118: as onze do pacote, as duas do convite do mapa, e ~15 por campo dos **sete campos novos** |
+| TacticsTests | 535 | 0 | +2: a das condições ficou verde, e entrou a âncora do Glossário |
+| ProgressionTests | 384 | 0 | +7: os autoloads declarados existem mesmo |
+| BalancoTests | 168 | 1 | igual |
+| Tests | 37 | 0 | igual |
+| InvocacoesTests | 54 | 2 | igual |
+| AnimacoesTests | 22 | 0 | igual |
+| **OpcoesTests** | **67** | 0 | **suíte nova**: controles, som, vídeo, disco e duas estruturais |
+
+Das quatro falhas, **duas são pergunta sua** (as invocações, 16 contra 17, em
+duas linhas) e **duas são dívida de conteúdo medida**: as 6 colocações fora da
+faixa (4.3) e o Grahl, o único chefe que sobrou sem lugar (4.2). Nenhuma é
+defeito solto.
+
+**A marca do `TESTES/cobrancas_esperadas.txt` foi atualizada nesta corrida**,
+com o motivo de cada total que mexeu escrito ao lado. Nenhum caiu.
+
+---
+
+## 6. Técnico e empacotamento
+
+### 6.1 [x] O pacote levava arte que ninguém vê — TIRADA em 29/10, e o pacote é MUITO maior do que este item dizia
+
+**Medido:** `art/` tem **563 MB**. O `exclude_filter` do export tira
+documentação, `capturas/`, `outputs/`, `tests/`, `tools/`, `TESTES/` e as
+pastas de backup — mas **não** tira:
+
+| pasta | tamanho | quem usa |
+|---|---|---|
+| `art/cidades_conceitos` | 50 MB | **ninguém** |
+| `art/areas_conectadas` | 47 MB | só `scripts/previews/` (cena de conferência) |
+| `art/npcs_historia` | 9,1 MB | **ninguém** |
+| `art/herois_vitoria` | 765 KB | **ninguém** |
+
+- `[ ]` acrescentar as quatro ao `exclude_filter`, ou pôr `.gdignore` nelas
+- `[ ]` excluir `scenes/previews/*` também (hoje a cena de conferência do Porto
+  vai no jogo publicado)
+
+`art/herois_movimento_aprovacao` (71 MB) **é usada pelo jogo** (`ArteImportada`
+e `ArteMovimento`) — essa fica, apesar do nome.
+
+**FEITO, E O ITEM ESTAVA ERRADO EM DUAS COISAS.**
+
+Primeiro, a lista: o meu briefing ao setor mandou excluir três pastas que o
+jogo USA — `herois_movimento_aprovacao`, `world_maps_conceitos` (as quatro
+pinturas do mapa-múndi) e `importado` (os bonecos recortados). O setor mediu
+referência por referência, recusou a lista e mandou a certa. **Uma delas este
+documento já desmentia, em negrito, no parágrafo acima.** Excluir as três teria
+publicado um jogo sem bonecos e sem mapa-múndi.
+
+Segundo, e maior: **o pacote não tem 107 MB de excesso, ele tem 742 MB no
+total.**
+
+| | exe | pck | total |
+|---|---|---|---|
+| antes | 104,2 MB | 638,1 MB | **742,3 MB** |
+| depois | 104,1 MB | 558,7 MB | **662,8 MB** |
+
+Economia de **79,5 MB** — e não os 105,8 MB que as pastas pesam em disco,
+porque **o pacote não leva o `.png`, leva a textura importada**: tamanho em
+disco não prevê tamanho em pacote.
+
+**E os 553,7 MB que sobraram não têm um culpado.** Mapeando cada textura de
+volta à pasta de origem: `art/bichos` 97,8 · `herois_movimento_aprovacao` 55,8
+· `importado` 36,5 · `npcs_generated` 24,1 · `world_maps_conceitos` 23,3 ·
+`invocacoes_generated` 16,2 · `codex_hd_sprites` 13,7 · **e 286,4 MB espalhados
+por pastas de menos de 5 MB cada**, num total de 126 pastas. Mais da metade do
+pacote está em pastas pequenas, e tudo isso é arte que o jogo USA.
+
+**Então o próximo corte não é mais faxina de filtro: é decisão de RESOLUÇÃO ou
+de formato de textura, e isso é desenho.** Um beta de 663 MB é um beta que o
+amigo baixa uma vez. O maior item isolado, `art/bichos` com 97,8 MB, é a arte
+gerada por código do bestiário — essa se controla por parâmetro, não por
+pincel.
+
+- `[ ]` **decisão sua:** aceitar 663 MB no beta fechado, ou baixar resolução de
+  textura antes de publicar
+
+### 6.2 [A] Três cenas e um autoload mortos viajam no pacote
+
+**CORREÇÃO DE 29/10, e ela muda a recomendação.** Eu chamei o `BattleManager` de
+"autoload morto". Morto é o USO, não o código: a suíte `Tests.tscn` tem **37
+cobranças vivas** rodando em cima dele. Tirar a linha do `[autoload]` derrubaria
+as 37 de uma vez — e um total que despenca sem nenhuma falha aparecer é o
+defeito que esta casa já batizou ("constante repetida derruba tudo").
+
+**A ilha antiga, medida pasta por pasta:** `BattleManager.gd` (434 linhas),
+`Combatant.gd` (178), `scripts/battle3d/` (1.811 em 14 arquivos),
+`scenes/battle/` (1.826 em 6) e `tests/Tests.gd` (310). **4.559 linhas em 23
+arquivos, e nada fora dela a referencia** — as duas únicas menções externas são
+COMENTÁRIO, inclusive a do `MenuDePausa`, que cita o `fugir()` para explicar por
+que a pausa não o oferece. As 37 cobranças são de mecânicas que o jogo de hoje
+não tem (stamina, combo, carga elemental): nenhuma cobrança do jogo VIVO morre
+se a ilha sair.
+
+**Decisão: a ilha FICA na árvore e SAI do pacote.** Apagar 4.559 linhas é
+mudança grande, irreversível e desnecessária para o beta; o que incomoda é o
+peso do pacote, e isso o `exclude_filter` resolve sem apagar nada.
+
+- `[x]` decidido por escrito por que ficam (é este parágrafo)
+- `[ ]` `exclude_filter` para `scenes/battle/*` e `scripts/battle3d/*`
+
+### 6.3 [x] 45 linhas estavam com a continuação colada — DESFEITAS em 29/10, e a CAUSA achada
+
+**FEITO: 45 em 21 arquivos, nenhuma sobrou** (a varredura devolve zero em
+`scripts`, `scenes`, `tests` e `tools`). Total das suítes idêntico, suíte por
+suíte, antes e depois — era mudança de espaço, e tinha de ser invisível.
+
+**E a causa não era o commit de 11/09: ele era um CASO.** Barra invertida no
+fim de linha dentro de um literal de texto de Python escrito por heredoc é
+engolida junto com a quebra, e a continuação do GDScript vira linha colada, com
+saída válida e sem aviso. Provado nos bytes de três linhas escritas **ontem e
+hoje** — o caminho que produz o dano continua em uso. A regra fechou: barra no
+fim de linha só por literal cru, e se confere depois de gravar.
+
+**E a regra foi quebrada no mesmo dia em que foi aceita, por quem a aceitou.**
+Três linhas novas nasceram coladas em 29/10, depois de as 45 terem sido
+desfeitas — duas de um setor e uma minha, na cobrança nova das condições. Todas
+desfeitas na mesma passada. **A conferência depois de gravar não é redundância
+para quem conhece a causa: as três de hoje são de gente que conhecia a causa.**
+
+**Medido:** 45 linhas em 21 arquivos têm tabulação no meio, porque uma
+expressão de várias linhas foi achatada numa só. Pior caso: `CenariosTests.gd`
+(7 linhas) e `TacticsTests.gd` (6). Abri 12 das 45: todas com a mesma
+assinatura, nenhuma é tabulação dentro de texto.
+
+O código **compila e roda** — GDScript não se importa com o espaço. O que se
+perdeu é leitura: linhas de 200 caracteres onde havia três.
+
+Veio do commit `11e829be` de 11/09/2026 ("Salva projeto Godot completo"), que é
+o mesmo commit do item 6.4. **É dano de ferramenta, não trabalho de ninguém.**
+
+- `[ ]` desfazer as 45, uma passada só
+
+### 6.4 [x] O `window/stretch/mode` estava morto desde 11/09 — resolvido em 29/10
+
+**Medido:** `ProjectSettings` devolvia `disabled` enquanto o arquivo parecia
+dizer `canvas_items`. O mesmo commit `11e829be` grudou um comentário de duas
+linhas na chave, numa linha só, e o Godot passou a ler tudo como comentário.
+
+**O estado atual é o certo, e por isso eu não religuei:** a interface se escala
+sozinha desde 25/08 (`TelaEstilo.escala_de`, usada por 13 arquivos). Entre
+25/08 e 11/09 o projeto tinha as duas coisas e a escala dobrava. Religar agora
+dobraria de novo, e todo o arranjo das telas foi medido depois de 11/09.
+
+Feito: a linha morta saiu e no lugar dela ficou o registro acima.
+`ProjectSettings` devolve `disabled` antes e depois — zero mudança em
+execução.
+
+### 6.5 [B] Só existe pacote para Windows
+
+**Medido:** um preset, `Windows Desktop`, sem assinatura (`codesign/enable=false`).
+
+- `[ ]` decidir se o beta sai só para Windows (recomendado para o A)
+- `[ ]` o `.exe` sem assinatura faz o Windows mostrar aviso de origem
+  desconhecida — vale avisar quem receber
+
+### 6.6 [~] Desempenho e resolução — MEDIDOS em 29/10. Controle, não.
+
+**Medido com `tools/MedeDesempenho.gd`**, batalha em campo, 420 quadros depois
+de 60 de aquecimento:
+
+| janela | mediana | 1 em 10 | 1 em 100 | pior |
+|---|---|---|---|---|
+| 1920×1080 | 15,97 ms | 33,02 | 35,99 | 37,40 |
+| 1366×768 | 15,78 ms | 32,98 | 34,96 | 36,13 |
+| 1024×600 | 15,82 ms | 31,95 | 35,24 | 38,64 |
+
+**A mediana está boa e a cauda não.** ~63 quadros por segundo no meio, mas **um
+quadro em dez custa o dobro do orçamento** (33 ms = 30 fps) e o pior centésimo
+cai para 28. Isso não é lentidão geral: **é engasgo visível.**
+
+**E duas medidas dizem onde o custo NÃO está:** as chamadas de desenho ficam
+entre 597 e 627 o tempo todo, praticamente constantes, enquanto o tempo do
+quadro DOBRA — se a cauda fosse desenho, elas subiriam junto. E o tempo é **o
+mesmo** a 1920, 1366 e 1024: **quatro vezes menos pixel e o mesmo custo.** Custo
+que não cai quando o pixel cai não está no pixel. As duas apontam para CPU, e o
+candidato óbvio é a decisão da IA no turno — **não medido: isso é afirmação
+sobre mecanismo, e o que existe é associação.** Quem fechar precisa cronometrar
+`TacticsAI.decidir` separado.
+
+**`[x]` A interface SOBREVIVE em tela pequena**, nas duas, olhada em captura
+(`capturas/tela_1366x768.png` e `tela_1024x600.png`): a barra de dicas cabe
+inteira, o cartão de HP/MP cabe, nada sai de quadro. **Um achado pequeno:** a
+1366×768 o cartão do inimigo trunca a linha de papel — "Nv 6 Vespario · Ráp…".
+Não some informação crítica, mas trunca.
+
+**A RESSALVA QUE VALE MAIS QUE OS NÚMEROS: isto é uma RTX 2060.** Tudo acima é
+**teto, não garantia** — responde "há folga NESTA máquina?", não "roda na do
+jogador?". Um beta que faz 63 fps aqui pode engasgar num notebook de vídeo
+integrado, e a cauda de 33 ms é exatamente o que piora lá.
+
+- `[ ]` **você rodar o `.exe` e mandar os números da sua máquina** — a
+  ferramenta imprime tudo numa tela
+- `[ ]` tempo de abertura, carga entre telas e memória
+- `[ ]` **controle de verdade**: o botão agora é traduzido em toda tela, mas
+  **não há controle nesta máquina** — a tabela tem teste, o aperto não
+- `[ ]` o que acontece se o jogo for fechado no meio de uma batalha
+
+**TRÊS INSTRUMENTOS FALHARAM ANTES DESTES NÚMEROS SAÍREM, e dois teriam virado
+número no relatório:**
+
+1. **Cronômetro de fora:** 60 e 660 quadros, subtração, 16,5 ms por quadro —
+   exatos 60 fps. Com `--disable-vsync`, **o mesmo número**. Desligar a
+   sincronia e nada mudar quer dizer que o que estava sendo medido era
+   **espera, não trabalho**. "60 fps com vsync" quer dizer "pelo menos 60",
+   nunca "no máximo".
+2. **A parte maior que o todo:** `Performance.TIME_PROCESS` deu 19,71 ms dentro
+   de um quadro de 16,66 — **118% do inteiro**. Parte não pode ser maior que o
+   todo, então o medidor não mede o que o nome sugere. Ficou impresso como dado
+   cru **com** o aviso, e não entra em conclusão nenhuma.
+3. **A pior:** a primeira corrida deu 36 chamadas de desenho e 758 primitivas.
+   Isso não é batalha — **é a tela de título**, a tela mais leve do jogo. O
+   relatório teria chamado a mais leve de "o desempenho do jogo". Com
+   `--demo-auto` são 602 chamadas e 11.384 primitivas.
+
+E uma quarta que só não virou número errado porque a ferramenta imprime a
+condição ao lado: **`--resolution 1366x768` não pega** — o
+`window/size/viewport_width=1920` do projeto ganha, e `--windowed` junto também
+não resolve. Três resoluções "medidas" eram 1080p nas três. A medida passou a
+redimensionar por dentro, com `DisplayServer.window_set_size`, **que é o que a
+tela de opções faz** (item 3.1).
+
+---
+
+## 7. Documentos que dizem o que já não é verdade
+
+Não é burocracia: quando alguém de fora lê o projeto, é por aqui que entra, e
+cada frase errada custa uma rodada.
+
+- `[ ]` **`01-Planejamento/Backlog.md`** (parado em 11/09). Põe como **P0** a
+  "Pendência B — o sistema de builds", e **não há mais builds desde
+  13/09/2026**. Dizia "1218 passam, 3 falham" (hoje 1.986 e 4). Dizia que a
+  Pendência G causa as 3 falhas restantes — os nomes do kit do Bill foram
+  trocados por nomes próprios em português (`Meia-Lua`, `Repique`), e a falha
+  não existe mais. Cita o Vicent, que saiu em 13/09.
+- `[ ]` **`04-Desenvolvimento/Fase-6-Polimento/Checklist.md`** — cobra "as 5
+  suítes verdes"; são **sete**.
+- `[ ]` **`STATUS.md`** — a tabela de visão geral diz que o jogo "**abre direto
+  no combate**". Abre na **tela de título** desde que ela entrou. Diz
+  `data/enemies/ (60)`; são **83** arquivos.
+- `[ ]` **`01-Planejamento/Narrativa-Inicial.md`** — seis regiões contra 12. O
+  documento já avisa isso no cabeçalho, o que é correto; fica na lista porque é
+  o único texto de história do projeto e alguém vai tratá-lo como roteiro.
+
+---
+
+## 8. O que está bem, e por isso não aparece acima
+
+Para a lista não parecer pior do que é:
+
+- O ciclo fecha: título → acampamento → mapa → cidade/masmorra → preparação →
+  batalha → espólio → acampamento. Tela órfã tem cobrança própria.
+- Andar no mapa deixou de ficar preso: de **0 para 27 de 50** trechos entre
+  cidades vizinhas, com as 23 que faltam tendo caminho por outro lado —
+  nenhuma cidade isolada.
+- 16 heróis com ficha, rede de esferas própria, arma e comemoração própria.
+- 16 cidades, 38 interiores, 5 masmorras com 4 baús e 6 bichos cada, 25 lugares
+  no mundo, 20 campos de batalha, 4 macrobiomas, 5 meios de travessia.
+- 102 moradores com conversa, nenhuma apontando para o vazio.
+- 83 fichas de bicho, 104 nós de habilidade, 8 classes.
+- Save com migração de versão e com defesa contra arquivo ilegível.
+- Nenhuma arte, som, texto ou personagem de terceiros no jogo — só três addons
+  de shader MIT, e o item 2.4 é sobre o aviso, não sobre o uso.
+- 1.986 cobranças, e as quatro vermelhas dizem a própria classe na mensagem.
+
+---
+
+## 9. A ordem que eu recomendo
+
+**Primeiro o que depende de você**, porque o resto espera:
+
+1. **Responda as sete do item 2.2.** São minutos para você e semanas para nós.
+2. **Decida o escopo** (seção 1). Recomendo o beta fechado.
+3. **Decida de onde vem o som** (2.1). É o item mais longo da lista e o mais
+   caro de começar tarde.
+
+**Depois, trabalho nosso, nesta ordem:**
+
+4. Opções, pausa, sair, tela cheia (3.1). É o que impede alguém de jogar.
+5. ~~Ícone, versão, nome do pacote (2.3) e o `exclude_filter` (6.1, 2.4, 2.5).~~
+   **FEITO em 29/10/2026.** Ícone próprio com seis tamanhos, abertura, autoria
+   e versão gravadas e **conferidas dentro do binário**; `exclude_filter` com
+   as cinco pastas medidas; `TERCEIROS.md` e os três `LICENSE` viajando no
+   pacote. O pacote foi de **742,3 MB para 662,8 MB**, e a meia hora prevista
+   foi uma rodada inteira — porque três das pastas que a lista mandava excluir
+   são usadas pelo jogo.
+6. Os castelos (3.2). O descanso (3.3) saiu desta ordem: ele está
+   **RETRATADO** — o buraco não existe desde 10/10/2026, medido em 29/10. Era
+   um item que teria sido "consertado" sem nada estar quebrado.
+7. As vermelhas de conteúdo que forem suas decisões (4.1, 4.2, 4.3).
+8. Som entrando (2.1).
+9. Falas (4.6) e tela de controles (3.4).
+10. Medir o que nunca foi medido (6.6) **antes** de mandar para alguém.
+11. A limpeza: 6.2, 6.3, e a passada nos documentos (seção 7).
+
+**Fora do beta, de propósito:** as 112 telas de cidade pintada (4.8), a arte
+própria do bestiário, a história completa (4.5) e a Fase 6 inteira. Nada disso
+impede outra pessoa de jogar, e tentar fazer tudo junto é como esta lista
+cresce para não terminar nunca.
+
+---
+
+## 10. O que eu não medi
+
+Declarado para ninguém confundir silêncio com ausência:
+
+- quantos dos 104 nós de habilidade não têm efeito em campo (4.9);
+- se há mistura de 1x e HD na mesma tela (4.8);
+- desempenho, carga, memória, tela pequena, controle, fechar no meio da
+  batalha (6.6);
+- se as 45 linhas do item 6.3 são **todas** dano (abri 12);
+- quanto o pacote pesa de verdade depois da compressão — os 107 MB do item 6.1
+  são tamanho de origem, não de download;
+- se alguma das cobranças verdes já cobre algo desta lista. Eu li as cinco
+  vermelhas; as 1.685 verdes, não — então um item daqui pode estar sendo
+  cobrado por um teste que eu não abri.

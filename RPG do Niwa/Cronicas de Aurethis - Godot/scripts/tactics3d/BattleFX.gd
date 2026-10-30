@@ -328,8 +328,10 @@ static func _anel_fechando(pai: Node3D, pos: Vector3, cor: Color, de: float,
 
 	var tw := m.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(m, "scale", Vector3(0.2, 1.0, 0.2), tempo) 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.tween_property(m.material_override, "albedo_color:a", 0.0, tempo) 		.set_delay(tempo * 0.55)
+	tw.tween_property(m, "scale", Vector3(0.2, 1.0, 0.2), tempo) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(m.material_override, "albedo_color:a", 0.0, tempo) \
+			.set_delay(tempo * 0.55)
 	tw.chain().tween_callback(m.queue_free)
 
 

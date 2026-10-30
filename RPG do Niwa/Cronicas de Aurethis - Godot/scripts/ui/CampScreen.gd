@@ -208,7 +208,8 @@ func _seguir_selecao() -> void:
 		return
 	## Um quadro de atraso: a linha só tem posição depois de o container medir.
 	await get_tree().process_frame
-	if _rolagem != null and _i >= 0 and _i < _linhas.size() 			and is_instance_valid(_linhas[_i]):
+	if _rolagem != null and _i >= 0 and _i < _linhas.size() \
+			and is_instance_valid(_linhas[_i]):
 		_rolagem.ensure_control_visible(_linhas[_i])
 
 
@@ -350,6 +351,11 @@ func _mover(passo: int) -> void:
 func _input(evento: InputEvent) -> void:
 	if not visible:
 		return
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if not (evento is InputEventKey):
 		return
 	var e := evento as InputEventKey

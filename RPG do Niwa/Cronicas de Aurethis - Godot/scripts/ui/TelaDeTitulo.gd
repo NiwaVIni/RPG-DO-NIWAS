@@ -14,16 +14,15 @@ extends CanvasLayer
 ##
 ## ## O que ela decide, e por que são só três coisas
 ##
-## Continuar, começar de novo, e sair. Nada mais mora aqui: opções, créditos e
-## ajustes são telas que ainda não existem, e inventar botão que não leva a lugar
-## nenhum é o defeito que a `Navegacao` existe para pegar — tela órfã ao
-## contrário, botão órfão.
+## Continuar, começar de novo, abrir as opções, e sair. Créditos continuam fora:
+## inventar botão que não leva a lugar nenhum é o defeito que a `Navegacao`
+## existe para pegar — tela órfã ao contrário, botão órfão.
 ##
-## **A maquete do cliente mostra "OPÇÕES" no lugar de "Sair", e ele não entrou.**
-## Não por discordância: não existe tela de opções para ele abrir. Quando ela
-## existir, entra aqui e a `Navegacao` passa a cobrar a rota. Até lá, "Sair"
-## ocupa a terceira linha, e é a ÚNICA saída do jogo — ver a nota do Esc lá
-## embaixo.
+## **A maquete do cliente mostrava "OPÇÕES", e por três semanas ele não entrou.**
+## Não por discordância: não existia tela de opções para ele abrir. Em
+## 29/10/2026 ela passou a existir (`TelaDeOpcoes`: resolução, volume e teclas)
+## e o botão entrou, com a rota declarada na `Navegacao`. "Sair" desceu uma
+## linha e continua sendo a saída deliberada — ver a nota do Esc lá embaixo.
 ##
 ## **"Continuar" só aparece quando há save.** Um botão apagado que o jogador não
 ## pode apertar diz a ele que existe partida salva quando não existe; um botão
@@ -57,6 +56,11 @@ extends CanvasLayer
 ## O jogador escolheu entrar. `continuar` diz se é para carregar o save ou
 ## começar do zero.
 signal comecar(continuar: bool)
+
+## O jogador quer mexer em resolução, volume ou teclas. Quem abre a tela é o
+## `TacticsScene`, como em toda outra porta deste jogo: a tela de título não
+## conhece as outras telas.
+signal abrir_opcoes
 
 const TITULO := "Crônicas de Aurethis"
 const SUBTITULO := "O Santuário do Luar"
@@ -171,6 +175,7 @@ func abrir(tem_save: bool) -> void:
 	if tem_save:
 		_opcoes.append("continuar")
 	_opcoes.append("novo")
+	_opcoes.append("opcoes")
 	_opcoes.append("sair")
 	_i = 0
 	_montar_opcoes()
@@ -198,6 +203,7 @@ func _nome_da_opcao(id: String) -> String:
 	match id:
 		"continuar": return "CONTINUAR"
 		"novo": return "NOVO JOGO"
+		"opcoes": return "OPÇÕES"
 		"sair": return "SAIR"
 	return id.to_upper()
 
@@ -328,11 +334,20 @@ func _confirmar() -> void:
 		"novo":
 			fechar()
 			comecar.emit(false)
+		"opcoes":
+			## NÃO fecha o título: as opções abrem por cima, na camada 90, e ao
+			## voltar o jogador está onde estava, com a mesma linha escolhida.
+			abrir_opcoes.emit()
 		"sair":
 			get_tree().quit()
 
 
 func _input(evento: InputEvent) -> void:
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if not visible or not (evento is InputEventKey):
 		return
 	var e := evento as InputEventKey

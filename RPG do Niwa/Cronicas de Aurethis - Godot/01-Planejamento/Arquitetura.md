@@ -52,12 +52,12 @@ O coração tático.
 | `BattleGrid` + `GridPathfinder` | a grade e como se anda nela |
 | `TerrainMaps` | os campos de batalha |
 | `Elements` | os 7 elementos e a matriz de fraqueza |
-| `Condicoes` | as 7 condições temporárias |
+| `Condicoes` | as 14 condições temporárias |
 | `Identidades` | **arma, adereço, assinatura e traço de cada um dos 16** |
 | `TacticalSkill` + `TacticalSkillbook` + `CatalogoDeHabilidades` | habilidades |
 | `Armory` + `Inventory` | equipamento |
 | `TacticsAI` | decisão do inimigo |
-| `Bestiario` | escala os 60 inimigos por nível |
+| `Bestiario` | escala os inimigos por nível (**83** fichas) |
 | `UnitFactory` | monta unidade a partir de `data/` |
 | `MundoMapa` + `ProgressoMundo` | regiões, rotas, travessia, progresso |
 | `PartyLoadout` | quem está em campo e quem está no banco |
@@ -114,8 +114,10 @@ Todo o cenário é montado por código, não modelado fora.
 
 ## Testes e ferramentas
 
-- `tests/` — 5 suítes que rodam em `--headless`: `Tests`, `TacticsTests`,
-  `BalancoTests`, `CenariosTests`, `ProgressionTests`.
+- `tests/` — **8 suítes** que rodam em `--headless`: `Tests`, `TacticsTests`,
+  `BalancoTests`, `CenariosTests`, `ProgressionTests`, `AnimacoesTests`,
+  `InvocacoesTests` e `OpcoesTests`. **Suíte é CENA:** `res://tests/X.tscn`; com
+  `--script` sobre o `.gd` nada executa e a saída vem em silêncio.
 - `tools/` — 22 ferramentas de captura que **fotografam o estado real do jogo**
   (folhas de elenco, golpe, armas, bestiário, moradores, mundo, polimento) e
   medidores (`MedirPoses`, `MedirMP`, `Simulacao`). É delas que sai a prova

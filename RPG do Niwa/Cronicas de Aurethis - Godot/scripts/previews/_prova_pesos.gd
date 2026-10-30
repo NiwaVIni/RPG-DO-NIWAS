@@ -508,6 +508,18 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	var dano_fis := 0.0
 	var dano_mag := 0.0
 	var trocaram_de_coluna := 0
+	## O 5.1 pede a coluna MAGICA repartida POR ATACANTE, e aqui ela sai
+	## repartida nas DUAS colunas. Dividir so a coluna incomoda seria o
+	## pre-registro vazando pela escolha do instrumento: o filtro extra no
+	## resultado que me interessa e exatamente o vies que eu digo cobrar.
+	##
+	## Cada chave e um nome de bicho e guarda os quatro acumuladores do tipo
+	## mais o papel. O dano ENTREGUE continua saindo da proporcao do nominal
+	## do motor NO TURNO, e turno tem UM dono (`u`): a atribuicao nao inventa
+	## nada, ela so para de somar donos diferentes no mesmo balde. Nenhuma
+	## conta de cima muda — estes baldes sao COPIA, igual ao que a divisao
+	## por tipo ja faz com o numerador combinado.
+	var por_atacante := {}
 	var golpes_no_piso := 0
 	var golpes_nao_fisicos := 0
 	var turnos_perigo := 0
@@ -606,12 +618,15 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 					## porque conserto sem o tamanho do erro que ele conserta e fe.
 					if g.magico != (g.elemento != Elements.FISICO):
 						trocaram_de_coluna += 1
+					var bal := _balde_do_atacante(por_atacante, u)
 					if g.magico:
 						golpes_mag += 1
 						nom_mag += g.dano
+						bal["golpes_mag"] = int(bal["golpes_mag"]) + 1
 					else:
 						golpes_fis += 1
 						nom_fis += g.dano
+						bal["golpes_fis"] = int(bal["golpes_fis"]) + 1
 			if prometido > 0.0:
 				var entrou := 0.0
 				for q: TacticalUnit in (aliados + inimigos):
@@ -633,6 +648,10 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 					if nom > 0.0:
 						dano_fis += (antes - depois) * nom_fis / nom
 						dano_mag += (antes - depois) * nom_mag / nom
+						var bd := _balde_do_atacante(por_atacante, u)
+						var ent := antes - depois
+						bd["dano_fis"] = float(bd["dano_fis"]) + ent * nom_fis / nom
+						bd["dano_mag"] = float(bd["dano_mag"]) + ent * nom_mag / nom
 			elif depois > antes:
 				cura += depois - antes
 				lancamentos_cura += 1
@@ -734,6 +753,37 @@ func _perigo(cen: Dictionary, grupo: Array, rotulo: String) -> void:
 	print("        dividida: %s" % _regua_do_tipo("MAGICO", dano_mag, golpes_mag, media_vida))
 	print("        (proxy do elemento classificava %d de %d golpes na coluna errada)" % [
 		trocaram_de_coluna, golpes_do_bicho])
+	## ITEM 5.1: A COLUNA REPARTIDA POR ATACANTE.
+	##
+	## A divisao por tipo consertou uma media sobre composicao variavel ENTRE
+	## colunas e deixou a mesma doenca DENTRO de cada uma: no trecho IV os
+	## quatro bichos tem `mat` de 18 a 72 (`data/enemies/*.tres`), e a magia
+	## de um bicho de mat 18 nao e a mesma amostra que a de mat 72. A media da
+	## coluna some os dois e nada na saida diz quantos golpes vieram de cada.
+	##
+	## Nao sai dali um mecanismo: sai de QUEM vem o golpe. O mecanismo, se
+	## houver, e passo seguinte — `papel` vai impresso porque e dele que sai a
+	## magia do bicho (`TacticalSkillbook.MAGIAS_DO_PAPEL`), e sem o papel a
+	## linha nao diz de onde uma ficha fisica tirou um golpe magico.
+	##
+	## Cada celula passa pela MESMA `_regua_do_tipo` da coluna inteira, entao
+	## balde sem golpe sai "SEM MEDIDA" e nao zero — e repartir multiplica os
+	## baldes pequenos, que e precisamente onde razao sobre tres observacoes
+	## viraria fato. A contagem de golpes vai na mesma linha de proposito.
+	print("        por atacante (golpe contado em cada linha; as duas colunas):")
+	if por_atacante.is_empty():
+		print("          SEM MEDIDA — nenhum golpe de bicho acertou nesta celula")
+	for nome: String in _nomes_por_magia(por_atacante):
+		var bal: Dictionary = por_atacante[nome]
+		var d_fis: float = bal["dano_fis"]
+		var d_mag: float = bal["dano_mag"]
+		var g_fis: int = bal["golpes_fis"]
+		var g_mag: int = bal["golpes_mag"]
+		print("          %s [papel %s]" % [nome, bal["papel"]])
+		print("            %s" % _regua_do_tipo("FISICO", d_fis, g_fis,
+			media_vida))
+		print("            %s" % _regua_do_tipo("MAGICO", d_mag, g_mag,
+			media_vida))
 	## O e D medios, e o fator de ataque que cada fator de dano pediria.
 	var med_o := ofensa_inimigo / (n * float(cen["bichos"].size()))
 	var med_d := (defesa_heroi / (n * float(grupo.size()))) * 0.6
@@ -806,6 +856,40 @@ func _regua_do_tipo(tipo: String, dano_tipo: float, golpes_tipo: int,
 	return "%s %.1f golpes para derrubar (%.1f de dano em %d golpes)" % [
 		tipo, media_vida / por_golpe, por_golpe, golpes_tipo]
 
+## O balde deste atacante, criado na primeira vez que ele acerta. Dicionario
+## e tipo de referencia em GDScript, entao quem chama escreve no balde de
+## dentro do mapa sem ter de guardar de volta.
+##
+## O `papel` entra junto e NAO e redundante com o nome: e o papel que decide
+## quais magias o bicho recebe (`Bestiario.habilidades_de` ->
+## `TacticalSkillbook.magias_do_papel`), e a leitura da linha depende disso.
+func _balde_do_atacante(mapa: Dictionary, u: TacticalUnit) -> Dictionary:
+	if not mapa.has(u.unit_name):
+		mapa[u.unit_name] = {"golpes_fis": 0, "golpes_mag": 0,
+			"dano_fis": 0.0, "dano_mag": 0.0, "papel": u.papel}
+	var b: Dictionary = mapa[u.unit_name]
+	return b
+
+
+## Os nomes do maior para o menor numero de golpes MAGICOS. E ordem de
+## LEITURA e nada mais: nenhuma conta desta bancada depende dela, e o nome
+## da funcao diz por qual coluna ela ordena para ninguem ler a ordem como
+## ranking de ameaca.
+func _nomes_por_magia(mapa: Dictionary) -> Array:
+	var restam: Array = mapa.keys()
+	var saida: Array = []
+	while not restam.is_empty():
+		var melhor: int = 0
+		for i: int in range(restam.size()):
+			var bi: Dictionary = mapa[restam[i]]
+			var bm: Dictionary = mapa[restam[melhor]]
+			if int(bi["golpes_mag"]) > int(bm["golpes_mag"]):
+				melhor = i
+		saida.append(restam[melhor])
+		restam.remove_at(melhor)
+	return saida
+
+
 func _vivos(lista: Array) -> int:
 	var c := 0
 	for u: TacticalUnit in lista:
@@ -833,7 +917,8 @@ func _vivos(lista: Array) -> int:
 ## saírem na mesma rodada sem editar o arquivo: o cliente decide sobre a FAIXA,
 ## não sobre um ponto dela.
 func _no_piso() -> bool:
-	return bool(Snapshot.arg("--nivel-na-faixa", "topo") == "piso") 		or (NIVEL_NO_PISO and Snapshot.arg("--nivel-na-faixa", "") == "")
+	return bool(Snapshot.arg("--nivel-na-faixa", "topo") == "piso") \
+			or (NIVEL_NO_PISO and Snapshot.arg("--nivel-na-faixa", "") == "")
 
 
 ## O cabeçalho do trecho, dizendo ONDE na faixa o grupo está.

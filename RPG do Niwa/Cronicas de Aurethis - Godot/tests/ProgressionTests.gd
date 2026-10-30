@@ -51,6 +51,7 @@ func _ready() -> void:
 	_teste_arma_e_no_nao_repetem_o_bonus()
 	_teste_toda_habilidade_pessoal_tem_mp()
 	_teste_toda_tela_e_alcancavel()
+	_teste_os_autoloads_declarados_existem()
 	_teste_degrau_chega_na_unidade()
 	_teste_party_de_demonstracao()
 
@@ -1591,6 +1592,48 @@ func _skills_da_roda(g: ProgressionGraph) -> int:
 ## exatamente como as duas telas orfas passaram.
 ##
 ## Uma lista escrita a mao teria passado nas duas vezes.
+## OS AUTOLOADS DECLARADOS EXISTEM DE VERDADE.
+##
+## Parece a cobrança mais boba do projeto e é uma das que mais vale, por um
+## defeito medido em 29/10/2026. As `Opcoes` foram declaradas no `[autoload]`
+## do `project.godot` com três linhas de nota começando por `##` logo acima. O
+## Godot NÃO trata `#` como comentário em `.godot`/`.cfg`: a linha inválida
+## leva o RESTO DA SEÇÃO com ela, até o próximo `[cabeçalho]`. O autoload
+## simplesmente não existia, o `ProjectSettings` devolvia vazio, e **nenhum
+## erro aparecia** — o efeito apareceu três telas adiante, como "a tela de
+## opções não abre". Comentário nesses arquivos começa com `;`.
+##
+## É o mesmo dano que matou o `window/stretch/mode` em 11/09/2026, pela outra
+## face: lá o comentário comeu a chave da própria linha; aqui ele comeu o que
+## vinha depois.
+##
+## **Esta cobrança mora AQUI, e não na `OpcoesTests`, de propósito.** Ela nasceu
+## lá, e lá ela não reprovava: sem o autoload, aquela suíte não compila e o
+## Godot fica pendurado em vez de acusar. Cobrança não pode morar na suíte que o
+## defeito impede de carregar.
+func _teste_os_autoloads_declarados_existem() -> void:
+	print("
+[os autoloads do project.godot]")
+	## Nome -> por que ele existe. Autoload novo entra aqui, e autoload que sair
+	## da lista do projeto reprova com nome e sobrenome.
+	var esperados := {
+		"BattleManager": "a batalha antiga, cobrada pela Tests.tscn",
+		"Opcoes": "resolução, volume e teclas (TelaDeOpcoes)",
+	}
+	for nome: String in esperados:
+		var linha := String(ProjectSettings.get_setting("autoload/" + nome, ""))
+		_ok(linha != "", "autoload/%s está declarado — %s" % [nome, esperados[nome]])
+		_ok(linha.contains(nome + ".gd"),
+			"e autoload/%s aponta para o script de mesmo nome (%s)" % [nome, linha])
+		_ok(Engine.get_main_loop().root.get_node_or_null(nome) != null,
+			"e %s nasceu de verdade na árvore" % nome)
+	## A `Controles` é classe estática e NÃO autoload, por um defeito que já
+	## custou meia hora: autoload que cita outro autoload na declaração não
+	## compila. Se alguém a devolver para a lista, isto reprova.
+	_ok(String(ProjectSettings.get_setting("autoload/Controles", "")) == "",
+		"a Controles continua fora do autoload, como classe estática")
+
+
 func _teste_toda_tela_e_alcancavel() -> void:
 	print("\n[toda tela do jogo tem caminho ate ela]")
 

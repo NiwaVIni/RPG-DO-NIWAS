@@ -39,6 +39,10 @@ extends SceneTree
 ## conferencia em vez de ser pulado.
 
 const SUFIXO_DO_RABISCO := "_montanha.png"
+## A TRAVESSIA tem rabisco proprio: ponte e montanha sao coisas opostas e
+## marca-las no mesmo arquivo obrigaria a inventar uma segunda cor, que e
+## justamente o que o metodo da DIFERENCA evita (qualquer cor serve).
+const SUFIXO_DA_TRAVESSIA := "_travessia.png"
 const SUFIXO_DO_MANIFESTO := "_caminho.classes.json"
 ## Diferenca por canal, em 0..255, para uma celula contar como rabiscada.
 ## Rabisco grosso de qualquer cor passa de longe; compressao e reducao nao.
@@ -77,6 +81,8 @@ const ANDAVEL_MINIMO := 0.40
 ## chega a estas cidades: campina_do_sol, aguas_claras, vigilia_verde...".
 ## Apagar a inversao e apagar a unica prova de que a guarda tem dentes.
 var _montanha_ganha := false
+## Houve rabisco de montanha neste bioma? A recusa (e) depende disto.
+var _tem_rabisco_de_montanha := false
 
 
 func _initialize() -> void:
@@ -112,51 +118,46 @@ func _um_bioma(bioma: String, arte: String, gravar: bool, de_fora := "") -> void
 	if arte == "":
 		print("  sem arte declarada")
 		return
-	var caminho_rabisco := de_fora if de_fora != "" 		else arte.get_basename() + SUFIXO_DO_RABISCO
-	if not FileAccess.file_exists(caminho_rabisco) 			and not FileAccess.file_exists(ProjectSettings.globalize_path(caminho_rabisco)):
-		print("  SEM RABISCO: %s" % caminho_rabisco)
-		print("  (o cliente pinta montanha sobre uma copia da arte e salva com este nome)")
-		return
+	## OS DOIS RABISCOS SAO OPCIONAIS, E INDEPENDENTES.
+	##
+	## Ate 29/10/2026 a ausencia do rabisco de MONTANHA encerrava o bioma — e
+	## isso escondia a travessia: o Ambar nao tem montanha pintada (o canion e
+	## o relevo do mapa) e tem DUAS pontes sobre fechado. Exigir um para ver o
+	## outro era fazer uma classe depender de outra sem motivo.
+	var caminho_montanha := de_fora if de_fora != "" \
+			else arte.get_basename() + SUFIXO_DO_RABISCO
+	var caminho_travessia := arte.get_basename() + SUFIXO_DA_TRAVESSIA
 
 	var tex_arte := load(arte) as Texture2D
 	if tex_arte == null:
 		push_error("  %s: a arte nao abriu" % bioma)
 		return
-	## O RABISCO E LIDO DIRETO DO DISCO, e nao por `load()`.
-	##
-	## Ele e arquivo que o cliente acabou de largar na pasta: por `load()` o
-	## Godot so o veria depois de um `--import`, e pedir a ele que rode um
-	## comando antes de a ferramenta funcionar e pedir errado. `load_from_file`
-	## tambem aceita caminho de fora do projeto, que e o que permite conferir as
-	## recusas com armadilha montada FORA da arvore.
-	var img_rab := Image.load_from_file(
-		ProjectSettings.globalize_path(caminho_rabisco))
-	if img_rab == null:
-		push_error("  %s: o rabisco nao abriu (%s)" % [bioma, caminho_rabisco])
-		return
 	var img_arte := MascaraDoMundo.reduzir(tex_arte.get_image())
-	img_rab = MascaraDoMundo.reduzir(img_rab)
 
-	var L := MascaraDoMundo.LARGURA
-	var A := MascaraDoMundo.ALTURA
-	var rabisco := PackedByteArray()
-	rabisco.resize(L * A)
-	var diferencas: Array[float] = []
-	for y in A:
-		for x in L:
-			var a := img_arte.get_pixel(x, y)
-			var b := img_rab.get_pixel(x, y)
-			var d := 255.0 * maxf(maxf(absf(a.r - b.r), absf(a.g - b.g)), absf(a.b - b.b))
-			diferencas.append(d)
-			if d >= float(DIFERENCA_DE_RABISCO):
-				rabisco[y * L + x] = 1
-	diferencas.sort()
-	print("  diferenca contra a arte  p50 %.0f  p90 %.0f  p99 %.0f  max %.0f (limiar %d)" % [
-		diferencas[diferencas.size() / 2], diferencas[int(diferencas.size() * 0.90)],
-		diferencas[int(diferencas.size() * 0.99)], diferencas[diferencas.size() - 1],
-		DIFERENCA_DE_RABISCO])
+	## O RABISCO E LIDO DIRETO DO DISCO, e nao por `load()`: ele e arquivo que
+	## o cliente acabou de largar na pasta, e por `load()` o Godot so o veria
+	## depois de um `--import`. `load_from_file` tambem aceita caminho de fora
+	## do projeto, que e o que permite conferir as recusas com armadilha
+	## montada FORA da arvore.
+	var rabisco := _ler_rabisco(caminho_montanha, img_arte)
+	var travessia := _ler_rabisco(caminho_travessia, img_arte)
+	if rabisco.is_empty() and travessia.is_empty():
+		print("  SEM RABISCO: nem %s nem %s"
+			% [caminho_montanha.get_file(), caminho_travessia.get_file()])
+		print("  (o cliente pinta sobre uma copia da arte e salva com esses nomes)")
+		return
+	var n_mont := 0
+	for i_m in rabisco.size():
+		if rabisco[i_m] == 1:
+			n_mont += 1
+	var n_trav := 0
+	for i_t in travessia.size():
+		if travessia[i_t] == 1:
+			n_trav += 1
+	_tem_rabisco_de_montanha = n_mont > 0
+	print("  rabiscado: montanha %d celulas, travessia %d celulas" % [n_mont, n_trav])
 
-	var classes := _montar(bioma, rabisco)
+	var classes := _montar(bioma, rabisco, travessia)
 	if classes.is_empty():
 		return
 	var conta := _contar(classes)
@@ -173,6 +174,32 @@ func _um_bioma(bioma: String, arte: String, gravar: bool, de_fora := "") -> void
 		_gravar(bioma, arte, classes, conta)
 
 
+## Le um rabisco e devolve 1 onde ele DIFERE da arte. Vazio quando nao ha
+## arquivo — ausencia de rabisco nao e erro, e a maioria dos biomas nao tem.
+func _ler_rabisco(caminho: String, img_arte: Image) -> PackedByteArray:
+	if not FileAccess.file_exists(caminho) \
+			and not FileAccess.file_exists(ProjectSettings.globalize_path(caminho)):
+		return PackedByteArray()
+	var bruta := Image.load_from_file(ProjectSettings.globalize_path(caminho))
+	if bruta == null:
+		push_error("  rabisco nao abriu: %s" % caminho)
+		return PackedByteArray()
+	var reduzida := MascaraDoMundo.reduzir(bruta)
+	var L := MascaraDoMundo.LARGURA
+	var A := MascaraDoMundo.ALTURA
+	var saida := PackedByteArray()
+	saida.resize(L * A)
+	for y in A:
+		for x in L:
+			var a := img_arte.get_pixel(x, y)
+			var b := reduzida.get_pixel(x, y)
+			var d := 255.0 * maxf(maxf(absf(a.r - b.r), absf(a.g - b.g)),
+				absf(a.b - b.b))
+			if d >= float(DIFERENCA_DE_RABISCO):
+				saida[y * L + x] = 1
+	return saida
+
+
 ## A camada nova: o que ja existe mais a montanha rabiscada.
 ##
 ## PRIORIDADES, declaradas porque elas sao decisao e nao consequencia:
@@ -183,7 +210,8 @@ func _um_bioma(bioma: String, arte: String, gravar: bool, de_fora := "") -> void
 ##   · O que ja fechava continua fechando, agora separado em MAR (encosta na
 ##     borda) e RIO (agua de dentro). Isto muda o ROTULO e nao o mundo: as duas
 ##     classes fecham igual, e esta medido que a agua de dentro ja fechava.
-func _montar(bioma: String, rabisco: PackedByteArray) -> PackedByteArray:
+func _montar(bioma: String, rabisco: PackedByteArray,
+		travessia := PackedByteArray()) -> PackedByteArray:
 	var m := MascaraDoMundo.mascara(bioma)
 	if m.is_empty():
 		push_error("  %s: sem camada de base para combinar" % bioma)
@@ -194,21 +222,70 @@ func _montar(bioma: String, rabisco: PackedByteArray) -> PackedByteArray:
 	var classes := PackedByteArray()
 	classes.resize(m.size())
 	var choque := 0
+	## AS CLASSES QUE JA ESTAO GRAVADAS, para nao se perderem ao regravar.
+	##
+	## Defeito achado em 29/10/2026 ao marcar a travessia do Ambar: rodar a
+	## ferramenta uma SEGUNDA vez apagava a montanha. `_montar` re-derivava
+	## tudo da mascara BINARIA, onde montanha e so "fechado" — e fechado volta
+	## como mar ou rio, conforme encoste na borda. A montanha do Veu Rubro
+	## tinha sumido para `mar 3204 / rio 2853` e a recusa (e) reprovou dizendo
+	## "montanha ficou VAZIA", o que era verdade pelo motivo errado.
+	##
+	## E o gerador lendo o proprio produto outra vez, agora PERDENDO
+	## informacao em vez de propaga-la: a mascara binaria nao sabe distinguir
+	## serra de mar, e so as CLASSES sabem. Entao o que ja esta gravado como
+	## montanha ou travessia e preservado, e o rabisco so ACRESCENTA.
+	var antigas := MascaraDoMundo.classes(bioma)
 	for i in m.size():
 		if m[i] == 0:
+			## O QUE JA ESTA GRAVADO COMO MONTANHA OU TRAVESSIA SE PRESERVA.
+			## A mascara binaria nao distingue serra de mar; so as CLASSES
+			## distinguem. Sem isto, regravar apagava a montanha do Veu Rubro.
+			var era_montanha: bool = not antigas.is_empty() \
+				and antigas[i] == MascaraDoMundo.CLASSE_MONTANHA
+			var era_travessia: bool = not antigas.is_empty() \
+				and antigas[i] == MascaraDoMundo.CLASSE_TRAVESSIA
+			if era_montanha:
+				classes[i] = MascaraDoMundo.CLASSE_MONTANHA
+				continue
+			## TRAVESSIA GANHA DO FECHADO, e so dela: ela existe exatamente para
+			## abrir o que a pintura ja mostra aberto. Sobre terreno ela nao faz
+			## nada, e por isso nao e aplicada la — rotulo sem efeito.
+			var marcada: bool = not travessia.is_empty() and travessia[i] == 1
+			if marcada or era_travessia:
+				classes[i] = MascaraDoMundo.CLASSE_TRAVESSIA
+				continue
+			classes[i] = MascaraDoMundo.CLASSE_MAR if borda[i] == 1 \
+				else MascaraDoMundo.CLASSE_RIO
+			continue
 			classes[i] = MascaraDoMundo.CLASSE_MAR if borda[i] == 1 \
 				else MascaraDoMundo.CLASSE_RIO
 			continue
 		if not fita.is_empty() and fita[i] == 1:
-			if rabisco[i] == 1:
+			if not rabisco.is_empty() and rabisco[i] == 1:
 				choque += 1
 				if _montanha_ganha:
 					classes[i] = MascaraDoMundo.CLASSE_MONTANHA
 					continue
 			classes[i] = MascaraDoMundo.CLASSE_ESTRADA
 			continue
-		classes[i] = MascaraDoMundo.CLASSE_MONTANHA if rabisco[i] == 1 \
-			else MascaraDoMundo.CLASSE_TERRENO
+		var e_montanha: bool = (not rabisco.is_empty() and rabisco[i] == 1) \
+				or (not antigas.is_empty()
+					and antigas[i] == MascaraDoMundo.CLASSE_MONTANHA)
+		classes[i] = MascaraDoMundo.CLASSE_MONTANHA if e_montanha \
+				else MascaraDoMundo.CLASSE_TERRENO
+	var trav_no_fechado := 0
+	var trav_no_aberto := 0
+	for i2 in m.size():
+		if travessia.is_empty() or travessia[i2] != 1:
+			continue
+		if m[i2] == 0:
+			trav_no_fechado += 1
+		else:
+			trav_no_aberto += 1
+	if trav_no_fechado + trav_no_aberto > 0:
+		print("  travessia rabiscada: %d sobre FECHADO (vira travessia), %d sobre aberto (ignorada)"
+			% [trav_no_fechado, trav_no_aberto])
 	if choque > 0:
 		print("  CHOQUE: %d celulas de estrada tambem rabiscadas de montanha;" % choque)
 		print("    ganhou a %s. Se for muito, o rabisco cobriu a rota." % [
@@ -240,7 +317,10 @@ func _recusar(bioma: String, classes: PackedByteArray, conta: Array[int]) -> Arr
 
 	## (e) classe pedida que saiu vazia. Aqui a pedida e a montanha, e ela so
 	## pode sair vazia se o rabisco nao achou nada — o que e defeito de regua.
-	if conta[MascaraDoMundo.CLASSE_MONTANHA] == 0:
+	## (e) SO VALE QUANDO HA RABISCO DE MONTANHA. Sem rabisco, montanha zero e
+	## o estado declarado de tres dos quatro mapas — MOTIVO e nao defeito —, e
+	## a recusa reprovava o Ambar por nao ter o que ele nao devia ter.
+	if _tem_rabisco_de_montanha and conta[MascaraDoMundo.CLASSE_MONTANHA] == 0:
 		saida.append("(e) montanha ficou VAZIA: o rabisco existe e nada casou")
 
 	## (c) casa de regiao em celula fechada, com NOME.

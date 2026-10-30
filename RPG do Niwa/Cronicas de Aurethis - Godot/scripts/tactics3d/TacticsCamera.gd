@@ -684,7 +684,8 @@ func _recuo_base() -> float:
 ## `VIES_CENTRO`, aberto até o fim.
 func _pivo_base(dist: float) -> Vector3:
 	var meio := terreno.centro() if terreno != null else _foco
-	return _foco.lerp(meio, _vies_do_afastamento(dist)) 		+ Vector3(0.0, _alto - _desvio_hud, 0.0)
+	return _foco.lerp(meio, _vies_do_afastamento(dist)) \
+			+ Vector3(0.0, _alto - _desvio_hud, 0.0)
 
 
 ## Quanto o jogador afastou, de 0 (enquadramento de jogo) a 1 (campo inteiro).

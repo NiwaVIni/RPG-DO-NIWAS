@@ -2,7 +2,9 @@
 
 **Fase 5 — Conteúdo** · **Estado: 🔄 em curso** · atualizado em 11/09/2026
 
-As 60 fichas estão ao lado, em [Bestiario.md](Bestiario.md).
+As fichas estão ao lado, em [Bestiario.md](Bestiario.md). **São 83 em
+29/10/2026** — conte com `ls data/enemies/*.tres` em vez de confiar num
+número escrito aqui; este dizia 60 por seis semanas.
 
 ## Definição
 
@@ -11,7 +13,8 @@ cor já ilegível** — e a conta de recompensa fecha.
 
 ## Etapas
 
-- `[x]` **1.** 60 fichas: 50 criaturas e 10 chefes, em 24 famílias.
+- `[x]` **1.** **83 fichas** em famílias (eram 60 quando este item foi
+  escrito; 23 entraram depois).
   - prova: `data/enemies/` (60 `.tres`); `Bestiario.gd`
 - `[x]` **2.** O bestiário passou de 27 para 60, e seis lobos deixaram de ser um
   só.

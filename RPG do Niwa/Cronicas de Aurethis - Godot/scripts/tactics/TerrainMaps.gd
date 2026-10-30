@@ -848,6 +848,302 @@ const CLAREIRA := {
 }
 
 
+## --- Docas da Aurora ----------------------------------------------------
+## O campo do Porto da Aurora, no fiorde. **Pergunta do primeiro turno: pago 3
+## para cortar a água gelada, ou dou a volta pelo passadiço do meio, que é o
+## único chão firme entre os dois lados?**
+##
+## É o mapa mais CARO de atravessar do jogo (10 pontos de movimento contra 4 a
+## 6 dos outros), e isso é a identidade dele: no Porto da Aurora a primeira
+## rodada inteira é escolher por onde, e quem escolhe errado chega tarde.
+
+const DOCA := {
+	"id": "doca",
+	"nome": "Docas da Aurora",
+	"descricao": "A maré subiu por baixo das tábuas. O passadiço é um só.",
+	"bioma": "porto",
+	"mapa": [
+		",,,.......,,,",
+		",,,.......,,,",
+		"~#~~#~~~#~~#~",
+		"~~.........~~",
+		"~#~~#~~~#~~#~",
+		",,,.......,,,",
+		",,,.......,,,",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(2, 3): "veio_dagua",
+		Vector2i(10, 3): "veio_dagua",
+	},
+	"textos_de_segredo": {
+		"veio_dagua": "Água doce, por baixo da salgada. O degelo ainda desce.",
+	},
+}
+
+## --- Pinhal Branco ------------------------------------------------------
+## O campo do Pinho Branco. **Pergunta do primeiro turno: que corredor entre os
+## troncos não é uma armadilha?**
+##
+## É a MATA com um ingrediente a mais: lá os corredores eram de chão limpo;
+## aqui o que separa os troncos é neve funda, que custa 2. Andar pelo corredor
+## largo custa o dobro de andar colado nas árvores — e colado nas árvores só
+## cabe um de cada vez.
+
+const PINHAL := {
+	"id": "pinhal",
+	"nome": "Pinhal Branco",
+	"descricao": "Troncos demais, e a neve funda esconde onde o chão acaba.",
+	"bioma": "floresta",
+	"mapa": [
+		".....,.,.....",
+		"..xx..x..xx..",
+		".x#xx#x#xx#x.",
+		"..x..x.x..x..",
+		".x#xx#x#xx#x.",
+		"..xx..x..xx..",
+		".....,.,.....",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "laje_solta",
+	},
+	"textos_de_segredo": {
+		"laje_solta": "Uma pinha caída, cheia de resina. Queima como lenha nova.",
+	},
+}
+
+## --- Galeria do Veio ----------------------------------------------------
+## O campo do Veio de Ferro. **Pergunta do primeiro turno: subo os patamares
+## para ganhar altura, ou corro pelo fundo da galeria, que é plano e curto?**
+##
+## Três patamares em degrau único, como manda a regra: um 3 encostado num 1
+## seria paredão. O poço a leste é ABISMO — não se pisa e não se atravessa —, e
+## é ele que impede a volta pelo flanco de lá.
+
+const VEIO := {
+	"id": "veio",
+	"nome": "Galeria do Veio",
+	"descricao": "A galeria desce em patamares. O poço do lado leste não tem fundo.",
+	"bioma": "mina",
+	"mapa": [
+		".............",
+		".1111111111 .",
+		".1222222221 .",
+		".12333332 1..",
+		".1222222221 .",
+		".1111111111 .",
+		".............",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(11, 3): "laje_solta",
+	},
+	"textos_de_segredo": {
+		"laje_solta": "O veio aflora na parede. A pedra ainda guarda calor.",
+	},
+}
+
+## --- Crosta de Enxofre --------------------------------------------------
+## O campo do Enxofre Baixo. **Pergunta do primeiro turno: a crosta
+## quebradiça, que custa 2, ou a beira das poças, que custa 3 e é o caminho
+## curto?**
+##
+## O único campo do jogo em que os DOIS caminhos custam caro: não há rota de
+## graça, só a escolha de qual preço pagar.
+
+const ENXOFRE := {
+	"id": "enxofre",
+	"nome": "Crosta de Enxofre",
+	"descricao": "A crosta range. Por baixo, a poça ferve devagar.",
+	"bioma": "caldeira",
+	"mapa": [
+		".....,.,.....",
+		"..x~~...~~x..",
+		".~~~x~.~x~~~.",
+		"..x~.....~x..",
+		".~~~x~.~x~~~.",
+		"..x~~...~~x..",
+		".....,.,.....",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "veio_dagua",
+	},
+	"textos_de_segredo": {
+		"veio_dagua": "Uma poça de água limpa, no meio do enxofre. Fria.",
+	},
+}
+
+## --- Terraços de Cinza --------------------------------------------------
+## O campo dos Terraços Cinza. **Pergunta do primeiro turno: subo os degraus de
+## frente, ficando à vista no alto, ou contorno pela beira baixa, que é mais
+## longa e coberta?**
+##
+## É o irmão da ESCARPA — mesma ideia de altura —, com a diferença que importa:
+## aqui as bordas estão fechadas por pedra caída, então a volta pela beira
+## existe mas é estreita. Na escarpa, o relevo era a única coisa.
+
+const TERRACOS := {
+	"id": "terracos",
+	"nome": "Terraços de Cinza",
+	"descricao": "A cinza assentou em degraus. Cada um é um passo de altura.",
+	"bioma": "caldeira",
+	"mapa": [
+		".....,.,.....",
+		".#1111#1111#.",
+		".#122222221#.",
+		"..123333321..",
+		".#122222221#.",
+		".#1111#1111#.",
+		".....,.,.....",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(1, 3): "laje_solta",
+		Vector2i(11, 3): "veio_dagua",
+	},
+	"textos_de_segredo": {
+		"laje_solta": "Uma laje de cinza cozida, oca por baixo.",
+		"veio_dagua": "Água de chuva, presa num degrau. Ainda limpa.",
+	},
+}
+
+## --- Lago de Vidro ------------------------------------------------------
+## O campo do Lago de Vidro. **Pergunta do primeiro turno: nenhuma — e é essa a
+## resposta.**
+##
+## Não há coluna, não há degrau, não há corredor. Os dois lados se veem desde o
+## primeiro quadro e a única decisão é a ordem em que se age. Existe de
+## propósito: num jogo em que todo campo pergunta alguma coisa, UM campo que
+## não pergunta nada é o que deixa o jogador sentir o que os outros cobravam
+## dele. As quatro rachaduras com água são o único acidente, e dão a volta
+## mais barata em troca de três casas a mais.
+
+const VIDRO := {
+	"id": "vidro",
+	"nome": "Lago de Vidro",
+	"descricao": "Obsidiana lisa até a borda. Não há atrás de quê.",
+	"bioma": "caldeira",
+	"mapa": [
+		".............",
+		".............",
+		"....~...~....",
+		"..~.......~..",
+		"....~...~....",
+		".............",
+		".............",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "veio_dagua",
+	},
+	"textos_de_segredo": {
+		"veio_dagua": "Uma rachadura funda, com água parada. Gelada.",
+	},
+}
+
+## --- Base da Sentinela --------------------------------------------------
+## O campo da Sentinela Rubra. **Pergunta do primeiro turno: que brecha do muro
+## eu tomo, sabendo que não dá para trocar depois?**
+##
+## É a pergunta do COVIL — comprometer-se com uma garganta — desenhada em
+## pedra lavrada em vez de rocha, e com um degrau de altura no muro. As duas
+## aberturas vazias no muro são ABISMO: o chão cedeu ali, e não se passa.
+##
+## O MURO TEM UM DEGRAU, E NÃO DOIS, e isso não é gosto. A primeira versão o
+## desenhou com altura 2 e o campo saiu PARTIDO: só se sobe um degrau por
+## passo (`BattleGrid.DEGRAU_MAXIMO`), então a faixa do muro ficou inalcançável
+## a partir das duas bordas, com 42 de 75 casas alcançáveis e os pontos de
+## partida do meio ilhados. A cobrança do mapa pegou; a minha régua de autoria
+## não, porque ela conferia bloqueio e não ALTURA. As duas foram consertadas.
+
+const SENTINELA := {
+	"id": "sentinela",
+	"nome": "Base da Sentinela",
+	"descricao": "O muro partiu em três brechas. A torre olha todas as três.",
+	"bioma": "castelo",
+	"mapa": [
+		".....,.,.....",
+		"..1111111 1..",
+		".H1HH1H1HH1H.",
+		"..1..1.1..1..",
+		".H1HH1H1HH1H.",
+		"..1111111 1..",
+		".....,.,.....",
+	],
+	"aliados": [
+		Vector2i(3, 6), Vector2i(4, 6), Vector2i(5, 6),
+		Vector2i(6, 6), Vector2i(7, 6), Vector2i(8, 6),
+		Vector2i(9, 6), Vector2i(4, 5), Vector2i(8, 5),
+	],
+	"inimigos": [
+		Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0),
+		Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0),
+		Vector2i(9, 0), Vector2i(4, 1), Vector2i(8, 1),
+	],
+	"segredos": {
+		Vector2i(6, 3): "laje_solta",
+	},
+	"textos_de_segredo": {
+		"laje_solta": "Uma pedra da sentinela, com a marca de quem a ergueu.",
+	},
+}
+
 const MAPAS := {
 	"vaelthar": VAELTHAR,
 	"mareviva": MAREVIVA,
@@ -869,6 +1165,14 @@ const MAPAS := {
 	"estrada": ESTRADA,
 	"escarpa": ESCARPA,
 	"clareira": CLAREIRA,
+	## Os sete das sete cidades que nao tinham onde lutar (29/10/2026).
+	"doca": DOCA,
+	"pinhal": PINHAL,
+	"veio": VEIO,
+	"enxofre": ENXOFRE,
+	"terracos": TERRACOS,
+	"vidro": VIDRO,
+	"sentinela": SENTINELA,
 }
 
 ## Ordem estável de apresentação. `MAPAS.keys()` já é estável em GDScript, mas
@@ -883,6 +1187,11 @@ const ORDEM := [
 	"turfeira", "mareviva", "salina", "passo", "escarpa", "covil",
 	"mina", "muralha", "patio", "jardim", "salao", "cripta",
 	"geleira", "caldeira",
+	## Os sete campos de 29/10/2026, na ordem do mundo: os tres dos Fiordes e
+	## os quatro do Veu Rubro. Sete cidades tinham vila, loja e morador e NAO
+	## tinham onde lutar — o trabalho parou no meio do terceiro mapa.
+	"doca", "pinhal", "veio",
+	"enxofre", "terracos", "vidro", "sentinela",
 ]
 
 ## O último mapa que `obter()` devolveu.

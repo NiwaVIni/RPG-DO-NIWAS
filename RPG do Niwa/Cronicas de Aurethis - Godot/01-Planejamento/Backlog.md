@@ -12,16 +12,19 @@ Estado: `[ ]` não começou · `[~]` em curso · `[x]` entregue e conferido ·
 Nenhuma destas é trabalho de IA. São perguntas abertas no
 [Registro de Decisões](../00-Coordenacao/Registro-de-Decisoes.md).
 
-- `[?]` **Pendência B** — o sistema de builds, contra a ADR-004. **A única que
-  trava trabalho.** As 8 builds dão os multiplicadores de atributo de todo o
-  elenco, e os padrões de hoje contradizem a categoria da ADR-003 em 13 dos 16.
-  Falta dizer **qual perfil de atributos cada um dos 16 tem**; sem isso, tirar
-  as builds é rebalancear o jogo sem medir.
+- `[x]` **Pendência B** — RESOLVIDA em 13/09/2026, e não por decisão pendente:
+  **o cliente tirou o sistema de builds** (ADR-004 aplicada). Não há mais slot,
+  build nem trilha — cada herói tem uma rede de esferas própria, e a curva, a
+  mobilidade e o alcance saem de `Identidades.PERFIL`. Esta linha ficou dezenove
+  dias dizendo que a única coisa que travava trabalho era uma decisão que já
+  tinha sido tomada.
 
 ### Com o Codex
 
-- `[~]` **Pendência G** — o kit do Bill usa ~40 nomes do Sage de Final Fantasy
-  XIV. Causa as 3 falhas de teste que restam.
+- `[x]` **Pendência G** — RESOLVIDA. Os nomes do kit do Bill são próprios e em
+  português desde 16/09/2026 (`Meia-Lua`, `Repique`, conferidos hoje em
+  `NodeCatalog.gd:362` e `:370`). As 3 falhas que ela "causava" não existem
+  mais.
 - `[~]` **Pendência D** — o agrupamento das 12 regiões nos 4 macrobiomas.
 
 ### Resolvidas em 11/09/2026
@@ -38,7 +41,12 @@ Nenhuma destas é trabalho de IA. São perguntas abertas no
 
 ## P0.5 — as falhas de teste
 
-Estado em 11/09/2026, depois dos consertos: **1218 passam, 3 falham.**
+Estado em **29/10/2026**, medido rodando as oito suítes uma a uma:
+**1.986 passam, 4 falham** — e as quatro vermelhas dizem a própria classe na
+mensagem (duas são perguntas declaradas ao cliente, duas são dívida de conteúdo
+medida). O número abaixo, de 11/09, ficou sete semanas no documento:
+
+> ~~Estado em 11/09/2026, depois dos consertos: **1218 passam, 3 falham.**~~
 
 - `[~]` `ProgressionTests` (3) — as 5 técnicas do Bill órfãs; a árvore dele fecha
   97 de 121; os anéis repetem atributo. **Depende da Pendência G, com o Codex.**

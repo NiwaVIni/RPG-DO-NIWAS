@@ -19,7 +19,7 @@ As quatro deixam de ser "apoio genérico" e passam a ter efeito próprio, **em T
 
 ## O que precisa de cuidado
 
-- **Duração de 3 turnos** é a mesma régua das sete condições temporárias que já existem. Use o mesmo mecanismo, não um paralelo.
+- **Duração de 3 turnos** é a mesma régua das condições temporárias que já existem. Use o mesmo mecanismo, não um paralelo.
 - **Todos os aliados**, e não a área da invocação. Isso muda a forma delas: hoje são cruz e losango. Confirme com o Diretor se a forma some da mira ou se vira "todo o grupo".
 - **O reflexo é o mais perigoso dos quatro.** Ele muda a conta de dano do inimigo, não a do aliado: a magia inimiga tem de escolher outro destino no meio do caminho. Cuidados: magia em área (reflete cada alvo? uma vez só?), magia de cura inimiga (reflete também?), reflexo contra reflexo (não pode ficar em laço), e o que a tela mostra para o jogador entender o que aconteceu. Escreva a regra antes de codar e mande para o Diretor.
 - **Preço.** O Duende era a página mais barata do pacto, aquela que cabia em todo turno. Com -50% de dano mágico no grupo inteiro por 3 turnos ele fica forte demais pelo preço de hoje. Proponha os números novos (Ânima e recarga das quatro) e mande para o Diretor antes de aplicar.

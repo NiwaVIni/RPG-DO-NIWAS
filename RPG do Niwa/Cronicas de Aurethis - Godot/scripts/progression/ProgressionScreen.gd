@@ -902,6 +902,11 @@ func _trocar_personagem(passo: int) -> void:
 func _input(evento: InputEvent) -> void:
 	if not visible:
 		return
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if not (evento is InputEventKey):
 		return
 	var e := evento as InputEventKey

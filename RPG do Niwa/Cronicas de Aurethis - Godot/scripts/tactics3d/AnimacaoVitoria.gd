@@ -171,7 +171,8 @@ func _entrar() -> void:
 	## E fica respirando. Texto parado numa tela parada lê como jogo travado; é
 	## a pulsação que diz que ele está ESPERANDO alguma coisa.
 	var pulso := create_tween().set_loops()
-	pulso.tween_property(_dica, "modulate:a", 0.45, 0.8).set_delay(ATRASO_DA_DICA + 0.2) 		.set_trans(Tween.TRANS_SINE)
+	pulso.tween_property(_dica, "modulate:a", 0.45, 0.8).set_delay(ATRASO_DA_DICA + 0.2) \
+			.set_trans(Tween.TRANS_SINE)
 	pulso.tween_property(_dica, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 
 

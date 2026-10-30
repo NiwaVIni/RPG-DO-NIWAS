@@ -328,3 +328,144 @@ encontro — e esse é o lugar declarado para o custo, nunca parede —, então 
 pintado fora da fita volta a ter consequência de jogo, e aí a ausência desta
 cobrança passa a ser dívida. Até lá, ela é intencional e está escrita aqui para
 não ser reencontrada como esquecimento.
+
+---
+
+# 29/10/2026 — Montanha, vau e passo: o que a pintura tinha e o que não tinha
+
+## O MOTIVO de montanha = 0 em três dos quatro mapas
+
+Não é pendência. É **motivo**, e está fechado.
+
+Olhei as quatro pinturas inteiras antes de marcar uma célula:
+
+| mapa | o que a pintura mostra | montanha |
+|---|---|---|
+| Valeclaro | costa, falésia e platô florestado | **0 — não há montanha pintada** |
+| Âmbar | cânion e mesas de rocha; a parede **é** o relevo do mapa inteiro | **0** |
+| Fiordes | rocha por toda parte, com os caminhos **talhados** nela | **0** |
+| Véu Rubro | uma **caldeira** com lago de lava e flancos íngremes | **1.263 células** |
+
+Pintar parede onde a arte não tem relevo seria decidir como três mapas se jogam,
+escondido dentro de uma tarefa de camada. "Montanha barra" pressupõe montanha, e
+três dos quatro mapas não têm.
+
+**E uma correção que chegou antes do número sair daqui:** eu havia dito DOIS
+cones no Véu Rubro. É **um**. Ampliando a faixa de baixo, o "segundo cone" é
+encosta com campo de enxofre e duas fumarolas, ao lado da vila mineira.
+
+## A regra: a estrada ganha, mas a mão não se apoia nisso
+
+`ESTRADA GANHA DE MONTANHA` — o padrão, porque é o único que não parte o mundo
+por acidente, e porque casa com a frase do cliente: estrada atravessando serra
+**é** um passo de montanha, e passo é caminho correto.
+
+**Mas marcar por cima da estrada seria pedir à regra para desfazer o que a mão
+fez.** Por isso o raio da caldeira para antes do portão da estrada, em
+(0,235 · 0,317), lido na grade. A diferença entre *"a regra conserta"* e *"a mão
+não erra"* é a mesma diferença entre teste que passa e código certo.
+
+A inversão (`--montanha-ganha`) existe só para **provar** a recusa (f): com a
+estrada ganhando, a fita sempre fura a serra e a guarda não teria como reprovar.
+
+## A travessia: FIDELIDADE À ARTE, e não conectividade
+
+Sondei doze pontes pintadas nos quatro mapas e perguntei à camada o que havia
+embaixo de cada uma:
+
+| mapa | ponte | embaixo |
+|---|---|---|
+| Âmbar | aqueduto — três pontos ao longo do vão | **fechado** |
+| Âmbar | ponte do rio, a leste | **fechado** |
+| Âmbar | ponte do riacho, sul | aberto |
+| Valeclaro | as duas pontes de pedra | abertas |
+| Fiordes | ponte de pedra e passarela do porto | abertas |
+| Véu Rubro | as três pontes sobre lava | abertas (duas já eram estrada) |
+
+**A promessa falsa existia num mapa só: o Âmbar.** A arte mostra um aqueduto
+atravessando o cânion e o jogo recusava a passagem. Marcadas **96 células** de
+travessia, saídas do `rio` (2.021 → 1.925).
+
+A razão **não** é conectividade: ela já estava em zero inalcançáveis, e o
+andarilho ficou nos mesmos **27 de 50 com 0 sem caminho** antes e depois. A razão
+é **fidelidade à arte** — impedir que o jogo desminta a própria pintura. Quem vê
+um aqueduto de pedra espera atravessá-lo.
+
+## Os nomes `mar` e `rio` são herança do primeiro mapa
+
+Terceira vez na rodada que o nome mente sobre a regra. Leia-se:
+
+- **`mar`** = *fechado que **encosta na borda** do mapa*;
+- **`rio`** = *fechado que **não encosta** na borda*.
+
+Os nomes vieram de água porque o primeiro mapa era de água. Hoje eles rotulam
+**lava** no Véu Rubro e **cânion de rocha** no Âmbar. O comportamento está certo
+— os dois fecham — e a **contabilidade** é que está errada.
+
+Os identificadores **não foram trocados**: isso mexeria em save e em camada já
+gravada. O que mudou foi este parágrafo, onde as classes são definidas. Se um dia
+alguém pedir "quero atravessar lava de barco", a camada vai dizer que já é mar, e
+alguém implementaria a coisa errada pela razão certa.
+
+## Dois instrumentos que falharam, e o que cada um ensinou
+
+### 1. O detector de pontes: 115 candidatas, nenhuma ponte
+
+Escrevi um detector que varre só o fechado atrás de célula que pareça traço, e
+exige que a mancha encoste em dois lados abertos. Ele devolveu **115** nos quatro
+mapas — número redondo, com ferramenta e critério declarado.
+
+A captura mostrou o verde **todo em cima da espuma das ondas** no Valeclaro, e as
+duas pontes verdadeiras, visíveis a olho nu, **não marcadas**. No Véu Rubro eram
+manchas de brilho de lava, de até 104 células.
+
+**Instrumento que mede a coisa errada passa verde e produz número publicável.**
+Os 115 teriam entrado no documento como fato, com ferramenta e tudo, e ninguém
+conferiria depois. O que o substituiu foi a leitura à mão na grade, com a margem
+declarada: doze pontos podem estar uma ou duas células fora, e o que sustenta a
+conclusão do Âmbar é que **três pontos separados ao longo do vão** deram fechado —
+consistente com cânion largo, não com erro de leitura.
+
+### 2. O gravador comendo o próprio produto, agora PERDENDO informação
+
+Rodar o gravador uma segunda vez **apagava a montanha**. Ele re-derivava tudo da
+máscara **binária**, onde montanha é só "fechado" — e fechado volta como `mar` ou
+`rio`. A montanha do Véu Rubro sumiu para `mar 3.204 / rio 2.853`, e a recusa (e)
+reprovou dizendo "montanha ficou VAZIA", **o que era verdade pelo motivo errado**.
+
+É o gerador lendo o próprio produto outra vez, só que agora **perdendo**
+informação em vez de propagá-la. Conserto: o que já está gravado como montanha ou
+travessia é **preservado**, e o rabisco só **acrescenta**.
+
+E a recusa (e) passou a valer **só quando há rabisco de montanha**: sem rabisco,
+montanha zero é o estado declarado de três mapas, e ela reprovava o Âmbar por não
+ter o que ele não devia ter.
+
+## A linha colada nasceu de novo, três vezes, no mesmo dia
+
+No mesmo dia em que as 45 linhas coladas foram desfeitas, **três novas apareceram**
+— duas minhas e uma de outro setor —, pelo caminho já diagnosticado: barra
+invertida no fim de linha dentro de literal de string Python é engolida junto com
+a quebra. Desfeitas na mesma passada.
+
+A regra fechada: **conteúdo com barra no fim de linha só se escreve por literal
+cru (`r'''...'''`) ou montando com `chr(92)`**; e se confere depois de gravar, com
+a varredura de tabulação no meio da linha.
+
+**AS TRÊS DE HOJE FORAM DE QUEM CONHECIA A CAUSA.** Duas minhas e uma do Diretor
+— esta última escrita **depois** de ele receber a regra do literal cru e
+responder *"a regra do literal cru está aceita e vale para os três"*. Escreveu a
+regra, concordou com a regra e quebrou a regra na mesma rodada; eu fiz o mesmo
+duas vezes, consertando o defeito.
+
+Daí a regra de verdade, que não é sobre a barra: **a regra recém-aprendida é a
+que mais quebra, porque quem acabou de aprendê-la acha que já está obedecendo.**
+A conferência depois de gravar não é redundância para quem conhece a causa —
+conhecer a causa foi exatamente o que as três de hoje tinham em comum.
+
+**E o par do dia, nos dois sentidos:** um instrumento que mediu a coisa errada e
+passou verde (espuma de onda contada como ponte, 115 delas), e um que reprovou
+**dizendo a verdade pelo motivo errado** ("montanha ficou VAZIA" era fato; a causa
+era o gravador re-derivar da máscara binária). Verde falso e vermelho falso no
+mesmo dia. Os dois estão aqui para a próxima pessoa não confiar na cor.
+

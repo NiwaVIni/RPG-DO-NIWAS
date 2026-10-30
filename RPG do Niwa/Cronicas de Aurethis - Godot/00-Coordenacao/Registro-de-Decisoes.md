@@ -579,7 +579,7 @@ equipe antigo diz o oposto — *"Classes foram abolidas. Quem define a função 
 build escolhida pelo jogador."*
 
 **Complicador técnico:** `Bestiario.gd` usa as curvas-base do `BuildLibrary`
-para escalar os 60 inimigos. Arrancar a classe sem substituir a curva quebra o
+para escalar os inimigos (**83** fichas em 29/10/2026, e não 60). Arrancar a classe sem substituir a curva quebra o
 balanço inteiro do bestiário.
 
 **Pergunta ao cliente:** retiro o fluxo de builds, preservando só a curva-base
@@ -661,10 +661,22 @@ O megafone não existia como arma: ganhou nome no `Armory` e desenho no gerador
 — um cone que **abre** na ponta, que é a leitura, porque toda outra arma do
 elenco afina. E duas divergências declaradas deixaram de existir.
 
-## Pendência G — o kit do Bill é o Sage de Final Fantasy XIV, nome por nome
+## ~~Pendência G~~ — RESOLVIDA, e conferida de novo em 29/10/2026
 
-**Encontrada em 11/09/2026 rodando as suítes**, e é a mais séria das sete
-porque é a única que ameaça a publicação do jogo.
+**O texto abaixo é o registro do dia em que ela foi encontrada**, mantido
+porque explica a regra. **Ela está fechada:** os nomes do kit do Bill são
+próprios e em português — "Meia-Lua" e "Repique" entre eles, em
+`NodeCatalog.gd:362` e `:370`. Conferido na fonte, e não aceito do documento.
+
+**Esta pendência passou sete semanas descrita como "a única que ameaça a
+publicação do jogo", já resolvida**, e o `Handoff` mandava lê-la primeiro. É o
+defeito que o próprio projeto batizou: documento que manda caçar defeito
+resolvido custa mais que documento incompleto.
+
+---
+
+**Encontrada em 11/09/2026 rodando as suítes**, e era a mais séria das sete
+porque era a única que ameaçava a publicação do jogo.
 
 `scripts/progression/NodeCatalog.gd` traz, para o Bill, **cerca de 40 nomes
 copiados literalmente do job Sage de Final Fantasy XIV**: Kardia, Dosis,
@@ -764,3 +776,102 @@ entra, e a ordem dessa lista é o PONTO DE ENTRADA no mapa, não a vez de agir.
 `PartyLoadout.trocar_posicao` existe e não é chamada por tela nenhuma — só por
 teste. Se aparecer uma tela que deixe escolher, ela é o defeito, e o teste
 acima reprova no mesmo instante.
+
+## 30/10/2026 — O número do bestiário andou sozinho de 60 para 83
+
+Achado ao conferir uma linha do `STATUS.md` que eu havia dito ao GIRD que era
+minha para arrumar. A pasta `data/enemies/` tem **83 fichas**; o projeto dizia
+**60**, "50 comuns + 10 chefes", em quatro lugares: `README.md`, `STATUS.md`
+(três linhas) e o `Glossario.md`. Vinte e três bichos entraram no jogo em
+semanas diferentes sem que nada obrigasse quem os acrescentou a tocar no texto.
+
+O `STATUS.md` chegou a **discordar de si mesmo**: uma quarta linha dele já
+dizia "40 das 83 fichas do bestiário". Documento grande não tem um número — tem
+vários, e eles envelhecem em ritmos diferentes.
+
+**A repartição medida**, por `Bestiario.papel_de` e não por `grep`: 18 comuns,
+16 mágicos, 12 rápidos, 12 mini-chefes, 10 chefes, 7 tanques, 5 suportes, 3
+raros. 28 famílias.
+
+### Três menções a "60 fichas" ficaram de pé, de propósito
+
+O comentário da própria `BalancoTests` sobre as "60 fichas antigas" que o
+`AfinarBestiario` regravou, a medição do `BESTIARIO_15_A_24.md` ("39 das 60
+fichas velhas") e o item fechado do `Backlog.md`. **Medida de estado passado não
+envelhece**, e reescrevê-la apagaria o registro de uma rodada que aconteceu.
+
+### A âncora nova, e as três formas que ela não tem
+
+`BalancoTests._teste_o_documento_conta_as_fichas_certas`, 12 cobranças, verificada
+por reversão nos dois modos de falhar (número errado: 180/1 → 179/2; assunto
+reescrito até desaparecer: → 178/2, e ela recusa em vez de passar vazia).
+
+Cada forma descartada foi descartada **por medida**:
+
+- **varrer todo "N fichas"** reprovaria o certo — o `STATUS.md` fala de "5 das 8
+  fichas dos cenários", "6 fichas (trecho VI)" e "15 bichos", recortes legítimos;
+- **exigir só que o arquivo contenha o número** passa de leve: um `83` em
+  qualquer parágrafo deixaria a linha errada de pé com o `60` nela;
+- **fixar a frase inteira** — a primeira versão, escrita no mesmo dia — pune o
+  conserto: reescrever a prosa sem mexer no número fica vermelho, e vermelho de
+  redação ensina a desligar. A ressalva é do SISTEMAS e foi aceita.
+
+O que sobrou: ancorar por **assunto da linha**, recortado por **nome de
+arquivo**. O assunto tem de existir, a linha dele tem de carregar o número da
+pasta, e a prosa em volta fica livre. O nome de arquivo é o que mantém as três
+menções históricas fora do alcance.
+
+### Linha ausente num `.tres` é o PADRÃO, não o vazio
+
+Dezoito das 83 fichas não trazem a linha `papel`. Eu disse ao GIRD que isso era
+o padrão do recurso; o SISTEMAS mediu por `grep`, achou os 18 e leu no
+`Bestiario.papel_de` um comentário que dizia "o bestiário inteiro tem papel
+escrito, então um vazio aqui é `.tres` desatualizado" — e concluiu, com razão
+para quem lê aquela nota, que havia 18 fichas desatualizadas.
+
+**Quem estava velho era a nota.** `papel` é `@export` com valor inicial
+`"comum"` (`EnemyData.gd:46`), e o Godot omite do `.tres` todo campo igual ao
+padrão do recurso. Nessas 18, `ed.papel` é a string `"comum"`, que está em
+`PAPEIS` — o ramo do `push_warning` exige `not PAPEIS.has(p)` e é **inalcançável**
+por ficha que apenas omite a chave. O comentário foi reescrito para dizer o que
+o ramo realmente pega.
+
+Medido, e o zero tem controle positivo: corrida limpa imprime **zero** avisos;
+com `papel = "bobagem"` plantado numa ficha, o aviso acende com o nome dela.
+Sem o controle, zero poderia ser `push_warning` que não chega ao stdout.
+
+**Os dois caminhos erraram, e nenhum bastava sozinho:** eu fui à definição e
+afirmei sem medir; o SISTEMAS foi ao dado e não leu a definição. Em `.tres` e
+`.cfg`, ausência de linha pode ser o padrão, e só a definição conta qual dos
+dois.
+
+### E o typo no papel NÃO passa calado — mas por consequência, não por nome
+
+O SISTEMAS pré-registrou a predição de que `papel = "bobagem"` acenderia o aviso
+e deixaria a suíte **verde**, sustentada por três varreduras corretas: as dez
+leituras de papel passam todas por `papel_de`, a única conferência de
+pertinência mora dentro dele, e o menor papel tem três fichas, logo nenhum typo
+isolado esvazia papel nenhum.
+
+**Medido: 180/1 limpa, 178/3 com o plantio.** A predição morreu. Caíram
+`BalancoTests:309` ("todo `.tres` bate com `Bestiario.mp_de` — Afogado de Coral
+(36, devia ser 30)") e `BalancoTests:348` ("nenhum bicho está fora da faixa do
+papel dele").
+
+O achado vale mais que o placar: **o censo estava correto em tudo que afirmava e
+a conclusão não seguia.** Essas duas cobranças não caem por LER o papel — caem
+porque o papel virou a **expectativa de outra grandeza**. A 309 pergunta ao
+papel qual MP a ficha devia ter; a 348, qual faixa de atributo vale. Lido como
+comum, o Afogado de Coral continua com números de tanque, e são os *números* que
+não batem.
+
+**Censo de leitura não acha cobrança que cai por consequência.** A pergunta
+"onde o papel é lido" tem dez respostas e todas passam pelo engolidor; a que
+acha é "onde o papel decide o valor esperado de outra coisa". Toda afirmação de
+"nenhuma cobrança cai" tem de varrer os USOS COMO GABARITO, e não as leituras.
+
+**O que não foi medido:** se a guarda indireta vale para todo par de papéis. Um
+typo entre dois papéis de números parecidos poderia não mover nem o `mp_de` nem
+a faixa. O SISTEMAS vai escrever a cobrança direta na `CenariosTests` lendo
+`ed.papel` — e ela **não tapa buraco**: troca uma guarda indireta de alcance
+desconhecido por uma direta de alcance conhecido, e é isso que fica na nota dela.

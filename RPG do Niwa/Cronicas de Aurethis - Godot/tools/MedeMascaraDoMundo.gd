@@ -147,8 +147,10 @@ func _duvidosas(pintura: Image) -> PackedByteArray:
 			var c := img.get_pixel(x, y)
 			var azul := MascaraDoMundo.dominancia_azul(c)
 			var brilho := MascaraDoMundo.brilho(c)
-			var frouxo := azul >= MascaraDoMundo.AZUL_MINIMO - TOL_AZUL 				and brilho <= MascaraDoMundo.BRILHO_MAXIMO + TOL_BRILHO
-			var apertado := azul >= MascaraDoMundo.AZUL_MINIMO + TOL_AZUL 				and brilho <= MascaraDoMundo.BRILHO_MAXIMO - TOL_BRILHO
+			var frouxo := azul >= MascaraDoMundo.AZUL_MINIMO - TOL_AZUL \
+					and brilho <= MascaraDoMundo.BRILHO_MAXIMO + TOL_BRILHO
+			var apertado := azul >= MascaraDoMundo.AZUL_MINIMO + TOL_AZUL \
+					and brilho <= MascaraDoMundo.BRILHO_MAXIMO - TOL_BRILHO
 			d[y * MascaraDoMundo.LARGURA + x] = 1 if frouxo and not apertado else 0
 	return d
 

@@ -26,7 +26,7 @@ jogador entende o que, sem ter jogado outro RPG antes.
 - `[x]` **5.** Gramática de remate, com FX por elemento — seis remates deixaram
   de acender a mesma figura na mesma cor.
   - prova: capturas
-- `[x]` **6.** As 7 condições temporárias implementadas e medidas.
+- `[x]` **6.** As 14 condições temporárias implementadas e medidas.
   - prova: `Condicoes.gd`
 - `[~]` **7.** **Os efeitos que ainda só têm nome e descrição.** A lista
   documentada é maior que o que `TacticalSkill`/`TacticalCombat` suportam:

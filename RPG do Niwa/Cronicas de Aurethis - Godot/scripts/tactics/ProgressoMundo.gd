@@ -445,7 +445,8 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 			var q: Variant = sacola[k]
 			## Item que saiu do catalogo, ou que passou a curar, e descartado:
 			## guarda-lo poria na batalha algo que a loja nao venderia mais.
-			if Lojas.pode_vender(item) and item != Lojas.PROVISAO 					and typeof(q) in [TYPE_INT, TYPE_FLOAT] and int(q) > 0:
+			if Lojas.pode_vender(item) and item != Lojas.PROVISAO \
+					and typeof(q) in [TYPE_INT, TYPE_FLOAT] and int(q) > 0:
 				p.bolsa[item] = mini(int(q), BOLSA_MAXIMA_POR_ITEM)
 
 	## Save de antes do desgaste (02/10/2026) nao tem `desgaste`: o grupo entra

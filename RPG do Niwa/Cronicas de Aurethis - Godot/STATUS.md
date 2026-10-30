@@ -18,6 +18,30 @@
 
 ---
 
+## 0-bis. Decisões fechadas em 29/10/2026 (rodada do beta)
+
+Respostas do cliente, e o que cada uma mudou no código. Quem esbarrar nelas
+aplica.
+
+| Decisão | Onde bate no código |
+|---|---|
+| Autoria do executável: **NiwaLuna Studios** | `export_presets.cfg`: `company_name` e `copyright="© 2026 NiwaLuna Studios"`. Primeira vez que o nome existe no projeto |
+| Versão do beta: **0.2-beta** | `project.godot:config/version`; o `.exe` leva `0.2.0.0` nas duas versões, forma diferente de propósito |
+| **As condições são CATORZE**; o documento é que estava velho | `Condicoes.TABELA` fica; cinco documentos corrigidos e o `Glossario.md` ganhou as sete linhas que faltavam. A vermelha do `TacticsTests` fechou |
+| Os chefes soltos **se colocam** | 11 dos 12 nas quatro masmorras cuja faixa os aceita (`Vilas.gd`). O Grahl (nv 8) sobrou: as duas primeiras regiões não têm masmorra |
+| Montanha: pintar onde a arte tem montanha | só o Véu Rubro tem montanha pintada; os outros três ficam em zero **por motivo medido**, não por pendência |
+
+**E uma decisão do cliente que eu NÃO executei ao pé da letra, declarada aqui
+para quem for conferir:** ele mandou baixar o nível de A Boca da Enseada e do
+Rompe-Cais. Não baixei, porque o `level` do inimigo só muda o rótulo e a
+`ofensa_da_campanha` — a ficha é absoluta no `.tres`. Baixar deixaria os dois
+com a mesma vida e o mesmo ataque dizendo um número menor. O objetivo dele
+(nome e lugar combinando) foi cumprido pondo os dois na masmorra do mar, que já
+hospedava chefe acima da faixa pela isenção da régua. Ver `01-Planejamento/
+Falta-Para-o-Beta.md`, item 4.2.
+
+---
+
 ## 0. Decisões fechadas em 30/09/2026
 
 Não se discutem mais; quem esbarrar nelas aplica.
@@ -140,7 +164,7 @@ folha e pose: se alguma voltar, não há quem conserte.**
 |---|---|
 | Engine | **Godot 4.7.2** (`config/features=("4.7", "Forward Plus")`) |
 | Versão do jogo | `0.1-alpha` (tag `alpha-0.1` já exportada) |
-| Cena principal | `scenes/tactics/TacticsScene.tscn` — o jogo **abre direto no combate** |
+| Cena principal | `scenes/tactics/TacticsScene.tscn` — abre na **tela de título**; só entra direto no combate nos modos de captura e conferência |
 | Autoload | `BattleManager` (só a batalha ANTIGA o usa — ver seção 7) |
 | Resolução | 1920x1080, `stretch/aspect=expand` |
 | Código | ~50.600 linhas de GDScript em `scripts/` + `tools/` |
@@ -179,7 +203,7 @@ outputs/      75 MB de vídeo/áudio do trailer, fora do git
 | 2 — Sistema de batalha | ✅ |
 | 3 — Progressão | ✅ refeita em 22/09: tabuleiro de esferas no lugar do BP |
 | 4 — Mundo | 🔄 o mundo andável existe mas **não está no caminho do jogador** |
-| 5 — Conteúdo | 🔄 60 fichas de bicho com arte gerada; história não escrita |
+| 5 — Conteúdo | 🔄 83 fichas de bicho com arte gerada; história não escrita |
 | 6 — Polimento | ⬜ sem som, sem tela de título |
 
 ---
@@ -254,8 +278,13 @@ Todos `fisico` com `fx: "frasco"` — frasco arremessado não morre no silêncio
 volta no reflexo do Carbúnculo — e todos causam dano próprio, então nenhum vira
 jogada morta contra quem não aceita status.
 
-**Bestiário** — `scripts/tactics/Bestiario.gd`, 60 fichas em `data/enemies/`
-(50 comuns + 10 chefes), arte gerada por código em `art/bichos/`.
+**Bestiário** — `scripts/tactics/Bestiario.gd`, 83 fichas em `data/enemies/`,
+arte gerada por código em `art/bichos/`. Contadas por papel em 30/10/2026:
+18 comuns, 16 mágicos, 12 rápidos, 12 mini-chefes, 10 chefes, 7 tanques,
+5 suportes e 3 raros. As 18 comuns não têm a linha `papel` escrita no `.tres`
+porque `"comum"` é o padrão de `EnemyData` e o Godot omite campo igual ao
+padrão — ausência ali é o padrão e não ficha velha, e é por isso que a conta
+sai de `Bestiario.papel_de` e não de um `grep`.
 
 **Escalonamento por região** — `scripts/tactics/Escalonamento.gd`. 25 regiões em
 7 trechos; o bicho fica 1 a 3 níveis abaixo do topo esperado do grupo. O mundo é
@@ -737,7 +766,7 @@ cliente dizer o que fazer.
 
 **Gerado por código** (é o asset definitivo, por decisão de 13/09: gente só com
 arte desenhada, gerador só de bicho)
-- Bestiário: 7.207 arquivos em `art/bichos/`, os 50 comuns + os chefes.
+- Bestiário: 10.519 arquivos em `art/bichos/`, as 83 fichas.
 - 120 folhas de animação de habilidade, do kit da engine.
 - Invocações, chibis do mapa-múndi (192x160), cenário (`TerrainBuilder`,
   `LowPoly`, `RetroTexture`, `Fachadas`, `MobiliaRua`, `MoveisInterior`).

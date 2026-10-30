@@ -39,7 +39,11 @@ Para revisar o trabalho de uma sessão, sua ou de outra IA.
 - `[ ]` Nenhum teste novo passa trivialmente
 - `[ ]` Nenhum teste foi afrouxado para ficar verde
 - `[ ]` Efeito novo foi **medido**, não só aplicado
-- `[ ]` As 5 suítes rodaram, e o número total de testes bate com o relato
+- `[ ]` As **oito** suítes rodaram — `Tests`, `CenariosTests`, `TacticsTests`,
+  `ProgressionTests`, `BalancoTests`, `InvocacoesTests`, `AnimacoesTests` e
+  `OpcoesTests` — e o número total bate com o relato. Suíte é CENA
+  (`tests/X.tscn`), nunca `--script`: por `--script` não roda cobrança
+  nenhuma e o silêncio parece verde
 
 ## Contra a tela
 

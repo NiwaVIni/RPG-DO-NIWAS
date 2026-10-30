@@ -371,13 +371,29 @@ func _fronteira(id: String) -> Dictionary:
 ## mesma frase — o rodape e o rotulo em cima da cidade — e frase repetida em
 ## dois lugares e frase que divergence no primeiro conserto por recado. Quem
 ## mudar o verbo muda aqui, e os dois mudam juntos.
+## Devolve "" quando o Enter NAO faz nada aqui — e aí o convite não aparece.
+##
+## Até 29/10/2026 esta função dizia "ficar em <lugar>" para tudo que não fosse
+## vila nem masmorra, e o `confirmar()` desses lugares gravava a região,
+## remontava a tela e NÃO EMITIA NADA, devolvendo sucesso. Os quatro castelos
+## do jogo — Vigília Verde, Sol de Bronze, Aurora, Fornalhas — ofereciam
+## "Enter / A: ficar em Castelo da Vigília Verde" e o Enter não fazia coisa
+## alguma. É o defeito que esta casa já batizou: **tela que promete escolha que
+## não existe.**
+##
+## O conserto não inventa interior nenhum: onde há campo de batalha, o Enter
+## faz o que as teclas de número já faziam — entra no PRIMEIRO campo —, e o
+## verbo passa a ser "lutar em". Onde não há campo nem vila nem masmorra, não
+## há promessa: a frase sai vazia e o rodapé não oferece Enter.
 func _o_que_fazer_em(id: String) -> String:
 	var v := MundoMapa.vila_de(id)
 	if not v.is_empty():
 		return "entrar em %s" % String(v["nome"])
 	if Vilas.e_masmorra(id):
 		return "descer em %s" % Vilas.nome(id)
-	return "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"])
+	if not (MundoMapa.REGIOES[id]["campos"] as Array).is_empty():
+		return "lutar em %s" % String(MundoMapa.REGIOES[id]["nome"])
+	return ""
 
 
 func _dica_do_lugar() -> String:
@@ -386,7 +402,10 @@ func _dica_do_lugar() -> String:
 		return DICA_ANDAR
 	if not _aberto(id):
 		return _motivo_de(id)
-	var texto := "Enter / A: %s" % _o_que_fazer_em(id)
+	var fazer := _o_que_fazer_em(id)
+	## Sem verbo, sem convite: o rodapé deixa de oferecer uma tecla que não faz
+	## nada, em vez de oferecer e falhar calado.
+	var texto := "Enter / A: %s" % fazer if fazer != "" else "Aqui só se passa."
 	if not (MundoMapa.REGIOES[id]["campos"] as Array).is_empty():
 		texto += "    ·    1-%d: batalhas" % (MundoMapa.REGIOES[id]["campos"] as Array).size()
 	var f := _fronteira(id)
@@ -410,9 +429,16 @@ func confirmar() -> String:
 	var v := MundoMapa.vila_de(id)
 	if not v.is_empty():
 		entrar_na_vila.emit(String(v["id"]))
-	elif Vilas.e_masmorra(id):
+		return ""
+	if Vilas.e_masmorra(id):
 		entrar_na_masmorra.emit(id)
-	return ""
+		return ""
+	## CASTELO E REGIÃO DE CAMPO: o Enter entra na primeira batalha, que é o
+	## que a tecla 1 já fazia. Antes, este caminho devolvia sucesso sem emitir
+	## sinal nenhum — ver `_o_que_fazer_em`.
+	if not (MundoMapa.REGIOES[id]["campos"] as Array).is_empty():
+		return escolher_batalha(1)
+	return "Aqui não há onde entrar nem com quem lutar."
 
 
 ## A batalha de número `n` (1 a 9) do lugar em que o grupo está. Devolve "" ao
@@ -580,9 +606,16 @@ func _desenhar_mapa() -> void:
 			## tres raios, que e a distancia do nome), porque convite que
 			## aparece onde o Enter nao faz nada e promessa falsa — a tela
 			## prometendo escolha que nao existe.
-			if id == lugar_aqui() and _aberto(id):
+			## FRASE VAZIA, CONVITE NENHUM. `_o_que_fazer_em` devolve "" onde o
+			## Enter nao faz nada, e o rodape ja trata isso dizendo "Aqui so se
+			## passa.". Sem esta guarda o mapa desenhava "Enter / A: " sem verbo
+			## no mesmo lugar em que o rodape dizia que nao ha o que fazer — os
+			## dois lendo a MESMA funcao e mesmo assim discordando na tela,
+			## porque o tratamento do vazio morava so num deles.
+			var fazer_aqui := _o_que_fazer_em(id)
+			if id == lugar_aqui() and _aberto(id) and fazer_aqui != "":
 				_rotulo_com_fundo(c + Vector2(0.0, 28.0 * _escala),
-					"Enter / A: %s" % _o_que_fazer_em(id), int(12.0 * _escala),
+					"Enter / A: %s" % fazer_aqui, int(12.0 * _escala),
 					TelaEstilo.PONTO, true)
 
 	_desenhar_heroi(area)
@@ -793,6 +826,11 @@ func _ajustar() -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if not visible:
 		return
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		var tecla := (evento as InputEventKey).keycode
 		if tecla == KEY_Q:

@@ -348,8 +348,21 @@ static func papel_de(ed: EnemyData) -> String:
 	var p := String(ed.papel)
 	if PAPEIS.has(p):
 		return p
-	## Papel em branco não cai calado no comum: o bestiário inteiro tem papel
-	## escrito, então um vazio aqui é `.tres` desatualizado, e é para aparecer.
+	## ESTE RAMO PEGA PAPEL ESCRITO COM VALOR QUE NÃO EXISTE, e só isso.
+	##
+	## A versão anterior desta nota dizia "o bestiário inteiro tem papel escrito,
+	## então um vazio aqui é `.tres` desatualizado". Não tem, e não precisa: das
+	## 83 fichas, 18 não trazem a linha `papel`, porque `papel` é `@export` com
+	## valor inicial `"comum"` (`EnemyData.gd:46`) e o Godot omite do `.tres` todo
+	## campo igual ao padrão do recurso. Nessas 18, `ed.papel` não é vazio — é a
+	## string `"comum"`, que está no `PAPEIS`, e o `if` de cima devolve antes de
+	## chegar aqui. Ausência da chave é o padrão escrito de outra forma.
+	##
+	## Medido em 30/10/2026, e o zero tem controle positivo: corrida da
+	## `BalancoTests` com a árvore limpa imprime ZERO destes avisos; plantando
+	## `papel = "bobagem"` numa ficha, ela imprime o aviso com o nome dela. A nota
+	## velha fez alguém (eu) afirmar que 18 fichas estavam desatualizadas, e o que
+	## estava desatualizado era a nota.
 	push_warning("Bestiario: papel ausente ou desconhecido em '%s' ('%s')" % [
 		ed.enemy_name, p])
 	return COMUM

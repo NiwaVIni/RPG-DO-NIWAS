@@ -47,6 +47,13 @@ var prep: BattlePrepScreen = null
 var acampamento: CampScreen = null
 ## A tela de título: a raiz da navegação desde 03/10/2026.
 var titulo: TelaDeTitulo = null
+## O menu de pausa e a tela de opções, de 29/10/2026. Ver `_montar_hud`: os dois
+## são os ÚLTIMOS filhos de propósito.
+var pausa: MenuDePausa = null
+var opcoes: TelaDeOpcoes = null
+## Quem abriu as opções: "titulo" ou "pausa". Fechar tem de devolver o jogador
+## para onde ele estava, e as duas portas levam ao mesmo lugar.
+var _opcoes_de := ""
 ## A tela do mapa-mundi.
 ##
 ## O nome e `mapa_mundi` e nao `mundo` porque este arquivo ja tem um `_mundo`, e
@@ -128,6 +135,8 @@ var _demo_invocacao := ""
 var _invocacao_t0 := 0
 ## Qual tela abrir na conferencia: "menu", "itens" ou "status".
 var _demo_tela := ""
+## O campo pedido por `--demo-campo`, ou vazio. Ver `_ready`.
+var _demo_campo := ""
 ## Fotografa o primeiro critico que acontecer. Critico e raro por design, entao
 ## nao da para acertar por cronometro.
 var _demo_critico := false
@@ -177,6 +186,13 @@ func _ready() -> void:
 	_demo_magia = OS.get_cmdline_user_args().has("--demo-magia")
 	_demo_invocacao = Snapshot.arg("--demo-invocacao", "")
 	_demo_tela = Snapshot.arg("--demo-tela", "")
+	## `--demo-campo <id>` força o campo de batalha da captura, em vez de
+	## deixá-lo sair da região. Entrou em 29/10/2026 com os sete campos novos:
+	## sem isto, fotografar um campo exige chegar nele JOGANDO — e um campo que
+	## custa quatro telas para fotografar é um campo que ninguém confere.
+	_demo_campo = Snapshot.arg("--demo-campo", "")
+	if _demo_campo != "":
+		_mapa_id = _demo_campo
 	_demo_critico = OS.get_cmdline_user_args().has("--demo-critico")
 	_demo_golpe = OS.get_cmdline_user_args().has("--demo-golpe")
 	_demo_andar = OS.get_cmdline_user_args().has("--demo-andar")
@@ -499,6 +515,34 @@ func _montar_hud() -> void:
 	bau.mudou.connect(_ao_trocar_arma)
 	bau.fechado.connect(_ao_fechar_bau)
 
+	## A PAUSA E AS OPÇÕES ENTRAM POR ÚLTIMO, e a ordem é o mecanismo.
+	##
+	## O Godot entrega o evento de entrada em ordem INVERSA à da árvore: o
+	## último filho ouve primeiro. Como toda tela daqui marca a tecla como
+	## tratada, uma pausa montada antes do acampamento nunca receberia a tecla
+	## dela — o acampamento engoliria. Montadas por último, elas ouvem antes de
+	## todas, e só ficam com o que é delas.
+	##
+	## A `VilaCena` nasce depois (ela é criada ao entrar no povoado) e por isso
+	## passa à frente destas duas. É por isso que a pausa NÃO é pedida por tecla
+	## lida aqui: quem repara no pedido é a `Controles.na_porta`, que toda tela
+	## chama na primeira linha — inclusive a vila.
+	pausa = MenuDePausa.new()
+	pausa.name = "Pausa"
+	add_child(pausa)
+	pausa.continuar.connect(_ao_continuar_da_pausa)
+	pausa.abrir_opcoes.connect(_ao_abrir_opcoes_da_pausa)
+	pausa.voltar_ao_titulo.connect(_ao_voltar_ao_titulo)
+	pausa.sair.connect(_ao_sair_do_jogo)
+
+	opcoes = TelaDeOpcoes.new()
+	opcoes.name = "Opcoes"
+	add_child(opcoes)
+	opcoes.fechou.connect(_ao_fechar_opcoes)
+
+	titulo.abrir_opcoes.connect(_ao_abrir_opcoes_do_titulo)
+	Controles.ao_pedir_pausa = _pedir_pausa
+
 
 ## --- Início ---
 
@@ -514,7 +558,7 @@ func _montar_hud() -> void:
 func _modo_conferencia() -> bool:
 	if OS.get_cmdline_user_args().has("--test-lucca") or Snapshot.arg("--grupo", "") != "":
 		return true
-	return _demo_auto or _demo_ocioso or _demo_menu or _demo_magia or _demo_critico or _demo_tela != "" or _demo_invocacao != "" or Snapshot.pedido() or Snapshot.tira_pedida()
+	return _demo_auto or _demo_ocioso or _demo_menu or _demo_magia or _demo_critico or _demo_tela != "" or _demo_campo != "" or _demo_invocacao != "" or Snapshot.pedido() or Snapshot.tira_pedida()
 
 
 func _iniciar_batalha() -> void:
@@ -532,6 +576,24 @@ func _iniciar_batalha() -> void:
 	## própria tela de preparação.
 	if _demo_tela == "acampamento":
 		acampamento.abrir(_loadout)
+		return
+	## AS OPÇÕES E A PAUSA, capturadas SOBRE o acampamento, que é de onde o
+	## jogador as abre. Tela fotografada sozinha não mostra se a cortina cobre o
+	## que está atrás — e esconder o que está atrás é metade do trabalho dela.
+	if _demo_tela == "opcoes":
+		acampamento.abrir(_loadout)
+		opcoes.abrir()
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
+	if _demo_tela == "pausa":
+		acampamento.abrir(_loadout)
+		## Aberta DIRETO, e não por `_pedir_pausa`: em conferência o pedido é
+		## recusado de propósito, para que um F10 perdido não pare uma gravação.
+		## E SEM parar a árvore — ver `MenuDePausa.abrir`.
+		pausa.abrir(false)
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
 		return
 	## O baú, com o acampamento montado por baixo: capturado assim porque é
 	## assim que o jogador o vê, e uma tela conferida fora do contexto dela
@@ -659,6 +721,20 @@ func _iniciar_batalha() -> void:
 	if _demo_tela == "preparacao":
 		prep.abrir(_loadout)
 		return
+	## O TÍTULO. Ele é a única tela que a conferência não alcança sozinha — ela
+	## existe JUSTAMENTE para pular o título (ver a nota logo abaixo) —, e por
+	## isso ela não tinha captura nenhuma. Esta porta é só para fotografar: a
+	## opção "Opções" entrou nele em 29/10/2026, e tela nova sem captura é tela
+	## que ninguém olhou.
+	##
+	## `--demo-save` manda a tela mostrar o "Continuar": o menu tem três linhas
+	## ou quatro conforme exista partida salva, e as duas formas têm de ser
+	## conferidas.
+	if _demo_tela == "titulo":
+		titulo.abrir(OS.get_cmdline_user_args().has("--demo-save"))
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
 	if _modo_conferencia():
 		_montar_batalha()
 		return
@@ -698,6 +774,91 @@ func _ao_escolher_no_titulo(continuar: bool) -> void:
 	if not continuar:
 		_loadout = PartyLoadout.sugestao()
 	acampamento.abrir(_loadout)
+
+
+## --- Pausa e opções (29/10/2026) ---
+
+## O jogador pediu pausa (tecla da pausa, ou o Esc onde não havia nada para
+## cancelar). Recusa calada em três casos, e os três são deliberados:
+##
+## - no TÍTULO, porque lá "Sair" e "Opções" já estão na tela e pausar uma tela
+##   que não é jogo não quer dizer nada;
+## - com a pausa ou as opções JÁ abertas, para a tecla não empilhar tela sobre
+##   tela;
+## - em conferência e demonstração, porque captura e roteiro automático não
+##   podem parar no meio — um F10 perdido numa gravação invalidaria a tira.
+func _pedir_pausa() -> void:
+	if pausa == null or opcoes == null:
+		return
+	if _modo_conferencia() or _demonstracao:
+		return
+	if titulo != null and titulo.aberto():
+		return
+	if pausa.aberto() or opcoes.aberto():
+		return
+	pausa.abrir()
+
+
+func _ao_continuar_da_pausa() -> void:
+	pass
+
+
+func _ao_abrir_opcoes_da_pausa() -> void:
+	_opcoes_de = "pausa"
+	opcoes.abrir()
+
+
+func _ao_abrir_opcoes_do_titulo() -> void:
+	## O título NÃO se fecha: ele fica por baixo (camada 70 contra 90) e a arte
+	## continua na tela. Tela de opções sobre fundo preto, vindo de uma tela com
+	## pintura, lê como se o jogo tivesse recomeçado.
+	_opcoes_de = "titulo"
+	opcoes.abrir()
+
+
+func _ao_fechar_opcoes() -> void:
+	if _opcoes_de == "pausa" and pausa != null:
+		pausa.reabrir()
+	_opcoes_de = ""
+
+
+## Grava a partida, se houver partida. Chamado ao sair do mapa-múndi, ao voltar
+## ao título e ao sair do jogo.
+##
+## Em conferência e demonstração não grava: o `caminho_ativo` já é um arquivo
+## descartável nesses modos, mas gravar ali escreveria o estado de uma captura
+## como se fosse jogo — e a próxima captura começaria de onde a outra parou.
+func _gravar_partida() -> void:
+	if _loadout == null or _modo_conferencia() or _demonstracao:
+		return
+	_loadout.salvar()
+
+
+## Volta ao título REMONTANDO A CENA.
+##
+## Desmontar na mão uma batalha em andamento significa liberar nós que uma
+## corrotina ainda vai acordar e procurar — e metade das animações deste jogo
+## são `await`. Remontar a cena resolve isso pela raiz: nada do estado antigo
+## sobrevive, e `_ready` abre o título de novo porque é o que ele faz sem
+## bandeira de conferência.
+##
+## Despausa ANTES. Cena nova nascida com a árvore pausada é um jogo que abre e
+## não responde, e o jogador não tem como saber que o problema foi o caminho de
+## volta ao título.
+##
+## As opções e as teclas atravessam a remontagem: elas moram em autoload.
+func _ao_voltar_ao_titulo() -> void:
+	_gravar_partida()
+	if pausa != null:
+		pausa.esconder()
+	get_tree().paused = false
+	get_tree().reload_current_scene.call_deferred()
+
+
+func _ao_sair_do_jogo() -> void:
+	_gravar_partida()
+	get_tree().paused = false
+	get_tree().quit()
 
 
 func _ao_confirmar_preparacao() -> void:
@@ -1807,7 +1968,12 @@ func _cancelar() -> void:
 				_encarando.facing = _facing_ao_entrar
 			_fechar_encarar()
 		_:
-			pass
+			## ESPERA: não há seleção para cancelar, e até 29/10/2026 o Esc aqui
+			## não fazia NADA — o jogador em batalha não tinha saída nenhuma.
+			## Agora ele abre a pausa, que é onde moram "voltar ao título" e
+			## "sair". O Esc continua sendo o "voltar" do menu de ações nos
+			## outros estados: ninguém perdeu um gesto, só o nada ganhou um.
+			_pedir_pausa()
 
 
 ## Qual GESTO o lançador faz, pela natureza da habilidade.
@@ -2977,6 +3143,12 @@ func _ao_sair_da_vila() -> void:
 ## Esc no mapa devolve ao acampamento, e nao a lugar nenhum. Tela que se fecha
 ## para o vazio e a mesma familia de defeito que tela sem rota de entrada.
 func _ao_fechar_mundo() -> void:
+	## GRAVA AO SAIR DO MAPA (item 3.5 da lista do beta, 29/10/2026). O save era
+	## escrito na vitória, na troca de arma, na compra e na rede — nunca ao
+	## andar. Meia hora atravessando o mundo e fechar o jogo perdia o caminho
+	## andado, porque a região só ia para o disco na próxima gravação de outra
+	## coisa.
+	_gravar_partida()
 	if acampamento != null:
 		acampamento.abrir(_loadout)
 
@@ -3122,6 +3294,11 @@ func _refazer_modelo(u: TacticalUnit) -> void:
 ## --- Entrada ---
 
 func _unhandled_input(evento: InputEvent) -> void:
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		_tecla(evento as InputEventKey)
 	elif evento is InputEventMouseButton and evento.pressed:
@@ -3445,15 +3622,15 @@ func _process(delta: float) -> void:
 	## Lido a cada quadro, e não por evento, pelo mesmo motivo da caminhada da
 	## vila: evento de tecla dá um toque só, e a câmera tem de andar enquanto a
 	## mão estiver na tecla. Ver `TacticsCamera.arrastar`.
-	if Input.is_key_pressed(KEY_SHIFT) and _pode_mexer_camera():
+	if Controles.canonica_segurada(KEY_SHIFT) and _pode_mexer_camera():
 		var d := Vector2.ZERO
-		if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+		if Controles.canonica_segurada(KEY_LEFT) or Controles.canonica_segurada(KEY_A):
 			d.x -= 1.0
-		if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+		if Controles.canonica_segurada(KEY_RIGHT) or Controles.canonica_segurada(KEY_D):
 			d.x += 1.0
-		if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
+		if Controles.canonica_segurada(KEY_UP) or Controles.canonica_segurada(KEY_W):
 			d.y -= 1.0
-		if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
+		if Controles.canonica_segurada(KEY_DOWN) or Controles.canonica_segurada(KEY_S):
 			d.y += 1.0
 		if d != Vector2.ZERO:
 			cam.arrastar(d.normalized() * TacticsCamera.ARRASTE_VEL * delta)
@@ -3462,20 +3639,20 @@ func _process(delta: float) -> void:
 	## enquanto a seta estiver segurada, como na vila — sem cursor e sem Enter
 	## para confirmar destino. O passo seguinte só é pedido quando o anterior
 	## acaba, então segurar não encavala passos.
-	if _estado == Estado.MOVER and not Input.is_key_pressed(KEY_SHIFT) \
+	if _estado == Estado.MOVER and not Controles.canonica_segurada(KEY_SHIFT) \
 			and batalha != null and batalha.atual != null and _sprites.has(batalha.atual):
 		var quem: UnitSprite3D = _sprites[batalha.atual]
 		if quem.andando():
 			cam.focar_unidade(quem.base_no_chao())
 		else:
 			var seta := Vector2i.ZERO
-			if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
+			if Controles.canonica_segurada(KEY_UP) or Controles.canonica_segurada(KEY_W):
 				seta = Vector2i(0, 1)
-			elif Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
+			elif Controles.canonica_segurada(KEY_DOWN) or Controles.canonica_segurada(KEY_S):
 				seta = Vector2i(0, -1)
-			elif Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
+			elif Controles.canonica_segurada(KEY_LEFT) or Controles.canonica_segurada(KEY_A):
 				seta = Vector2i(-1, 0)
-			elif Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
+			elif Controles.canonica_segurada(KEY_RIGHT) or Controles.canonica_segurada(KEY_D):
 				seta = Vector2i(1, 0)
 			if seta != Vector2i.ZERO:
 				andar_para(cam.direcao_de_tela(seta))

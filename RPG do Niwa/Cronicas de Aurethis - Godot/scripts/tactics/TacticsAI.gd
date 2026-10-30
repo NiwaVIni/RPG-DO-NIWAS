@@ -717,7 +717,8 @@ static func _avaliar(b: TacticsBattle, u: TacticalUnit, destino: Vector2i,
 	var desconto_aglomerar := minf(float(colados) * FRACAO_AGLOMERAR,
 		TETO_AGLOMERAR) * float(ameaca.get(destino, 0.0))
 
-	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR 		+ risco * PESO_AMEACA - desconto_aglomerar
+	saida["nota"] = melhor + altura_bonus + float(perto) * PESO_APROXIMAR \
+			+ risco * PESO_AMEACA - desconto_aglomerar
 	saida["colados"] = colados
 	saida["desconto_aglomerar"] = desconto_aglomerar
 	return saida
@@ -746,7 +747,8 @@ static func _nota_condicao(u: TacticalUnit, alvo: TacticalUnit,
 		## O dano de todos os turnos somado, já com a resistência do alvo: a
 		## condição vale o que ela vai TIRAR, e contra quem resiste ela vale
 		## menos, exatamente como o golpe direto.
-		var por_turno: float = u.mat * float(r.get("fatia", 0.0)) 			* alvo.resistencia_a(String(r.get("elemento", Elements.FISICO)))
+		var por_turno: float = u.mat * float(r.get("fatia", 0.0)) \
+				* alvo.resistencia_a(String(r.get("elemento", Elements.FISICO)))
 		valor = por_turno * float(r.get("turnos", 1))
 	else:
 		## Empurrão de atributo: vale a distância entre o fator e 1, vezes um

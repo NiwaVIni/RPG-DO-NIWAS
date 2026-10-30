@@ -8,7 +8,7 @@ materializou fica marcado — é o mais confiável dos avisos, porque já cobrou
 ## R-01 · A arte do bestiário é o gargalo do projeto
 **Probabilidade:** alta · **Impacto:** alto
 
-60 fichas existem com números, testes e balanço, mas boa parte da arte é
+83 fichas existem com números, testes e balanço, mas boa parte da arte é
 silhueta emprestada ou recoloração procedural. Com a câmera afastada, a cor
 morre e Alcateia e Cardume voltam a ser o mesmo bicho. É trabalho de desenho, e
 nenhum número no código resolve.

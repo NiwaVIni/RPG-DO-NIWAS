@@ -82,6 +82,21 @@ const ROTAS := {
 		"de": "MundoScreen", "como": "escolher o povoado da região",
 		"porta": "MundoScreen.entrar_na_vila",
 	},
+	## DUAS PORTAS, UMA LINHA. A tabela guarda um `de` por tela, e estas duas se
+	## alcançam de mais de um lugar: as opções abrem do título E da pausa, e a
+	## pausa abre de qualquer tela de jogo. Fica declarado o caminho que o
+	## jogador encontra PRIMEIRO — a tela de título, que é a raiz — e o outro
+	## está dito no `como`. O que o teste cobra é que não haja tela solta; o que
+	## esta linha promete é que existe um caminho, e esse caminho existe.
+	"MenuDePausa": {
+		"de": "CampScreen",
+		"como": "tecla da pausa (F10 ou Start), ou Esc em combate sem seleção",
+		"porta": "TacticsScene._pedir_pausa",
+	},
+	"TelaDeOpcoes": {
+		"de": "TelaDeTitulo", "como": "opção “Opções” — e também pelo menu de pausa",
+		"porta": "TacticsScene._ao_abrir_opcoes_do_titulo",
+	},
 }
 
 ## A raiz: a tela por onde o jogo entra.

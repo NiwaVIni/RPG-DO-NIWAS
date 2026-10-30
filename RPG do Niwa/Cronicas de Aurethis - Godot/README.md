@@ -35,7 +35,7 @@ godot --headless --path . tests/Tests.tscn  # uma suíte
 - Grid de progressão individual por herói, 32 nós em anéis, estilo Sphere Grid.
 - Mapa-múndi navegável: 12 regiões, 20 campos, 4 meios de travessia.
 - Vila com ruas, fachadas, interiores mobiliados, moradores e diálogo.
-- Bestiário de 60 fichas: 50 criaturas e 10 chefes, em 24 famílias.
+- Bestiário de 83 fichas: 61 criaturas, 12 mini-chefes e 10 chefes, em 28 famílias.
 - 5 suítes de teste e 22 ferramentas de captura que fotografam o estado real do jogo.
 
 ## Como a documentação está organizada

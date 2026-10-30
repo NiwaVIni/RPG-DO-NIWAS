@@ -53,7 +53,8 @@ dos outros, sem que exista nenhuma forma de transformá-lo em outra coisa.
 jogador."* Ou seja: a decisão mudou, e o código ficou na versão anterior.
 
 **O complicador técnico:** `Bestiario.gd` usa as **curvas-base** do
-`BuildLibrary` (`base_de("atk", nivel)` e afins) para escalar os 60 inimigos.
+`BuildLibrary` (`base_de("atk", nivel)` e afins) para escalar os inimigos
+(**83** fichas em 29/10/2026, e não 60).
 Arrancar a classe inteira sem substituir essa curva **quebra o balanço do
 bestiário todo**.
 

@@ -1222,15 +1222,19 @@ func _encenar_passo(tw: Tween, passo: Dictionary, cor: Color, fx_pai: Node3D) ->
 		if efeito != "" and fx_pai != null:
 			BattleFX.comemoracao(fx_pai, base_no_chao(), cor, efeito))
 	var alvo := Vector3(_lado_da_tela() * lado, sobe, 0.0)
-	tw.tween_property(self, "_empurrao", alvo, seg * 0.45) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(self, "_esmaga", esmaga, seg * 0.45) 		.set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "_empurrao", alvo, seg * 0.45) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "_esmaga", esmaga, seg * 0.45) \
+			.set_trans(Tween.TRANS_SINE)
 	if mantem:
 		## O passo que MANTÉM não devolve o corpo ao chão: é assim que o salto do
 		## Bill vira um arco só, e não dois pulinhos emendados.
 		tw.tween_interval(seg * 0.55)
 		return
-	tw.tween_property(self, "_empurrao", Vector3.ZERO, seg * 0.55) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(self, "_esmaga", Vector2.ONE, seg * 0.55) 		.set_trans(Tween.TRANS_SINE)
+	tw.tween_property(self, "_empurrao", Vector3.ZERO, seg * 0.55) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(self, "_esmaga", Vector2.ONE, seg * 0.55) \
+			.set_trans(Tween.TRANS_SINE)
 
 
 ## Para que lado da TELA o corpo avança. Sempre no eixo horizontal, nunca em

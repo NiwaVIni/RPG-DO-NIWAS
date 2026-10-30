@@ -152,7 +152,8 @@ func _acrescentar_agua_clara(m: PackedByteArray, pintura: Image) -> void:
 					var g := int(c.g * 255.0)
 					var b := int(c.b * 255.0)
 					n += 1
-					if b - r >= AZUL_SOBRE_VERMELHO and g - r >= VERDE_SOBRE_VERMELHO 							and MascaraDoMundo.brilho(c) >= BRILHO_DE_AGUA_CLARA:
+					if b - r >= AZUL_SOBRE_VERMELHO and g - r >= VERDE_SOBRE_VERMELHO \
+							and MascaraDoMundo.brilho(c) >= BRILHO_DE_AGUA_CLARA:
 						agua += 1
 			if n > 0 and float(agua) / n >= PEDACO_DE_AGUA:
 				m[y * L + x] = 0
@@ -245,7 +246,8 @@ func _pedaco_de_lava(pintura: Image, cx: int, cy: int) -> float:
 		for xx in range(x0, x1):
 			var c := img.get_pixel(xx, yy)
 			n += 1
-			if int(c.r * 255.0) - int(c.b * 255.0) >= LAVA_SOBRE_AZUL 					and int(c.r * 255.0) >= LAVA_VERMELHO_MINIMO:
+			if int(c.r * 255.0) - int(c.b * 255.0) >= LAVA_SOBRE_AZUL \
+					and int(c.r * 255.0) >= LAVA_VERMELHO_MINIMO:
 				lava += 1
 	return 0.0 if n == 0 else float(lava) / n
 
@@ -358,7 +360,8 @@ func _tirar_o_que_e_textura(m: PackedByteArray, pintura: Image) -> void:
 			## devolvia a terra junto com a conifera. Agua de verdade continua
 			## azul mesmo quando quebrada; conifera na sombra fica na faixa de
 			## baixo. O corte e o dobro do `AZUL_MINIMO` da classe.
-			if MascaraDoMundo.dominancia_azul(reduzida.get_pixel(x, y)) 					>= AZUL_DE_AGUA_MESMO:
+			if MascaraDoMundo.dominancia_azul(reduzida.get_pixel(x, y)) \
+					>= AZUL_DE_AGUA_MESMO:
 				continue
 			m[i] = 1
 

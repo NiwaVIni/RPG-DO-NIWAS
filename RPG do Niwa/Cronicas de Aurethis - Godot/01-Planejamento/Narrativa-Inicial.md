@@ -7,8 +7,11 @@
 > classes e os notetags de plugin morreram junto com o documento.
 >
 > **Atenção ao ler:** o mapa descrito aqui tem **seis** regiões e o mapa
-> implementado hoje tem **doze**, agrupadas em quatro macrobiomas. Esta é a
-> intenção antiga, não o estado do código. Ver
+> implementado hoje tem **vinte e cinco**, agrupadas em quatro macrobiomas
+> (contadas em `MundoMapa.REGIOES` em 29/10/2026). Esta é a intenção antiga,
+> não o estado do código — e a própria advertência dizia "doze" até hoje, que
+> era o número de uma terceira época. **Este arquivo não é roteiro:** é o único
+> texto de história do projeto e descreve um mundo que não foi construído. Ver
 > [Processo-Mapa-Mundi](../04-Desenvolvimento/Fase-4-Mundo/Processo-Mapa-Mundi/Checklist.md).
 
 ---

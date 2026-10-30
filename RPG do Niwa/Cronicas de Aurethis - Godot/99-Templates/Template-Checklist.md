@@ -37,7 +37,11 @@ O que faz este processo estar pronto, em uma frase:
 ## Antes de fechar
 
 - `[ ]` `godot --path . --headless --import` sem erro de script novo
-- `[ ]` as 5 suítes verdes
+- `[ ]` **todas** as suítes verdes — conte-as em `tests/*.tscn` em vez de
+  copiar um número daqui. Este template dizia "as 5 suítes" e foi copiado
+  para checklists novos depois de já serem oito: **template com número
+  dentro reproduz o número velho em cada arquivo que nasce dele**.
+  Suíte é CENA (`godot --headless --path . tests/X.tscn`), nunca `--script`
 - `[ ]` teste novo conferido por reversão
 - `[ ]` prova visual ou numérica guardada em `capturas/`
 - `[ ]` `STATUS.md` atualizado

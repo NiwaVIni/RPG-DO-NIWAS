@@ -25,10 +25,18 @@ sessão e outra.
 Fonte: `scripts/tactics/Elements.gd`. Multiplicadores: Imune 0,0 · Forte 0,55 ·
 Neutro 1,0 · Fraco 1,55.
 
-## As sete condições temporárias
+## As catorze condições temporárias
 
-Fonte: `scripts/tactics/Condicoes.gd`. Duas famílias — as que causam dano por
-turno e as que multiplicam um atributo.
+Fonte: `scripts/tactics/Condicoes.gd`. **Quatro** famílias: as que causam dano
+por turno, as que multiplicam um atributo, as que reduzem dano recebido e as
+MARCAS, cuja regra não cabe num número e mora no `TacticsBattle` — por isso a
+receita de cada marca traz `lida_por`, dizendo em que arquivo a regra está.
+
+> **Eram sete até 29/10/2026, neste documento.** A tabela do jogo tinha catorze
+> desde antes disso, e uma cobrança vermelha do `TacticsTests` perguntou por
+> semanas qual dos dois estava velho — sem responder sozinha, porque ancorar em
+> catorze "porque é o que tem" seria a tabela escrevendo o próprio gabarito. O
+> cliente decidiu: o documento estava velho. As sete que faltavam estão abaixo.
 
 | Condição | Família | Turnos | Efeito |
 |---|---|---|---|
@@ -39,6 +47,13 @@ turno e as que multiplicam um atributo.
 | Fragilidade | modificador | 3 | DEF ×0,80 |
 | Foco | modificador | 3 | MAT ×1,20 |
 | Lentidão | modificador | 3 | **mexe no alcance de movimento, não em AGI** |
+| Cegueira | modificador | 2 | ATK ×0,55 — quem não enxerga não mira |
+| Silêncio | modificador | 2 | MAT ×0,55. **Pedida como bloqueio de magia e negada assim:** bloquear ação seria a única condição que impede em vez de piorar |
+| Pés de Gelo | modificador | 2 | alcance de movimento ×0,35. **Pedida como `congelamento`** (perder o turno) e negada pela mesma razão; o nome diz o que acontece — congela os pés, não o turno |
+| Proteção | redução | 3 | sofre **metade** do dano físico |
+| Barreira | redução | 3 | sofre **metade** do dano mágico |
+| Reflexo | marca | 3 | a magia de dano mirada nele volta para quem lançou, uma vez, recalculada contra a defesa do lançador (`TacticsBattle.usar_habilidade`) |
+| Pressa | marca | **1** | age antes de todos os inimigos na próxima rodada. Dura um turno de propósito: vale por UMA rodada (`TacticsBattle._nova_rodada`) |
 
 > Lentidão mexe em movimento por medição, não por gosto: pendurada em AGI ela
 > deu 17,6 turnos contra 17,6 em cem batalhas — conteúdo morto. Num jogo de
@@ -51,7 +66,7 @@ turno e as que multiplicam um atributo.
 | **Fase** | uma das 6 etapas de desenvolvimento. Ver [`04-Desenvolvimento/`](../04-Desenvolvimento/) |
 | **Processo** | um trabalho dentro de uma fase, com checklist próprio |
 | **Divisão / Frente** | o time (ou a sessão de IA) responsável por uma área. Nomenclatura do histórico — ver [Log de Sessões](../06-Logs/Log-Sessoes-IA.md) |
-| **Folha de contato** | uma imagem com os 16 (ou os 60 bichos) lado a lado, gerada por ferramenta em `tools/`. **É onde a arte se julga** — nunca na captura do jogo |
+| **Folha de contato** | uma imagem com os 16 (ou os 83 bichos) lado a lado, gerada por ferramenta em `tools/`. **É onde a arte se julga** — nunca na captura do jogo |
 | **Captura** | print gerado pelo harness com `--snap <caminho>`, guardado em `capturas/` |
 | **Prova visual ou numérica** | a captura ou a saída de ferramenta que acompanha uma entrega. Afirmar sem mostrar não conta como entrega |
 | **Conferido por reversão** | teste que só conta depois de reprovar com o conserto desfeito. Teste que passa antes e depois não testa nada |

@@ -11,20 +11,52 @@ config_version=5
 [application]
 
 config/name="Crônicas de Aurethis"
-config/version="0.1-alpha"
+config/version="0.2-beta"
+;; A MARCA DO JOGO, 29/10/2026. Desenhada por codigo (tools/DesenhaMarca.gd):
+;; sol de ouro atras de duas serras, com a estrada descendo do passo. O icone
+;; e gravado em seis tamanhos porque icone se julga REDUZIDO — a 32 px a
+;; primeira versao perdia a serra no fundo e sobrava um ponto amarelo.
+config/icon="res://art/marca/icone_256.png"
+boot_splash/image="res://art/marca/abertura.png"
+;; A cor do fundo da abertura NAO e enfeite: sem ela o Godot pinta cinza
+;; padrao e a marca aparece numa moldura clara. E o FUNDO_FORTE do TelaEstilo.
+boot_splash/bg_color=Color(0.043, 0.05, 0.078, 1)
 run/main_scene="res://scenes/tactics/TacticsScene.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
 
 BattleManager="*res://scripts/core/BattleManager.gd"
+;; A Controles NAO esta aqui de proposito: ela e classe estatica
+;; (scripts/core/Controles.gd diz por que). Autoload que cita outro autoload na
+;; declaracao nao compila, e o conserto foi tirar um dos dois da lista.
+Opcoes="*res://scripts/core/Opcoes.gd"
 
 [display]
 
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/aspect="expand"
-##canvas_items+expand:aHUDacompanhaotamanhodajanelasemesticaro##texto,queeoquefazamesmatelaservirmonitorecelular.window/stretch/mode="canvas_items"
+;; STRETCH FICA DESLIGADO, e isso e estado medido e nao esquecimento.
+;;
+;; A interface se escala sozinha desde 25/08 (TelaEstilo.escala_de, usada por
+;; 13 arquivos). Entre 25/08 e 11/09 o projeto tinha AS DUAS coisas e a escala
+;; dobrava. Em 11/09 o commit 11e829be grudou o comentario de duas linhas na
+;; chave, numa linha so, e matou window/stretch/mode="canvas_items" sem aviso:
+;; Godot le a linha inteira como comentario. Todo o arranjo das telas foi
+;; medido DEPOIS disso, com o stretch desligado, entao religar agora dobraria a
+;; escala de novo. A linha morta saiu em 29/10/2026 e esta frase ficou no lugar
+;; dela. Medido: ProjectSettings.get_setting("display/window/stretch/mode")
+;; devolve "disabled" antes e depois desta troca.
+;;
+;; E COMENTARIO AQUI COMECA COM ';', NUNCA COM '#'. Medido em 29/10/2026, e o
+;; conserto custou meia hora: estas notas entraram com '##' e o autoload Opcoes,
+;; declarado DEPOIS de um bloco desses, simplesmente nao existia — o
+;; ProjectSettings devolvia <AUSENTE> e nenhum erro aparecia. Linha com '#' nao
+;; e comentario para o ConfigFile do Godot: ela invalida e o resto da SECAO vai
+;; embora com ela, ate o proximo [cabecalho]. O bloco de 11/09 nao foi notado
+;; por anos porque era a ULTIMA coisa da secao, e nao havia resto para perder.
+;; A mesma regra vale para export_presets.cfg, que e o mesmo formato.
 
 [editor]
 

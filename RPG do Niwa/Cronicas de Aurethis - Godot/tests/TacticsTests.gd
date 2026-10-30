@@ -1320,18 +1320,46 @@ func _teste_o_chao_das_populacoes_varridas() -> void:
 		"tabela de famílias: %d entradas (âncora contra as fichas vive no BalancoTests, que as carrega)" % [
 			TacticalSkillbook.POR_FAMILIA.size()])
 
-	## CONDIÇÕES: o projeto registra SETE, em `CLAUDE.md` ("7 elementos, 7
-	## condições") e no `BRIEFING_INVOCACOES_DE_APOIO.md` ("as sete condições
-	## temporárias que já existem").
+	## CONDIÇÕES: CATORZE, por decisão do cliente de 29/10/2026.
 	##
-	## ESTA LINHA REPROVA HOJE, e é de propósito: a `Condicoes.TABELA` tem
-	## **catorze** chaves. A pergunta não é qual número escrever aqui — é **qual
-	## dos dois está errado**, o documento ou a tabela, e essa é decisão do
-	## cliente. Ancorar em catorze "porque é o que tem" seria a tabela
-	## escrevendo o próprio gabarito.
-	_ok(Condicoes.TABELA.size() == 7,
-		"7 condições (fonte: CLAUDE.md, '7 elementos, 7 condições') — tem %d; se a tabela estiver certa, o DOCUMENTO está velho, e isso é decisão do cliente" % [
+	## Esta linha reprovou por semanas, de propósito. O projeto registrava SETE
+	## em cinco documentos e a `Condicoes.TABELA` tinha catorze chaves, e a
+	## pergunta não era qual número escrever aqui — era **qual dos dois estava
+	## errado**. Ancorar em catorze "porque é o que tem" teria sido a tabela
+	## escrevendo o próprio gabarito, e a vermelha teria sumido sem ninguém
+	## decidir nada.
+	##
+	## O cliente decidiu: o DOCUMENTO estava velho. Os cinco foram corrigidos no
+	## mesmo dia, e o `Glossario.md` ganhou as sete linhas que faltavam — porque
+	## trocar o título para "catorze" e deixar sete linhas na tabela seria a
+	## mesma mentira com outro número.
+	_ok(Condicoes.TABELA.size() == 14,
+		"14 condições (fonte: decisão do cliente, 29/10/2026, e CLAUDE.md) — tem %d" % [
 			Condicoes.TABELA.size()])
+
+	## E O GLOSSÁRIO DESCREVE TODAS, uma linha por condição.
+	##
+	## Esta é a âncora que impede o conserto de hoje de envelhecer: contar as
+	## chaves contra um número escrito aqui só prova que alguém escreveu o
+	## mesmo número duas vezes. Contra o DOCUMENTO, condição nova sem linha no
+	## glossário reprova — e foi exatamente assim que as sete ficaram sete anos
+	## sem aparecer em lugar nenhum que o cliente lesse.
+	var glossario := FileAccess.get_file_as_string("res://00-Coordenacao/Glossario.md")
+	var linhas := 0
+	var dentro := false
+	for linha: String in glossario.split("
+"):
+		if linha.begins_with("## ") and linha.contains("condições temporárias"):
+			dentro = true
+			continue
+		if dentro and linha.begins_with("## "):
+			break
+		if dentro and linha.begins_with("| ") and not linha.begins_with("|---") \
+				and not linha.begins_with("| Condição"):
+			linhas += 1
+	_ok(linhas == Condicoes.TABELA.size(),
+		"o Glossario descreve as %d condições, uma linha cada (achei %d)" % [
+			Condicoes.TABELA.size(), linhas])
 
 	## E AS SEM NÚMERO DE PROJETO: imprimem e não reprovam. `_especies_do_bestiario`
 	## leva destaque porque **duas** cobranças dependem dela e ela sai de
@@ -2318,7 +2346,8 @@ func _mede_traco_muralha() -> bool:
 		return false
 	var longe := andou.cell
 	for c: Vector2i in b.tiles_de_movimento():
-		if absi(c.x - andou.cell.x) + absi(c.y - andou.cell.y) 				> absi(longe.x - andou.cell.x) + absi(longe.y - andou.cell.y):
+		if absi(c.x - andou.cell.x) + absi(c.y - andou.cell.y) \
+				> absi(longe.x - andou.cell.x) + absi(longe.y - andou.cell.y):
 			longe = c
 	if longe == andou.cell or b.mover_para(longe).is_empty():
 		return false
@@ -4144,7 +4173,8 @@ func _teste_todo_mundo_encara_a_oposicao() -> void:
 		var destinos := b.tiles_de_movimento()
 		var longe: Vector2i = quem.cell
 		for c: Vector2i in destinos:
-			if absi(c.x - quem.cell.x) + absi(c.y - quem.cell.y) 					> absi(longe.x - quem.cell.x) + absi(longe.y - quem.cell.y):
+			if absi(c.x - quem.cell.x) + absi(c.y - quem.cell.y) \
+					> absi(longe.x - quem.cell.x) + absi(longe.y - quem.cell.y):
 				longe = c
 		if longe != quem.cell:
 			var antes := quem.facing
@@ -4361,7 +4391,8 @@ func _teste_a_camera_do_jogador_anda_sem_girar() -> void:
 	var r := terreno.raio()
 	var meio_do_campo := terreno.centro()
 	var no_chao: float = Vector2(cam._pivo_alvo.x - meio_do_campo.x,
-		cam._pivo_alvo.z - meio_do_campo.z).length() 		+ cam._dist_alvo * cos(deg_to_rad(cam._pitch_alvo))
+		cam._pivo_alvo.z - meio_do_campo.z).length() \
+				+ cam._dist_alvo * cos(deg_to_rad(cam._pitch_alvo))
 	var anel := TerrainBuilder.distancia_do_cenario_alto(r)
 	_ok(no_chao <= anel + 0.01,
 		"afastado ao maximo a lente para antes do cenario alto (%.2f <= %.2f)" % [
@@ -5079,7 +5110,8 @@ func _teste_a_troca_e_alcancavel_no_menu() -> void:
 		b2.avancar_turno()
 	var longe: Vector2i = b2.atual.cell
 	for c: Vector2i in b2.tiles_de_movimento():
-		if absi(c.x - b2.atual.cell.x) + absi(c.y - b2.atual.cell.y) 				> absi(longe.x - b2.atual.cell.x) + absi(longe.y - b2.atual.cell.y):
+		if absi(c.x - b2.atual.cell.x) + absi(c.y - b2.atual.cell.y) \
+				> absi(longe.x - b2.atual.cell.x) + absi(longe.y - b2.atual.cell.y):
 			longe = c
 	if longe != b2.atual.cell:
 		b2.mover_para(longe)
@@ -5114,7 +5146,8 @@ func _teste_o_bestiario_tem_dois_golpes() -> void:
 		## da ficha e o "conteúdo novo" é só texto.
 		var a: TacticalSkill = lista[0]
 		var b2: TacticalSkill = lista[1]
-		var mesma_faixa := a.alcance_min == b2.alcance_min 			and a.alcance_max == b2.alcance_max
+		var mesma_faixa := a.alcance_min == b2.alcance_min \
+				and a.alcance_max == b2.alcance_max
 		var mesma_forma := a.forma == b2.forma and a.tamanho == b2.tamanho
 		if mesma_faixa and mesma_forma:
 			iguais.append("%s: %s e %s" % [nome, a.nome, b2.nome])
@@ -5834,7 +5867,8 @@ func _teste_a_caminhada_do_bestiario_mexe_o_bicho() -> void:
 				continue
 			for i in 4:
 				for j in range(i + 1, 4):
-					if quadros[i].get_data() == quadros[j].get_data() 							and not parados.has("%s/%s" % [arq, vista]):
+					if quadros[i].get_data() == quadros[j].get_data() \
+							and not parados.has("%s/%s" % [arq, vista]):
 						parados.append("%s/%s" % [arq, vista])
 	_ok(parados.is_empty(), "os quatro quadros de cada direção são diferentes%s" % (
 		"" if parados.is_empty() else " — repetidos: " + ", ".join(parados)))

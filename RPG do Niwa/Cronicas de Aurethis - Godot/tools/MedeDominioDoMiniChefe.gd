@@ -231,7 +231,8 @@ func _initialize() -> void:
 		for lugar: String in Vilas.VILAS:
 			for b: Variant in Vilas.bichos(lugar):
 				var d := b as Dictionary
-				if alvo in Escalonamento.lista_de_combate(d) 						or String(d.get("bicho", "")) == alvo:
+				if alvo in Escalonamento.lista_de_combate(d) \
+						or String(d.get("bicho", "")) == alvo:
 					if not achou.has(lugar):
 						achou.append(lugar)
 		if achou.is_empty():

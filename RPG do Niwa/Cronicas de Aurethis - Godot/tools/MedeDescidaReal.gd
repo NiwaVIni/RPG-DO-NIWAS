@@ -89,7 +89,8 @@ func _conferir_grupos() -> void:
 			for anel in range(0, 6):
 				for item: Variant in NodeCatalog.conteudo_pessoal(quem, anel):
 					var it := item as Array
-					if it.size() >= 2 and String(it[0]) == "skill" 							and String(NodeCatalog.habilidade_do_grid(String(it[1])).get("tipo", "")) == "cura":
+					if it.size() >= 2 and String(it[0]) == "skill" \
+							and String(NodeCatalog.habilidade_do_grid(String(it[1])).get("tipo", "")) == "cura":
 						motivos.append("kit")
 						break
 			if not motivos.is_empty():

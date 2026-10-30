@@ -278,7 +278,9 @@ func _desenhar_rabicho() -> void:
 	var l := RABICHO_LARGO
 	var a := RABICHO_ALTO
 	var para_baixo: bool = _rabicho.get_meta("para_baixo", true)
-	var pontos := PackedVector2Array([Vector2(0.0, 0.0), Vector2(l, 0.0), Vector2(l * 0.5, a)]) 		if para_baixo else 		PackedVector2Array([Vector2(0.0, a), Vector2(l, a), Vector2(l * 0.5, 0.0)])
+	var pontos := PackedVector2Array([Vector2(0.0, 0.0), Vector2(l, 0.0), Vector2(l * 0.5, a)]) \
+			if para_baixo else \
+			PackedVector2Array([Vector2(0.0, a), Vector2(l, a), Vector2(l * 0.5, 0.0)])
 	_rabicho.draw_colored_polygon(pontos, TelaEstilo.FUNDO_FORTE)
 	_rabicho.draw_line(pontos[0], pontos[2], TelaEstilo.BORDA, 2.0)
 	_rabicho.draw_line(pontos[1], pontos[2], TelaEstilo.BORDA, 2.0)

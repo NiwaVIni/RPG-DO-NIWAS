@@ -68,7 +68,11 @@ alcançável a partir de outra tela.**
 ## Antes de dizer que terminou
 
 - `[ ]` importa sem erro
-- `[ ]` as 5 suítes verdes
+- `[ ]` as **oito** suítes verdes — `Tests`, `CenariosTests`, `TacticsTests`,
+  `ProgressionTests`, `BalancoTests`, `InvocacoesTests`, `AnimacoesTests`
+  e `OpcoesTests`. Suíte é CENA: `godot --headless --path . tests/X.tscn`,
+  nunca `--script` (por `--script` não roda cobrança nenhuma e o silêncio
+  parece verde)
 - `[ ]` teste novo conferido por reversão
 - `[ ]` prova visual ou numérica guardada em `capturas/`
 - `[ ]` nenhuma decisão fechada foi alterada sem confirmação do cliente

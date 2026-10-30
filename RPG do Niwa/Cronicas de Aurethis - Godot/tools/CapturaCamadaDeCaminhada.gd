@@ -46,7 +46,7 @@ func _initialize() -> void:
 			if not estrada.is_empty() and estrada[i] == 1:
 				quantas += 1
 		var dest := SAIDA % bioma
-		_capturar(dest, tex, fechado, estrada)
+		_capturar(dest, bioma, tex, fechado, estrada)
 		print("%-11s %8s %7.1f%% %7.1f%%   %s" % [
 			bioma,
 			"LIDA" if MascaraDoMundo.tem_camada(bioma) else "derivada",
@@ -57,8 +57,9 @@ func _initialize() -> void:
 
 
 ## A arte com a camada por cima, no tamanho que se olha na tela.
-func _capturar(dest: String, tex: Texture2D, fechado: PackedByteArray,
-		estrada: PackedByteArray) -> void:
+func _capturar(dest: String, bioma: String, tex: Texture2D,
+		fechado: PackedByteArray, estrada: PackedByteArray) -> void:
+	var classes := MascaraDoMundo.classes(bioma)
 	var img := tex.get_image().duplicate() as Image
 	img.convert(Image.FORMAT_RGBA8)
 	img.resize(LARGO, ALTO, Image.INTERPOLATE_LANCZOS)
@@ -69,8 +70,22 @@ func _capturar(dest: String, tex: Texture2D, fechado: PackedByteArray,
 			var cx := clampi(int(x * L / float(LARGO)), 0, L - 1)
 			var cy := clampi(int(y * A / float(ALTO)), 0, A - 1)
 			var i := cy * L + cx
-			if fechado[i] == 0:
-				img.set_pixel(x, y, img.get_pixel(x, y).lerp(Color.RED, 0.72))
-			elif not estrada.is_empty() and estrada[i] == 1:
-				img.set_pixel(x, y, img.get_pixel(x, y).lerp(Color.WHITE, 0.72))
+			## UMA COR POR CLASSE, e sempre POR CIMA da pintura: o cliente
+			## decide olhando se a parede esta onde o olho dele ve parede, e
+			## camada em cinza fora de contexto nao responde isso.
+			var c := classes[i] if not classes.is_empty() else -1
+			var cor := Color.TRANSPARENT
+			match c:
+				MascaraDoMundo.CLASSE_MAR:
+					cor = Color(0.20, 0.45, 1.00)
+				MascaraDoMundo.CLASSE_MONTANHA:
+					cor = Color(1.00, 0.25, 0.85)
+				MascaraDoMundo.CLASSE_RIO:
+					cor = Color(1.00, 0.25, 0.20)
+				MascaraDoMundo.CLASSE_TRAVESSIA:
+					cor = Color(0.30, 1.00, 0.40)
+				MascaraDoMundo.CLASSE_ESTRADA:
+					cor = Color(1.00, 1.00, 1.00)
+			if cor.a > 0.0:
+				img.set_pixel(x, y, img.get_pixel(x, y).lerp(cor, 0.62))
 	img.save_png(ProjectSettings.globalize_path(dest))

@@ -9,7 +9,9 @@ não pode ir ao resto, e chega lá.
 
 ## Etapas
 
-- `[x]` **1.** Mapa navegável com regiões e campos: **12 regiões, 20 campos**.
+- `[x]` **1.** Mapa navegável com regiões e campos: **25 regiões em 4
+  macrobiomas, 20 campos, 28 rotas** (medido em `MundoMapa`, 29/10/2026;
+  eram 12 regiões num mapa só quando este item foi escrito).
   - prova: `MundoMapa.gd`; `tools/FolhaMundo.tscn`
 - `[x]` **2.** Rotas entre campos, com custo.
   - prova: `MundoMapa.gd`
@@ -24,7 +26,8 @@ não pode ir ao resto, e chega lá.
 - `[x]` **6.** A ilha deixou de ser uma lista e virou geografia: praia, mata,
   falésia, costa com três águas, luz de dia e nuvens.
   - prova: `tools/gera_ilha.py`; `scripts/mundo/`; capturas
-- `[ ]` **7.** Marcar as vilas nas 12 regiões — quantas, onde, e o que cada uma é.
+- `[x]` **7.** Marcar as vilas — **16 vilas, 38 interiores e 5 masmorras**,
+  todas colocadas e ligadas às regiões (medido em `Vilas`, 29/10/2026).
   - depende de: [Processo-Cidades](../Processo-Cidades/Checklist.md)
 - `[ ]` **8.** Passada de câmera e luz nos campos já entregues, com a régua de
   proporção da referência.
@@ -35,12 +38,13 @@ não pode ir ao resto, e chega lá.
 **A ADR-008 pede** quatro macrobiomas: Floresta, Deserto, Planície e Montanha
 Nevada, cada um com silhueta distinta, e bloqueio visível entre eles.
 
-**O código tem** 12 regiões, 20 campos e 4 meios de travessia — um sistema mais
+**O código tem** 25 regiões, 20 campos e os meios de travessia — um sistema mais
 granular, que funciona, mas **sem a camada dos quatro**. Não é um erro: é um
 nível de detalhe diferente do pedido, que nunca foi reconciliado.
 
 **As perguntas ao cliente:**
-1. Como as 12 regiões se agrupam nos 4 macrobiomas?
+1. ~~Como as 12 regiões se agrupam nos 4 macrobiomas?~~ RESPONDIDO: são 25
+   regiões, já agrupadas nos 4 macrobiomas em `MundoMapa.MACROBIOMAS`.
 2. O que destrava cada fronteira entre biomas? **A lógica de desbloqueio é
    decisão do cliente, não da IA** (ADR-008).
 3. O bloqueio se expressa pelo meio de travessia que já existe (barca, corda,

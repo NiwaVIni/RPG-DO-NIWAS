@@ -185,19 +185,35 @@ Pendência E.
 
 - Godot 4.7.2 jogável de ponta a ponta: acampamento → mapa-múndi → campo/vila →
   batalha. ~49.800 linhas em 120 arquivos `.gd`.
-- **Combate tático completo:** grade, alcance, terreno, 7 elementos, 7 condições
+- **Combate tático completo:** grade, alcance, terreno, 7 elementos, 14 condições
   temporárias, recarga, ordem de turno, IA, animações.
+  <!-- Eram "7 condições" até 29/10/2026, e a tabela tinha catorze desde antes
+  disso. Uma cobrança do `TacticsTests` ficou VERMELHA semanas perguntando qual
+  dos dois estava velho, porque ancorar em catorze "porque é o que tem" seria a
+  tabela escrevendo o próprio gabarito. O cliente decidiu em 29/10: o documento
+  estava velho. As catorze são veneno, queimadura, bênção, guarda, fragilidade,
+  foco, lentidão, cegueira, silêncio, pés de gelo, proteção, barreira, reflexo e
+  pressa. -->
 - **16 heróis** carregados por `Identidades.gd` e `UnitFactory.gd`, com arte
   importada, recorte, folhas de contato e ferramentas de conferência.
 - **Grids pessoais** ligados ao `ProgressionGraph`, com 32 nós em anéis e formato
   próprio por herói. A tela da árvore chega à ficha.
-- **Mapa-múndi:** 12 regiões, 20 campos, rotas, provisões, 4 meios de travessia.
+- **Mapa-múndi:** **25 regiões** em **4 macrobiomas**, 20 campos, 28 rotas,
+  provisões e meios de travessia. (Eram 12 regiões num mapa só até 09/2026.)
 - **Vila:** ruas, fachadas, interiores mobiliados com paleta medida no vídeo,
-  porta que abre, 20 moradores, sistema de diálogo.
-- **Bestiário:** 60 fichas (50 criaturas + 10 chefes) em 24 famílias, com balanço
-  medido.
-- **5 suítes de teste** e ferramentas de captura. Medido em 11/09/2026:
-  **1237 passaram, 0 falharam.**
+  porta que abre, **16 vilas, 38 interiores, 5 masmorras e 102 moradores**,
+  sistema de diálogo.
+- **Bestiário:** **83 fichas** em famílias, com balanço medido.
+- **Tela de opções** (resolução, tela cheia, três volumes, onze teclas
+  remapeáveis), menu de pausa e executável assinado — 29/10/2026.
+- **8 suítes de teste** e ferramentas de captura. Medido em 29/10/2026:
+  **1.986 passaram, 4 falharam** — as quatro nomeadas e classificadas em
+  `01-Planejamento/Falta-Para-o-Beta.md`.
+  <!-- Esta linha dizia "5 suítes ... 1237 passaram, 0 falharam", medido em
+  11/09/2026, e ficou sete semanas assim. É o arquivo que toda sessão lê antes
+  de qualquer coisa, então é a frase velha de maior alcance do projeto: quem
+  obedecesse rodaria cinco de oito e chamaria de verde. Conte com
+  `ls tests/*.tscn` em vez de confiar neste número. -->
 
 ### Ainda é conceito, documento ou parcialmente integrado
 
@@ -268,10 +284,22 @@ Trabalho liberado, em ordem:
 ## Como se entrega neste projeto
 
 1. `godot --path . --headless --import` sem erro de script novo.
-2. As 5 suítes verdes.
+2. **As 8 suítes verdes, rodadas por CENA** (`res://tests/<X>.tscn`). Rodar por
+   `--script` no `.gd` não executa suíte nenhuma e devolve SILÊNCIO, que é
+   indistinguível de verde. As oito: `Tests`, `TacticsTests`, `ProgressionTests`,
+   `BalancoTests`, `CenariosTests`, `AnimacoesTests`, `InvocacoesTests`,
+   `OpcoesTests`.
 3. **Prova visual ou numérica.** Afirmar sem mostrar não conta como entrega.
 4. **Teste conferido por reversão** — desfaz o conserto e vê reprovar. Teste que
    passa antes e depois não testa nada.
+5. **Bancada se lê pelo LOG, nunca pelo código de saída.** As bancadas de
+   `scripts/previews/` e `tools/` chamam `quit()` na última linha. Erro de
+   execução no meio não faz o processo sair com erro: ele **pendura**, porque o
+   `quit()` ficou depois da linha que estourou — e um processo pendurado que
+   alguém mata por fora devolve **saída 0**. Medido em 30/10/2026: um censo que
+   morreu no primeiro bicho, com log de dez linhas terminando em `SCRIPT ERROR`,
+   reportou saída 0 ao ser morto. Confira a ÚLTIMA LINHA do log e o número que
+   você foi buscar; a ausência dele é a prova, não o código de saída.
 
 **Suíte verde não prova tela certa.** Já houve onze personagens completos que não
 apareciam em lugar nenhum, 16 árvores prontas e invisíveis, e uma prova de layout

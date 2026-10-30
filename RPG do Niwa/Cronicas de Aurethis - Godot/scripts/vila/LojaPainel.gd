@@ -121,7 +121,8 @@ func comprar_selecionado() -> String:
 	if _itens.is_empty():
 		return "vazio"
 	var item := _itens[_cursor]
-	var motivo := Lojas.comprar_em(_progresso, _cidade, item) if _cidade != "" 		else Lojas.comprar(_progresso, item)
+	var motivo := Lojas.comprar_em(_progresso, _cidade, item) if _cidade != "" \
+			else Lojas.comprar(_progresso, item)
 	_aviso.text = motivo
 	_redesenhar()
 	if motivo.is_empty():
@@ -149,7 +150,8 @@ func _redesenhar() -> void:
 		var linha := "%s %s   (tem %d)%s" % ["▶" if i == _cursor else "  ",
 			Lojas.nome(item), Lojas.quantos(_progresso, item),
 			"" if resta == Lojas.ILIMITADO else "   (resta %d)" % resta]
-		var preco := "%d" % (Lojas.preco_em(_cidade, item) if _cidade != "" 			else Lojas.preco(item))
+		var preco := "%d" % (Lojas.preco_em(_cidade, item) if _cidade != "" \
+				else Lojas.preco(item))
 		var h := HBoxContainer.new()
 		var a := TelaEstilo.rotulo_hud(linha, 16,
 			TelaEstilo.TEXTO if i == _cursor else TelaEstilo.TEXTO_FRACO)

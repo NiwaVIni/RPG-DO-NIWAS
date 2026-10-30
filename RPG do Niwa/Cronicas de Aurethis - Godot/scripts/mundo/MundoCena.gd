@@ -262,6 +262,11 @@ func _ajustar_render() -> void:
 ## --- Entrada ---
 
 func _unhandled_input(evento: InputEvent) -> void:
+	## A PORTA. O evento chega traduzido (a tecla que o jogador escolheu vira a
+	## tecla de fábrica) e o pedido de pausa é notado aqui. Ver `Controles`: é
+	## esta linha que faz o remapeamento e o controle valerem nesta tela, sem
+	## mexer em nenhum dos `match` abaixo.
+	evento = Controles.na_porta(evento)
 	if evento is InputEventKey and evento.pressed and not evento.echo:
 		var e := evento as InputEventKey
 		## Sem Q/E: a câmera não gira mais em cena nenhuma (11/09/2026).
@@ -280,8 +285,11 @@ func _process(_delta: float) -> void:
 		cam.focar_unidade(_lider.base_no_chao())
 		return
 	var passo := Vector2i.ZERO
+	## A pergunta vai pelo VERBO e não pela tecla (`Controles`): a seta citada
+	## aqui é a de fábrica, e quem remapeou anda com a que escolheu — inclusive
+	## com o direcional do controle.
 	for tecla: int in SETAS:
-		if Input.is_key_pressed(tecla):
+		if Controles.canonica_segurada(tecla):
 			passo = SETAS[tecla]
 			break
 	if passo != Vector2i.ZERO:

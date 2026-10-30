@@ -285,11 +285,13 @@ func _teste_apoio_nao_chega_como_golpe_de_dano() -> void:
 	var so_condicao: Array = []
 	for id: String in TacticalSkillbook.MAGIAS:
 		var d: Dictionary = TacticalSkillbook.MAGIAS[id]
-		if String(d.get("tipo", "")) == "apoio" and String(d.get("condicao", "")) != "" 				and float(d.get("poder", 0.0)) == 0.0:
+		if String(d.get("tipo", "")) == "apoio" and String(d.get("condicao", "")) != "" \
+				and float(d.get("poder", 0.0)) == 0.0:
 			so_condicao.append([id, d])
 	for id2: String in NodeCatalog.habilidades_do_grid():
 		var d2: Dictionary = NodeCatalog.habilidade_do_grid(id2)
-		if String(d2.get("tipo", "")) == "apoio" and String(d2.get("condicao", "")) != "" 				and float(d2.get("poder", 0.0)) == 0.0:
+		if String(d2.get("tipo", "")) == "apoio" and String(d2.get("condicao", "")) != "" \
+				and float(d2.get("poder", 0.0)) == 0.0:
 			so_condicao.append([id2, d2])
 
 	## Guarda contra cobranca vazia: se um dia nao houver habilidade de condicao

@@ -15,7 +15,7 @@ e a IA joga sem fazer bobagem visível.
   - prova: idem
 - `[x]` **3.** Recarga de habilidade contada em turnos.
   - prova: `TacticalSkill.gd`
-- `[x]` **4.** As 7 condições temporárias, com contagem de turno e aplicação no
+- `[x]` **4.** As 14 condições temporárias, com contagem de turno e aplicação no
   começo da rodada.
   - prova: `Condicoes.gd`; `tests/TacticsTests.gd`
 - `[x]` **5.** IA que **para de bater em quem é imune** e enxerga perigo.

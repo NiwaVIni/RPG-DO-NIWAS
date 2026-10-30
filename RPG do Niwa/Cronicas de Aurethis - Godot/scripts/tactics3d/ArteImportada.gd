@@ -737,7 +737,8 @@ const QUADROS_DO_CICLO := 8
 
 
 static func celula_do_ciclo(correndo: bool, vista: String, n: int) -> int:
-	return (CICLO_CORRER_BASE if correndo else CICLO_ANDAR_BASE) 		+ int(LINHA_DA_VISTA[vista]) * QUADROS_DO_CICLO + n
+	return (CICLO_CORRER_BASE if correndo else CICLO_ANDAR_BASE) \
+			+ int(LINHA_DA_VISTA[vista]) * QUADROS_DO_CICLO + n
 
 
 static var _tem_ciclo := {}
@@ -786,7 +787,8 @@ static func passada_em_casas(arquetipo: String) -> float:
 	if _passada_medida.has(arquetipo):
 		return float(_passada_medida[arquetipo])
 	var medida := 1.0
-	var cel := celula_do_ciclo(false, "perfil", 0) if tem_ciclo(arquetipo) 		else celula_da_caminhada("perfil", 0)
+	var cel := celula_do_ciclo(false, "perfil", 0) if tem_ciclo(arquetipo) \
+			else celula_da_caminhada("perfil", 0)
 	var caminho := pasta_de(arquetipo) + "%s_%d.png" % [arquetipo, cel]
 	if ResourceLoader.exists(caminho):
 		var img := (load(caminho) as Texture2D).get_image()
@@ -1130,7 +1132,8 @@ static func resolver(arquetipo: String, pose: String, vista: String) -> Dictiona
 		## Então o segundo quadro ganha a versão BRANDA do mesmo gesto, que é o
 		## que o quadro de volta significa: o corpo já absorveu e está voltando.
 		var socorro := String(SOCORRO[desejada])
-		derivada = socorro + "_b" if derivada != "" and socorro == "cambaleio" 			else socorro
+		derivada = socorro + "_b" if derivada != "" and socorro == "cambaleio" \
+				else socorro
 	return {"coluna": coluna, "derivada": derivada}
 
 

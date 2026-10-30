@@ -36,7 +36,7 @@ silhueta do terreno, antes de ler qualquer nome na tela.
 
 | O que trava | Depende de |
 |---|---|
-| itens 4 a 7 | **Pendência D** — como as 12 regiões se agrupam nos 4 biomas |
+| itens 4 a 7 | ~~**Pendência D**~~ — RESOLVIDA: são **25** regiões, agrupadas nos 4 macrobiomas em `MundoMapa.MACROBIOMAS` (medido em 29/10/2026) |
 
 ## O que NÃO faz parte deste processo
 

@@ -32,7 +32,11 @@ Restrições:
 
 Entrega:
 1. `godot --path . --headless --import` sem erro de script novo
-2. as 5 suítes verdes
+2. as **oito** suítes verdes — `Tests`, `CenariosTests`, `TacticsTests`,
+  `ProgressionTests`, `BalancoTests`, `InvocacoesTests`, `AnimacoesTests`
+  e `OpcoesTests`. Suíte é CENA: `godot --headless --path . tests/X.tscn`,
+  nunca `--script` (por `--script` não roda cobrança nenhuma e o silêncio
+  parece verde)
 3. teste novo CONFERIDO POR REVERSÃO — desfaça o conserto e mostre o teste
    reprovando. Teste que passa antes e depois não testa nada.
 4. prova visual ou numérica do que mudou (captura ou saída de ferramenta)

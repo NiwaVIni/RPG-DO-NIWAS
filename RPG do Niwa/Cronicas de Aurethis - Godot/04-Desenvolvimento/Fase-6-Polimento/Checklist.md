@@ -56,6 +56,10 @@ explique nada, e nada na tela o atrapalha.
 ## Antes de fechar a fase
 
 - `[ ]` `godot --path . --headless --import` sem erro
-- `[ ]` as 5 suítes verdes
+- `[ ]` as **oito** suítes verdes — `Tests`, `CenariosTests`, `TacticsTests`,
+  `ProgressionTests`, `BalancoTests`, `InvocacoesTests`, `AnimacoesTests` e
+  `OpcoesTests`. Eram cinco quando esta linha foi escrita; medido em
+  29/10/2026 rodando `tests/*.tscn` uma a uma: **1.986 passam, 4 falham**,
+  e as quatro vermelhas dizem a própria classe na mensagem.
 - `[ ]` `TESTES/TESTAR.bat` percorrido inteiro pelo cliente
 - `[ ]` [TERCEIROS.md](../../TERCEIROS.md) conferido para publicação

@@ -64,6 +64,7 @@ func _ready() -> void:
 	_teste_as_lojas_das_vilas()
 	_teste_as_masmorras()
 	_teste_a_rua_da_foto()
+	_teste_o_pacote_nao_leva_o_que_nao_deve()
 	_teste_o_mapa_andado()
 	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
@@ -1574,7 +1575,8 @@ func _teste_a_mobilia_de_rua() -> void:
 				## Celula que bloqueia na altura ZERO e mobilia de rua: e a
 				## definicao do simbolo "o". Na altura 1 e predio, e predio nao
 				## precisa ser declarado — o tipo dele sai da posicao.
-				if not g.pisavel(c2) and g.terreno(c2) != "abismo" 						and g.altura(c2) == 0 and not objs.has(c2):
+				if not g.pisavel(c2) and g.terreno(c2) != "abismo" \
+						and g.altura(c2) == 0 and not objs.has(c2):
 					mudas.append("%s/%s" % [id, c2])
 	_ok(flutuando.is_empty(), "todo objeto de rua fica numa celula \"o\"%s" % (
 		_poucos(flutuando)))
@@ -1818,7 +1820,8 @@ func _teste_o_catalogo_acha_toda_habilidade() -> void:
 			## e nao depende de o dicionario se chamar algo em especial.
 			var e_de_habilidade := false
 			for chave: String in d:
-				if d[chave] is Dictionary and Dictionary(d[chave]).has("forma") 						and Dictionary(d[chave]).has("nome"):
+				if d[chave] is Dictionary and Dictionary(d[chave]).has("forma") \
+						and Dictionary(d[chave]).has("nome"):
 					e_de_habilidade = true
 					break
 			if not e_de_habilidade:
@@ -2486,6 +2489,168 @@ func _teste_a_rua_da_foto() -> void:
 ## Cobra: nao ha mais clique; andando se chega a cidade vizinha e confirmar
 ## entra nela; lugar que pede barca responde o motivo e nao entra; a fronteira
 ## do castelo so atravessa com a passagem; no modo livre a masmorra abre direto.
+## O PACOTE NAO LEVA O QUE NAO DEVE (29/10/2026).
+##
+## ## Por que isto e cobranca e nao confianca
+##
+## `art/referencias_rostos_npcs/` tem FOTOS DE PESSOAS REAIS. Ela nao pode sair
+## no pacote nem entrar em commit. Medido antes de escrever esta cobranca:
+##
+##   · a porta do GIT esta fechada por REGRA — `.gitignore` cobre a pasta e
+##     `git ls-files` devolve ZERO arquivos rastreados;
+##   · a porta do PACOTE estava fechada por COINCIDENCIA — o `.gdignore` impedia
+##     a importacao e o `include_filter` era `*.json`, entao os `.jpg` nao
+##     casavam. Nenhuma das duas e uma regra sobre a pasta; as duas podem mudar
+##     por um motivo que nada tem a ver com fotos.
+##
+## Protecao que ninguem confere nao e protecao. Entao a pasta entrou no
+## `exclude_filter` POR NOME, e esta cobranca vigia a linha.
+##
+## ## POR QUE ELA LE O ARQUIVO COMO TEXTO, e nao por `ConfigFile`
+##
+## Medido pelo Diretor em 29/10: linha comecando com `#` NAO e comentario para o
+## `ConfigFile` do Godot — ela INVALIDA, e o resto da SECAO vai embora com ela,
+## calado, ate o proximo `[cabecalho]`. Um `#` no `export_presets.cfg` apagaria
+## a linha de exclusao das fotos; se esta cobranca lesse o arquivo pela mesma
+## via, ela morreria no mesmo instante que a protecao, e as duas sumiriam
+## juntas sem uma palavra. Lendo o arquivo como TEXTO CRU, o `#` nao esconde
+## nada dela — e ha uma cobranca so para o `#`, logo abaixo.
+func _teste_o_pacote_nao_leva_o_que_nao_deve() -> void:
+	print("
+[o pacote nao leva o que nao deve]")
+
+	var f := FileAccess.open("res://export_presets.cfg", FileAccess.READ)
+	_ok(f != null, "o export_presets.cfg abre para leitura")
+	if f == null:
+		return
+	var texto := f.get_as_text()
+	f.close()
+
+	var linha_excluir := ""
+	var linha_incluir := ""
+	var com_cerquilha: Array[String] = []
+	for l: String in texto.split("
+"):
+		var limpa := l.strip_edges()
+		if limpa.begins_with("exclude_filter="):
+			linha_excluir = limpa
+		elif limpa.begins_with("include_filter="):
+			linha_incluir = limpa
+		elif limpa.begins_with("#"):
+			com_cerquilha.append(limpa.substr(0, 40))
+
+	## AS FOTOS. Esta e a linha que importa mais nesta suite inteira.
+	_ok(linha_excluir.contains("art/referencias_rostos_npcs"),
+		"a pasta de fotos de pessoas reais esta no exclude_filter do pacote%s"
+		% ("" if linha_excluir.contains("art/referencias_rostos_npcs")
+			else " — SAIU DE LA, e as fotos vao no pacote"))
+
+	## E a porta do git, que e a outra metade. Lida do `.gitignore` como texto,
+	## pelo mesmo motivo: ninguem repara numa linha que sumiu.
+	var g := FileAccess.open("res://../../.gitignore", FileAccess.READ)
+	var no_gitignore := false
+	if g != null:
+		no_gitignore = g.get_as_text().contains("art/referencias_rostos_npcs")
+		g.close()
+	_ok(no_gitignore,
+		"e a mesma pasta esta no .gitignore, para nao entrar em commit%s"
+		% ("" if no_gitignore else " — NAO ESTA, e um `git add -A` a commita"))
+
+	## O `#` QUE APAGA A SECAO. Guarda contra o mecanismo, e nao contra o caso.
+	_ok(com_cerquilha.is_empty(),
+		"nenhuma linha do export_presets.cfg comeca com # (que apagaria o resto da secao)%s"
+		% ("" if com_cerquilha.is_empty() else " — %s" % [com_cerquilha]))
+
+	## O QUE O AVISO MIT EXIGE. `TERCEIROS.md` diz, nele mesmo, que tem de ir
+	## junto no pacote; e cada addon guarda o seu `LICENSE`. Antes de 29/10 o
+	## `include_filter` era so `*.json` e nenhum dos quatro viajava.
+	for alvo: String in ["TERCEIROS.md", "addons/ps1_shader_mixer/LICENSE",
+			"addons/psx_style/LICENSE", "addons/psx_visuals_gd4/LICENSE"]:
+		_ok(linha_incluir.contains(alvo),
+			"o pacote leva %s, como a licenca MIT exige" % alvo)
+
+	## O ICONE DO EXECUTAVEL. Sem ele o `.exe` sai com o boneco do Godot, e e a
+	## primeira coisa que o jogador ve — antes de abrir o jogo. A arte sai de
+	## `tools/DesenhaMarca.gd` e o `.ico` carrega SEIS tamanhos, porque o Windows
+	## escolhe por contexto e um `.ico` de 256 so vira borrao na barra.
+	var linha_icone := ""
+	for l2: String in texto.split("
+"):
+		if l2.strip_edges().begins_with("application/icon="):
+			linha_icone = l2.strip_edges()
+	_ok(linha_icone.contains(".ico"),
+		"o .exe tem icone proprio (%s)" % [linha_icone if linha_icone != "" else "sem linha"])
+	_ok(FileAccess.file_exists("res://art/marca/icone.ico"),
+		"e o arquivo do icone existe no disco")
+
+	## A IDENTIDADE DO EXECUTAVEL, que ate 29/10/2026 era toda vazia.
+	##
+	## `.exe` sem autoria nao diz de quem e o jogo; `.exe` com autoria ERRADA e
+	## pior, porque parece conferido. Por isso estes campos ficaram vazios ate a
+	## palavra do cliente chegar, e por isso existe esta cobranca: campo que foi
+	## preenchido uma vez e esvaziado depois some sem ninguem notar — ninguem
+	## abre as propriedades de um `.exe` duas vezes.
+	var campos := {}
+	for l3: String in texto.split("
+"):
+		var limpo := l3.strip_edges()
+		## `modify_resources` ENTRA NA LISTA, e ela e a chave que faz as outras
+		## quatro existirem.
+		##
+		## Com ela em `false`, os quatro campos ficam escritos no arquivo e o
+		## EXPORTADOR OS IGNORA POR COMPLETO: a cobranca passava verde, os
+		## campos estavam la, e o `.exe` saia sem autoria nenhuma. Provado em
+		## 29/10/2026 pelo controle negativo do Diretor: o `.exe` de 18/09, com
+		## `modify_resources=false`, nao tem recurso de versao NENHUM — nem o
+		## nome do jogo.
+		##
+		## E a mesma forma do `window/stretch/mode`: chave declarada, legivel, e
+		## sem efeito. So que aqui ela e legivel PORQUE a chave de cima esta
+		## desligada. **Sem esta linha, as outras quatro sao decoracao.**
+		for chave: String in ["application/company_name=", "application/copyright=",
+				"application/file_version=", "application/product_version=",
+				"application/modify_resources="]:
+			if limpo.begins_with(chave):
+				campos[chave] = limpo.substr(chave.length()).strip_edges().trim_prefix("\"").trim_suffix("\"")
+	var vazios: Array[String] = []
+	for chave2: String in campos:
+		if String(campos[chave2]).is_empty():
+			vazios.append(chave2)
+	var liga := String(campos.get("application/modify_resources=", ""))
+	_ok(vazios.is_empty() and campos.size() == 5 and liga == "true",
+		"o .exe leva empresa, copyright e as duas versoes, E o exportador as escreve (%d de 5; modify_resources=%s)%s"
+		% [campos.size() - vazios.size(), liga if liga != "" else "AUSENTE",
+			"" if vazios.is_empty() else "; vazios: %s" % [vazios]])
+
+	## E A VERSAO NAO PODE DIVERGIR ENTRE OS DOIS ARQUIVOS.
+	##
+	## `project.godot` tem `config/version` e o preset tem `file_version` e
+	## `product_version`. Sao tres lugares para o mesmo numero, em dois arquivos
+	## de donos diferentes, e numero repetido em lugares diferentes diverge no
+	## primeiro conserto por recado. A comparacao e pelo PREFIXO porque as
+	## formas sao diferentes de proposito: "0.2-beta" para gente, "0.2.0.0"
+	## para o Windows, que exige quatro numeros.
+	var versao_do_jogo := String(ProjectSettings.get_setting("application/config/version", ""))
+	var prefixo := versao_do_jogo.split("-")[0]
+	var fv := String(campos.get("application/file_version=", ""))
+	var pv := String(campos.get("application/product_version=", ""))
+	_ok(versao_do_jogo != "" and fv.begins_with(prefixo) and pv.begins_with(prefixo),
+		"a versao do preset bate com a do project.godot (jogo '%s', .exe '%s' e '%s')"
+		% [versao_do_jogo, fv, pv])
+
+	## E AS PASTAS QUE O JOGO USA NAO PODEM ENTRAR NA LISTA DE EXCLUSAO.
+	##
+	## Em 29/10 um briefing mandou excluir tres pastas que o jogo le — a arte de
+	## caminhada, as pinturas do mapa-mundi e os sprites recortados. O nome das
+	## tres parece rascunho ("conceitos", "aprovacao", "importado") e o uso e
+	## producao. Excluir qualquer uma entrega um jogo sem bonecos ou sem mundo,
+	## e o `.exe` so diz isso na primeira tela.
+	for usada: String in ["art/herois_movimento_aprovacao",
+			"art/world_maps_conceitos", "art/importado/"]:
+		_ok(not linha_excluir.contains(usada),
+			"%s NAO esta excluida: o jogo le dela" % usada)
+
+
 func _teste_o_mapa_andado() -> void:
 	print("\n[o mapa-mundi andado]")
 	var tela := MundoScreen.new()
@@ -2498,25 +2663,84 @@ func _teste_o_mapa_andado() -> void:
 		"o mapa nao aceita mais clique")
 	_ok(tela.lugar_aqui() == p.regiao, "o boneco abre em cima do lugar do grupo (%s)" % p.regiao)
 
-	## O CONVITE DIZ A MESMA COISA QUE O RODAPÉ, nas 25.
+	## O RODAPÉ OFERECE O ENTER EXATAMENTE ONDE ELE FAZ ALGUMA COISA.
 	##
-	## Desde 27/10/2026 duas coisas na tela dizem o que o Enter faz: o rodapé e
-	## um rótulo em cima da cidade. Nasceram de uma frase repetida, e frase
-	## repetida em dois lugares diverge no primeiro conserto por recado — foi por
-	## isso que o verbo saiu para `_o_que_fazer_em()`. Esta cobrança é o que
-	## IMPEDE que alguém volte a escrever a frase à mão num dos dois.
+	## A primeira versão desta cobrança RE-IMPLEMENTAVA a regra do verbo — ela
+	## montava "entrar em %s" / "descer em %s" / "ficar em %s" por conta própria
+	## e comparava. Em 29/10/2026 outro setor acrescentou "lutar em %s" para
+	## região com campo de batalha e trocou o "ficar em" por frase VAZIA onde o
+	## Enter não faz nada — mudança boa e bem comentada — e a cobrança reprovou,
+	## não porque a tela quebrou, mas porque **o teste era a segunda cópia da
+	## regra e envelheceu sozinho**.
 	##
-	## O que ela NÃO cobre, e está dito para ninguém se enganar: ela não prova
-	## que o rótulo foi DESENHADO nem onde. Isso só a captura diz, e a captura
-	## foi olhada.
-	var frase_errada: Array[String] = []
+	## Cobrança que duplica a regra não guarda a regra: ela vira mais um lugar
+	## para atualizar, e reprova o conserto em vez do defeito. O que ela passa a
+	## comparar é o CONSUMIDOR contra a função — o rodapé oferece o Enter se, e
+	## somente se, há verbo; e a frase oferecida é a da função, sem reescrita.
+	##
+	## E foi assim que apareceu um defeito MEU: o rótulo em cima da cidade não
+	## tratava a frase vazia, e desenharia "Enter / A: " sem verbo no mesmo lugar
+	## em que o rodapé já dizia "Aqui só se passa.".
+	var promessa_falsa: Array[String] = []
 	for id: String in MundoMapa.REGIOES:
-		var frase: String = tela._o_que_fazer_em(id)
-		var v := MundoMapa.vila_de(id)
-		var certo := "entrar em %s" % String(v["nome"]) if not v.is_empty() 			else ("descer em %s" % Vilas.nome(id) if Vilas.e_masmorra(id)
-				else "ficar em %s" % String(MundoMapa.REGIOES[id]["nome"]))
-		if frase != certo:
-			frase_errada.append("%s: '%s' em vez de '%s'" % [id, frase, certo])
+		if MundoMapa.bioma_de(id) != tela._bioma_visto:
+			continue
+		tela.heroi = MundoMapa.REGIOES[id]["pos"]
+		if tela.lugar_aqui() != id or not tela._aberto(id):
+			continue
+		var fazer: String = tela._o_que_fazer_em(id)
+		var dica: String = tela._dica_do_lugar()
+		var oferece := dica.contains("Enter / A:")
+		if fazer == "" and oferece:
+			promessa_falsa.append("%s: sem verbo e o rodapé oferece Enter" % id)
+		elif fazer != "" and not dica.contains(fazer):
+			promessa_falsa.append("%s: o rodapé não diz '%s'" % [id, fazer])
+	tela.heroi = MundoMapa.REGIOES[p.regiao]["pos"]
+	_ok(promessa_falsa.is_empty(),
+		"o rodapé oferece o Enter exatamente onde há o que fazer (%s)"
+		% [promessa_falsa if not promessa_falsa.is_empty() else "confere nas do bioma"])
+
+	## E O CONVITE SÓ EXISTE EM CIMA DO LUGAR. Ele é desenhado sob a condição
+	## `id == lugar_aqui()`, e não à distância do nome (três raios de chegada):
+	## convite que aparece onde o Enter não faz nada é promessa falsa. Aqui se
+	## cobra a condição — a três raios, `lugar_aqui()` tem de ser vazio.
+	var casa: Vector2 = MundoMapa.REGIOES[p.regiao]["pos"]
+	tela.heroi = casa + Vector2(MundoScreen.RAIO_CHEGADA * 2.5, 0.0)
+	var longe_demais := tela.lugar_aqui()
+	tela.heroi = casa
+	_ok(longe_demais == "" and tela.lugar_aqui() == p.regiao,
+		"a dois raios e meio o convite não vale, em cima dele vale ('%s' -> '%s')"
+		% [longe_demais, tela.lugar_aqui()])
+
+	## TODA REGIÃO TEM CAMPO DE BATALHA.
+	##
+	## ## Esta linha substituiu um ANDAIME, e a diferença é o ponto
+	##
+	## Até 29/10/2026 havia aqui outra cobrança: ela CONGELAVA sete nomes — as
+	## sete vilas que não tinham onde lutar, três nos Fiordes e quatro no Véu
+	## Rubro — e reprovava se aparecesse uma oitava. Nasceu com a própria data
+	## de morte escrita dentro: *"quando as sete forem preenchidas, esta
+	## cobrança fica vazia e perde os dentes; que nesse dia ela seja APAGADA e
+	## não deixada verde por inércia"*.
+	##
+	## Esse dia chegou: os sete campos foram feitos, e a velha passaria a
+	## comparar uma lista vazia com sete nomes que não existem mais — verde de
+	## nada contra nada, que **parece guarda e não é**.
+	##
+	## ANDAIME CONTRA PAREDE: a velha descrevia um buraco conhecido e morria
+	## quando ele fechasse; esta afirma a PROPRIEDADE e reprova a região que
+	## alguém criar amanhã sem campo. **Sem lista de exceção** — lista de
+	## exceção é o andaime voltando com outro nome.
+	var sem_campo: Array[String] = []
+	for id4: String in MundoMapa.REGIOES:
+		if (MundoMapa.REGIOES[id4].get("campos", []) as Array).is_empty():
+			sem_campo.append(id4)
+	_ok(sem_campo.is_empty(),
+		"toda região tem campo de batalha (%d de %d)%s"
+		% [(MundoMapa.REGIOES as Dictionary).size() - sem_campo.size(),
+			(MundoMapa.REGIOES as Dictionary).size(),
+			"" if sem_campo.is_empty() else " — sem campo: %s" % [sem_campo]])
+
 	## A ÂNCORA QUE FALTAVA NA `TerrainMaps.ORDEM`: **mundo -> ORDEM**.
 	##
 	## Três cobranças já cobriam direções vizinhas (`:356` órfão da ORDEM,
@@ -2525,7 +2749,9 @@ func _teste_o_mapa_andado() -> void:
 	## `MAPAS`, e ausente da `ORDEM`**. Ele passa nas três e some da lista de
 	## seleção do jogador, porque é a `ORDEM` que monta a lista.
 	##
-	## COMPARA PERTENCIMENTO, E NÃO TAMANHO. São 20 de cada lado hoje, e por
+	## COMPARA PERTENCIMENTO, E NÃO TAMANHO. Eram 20 de cada lado quando isto foi
+	## escrito; hoje são **27 de cada lado**, depois dos sete campos das vilas que
+	## não tinham onde lutar. O argumento ficou melhor, não pior: e por
 	## tamanho isto passaria para sempre — mas **duas coleções do mesmo tamanho
 	## podem ser disjuntas**. Verificado por reversão em 27/10/2026 com um nome
 	## trocado por outro de grafia parecida, mantendo VINTE contra VINTE: a
@@ -2548,61 +2774,6 @@ func _teste_o_mapa_andado() -> void:
 		"todo campo usado por uma região está na ORDEM, que monta a lista (%d na lista; fora dela: %s)"
 		% [na_ordem.size(),
 			fora_da_lista if not fora_da_lista.is_empty() else "nenhum"])
-
-	## AS SETE REGIÕES SEM CAMPO DE BATALHA, nomeadas.
-	##
-	## Medido em 27/10/2026, e o número não era o que a aritmética sugeria: 20
-	## campos para 25 regiões parece "cinco de fora", mas duas regiões carregam
-	## dois campos cada, e as sem campo são SETE.
-	##
-	## E o padrão diz que isto NÃO é decisão de desenho: toda masmorra e todo
-	## lugar que não é vila têm campo nos QUATRO biomas; o buraco é só de vila, e
-	## só nos dois últimos — Valeclaro 4 de 4, Âmbar 4 de 4, Fiordes 1 de 4, Véu
-	## Rubro 0 de 4. É conteúdo feito de frente para trás e interrompido.
-	##
-	## A cobrança CONGELA O BURACO CONHECIDO: região sem campo que não esteja
-	## nesta lista reprova, para ninguém descobrir a oitava por acidente. Encolher
-	## NÃO reprova — uma vila ganhando campo é a frente andando —, mas a linha
-	## imprime quantas faltam, para o encolhimento ser visto.
-	##
-	## QUANDO AS SETE FOREM PREENCHIDAS esta cobrança fica vazia e perde os
-	## dentes. Está dito aqui para que nesse dia ela seja APAGADA e não deixada
-	## verde por inércia: cobrança que passou a comparar nada com nada é pior que
-	## cobrança ausente, porque parece guarda.
-	const SEM_CAMPO_CONHECIDAS := ["porto_aurora", "pinho_branco", "veio_de_ferro",
-		"enxofre_baixo", "terracos_cinza", "lago_de_vidro", "sentinela_rubra"]
-	var secas: Array[String] = []
-	var inesperadas: Array[String] = []
-	for id2: String in MundoMapa.REGIOES:
-		if not (MundoMapa.REGIOES[id2].get("campos", []) as Array).is_empty():
-			continue
-		secas.append(id2)
-		if not (id2 in SEM_CAMPO_CONHECIDAS):
-			inesperadas.append(id2)
-	## Mesma forma da outra: a afirmação vale nos dois estados, e os NOMES só
-	## aparecem quando reprova. A contagem das secas fica no verde de propósito —
-	## ela é verdadeira nos dois estados e é ela que mostra o buraco encolhendo.
-	_ok(inesperadas.is_empty(),
-		"nenhuma região NOVA sem campo de batalha (%d das %d conhecidas ainda secas)%s"
-		% [secas.size(), SEM_CAMPO_CONHECIDAS.size(),
-			"" if inesperadas.is_empty()
-			else " — DÍVIDA DE CONTEÚDO MEDIDA, novas: %s" % [inesperadas]])
-
-	_ok(frase_errada.is_empty(),
-		"o convite e o rodapé dizem a mesma frase nas 25 (%s)"
-		% [frase_errada if not frase_errada.is_empty() else "as 25 iguais"])
-
-	## E O CONVITE SÓ EXISTE EM CIMA DO LUGAR. Ele é desenhado sob a condição
-	## `id == lugar_aqui()`, e não à distância do nome (três raios de chegada):
-	## convite que aparece onde o Enter não faz nada é promessa falsa. Aqui se
-	## cobra a condição — a três raios, `lugar_aqui()` tem de ser vazio.
-	var casa: Vector2 = MundoMapa.REGIOES[p.regiao]["pos"]
-	tela.heroi = casa + Vector2(MundoScreen.RAIO_CHEGADA * 2.5, 0.0)
-	var longe_demais := tela.lugar_aqui()
-	tela.heroi = casa
-	_ok(longe_demais == "" and tela.lugar_aqui() == p.regiao,
-		"a dois raios e meio o convite não vale, em cima dele vale ('%s' -> '%s')"
-		% [longe_demais, tela.lugar_aqui()])
 
 	var vilas: Array[String] = []
 	tela.entrar_na_vila.connect(func(id: String) -> void: vilas.append(id))
@@ -2696,12 +2867,14 @@ func _andar_mirando(tela: MundoScreen, destino: Vector2, limite: int) -> int:
 		var falta := destino - tela.heroi
 		if falta.length() < 0.03:
 			return passos
-		var dir := Vector2(signf(falta.x), 0.0) if absf(falta.x) >= absf(falta.y) 			else Vector2(0.0, signf(falta.y))
+		var dir := Vector2(signf(falta.x), 0.0) if absf(falta.x) >= absf(falta.y) \
+				else Vector2(0.0, signf(falta.y))
 		var antes := tela.heroi
 		tela.andar(dir, 1.0 / 60.0)
 		passos += 1
 		if tela.heroi.distance_to(antes) < 0.00001:
-			var outro := Vector2(0.0, signf(falta.y)) if dir.x != 0.0 				else Vector2(signf(falta.x), 0.0)
+			var outro := Vector2(0.0, signf(falta.y)) if dir.x != 0.0 \
+					else Vector2(signf(falta.x), 0.0)
 			if outro == Vector2.ZERO:
 				return passos
 			tela.andar(outro, 1.0 / 60.0)
@@ -3722,7 +3895,8 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 			partido.append("%s (maior pedaco tem %.1f%% da terra)" % [bioma, inteiro * 100.0])
 		## O numero CRU: o que sobrou mais o que foi apagado por ser sombra.
 		## Contar so o que sobrou mede a limpeza, e nao a derivacao.
-		var crus := MascaraDoMundo.corpos_de_dentro(bioma).size() 			+ MascaraDoMundo.sombras_apagadas(bioma)
+		var crus := MascaraDoMundo.corpos_de_dentro(bioma).size() \
+				+ MascaraDoMundo.sombras_apagadas(bioma)
 		if not pintada and crus > CORPOS_DE_DENTRO_DEMAIS:
 			sombrio.append("%s (%d corpos)" % [bioma, crus])
 
@@ -4159,7 +4333,8 @@ func _teste_o_degrau_nao_domina_nem_cura() -> void:
 			igual_ao_soco.append(quem)
 		if String(d.get("tipo", "")) == "cura":
 			curam.append(quem)
-		if int(d.get("recarga", 0)) <= int(ref.get("recarga", 0)) 				or int(d.get("recarga", 0)) < NodeCatalog.DEGRAU_RECARGA_MINIMA:
+		if int(d.get("recarga", 0)) <= int(ref.get("recarga", 0)) \
+				or int(d.get("recarga", 0)) < NodeCatalog.DEGRAU_RECARGA_MINIMA:
 			rapidos.append("%s (degrau %d, paga %d)" % [
 				quem, int(d.get("recarga", 0)), int(ref.get("recarga", 0))])
 		## O poder tem de ser o corte da referência, e não um número solto: é o
