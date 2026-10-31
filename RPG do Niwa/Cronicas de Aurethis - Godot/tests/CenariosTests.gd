@@ -2649,6 +2649,41 @@ func _teste_o_pacote_nao_leva_o_que_nao_deve() -> void:
 	_ok(bytes.size() > 0,
 		"o export_presets.cfg foi lido em bytes (%d)" % bytes.size())
 
+	## A REGUA DE DUAS COLUNAS TEM BURACO POR CONSTRUCAO, e este arquivo cai nele.
+	##
+	## A linha de cima conta byte de CONTROLE e deixa passar byte ALTO de
+	## proposito, porque `©` em `copyright="© 2026 NiwaLuna Studios"` e texto
+	## legitimo e contar byte alto como dano acusaria o acento. O preco disso: dano
+	## POR byte alto cai exatamente na coluna que a gente decidiu ignorar.
+	##
+	## Aconteceu em 31/10/2026, no documento do Diretor: a linha que ENSINA a
+	## contar byte alto estava escrita COM byte alto — U+0080 e U+00FF no lugar do
+	## texto —, e nem a varredura dele nem a minha podiam pega-la.
+	##
+	## As duas conferencias que fecham o buraco, e nenhuma acusa acento:
+	##
+	##   1. IDA E VOLTA EM UTF-8. Decodificar e recodificar: se os bytes nao
+	##      voltarem iguais, o arquivo nao e UTF-8 valido. Byte alto solto, meio
+	##      de sequencia perdido e mojibake caem aqui;
+	##   2. CONTROLE UNICODE DA FAIXA C1 (U+0080 a U+009F). Sao caracteres de
+	##      controle que, em UTF-8, viram DOIS BYTES ALTOS — invisiveis para a
+	##      contagem de byte e invisiveis ao olho.
+	##
+	## Esta linha cobra SO a faixa C1, e nao repete o controle ASCII que a de cima
+	## ja cobra: dois defeitos nao saem pela mesma vermelha.
+	var texto_utf8 := bytes.get_string_from_utf8()
+	_ok(texto_utf8.to_utf8_buffer() == bytes,
+		"o export_presets.cfg e UTF-8 valido (ida e volta devolve os %d bytes)"
+			% bytes.size())
+	var c1 := 0
+	for i in texto_utf8.length():
+		var ponto := texto_utf8.unicode_at(i)
+		if ponto >= 0x80 and ponto <= 0x9F:
+			c1 += 1
+	_ok(c1 == 0,
+		"o export_presets.cfg nao tem controle Unicode da faixa C1 (%d em %d caracteres)"
+			% [c1, texto_utf8.length()])
+
 	## A IDENTIDADE DO EXECUTAVEL, que ate 29/10/2026 era toda vazia.
 	##
 	## `.exe` sem autoria nao diz de quem e o jogo; `.exe` com autoria ERRADA e

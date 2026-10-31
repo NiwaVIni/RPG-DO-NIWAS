@@ -482,10 +482,44 @@ defesa, mdf, agilidade e sorte onde estão — com o fator `RAMPA_OFENSA := 0.12
 que já foi dito a você como **não decidido**. Seria conteúdo pegando carona num
 conserto de rótulo.
 
-Então ela fica de pé até a remedição da rampa, e isso é decisão sua. O que a
-cobrança já mediu do que ela esconde: dos seis Ancestrais colocados, três
-dominam a região em que estão; o Geleiforme está no trecho 6 e só dominaria até
-o 3; e o Trapaceiro Ancestral não domina em trecho nenhum do jogo.
+> **ESTE PARÁGRAFO DIZIA "então ela fica de pé até a remedição da rampa".
+> Estava ERRADO, e a correção é de 31/10, minha, do mesmo texto que eu havia
+> escrito.** A rampa é **inocente** desta vermelha, por duas vias, e as duas se
+> provam lendo código, sem medir número nenhum:
+>
+> 1. `Escalonamento.cabe()` compara `ed.level` **cru** contra a faixa da
+>    região. A rampa não aparece nesse caminho — censo por duas ferramentas
+>    independentes: o único uso funcional dela é multiplicar ataque e magia em
+>    `UnitFactory:588-589`. **Qualquer valor da rampa dá a mesma vermelha.**
+> 2. A recusa escrita no parágrafo acima vale para **qualquer** valor da
+>    rampa, porque vida, defesa, mdf, agilidade e sorte ficam parados com
+>    0,12, com 0,21 e com zero.
+>
+> **Pendência vizinha não é pré-requisito.** As duas afirmações eram
+> verdadeiras separadas — a rampa **está** pendente, o conserto óbvio **está**
+> recusado — e o "até" inventou causalidade entre dois fatos que só
+> compartilham o assunto. Ninguém confere uma conjunção, porque as duas
+> metades resistem à leitura. Custo real: a vermelha ficou parada atrás de
+> uma medida que não desbloqueava nada.
+
+**A classe da vermelha, agora, diz só o que está medido:** subir o nível está
+recusado porque deixaria vida, defesa, mdf, agilidade e sorte parados, e o
+conserto é decisão de conteúdo. **Sem prazo e sem pré-requisito**, e sem nomear
+qual decisão — porque a natureza das seis ainda não foi classificada, e nomear
+o conserto antes disso seria trocar um rótulo errado por outro.
+
+O que a cobrança já mediu do que ela esconde: dos seis Ancestrais colocados,
+três dominam a região em que estão; o Geleiforme está no trecho 6 e só
+dominaria até o 3; e o Trapaceiro Ancestral não domina em trecho nenhum do
+jogo.
+
+**E UMA DAS SEIS JÁ ESTÁ CLASSIFICADA EM OUTRO LUGAR DESTE DOCUMENTO, o que eu
+não sabia ao abrir a investigação:** o `Colosso_Comum` da Cidadela (nível 5 em
+faixa [22,24]) é pergunta aberta a você na seção 2, com o destino já escrito
+— *muda de nível ou sai*. Então esta vermelha empacota **duas naturezas** que o
+documento já separava: um caso de 17 níveis abaixo do piso que é decisão sua, e
+cinco Ancestrais a 2 níveis do piso que são outra conversa. A classificação das
+seis fecha isso com a lista da própria cobrança.
 
 ### 4.4 [A] As dezesseis lojas são quase a mesma loja
 

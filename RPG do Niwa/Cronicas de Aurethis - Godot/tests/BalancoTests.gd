@@ -989,7 +989,27 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## de remedição — conteúdo pegando carona num conserto de rótulo, com um
 	## número que já foi dito ao cliente como não decidido.
 	##
-	## Então ela fica de pé até a remedição da rampa. Medido o que ela esconde:
+	## ESTE PARÁGRAFO DIZIA "então ela fica de pé até a remedição da rampa", e
+	## isso estava ERRADO — retratado em 31/10/2026, por mim, que o escrevi.
+	##
+	## A rampa é inocente desta vermelha por duas vias, as duas verificáveis
+	## lendo código e sem medir número nenhum. Primeira: `Escalonamento.cabe`
+	## (`:130-142`) compara `ed.level` CRU contra `faixa_dos_bichos`, e nem
+	## `ofensa_da_campanha` nem `RAMPA_OFENSA` aparecem nesse caminho — censo
+	## por duas ferramentas independentes: o único uso funcional da rampa é
+	## `UnitFactory:588-589`, em atk e mat. Qualquer valor dela dá a MESMA
+	## vermelha. Segunda: a recusa escrita três parágrafos acima vale para
+	## QUALQUER valor da rampa, porque hp, def, mdf, agi e sorte ficam parados
+	## com 0,12, com 0,21 e com zero.
+	##
+	## **PENDÊNCIA VIZINHA NÃO É PRÉ-REQUISITO.** As duas afirmações eram
+	## verdadeiras separadas — a rampa ESTÁ pendente, o conserto óbvio ESTÁ
+	## recusado — e o "até" inventou causalidade entre dois fatos que só
+	## compartilham o assunto. Ninguém confere uma conjunção, porque as duas
+	## metades resistem à leitura. A linha fica escrita porque o sufixo dela
+	## mandou o projeto esperar uma medida que não desbloqueava nada.
+	##
+	## Medido o que ela esconde:
 	## dos seis Ancestrais colocados, três dominam a região em que estão; o
 	## Geleiforme está no trecho 6 e só dominaria até o 3; e o Trapaceiro
 	## Ancestral não domina em trecho nenhum do jogo.
@@ -1007,8 +1027,9 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## com atenção, porque está verde.
 	_ok(fora.is_empty(), "nenhum bicho fora da faixa nas %d colocações de %d lugares%s" % [
 		medidos, lugares, "" if fora.is_empty() else
-		" — DÍVIDA DE CONTEÚDO MEDIDA, o conserto espera a remedição de "
-		+ "UnitFactory.RAMPA_OFENSA: " + "; ".join(fora)])
+		" — DÍVIDA DE CONTEÚDO MEDIDA: subir o nível está recusado porque "
+		+ "deixaria vida, def, mdf, agi e sorte parados, e o conserto é "
+		+ "decisão de conteúdo: " + "; ".join(fora)])
 
 	## Guarda contra cobrança vazia, que é o jeito desta cobrança morrer: se um dia
 	## `Vilas.bichos` devolver vazio para todos, ou a pasta de fichas mudar de

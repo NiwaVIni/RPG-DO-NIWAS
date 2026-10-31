@@ -6,9 +6,9 @@ rem Fechamento de 29/10/2026, arvore parada, as OITO rodadas por CENA
 rem (res://tests/<X>.tscn) e nao por --script: rodar por --script nao executa
 rem suite nenhuma e devolve SILENCIO, que e indistinguivel de verde.
 rem
-rem 2011 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10; hoje passaram por 1986,
-rem 1998, 2010 e agora 2011, e as duas ultimas sairam de corrida com as duas
-rem fotos de mtime IDENTICAS.
+rem 2013 cobrancas, 4 falhas. Eram 1690 e 5 em 28/10; de 30 a 31/10 passaram por
+rem 1986, 1998, 2010, 2011 e agora 2013, e as quatro ultimas sairam de corrida com
+rem as duas fotos de mtime IDENTICAS.
 rem
 rem ESTA MARCA FOI RODADA TRES VEZES, e a TERCEIRA e a que vale. A primeira
 rem fechou em 1984; depois dela uma cobranca-andaime foi apagada (a que
@@ -103,6 +103,22 @@ rem     seis excecoes repartidas entre VIVAS - que a varredura tem de alcancar, 
 rem     servem de controle positivo dela - e tres MORTAS, que o filtro ja pulava e
 rem     viraram arame de tropeco.
 rem
+rem   CenariosTests 724 -> 726, mais duas, e as duas tapam um buraco da REGUA DE
+rem     DUAS COLUNAS que este projeto adotou em 30/10: separar byte de CONTROLE de
+rem     byte ALTO existe para que acento nao conte como dano - e o preco e que dano
+rem     POR byte alto cai na coluna ignorada. O export_presets.cfg cai nesse buraco
+rem     porque tem byte alto LEGITIMO: o (C) de copyright="(C) 2026 NiwaLuna
+rem     Studios". As duas linhas novas:
+rem       IDA E VOLTA EM UTF-8 - decodifica e recodifica, e se os bytes nao voltam
+rem         iguais nao e UTF-8 valido (byte alto solto, sequencia partida, mojibake);
+rem       CONTROLE UNICODE DA FAIXA C1 (U+0080 a U+009F) - em UTF-8 sao DOIS BYTES
+rem         ALTOS, invisiveis para contagem de byte E invisiveis ao olho.
+rem     Verificadas por DOIS plantios, e a parte que prova a separacao e a NEGATIVA
+rem     pre-registrada: com U+0085 plantado, so a linha C1 ficou vermelha e as duas
+rem     reguas antigas ficaram VERDES (byte de controle 0, UTF-8 valido); com um
+rem     0xFF solto, so a de ida e volta. Tres reguas medindo tres coisas, provado
+rem     por plantio e nao por desenho.
+rem
 rem   BalancoTests 180 -> 181, mais uma: a SENTINELA do contador de triplas da
 rem     TacticsAI. O contador nasce INERTE em -1, e nao em 0, porque zero parece
 rem     medida plausivel e -1 nao parece nada; a cobranca exige que ele esteja em
@@ -134,7 +150,7 @@ rem     rampa ESTAVA pendente, e o conserto obvio ESTAVA recusado - e um "ate"
 rem     inventou causalidade entre dois fatos que so compartilhavam o assunto.
 rem     Conjuncao ninguem confere, porque as duas metades resistem a leitura.
 rem
-CenariosTests=724
+CenariosTests=726
 TacticsTests=537
 ProgressionTests=384
 BalancoTests=181
