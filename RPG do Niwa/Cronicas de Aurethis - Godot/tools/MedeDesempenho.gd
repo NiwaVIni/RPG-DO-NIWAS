@@ -52,8 +52,23 @@ func _rodar() -> void:
 	## teria reportado a mais leve como "o desempenho do jogo". Os modos de
 	## conferencia (`--demo-auto` e irmaos) entram direto no combate, que e
 	## exatamente o que se quer medir; passe um deles na linha de comando.
-	if OS.get_cmdline_user_args().is_empty():
-		push_warning("sem --demo-*: vai medir a TELA DE TITULO, nao o jogo")
+	## ESTE AVISO SO AVISAVA, E AGORA RECUSA.
+	##
+	## Ele dizia "vai medir a TELA DE TITULO, nao o jogo" e seguia rodando: a
+	## medida saia com a cara de medida de batalha. Guarda que avisa e continua
+	## nao e guarda, e `push_warning` nao reprova nada nem para ninguem.
+	##
+	## A capacidade de medir o titulo NAO foi tirada: ficou EXPLICITA, com
+	## `--medir-titulo`. Decisao minha, declarada aqui: nenhum `.bat` da arvore
+	## invoca esta ferramenta (varrido), entao a recusa nao quebra caminho.
+	var bandeiras := OS.get_cmdline_user_args()
+	if bandeiras.is_empty():
+		push_error("sem bandeira nenhuma esta ferramenta mede a TELA DE TITULO. "
+			+ "Use --demo-auto (a IA joga os dois lados, com turno de inimigo), "
+			+ "--demo-ocioso (campo na tela e NINGUEM age: o controle negativo) "
+			+ "ou --medir-titulo, se o titulo for o que voce quer medir.")
+		quit(1)
+		return
 	var cena := load("res://scenes/tactics/TacticsScene.tscn") as PackedScene
 	if cena == null:
 		push_error("a cena principal nao abriu")
@@ -79,6 +94,26 @@ func _rodar() -> void:
 			for _e in 10:
 				await process_frame
 
+	## DESLIGAR A SINCRONIA DE DENTRO, E PROVAR QUE PEGOU.
+	##
+	## O "quadro inteiro" medido aqui e RELOGIO DE PAREDE entre dois
+	## `process_frame`, e portanto INCLUI a espera de vsync. Com sincronia
+	## ligada, p50 de 16,6 ms nao diz "o jogo gasta 16,6": diz 1000/60.
+	##
+	## O cabecalho deste arquivo afirma, desde 29/10, que rodar com
+	## `--disable-vsync` deu o mesmo 17,0 ms e que por isso o relogio media
+	## ESPERA. Essa inferencia pode estar INVERTIDA: sem espera, 17 ms seria
+	## trabalho de verdade, e o jogo nao teria folga nenhuma a 60 fps. A outra
+	## leitura e que a bandeira nunca pegou — `--disable-vsync` e do Godot 3; no
+	## 4 quem manda e `DisplayServer.window_set_vsync_mode`. Ninguem conferiu.
+	##
+	## Entao aqui se desliga pela API do 4 e se LE DE VOLTA. Modo lido sai
+	## impresso ao lado das bandeiras, pela mesma regra: medida que nao diz em
+	## que condicao foi feita nao se confere — e esta ferramenta e reincidente.
+	if bandeiras.has("--sem-vsync"):
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		for _v in 10:
+			await process_frame
 	var proc: Array[float] = []
 	var fis: Array[float] = []
 	var chamadas: Array[float] = []
@@ -102,10 +137,66 @@ func _rodar() -> void:
 
 	var tela := DisplayServer.window_get_size()
 	print("== CUSTO DE UM QUADRO ==")
-	print("janela %dx%d, %d quadros medidos apos %d de aquecimento\n"
+	print("janela %dx%d, %d quadros medidos apos %d de aquecimento"
 		% [tela.x, tela.y, QUADROS, AQUECIMENTO])
+	## A CONDICAO INTEIRA, e nao a parte que eu me lembrei de olhar.
+	##
+	## O cabecalho deste arquivo ja diz que medida sem condicao nao se
+	## confere, e foi por isso que a JANELA passou a sair impressa. A mesma
+	## medida violava a mesma regra em outra dimensao: o numero de 29/10 do
+	## item 6.6 saiu como "batalha em campo", e essa frase descreve
+	## `--demo-auto` e `--demo-ocioso` IGUALMENTE — num ha turno de inimigo
+	## em todo quadro, no outro nao ha NENHUM. Quem leu nao tinha como saber.
+	##
+	## Imprime a LISTA CRUA e completa de proposito: imprimir so as
+	## bandeiras conhecidas repete o defeito em escala menor, porque a
+	## bandeira que importa amanha e a que ninguem listou hoje.
+	print("bandeiras recebidas: %s" % [
+		"(nenhuma)" if bandeiras.is_empty() else ", ".join(bandeiras)])
+	## E O QUE ELAS SIGNIFICAM PARA ESTA MEDIDA, porque a lista crua nao
+	## diz: o que separa as duas corridas e se a IA DECIDE nestes quadros.
+	## A SINCRONIA COMO ELA ESTA DE FATO, lida do servidor e nao suposta — e o
+	## `Engine.max_fps`, que trava quadro INDEPENDENTE de vsync e seria uma
+	## segunda condicao nao registrada se ficasse de fora.
+	var vs := DisplayServer.window_get_vsync_mode()
+	## TIPO EXPLICITO: `{...}.get()` devolve Variant, e inferir dele e erro
+	## de compilacao nesta arvore (aviso tratado como erro). Ja me pegou antes.
+	var nome_vs: String = {
+		DisplayServer.VSYNC_DISABLED: "DESLIGADA",
+		DisplayServer.VSYNC_ENABLED: "LIGADA",
+		DisplayServer.VSYNC_ADAPTIVE: "adaptativa",
+		DisplayServer.VSYNC_MAILBOX: "mailbox",
+	}.get(vs, "desconhecida(%d)" % vs)
+	print("sincronia vertical: %s (lida de volta) | Engine.max_fps = %d" % [
+		nome_vs, Engine.max_fps])
+	print("turno de inimigo durante a medida: %s\n" % [
+		"SIM (--demo-auto: a IA joga os dois lados)"
+		if bandeiras.has("--demo-auto")
+		else "NAO (ninguem age; serve de CONTROLE NEGATIVO da IA)"])
 	print("%-26s %8s %8s %8s %8s" % ["", "p50", "p90", "p99", "max"])
 	_linha("quadro inteiro (ms)", quadro)
+	## QUANTOS QUADROS RUINS EM QUANTOS MEDIDOS — contados, nao inferidos do
+	## percentil.
+	##
+	## Percentil diz ONDE esta o corte; nao diz quantos passaram de um corte
+	## escolhido. Sao perguntas diferentes e deduzir uma da outra e inventar o
+	## numero que falta. E "o rabo apareceu" e binario: a 1 em 10, estes 420
+	## quadros deveriam dar uns 42, entao 3 e 40 sao resultados completamente
+	## diferentes e os dois contariam como "apareceu".
+	##
+	## 16,7 ms e o orcamento de 60 fps; 33,4 e o dobro, que e onde o engasgo
+	## fica visivel sem ninguem procurar.
+	_contar_acima("quadros acima do orcamento", quadro, 16.7)
+	_contar_acima("quadros acima do DOBRO", quadro, 33.4)
+	## CONTROLE POSITIVO DA PROPRIA CONTAGEM, com corte baixo de proposito.
+	##
+	## Pedido do SISTEMAS depois de o leitor de .pck dele devolver "0
+	## ARQUIVOS" por estar lendo o layout errado: **zero que confirma a
+	## hipotese e o zero mais perigoso que existe.** Se um dos modos der
+	## ZERO quadros ruins, essa linha diz se a contagem esta viva. Com corte
+	## de 1 ms praticamente todo quadro tem de contar; se ESTA der zero, o
+	## que morreu foi o contador e nao o rabo.
+	_contar_acima("CONTROLE acima de 1ms", quadro, 1.0)
 	_linha("dentro de _process (ms)", proc)
 	_linha("fisica (ms)", fis)
 	_linha("chamadas de desenho", chamadas)
@@ -140,6 +231,25 @@ func _rodar() -> void:
 	print("\nTETO E NAO GARANTIA: medido numa RTX 2060. Nao diz nada sobre a")
 	print("maquina de quem for jogar.")
 	quit(0)
+
+
+## Quantos valores da amostra passaram de um corte, COM o denominador ao lado.
+##
+## Amostra vazia sai escrita e nao como zero: "0 de 0" parece resultado e nao
+## e. E amostra que nao observou nenhum caso nao prova ausencia — por isso a
+## linha diz quantos seriam ESPERADOS a 1 em 10, que e a taxa que o item 6.6
+## publicou. Zero contra 42 esperados e noticia; zero contra 2 nao e.
+func _contar_acima(nome: String, v: Array[float], corte: float) -> void:
+	if v.is_empty():
+		print("%-26s SEM MEDIDA — amostra vazia, nao e zero" % nome)
+		return
+	var quantos := 0
+	for t: float in v:
+		if t > corte:
+			quantos += 1
+	print("%-26s %d de %d (%.1f%%) acima de %.1f ms | a 1 em 10 seriam ~%d" % [
+		nome, quantos, v.size(), 100.0 * float(quantos) / float(v.size()),
+		corte, v.size() / 10])
 
 
 func _linha(nome: String, v: Array[float]) -> void:

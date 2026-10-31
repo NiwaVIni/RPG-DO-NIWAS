@@ -2565,10 +2565,49 @@ func _teste_o_pacote_nao_leva_o_que_nao_deve() -> void:
 	## O QUE O AVISO MIT EXIGE. `TERCEIROS.md` diz, nele mesmo, que tem de ir
 	## junto no pacote; e cada addon guarda o seu `LICENSE`. Antes de 29/10 o
 	## `include_filter` era so `*.json` e nenhum dos quatro viajava.
-	for alvo: String in ["TERCEIROS.md", "addons/ps1_shader_mixer/LICENSE",
-			"addons/psx_style/LICENSE", "addons/psx_visuals_gd4/LICENSE"]:
+	## DE QUATRO PARA TRES EM 31/10/2026, E A DISTINCAO IMPORTA MAIS QUE A LISTA.
+	##
+	## No dia anterior eu quase tirei a LICENSE do `ps1_shader_mixer` daqui pelo
+	## motivo ERRADO: eu tinha concluido que o addon nao era usado e tratei a
+	## licenca como DECLARACAO SOBRE USO. O Diretor recusou, e a medida que
+	## faltava era simples: `addons/` NAO estava no `exclude_filter`, entao o
+	## CODIGO do addon viajava no pacote. **Licenca nao declara uso: ela acompanha
+	## o codigo embarcado.** Tirar so a licenca faria o pacote levar codigo de
+	## terceiro SEM a licenca dele — o problema de verdade, criado para consertar
+	## um menor.
+	##
+	## Hoje a licenca sai pelo motivo CERTO, e junto com o codigo: o addon e
+	## PLUGIN DE EDITOR (project.godot:67, `enabled=PackedStringArray(...)`), e
+	## plugin de editor nao executa em jogo exportado — o codigo dele viajava no
+	## `.pck` sem nunca rodar. O caminho dele entrou no `exclude_filter`, e aí
+	## codigo fora do pacote e licenca fora do pacote: a declaracao fica
+	## verdadeira nos dois sentidos.
+	##
+	## **E isto NAO e cobranca mudada para caber na conclusao** — que e
+	## exatamente o que eu recusei fazer ontem, e o aviso de que eu ia faze-lo e
+	## o que salvou a passada. O que mudou foi o CONJUNTO QUE ELA GUARDA, por
+	## medida: o pacote passou a levar dois addons em vez de tres. A regua e a
+	## mesma. Se um dia o `ps1_shader_mixer` voltar ao pacote, esta lista volta a
+	## quatro pelo mesmo caminho — medida primeiro, lista depois.
+	##
+	## O ADDON NAO FOI APAGADO DO DISCO: ele continua na arvore e habilitado no
+	## editor, funcionando para quem desenvolve. Mudou so o que o pacote leva.
+	##
+	## E o `psx_visuals_gd4` FICA, apesar de nao ter aparecido em busca nenhuma:
+	## "nao apareceu em busca" nao e "nao e usado", ele tem `.tres` e `.png`
+	## dentro, e remove-lo e decisao de conteudo da cliente.
+	for alvo: String in ["TERCEIROS.md", "addons/psx_style/LICENSE",
+			"addons/psx_visuals_gd4/LICENSE"]:
 		_ok(linha_incluir.contains(alvo),
 			"o pacote leva %s, como a licenca MIT exige" % alvo)
+	## E A OUTRA METADE, que e o que torna a retirada honesta: a licenca do addon
+	## excluido NAO pode estar no `include_filter`, e o CAMINHO dele TEM de estar
+	## no `exclude_filter`. Sem esta linha, alguem reporia a licenca sozinha e o
+	## pacote voltaria a declarar o que nao leva — ou, pior, reporia o codigo sem
+	## a licenca.
+	_ok(not linha_incluir.contains("addons/ps1_shader_mixer/LICENSE")
+			and linha_excluir.contains("addons/ps1_shader_mixer/*"),
+		"o addon que nao executa esta fora do pacote, codigo E licenca juntos")
 
 	## O ICONE DO EXECUTAVEL. Sem ele o `.exe` sai com o boneco do Godot, e e a
 	## primeira coisa que o jogador ve — antes de abrir o jogo. A arte sai de

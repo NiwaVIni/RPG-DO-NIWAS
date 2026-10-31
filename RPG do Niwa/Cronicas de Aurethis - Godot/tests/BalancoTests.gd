@@ -1009,10 +1009,21 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## metades resistem à leitura. A linha fica escrita porque o sufixo dela
 	## mandou o projeto esperar uma medida que não desbloqueava nada.
 	##
-	## Medido o que ela esconde:
-	## dos seis Ancestrais colocados, três dominam a região em que estão; o
-	## Geleiforme está no trecho 6 e só dominaria até o 3; e o Trapaceiro
-	## Ancestral não domina em trecho nenhum do jogo.
+	## Medido o que ela esconde, em 31/10/2026, e a POPULAÇÃO desta frase é
+	## outra que a desta cobrança — a versão anterior dizia "dos seis
+	## Ancestrais colocados, três dominam" e citava número de população
+	## ERRADA: `tools/MedeDominioDoMiniChefe.gd` julga SETE Ancestrais e dá
+	## **4 de 7**, e nessa lista há Trapaceiro, Eco e Fera da Maré, que não
+	## estão aqui, e falta o `Colosso_Comum`, que está. Contagem sem
+	## população e sem data é inauditável.
+	##
+	## DAS CINCO FICHAS DESTA COBRANÇA, pelo critério de domínio: `Wyrm` e
+	## `Colosso Ancestral` DOMINAM a região em que estão; o `Geleiforme` fica
+	## abaixo da mediana em def e mdf; o `Guardiao de Pedra` está 3 de 3 acima
+	## do que fere e reprova só pela vida (1,10× onde se pede 1,5×), porque a
+	## multidão da `forja_geleira` tem mediana de vida 525 contra 270 da
+	## `cidadela_cinza` — **a MESMA faixa [22,24] com o dobro de força**. E o
+	## `Colosso_Comum` é pergunta aberta ao cliente, item 2.6.
 	##
 	## E o par que este achado fecha, porque as duas pontas vieram de frentes
 	## diferentes no mesmo dia: o `level` do bicho não mexe em vida, def, mdf,

@@ -465,12 +465,23 @@ duas tem masmorra.** As primeiras horas do jogo não têm lugar de colocar chefe
 - `[ ]` deixá-lo fora até existir uma masmorra nas primeiras regiões;
 - `[ ]` construir essa masmorra, que é rodada de conteúdo.
 
-### 4.3 [A] Seis colocações de bicho estão fora da faixa da região
+### 4.3 [A] Seis colocações fora da faixa — e TRÊS naturezas diferentes dentro delas
 
-**Medido (cobrança vermelha):** seis colocações, sendo uma delas o Colosso
-Comum do item 2.6. Mais: seis fichas estão abaixo da primeira faixa do mundo, e
-as fichas do trecho I estão em 3, 4, 10 e 11 contra uma faixa declarada de
-[5,9].
+**Medido (cobrança vermelha, 31/10):** **seis colocações de CINCO fichas** — o
+`Colosso_Comum` aparece **duas vezes**, em `cinza_colosso` e em `cinza_chefe`.
+Ninguém havia contado as fichas: "seis colocações" foi repetido por dias como se
+fosse seis bichos. Todas as cinco são `chefe` ou `mini_chefe`, e a isenção de
+papel vale **só para cima** — logo falham exclusivamente por estarem ABAIXO do
+piso. Não há nenhum bicho comum nesta vermelha.
+
+Mais: seis fichas estão abaixo da primeira faixa do mundo, e as fichas do trecho
+I estão em 3, 4, 10 e 11 contra uma faixa declarada de [5,9].
+
+**E A FAIXA É UM MÊS MAIS NOVA QUE AS FICHAS.** Os cinco `level` entraram em
+`7c56a260`, **22/08/2026**, todos no mesmo commit; a faixa [22,24] e a própria
+região `cidadela_cinza` nasceram em `c291df9b`, **23/09/2026**. Não foi conteúdo
+colocado errado contra uma faixa que existia: foi faixa desenhada por cima de
+conteúdo que já estava lá, e que ela não encostou.
 
 **EU IA CONSERTAR ISTO HOJE E NÃO CONSERTEI, e o motivo está escrito dentro da
 própria cobrança, por quem a escreveu.** O conserto óbvio — subir o `level` até
@@ -520,6 +531,63 @@ faixa [22,24]) é pergunta aberta a você na seção 2, com o destino já escrit
 documento já separava: um caso de 17 níveis abaixo do piso que é decisão sua, e
 cinco Ancestrais a 2 níveis do piso que são outra conversa. A classificação das
 seis fecha isso com a lista da própria cobrança.
+
+**O ACHADO QUE EXPLICA A CATEGORIA INTEIRA, e não é nenhuma das três naturezas:
+a faixa não PODE predizer força neste jogo.** `forja_geleira` e `cidadela_cinza`
+têm a **mesma faixa [22,24]** e multidões com o dobro de diferença — mediana de
+vida **525** contra **270**. Isso não é acidente dessas duas: o `level` do bicho
+é **absoluto** no `.tres` e não governa vida, defesa, mdf, agilidade nem sorte.
+Ele mexe no rótulo e na `ofensa_da_campanha`, e em mais nada. **Nível e força
+estão desacoplados por projeto**, então a vermelha compara nível contra faixa de
+nível, e o que o jogador sente é ficha contra ficha da multidão.
+
+**As duas cobranças medem perguntas diferentes, e as duas ficam.** A da faixa
+responde *"a colocação está coerente com o rótulo da região"*; a de domínio
+(`tools/MedeDominioDoMiniChefe.gd`) responde *"o mini-chefe se impõe à multidão
+de lá"*. Só a segunda fala do que o jogador sente. A primeira continua valendo,
+porque pega incoerência de colocação, que é defeito real de outro tipo — e
+**trocar a cobrança que reprova por outra que passa não se faz**, mesmo quando a
+segunda é mais relevante.
+
+**AS TRÊS NATUREZAS** (critério do domínio declarado antes de olhar ficha: vida
+≥ 1,5× a mediana dos comuns colocados ali, **e** ≥ mediana em 2 de 3 entre atk,
+def, mdf):
+
+| bicho | região | vida | atk | def | mdf | veredito |
+|---|---|---|---|---|---|---|
+| `Wyrm_Ancestral` | cidadela_cinza | 640/270 | 141/86 | 83/38 | 70/34 | **domina** |
+| `Colosso_Ancestral` | cidadela_cinza | 1000/270 | 160/86 | 96/38 | 83/34 | **domina** |
+| `Geleiforme_Ancestral` | forja_geleira | 650/525 | 96/86 | 32/38 | 26/38 | **não** (1 de 3) |
+| `Guardiao_de_Pedra_Ancestral` | forja_geleira | 576/525 | 102/86 | 147/38 | 75/38 | **não** (3 de 3, falha na vida) |
+
+1. **Rótulo, e só** — `Wyrm_Ancestral` e `Colosso_Ancestral`: dois níveis abaixo
+   do piso e **dominam** a região. Para esses dois a vermelha é o instrumento
+   reclamando de dois níveis de rótulo. **Pode ser "não faço nada".**
+2. **Ficha fraca de verdade** — `Geleiforme_Ancestral`: está **abaixo** da
+   mediana em defesa e mdf, e continuaria 1 de 3 na outra região. Esse não se
+   conserta mudando de lugar.
+3. **Ficha forte na região errada** — `Guardiao_de_Pedra_Ancestral`: reprova
+   **só** pela mediana de vida da `forja_geleira`. Posto em `cidadela_cinza`
+   (mesma faixa) daria 2,13× na vida e 3 de 3 nos outros: **dominaria**.
+4. E o `Colosso_Comum` (nível 5, **duas** colocações, 17 níveis abaixo do piso)
+   já é pergunta aberta a você no item 2.6 — *muda de nível ou sai*.
+
+**A MINHA PREVISÃO CAIU PELA METADE E A RAZÃO DELA CAIU INTEIRA.** Eu havia
+escrito, antes de medir, que os quatro seriam inofensivos porque *"ficha de chefe
+é desenhada acima do comum da faixa"*. Dois de quatro confirmaram a conclusão;
+nenhum confirmou a razão. O `Guardiao_de_Pedra_Ancestral` está **3 de 3 acima**
+do que fere e reprova mesmo assim: **acima da multidão em tudo que machuca e
+curto no único eixo que faz a luta DURAR.**
+
+**RECORTE, com o escopo igual ao da medida:** o `Escalonamento.cabe` **não entra
+no caminho destas seis**, porque `forja_geleira` e `cidadela_cinza` são de
+colocação **à mão** e ali a lista sai de `Vilas.bichos`. **Nas regiões derivadas
+ele é regra de jogo viva** — é ele que decide quais bichos aparecem, via
+`Povoamento.lista_de`, chamado por `scenes/tactics/TacticsScene.gd`. Eu havia
+escrito a frase larga *"nenhum caminho de jogo lê o `Escalonamento`"* e ela é
+**falsa**; ficou fora deste documento de propósito, porque afirmação larga com
+conclusão estreita correta autorizaria enfraquecer uma regra que governa a
+população derivada de vinte regiões.
 
 ### 4.4 [A] As dezesseis lojas são quase a mesma loja
 
@@ -976,10 +1044,60 @@ execução.
 - `[ ]` o `.exe` sem assinatura faz o Windows mostrar aviso de origem
   desconhecida — vale avisar quem receber
 
-### 6.6 [~] Desempenho e resolução — MEDIDOS em 29/10. Controle, não.
+### 6.6 [x] O engasgo era SINCRONIA, não trabalho — DISSOLVIDO em 31/10
+
+**O ITEM SAI DA LISTA, e sai por medida.** O jogo tem **ao menos o dobro de
+folga** no quadro. O *"um quadro em dez custa o dobro do orçamento"* descrevia
+quadro que perdeu um prazo de 60 Hz e esperou o seguinte — **não trabalho**.
+
+Com a sincronia vertical desligada **pela API do Godot 4 e lida de volta** para
+provar que pegou, o engasgo não diminui: **desaparece**. Zero de 420 quadros
+acima do orçamento, nos dois modos, com o pior caso em **8,43 ms** contra 32,8.
+
+**A prova não é o valor, é a VARIÂNCIA:** 420 quadros com **0,08 ms** entre a
+mediana e o pior, nos dois modos. **Trabalho varia; cadência não.** Isso mostra
+que esta ferramenta nunca mediu trabalho — e mostra sem depender de saber o que
+o número é.
+
+O resto desta seção é a cronologia, incluindo a inferência de 29/10 que ficou
+**resolvida e invertida** e o enigma que ficou **não mensurável daqui**.
 
 **Medido com `tools/MedeDesempenho.gd`**, batalha em campo, 420 quadros depois
 de 60 de aquecimento:
+
+> **CONDIÇÃO DESCONHECIDA — marcado em 31/10.** Os números abaixo podem estar
+> certos; o que falta é saber **em que modo** foram tomados, e isso muda o que
+> eles significam. A ferramenta instancia a cena e espera 480 quadros **sem
+> avançar turno nenhum**: quem conduz é a cena, e isso depende de bandeira.
+> Com `--demo-auto` a IA joga os dois lados e há decisão em todo quadro; com
+> `--demo-ocioso` *ninguém age* e `TacticsAI.decidir` **nunca roda**. **"Batalha
+> em campo" descreve os dois igualmente**, porque o ocioso também mostra um
+> campo na tela — e a invocação não ficou escrita em documento nem em `.bat`.
+>
+> Isso **não** torna os números falsos: torna-os **inauditáveis**, e a distinção
+> é a mesma que separa frase barrada de frase corrigida. E decide a pergunta
+> aberta logo abaixo: se o rabo de 1 em 10 apareceu em **ocioso**, ele
+> aconteceu com **zero chamadas da IA**, e aí `decidir` está absolvida de tudo
+> — nem como palha ela entraria, porque não houve chamada para ser palha.
+>
+> **Já consertado na ferramenta, na mesma passada:** ela agora imprime a lista
+> **crua e completa** das bandeiras recebidas e uma linha dizendo se houve
+> turno de inimigo; e o aviso que dizia *"sem `--demo-*` vai medir a TELA DE
+> TÍTULO"* e seguia rodando agora **recusa** — guarda que avisa e continua não
+> é guarda. Medir o título continua possível, com `--medir-titulo` dito por
+> extenso.
+>
+> A ironía, que fica registrada porque é a lição: a frase *"medida que não diz
+> em que condição foi feita não se confere"* está **escrita naquele arquivo**,
+> e foi por causa dela que o tamanho da janela passou a sair impresso. A
+> própria medida a violava em outra dimensão. **Regra escrita não instala
+> hábito.**
+
+**A próxima corrida são DUAS**, e o desenho dispensa relógio novo dentro da
+IA: `--demo-ocioso` é o **controle negativo perfeito** — mesma cena, mesmo
+desenho, mesma câmera, **zero decisão**. A diferença entre as duas isola a IA
+sem instrumento novo, e instrumento que já existe no produto não tem defeito
+próprio para herdar.
 
 | janela | mediana | 1 em 10 | 1 em 100 | pior |
 |---|---|---|---|---|
@@ -1130,6 +1248,76 @@ imprime o valor que leu — **542**, triplas que as próprias batalhas da suíte
 acumularam. Isso verifica duas coisas com uma vermelha: a sentinela reprova, e o
 contador realmente conta quando ligado. Reposto por cópia de arquivo guardada
 fora da árvore, bytes idênticos, e a suíte de volta em 181/1.
+
+**AS QUATRO CORRIDAS, 31/10** — 420 quadros medidos após 60 de aquecimento,
+janela 1920×1080, RTX 2060. `sincronia vertical` e `Engine.max_fps` saem
+impressos pela ferramenta, lidos de volta do servidor:
+
+| corrida | p50 | p90 | p99 | pior | **>16,7 ms** |
+|---|---|---|---|---|---|
+| ocioso, vsync **ligada** | 16,63 | 31,13 | 32,46 | 32,76 | **150 de 420** |
+| auto, vsync **ligada** | 16,58 | 31,09 | 33,50 | 34,28 | **159 de 420** |
+| ocioso, vsync **desligada** | 8,35 | 8,35 | 8,37 | **8,39** | **0 de 420** |
+| auto, vsync **desligada** | 8,35 | 8,36 | 8,38 | **8,43** | **0 de 420** |
+
+Controle positivo da contagem nas quatro: **420 de 420** acima de 1 ms. Sem ele,
+um "0 de 420" não se distinguiria de contador morto — pedido do SISTEMAS, depois
+de um leitor de `.pck` dele devolver "0 arquivos" por ler o layout errado.
+**Zero que confirma a hipótese é o zero mais perigoso que existe.**
+
+**O LIMITE QUE A MEDIDA SUSTENTA, e nada além dele:** nenhum dos 1.680 quadros
+passou de um intervalo de ~120 Hz, logo o trabalho por quadro é **menor que 8,35
+ms**. E 1000 / 8,35 = **119,8**, que é o próprio fps medido — então **o 8,35
+também é cadência**, de uma segunda sincronia em ~120 Hz que não foi
+identificada. O trabalho é menor que 8,35 e possivelmente **muito** menor.
+Escrever "o jogo gasta 8,35 ms" seria repetir o erro do 16,63 em escala menor.
+
+**A IA, que era a suspeita, está absolvida — e isso sobrevive a tudo porque é
+comparação entre duas corridas na mesma condição.** Com vsync desligada, auto e
+ocioso diferem em **0,04 ms** no pior caso. Com vsync ligada, tirar a IA inteira
+move 37,9% para 35,7% — nove quadros em 420. E `TacticsAI.decidir` cronometrada
+direto deu p95 de 2,8 a 5,4 ms e **0 estouros em 1.921 chamadas**. Os 6 quadros
+acima do dobro que só aparecem no auto se leem como a **palha** que empurra um
+quadro já na fronteira dos 16,67 — não como custo próprio.
+
+> **A INFERÊNCIA DE 29/10 — RESOLVIDA E INVERTIDA, e deixada escrita porque
+> guiou o desenho da ferramenta inteira.** O cabeçalho dizia: *"rodei de novo com
+> `--disable-vsync` e deu 17,0 ms: o mesmo número. Desligar a sincronia não
+> mudar nada quer dizer que o relógio de fora não estava medindo o jogo; estava
+> medindo ESPERA."*
+>
+> Desligada pela API do 4, o número vai a **8,35** — não fica em 17. Logo
+> **`--disable-vsync` nunca fez efeito**: é sintaxe do Godot 3, e o motor
+> **aceitou a bandeira desconhecida sem reclamar**. Aquele "17,0" era com a
+> sincronia ligada.
+>
+> **A conclusão de lá acabou CERTA e a prova dela era vazia.** *Acertar pela
+> razão errada não conta* — e se a frase tivesse ficado sem conferência, ela
+> sustentaria hoje uma conclusão verdadeira com uma prova oca, que é o modo de
+> falha que nenhuma suíte pega. **Bandeira desconhecida aceita calada é irmã do
+> campo que não existe aceito calado**, e é por isso que a leitura **de volta**
+> (`window_get_vsync_mode`) torna esta medida confiável e a de 29/10 não.
+
+**O QUE FICA SEM RESPOSTA, e NÃO é pendência nossa:** se o trabalho é menor que
+8,4 ms, por que 150 de 420 quadros perdem um prazo de 16,67 com a sincronia
+ligada? **Não mensurável daqui**, por dois motivos:
+
+1. **Está fora do código do jogo.** O mesmo trabalho, sem vsync, nunca passou de
+   8,43 — então o atraso não é nosso. O que sobra é o caminho de apresentação
+   (swapchain, compositor, driver).
+2. **E não informaria sobre a beta.** O próprio cabeçalho da ferramenta diz
+   *"teto e não garantia: medido numa RTX 2060"*, e caminho de apresentação é
+   justamente a parte que muda de máquina para máquina. Medir o compositor desta
+   aqui não diz nada sobre a sua.
+
+**E A FERRAMENTA SAIU CONSERTADA EM TRÊS PONTOS**, os três por defeito próprio
+achado nesta passada: imprime a **lista crua e completa** das bandeiras recebidas
+(imprimir só as conhecidas repetiria o defeito em escala menor); **conta** quadros
+acima de cada corte com denominador e com quantos seriam esperados a 1 em 10
+(antes só imprimia percentis, e percentil não diz quantos passaram de um corte);
+e o aviso que dizia *"sem `--demo-*` vai medir a TELA DE TÍTULO"* e **seguia
+rodando** agora **recusa** — guarda que avisa e continua não é guarda. Medir o
+título continua possível, com `--medir-titulo` dito por extenso.
 
 ## 7. Documentos que dizem o que já não é verdade
 
