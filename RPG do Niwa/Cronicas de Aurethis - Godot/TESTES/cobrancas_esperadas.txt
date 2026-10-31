@@ -37,10 +37,11 @@ rem da mensagem e nunca na afirmacao - afirmacao de cobranca e impressa nos
 rem dois estados e tem de ser verdadeira nos dois:
 rem   pergunta ao cliente (2): as invocacoes 16 contra 17, em duas linhas,
 rem     esperando ele dizer se o degrau do Lucca se desenha como a referencia;
-rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa,
-rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 1 chefe sem
-rem     lugar nenhum, o Grahl (nv 8), porque as duas primeiras regioes do
-rem     jogo nao tem masmorra e chefe so se coloca a mao dentro de uma.
+rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa, com
+rem     o conserto obvio RECUSADO - subir o nivel trocaria o rotulo e deixaria
+rem     vida, def, mdf, agi e sorte parados; e 1 chefe sem lugar nenhum, o
+rem     Grahl (nv 8), porque as duas primeiras regioes do jogo nao tem
+rem     masmorra e chefe so se coloca a mao dentro de uma.
 rem
 rem O QUE MUDOU EM CADA TOTAL, e nenhum caiu:
 rem   OpcoesTests 67, suite NOVA: controles, som, video, disco e as duas
@@ -113,10 +114,25 @@ rem
 rem AS QUATRO QUE REPROVAM continuam as mesmas, nem uma a mais, todas declaradas:
 rem   pergunta ao cliente (2): as invocacoes 16 contra 17, esperando ele dizer se o
 rem     degrau do Lucca se desenha como a referencia;
-rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa,
-rem     esperando a remedicao de UnitFactory.RAMPA_OFENSA; e 1 chefe sem lugar
-rem     nenhum, o Grahl (nv 8), porque as duas primeiras regioes do jogo nao tem
-rem     masmorra e chefe so se coloca a mao dentro de uma.
+rem   divida de conteudo medida (2): 6 colocacoes de bicho fora da faixa, com o
+rem     conserto obvio RECUSADO - subir o nivel trocaria o rotulo e deixaria
+rem     vida, def, mdf, agi e sorte parados; e 1 chefe sem lugar nenhum, o Grahl
+rem     (nv 8), porque as duas primeiras regioes do jogo nao tem masmorra e
+rem     chefe so se coloca a mao dentro de uma.
+rem
+rem     A RAMPA_OFENSA SAIU DAQUI EM 31/10, e a correcao e minha: eu copiei do
+rem     sufixo da cobranca a frase "esperando a remedicao de RAMPA_OFENSA" sem
+rem     conferir se a dependencia existia. Nao existe, e se prova lendo:
+rem     `Escalonamento.cabe` compara `ed.level` CRU contra a faixa da regiao, e
+rem     `ofensa_da_campanha` nao aparece nesse caminho - a rampa tem UM uso
+rem     funcional no jogo todo, em UnitFactory.gd:588-589, sobre atk e mat.
+rem     Qualquer valor dela da a MESMA vermelha.
+rem
+rem     E o defeito que produziu a frase e o que vale guardar: PENDENCIA VIZINHA
+rem     NAO E PRE-REQUISITO. As duas metades eram verdadeiras separadas - a
+rem     rampa ESTAVA pendente, e o conserto obvio ESTAVA recusado - e um "ate"
+rem     inventou causalidade entre dois fatos que so compartilhavam o assunto.
+rem     Conjuncao ninguem confere, porque as duas metades resistem a leitura.
 rem
 CenariosTests=724
 TacticsTests=537
