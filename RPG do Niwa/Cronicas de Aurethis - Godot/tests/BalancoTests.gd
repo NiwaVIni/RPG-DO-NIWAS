@@ -984,10 +984,25 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## ficha do inimigo sai inteira e absoluta do `.tres` (`UnitFactory:564-589`)
 	## e o `level` entra em duas coisas só, o rótulo e `ofensa_da_campanha`, que
 	## multiplica atk e mat. Subir o nível trocaria o rótulo, apagaria esta
-	## vermelha e levantaria a ofensa, deixando vida, def, mdf, agi e sorte onde
-	## estão. E o fator dessa rampa é `RAMPA_OFENSA := 0.12`, declarado pendente
-	## de remedição — conteúdo pegando carona num conserto de rótulo, com um
-	## número que já foi dito ao cliente como não decidido.
+	## vermelha, e deixaria vida, def, mdf, agi e sorte onde estão.
+	##
+	## ESTE PARÁGRAFO DIZIA TAMBÉM "e levantaria a ofensa", E ERA FALSO PARA
+	## QUATRO DAS CINCO FICHAS — retratado em 03/11, por mim, que o escrevi.
+	## Medido com `tools/MedeRampaDeOfensa.gd`: a rampa satura nas duas pontas
+	## (`1 + 0,12 * clamp((nivel - 9) / 7, 0, 1)`), e os quatro Ancestrais estão
+	## no nível 20, já no teto — subir para 22 muda a ofensa em **0,0%**. Só o
+	## `Colosso_Comum`, no nível 5, atravessa a rampa inteira: +12% de ofensa e
+	## +22,6% de dano. Logo mexer nos quatro é conserto de RÓTULO E NADA MAIS, o
+	## que torna a recusa mais forte do que a razão errada dizia.
+	##
+	## E a rampa AGE em todas as fichas (as de 16+ recebem o fator cheio 1,12),
+	## ela só não RESPONDE a nível fora da janela 9..15. Insensível não é sem
+	## efeito, e trocar uma pela outra levaria alguém a tirar a rampa.
+	##
+	## O PADRÃO, porque esta é a terceira vez neste mesmo parágrafo: as três
+	## frases que caíram eram afirmações sobre MECANISMO escritas ao lado de uma
+	## conclusão certa sobre o que fazer. **Recusa que vem com uma razão: a
+	## razão é afirmação separada e precisa de medida separada.**
 	##
 	## ESTE PARÁGRAFO DIZIA "então ela fica de pé até a remedição da rampa", e
 	## isso estava ERRADO — retratado em 31/10/2026, por mim, que o escrevi.

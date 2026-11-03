@@ -386,6 +386,64 @@ tamanho não prediz nada — as duas seções maiores depois do 5.1 (159 e 100 l
 pré-registros e três retratações no mesmo dia**. *Varredura que acha um caso e não
 acha outro igual é varredura que mediu a coisa errada.*
 
+7. **Recusa que vem com uma RAZÃO: a razão é afirmação separada, e precisa de
+   medida separada.** *(Raiz comum com a regra 9: duas afirmações apresentadas
+   como uma unidade, herdando credibilidade uma da outra. Aqui o que se herda é a
+   AUTORIDADE — a inferência pega emprestada a força da medida ao lado. A pergunta
+   de detecção é: **a razão foi medida?**)* Em três dias, três frases caíram no projeto — todas elas
+   afirmações sobre **mecanismo** escritas ao lado de uma conclusão **medida**, no
+   mesmo parágrafo e no mesmo tom. Quem lê não distingue as duas, e a parte certa
+   protege a errada da conferência:
+
+   - *"a magia do meio é fraca e piora com investimento"* → a lançadora derruba em
+     7,1 golpes, melhor que o físico do trecho;
+   - *"nenhum caminho de jogo lê o `Escalonamento`"* → lê, em região sem colocação
+     à mão; a conclusão sobre as seis colocações continuava certa;
+   - *"subir o `level` levantaria a ofensa"* → falso para quatro das cinco fichas,
+     porque a rampa **satura** em 16 e elas estão em 20 indo para 22.
+
+   **"Não mexa nisso" pode estar certo e o "porque" errado** — e nos três casos o
+   erro do mecanismo deixou a recusa MAIS forte, não mais fraca. Então medir a
+   razão não é zelo: é o que impede a recusa de cair junto com ela quando alguém
+   finalmente conferir.
+
+8. **Verificador mecânico cobre dano de FERRAMENTA, não erro de DIGITAÇÃO.** As
+   réguas destes dias (byte de controle, UTF-8 válido, controle Unicode, fim de
+   linha, tamanho) pegam barra comida, codificação torta e arquivo truncado. Não
+   pegam `sO` com O maiúsculo num parágrafo que o cliente lê. São **duas
+   conferências** e nenhuma substitui a outra: a mecânica roda sempre, a releitura
+   é obrigatória em texto que sai para fora.
+
+9. **"X em Y" exige que X e Y varram o MESMO conjunto.** *(Raiz comum com a
+   regra 7; aqui o que se herda é a POPULAÇÃO — o segundo número pega emprestado
+   o recorte do primeiro. A pergunta de detecção é: **os dois números varrem o
+   mesmo conjunto?**)*
+
+   Medido em 03/11/2026: o documento dizia `scenes/battle/ (1.826 em 6)`. As duas
+   metades estavam certas e de conjuntos diferentes — **1.826 é a soma dos dois
+   `.gd`** (485 + 1.341) e **6 é todos os arquivos da pasta**, inclusive os dois
+   `.tscn` que faltavam nas linhas e os dois `.uid` gerados pelo motor. Não
+   faltaram 16 linhas: faltou o mesmo recorte nos dois lados.
+
+   **E a forma compacta é a que esconde a mistura**, porque não sobra espaço para
+   escrever o recorte. Passamos três dias achando população errada entre
+   documentos, entre ferramentas e entre cobranças — e esta estava dentro de um
+   parêntese de cinco palavras. **Número com população implícita não precisa de
+   distância nenhuma para divergir de si mesmo.**
+
+   Conserto: o recorte vai no **cabeçalho da tabela**, uma vez, e todos os números
+   abaixo obedecem — não ao lado de cada número, onde ninguém o repete inteiro.
+
+10. **Referência cruzada morta não dá erro em lugar nenhum** — ela faz o leitor
+   inventar um lugar. Varrer as referências internas contra as seções que existem
+   é parte do fecho de qualquer documento, não zelo extra. Em 03/11 apareceram
+   duas num documento só, e **uma delas já estava no HEAD**: foi copiada do texto
+   existente sem conferir para onde apontava, que é a forma de
+   *"a linha copiada deixa a razão"* aplicada a referência em vez de a constante.
+
+   E o `grep` de linha não acha a referência quando a frase **quebra de linha** —
+   ver a nota sobre régua menor que a coisa medida, na regra 6.
+
 **Encontrou contradição entre decisão e código? Registra e pergunta. Não escolhe
 qual está certa.**
 

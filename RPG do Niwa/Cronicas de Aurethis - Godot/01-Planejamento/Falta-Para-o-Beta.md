@@ -107,10 +107,24 @@ Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
 - `[ ]` **O COLOSSO COMUM da Cidadela** — nível 5 marcado como mini-chefe numa
   região de [22,24]: bate menos que os bichos comuns de lá. Muda de nível ou
   sai. Remover é conteúdo, e conteúdo é seu.
+- `[ ]` **TIRAR O SISTEMA DE BATALHA MORTO DA ÁRVORE, inteiro?** São **4.575
+  linhas em 14 arquivos de código** (tabela e recorte no item 6.2) de uma
+  batalha que o jogo não usa — mecânicas de stamina, combo e carga elemental
+  que não existem mais. É **decisão sua** por duas razões: é remoção de
+  conteúdo, e mexe num **autoload** (`BattleManager`), e autoload faltando
+  quebra o jogo no arranque. Sair **pela metade** não serve, e foi por isso que
+  a caixa do `exclude_filter` fechou sem ser feita. Também levaria embora as
+  **37 cobranças** da `Tests.tscn`, que medem mecânicas que o jogo não tem —
+  nenhuma cobrança do jogo vivo morre com elas.
 - `[ ]` **UM BOTÃO OU DOIS** para o dano dos bichos. Hoje é um só
   (`UnitFactory.RAMPA_OFENSA`), e ele move ataque e magia juntos. O defeito
   medido é só na magia do meio da campanha, e um botão não conserta uma metade
   sem estragar a outra.
+  **Medido em 03/11, e muda a pergunta:** esse botão **não alcança 60% dos
+  bichos**. A rampa só responde a nível entre 9 e 15; das 83 fichas, **20
+  estão abaixo disso e 30 no teto**, e para essas 50 mudar o nível não muda a
+  ofensa em nada. Isso é fato sobre a **ferramenta de ajuste**, não sobre o
+  balanço — ver 4.3.
 
 ### 2.3 [x] O executável não tinha cara de jogo — FEITO em 29/10
 
@@ -483,6 +497,55 @@ região `cidadela_cinza` nasceram em `c291df9b`, **23/09/2026**. Não foi conte�
 colocado errado contra uma faixa que existia: foi faixa desenhada por cima de
 conteúdo que já estava lá, e que ela não encostou.
 
+**A RAMPA DE OFENSA, MEDIDA EM 03/11 — e ela corrige a RAZÃO escrita abaixo.**
+`UnitFactory.ofensa_da_campanha` é `1 + 0,12 × clamp((nível − 9) / 7, 0, 1)`, e
+**satura nas duas pontas**. Medido com `tools/MedeRampaDeOfensa.gd` sobre as 83
+fichas:
+
+| zona | fichas | um nível a mais muda a ofensa |
+|---|---|---|
+| abaixo de 9 | **20 (24%)** | **nada** |
+| ativa, 9 a 15 | 33 (40%) | 1,55% a 1,71% |
+| 16 ou mais | **30 (36%)** | **nada** |
+
+E o dano sobe mais que a ofensa, porque a conta subtrai a defesa: 1,71% de
+ofensa viram **3,23% de dano** no nível 9, caindo a 2,70% no 15 — amplificação
+de uns 1,9×, tirada de `TacticalCombat.dano_esperado` contra mdf 50,8.
+
+> **AS DUAS FRASES ANDAM JUNTAS E NESTA ORDEM, porque separadas elas mentem:
+> a rampa AGE em todas as fichas** — as 30 de nível 16+ recebem o fator cheio
+> de 1,12 e as 20 de baixo recebem 1,00 — **e ela não RESPONDE a nível fora da
+> janela.** O que é zero é a **sensibilidade** a uma mudança de nível, nunca o
+> efeito. Ler "a rampa não faz nada para 60% do bestiário" levaria alguém a
+> tirá-la, e ela está aplicada em todas.
+
+**E ISSO DERRUBA A RAZÃO DA RECUSA ESCRITA LOGO ABAIXO, pela terceira vez em
+três dias no mesmo parágrafo meu.** O texto diz que subir o `level` "levantaria
+a ofensa". Medido ficha por ficha, para o conserto real de subir até caber em
+[22,24]:
+
+- os **quatro Ancestrais de nível 20**: 20 e 22 estão **os dois saturados**, logo
+  a ofensa muda **0,0%**. Mexer neles não é "conteúdo pegando carona em conserto
+  de rótulo": é conserto de rótulo **e nada mais**;
+- o **`Colosso_Comum` de nível 5**: atravessa a rampa inteira indo a 22, e sobe
+  **+12% de ofensa e +22,6% de dano**. Esse tem consequência de jogo.
+
+**Das cinco fichas, UMA tem consequência e quatro são etiqueta.** O erro na
+razão **fortalece** a recusa nos quatro e **concentra** a única decisão de
+conteúdo no `Colosso_Comum`, que já era pergunta aberta no item 2.2.
+
+**O padrão, nomeado pelo diretor, porque as três quedas têm a mesma forma:** as
+três frases que caíram eram **afirmações sobre MECANISMO** escritas ao lado de
+uma conclusão **certa** sobre o que fazer. A conclusão foi medida; o mecanismo
+foi inferido e escrito **no mesmo tom e no mesmo parágrafo**, e quem lê não
+distingue. *Quando a recusa de um conserto vem com uma razão, a razão é uma
+afirmação separada e precisa de medida separada: "não mexa nisso" pode estar
+certo e o "porquê" errado.*
+
+**A constante em si está COERENTE** com o que este documento diz dela, e **não
+há valor novo proposto** — não havia valor a escolher. O que a medida
+acrescentou não é um número melhor: é o **tamanho da janela**.
+
 **EU IA CONSERTAR ISTO HOJE E NÃO CONSERTEI, e o motivo está escrito dentro da
 própria cobrança, por quem a escreveu.** O conserto óbvio — subir o `level` até
 caber — **já foi recusado e medido**: a ficha do inimigo sai inteira e absoluta
@@ -570,7 +633,7 @@ def, mdf):
    **só** pela mediana de vida da `forja_geleira`. Posto em `cidadela_cinza`
    (mesma faixa) daria 2,13× na vida e 3 de 3 nos outros: **dominaria**.
 4. E o `Colosso_Comum` (nível 5, **duas** colocações, 17 níveis abaixo do piso)
-   já é pergunta aberta a você no item 2.6 — *muda de nível ou sai*.
+   já é pergunta aberta a você no item 2.2 — *muda de nível ou sai*.
 
 **A MINHA PREVISÃO CAIU PELA METADE E A RAZÃO DELA CAIU INTEIRA.** Eu havia
 escrito, antes de medir, que os quatro seriam inofensivos porque *"ficha de chefe
@@ -987,7 +1050,57 @@ mudança grande, irreversível e desnecessária para o beta; o que incomoda é o
 peso do pacote, e isso o `exclude_filter` resolve sem apagar nada.
 
 - `[x]` decidido por escrito por que ficam (é este parágrafo)
-- `[ ]` `exclude_filter` para `scenes/battle/*` e `scripts/battle3d/*`
+- `[x]` **o `exclude_filter` para `scenes/battle/*` e `scripts/battle3d/*`
+  FICA SEM FAZER — fechado em 03/11 com a medida como razão, não por esquecimento**
+
+**POR QUE A CAIXA FECHOU SEM SER FEITA.** Ela estava aberta com uma
+justificativa que a medida contradiz, e as quatro razões ficam escritas para
+ninguém reabrir pelo mesmo caminho:
+
+1. **Peso não é razão.** As duas pastas somam **167 KB** (72 + 95) contra um
+   `.pck` de **563 MB**: **0,03%**. O item dizia que "o que incomoda é o peso do
+   pacote", e isso está errado por três ordens de grandeza.
+2. **Superfície também não é razão**, e quem derruba é uma medida feita para
+   outra coisa: o leitor de `.pck` escrito em 01/11 lista os **14.616 arquivos**
+   do pacote **sem motor e sem chave nenhuma**. O pacote é legível por qualquer
+   um, então tirar duas pastas não reduz superfície — reduz duas pastas de uma
+   superfície inteiramente aberta.
+3. **O custo está do lado errado.** Escrever a linha é trivial; **provar que não
+   quebrou pede exportar e ABRIR o `.exe`**, porque dependência faltando de
+   autoload quebra o jogo no arranque e **nenhuma suíte pega** — as suítes rodam
+   da árvore, não do pacote. E essa conferência visual é sua, que é o recurso
+   mais escasso que temos. Gastar um pedido seu por 0,03% é troca ruim.
+4. **E deixaria a ilha pela METADE no pacote.** O `scripts/core/BattleManager.gd`
+   é **autoload** e ficaria — e ele é a batalha antiga. Sairiam justamente as
+   duas pastas que ninguém carrega, e ficaria a parte que o motor carrega no
+   arranque. Conserto que tira o inerte e deixa o ativo.
+
+A decisão antiga — *"a ilha FICA na árvore e SAI do pacote"* — continua válida
+na primeira metade e **sem consequência prática** na segunda: a ilha só sai do
+pacote se sair **inteira**, e isso é outra coisa, que virou pergunta sua no item
+2.2.
+
+**A ILHA, CONTADA COM O RECORTE NO CABEÇALHO** — porque "1.826 em 6" misturava
+duas populações dentro de um parênteses de cinco palavras: contava **linhas**
+sobre os `.gd` (485 + 1.341 = 1.826) e **arquivos** sobre tudo, inclusive os
+`.uid`. *"X em Y" exige que X e Y varram o mesmo conjunto*, e a forma compacta é
+justamente a que esconde isso, porque não sobra espaço para escrever o recorte.
+
+*Linhas de `.gd` e `.tscn`; arquivos de código (os `.uid` ficam fora, são
+ponteiros de uma linha gerados pelo motor); contados em 03/11.*
+
+| componente | linhas | arquivos |
+|---|---|---|
+| `scenes/battle/` | 1.842 | 4 |
+| `scripts/battle3d/` | 1.811 | 7 |
+| **as duas pastas** | **3.653** | **11** |
+| `scripts/core/BattleManager.gd` — autoload | 434 | 1 |
+| `scripts/core/Combatant.gd` | 178 | 1 |
+| `tests/Tests.gd` — 37 cobranças vivas | 310 | 1 |
+| **a ilha inteira** | **4.575** | **14** |
+
+Os **9 arquivos `.uid`** das duas pastas explicam o "23 arquivos" do parágrafo
+acima: 11 + 9 + 3 = 23. Aquele número descreve **disco**, não código.
 
 ### 6.3 [x] 45 linhas estavam com a continuação colada — DESFEITAS em 29/10, e a CAUSA achada
 
