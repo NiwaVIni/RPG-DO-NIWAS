@@ -2541,8 +2541,39 @@ const VILAS := {
 			{"id": "raizes_wyrm", "bicho": "Wyrm_Elite", "cell": Vector2i(15, 4),
 				"grupo": ["Wyrm_Elite", "Mae_Esporo"],
 				"modo": "parado"},
+			## GRAHL ENTRA NA MATILHA DELE, decisao da cliente em 03/11/2026, e e a
+			## ultima ficha de chefe que estava sem lugar nenhum no jogo.
+			##
+			## Ele vem junto do `Alfa_de_Nevoa` comum porque a alcateia e dele — a
+			## familia da ficha se chama "Alcateia de Grahl". Mesmo encontro e nao
+			## um ao lado do outro, pela razao que a corte das vespas acima ja
+			## registra: dois encontros a dez passos leem como engano de copia.
+			##
+			## O `bicho` CONTINUA sendo o Alfa comum, e isso e escolha e nao
+			## descuido: `bicho` e quem anda pela masmorra e puxa a briga, e trocar
+			## para o Grahl mudaria o boneco que o jogador ve rondando. A colocacao
+			## nao depende disso — a cobranca conta quem aparece em QUALQUER
+			## `grupo`, como a nota das vespas diz. Se a cliente quiser o Grahl
+			## visivel na ronda, e uma linha.
+			##
+			## E O NIVEL DELE SUBIU DE 8 PARA 12, o que NAO e neutro: 12 esta
+			## DENTRO da janela ativa da rampa (9 a 15), entao a ofensa foi de
+			## 1,0000 para 1,0514 — **+5,1% em ataque E magia** (atk 76,0 -> 79,9;
+			## mat 30,0 -> 31,5). Vida, defesa, mdf, agilidade e sorte ficam onde
+			## estavam, porque o `level` nao as governa NO MOTOR.
+			##
+			## MAS NA SUITE O `level` E GABARITO, e isso quebrou cinco cobrancas em
+			## 03/11: `Bestiario.gd` deriva dele `atk_ref`, `mat_ref`, `def_ref` e
+			## `agi_ref`, e por elas a EXP, os golpes que o bicho aguenta e a regua
+			## de agilidade. Subir o nivel SOBE A EXPECTATIVA contra a qual a ficha
+			## e julgada, sem mexer na ficha — ela fica MAIS incoerente, nao menos.
+			##
+			## As cinco vermelhas NAO foram caladas de proposito: casar exp, vida e
+			## agilidade com o nivel novo e reescrever a ficha, e isso e conteudo e
+			## e decisao da cliente. Ver 4.2 do
+			## `01-Planejamento/Falta-Para-o-Beta.md`.
 			{"id": "raizes_alfa", "bicho": "Alfa_de_Nevoa", "cell": Vector2i(9, 4),
-				"grupo": ["Alfa_de_Nevoa", "Orelha_de_Pau"],
+				"grupo": ["Grahl_o_Alfa_de_Nevoa", "Alfa_de_Nevoa", "Orelha_de_Pau"],
 				"modo": "parado"},
 		],
 	},

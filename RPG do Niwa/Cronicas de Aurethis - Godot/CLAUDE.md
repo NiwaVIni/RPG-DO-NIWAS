@@ -206,7 +206,8 @@ Pendência E.
 - **Bestiário:** **83 fichas** em famílias, com balanço medido.
 - **Tela de opções** (resolução, tela cheia, três volumes, onze teclas
   remapeáveis), menu de pausa e executável assinado — 29/10/2026.
-- **8 suítes de teste** e ferramentas de captura. Medido em 29/10/2026:
+- **7 suítes de teste** e ferramentas de captura (eram 8 até 03/11/2026, quando a
+  `Tests` saiu com o sistema de batalha morto que ela cobrava). Medido em 29/10/2026:
   **1.986 passaram, 4 falharam** — as quatro nomeadas e classificadas em
   `01-Planejamento/Falta-Para-o-Beta.md`.
   <!-- Esta linha dizia "5 suítes ... 1237 passaram, 0 falharam", medido em
@@ -284,11 +285,17 @@ Trabalho liberado, em ordem:
 ## Como se entrega neste projeto
 
 1. `godot --path . --headless --import` sem erro de script novo.
-2. **As 8 suítes verdes, rodadas por CENA** (`res://tests/<X>.tscn`). Rodar por
+2. **As 7 suítes verdes, rodadas por CENA** (`res://tests/<X>.tscn`). Rodar por
    `--script` no `.gd` não executa suíte nenhuma e devolve SILÊNCIO, que é
-   indistinguível de verde. As oito: `Tests`, `TacticsTests`, `ProgressionTests`,
+   indistinguível de verde. As sete: `TacticsTests`, `ProgressionTests`,
    `BalancoTests`, `CenariosTests`, `AnimacoesTests`, `InvocacoesTests`,
    `OpcoesTests`.
+
+   Eram oito até 03/11/2026. A `Tests` saiu junto com o sistema de batalha morto
+   que ela cobrava — e **a marca CAIU de propósito**, de 2.013 para 1.976. Total
+   que cai é normalmente a assinatura de arquivo que não compila; quando cai por
+   decisão, o motivo vai escrito na marca, senão o próximo fechamento lê o alarme
+   como defeito.
 3. **Prova visual ou numérica.** Afirmar sem mostrar não conta como entrega.
 4. **Teste conferido por reversão** — desfaz o conserto e vê reprovar. Teste que
    passa antes e depois não testa nada.

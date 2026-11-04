@@ -1617,7 +1617,10 @@ func _teste_os_autoloads_declarados_existem() -> void:
 	## Nome -> por que ele existe. Autoload novo entra aqui, e autoload que sair
 	## da lista do projeto reprova com nome e sobrenome.
 	var esperados := {
-		"BattleManager": "a batalha antiga, cobrada pela Tests.tscn",
+		## O BattleManager saiu da lista em 03/11/2026 junto com o sistema que ele
+		## servia. Se ele voltar ao project.godot sem o resto, esta cobranca NAO o
+		## pega - ela mede os declarados, e o que ela pegaria e o inverso: a
+		## declaracao sem o arquivo. Ver a nota no project.godot.
 		"Opcoes": "resolução, volume e teclas (TelaDeOpcoes)",
 	}
 	for nome: String in esperados:

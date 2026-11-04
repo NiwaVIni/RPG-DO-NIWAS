@@ -26,7 +26,10 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
 
-BattleManager="*res://scripts/core/BattleManager.gd"
+;; O BattleManager SAIU em 03/11/2026, por decisao da cliente: era o autoload
+;; da batalha antiga e morta, e o sistema inteiro foi removido (16 arquivos,
+;; 4.669 linhas). Nao reponha sem repor o resto - autoload apontando para
+;; arquivo que nao existe quebra o jogo no arranque.
 ;; A Controles NAO esta aqui de proposito: ela e classe estatica
 ;; (scripts/core/Controles.gd diz por que). Autoload que cita outro autoload na
 ;; declaracao nao compila, e o conserto foi tirar um dos dois da lista.

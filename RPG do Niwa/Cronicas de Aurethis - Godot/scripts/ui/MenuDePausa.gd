@@ -6,9 +6,9 @@ extends CanvasLayer
 ## Medido em 29/10/2026, antes de existir: `get_tree().quit()` aparecia em UM
 ## lugar no jogo todo — a opção "Sair" do título — e `get_tree().paused` em
 ## nenhum. Quem começasse uma batalha e quisesse parar não tinha saída: Esc
-## cancela a seleção, e a função `fugir()` só existe no `BattleManager`, que é a
-## batalha antiga e morta. Fechar o jogo era Alt+F4, com o que não foi gravado
-## indo junto.
+## cancela a seleção, e a única `fugir()` do projeto vivia no `BattleManager`, da
+## batalha antiga e morta — removida inteira em 03/11/2026 por decisão da
+## cliente. Fechar o jogo era Alt+F4, com o que não foi gravado indo junto.
 ##
 ## ## Por que pausar de verdade
 ##

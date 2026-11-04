@@ -104,9 +104,13 @@ Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
   pergunta.
 - `[ ]` **O DESENHO DO DEGRAU** — o degrau de custo zero se desenha como a sua
   referência? A mesma resposta decide se as invocações são 16 ou 17.
-- `[ ]` **O COLOSSO COMUM da Cidadela** — nível 5 marcado como mini-chefe numa
-  região de [22,24]: bate menos que os bichos comuns de lá. Muda de nível ou
-  sai. Remover é conteúdo, e conteúdo é seu.
+- `[x]` **O COLOSSO COMUM da Cidadela — RESPONDIDA em 03/11: subiu de nível.**
+  Era nível 5 numa região de faixa [22,24] e foi para **22**, o piso da faixa.
+  Ele atravessa a rampa de ofensa inteira, então ganhou **+12% de ofensa e
+  +22,6% de dano** — mas **vida (300) e defesa (24) continuam as de nível 5**,
+  porque o `level` não as governa. **Ele deixa de ser inofensivo sem deixar de
+  ser frágil**, e isso é o que ele passa a ser: um mini-chefe que bate e morre
+  rápido. Se não for o que você quis, o conserto é na ficha e não no rótulo.
 - `[ ]` **TIRAR O SISTEMA DE BATALHA MORTO DA ÁRVORE, inteiro?** São **4.575
   linhas em 14 arquivos de código** (tabela e recorte no item 6.2) de uma
   batalha que o jogo não usa — mecânicas de stamina, combo e carga elemental
@@ -473,13 +477,72 @@ A faixa dele é [5,9], que é Porto das Velas e Campina do Sol — **e nenhuma d
 duas tem masmorra.** As primeiras horas do jogo não têm lugar de colocar chefe
 à mão. Três saídas, e a escolha é sua:
 
-- `[ ]` subir o Grahl para a faixa [12,15] e pô-lo no Santuário, junto do Alfa
-  de Névoa comum, que é a matilha dele (é a opção barata, e muda o rótulo dele
-  de 8 para 12 — com a mesma ressalva de cima: não muda a ficha);
+- `[x]` **ESCOLHIDA por você em 03/11 e FEITA:** o Grahl subiu para o nível 12
+  e entrou no encontro `raizes_alfa` do Santuário, junto do `Alfa_de_Nevoa`
+  comum — a alcateia é dele, a família da ficha se chama "Alcateia de Grahl".
+  **Com a última ficha de chefe colocada, a vermelha dos chefes fecha.**
 - `[ ]` deixá-lo fora até existir uma masmorra nas primeiras regiões;
 - `[ ]` construir essa masmorra, que é rodada de conteúdo.
 
+> **E ISSO NÃO FOI NEUTRO — a linha acima dizia "não muda a ficha" e estava
+> INCOMPLETA. Corrigido em 03/11.** O nível 12 cai **dentro** da janela ativa
+> da rampa de ofensa (9 a 15), então o fator foi de **1,0000 para 1,0514**:
+> **+5,1% em ataque E em magia** (atk 76,0 → 79,9; mat 30,0 → 31,5). Vida,
+> defesa, mdf, agilidade e sorte ficaram onde estavam.
+>
+> **O erro estava na CITAÇÃO da ressalva, não na ressalva.** O texto acima diz
+> certo e completo — *"o `level` muda só o rótulo e a `ofensa_da_campanha`"* —
+> e a linha do Grahl resumiu isso como "não muda a ficha", **perdendo um dos
+> dois termos no caminho**. A forma compacta foi a que mentiu, e foi ela que
+> teria ido à decisão. Medido com `tools/MedeRampaDeOfensa.gd`; ver 4.3.
+
+> ## E A RESSALVA INTEIRA TEM UM ESCOPO QUE NINGUÉM ESCREVEU — medido em 03/11,
+> depois de as duas subidas de nível quebrarem **cinco cobranças**.
+>
+> *"O `level` muda só o rótulo e a `ofensa_da_campanha"* é verdade sobre o
+> **MOTOR** — `UnitFactory` lê o nível para montar a unidade e mais nada. E é
+> **FALSA sobre a SUÍTE**: em `scripts/tactics/Bestiario.gd` o nível é o
+> **gabarito** de quatro curvas de referência — `atk_ref`, `mat_ref`, `def_ref`
+> e `agi_ref` — e por elas entra na EXP (`exp_de`), nos golpes que o bicho
+> aguenta (`golpes_para_cair`) e na régua de agilidade.
+>
+> **Consequência, e ela inverte o sentido da mudança:** subir o nível **sobe as
+> expectativas contra as quais a ficha é julgada, sem mexer na ficha**. A ficha
+> fica **mais** incoerente, não menos — e as cinco vermelhas são isso, por
+> nome: a EXP dos dois (Colosso 29 contra 16 esperados; Grahl 99 contra 74), a
+> faixa de papel, o chefe mais barato pagando mais que o comum mais caro, a
+> agilidade do Grahl (22 contra 26) e o Colosso aguentando **5 golpes onde a
+> regra de mini-chefe pede 12**.
+>
+> **O Colosso é o caso que mais importa:** ele subiu para deixar de bater menos
+> que a multidão, e passou a **morrer rápido demais** para um mini-chefe
+> daquela faixa. O defeito não foi consertado — **trocou de eixo**.
+>
+> **NADA FOI AJUSTADO PARA CALAR AS CINCO.** Casar EXP, vida e agilidade com o
+> nível novo é **reescrever a ficha**, e isso é conteúdo e é decisão sua. As
+> duas saídas: reescrever as fichas inteiras para o nível novo, ou desfazer as
+> subidas. As duas mudanças estão na árvore, **sem commit**, esperando.
+>
+> **E a forma do meu erro:** eu censei onde o `level` é **lido** e não onde ele é
+> **gabarito** — que é exatamente a lição que este projeto já tinha escrito, com
+> esse nome, e que eu repeti por dois dias sem aplicar.
+
 ### 4.3 [A] Seis colocações fora da faixa — e TRÊS naturezas diferentes dentro delas
+
+> **ESTADO NOVO, 03/11: a vermelha caiu de SEIS colocações para QUATRO, e de
+> cinco fichas para QUATRO.** Você decidiu subir o `Colosso_Comum` de 5 para
+> 22, e com ele saem as **duas** colocações dele (`cinza_colosso` e
+> `cinza_chefe`). **Sai também uma das três naturezas** — a dos 17 níveis
+> abaixo do piso, que era a única com decisão de conteúdo pendente.
+>
+> O que sobra são os **quatro Ancestrais de nível 20 em faixa [22,24]**, todos a
+> **dois** níveis do piso, e entre eles as duas naturezas que restam: dois
+> **dominam** a região (rótulo e só) e dois **não** (`Geleiforme_Ancestral`,
+> ficha fraca de verdade; `Guardiao_de_Pedra_Ancestral`, ficha forte na região
+> errada). **E para esses quatro subir o nível não muda nada**, porque 20 e 22
+> estão os dois no teto da rampa — ver a medida mais abaixo nesta seção.
+>
+> O parágrafo abaixo é o estado de 31/10 e fica como registro.
 
 **Medido (cobrança vermelha, 31/10):** **seis colocações de CINCO fichas** — o
 `Colosso_Comum` aparece **duas vezes**, em `cinza_colosso` e em `cinza_chefe`.

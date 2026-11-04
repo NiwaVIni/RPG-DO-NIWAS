@@ -3,7 +3,8 @@
 Página de passagem de bastão. Quem chega lê esta, o [STATUS](../STATUS.md) e o
 [CLAUDE.md](../CLAUDE.md), e já sabe onde pisar.
 
-**Última passagem:** 29/10/2026 — rodada do beta.
+**Última passagem:** 03/11/2026 — escrita pelo setor **HERÓIS GIRD**, e não
+pelo Diretor, porque a sessão dele caiu. Ver a seção seguinte.
 
 > **Esta página passou sete semanas mandando caçar defeito que não existia**, e
 > isso é a armadilha mais cara que ela mesma ensina. Até 29/10/2026 ela dizia
@@ -16,12 +17,77 @@ Página de passagem de bastão. Quem chega lê esta, o [STATUS](../STATUS.md) e 
 
 ---
 
+## ESTADO EM 03/11/2026 — leia isto antes de qualquer coisa
+
+**AS DUAS OUTRAS SESSÕES DA EQUIPE NÃO EXISTEM MAIS.** O **SISTEMAS** caiu em
+31/10 e o **DIRETOR** caiu em 03/11, no meio de uma operação dele. Sobrou o
+**HERÓIS GIRD** (balanço). O que era deles está commitado até `f19cafa2` e **sem
+dono ativo**: `export_presets.cfg`, `CenariosTests`, `TESTES/`, `CLAUDE.md`,
+`project.godot` e o leitor de `.pck`.
+
+### A árvore está SUJA e no MEIO de uma operação — não commite por cima
+
+Último commit: **`f19cafa2`**. Depois dele, por decisão da cliente em 03/11:
+
+- **a suíte de batalha morta foi removida** (`scenes/battle/`,
+  `scripts/battle3d/`, `scripts/core/BattleManager.gd`, `Combatant.gd`,
+  `BattleTest.gd`, `tests/Tests.*`) — trabalho do Diretor, **inacabado**;
+- **duas fichas foram reescritas** (`Grahl_o_Alfa_de_Nevoa` e `Colosso_Comum`),
+  mais a colocação do Grahl em `Vilas.gd` — trabalho do Heróis Gird, **completo
+  e rodado**.
+
+> **PERIGO MEDIDO:** a remoção está **meio preparada** — **26 arquivos no
+> índice** e **cinco `.uid` apagados FORA dele** (`BattleManager.gd.uid`,
+> `BattleTest.gd.uid`, `Combatant.gd.uid`, `Tests.gd.uid`,
+> `GridLevelBars.gd.uid`). Um `git commit` simples agora **deixa no
+> repositório cinco ponteiros para scripts que não existem mais**. Por decisão
+> da cliente em 03/11, **nada foi tocado**: o índice ficou exatamente como a
+> sessão que caiu o deixou. Quem retomar: olhe
+> `git diff --cached --name-status` e `git diff --name-status` **antes** de
+> commitar.
+
+### A marca das cobranças, medida com a árvore suja
+
+**1.973 cobranças, 3 falhas**, as sete suítes rodadas uma a uma em 03/11:
+
+| suíte | passou | falhou |
+|---|---|---|
+| AnimacoesTests | 22 | 0 |
+| BalancoTests | 181 | 1 |
+| CenariosTests | 727 | 0 |
+| InvocacoesTests | 54 | 2 |
+| OpcoesTests | 71 | 0 |
+| ProgressionTests | 381 | 0 |
+| TacticsTests | 537 | 0 |
+
+**O total CAIU de 2.013 e isso não é defeito:** as 37 cobranças da `Tests.tscn`
+saíram com a suíte morta. *Total que despenca é normalmente arquivo que não
+compila* — este caiu de propósito. **A marca em
+`TESTES/cobrancas_esperadas.txt` ainda NÃO foi regravada**, porque era passo do
+Diretor.
+
+**As três falhas, por nome:** as quatro colocações de Ancestrais fora da faixa
+(dívida de conteúdo declarada, item 4.3) e as **duas** perguntas do degrau do
+Lucca, 16 contra 17 invocações — e essas duas esperam a cliente olhar a folha
+de contato.
+
+### O que ficou pendente e SEM DONO
+
+1. **Regravar a marca** em `TESTES/cobrancas_esperadas.txt` com o motivo da
+   queda.
+2. **Exportar e abrir o `.exe`** — **a única prova** de que o autoload
+   `BattleManager` removido não quebrou o arranque. Nenhuma suíte pega isso:
+   suíte roda da árvore, não do pacote.
+3. **A resposta do degrau**, depois de a cliente olhar
+   `capturas/folha_invocacoes.png` (1896×2152, as 16 criaturas × 3 poses).
+
 ## Em uma respirada
 
 Jogo tático em Godot 4.7.2 que **já roda de ponta a ponta**: título →
 acampamento → mapa-múndi → campo/vila/masmorra → batalha. 16 heróis com rede
-pessoal, **83** fichas de inimigo, vila com interiores e moradores, **oito**
-suítes de teste, tela de opções com controles remapeáveis, menu de pausa e
+pessoal, **83** fichas de inimigo, vila com interiores e moradores,
+suítes de teste (**sete**, desde 03/11), tela de opções com controles
+remapáveis, menu de pausa e
 executável assinado (0.2-beta).
 
 O que falta para o beta está medido item a item em
@@ -30,7 +96,10 @@ documento a ler antes de escolher trabalho**, e não este. Em uma frase: o jogo
 **não tem som nenhum**, sete cidades não têm onde lutar, as dezesseis lojas são
 quase a mesma loja, e o pacote pesa 663 MB.
 
-## O que mudou na última passada
+## O que mudou na passada de 29/10/2026
+
+*Não é mais a última — a de 03/11 está na seção de estado, no topo. Os
+números abaixo são daquele dia e ficam como registro.*
 
 Rodada do beta, 29/10/2026:
 
@@ -46,7 +115,7 @@ Rodada do beta, 29/10/2026:
   masmorra.
 - **As condições são catorze**, por decisão do cliente: o documento é que estava
   velho, em cinco lugares.
-- Rodando as **oito** suítes: **1.986 passaram, 4 falharam**. As quatro estão
+- Rodando as **oito** suítes de então: **1.986 passaram, 4 falharam**. As quatro estão
   nomeadas e classificadas em
   [Falta-Para-o-Beta.md](../01-Planejamento/Falta-Para-o-Beta.md) — três são
   decisão do cliente e uma é dívida de conteúdo declarada.
@@ -63,10 +132,14 @@ builds do jogo.
 2. Confira `git status` antes de começar. **Mais de uma sessão trabalha nesta
    árvore ao mesmo tempo** — o Codex e os setores —, e o trabalho de todas cai
    no mesmo lote de commits. Commite só os seus trechos.
-3. Rode `godot --headless --path . --import` (classe nova pede isso) e as oito
-   suítes. **Quatro cobranças já estão vermelhas** e as quatro estão nomeadas no
-   documento acima: três esperam decisão do cliente e uma é dívida de conteúdo
-   medida. **Não são culpa sua, e não são para consertar sem ler por quê.**
+3. Rode `godot --headless --path . --import` (classe nova pede isso) e as
+   **sete** suítes — eram oito até 03/11, e a `Tests.tscn` saiu com a batalha
+   morta. **Três cobranças já estão vermelhas** e as três estão nomeadas na
+   seção de estado no topo desta página: duas esperam decisão da cliente e uma
+   é dívida de conteúdo medida. **Não são culpa sua, e não são para consertar
+   sem ler por quê.** O número de referência é **1.973**, e ele foi medido com
+   a árvore SUJA — a marca gravada em `TESTES/cobrancas_esperadas.txt` ainda
+   diz o total velho.
 4. **Suíte é CENA:** `godot --headless --path . res://tests/X.tscn`. Com
    `--script` sobre o `.gd` nada executa e a saída vem em silêncio.
 

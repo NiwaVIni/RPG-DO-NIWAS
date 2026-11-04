@@ -564,7 +564,13 @@ rem so vale lida por NOME no mesmo instante, e nunca por PID guardado de uma
 rem consulta anterior: PID e reaproveitado, e em 30/10 uma leitura dessas pegou
 rem um grep que havia herdado o numero de um Godot que ja tinha saido.
 rem
-for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests Tests InvocacoesTests AnimacoesTests OpcoesTests) do (
+rem A SUITE `Tests` SAIU EM 03/11/2026: ela cobrava 37 coisas da batalha antiga
+rem e morta (stamina, combo, carga elemental), e o sistema inteiro foi removido
+rem por decisao da cliente - 16 arquivos, 4.669 linhas. Medido antes de apagar:
+rem aquela suite citava ZERO sistema vivo (Tactics, Opcoes, Controles,
+rem Povoamento, Escalonamento, TacticalUnit, UnitFactory, todos em zero).
+rem Sao SETE suites agora.
+for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests InvocacoesTests AnimacoesTests OpcoesTests) do (
   echo   ---------------- %%S ----------------
   rem COM LIMITE DE TEMPO: ver a nota logo acima do laco.
   powershell -NoProfile -Command "$o='%TEMP%\aurethis_%%S.txt'; $e=$o+'.err'; $p=Start-Process -FilePath '%GODOT%' -ArgumentList @('--headless','--path','.','res://tests/%%S.tscn') -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -NoNewWindow; if (-not $p.WaitForExit(900000)) { try { $p.Kill(); $p.WaitForExit() } catch {}; Add-Content $o ''; Add-Content $o 'PENDUROU: passou de 15 minutos e foi encerrada. Suite nao reprova por erro de EXECUCAO: ela para no erro, nunca alcanca o quit() do fim, e a cena fica viva. A ultima linha do log e onde ela parou.' }; Get-Content $e -ErrorAction SilentlyContinue ^| Add-Content $o; Remove-Item $e -ErrorAction SilentlyContinue"

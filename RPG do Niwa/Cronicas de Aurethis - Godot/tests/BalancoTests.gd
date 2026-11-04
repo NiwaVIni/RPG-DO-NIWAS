@@ -1053,9 +1053,12 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## com atenção, porque está verde.
 	_ok(fora.is_empty(), "nenhum bicho fora da faixa nas %d colocações de %d lugares%s" % [
 		medidos, lugares, "" if fora.is_empty() else
-		" — DÍVIDA DE CONTEÚDO MEDIDA: subir o nível está recusado porque "
-		+ "deixaria vida, def, mdf, agi e sorte parados, e o conserto é "
-		+ "decisão de conteúdo: " + "; ".join(fora)])
+		" — DÍVIDA DE CONTEÚDO MEDIDA: os quatro estão no nível 20 e a "
+		+ "rampa de ofensa SATURA em 16, então subir o nível até a faixa "
+		+ "não mudaria NADA neles — nem vida, def, mdf, agi e sorte, que o "
+		+ "`level` nunca governou, nem a ofensa, que já está no teto. Seria "
+		+ "conserto de rótulo e nada mais; o conserto real é decisão de "
+		+ "conteúdo: " + "; ".join(fora)])
 
 	## Guarda contra cobrança vazia, que é o jeito desta cobrança morrer: se um dia
 	## `Vilas.bichos` devolver vazio para todos, ou a pasta de fichas mudar de

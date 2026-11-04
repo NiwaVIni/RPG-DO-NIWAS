@@ -373,7 +373,6 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 		"scripts/progression/NodeCanvas.gd": "é _gui_input de um nó de desenho, não tela",
 		"scripts/tactics3d/AnimacaoVitoria.gd": "só ui_accept, para encerrar a festa",
 		"scripts/previews/PortoContinuo.gd": "ferramenta de conferência, não é jogo",
-		"scenes/battle/BattleScene3D.gd": "a batalha antiga, que o jogo não abre",
 	}
 	## A GUARDA DE VACUIDADE DESTA VARREDURA, e ela faltava.
 	##
@@ -447,8 +446,12 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 
 	## AS TRÊS VIVAS são o controle positivo da varredura: elas têm tratador E
 	## `InputEventKey`, então é obrigatório que a varredura as encontre.
-	for caminho: String in ["scripts/ui/TelaDeOpcoes.gd", "scripts/ui/MenuDePausa.gd",
-			"scenes/battle/BattleScene3D.gd"]:
+	## Eram TRÊS até 03/11/2026. A `scenes/battle/BattleScene3D.gd` saiu da lista
+	## porque o arquivo deixou de existir: o sistema de batalha morto foi removido
+	## inteiro por decisão da cliente. E esta cobrança FEZ O TRABALHO DELA no
+	## caminho — ela reprovou no instante em que o arquivo sumiu, que é
+	## exatamente o estado em que uma exceção VIVA deve reprovar.
+	for caminho: String in ["scripts/ui/TelaDeOpcoes.gd", "scripts/ui/MenuDePausa.gd"]:
 		_ok(bool(alcancadas.get(caminho, false)),
 			"a exceção VIVA “%s” foi alcançada pela varredura — %s" % [
 				caminho, fora.get(caminho, "")])
