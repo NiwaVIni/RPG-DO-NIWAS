@@ -111,15 +111,24 @@ Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
   porque o `level` não as governa. **Ele deixa de ser inofensivo sem deixar de
   ser frágil**, e isso é o que ele passa a ser: um mini-chefe que bate e morre
   rápido. Se não for o que você quis, o conserto é na ficha e não no rótulo.
-- `[ ]` **TIRAR O SISTEMA DE BATALHA MORTO DA ÁRVORE, inteiro?** São **4.575
-  linhas em 14 arquivos de código** (tabela e recorte no item 6.2) de uma
-  batalha que o jogo não usa — mecânicas de stamina, combo e carga elemental
-  que não existem mais. É **decisão sua** por duas razões: é remoção de
-  conteúdo, e mexe num **autoload** (`BattleManager`), e autoload faltando
-  quebra o jogo no arranque. Sair **pela metade** não serve, e foi por isso que
-  a caixa do `exclude_filter` fechou sem ser feita. Também levaria embora as
-  **37 cobranças** da `Tests.tscn`, que medem mecânicas que o jogo não tem —
-  nenhuma cobrança do jogo vivo morre com elas.
+- `[x]` **TIRAR O SISTEMA DE BATALHA MORTO DA ÁRVORE — RESPONDIDA em 03/11:
+  sai inteiro, e saiu.** Você escolheu a opção mais larga, inclusive o
+  **autoload**. O executado foi **4.669 linhas em 16 arquivos de código**, e não
+  as 4.575 em 14 que esta caixa propunha: a proposta não contava os cinco
+  `.uid` — ponteiros de uma linha que o motor gera — nem o
+  `scripts/ui/GridLevelBars.gd`, que só servia à batalha antiga. A tabela do
+  item 6.2 continua dizendo 4.575 em 14 **de propósito**: ela é medida de
+  **antes** e não se corrige para o presente.
+  As **37 cobranças** da `Tests.tscn` saíram junto, e é por isso que a marca do
+  `TESTES/cobrancas_esperadas.txt` **caiu** de 2.013 para **1.973**. A queda vai
+  gravada com o motivo ao lado, porque nesta casa total que despenca é a
+  assinatura de arquivo que não compila levando o bloco inteiro junto — sem a
+  linha, quem ler a queda caça um defeito que não existe.
+  **O que nenhuma suíte prova:** autoload removido não quebra suíte, porque as
+  suítes rodam da **árvore** e não do **pacote**. A única prova é o jogo abrir.
+  Exportado em 05/11 para `Builds/beta-verificacao/`, com o destino passado na
+  linha de comando: o `export_path` do preset aponta para a pasta da **alpha
+  0.1 entregue**, e exportar pelo caminho declarado destruiria o artefato.
 - `[ ]` **UM BOTÃO OU DOIS** para o dano dos bichos. Hoje é um só
   (`UnitFactory.RAMPA_OFENSA`), e ele move ataque e magia juntos. O defeito
   medido é só na magia do meio da campanha, e um botão não conserta uma metade

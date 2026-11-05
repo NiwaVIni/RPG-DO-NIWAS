@@ -2,6 +2,88 @@ rem Marca do ultimo FECHAMENTO, escrita pelo diretor. O TESTAR.bat compara
 rem com ela e grita quando um total CAI: total que cai com zero falhas nao e
 rem teste a menos, e arquivo que nao compila levando o bloco inteiro junto.
 rem
+rem Fechamento de 05/11/2026, arvore parada, as SETE rodadas por CENA. Eram
+rem OITO: a Tests.tscn saiu com o sistema de batalha antigo, por decisao da
+rem cliente em 03/11.
+rem
+rem 1973 cobrancas, 3 falhas. Eram 2013 e 4 em 31/10, e as duas fotos de mtime
+rem desta corrida sairam IDENTICAS.
+rem
+rem O TOTAL CAIU E ISSO E DE PROPOSITO, e esta escrito aqui porque nesta casa
+rem total que despenca e a assinatura de arquivo que nao compila levando o bloco
+rem junto - e o proprio aviso do TESTAR.bat diz isso. Quem ler a queda sem esta
+rem linha vai cacar um defeito que nao existe. As quatro parcelas:
+rem   Tests 37 -> SAIU: a suite inteira cobrava a batalha antiga e morta. Os 16
+rem     arquivos e 4669 linhas sairam da arvore, e o autoload tambem;
+rem   OpcoesTests 72 -> 71, menos 1: a excecao da varredura de teclas que
+rem     apontava para scenes/battle/BattleScene3D.gd saiu da lista junto com o
+rem     arquivo. A cobranca-arapuca que vigiava a excecao morta reprovou no
+rem     momento exato em que devia;
+rem   ProgressionTests 384 -> 381, menos 3: a entrada BattleManager saiu do
+rem     dicionario de autoloads declarados. UMA entrada vale TRES cobrancas, e
+rem     isso se le na divisao e nao no palpite: uma linha removida, tres
+rem     cobrancas a menos;
+rem   CenariosTests 726 -> 727, mais 1: CAUSA NAO ISOLADA, e fica escrito assim
+rem     em vez de explicado. A tests/CenariosTests.gd NAO mudou desde a marca
+rem     anterior, entao o mais 1 vem de DADO. Descartados por medida: a entrada
+rem     do Grahl no grupo do encontro raizes_alfa (nenhuma cobranca da suite
+rem     cita Grahl nem raizes_alfa, e a suite nao tem laco por membro de grupo)
+rem     e o export_presets.cfg (nao mudou desde a marca). Sobram duas hipoteses
+rem     e nenhuma medida: dado que eu nao rastreei, ou o 726 da marca anterior
+rem     nunca foi o que a suite imprimiu. Sem corrida da arvore ANTIGA nao se
+rem     separa as duas, e arvore antiga nao se restaura em congelamento.
+rem
+rem A TACTICSTESTS NAO E LENTA, e isto esta aqui para a frase errada nao nascer:
+rem na primeira passada ela saiu em 124, que e o MEU timeout de 300s e nao o
+rem Godot. Na segunda, com teto de 1200s, ela levou 125 SEGUNDOS - menos da
+rem metade do teto que a matou. A diferenca era carga: outro setor varria 16721
+rem arquivos no mesmo disco durante a primeira corrida, e ele declarou isso por
+rem conta propria antes de eu concluir. Relogio de parede mede espera, e a
+rem espera era de outro processo. "Suite lenta" seria defeito inventado.
+rem
+rem AS TRES QUE REPROVAM, todas declaradas e nenhuma nova:
+rem   pergunta a cliente (2): as invocacoes 16 contra 17, esperando ela dizer se
+rem     o degrau do Lucca ganha criatura desenhada ou sai da roda. A folha de
+rem     contato das 16 foi entregue a ela em 05/11;
+rem   divida de conteudo medida (1): os QUATRO Ancestrais de nivel 20 fora da
+rem     faixa [22,24], com o conserto obvio RECUSADO por medida - a rampa de
+rem     ofensa satura em 16, entao subir o nivel deles nao moveria nem a ofensa
+rem     nem vida, def, mdf, agi e sorte. Seria conserto de rotulo.
+rem   Eram quatro em 31/10. A que saiu era "1 chefe sem lugar nenhum, o Grahl":
+rem   ele foi colocado no encontro raizes_alfa do Santuario em 03/11.
+rem
+rem E SUBIU O ATAQUE DO COLOSSO SEM ABRIR VERMELHA NOVA. Era a pergunta que eu
+rem levaria a cliente se tivesse aberto: nao abriu. As duas fichas reescritas
+rem (Colosso para o nivel 22, Grahl para o 12) fecharam as cinco vermelhas que
+rem a subida de nivel tinha aberto, e fecharam porque a ficha ficou coerente -
+rem os valores sairam de agi_ref, de passa invertida e de exp_de, e nenhum foi
+rem escolhido para calar cobranca.
+rem
+rem RETRATACAO, colada no numero que ela corrige: a mensagem do commit 8d7c12f8
+rem deriva o mhp 725 do Colosso como "12 golpes x passa 60,4, o piso da faixa de
+rem mini-chefe". ISSO E FALSO. 725/60,4 = 12,0033 e golpes_para_cair usa ceil,
+rem logo 725 da 13 golpes; 724,8 teria dado 12 exato. O VALOR fica - 13 esta
+rem dentro de [12,30] e nenhuma cobranca reprova -, o que cai e o TEXTO da
+rem derivacao. Arredondar 724,8 para o inteiro redondo custou um golpe, e numero
+rem redondo nao parece escolha porque redondo se le como exato. No MESMO commit,
+rem na outra ficha, o arredondamento foi RECUSADO com o principio escrito dez
+rem linhas acima: duas fichas, um commit, tratamentos opostos da fronteira e so
+rem um declarado. A retratacao mora aqui porque mensagem de commit nao se
+rem corrige, e porque uma varredura contada sobre 489 arquivos de texto achou
+rem ZERO citacoes da derivacao fora dela.
+rem
+rem AS FRONTEIRAS DAS DUAS FICHAS, e as duas especies nao sao iguais:
+rem   Grahl: 660/26,4 = 25,0 EXATO em double, conferido por igualdade e nao
+rem     inferido do decimal impresso, e 25 e o piso da faixa de chefe [25,60].
+rem     Fronteira contra CONSTANTE da suite;
+rem   Colosso: atk 86 e mdf 34 estao os DOIS exatamente na mediana da multidao
+rem     da Cidadela, e o criterio de dominio usa ">=", entao passam com margem
+rem     ZERO. Fronteira contra medianas DERIVADAS de outras fichas: mexer num
+rem     bicho comum da Cidadela move a mediana e o Colosso para de dominar sem
+rem     ninguem tocar a ficha dele. Esta e a pior das duas.
+rem
+rem -------- o historico abaixo e de fechamentos anteriores --------
+rem
 rem Fechamento de 29/10/2026, arvore parada, as OITO rodadas por CENA
 rem (res://tests/<X>.tscn) e nao por --script: rodar por --script nao executa
 rem suite nenhuma e devolve SILENCIO, que e indistinguivel de verde.
@@ -150,11 +232,10 @@ rem     rampa ESTAVA pendente, e o conserto obvio ESTAVA recusado - e um "ate"
 rem     inventou causalidade entre dois fatos que so compartilhavam o assunto.
 rem     Conjuncao ninguem confere, porque as duas metades resistem a leitura.
 rem
-CenariosTests=726
+CenariosTests=727
 TacticsTests=537
-ProgressionTests=384
+ProgressionTests=381
 BalancoTests=181
-Tests=37
 InvocacoesTests=54
 AnimacoesTests=22
-OpcoesTests=72
+OpcoesTests=71
