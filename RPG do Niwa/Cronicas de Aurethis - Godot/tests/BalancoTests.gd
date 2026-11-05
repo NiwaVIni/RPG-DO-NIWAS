@@ -991,7 +991,8 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	## Medido com `tools/MedeRampaDeOfensa.gd`: a rampa satura nas duas pontas
 	## (`1 + 0,12 * clamp((nivel - 9) / 7, 0, 1)`), e os quatro Ancestrais estão
 	## no nível 20, já no teto — subir para 22 muda a ofensa em **0,0%**. Só o
-	## `Colosso_Comum`, no nível 5, atravessa a rampa inteira: +12% de ofensa e
+	## `Colosso_Comum`, ENTÃO no nível 5 (hoje 22, ficha reescrita em 03/11),
+	## atravessa a rampa inteira: +12% de ofensa e
 	## +22,6% de dano. Logo mexer nos quatro é conserto de RÓTULO E NADA MAIS, o
 	## que torna a recusa mais forte do que a razão errada dizia.
 	##

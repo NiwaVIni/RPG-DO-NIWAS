@@ -131,7 +131,7 @@ própria. A ordem abaixo é a de nível, que é a ordem em que o jogo os apresen
 
 | # | chefe | nível | o que ele cobra do jogador |
 |---:|---|---:|---|
-| 1 | Grahl, o Alfa de Névoa | 8 | fecha distância em um turno; não dá para resolver de longe |
+| 1 | Grahl, o Alfa de Névoa | 12 | fecha distância em um turno; não dá para resolver de longe |
 | 2 | Kaelor, o Contramestre | 11 | chama capangas; matar o chefe primeiro é a resposta errada |
 | 3 | Colosso Elite | 12 | a parede: só cai pela via mágica |
 | 4 | Vhorn, o Rei-Vespa | 13 | veneno em área todo turno; obriga a espalhar a formação |

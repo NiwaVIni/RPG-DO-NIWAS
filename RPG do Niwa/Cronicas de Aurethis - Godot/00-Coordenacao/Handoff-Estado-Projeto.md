@@ -112,7 +112,8 @@ Rodada do beta, 29/10/2026:
   caiu de 742,3 MB para 662,8 MB.
 - **Onze dos doze chefes soltos** foram colocados nas masmorras cuja faixa os
   aceita; sobrou o Grahl (nv 8), porque as duas primeiras regiões não têm
-  masmorra.
+  masmorra. **Isso era o estado de então:** em 03/11 ele subiu para o nível 12 e
+  foi colocado no Santuário das Raízes, e os doze estão colocados — ver o topo.
 - **As condições são catorze**, por decisão do cliente: o documento é que estava
   velho, em cinco lugares.
 - Rodando as **oito** suítes de então: **1.986 passaram, 4 falharam**. As quatro estão

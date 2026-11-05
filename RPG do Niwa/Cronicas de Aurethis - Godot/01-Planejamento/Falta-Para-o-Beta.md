@@ -83,9 +83,11 @@ antes de pintar porque três dos quatro mapas **não têm montanha pintada**, e
 isso muda a pergunta), o desenho do degrau (que decide 16 ou 17 invocações), o
 Colosso Comum da Cidadela, e um botão ou dois para o dano dos bichos.
 
-**E UMA NOVA, que nasceu hoje:** o Grahl, o Alfa de Névoa (nv 8) é o único dos
-doze chefes sem casa possível, porque as duas primeiras regiões do jogo não têm
-masmorra — ver 4.2.
+**E UMA QUE NASCEU E FECHOU NO MESMO DIA:** o Grahl, o Alfa de Névoa **era** o
+único dos doze chefes sem casa possível, porque as duas primeiras regiões do
+jogo não têm masmorra. **RESPONDIDA por você e FEITA em 03/11:** subiu para o
+nível 12 e foi colocado no Santuário das Raízes, no encontro `raizes_alfa`,
+junto do Alfa de Névoa comum — a alcateia é dele. Ver 4.2.
 
 Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
 
@@ -104,13 +106,25 @@ Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
   pergunta.
 - `[ ]` **O DESENHO DO DEGRAU** — o degrau de custo zero se desenha como a sua
   referência? A mesma resposta decide se as invocações são 16 ou 17.
-- `[x]` **O COLOSSO COMUM da Cidadela — RESPONDIDA em 03/11: subiu de nível.**
-  Era nível 5 numa região de faixa [22,24] e foi para **22**, o piso da faixa.
-  Ele atravessa a rampa de ofensa inteira, então ganhou **+12% de ofensa e
-  +22,6% de dano** — mas **vida (300) e defesa (24) continuam as de nível 5**,
-  porque o `level` não as governa. **Ele deixa de ser inofensivo sem deixar de
-  ser frágil**, e isso é o que ele passa a ser: um mini-chefe que bate e morre
-  rápido. Se não for o que você quis, o conserto é na ficha e não no rótulo.
+- `[x]` **O COLOSSO COMUM da Cidadela — RESPONDIDA em 03/11, e a FICHA foi
+  reescrita, não só o rótulo.** Era nível 5 numa região de faixa [22,24]. Você
+  leu a armadilha da proposta de só subir o nível e recusou a parede que não
+  bate: a sua reclamação era sobre **ataque**, e o nível não governa o ataque
+  base. Gravado: **nível 22, ataque 50 → 86, guarda mágica 20 → 34, vida
+  300 → 725, experiência 29 → 42**. Defesa (24), magia (30) e agilidade (13)
+  ficaram como estavam, porque curva nenhuma as pede. Ele aguenta **13 golpes**
+  e **domina** a multidão da Cidadela: vida **2,69×** a mediana e dois dos três
+  eixos de ataque e guarda. A guarda mágica subiu em vez da física porque é ela
+  que muda quantos golpes ele aguenta — a física, medida, não muda nada.
+  > **O QUE ESTA CAIXA DIZIA ATÉ 05/11 — retratado e não apagado:** que "vida
+  > (300) e defesa (24) continuam as de nível 5", e que ele seria "um mini-chefe
+  > que bate e morre rápido". **A vida é 725 e ele aguenta 13 golpes.** A frase
+  > descrevia a proposta de só subir o nível, que você recusou no mesmo dia, e
+  > ficou nesta página — marcada como respondida — afirmando que a entrega não
+  > aconteceu. A defesa 24 era a única parte verdadeira. O "+12% de ofensa"
+  > também era certo **sobre a rampa** e enganoso no lugar onde estava, porque o
+  > ataque foi de 50 a 86 e não de 12%: número certo medindo outra coisa é mais
+  > difícil de pegar que número errado, porque conferir o número não acusa.
 - `[x]` **TIRAR O SISTEMA DE BATALHA MORTO DA ÁRVORE — RESPONDIDA em 03/11:
   sai inteiro, e saiu.** Você escolheu a opção mais larga, inclusive o
   **autoload**. O executado foi **4.669 linhas em 16 arquivos de código**, e não
@@ -406,7 +420,7 @@ doze numa passada.
 
 | chefe | nv | casa proposta | por quê |
 |---|---|---|---|
-| Grahl, o Alfa de Névoa | 8 | Campina do Sol | é o primeiro chefe com nome; a faixa só aceita ele e o Porto, e o Porto é a praia inicial |
+| Grahl, o Alfa de Névoa | 8 → **12** | ~~Campina do Sol~~ → **Santuário das Raízes (FEITO em 03/11)** | era o primeiro chefe com nome, e a faixa só aceitava ele e o Porto, que é a praia inicial; em 03/11 subiu de nível e entrou no encontro `raizes_alfa` como dono da alcateia, em vez de ganhar a Campina |
 | Kaelor, o Contramestre | 11 | Observatório dos Mares (masmorra) | contramestre é gente de navio |
 | Alfa de Névoa | 12 | Santuário das Raízes (masmorra) | é a versão sem nome do Grahl; serve de escolta |
 | Colosso Elite | 12 | Castelo da Vigília Verde | colosso guardando muralha, e o castelo tem dois campos |
@@ -601,6 +615,10 @@ a ofensa". Medido ficha por ficha, para o conserto real de subir até caber em
   de rótulo": é conserto de rótulo **e nada mais**;
 - o **`Colosso_Comum` de nível 5**: atravessa a rampa inteira indo a 22, e sobe
   **+12% de ofensa e +22,6% de dano**. Esse tem consequência de jogo.
+  **Nota de 05/11:** este +12% é o efeito **da rampa** e ficou sendo lido como o
+  que o Colosso ganhou. Não é: a ficha foi reescrita no mesmo dia e o ataque foi
+  de **50 a 86**. O número está certo e mede outra coisa — ver a caixa dele em
+  2.2.
 
 **Das cinco fichas, UMA tem consequência e quatro são etiqueta.** O erro na
 razão **fortalece** a recusa nos quatro e **concentra** a única decisão de
