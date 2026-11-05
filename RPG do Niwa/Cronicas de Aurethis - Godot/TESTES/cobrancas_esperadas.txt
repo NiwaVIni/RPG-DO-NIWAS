@@ -27,8 +27,11 @@ rem   CenariosTests 726 -> 727, mais 1: CAUSA NAO ISOLADA, e fica escrito assim
 rem     em vez de explicado. A tests/CenariosTests.gd NAO mudou desde a marca
 rem     anterior, entao o mais 1 vem de DADO. Descartados por medida: a entrada
 rem     do Grahl no grupo do encontro raizes_alfa (nenhuma cobranca da suite
-rem     cita Grahl nem raizes_alfa, e a suite nao tem laco por membro de grupo)
-rem     e o export_presets.cfg (nao mudou desde a marca). Sobram duas hipoteses
+rem     cita Grahl nem raizes_alfa, e os dois lacos que percorrem membro de
+rem     grupo NAO emitem cobranca por membro: o de CenariosTests.gd:4541 cobra
+rem     uma vez por regiao de mao, e o de :4567 acumula em colocado_a_mao e
+rem     cobra depois) e o export_presets.cfg (nao mudou desde a marca, e o
+rem     mtime de 31/10 06:03 confirma por um segundo eixo). Sobram duas hipoteses
 rem     e nenhuma medida: dado que eu nao rastreei, ou o 726 da marca anterior
 rem     nunca foi o que a suite imprimiu. Sem corrida da arvore ANTIGA nao se
 rem     separa as duas, e arvore antiga nao se restaura em congelamento.
@@ -81,6 +84,17 @@ rem     da Cidadela, e o criterio de dominio usa ">=", entao passam com margem
 rem     ZERO. Fronteira contra medianas DERIVADAS de outras fichas: mexer num
 rem     bicho comum da Cidadela move a mediana e o Colosso para de dominar sem
 rem     ninguem tocar a ficha dele. Esta e a pior das duas.
+rem
+rem RETRATACAO DENTRO DESTA PROPRIA MARCA, e e a razao de uma exclusao minha:
+rem onde estava escrito que "a suite nao tem laco por membro de grupo", era
+rem FALSO. Ha dois (CenariosTests.gd:4541 e :4567, os dois sobre
+rem Escalonamento.lista_de_combate). A CONCLUSAO sobrevive - eles nao emitem
+rem cobranca por membro, entao o Grahl continua descartado como causa do mais 1
+rem -, mas a razao escrita era outra afirmacao, e ela nao foi medida. O perigo
+rem e concreto e nao de estilo: "o laco nao existe" autoriza quem vier amanha a
+rem NAO reconferir se alguem mover um _ok para dentro de um deles. "O laco
+rem existe e nao conta" obriga a reconferir. Achado pelo GIRD, no commit 2b64782c
+rem que carrega a frase falsa - a mensagem fica, a razao esta corrigida aqui.
 rem
 rem -------- o historico abaixo e de fechamentos anteriores --------
 rem
