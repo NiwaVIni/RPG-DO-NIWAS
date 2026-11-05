@@ -94,14 +94,40 @@ rem
 rem DUAS COISAS A APRENDER, e a segunda e pior que a primeira:
 rem   1. a base de um diff e onde o NUMERO foi medido, nao onde o arquivo foi
 rem      tocado por ultimo. Marca reconfirmada nao e marca remedida;
-rem   2. o f19cafa2 AFIRMA na propria mensagem "os totais nao mudaram", e essa
-rem      frase era falsa para a CenariosTests. Foi ela que fez a base parecer
-rem      segura. Reconfirmacao errada e pior que marca velha: a velha avisa
-rem      pela data, e a reconfirmacao jura que conferiu.
+rem   2. o f19cafa2 AFIRMA na propria mensagem "os totais nao mudaram: a rampa
+rem      nao acrescentou cobranca". Foi ela que fez a base parecer segura, e
+rem      reconfirmacao errada e pior que marca velha: a velha avisa pela data, e
+rem      a reconfirmacao jura que conferiu.
+rem      MAS A FRASE E UMA CONJUNCAO E AS DUAS METADES NAO CAEM JUNTAS, e isto
+rem      esta escrito porque retratar inteiro enterraria a metade que esta de pe:
+rem        "a rampa nao acrescentou cobranca" e VERDADE. O mais 1 saiu do
+rem          ccc7ca80, de 31/10 15:33, e o commit da rampa e de 03/11 14:55 -
+rem          dois dias e meio DEPOIS. A medida da rampa esta de pe e custou uma
+rem          ferramenta; quem ler "a frase da rampa era falsa" vai desconfiar da
+rem          coisa certa;
+rem        "os totais nao mudaram" e FALSO.
+rem      E O MECANISMO DO FALSO SE SEPARA POR ARITMETICA, nao por memoria. Como o
+rem      ccc7ca80 precede aquela corrida, a Cenarios IMPRIMIU 727 e o total
+rem      impresso era 2014 (727+537+384+181+37+54+22+72). A marca gravou 726 e
+rem      2013: as DUAS parcelas erradas pelo MESMO um. Erro de copia teria de
+rem      acertar o mesmo desvio em dois lugares; numero CARREGADO da marca
+rem      anterior erra os dois de graca. Entao nao foi leitura que nao chegou ao
+rem      papel: foi numero que nao foi relido. Reconfirmei sem remedir, e e por
+rem      isso que o cabecalho daquela corrida pode dizer "fotos de mtime
+rem      identicas" e ainda assim carregar um total velho - a foto prova que a
+rem      ARVORE nao mexeu, e nao que alguem leu a saida.
 rem   E a granularidade esconde: a marca foi gravada em 31/10 05:56 e a cobranca
 rem   entrou em 31/10 15:33 - MESMO DIA, nove horas e meia depois. Comparar por
 rem   DATA diz "igual"; comparar por COMMIT diz diferente. Mesmo dia e justamente
 rem   o caso em que ninguem desconfia.
+rem
+rem E UMA CAUSA ESTRUTURAL, que vale mais que a frase: o f19cafa2 juntou
+rem trabalho do GIRD com marca minha num commit so, e foi por isso que a autoria
+rem da frase falsa ficou ambigua - ele teve de confirma-la por dois marcadores
+rem internos (o paragrafo da corrida e a declaracao do congelamento, os dois
+rem meus) em vez de pela assinatura, que e a mesma para todos nesta arvore.
+rem Commit de dono unico nao e formalidade: e o que faz "quem escreveu isto?"
+rem ter resposta sem arqueologia.
 rem
 rem RETRATACAO DENTRO DESTA PROPRIA MARCA, e e a razao de uma exclusao minha:
 rem onde estava escrito que "a suite nao tem laco por membro de grupo", era
