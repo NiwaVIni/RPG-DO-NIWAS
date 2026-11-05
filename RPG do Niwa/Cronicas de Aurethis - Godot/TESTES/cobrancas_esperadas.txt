@@ -23,18 +23,16 @@ rem   ProgressionTests 384 -> 381, menos 3: a entrada BattleManager saiu do
 rem     dicionario de autoloads declarados. UMA entrada vale TRES cobrancas, e
 rem     isso se le na divisao e nao no palpite: uma linha removida, tres
 rem     cobrancas a menos;
-rem   CenariosTests 726 -> 727, mais 1: CAUSA NAO ISOLADA, e fica escrito assim
-rem     em vez de explicado. A tests/CenariosTests.gd NAO mudou desde a marca
-rem     anterior, entao o mais 1 vem de DADO. Descartados por medida: a entrada
-rem     do Grahl no grupo do encontro raizes_alfa (nenhuma cobranca da suite
-rem     cita Grahl nem raizes_alfa, e os dois lacos que percorrem membro de
-rem     grupo NAO emitem cobranca por membro: o de CenariosTests.gd:4541 cobra
-rem     uma vez por regiao de mao, e o de :4567 acumula em colocado_a_mao e
-rem     cobra depois) e o export_presets.cfg (nao mudou desde a marca, e o
-rem     mtime de 31/10 06:03 confirma por um segundo eixo). Sobram duas hipoteses
-rem     e nenhuma medida: dado que eu nao rastreei, ou o 726 da marca anterior
-rem     nunca foi o que a suite imprimiu. Sem corrida da arvore ANTIGA nao se
-rem     separa as duas, e arvore antiga nao se restaura em congelamento.
+rem   CenariosTests 726 -> 727, mais 1: CAUSA ISOLADA E NOMEADA. E a cobranca do
+rem     addon que nao executa, entrada no commit ccc7ca80 em 31/10 as 15:33:
+rem       _ok(not linha_incluir.contains("addons/ps1_shader_mixer/LICENSE")
+rem           and linha_excluir.contains("addons/ps1_shader_mixer/*"),
+rem         "o addon que nao executa esta fora do pacote, codigo E licenca juntos")
+rem     UMA cobranca entrou e ZERO sairam, contadas no diff: bate com o mais 1
+rem     sem sobra. Nada a ver com Colosso, Grahl ou ficha nenhuma - as duas
+rem     exclusoes que eu tinha feito estavam certas e as duas hipoteses que eu
+rem     deixei abertas estavam as duas ERRADAS. A causa era uma terceira que
+rem     ninguem listou. Achado pelo GIRD.
 rem
 rem A TACTICSTESTS NAO E LENTA, e isto esta aqui para a frase errada nao nascer:
 rem na primeira passada ela saiu em 124, que e o MEU timeout de 300s e nao o
@@ -84,6 +82,26 @@ rem     da Cidadela, e o criterio de dominio usa ">=", entao passam com margem
 rem     ZERO. Fronteira contra medianas DERIVADAS de outras fichas: mexer num
 rem     bicho comum da Cidadela move a mediana e o Colosso para de dominar sem
 rem     ninguem tocar a ficha dele. Esta e a pior das duas.
+rem
+rem E A MINHA PREMISSA ERA FALSA, pelo jeito mais discreto que existe: eu escrevi
+rem que "a tests/CenariosTests.gd NAO mudou desde a marca anterior", e ela mudou
+rem - 41 insercoes e 2 remocoes. O erro foi na ESCOLHA DA BASE: eu comparei
+rem contra o f19cafa2, o commit onde a marca foi RECONFIRMADA, e nao contra o
+rem 5d26f42f, onde o 726 foi MEDIDO. A cobranca entrou no ccc7ca80, entre os
+rem dois, entao a minha base de comparacao ja continha a mudanca que eu
+rem procurava e o diff saiu vazio com toda a razao.
+rem
+rem DUAS COISAS A APRENDER, e a segunda e pior que a primeira:
+rem   1. a base de um diff e onde o NUMERO foi medido, nao onde o arquivo foi
+rem      tocado por ultimo. Marca reconfirmada nao e marca remedida;
+rem   2. o f19cafa2 AFIRMA na propria mensagem "os totais nao mudaram", e essa
+rem      frase era falsa para a CenariosTests. Foi ela que fez a base parecer
+rem      segura. Reconfirmacao errada e pior que marca velha: a velha avisa
+rem      pela data, e a reconfirmacao jura que conferiu.
+rem   E a granularidade esconde: a marca foi gravada em 31/10 05:56 e a cobranca
+rem   entrou em 31/10 15:33 - MESMO DIA, nove horas e meia depois. Comparar por
+rem   DATA diz "igual"; comparar por COMMIT diz diferente. Mesmo dia e justamente
+rem   o caso em que ninguem desconfia.
 rem
 rem RETRATACAO DENTRO DESTA PROPRIA MARCA, e e a razao de uma exclusao minha:
 rem onde estava escrito que "a suite nao tem laco por membro de grupo", era
