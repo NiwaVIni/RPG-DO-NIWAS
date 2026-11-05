@@ -106,16 +106,35 @@ rem          dois dias e meio DEPOIS. A medida da rampa esta de pe e custou uma
 rem          ferramenta; quem ler "a frase da rampa era falsa" vai desconfiar da
 rem          coisa certa;
 rem        "os totais nao mudaram" e FALSO.
-rem      E O MECANISMO DO FALSO SE SEPARA POR ARITMETICA, nao por memoria. Como o
-rem      ccc7ca80 precede aquela corrida, a Cenarios IMPRIMIU 727 e o total
-rem      impresso era 2014 (727+537+384+181+37+54+22+72). A marca gravou 726 e
-rem      2013: as DUAS parcelas erradas pelo MESMO um. Erro de copia teria de
-rem      acertar o mesmo desvio em dois lugares; numero CARREGADO da marca
-rem      anterior erra os dois de graca. Entao nao foi leitura que nao chegou ao
-rem      papel: foi numero que nao foi relido. Reconfirmei sem remedir, e e por
-rem      isso que o cabecalho daquela corrida pode dizer "fotos de mtime
-rem      identicas" e ainda assim carregar um total velho - a foto prova que a
-rem      ARVORE nao mexeu, e nao que alguem leu a saida.
+rem      E O MECANISMO DO FALSO E NUMERO CARREGADO, nao leitura mal copiada. Como
+rem      o ccc7ca80 precede aquela corrida, a Cenarios IMPRIMIU 727 e o total
+rem      impresso era 2014 (727+537+384+181+37+54+22+72), contra 726 e 2013
+rem      gravados.
+rem      O DISCRIMINANTE NAO E O QUE EU ESCREVI PRIMEIRO. Eu disse que erro de
+rem      copia teria de acertar o mesmo desvio em "dois lugares independentes",
+rem      o 726 e o 2013. ELES NAO SAO INDEPENDENTES: o cabecalho e narrativo e
+rem      sai DA soma das parcelas, entao digitar 726 no lugar de 727 produz 2013
+rem      no cabecalho de graca. Consistencia interna e produzida pelas DUAS
+rem      hipoteses igualmente, e regua que nao pode discordar nao separa nada.
+rem      O QUE SEPARA, medido: o bloco das oito parcelas e IDENTICO BYTE A BYTE
+rem      entre 5d26f42f (31/10) e f19cafa2 (03/11) - mesmo md5,
+rem      4ebd6193808b3824a3e276fd52dd2a08. Para a hipotese da copia errada
+rem      valer, o desvio teria de cair EXATAMENTE sobre o valor velho e as
+rem      outras sete teriam de ser redigitadas iguais. Essa coincidencia e que e
+rem      implausivel. Numero carregado explica tudo sem coincidencia nenhuma.
+rem      Achado pelo GIRD, depois de ele conceder o mecanismo: a conclusao era
+rem      minha e a razao ao lado dela estava frouxa - a forma de hoje aparecendo
+rem      dentro do raciocinio SOBRE a forma, na quarta vez.
+rem      E O COROLARIO OPERACIONAL, que vale mais que o caso: reconciliar marca e
+rem      dar DIFF do bloco gravado contra a saida da corrida, parcela por
+rem      parcela, e a soma contra o cabecalho. BLOCO IDENTICO AO DA MARCA
+rem      ANTERIOR, depois de dias com mudanca de codigo no meio, E BANDEIRA
+rem      VERMELHA E NAO CONFIRMACAO. Foi exatamente o que apareceu aqui.
+rem      E e por isso que aquele cabecalho pode dizer "fotos de mtime identicas"
+rem      e ainda assim carregar um total velho: a foto prova que a ENTRADA nao
+rem      se mexeu durante a corrida, e nao diz nada sobre alguem ter LIDO a
+rem      saida. Duas garantias diferentes, e eu tratei a primeira como se
+rem      cobrisse a segunda. Foto de mtime nao e conferencia de transcricao.
 rem   E a granularidade esconde: a marca foi gravada em 31/10 05:56 e a cobranca
 rem   entrou em 31/10 15:33 - MESMO DIA, nove horas e meia depois. Comparar por
 rem   DATA diz "igual"; comparar por COMMIT diz diferente. Mesmo dia e justamente
