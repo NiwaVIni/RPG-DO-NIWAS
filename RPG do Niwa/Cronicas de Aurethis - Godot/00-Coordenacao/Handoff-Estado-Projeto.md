@@ -25,26 +25,31 @@ pelo Diretor, porque a sessão dele caiu. Ver a seção seguinte.
 dono ativo**: `export_presets.cfg`, `CenariosTests`, `TESTES/`, `CLAUDE.md`,
 `project.godot` e o leitor de `.pck`.
 
-### A árvore está SUJA e no MEIO de uma operação — não commite por cima
+### A árvore está LIMPA — a operação que estava no meio FECHOU em 05/11
 
-Último commit: **`f19cafa2`**. Depois dele, por decisão da cliente em 03/11:
+Último commit meu: **`c4921b74`**, e os do Diretor em cima dele. Nada
+empurrado: o branch acumula commits locais por decisão da cliente.
 
 - **a suíte de batalha morta foi removida** (`scenes/battle/`,
   `scripts/battle3d/`, `scripts/core/BattleManager.gd`, `Combatant.gd`,
-  `BattleTest.gd`, `tests/Tests.*`) — trabalho do Diretor, **inacabado**;
+  `BattleTest.gd`, `tests/Tests.*`) — trabalho do Diretor, commitado em
+  `8d7c12f8` **com os cinco `.uid` órfãos dentro**;
 - **duas fichas foram reescritas** (`Grahl_o_Alfa_de_Nevoa` e `Colosso_Comum`),
   mais a colocação do Grahl em `Vilas.gd` — trabalho do Heróis Gird, **completo
   e rodado**.
 
-> **PERIGO MEDIDO:** a remoção está **meio preparada** — **26 arquivos no
-> índice** e **cinco `.uid` apagados FORA dele** (`BattleManager.gd.uid`,
-> `BattleTest.gd.uid`, `Combatant.gd.uid`, `Tests.gd.uid`,
-> `GridLevelBars.gd.uid`). Um `git commit` simples agora **deixa no
-> repositório cinco ponteiros para scripts que não existem mais**. Por decisão
-> da cliente em 03/11, **nada foi tocado**: o índice ficou exatamente como a
-> sessão que caiu o deixou. Quem retomar: olhe
-> `git diff --cached --name-status` e `git diff --name-status` **antes** de
-> commitar.
+> **O PERIGO QUE ESTAVA AQUI FOI RESOLVIDO — e fica escrito porque passou
+> perto.** A remoção estava **meio preparada**: 26 arquivos no índice e **cinco
+> `.uid` apagados FORA dele** (`BattleManager.gd.uid`, `BattleTest.gd.uid`,
+> `Combatant.gd.uid`, `Tests.gd.uid`, `GridLevelBars.gd.uid`). Um `git commit`
+> simples teria deixado no repositório **cinco ponteiros para scripts que não
+> existem mais**. Os cinco entraram no `8d7c12f8`, conferidos um a um. A
+> varredura por NOME que o Diretor estava fazendo **nunca** os teria achado:
+> `.tscn` referencia por uid, não por nome.
+>
+> **Lição que fica:** antes de commitar operação alheia inacabada, olhe
+> `git diff --cached --name-status` **e** `git diff --name-status` — o segundo
+> é o que mostra o que ficou fora do índice.
 
 ### A marca das cobranças, medida com a árvore suja
 
@@ -71,15 +76,34 @@ Diretor.
 Lucca, 16 contra 17 invocações — e essas duas esperam a cliente olhar a folha
 de contato.
 
-### O que ficou pendente e SEM DONO
+### O que ficou pendente — SÓ UM, e é da cliente
 
-1. **Regravar a marca** em `TESTES/cobrancas_esperadas.txt` com o motivo da
-   queda.
-2. **Exportar e abrir o `.exe`** — **a única prova** de que o autoload
-   `BattleManager` removido não quebrou o arranque. Nenhuma suíte pega isso:
-   suíte roda da árvore, não do pacote.
-3. **A resposta do degrau**, depois de a cliente olhar
-   `capturas/folha_invocacoes.png` (1896×2152, as 16 criaturas × 3 poses).
+**1. Regravar a marca — FEITA** pelo Diretor em 05/11 (`2b64782c` e os
+seguintes): marca em **1.973 / 3**, com o motivo da queda escrito dentro. E a
+causa do `+1` da `CenariosTests`, que passou cinco dias como "causa não
+isolada", está nomeada: commit `ccc7ca80`, **31/10 15:33**, a cobrança que exige
+que o addon que não executa fique fora do pacote, código e licença juntos.
+
+**2. Exportar e abrir o `.exe` — FEITO em 05/11, e ABRIU.** Pacote em
+`Builds/beta-verificacao`: `.exe` 15:47:06 e `.pck` 16:04:05, **par casado**
+(`.exe` novo com `.pck` velho também abre, e provaria o contrário — foi o que
+quase aconteceu no primeiro corte). Conferido por quatro vias, e a decisiva foi
+a diferença de conjunto no índice do pacote: **14.616 → 14.588, saíram 28,
+entraram ZERO**, e os 28 são exatamente a ilha removida.
+
+> **A cliente abriu e o jogo funcionou.** Isso fecha a única pergunta que
+> nenhuma suíte alcança — suíte roda da árvore, não do pacote —: o autoload
+> `BattleManager` removido **não quebrou o arranque**. E porque "abre" prova
+> arranque e não prova caminho que ainda não rodou, foi varrido o resto: em
+> **398 arquivos vivos**, **zero referência pendurada** a `BattleManager`,
+> `Combatant`, `battle3d`, `BattleTest` ou `GridLevelBars`. O único acerto é o
+> comentário em `project.godot` que documenta a saída — com `;;`, que é a forma
+> certa ali, porque `#` apagaria o resto da seção calado.
+
+**3. A resposta do degrau** — **a única que resta**, depois de a cliente olhar
+`capturas/folha_invocacoes.png` (1896×2152, as 16 criaturas × 3 poses). A mesma
+resposta decide se as invocações são 16 ou 17, e duas das três falhas da suíte
+esperam por ela.
 
 ## Em uma respirada
 
