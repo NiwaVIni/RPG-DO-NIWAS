@@ -104,8 +104,19 @@ Nenhuma é trabalho de IA. Cada uma trava trabalho medido.
 - `[ ]` **CONDIÇÕES** — sete (como hoje), catorze (dizendo quais), ou tirar as
   quatro solitárias e ficar em dez. Duas das cinco falhas de teste são esta
   pergunta.
-- `[ ]` **O DESENHO DO DEGRAU** — o degrau de custo zero se desenha como a sua
-  referência? A mesma resposta decide se as invocações são 16 ou 17.
+- `[x]` **O DESENHO DO DEGRAU — RESPONDIDA em 05/11: fica 16, e o degrau é
+  magia sem criatura.** Você olhou a folha de contato das dezesseis e decidiu
+  que o degrau de custo zero **não chama criatura** — ele é magia de gelo em
+  área. Então o número das invocações continua **16** e quem mudou foi a
+  **cobrança**, que passou a contar só as que desenham criatura.
+  As duas vermelhas da `InvocacoesTests` fecharam com isso, e **nenhuma ficha e
+  nenhum valor de jogo mudou**: o degrau continua exatamente como estava.
+  > **Como a cobrança ficou, porque isto importa mais que o número:** ela cobra
+  > a **partição**, não uma lista de exceções — 17 no menu, 16 desenham criatura,
+  > e a sobra tem de ser o degrau **e só ele**. Perdoar o degrau pelo nome
+  > deixaria uma *segunda* habilidade sem criatura entrar amanhã sem reprovar
+  > nada. E se a criatura do degrau voltar algum dia, as duas reprovam de novo —
+  > dizendo que ela voltou, que é a pergunta certa naquele dia.
 - `[x]` **O COLOSSO COMUM da Cidadela — RESPONDIDA em 03/11, e a FICHA foi
   reescrita, não só o rótulo.** Era nível 5 numa região de faixa [22,24]. Você
   leu a armadilha da proposta de só subir o nível e recusou a parede que não

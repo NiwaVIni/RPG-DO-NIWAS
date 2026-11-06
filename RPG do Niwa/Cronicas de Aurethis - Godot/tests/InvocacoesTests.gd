@@ -169,32 +169,39 @@ func _teste_kit_do_lucca_e_so_invocacao() -> void:
 	## dele, contra um teto de 25% pela recarga 3 — e entrega 8,2% da vida de um
 	## bicho. Nada disso assusta.
 	##
-	## O que decide e isto: `Invocacoes.POR_HABILIDADE` e chaveada por id de
-	## habilidade, e `degrau_lucca` nao e chave. HOJE O DEGRAU DELE NAO DESENHA
-	## CRIATURA NENHUMA — e magia de gelo em area sem bicho. Se a criatura
-	## voltar, ele passa a ser invocacao de verdade e o numero certo e 17; se o
-	## degrau ficar sem criatura de proposito, o numero certo continua 16 e e a
-	## COBRANCA que muda, para contar so as que desenham criatura.
+## RESPONDIDA PELA CLIENTE EM 05/11/2026: FICA 16, e o degrau e magia sem
+	## criatura. Entao o numero das INVOCACOES continua 16 e quem muda e a
+	## COBRANCA, que passa a contar so as que desenham criatura.
 	##
-	## Decisao do cliente, pendente desde 25/10/2026. A reprovacao fica de pe de
-	## proposito: reprovacao que explica e pergunta, reprovacao calada e defeito
-	## pendente, e quem rodar a suite amanha nao tem como distinguir as duas
-	## sozinho. NAO conserte nenhuma das duas antes da resposta.
-	_ok(campo_cheio.habilidades_de(u).size() == 16,
-		("e com a roda inteira o menu mostra as 16 (%d) — PENDENTE: o degrau do "
-		+ "Lucca e o 17o e nao desenha criatura; o numero certo depende do "
-		+ "desenho (cliente, desde 25/10)") % campo_cheio.habilidades_de(u).size())
-	var intrusas: Array[String] = []
+	## O predicado nao foi inventado para calar o vermelho: e o
+	## `Invocacoes.tem()`, a tabela do proprio jogo, chaveada por id de
+	## habilidade. `degrau_lucca` nao e chave nela, e e exatamente isso que
+	## significa "nao desenha criatura".
+	##
+	## E A COBRANCA COBRA A PARTICAO, nao uma lista de excecoes. Fossem as 16
+	## soltas com `degrau_lucca` perdoado pelo nome, uma SEGUNDA habilidade sem
+	## criatura entraria amanha sem reprovar nada. Aqui os dois lados estao
+	## presos: 17 no menu, 16 desenham, e a sobra tem de ser o degrau e so ele.
+	## Qualquer id novo cai de um dos dois lados e grita.
+	##
+	## Se a criatura do degrau voltar algum dia, estas duas reprovam de novo — e
+	## reprovam dizendo que ela voltou, que e a pergunta certa naquele dia.
+	var desenham: Array[String] = []
+	var sem_criatura: Array[String] = []
 	for s: TacticalSkill in u.skills:
-		if not Invocacoes.tem(s.id):
-			intrusas.append(s.id)
-	_ok(u.skills.size() == 16 and intrusas.is_empty(),
-		("com a roda inteira sao as 16 invocacoes e nada mais (%d)%s%s") % [
-			u.skills.size(),
-			"" if intrusas.is_empty() else " — sobrou: " + ", ".join(intrusas),
-			"" if intrusas.is_empty() else
-				" — PENDENTE: 16 na roda contra 17 habilidades de invocacao;"
-				+ " qual numero vale depende do desenho (ver a nota acima)"])
+		if Invocacoes.tem(s.id):
+			desenham.append(s.id)
+		else:
+			sem_criatura.append(s.id)
+	_ok(campo_cheio.habilidades_de(u).size() == 17,
+		("e com a roda inteira o menu mostra 17 — as 16 invocacoes mais o degrau"
+		+ " sem criatura (%d)") % campo_cheio.habilidades_de(u).size())
+	_ok(desenham.size() == 16 and sem_criatura.size() == 1
+			and sem_criatura[0] == "degrau_lucca",
+		("desenham criatura exatamente 16 e a unica sem criatura e o degrau"
+		+ " (%d desenham; sem criatura: %s)") % [
+			desenham.size(),
+			"nenhuma" if sem_criatura.is_empty() else ", ".join(sem_criatura)])
 
 	## E a regra e so dele: os outros continuam abrindo o menu pela assinatura.
 	var outro := UnitFactory.do_personagem("Niwa", 8)
