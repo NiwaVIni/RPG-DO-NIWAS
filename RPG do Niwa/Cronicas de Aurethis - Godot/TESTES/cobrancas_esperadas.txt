@@ -6,8 +6,24 @@ rem Fechamento de 05/11/2026, arvore parada, as SETE rodadas por CENA. Eram
 rem OITO: a Tests.tscn saiu com o sistema de batalha antigo, por decisao da
 rem cliente em 03/11.
 rem
-rem 1973 cobrancas, 3 falhas. Eram 2013 e 4 em 31/10, e as duas fotos de mtime
-rem desta corrida sairam IDENTICAS.
+rem 1973 APROVADAS, 3 falhas - logo 1976 cobrancas no total. Eram 2013 e 4 em
+rem 31/10, e as duas fotos de mtime desta corrida sairam IDENTICAS.
+rem
+rem CORRIGIDO EM 06/11: esta linha dizia "1973 cobrancas, 3 falhas", e o numero
+rem nunca foi de cobrancas. Era de aprovadas, desde sempre, e o rotulo errado ja
+rem produziu um erro de conta: o GIRD somou um delta de COBRANCAS a um total de
+rem APROVADAS e previu 1.976 onde eram 1.978. Ele achou a raiz e pediu a legenda
+rem que esta logo acima das parcelas.
+rem
+rem A PROVA, por dois caminhos independentes e medidos em 06/11:
+rem   - o TESTAR.bat le "([0-9]+) passou, ([0-9]+) falhou" e compara a marca com
+rem     o PRIMEIRO grupo, que e o de aprovadas. O consumidor define o sentido.
+rem   - a BalancoTests imprimiu "181 passou, 1 falhou" contra a parcela gravada
+rem     BalancoTests=181. Se a parcela fosse o total, seria 182.
+rem
+rem E a licao, que e do GIRD e caiu sobre ele mesmo no mesmo dia: numero impresso
+rem sem dizer numero DE QUE ensina o leitor a errar, e o erro nao aparece como
+rem erro - aparece como duas pessoas discordando de uma soma.
 rem
 rem O TOTAL CAIU E ISSO E DE PROPOSITO, e esta escrito aqui porque nesta casa
 rem total que despenca e a assinatura de arquivo que nao compila levando o bloco
@@ -309,6 +325,64 @@ rem     rampa ESTAVA pendente, e o conserto obvio ESTAVA recusado - e um "ate"
 rem     inventou causalidade entre dois fatos que so compartilhavam o assunto.
 rem     Conjuncao ninguem confere, porque as duas metades resistem a leitura.
 rem
+rem RESSALVA SOBRE TODAS AS MARCAS GRAVADAS ATE 06/11/2026, inclusive esta.
+rem
+rem O SISTEMAS mediu em 06/11 que o `^|` nao e escape dentro de um
+rem `-Command "..."` do PowerShell: as aspas ja protegem a barra do cmd, o
+rem circunflexo chega literal e mata a tubulacao. Eram tres ocorrencias no
+rem TESTAR.bat, e custaram duas coisas, caladas, por semanas:
+rem
+rem   1. a linha do resumo morria, entao $v=0, e as DUAS guardas sao
+rem      "if ($v -gt 0 -and ...)". A guarda do "CAIU de X para Y: e arquivo que
+rem      NAO COMPILA e levou o bloco junto" NUNCA DISPAROU UMA VEZ.
+rem   2. `Get-Content $e | Add-Content $o` morria e o .err era apagado na mesma
+rem      linha. ERRO DE MOTOR ESCRITO EM STDERR ERA CRIADO E APAGADO sem nunca
+rem      entrar no log.
+rem
+rem O QUE ISSO **NAO** QUER DIZER: nenhum numero deste arquivo e sabidamente
+rem errado. Os totais sempre foram lidos do `findstr` de cima ("N passou, M
+rem falhou"), que funcionava, e conferidos a mao no fechamento.
+rem
+rem O QUE QUER DIZER, e e por isso que esta escrito aqui: as marcas ate hoje
+rem foram colhidas com o alarme automatico DESLIGADO e com o stderr FORA do
+rem log. O modo de falha que a guarda existe para apanhar - arquivo que nao
+rem compila levando o bloco junto - nunca foi conferido por ferramenta em
+rem nenhuma delas; foi conferido por olho. E erro de motor numa corrida antiga
+rem podia nao estar no log que sobrou dela.
+rem
+rem Em 31/10 o total caiu de 2013 para 1973 e eu CITEI aquela guarda como o
+rem aviso que me fez olhar. A guarda estava morta. O que me fez olhar foi ler
+rem o numero a mao. Fica dito porque a lembranca estava errada sobre a causa.
+rem
+rem Da proxima corrida em diante os dois funcionam, com tres controles e prova
+rem pelo avesso feitos pelo SISTEMAS.
+rem
+rem BURACO CONHECIDO, achado pelo GIRD em 06/11: NAO HA EXPECTATIVA DE FALHA
+rem AQUI. Este arquivo so guarda aprovadas, e o TESTAR.bat imprime "falhas: N"
+rem mas nunca compara esse N com coisa nenhuma. Os dois alarmes dele olham so
+rem para aprovadas - um quando caem, outro quando sobem.
+rem
+rem O QUE ISSO DEIXA PASSAR, com caso medido no mesmo dia: a CenariosTests tem
+rem marca 727, e a corrida de 06/11 com a guarda de retrato ainda torta deu
+rem 729 aprovadas e 1 FALHA NOVA. Como 729 > 727, o bat dizia "subiu" - texto
+rem tranquilizador no mesmo ecra em que nascia o vermelho. O vermelho estava na
+rem tela, no campo "falhas:", mas o unico texto que a ferramenta ESCOLHE dizer
+rem era o que acalma. Suite que ganha uma cobranca que passa E uma que reprova
+rem sai com aprovadas em alta e falha nova, e o instrumento felicita.
+rem
+rem POR QUE AINDA NAO HA LINHA "Suite_falhas=N" AQUI: porque eu nao as medi
+rem todas. Sei duas de hoje - BalancoTests 181 aprovadas / 1 falha e
+rem InvocacoesTests 56 / 0, corridas minhas em arvore NAO parada - e nao sei
+rem como as 3 falhas do fechamento de 05/11 se dividiam pelas sete suites.
+rem Escrever as outras cinco como zero seria inventar: nesta casa linha ausente
+rem se le como padrao, e um zero que eu nao medi viraria expectativa. As linhas
+rem de falha entram no PROXIMO FECHAMENTO, com as sete medidas na mesma corrida
+rem e a arvore parada, que e quando todos os numeros daqui nascem.
+rem
+rem CADA PARCELA E O NUMERO DE APROVADAS daquela suite, nao o de cobrancas.
+rem As falhas NAO entram aqui: vao no cabecalho, em "N aprovadas, M falhas".
+rem Entao suite que ganha uma cobranca que REPROVA nao mexe na parcela dela, e
+rem suite cuja falha e consertada SOBE a parcela sem ganhar cobranca nenhuma.
 CenariosTests=727
 TacticsTests=537
 ProgressionTests=381
