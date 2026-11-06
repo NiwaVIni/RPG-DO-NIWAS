@@ -19,16 +19,80 @@ pelo Diretor, porque a sessão dele caiu. Ver a seção seguinte.
 
 ## ESTADO EM 03/11/2026 — leia isto antes de qualquer coisa
 
-**AS DUAS OUTRAS SESSÕES DA EQUIPE NÃO EXISTEM MAIS.** O **SISTEMAS** caiu em
-31/10 e o **DIRETOR** caiu em 03/11, no meio de uma operação dele. Sobrou o
-**HERÓIS GIRD** (balanço). O que era deles está commitado até `f19cafa2` e **sem
-dono ativo**: `export_presets.cfg`, `CenariosTests`, `TESTES/`, `CLAUDE.md`,
-`project.godot` e o leitor de `.pck`.
+**CORRIGIDO EM 06/11: o SISTEMAS ESTÁ ATIVO.** Esta seção dizia que ele "caiu
+em 31/10" e que o que era dele estava **sem dono**. Era falso, e o defeito tem
+nome: *não respondeu desde 31/10* virou *caiu*. Silêncio não é morte — é
+silêncio, e quem escreve a diferença como se fosse a mesma coisa entrega o
+trabalho de alguém como órfão.
 
-### A árvore está LIMPA — a operação que estava no meio FECHOU em 05/11
+Ele voltou em 06/11 com a conferência junto, e não só com a palavra: 325 `_ok`
+na `CenariosTests`, a cobrança do papel, as duas réguas de codificação, o ícone
+partido em dois, `art/referencias_rostos_npcs/*` ainda no `exclude_filter` e o
+leitor de `.pck` em 8970 bytes — nada do que é dele foi reescrito na semana.
 
-Último commit meu: **`c4921b74`**, e os do Diretor em cima dele. Nada
-empurrado: o branch acumula commits locais por decisão da cliente.
+**Então o que tem dono ativo:** `export_presets.cfg`, `CenariosTests`,
+`TESTES/`, `CLAUDE.md`, `project.godot` e o leitor de `.pck` são do **SISTEMAS**.
+O **DIRETOR** caiu em 03/11, no meio de uma operação dele, e voltou; o **HERÓIS
+GIRD** (balanço) nunca parou. São três sessões, não uma.
+
+**A lição, para quem for escrever a próxima versão deste aviso:** antes de
+declarar um setor sem dono, mande um recado e espere a resposta. Custa um
+minuto, e o custo do contrário é outra pessoa assumir arquivos que já têm
+alguém cuidando — que é exatamente o acidente que este documento existe para
+evitar.
+
+### AVISO DE ÁRVORE — em 06/11 ela NÃO está limpa, e tem TRÊS donos
+
+A operação da batalha morta FECHOU em 05/11. Último commit: **`4fc593a5`**,
+às 16:31 de 05/11. Nada empurrado: o branch acumula commits locais por decisão
+da cliente.
+
+**Entre 21:13 e 23:54 de 05/11 chegou trabalho novo**, medido por `git status`
+e por mtime. Quem for rodar a marca precisa saber de quem é cada pedaço ANTES
+— a primeira versão deste aviso dizia *"o que há nela não é nosso"* e **estava
+errada**: três dos cinco são do Diretor. Atribuição declarada por ele:
+
+| arquivo modificado | dono | o que muda |
+|---|---|---|
+| `scenes/tactics/TacticsScene.gd` | Diretor | chamada no fim do `_ao_escolher_vila`, barrada em `_modo_conferencia()` |
+| `scripts/tactics/PartyLoadout.gd` | Diretor | save versão **11** e chave `campanha` |
+| `scripts/vila/VilaCena.gd` | Diretor | método novo `abrir_cena`; nenhum caminho antigo mudou |
+| `scripts/npc/CaixaDeDialogo.gd` | **não declarado** | passou a ler `art/portraits/umbraluna_hd/{npcs,viloes,herois}/` |
+| `scripts/tactics3d/SpriteFactory.gd` | **não declarado** | passou a ler `art/portraits/umbraluna_hd/herois/` |
+
+Os dois últimos são trabalho de retrato e **ninguém desta equipe os declarou**.
+O Diretor supõe Codex ou entrega da própria cliente; isso é suposição e fica
+dita como tal.
+
+> **CONFERIDO POR MIM, porque código que lê pasta ausente trunca calado:** as
+> três subpastas nomeadas existem — `npcs` **13**, `viloes` **11**, `herois`
+> **16** = **40 retratos**, que bate com os 40 exportados que o pacote da cliente
+> anuncia. E **97 `.png` com 97 `.import`**: sem o `.import` o Godot não enxerga
+> a arte, e aqui não falta nenhum.
+
+**O pacote “Umbraluna” também tem dois donos.** Do Diretor: `scripts/narrativa/`
+(Campanha, FalasDaCampanha, GatilhosDaCampanha), `tools/ConfereGatilhosDaCampanha.gd`,
+`02-Conhecimento/Campanha-Umbraluna.md` e `02-Conhecimento/Especificacao-Campo-de-Batalha.md`.
+Entrega da cliente em 05/11: os `.md` da raiz e da pasta irmã, `art/portraits/`,
+`artifacts/Umbraluna_Retratos_HD.zip`, `img/faces/` e `referencias_visuais_umbraluna/`.
+
+**E o cenário de batalha não tem código na árvore.** `TerrainBuilder.gd` tem
+mtime de 21:10 e conteúdo igual ao do commit porque o Diretor **desfez de
+propósito**: pôs um bloqueio novo, tirou a captura, e ela saiu **pior** — largo
+demais, baixo demais, musgo mais escuro que o chão, silhueta vertical perdida.
+O que sobrou daquela rodada é um DOCUMENTO, não código:
+`02-Conhecimento/Especificacao-Campo-de-Batalha.md`.
+
+> **O QUE ISSO FAZ COM A MARCA, e é a razão de este aviso existir:** qualquer
+> corrida feita agora mede **o nosso trabalho mais o de outra mão**, sem
+> separar. A previsão de **3 falhas → 1** foi feita sobre a árvore de 05/11 às
+> 16:53 e **não vale mais sem reconferir**. Marca pede árvore parada **e**
+> sabida: fotos de mtime iguais provam que a árvore não se mexeu **durante** a
+> corrida, não que se sabe o que há nela quando ela começa.
+
+**O único arquivo modificado que é nosso** é `tests/InvocacoesTests.gd`
+(05/11 16:53), com as duas cobranças da partição do degrau, verificadas por
+reversão e ainda não commitadas.
 
 - **a suíte de batalha morta foi removida** (`scenes/battle/`,
   `scripts/battle3d/`, `scripts/core/BattleManager.gd`, `Combatant.gd`,
@@ -100,10 +164,57 @@ entraram ZERO**, e os 28 são exatamente a ilha removida.
 > comentário em `project.godot` que documenta a saída — com `;;`, que é a forma
 > certa ali, porque `#` apagaria o resto da seção calado.
 
-**3. A resposta do degrau** — **a única que resta**, depois de a cliente olhar
-`capturas/folha_invocacoes.png` (1896×2152, as 16 criaturas × 3 poses). A mesma
-resposta decide se as invocações são 16 ou 17, e duas das três falhas da suíte
-esperam por ela.
+**3. A resposta do degrau — RESPONDIDA em 05/11: fica 16**, e o degrau é magia
+sem criatura. As duas vermelhas da `InvocacoesTests` foram reescritas para cobrar
+a **partição** (17 no menu, 16 desenham criatura, a sobra tem de ser `degrau_lucca`
+e só ele) em vez de perdoar um id pelo nome. Duas cobranças saíram e duas
+entraram, contado antes de gravar — o número de **cobranças** da suíte continua
+**56**. Mas o número da MARCA sobe, e eu errei isto uma vez: **a marca grava
+APROVADAS, não cobranças**. A soma das sete parcelas dá exatamente o 1.973 do
+cabeçalho, e `BalancoTests=181` contra uma corrida de “181 passou, 1 falhou”
+fecha a prova — se fosse total seria 182. Como as duas que reprovavam agora
+passam, a parcela vai de **54 para 56**: **+2 na marca** com saldo zero em
+cobranças.
+
+> **O arquivo da marca não diz o que o número conta**, e foi isso que me pegou:
+> o cabeçalho chama de “cobranças” um número que é de **aprovadas**. Quem somar
+> delta de cobrança a um total de aprovadas erra sem ver. Vale uma legenda de
+> uma linha ao lado das parcelas — pedido ao Diretor, que é o dono do arquivo.
+**Verificada por reversão em TRÊS corridas isoladas**, porque quebrar as duas
+metades juntas prova que a cobrança morde e não prova qual metade: menu 17→18,
+só o id esperado, só a contagem 16→15 — cada uma reprovou sozinha. Restauração
+por cópia de arquivo guardada fora da árvore, md5 conferido nas três voltas.
+
+### O QUE FICOU PENDENTE AGORA — e uma delas nunca esteve escrita aqui
+
+**1. O CENÁRIO DE BATALHA.** A cliente abriu o jogo em 05/11 e disse que está
+feio. **Isto não é tarefa nova:** a decisão dela de **23/09/2026** — cenário
+**pintado**, a arte é o fundo, a grade de caminhada invisível, os bonecos por
+cima — foi aplicada ao mapa-múndi e **nunca ao campo de batalha**. A pendência
+existia nas notas do Heróis Gird (*"Cidade e batalha: PENDENTES"*) e **nunca
+atravessou para esta página nem para o Registro de Decisões** — por isso ninguém
+a pegou em dois meses. O defeito é a travessia, não o esquecimento.
+
+> **A referência já existe e foi olhada:** duas das fotos de 23/09 são de
+> batalha (`20.19.04` e `20.19.22`, em `Pictures/WOLRD MAP/`). Nelas a **árvore
+> é sprite pintada achatada, não cone**; o chão é textura pintada com trilha de
+> borda orgânica, sem repetição visível; as paredes de pedra são escuras e de
+> baixo contraste e servem de **enquadramento**, formando corredor; e os bonecos
+> têm **sombra elíptica suave**, que é o único contato com o terreno.
+> **RESSALVA medida:** a nota do Heróis Gird diz **12** capturas e a pasta tem
+> **8** daquela data. Faltam quatro, provavelmente de mapa-múndi, e não se sabe
+> se foram apagadas ou se o inventário sempre esteve errado. **Não use "6 de
+> mapa-múndi" como número.**
+> **E o custo que travou o caminho pintado está medido:** a **máscara de
+> profundidade** — dizer por pixel a partir de que linha o cenário passa à
+> frente do boneco — nunca foi construída aqui. A recomendação escrita em
+> `PROPOSTA_INTERIORES_PINTADOS.md` é sala-piloto antes de decidir, e converter
+> TUDO ou nada.
+
+**2. A MARCA NÃO FOI REGRAVADA depois da resposta do degrau.** Ela ainda diz
+**3 falhas**; a previsão é **1**, e previsão não é marca. Só vale a corrida do
+Diretor com a **árvore parada** — e ver o **AVISO DE ÁRVORE no topo desta
+página**, porque hoje ela **não está** parada nem sabida.
 
 ## Em uma respirada
 

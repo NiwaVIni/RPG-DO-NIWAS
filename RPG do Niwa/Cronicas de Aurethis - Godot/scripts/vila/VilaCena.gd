@@ -96,6 +96,11 @@ var _pilha: Array[Dictionary] = []
 ## Quem monta a vila passa o do save; sem ele (teste, captura) a loja usa um
 ## começo de campanha, e comprar não salva nada.
 var progresso: ProgressoMundo = null
+
+## O estado da campanha, para os moradores mudarem de fala conforme a história
+## anda. Pode ser nulo: a vila funciona inteira sem ele, e as ferramentas de
+## captura montam a cena sem passar campanha nenhuma.
+var campanha: Campanha = null
 ## O lojista com quem se está falando: quando a conversa termina, abre o balcão.
 var _loja_pendente := {}
 ## O mesmo, para a estalagem: o balcao abre quando a conversa fecha, e nao por
@@ -1255,7 +1260,15 @@ func _falar() -> void:
 	_loja_pendente = n if n.has("loja") else {}
 	_estalagem_pendente = n if n.has("estalagem") else {}
 	hud.esconder_dica(true)
-	hud.caixa.abrir(Falas.conversa(String(n["dialogo"])))
+	## A fala de HISTÓRIA ganha da fala de sempre, quando existe uma.
+	##
+	## `FalasDaCampanha.reacao` devolve vazio para a esmagadora maioria dos
+	## moradores, e vazio aqui não é erro: é o morador não ter nada de novo a
+	## dizer. A fala cotidiana do `Falas.gd` continua a ser a dele — o pacote é
+	## explícito em não substituir o texto antigo, só acrescentar estados.
+	var dito := String(n["dialogo"])
+	var nova := FalasDaCampanha.reacao(dito, campanha)
+	hud.caixa.abrir(nova if not nova.is_empty() else Falas.conversa(dito))
 	_ancorar_fala()
 
 
@@ -1281,6 +1294,32 @@ func abrir_bau_da_frente() -> String:
 	hud.dizer("Baú aberto: %s." % ganhou)
 	progresso_mudou.emit()
 	return ganhou
+
+
+## Abre uma cena de HISTÓRIA — conversa que não sai da boca de um morador que o
+## jogador foi cutucar, e sim de um evento do roteiro (ver
+## `GatilhosDaCampanha`).
+##
+## Mora aqui, e não na `TacticsScene`, porque são três detalhes de HUD que a
+## vila conhece e quem está fora dela não: a dica de tecla tem de sair da
+## frente, a bolha tem de perder a âncora (ninguém está falando de um lugar
+## específico do mapa) e `_falando` tem de ficar nulo, senão o
+## `_ancorar_fala` do `_process` puxaria a bolha para a cabeça do último
+## morador com quem se conversou.
+##
+## Devolve `false` quando não havia nada para abrir, que é o caso de conversa
+## vazia — id trocado numa tabela chegaria aqui como lista sem caixas, e abrir
+## uma caixa de diálogo em branco é pior que não abrir.
+func abrir_cena(conversa: Array) -> bool:
+	if conversa.is_empty() or hud == null:
+		return false
+	_falando = null
+	_loja_pendente = {}
+	_estalagem_pendente = {}
+	hud.esconder_dica(true)
+	hud.caixa.ancorar(Vector2.INF)
+	hud.caixa.abrir(conversa)
+	return true
 
 
 func _fala_terminou() -> void:

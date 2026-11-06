@@ -37,6 +37,16 @@ const VERSAO_COM_ESFERAS := 9
 ## ela so nao inventa.
 const VERSAO_COM_DESGASTE := 10
 
+## Desde a versao 11 (05/11/2026) o save guarda a CAMPANHA: abertura vista,
+## capitulos fechados, missoes secundarias e o final escolhido (ver
+## `Campanha`). Entrou com o pacote Umbraluna que a cliente entregou.
+##
+## Save de versao 10 ou menor nao tem o campo, e isso NAO e erro: ele cai em
+## campanha NAO COMECADA, que e exatamente o que aquela pessoa jogou. A
+## migracao nao converte nada — ela so nao inventa que alguem viu uma abertura
+## que ainda nao existia.
+const VERSAO_COM_CAMPANHA := 11
+
 ## Para onde o loadout é lido e gravado. É `static var` e não constante para os
 ## testes poderem apontar para um arquivo descartável: uma suíte que grava no
 ## save de verdade apaga a party do jogador toda vez que roda.
@@ -183,6 +193,11 @@ static func _nivel_do_exp(quanto: int) -> int:
 ## sobrepoem — um dia um salva e o outro nao, e o jogador perde metade. Ver
 ## `ProgressoMundo`, que guarda a regra; este campo so o carrega junto.
 var mundo: ProgressoMundo = ProgressoMundo.inicial()
+
+## Onde a historia esta. Mora aqui pelo mesmo motivo que o mundo mora: dois
+## arquivos de save e como dois sistemas de progressao nascem, e um dia um
+## grava e o outro nao.
+var campanha := Campanha.new()
 
 var arsenal: Dictionary = {}
 var armas: Dictionary = {}
@@ -594,12 +609,13 @@ func salvar() -> Error:
 	for nome in redes.keys():
 		gravadas[String(nome)] = (redes[nome] as CharacterProgress).para_dicionario()
 	f.store_string(JSON.stringify({
-		"versao": VERSAO_COM_DESGASTE, "ordem": ordem, "elenco": elenco, "nivel": nivel,
+		"versao": VERSAO_COM_CAMPANHA, "ordem": ordem, "elenco": elenco, "nivel": nivel,
 		"exp_total": exp_total,
 		"redes": gravadas,
 		"arsenal": arsenal, "armas": armas, "vestes": vestes,
 		"esferas": esferas,
 		"mundo": mundo.para_dicionario(),
+		"campanha": campanha.para_dicionario(),
 	}, "  "))
 	f.close()
 	return OK
@@ -681,6 +697,12 @@ static func carregar() -> PartyLoadout:
 	## campanha do zero em vez de derrubar o carregamento: `de_dicionario` trata
 	## chave faltando, tipo errado e regiao que nao existe mais, um caso por vez.
 	l.mundo = ProgressoMundo.de_dicionario(dados.get("mundo", null))
+
+	## A campanha. Save de antes dela cai em NAO COMECADA, que e o requisito
+	## escrito no pacote: quem salvou antes de 05/11 jogou um jogo em que a
+	## Umbraluna nao existia, e abrir o save dele nao pode fingir que ele
+	## assistiu a abertura nem que recusou um final.
+	l.campanha = Campanha.de_dicionario(dados.get("campanha", null))
 
 	## As esferas da rede. Save de antes delas (versao 8 e menores) recebe as
 	## iniciais: sem esfera nenhuma, a rede daquele save nao andaria mais.

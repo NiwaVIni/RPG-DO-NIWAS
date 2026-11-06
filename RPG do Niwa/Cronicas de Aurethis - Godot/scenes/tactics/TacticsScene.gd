@@ -47,6 +47,11 @@ var prep: BattlePrepScreen = null
 var acampamento: CampScreen = null
 ## A tela de título: a raiz da navegação desde 03/10/2026.
 var titulo: TelaDeTitulo = null
+
+## O prólogo da Umbraluna. Vive aqui com as outras telas, pelo mesmo motivo que
+## o título: um segundo lugar onde telas nascem é um segundo lugar para alguém
+## esquecer de procurar.
+var abertura: TelaDeAbertura = null
 ## O menu de pausa e a tela de opções, de 29/10/2026. Ver `_montar_hud`: os dois
 ## são os ÚLTIMOS filhos de propósito.
 var pausa: MenuDePausa = null
@@ -466,6 +471,11 @@ func _montar_hud() -> void:
 	add_child(titulo)
 	titulo.comecar.connect(_ao_escolher_no_titulo)
 
+	abertura = TelaDeAbertura.new()
+	abertura.name = "Abertura"
+	add_child(abertura)
+	abertura.terminou.connect(_ao_fim_da_abertura)
+
 	prep = BattlePrepScreen.new()
 	prep.name = "Preparacao"
 	add_child(prep)
@@ -730,6 +740,15 @@ func _iniciar_batalha() -> void:
 	## `--demo-save` manda a tela mostrar o "Continuar": o menu tem três linhas
 	## ou quatro conforme exista partida salva, e as duas formas têm de ser
 	## conferidas.
+	## `--demo-tela abertura`: o prólogo da Umbraluna. Pela mesma razão do
+	## título — ele só se alcança escolhendo "Novo jogo" com a campanha não
+	## começada, e nenhuma captura chega lá sozinha. Aqui ele abre direto, sem
+	## passar pelo save: a conferência não pode marcar a abertura como vista.
+	if _demo_tela == "abertura":
+		abertura.abrir(FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA))
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
 	if _demo_tela == "titulo":
 		titulo.abrir(OS.get_cmdline_user_args().has("--demo-save"))
 		if Snapshot.pedido():
@@ -773,6 +792,43 @@ func _abrir_titulo() -> void:
 func _ao_escolher_no_titulo(continuar: bool) -> void:
 	if not continuar:
 		_loadout = PartyLoadout.sugestao()
+	## O prólogo entra ENTRE o título e o acampamento, e só na primeira vez.
+	## Quando ele toca, é ele que chama o acampamento ao terminar — senão as
+	## duas telas abririam juntas, com o acampamento vivo por baixo do preto e
+	## recebendo as teclas que o jogador acha que são da abertura.
+	if _tocar_abertura():
+		return
+	acampamento.abrir(_loadout)
+
+
+## O prólogo, se for a hora dele. Devolve `true` quando assumiu a tela.
+##
+## Toca também para quem escolheu CONTINUAR com um save antigo, e isso é de
+## propósito: save de antes de 06/11 é de um jogo em que a campanha não existia,
+## e quem jogou aquilo nunca viu a abertura. `Campanha.de_dicionario` já trata
+## esse save como campanha não começada, e aqui a consequência aparece.
+func _tocar_abertura() -> bool:
+	if abertura == null or _loadout == null or _loadout.campanha == null:
+		return false
+	if _loadout.campanha.comecou():
+		return false
+	## Mesma regra das cenas de vila: conferência não toca, a não ser com
+	## `--demo-cena`, que existe para haver captura da abertura.
+	if _modo_conferencia() 			and not OS.get_cmdline_user_args().has("--demo-cena"):
+		return false
+	return abertura.abrir(
+		FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA))
+
+
+## O prólogo acabou — por ter chegado ao fim ou por ter sido pulado. As duas
+## saídas marcam igual: quem pulou VIU a abertura e decidiu não assistir, e
+## fazê-la voltar na próxima partida seria cobrar duas vezes pela mesma decisão.
+func _ao_fim_da_abertura() -> void:
+	if _loadout != null and _loadout.campanha != null:
+		_loadout.campanha.abertura_vista = true
+		_loadout.campanha.ver_cena(FalasDaCampanha.CENA_DA_ABERTURA)
+		if not _modo_conferencia():
+			_loadout.salvar()
 	acampamento.abrir(_loadout)
 
 
@@ -3081,8 +3137,72 @@ func _ao_escolher_vila(id: String) -> void:
 	_vila.saiu.connect(_ao_sair_da_vila)
 	_vila.encontrou_inimigo.connect(_ao_encontrar_inimigo)
 	_vila.progresso = _loadout.mundo
+	_vila.campanha = _loadout.campanha
 	_vila.progresso_mudou.connect(func() -> void: _loadout.salvar())
 	_vila.montar(id, _lider_do_grupo())
+	_cena_da_campanha(id)
+
+
+## A cena de campanha devida neste lugar, se houver — o disparo das falas da
+## Umbraluna (05/11/2026).
+##
+## Fica DEPOIS do `montar` de propósito: a caixa de diálogo nasce dentro da HUD
+## da vila, no `_montar_hud`, e abrir a cena antes disso falaria com uma HUD que
+## ainda não existe. `montar` é síncrono, então aqui a bolha já está pronta.
+##
+## ## Não toca em conferência, e isso não é cautela: é prova que não se estraga
+##
+## Toda captura de vila deste projeto vale como evidência — é com elas que se
+## compara antes e depois de uma mudança de cenário. Uma bolha de diálogo
+## aberta por cima da praça mudaria TODAS as fotos novas sem mudar nada no
+## cenário, e a comparação com as fotos antigas passaria a medir a bolha.
+## `_modo_conferencia()` já cobre `Snapshot.pedido()` e os atalhos de demo.
+##
+## `--demo-cena` pede o contrário: abre a cena numa conferência, de propósito,
+## para existir uma captura DA CENA. É o único jeito de provar que a bolha
+## aparece em cima da praça certa sem alguém atravessar quatro telas à mão.
+##
+## ## Conferência NÃO GRAVA no save do jogador
+##
+## Esta é a parte que quase passou. Uma captura que marcasse a cena como vista
+## escreveria no `user://loadout.json` de verdade, e a cliente abriria o jogo
+## com a cena do capítulo I já consumida — perdida, sem erro nenhum na tela e
+## sem jeito de descobrir por quê. A regra já existe no projeto, no
+## `_gravar_partida` (algumas centenas de linhas acima): conferência não salva.
+## Aqui ela vale igual. O que GRAVA é o `_loadout.salvar()` direto, como o
+## `progresso_mudou` da vila logo acima — e não o `_gravar_partida`, que
+## recusaria o save da versão de demonstração, onde o arquivo é outro
+## (`loadout_demo.json`) e gravar é o certo.
+func _cena_da_campanha(lugar: String) -> void:
+	if _vila == null or _loadout == null or _loadout.campanha == null:
+		return
+	var conferindo := _modo_conferencia()
+	if conferindo and not OS.get_cmdline_user_args().has("--demo-cena"):
+		return
+	var campanha := _loadout.campanha
+	## O capítulo vem PRIMEIRO. Dois lugares oferecem as duas coisas — o Passo
+	## tem o capítulo I e a missão do mapa, a boca da mina tem o capítulo II e a
+	## missão da lanterna —, e é a ordem desta pergunta que resolve: a linha
+	## principal na primeira visita, a missão numa visita seguinte. Inverter
+	## faria o jogador conhecer a missão de um lugar antes de saber por que veio.
+	var cena := GatilhosDaCampanha.cena_de_chegada(lugar, campanha)
+	var missao := ""
+	if cena.is_empty():
+		missao = GatilhosDaCampanha.missao_de_chegada(lugar, campanha)
+		if missao.is_empty():
+			return
+		cena = FalasDaCampanha.cena_de_inicio(missao)
+	if not _vila.abrir_cena(FalasDaCampanha.conversa(cena)):
+		return
+	if conferindo:
+		return
+	## A marca entra DEPOIS de a bolha abrir, e não antes: marcar primeiro e
+	## falhar ao abrir perderia a cena para sempre — o save diria que o jogador
+	## viu uma conversa que nunca apareceu na tela dele.
+	campanha.ver_cena(cena)
+	if not missao.is_empty():
+		campanha.abrir_missao(missao)
+	_loadout.salvar()
 
 
 ## Bicho de masmorra encostou no grupo: a masmorra sai de cena e a batalha
