@@ -97,6 +97,20 @@ const ROTAS := {
 		"de": "TelaDeTitulo", "como": "opção “Opções” — e também pelo menu de pausa",
 		"porta": "TacticsScene._ao_abrir_opcoes_do_titulo",
 	},
+	## O prólogo da Umbraluna entra ENTRE o título e o acampamento, e só na
+	## primeira vez — quando `Campanha.comecou()` ainda é falso. Quem continua
+	## um save anterior a 06/11 também passa por aqui, porque aquele save é de
+	## um jogo em que a campanha não existia.
+	##
+	## Esta linha entrou porque a `ProgressionTests` reprovou: eu commitei a
+	## tela sem rota, e a suíte disse o nome dela em voz alta — "sem rota:
+	## TelaDeAbertura". Fica registado que a cobrança funcionou e eu é que não
+	## a tinha corrido.
+	"TelaDeAbertura": {
+		"de": "TelaDeTitulo",
+		"como": "“Novo jogo”, ou “Continuar” com a campanha ainda não começada",
+		"porta": "TacticsScene._tocar_abertura",
+	},
 }
 
 ## A raiz: a tela por onde o jogo entra.
