@@ -573,9 +573,34 @@ rem Sao SETE suites agora.
 for %%S in (TacticsTests ProgressionTests BalancoTests CenariosTests InvocacoesTests AnimacoesTests OpcoesTests) do (
   echo   ---------------- %%S ----------------
   rem COM LIMITE DE TEMPO: ver a nota logo acima do laco.
-  powershell -NoProfile -Command "$o='%TEMP%\aurethis_%%S.txt'; $e=$o+'.err'; $p=Start-Process -FilePath '%GODOT%' -ArgumentList @('--headless','--path','.','res://tests/%%S.tscn') -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -NoNewWindow; if (-not $p.WaitForExit(900000)) { try { $p.Kill(); $p.WaitForExit() } catch {}; Add-Content $o ''; Add-Content $o 'PENDUROU: passou de 15 minutos e foi encerrada. Suite nao reprova por erro de EXECUCAO: ela para no erro, nunca alcanca o quit() do fim, e a cena fica viva. A ultima linha do log e onde ela parou.' }; Get-Content $e -ErrorAction SilentlyContinue ^| Add-Content $o; Remove-Item $e -ErrorAction SilentlyContinue"
+  rem CIRCUNFLEXO ANTES DE BARRA VERTICAL NAO E ESCAPE DENTRO DE ASPAS.
+  rem As duas linhas abaixo passam um -Command entre aspas ao PowerShell. As
+  rem aspas ja protegem a barra do cmd, entao o circunflexo NAO e consumido:
+  rem ele chega literal ao PowerShell, que o le como argumento solto e mata a
+  rem tubulacao. Medido em 06/11/2026 com teste discriminante: barra nua
+  rem funciona dentro e fora do laco, circunflexo mais barra falha nos dois.
+  rem O QUE ISSO CUSTOU, calado, por semanas:
+  rem   1. o Get-Content do .err nunca foi juntado ao log, e o .err e apagado
+  rem      na mesma linha -- erro de motor em stderr sumia sem deixar rastro;
+  rem   2. a linha de resumo imprimia sempre zero, falhas menos um e marca
+  rem      zero, entao as duas guardas que comparam com a marca NUNCA
+  rem      dispararam. A do CAIU com zero falhas e a que avisa que um arquivo
+  rem      nao compila e levou o bloco inteiro junto.
+  rem Guarda que nunca disparou nao e guarda: e enfeite que da confianca.
+  rem Quem editar estas linhas: rode o teste do rotulo antes de acreditar.
+  powershell -NoProfile -Command "$o='%TEMP%\aurethis_%%S.txt'; $e=$o+'.err'; $p=Start-Process -FilePath '%GODOT%' -ArgumentList @('--headless','--path','.','res://tests/%%S.tscn') -RedirectStandardOutput $o -RedirectStandardError $e -PassThru -NoNewWindow; if (-not $p.WaitForExit(900000)) { try { $p.Kill(); $p.WaitForExit() } catch {}; Add-Content $o ''; Add-Content $o 'PENDUROU: passou de 15 minutos e foi encerrada. Suite nao reprova por erro de EXECUCAO: ela para no erro, nunca alcanca o quit() do fim, e a cena fica viva. A ultima linha do log e onde ela parou.' }; Get-Content $e -ErrorAction SilentlyContinue | Add-Content $o; Remove-Item $e -ErrorAction SilentlyContinue"
   findstr /C:"passou," /C:"FALHA" "%TEMP%\aurethis_%%S.txt"
-  powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $b='%~dp0cobrancas_esperadas.txt'; $t=(Select-String -Path $f -Pattern '([0-9]+) passou, ([0-9]+) falhou' ^| Select-Object -Last 1); if ($t) { $n=[int]$t.Matches[0].Groups[1].Value; $r=[int]$t.Matches[0].Groups[2].Value } else { $n=0; $r=-1 }; $v=0; if (Test-Path $b) { $l=(Select-String -Path $b -Pattern '^%%S=([0-9]+)$' ^| Select-Object -Last 1); if ($l) { $v=[int]$l.Matches[0].Groups[1].Value } }; Write-Host ('      cobrancas: ' + $n + '   falhas: ' + $r + '   marca: ' + $v); if ($v -gt 0 -and $n -lt $v) { Write-Host ('      ATENCAO: CAIU de ' + $v + ' para ' + $n + '. Total que cai COM ZERO FALHAS nao e teste a menos: e arquivo que NAO COMPILA e levou o bloco inteiro junto.') }; if ($v -gt 0 -and $n -gt $v) { Write-Host ('      (subiu de ' + $v + ' para ' + $n + ' - cobranca nova. A marca se atualiza no fechamento.)') }"
+  rem O ROTULO TEM DE DIZER DE QUE E O NUMERO.
+  rem O grupo 1 do padrao abaixo e o de passou, logo $n sao APROVADAS e nao
+  rem cobrancas. Ate 06/11/2026 esta linha imprimia cobrancas: N, e TRES
+  rem sessoes erraram a mesma conta no mesmo dia por causa dela -- somaram
+  rem delta de cobranca a total de aprovada. Ninguem desconfia da legenda da
+  rem propria regua, entao rotulo errado num instrumento ensina a equipe
+  rem inteira, sete vezes por corrida.
+  rem Pela mesma razao a mensagem do subiu nao afirma mais a causa: total
+  rem que sobe pode ser cobranca nova que passa OU falha consertada sem
+  rem cobranca nenhuma. A marca mede saude, nao tamanho.
+  powershell -NoProfile -Command "$f='%TEMP%\aurethis_%%S.txt'; $b='%~dp0cobrancas_esperadas.txt'; $t=(Select-String -Path $f -Pattern '([0-9]+) passou, ([0-9]+) falhou' | Select-Object -Last 1); if ($t) { $n=[int]$t.Matches[0].Groups[1].Value; $r=[int]$t.Matches[0].Groups[2].Value } else { $n=0; $r=-1 }; $v=0; if (Test-Path $b) { $l=(Select-String -Path $b -Pattern '^%%S=([0-9]+)$' | Select-Object -Last 1); if ($l) { $v=[int]$l.Matches[0].Groups[1].Value } }; Write-Host ('      aprovadas: ' + $n + '   falhas: ' + $r + '   marca: ' + $v); if ($v -gt 0 -and $n -lt $v) { Write-Host ('      ATENCAO: CAIU de ' + $v + ' para ' + $n + '. Total que cai COM ZERO FALHAS nao e teste a menos: e arquivo que NAO COMPILA e levou o bloco inteiro junto.') }; if ($v -gt 0 -and $n -gt $v) { Write-Host ('      (subiu de ' + $v + ' para ' + $n + ' - cobranca nova que PASSA, ou falha consertada sem cobranca nenhuma. A marca se atualiza no fechamento.)') }"
   echo      log completo: %TEMP%\aurethis_%%S.txt
   echo.
 )

@@ -66,6 +66,7 @@ func _ready() -> void:
 	_teste_a_rua_da_foto()
 	_teste_o_pacote_nao_leva_o_que_nao_deve()
 	_teste_todo_papel_escrito_existe()
+	_teste_todo_retrato_declarado_existe()
 	_teste_o_mapa_andado()
 	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
@@ -4506,6 +4507,8 @@ func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 	var vazias: Array[String] = []
 	var fora: Array[String] = []
 	var derivadas := 0
+	## Ficha da lista derivada sem dados: ver a nota no laco abaixo.
+	var derivadas_sem_dados: Array[String] = []
 	for r: String in regioes:
 		var lista := Povoamento.lista_de(r)
 		if lista.is_empty():
@@ -4518,12 +4521,30 @@ func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 		## faixa. Se isto reprovar, a derivação deixou de ser derivação.
 		for id: String in lista:
 			var ed := Povoamento.dados(id)
-			if ed != null and not Escalonamento.cabe(ed, r):
+			if ed == null:
+				## DESISTENCIA EM CURTO-CIRCUITO, consertada em 06/11/2026.
+				## A linha era `if ed != null and not cabe(...)`, e ficha nula
+				## nao era conferida NEM registrada: o `and` pulava o caso e a
+				## cobranca de baixo ficava verde sobre uma populacao menor.
+				## O meu censo das desistencias varreu os 57 `continue` do
+				## arquivo e NAO PODIA achar esta, porque aqui a desistencia
+				## mora num operador booleano. Achei por acidente, quando a
+				## guarda do meu script de injecao recusou uma ancora que
+				## aparecia duas vezes -- e a segunda era esta.
+				## LICAO: censo por PALAVRA-CHAVE acha uma sintaxe, nao uma
+				## classe de defeito. A classe aqui e 'o caso sai da conta sem
+				## registro', e ela se escreve de varias formas.
+				derivadas_sem_dados.append("%s em %s" % [id, r])
+			elif not Escalonamento.cabe(ed, r):
 				fora.append("%s em %s (nv %d)" % [id, r, ed.level])
 
 	_ok(vazias.is_empty(), "toda região tem de onde tirar bicho (%s)"
 		% [vazias if not vazias.is_empty() else "nenhuma vazia"])
 	_ok(derivadas >= 15, "e %d delas derivam da faixa, em vez de lista à mão" % derivadas)
+	_ok(derivadas_sem_dados.is_empty(),
+		"toda ficha da lista derivada tem dados%s" % (
+			"" if derivadas_sem_dados.is_empty()
+			else " — sem dados: " + ", ".join(derivadas_sem_dados)))
 	_ok(fora.is_empty(), "nenhuma ficha da lista derivada está fora da faixa da região (%s)"
 		% [fora if not fora.is_empty() else "nenhuma"])
 
@@ -4572,9 +4593,14 @@ func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 	var chefes := 0
 	var sem_lugar: Array[String] = []
 	var chefes_em_lugar_nenhum: Array[String] = []
+	## Ficha orfa sem dados saia da conta calada, e `chefes` e o DENOMINADOR
+	## da mensagem abaixo: subcontar o denominador melhora o placar sem
+	## melhorar nada. Contado desde 06/11/2026.
+	var sem_dados: Array[String] = []
 	for id: String in Povoamento.orfas():
 		var ed := Povoamento.dados(id)
 		if ed == null:
+			sem_dados.append(id)
 			continue
 		if Bestiario.papel_de(ed) in [Bestiario.CHEFE, Bestiario.MINI_CHEFE]:
 			chefes += 1
@@ -4622,6 +4648,8 @@ func _teste_toda_regiao_tem_de_onde_tirar_bicho() -> void:
 	_ok(sem_lugar.size() == FICHAS_SEM_LUGAR,
 		"%d fichas estão abaixo da primeira faixa do jogo e não aparecem em lugar nenhum: %s"
 			% [sem_lugar.size(), sem_lugar])
+	_ok(sem_dados.is_empty(), "toda ficha orfa tem dados%s" % (
+		"" if sem_dados.is_empty() else " — sem dados: " + ", ".join(sem_dados)))
 
 
 ## dizia duas, a constante dizia tres, e as duas conviveram porque a diferenca
@@ -4733,11 +4761,21 @@ func _teste_todo_papel_escrito_existe() -> void:
 	## este texto.
 	var tortos: Array[String] = []
 	var escritos := 0
+	## DESISTENCIA CONTADA, 06/11/2026. Os dois `continue` abaixo tiravam a
+	## ficha da conta CALADOS: arquivo que nao abre e linha de `papel` que nao
+	## parte em dois saiam da populacao, e a guarda de vacuidade so acende no
+	## ZERO. Sessenta e quatro fichas ilegiveis passariam verdes. Achado por
+	## censo dos 57 `continue` do arquivo, no mesmo dia em que uma guarda do
+	## `TESTAR.bat` se revelou morta havia semanas -- a mesma classe: linha que
+	## nao pode acender.
+	var ilegiveis: Array[String] = []
+	var linhas_tortas: Array[String] = []
 	for arquivo: String in DirAccess.get_files_at("res://data/enemies"):
 		if not arquivo.ends_with(".tres"):
 			continue
 		var f := FileAccess.open("res://data/enemies/" + arquivo, FileAccess.READ)
 		if f == null:
+			ilegiveis.append(arquivo)
 			continue
 		var aspas := char(34)
 		while not f.eof_reached():
@@ -4746,6 +4784,7 @@ func _teste_todo_papel_escrito_existe() -> void:
 				continue
 			var partes := linha.split("=", true, 1)
 			if partes.size() != 2:
+				linhas_tortas.append("%s: %s" % [arquivo.get_basename(), linha])
 				continue
 			var valor := partes[1].strip_edges().trim_prefix(aspas).trim_suffix(aspas)
 			escritos += 1
@@ -4757,9 +4796,132 @@ func _teste_todo_papel_escrito_existe() -> void:
 	## defeito errado.
 	_ok(tortos.is_empty(), "todo papel escrito existe em PAPEIS%s" % (
 		"" if tortos.is_empty() else " — tortos: " + ", ".join(tortos)))
+	_ok(ilegiveis.is_empty(), "toda ficha de bicho foi LIDA%s" % (
+		"" if ilegiveis.is_empty() else " — nao abriram: " + ", ".join(ilegiveis)))
+	_ok(linhas_tortas.is_empty(), "toda linha de papel parte em chave e valor%s" % (
+		"" if linhas_tortas.is_empty() else " — tortas: " + ", ".join(linhas_tortas)))
 	## Guarda de vacuidade: se um gerador reescrever as fichas sem a chave, a
 	## linha de cima passa por não ter o que conferir. Não duplico a cobrança dos
 	## oito papéis (`BalancoTests:192`), que já acende se um papel ficar sem
 	## representante; aqui só conto o universo, para ele não sumir calado.
 	_ok(escritos > 0,
 		"há papel escrito para conferir (%d fichas escrevem a chave)" % escritos)
+
+
+func _pasta_vazia(dir: String) -> bool:
+	## VAZIO E NAO TER NADA: nem arquivo, nem subpasta. `get_files_at`
+	## sozinho nao conta diretorio, e foi assim que `res://art/portraits/` —
+	## a pasta BASE, com os 80 retratos em duas subpastas — foi dada como
+	## vazia na primeira corrida desta cobranca, em 06/11/2026.
+	return DirAccess.get_files_at(dir).is_empty() \
+			and DirAccess.get_directories_at(dir).is_empty()
+
+
+func _teste_todo_retrato_declarado_existe() -> void:
+	print("\n[todo retrato que o codigo declara existe no disco]")
+	## ESTA COBRANCA NAO VERIFICA O CORTE DO PACOTE, e isso vem primeiro para
+	## ninguem tratar uma pela outra.
+	##
+	## 06/11/2026: a campanha Umbraluna trouxe `art/portraits/` com dois
+	## conjuntos dos MESMOS 40 retratos, 512 e 1024, conferidos nome por nome.
+	## Quatro literais em `scripts/` apontam para o conjunto HD
+	## (`SpriteFactory`, `CaixaDeDialogo` em tres pastas, `FalasDaCampanha`) e
+	## NENHUM para o de 512. Medido no importado, que e o que o pacote leva:
+	## 611 KiB de retrato HD, 488 KiB de 512 redundante e 1.254 KiB de folha de
+	## contato que nada carrega — a folha pesa mais que os dois conjuntos
+	## somados, e e por isso que o corte certo sao as folhas.
+	##
+	## ## O que esta linha cobre, e o que so o leitor de `.pck` cobre
+	##
+	## Esta cobranca roda na ARVORE DE FONTE e pega renomeacao, pasta movida,
+	## letra trocada e pasta esvaziada. Ela e CEGA ao `exclude_filter` por
+	## construcao: o filtro age na exportacao, e aqui o arquivo esta no disco de
+	## qualquer jeito. Quem verifica exclusao e `tools/LeOPacote.py` contra um
+	## `.pck` exportado, e isso precisa da vez do motor. Dois instrumentos, dois
+	## dominios. Tratar esta linha como guarda do corte seria a mesma troca de
+	## pergunta que me fez dar numero de DISCO numa frase sobre PACOTE em 06/11.
+	##
+	## ## Por que varrer o LITERAL e nao ler a constante
+	##
+	## `SpriteFactory.gd` e `CaixaDeDialogo.gd` estavam modificados por mao
+	## desconhecida quando escrevi isto. Cobranca que le constante por NOME
+	## (`PASTA_RETRATO_UMBRALUNA_HD`) fica vermelha quando alguem renomeia a
+	## constante — vermelho que nao e defeito nenhum. Varrendo o literal
+	## `res://art/portraits`, ela sobrevive a renomeacao e segue a pasta.
+	## O preco esta declarado: caminho MONTADO em tempo de execucao nao e
+	## literal, e esta linha nao o ve.
+	##
+	## ## Por que retrato que falta nao aparece sozinho
+	##
+	## Retrato ausente nao derruba o jogo: da quadro vazio na caixa de fala.
+	## Nao ha excecao, nao ha log, e a suite fica verde. E defeito que so a
+	## captura pegaria, e captura de interface e da cliente, nao nossa — razao
+	## para a guarda viver aqui.
+	var faltam: Array[String] = []
+	var vazias: Array[String] = []
+	var literais := 0
+	## Script que nao abre saia da varredura calado: o literal dele nunca era
+	## conferido e a vacuidade so acende no zero. Contado desde 06/11/2026.
+	var ilegiveis: Array[String] = []
+	var pendentes: Array[String] = ["res://scripts"]
+	while not pendentes.is_empty():
+		var pasta: String = pendentes.pop_back()
+		for sub: String in DirAccess.get_directories_at(pasta):
+			pendentes.append(pasta + "/" + sub)
+		for arquivo: String in DirAccess.get_files_at(pasta):
+			if not arquivo.ends_with(".gd"):
+				continue
+			var f := FileAccess.open(pasta + "/" + arquivo, FileAccess.READ)
+			if f == null:
+				ilegiveis.append(pasta + "/" + arquivo)
+				continue
+			var texto := f.get_as_text()
+			f.close()
+			for pedaco: String in texto.split(char(34)):
+				if not pedaco.begins_with("res://art/portraits"):
+					continue
+				literais += 1
+				if pedaco.ends_with("/"):
+					var dir := pedaco.trim_suffix("/")
+					if not DirAccess.dir_exists_absolute(dir):
+						faltam.append(pedaco)
+					elif _pasta_vazia(dir):
+						## Pasta que EXISTE e esta VAZIA da o mesmo quadro vazio
+						## que pasta ausente, e passaria calada pela linha de
+						## cima. Sem esta perna, esvaziar a pasta fica verde.
+						##
+						## 06/11/2026, DEFEITO DESTA ASSERCAO, pego em campo pelo
+						## Diretor na PRIMEIRA corrida dela: eu perguntava so
+						## `get_files_at`, e ele NAO conta diretorio. O
+						## `SpriteFactory.gd:20` declara `res://art/portraits/`, que
+						## e pasta BASE: nao tem arquivo solto, tem `umbraluna/` e
+						## `umbraluna_hd/` com os 80 PNG dentro. Resultado: a pasta
+						## MAIS CHEIA da frente de retratos entrou na lista de
+						## vazias. A cobranca acendeu, e o defeito era dela.
+						vazias.append(pedaco)
+				elif not ResourceLoader.exists(pedaco):
+					## `ResourceLoader` e nao `FileAccess`: num pacote o `.png`
+					## nao existe, existe o `.ctex` remapeado, e `file_exists`
+					## responderia FALSO sobre um retrato que carrega bem.
+					faltam.append(pedaco)
+	## A LINHA QUE NOMEIA O DEFEITO VEM PRIMEIRO, antes das guardas de contexto.
+	_ok(faltam.is_empty(), "todo retrato declarado em scripts/ existe%s" % (
+		"" if faltam.is_empty() else " - faltam: " + ", ".join(faltam)))
+	_ok(vazias.is_empty(), "nenhuma pasta de retrato declarada esta vazia%s" % (
+		"" if vazias.is_empty() else " - vazias: " + ", ".join(vazias)))
+	## Guarda de vacuidade: se os caminhos virarem montagem em tempo de
+	## execucao, as duas linhas de cima passam sobre NADA. Acende so no zero,
+	## porque exigir numero fixo reprovaria refatoracao legitima — e os
+	## literais de hoje sao justamente o que a frente narrativa esta mexendo.
+	##
+	## REGUA MENOR QUE A COISA MEDIDA, 06/11/2026: eu pre-registrei "4
+	## literais" e a cobranca contou 7. Eu havia censado com o padrao
+	## `portraits/umbraluna`, e a cobranca varre `res://art/portraits`. O meu
+	## padrao era MAIS ESTREITO que o dela, entao nao podia ver o literal da
+	## pasta BASE (`res://art/portraits/`) — que e exactamente o que fez a
+	## perna (b) disparar por engano. Censo e cobranca tem de varrer o MESMO
+	## conjunto, senao a previsao mede outra coisa que a medida.
+	_ok(ilegiveis.is_empty(), "todo script de scripts/ foi LIDO%s" % (
+		"" if ilegiveis.is_empty() else " — nao abriram: " + ", ".join(ilegiveis)))
+	_ok(literais > 0, "ha caminho de retrato declarado para conferir (%d literais)"
+		% literais)
