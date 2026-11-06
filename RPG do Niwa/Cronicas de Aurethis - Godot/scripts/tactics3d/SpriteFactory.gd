@@ -18,6 +18,7 @@ extends RefCounted
 
 const PASTA_ARTE := "res://art/units/"
 const PASTA_RETRATO := "res://art/portraits/"
+const PASTA_RETRATO_UMBRALUNA_HD := "res://art/portraits/umbraluna_hd/herois/"
 
 ## Tela do sprite de campo. Foi de 32x40 para 48x56 e agora para 64x80.
 ## O motivo do último aumento é proporção: no corpo curto que cabia em 56
@@ -612,6 +613,13 @@ static func retrato(u: TacticalUnit) -> Texture2D:
 	var chave := "r_%s_%s_%s" % [u.unit_name, u.palette_key, u.adereco]
 	if _cache.has(chave):
 		return _cache[chave]
+	## Os retratos aprovados de Umbraluna têm prioridade no status; usam a
+	## identidade dos sprites do projeto em resolução maior.
+	var retrato_hd := _procurar_png(PASTA_RETRATO_UMBRALUNA_HD,
+		_slug_retrato(u.unit_name), "")
+	if retrato_hd != null:
+		_cache[chave] = retrato_hd
+		return retrato_hd
 	## A cara vem da mesma arte que o corpo, quando ela existe. Corpo
 	## desenhado com busto gerado ao lado é o mesmo personagem em dois
 	## estilos, e o jogador nota na primeira olhada.
@@ -636,6 +644,16 @@ static func retrato(u: TacticalUnit) -> Texture2D:
 	var t := ImageTexture.create_from_image(img)
 	_cache[chave] = t
 	return t
+
+
+static func _slug_retrato(nome: String) -> String:
+	var slug := nome.strip_edges().to_lower()
+	for par: Array in [["á", "a"], ["ã", "a"], ["â", "a"], ["à", "a"],
+		["é", "e"], ["ê", "e"], ["í", "i"], ["ó", "o"], ["ô", "o"],
+		["õ", "o"], ["ú", "u"], ["ç", "c"]]:
+		slug = slug.replace(String(par[0]), String(par[1]))
+	slug = slug.replace(" ", "_").replace("-", "_")
+	return slug
 
 
 static func _procurar_png(pasta: String, nome: String, build: String) -> Texture2D:

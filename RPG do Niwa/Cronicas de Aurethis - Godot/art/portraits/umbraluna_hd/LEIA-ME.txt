@@ -1,0 +1,10 @@
+RETRATOS HD DE UMBRALUNA
+
+40 arquivos PNG transparentes 1024x1024: 16 herois, 13 NPCs e 11 viloes/entidades (incluindo o Primeiro Cartografo como silhueta).
+
+Os arquivos foram derivados dos sprites/retratos existentes. O recorte remove espaco transparente e o redimensionamento por vizinho mais proximo preserva o pixel art; nao acrescenta detalhes desenhados.
+
+Status: scripts/tactics3d/SpriteFactory.gd procura primeiro em umbraluna_hd/herois.
+Dialogos: scripts/npc/CaixaDeDialogo.gd procura por nome em NPCs, viloes e herois; uma caixa pode definir a chave "retrato" com caminho res:// explicito.
+
+Manifesto: manifest_hd.json. Originais 512x512 preservados em art/portraits/umbraluna/.

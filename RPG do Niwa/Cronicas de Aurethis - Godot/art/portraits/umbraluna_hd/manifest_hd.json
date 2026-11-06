@@ -1,0 +1,331 @@
+{
+  "source_note": "retratos derivados, sem redesenho, de sprites/portraits já existentes no projeto Godot. O Primeiro Cartógrafo é uma silhueta simbólica construída com o arquétipo encapuzado, pois não havia retrato próprio.",
+  "portraits": [
+    {
+      "type": "heroi",
+      "name": "Alan",
+      "path": "art/portraits/umbraluna/herois/alan.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/alan.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Bill",
+      "path": "art/portraits/umbraluna/herois/bill.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/bill.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Bradesko",
+      "path": "art/portraits/umbraluna/herois/bradesko.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/bradesko.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Gabideus",
+      "path": "art/portraits/umbraluna/herois/gabideus.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/gabideus.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Juka",
+      "path": "art/portraits/umbraluna/herois/juka.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/juka.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Kobbin",
+      "path": "art/portraits/umbraluna/herois/kobbin.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/kobbin.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Leo",
+      "path": "art/portraits/umbraluna/herois/leo.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/leo.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Lu",
+      "path": "art/portraits/umbraluna/herois/lu.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/lu.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Lucca",
+      "path": "art/portraits/umbraluna/herois/lucca.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/lucca.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Mirim",
+      "path": "art/portraits/umbraluna/herois/mirim.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/mirim.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "MV",
+      "path": "art/portraits/umbraluna/herois/mv.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/mv.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Niwa",
+      "path": "art/portraits/umbraluna/herois/niwa.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/niwa.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Reger",
+      "path": "art/portraits/umbraluna/herois/reger.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/reger.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Ronin",
+      "path": "art/portraits/umbraluna/herois/ronin.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/ronin.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Thauan",
+      "path": "art/portraits/umbraluna/herois/thauan.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/thauan.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "heroi",
+      "name": "Tico",
+      "path": "art/portraits/umbraluna/herois/tico.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/herois/tico.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Grahl, Alfa de Nevoa",
+      "path": "art/portraits/umbraluna/viloes/grahl_o_alfa_de_nevoa.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/grahl_o_alfa_de_nevoa.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Kaelor",
+      "path": "art/portraits/umbraluna/viloes/kaelor_o_contramestre.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/kaelor_o_contramestre.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Colosso Elite",
+      "path": "art/portraits/umbraluna/viloes/colosso_elite.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/colosso_elite.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Vhorn",
+      "path": "art/portraits/umbraluna/viloes/vhorn_o_rei_vespa.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/vhorn_o_rei_vespa.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Boca da Enseada",
+      "path": "art/portraits/umbraluna/viloes/a_boca_da_enseada.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/a_boca_da_enseada.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Mae-Esporo Antiga",
+      "path": "art/portraits/umbraluna/viloes/a_mae_esporo_antiga.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/a_mae_esporo_antiga.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Coroa Afogada",
+      "path": "art/portraits/umbraluna/viloes/a_coroa_afogada.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/a_coroa_afogada.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Cantor de Pedra",
+      "path": "art/portraits/umbraluna/viloes/o_cantor_de_pedra.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/o_cantor_de_pedra.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Colosso Ancestral",
+      "path": "art/portraits/umbraluna/viloes/colosso_ancestral.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/colosso_ancestral.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Ysbra",
+      "path": "art/portraits/umbraluna/viloes/ysbra_a_wyrm_branca.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/ysbra_a_wyrm_branca.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "vilao",
+      "name": "Primeiro Cartografo (silhueta)",
+      "path": "art/portraits/umbraluna/viloes/primeiro_cartografo_rosto_apagado.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/viloes/primeiro_cartografo_rosto_apagado.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Mestra do cais",
+      "path": "art/portraits/umbraluna/npcs/mestra_do_cais.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/mestra_do_cais.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Cartografo",
+      "path": "art/portraits/umbraluna/npcs/cartografo.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/cartografo.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Carroceira",
+      "path": "art/portraits/umbraluna/npcs/carroceira.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/carroceira.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Lanterneira",
+      "path": "art/portraits/umbraluna/npcs/lanterneira.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/lanterneira.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Mae do garoto",
+      "path": "art/portraits/umbraluna/npcs/mae_do_garoto.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/mae_do_garoto.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Garoto da carroca",
+      "path": "art/portraits/umbraluna/npcs/garoto_da_carroca.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/garoto_da_carroca.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Comandante rubra",
+      "path": "art/portraits/umbraluna/npcs/comandante_rubra.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/comandante_rubra.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Recruta rubra",
+      "path": "art/portraits/umbraluna/npcs/recruta_rubra.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/recruta_rubra.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Herborista",
+      "path": "art/portraits/umbraluna/npcs/herborista.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/herborista.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Menina do pomar",
+      "path": "art/portraits/umbraluna/npcs/menina_do_pomar.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/menina_do_pomar.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Zeladora das termas",
+      "path": "art/portraits/umbraluna/npcs/zeladora_das_termas.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/zeladora_das_termas.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Vidreiro",
+      "path": "art/portraits/umbraluna/npcs/vidreiro.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/vidreiro.png",
+      "size_hd": "1024x1024"
+    },
+    {
+      "type": "npc",
+      "name": "Polidora de lentes",
+      "path": "art/portraits/umbraluna/npcs/polidora_de_lentes.png",
+      "size": "512x512",
+      "path_hd": "art/portraits/umbraluna_hd/npcs/polidora_de_lentes.png",
+      "size_hd": "1024x1024"
+    }
+  ],
+  "contact_sheets": [
+    "art/portraits/umbraluna/previa_herois.png",
+    "art/portraits/umbraluna/previa_viloes.png",
+    "art/portraits/umbraluna/previa_npcs.png"
+  ],
+  "source_note_hd": "Retratos HD para UI: recorte da area transparente ao redor dos sprites existentes, ampliacao nearest-neighbor e composicao transparente 1024x1024. Mantem pixels, cores e identidade sem redesenhar rostos. O Primeiro Cartografo segue como silhueta simbolica por nao haver sprite proprio."
+}

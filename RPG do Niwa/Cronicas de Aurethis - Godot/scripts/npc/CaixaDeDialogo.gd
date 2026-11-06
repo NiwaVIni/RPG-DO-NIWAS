@@ -74,7 +74,27 @@ var _cheia := false
 var _nome: Label
 var _texto: RichTextLabel
 var _mais: Label
+var _retrato_dialogo: TextureRect
 var _piscar := 0.0
+
+const PASTAS_RETRATO_DIALOGO := [
+	"res://art/portraits/umbraluna_hd/npcs/",
+	"res://art/portraits/umbraluna_hd/viloes/",
+	"res://art/portraits/umbraluna_hd/herois/",
+]
+const ALIASES_RETRATO_DIALOGO := {
+	"grahl": "grahl_o_alfa_de_nevoa",
+	"grahl_alfa_de_nevoa": "grahl_o_alfa_de_nevoa",
+	"kaelor": "kaelor_o_contramestre",
+	"vhorn": "vhorn_o_rei_vespa",
+	"boca_da_enseada": "a_boca_da_enseada",
+	"mae_esporo_antiga": "a_mae_esporo_antiga",
+	"coroa_afogada": "a_coroa_afogada",
+	"cantor_de_pedra": "o_cantor_de_pedra",
+	"ysbra": "ysbra_a_wyrm_branca",
+	"primeiro_cartografo": "primeiro_cartografo_rosto_apagado",
+	"primeiro_cartografo_silhueta": "primeiro_cartografo_rosto_apagado",
+}
 
 ## O ponto da tela em que a fala nasce — a cabeca de quem fala. `Vector2.INF`
 ## quer dizer "sem ancora", e ai a caixa volta a ser a faixa do rodape. Esse
@@ -168,6 +188,14 @@ func _montar() -> void:
 	_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_texto.add_theme_font_size_override("normal_font_size", 18)
 	_texto.add_theme_color_override("default_color", TelaEstilo.TEXTO)
+	_retrato_dialogo = TextureRect.new()
+	_retrato_dialogo.custom_minimum_size = Vector2(88.0, 88.0)
+	_retrato_dialogo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_retrato_dialogo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_retrato_dialogo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_retrato_dialogo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_retrato_dialogo.visible = false
+	dentro.add_child(_retrato_dialogo)
 	dentro.add_child(_texto)
 
 	## O indicador vive na coluna da direita, alinhado embaixo: é onde o olho
@@ -334,6 +362,9 @@ func fechar() -> void:
 func _montar_caixa() -> void:
 	var caixa: Dictionary = _conversa[_qual]
 	_nome.text = String(caixa.get("quem", ""))
+	_retrato_dialogo.texture = _resolver_retrato_dialogo(
+		String(caixa.get("retrato", "")), _nome.text)
+	_retrato_dialogo.visible = _retrato_dialogo.texture != null
 	var bruto := String(caixa.get("texto", ""))
 	_pedacos = Dialogo.pedacos(bruto)
 	_pedaco = 0
@@ -345,6 +376,34 @@ func _montar_caixa() -> void:
 	## comentário do `RichTextLabel` acima: é o que impede a caixa de tremer.
 	_texto.text = Dialogo.limpo(bruto)
 	_texto.visible_characters = 0
+
+
+func _resolver_retrato_dialogo(caminho_explicito: String, quem: String) -> Texture2D:
+	if not caminho_explicito.is_empty() and ResourceLoader.exists(caminho_explicito):
+		return load(caminho_explicito) as Texture2D
+	var nome := _slug_retrato_dialogo(quem)
+	var original := nome
+	if ALIASES_RETRATO_DIALOGO.has(nome):
+		nome = String(ALIASES_RETRATO_DIALOGO[nome])
+	for pasta: String in PASTAS_RETRATO_DIALOGO:
+		var caminho := pasta + nome + ".png"
+		if ResourceLoader.exists(caminho):
+			return load(caminho) as Texture2D
+		if original != nome:
+			caminho = pasta + original + ".png"
+			if ResourceLoader.exists(caminho):
+				return load(caminho) as Texture2D
+	return null
+
+
+func _slug_retrato_dialogo(nome: String) -> String:
+	var slug := nome.strip_edges().to_lower()
+	for par: Array in [["á", "a"], ["ã", "a"], ["â", "a"], ["à", "a"],
+		["é", "e"], ["ê", "e"], ["í", "i"], ["ó", "o"], ["ô", "o"],
+		["õ", "o"], ["ú", "u"], ["ç", "c"]]:
+		slug = slug.replace(String(par[0]), String(par[1]))
+	return slug.replace(",", "").replace("(", "").replace(")", "") \
+		.replace(" ", "_").replace("-", "_")
 
 
 ## Mostra tudo de uma vez. Pular a animação pula as pausas junto — uma pausa
