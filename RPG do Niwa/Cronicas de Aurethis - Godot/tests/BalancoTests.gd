@@ -353,9 +353,13 @@ func _teste_faixa_de_cada_papel() -> void:
 func _teste_promessa_do_tanque() -> void:
 	print("\n[tanque: %s]" % Bestiario.PROMESSAS[Bestiario.TANQUE])
 	var fracos: Array[String] = []
+	## QUEM SAI DA CONTA TEM DE DEIXAR NOME: sem esta lista o caso saia
+	## calado e a cobranca abaixo ficava VERDE sobre menos sujeitos.
+	var sem_leva: Array[String] = []
 	for ed: EnemyData in _do_papel(Bestiario.TANQUE):
 		var comum := _comum_da_leva(ed)
 		if comum == null:
+			sem_leva.append(ed.enemy_name)
 			continue
 		var meu := Bestiario.golpes_para_cair(ed)
 		var dele := Bestiario.golpes_para_cair(comum)
@@ -364,20 +368,32 @@ func _teste_promessa_do_tanque() -> void:
 				ed.enemy_name, meu, dele, comum.enemy_name])
 	_ok(fracos.is_empty(), "todo tanque aguenta o dobro do comum da leva%s" % (
 		"" if fracos.is_empty() else " — " + ", ".join(fracos)))
+	_ok(sem_leva.is_empty(),
+		"e nenhum tanque ficou sem comum da leva para comparar%s" % (
+			"" if sem_leva.is_empty() else " - %d sairam da conta calados: %s"
+				% [sem_leva.size(), ", ".join(sem_leva)]))
 
 
 func _teste_promessa_do_rapido() -> void:
 	print("\n[rápido: %s]" % Bestiario.PROMESSAS[Bestiario.RAPIDO])
 	var lentos: Array[String] = []
+	## QUEM SAI DA CONTA TEM DE DEIXAR NOME: sem esta lista o caso saia
+	## calado e a cobranca abaixo ficava VERDE sobre menos sujeitos.
+	var sem_leva_rapido: Array[String] = []
 	for ed: EnemyData in _do_papel(Bestiario.RAPIDO):
 		var comum := _comum_da_leva(ed)
 		if comum == null:
+			sem_leva_rapido.append(ed.enemy_name)
 			continue
 		if ed.agi <= comum.agi:
 			lentos.append("%s (%d) não passa de %s (%d)" % [
 				ed.enemy_name, int(ed.agi), comum.enemy_name, int(comum.agi)])
 	_ok(lentos.is_empty(), "todo rápido é mais ágil que o comum da leva%s" % (
 		"" if lentos.is_empty() else " — " + ", ".join(lentos)))
+	_ok(sem_leva_rapido.is_empty(),
+		"e nenhum rapido ficou sem comum da leva para comparar%s" % (
+			"" if sem_leva_rapido.is_empty() else " - %d sairam calados: %s"
+				% [sem_leva_rapido.size(), ", ".join(sem_leva_rapido)]))
 
 
 func _teste_promessa_do_magico() -> void:
@@ -854,6 +870,7 @@ func _teste_a_regua_mede_a_lista_de_combate() -> void:
 
 	## --- O MECANISMO, que sobrevive ao conserto das colocações ---
 	var erradas: Array[String] = []
+	var ilegiveis_grupo: Array[String] = []
 	var com_escolta := 0
 	for lugar: String in Vilas.VILAS:
 		for b: Variant in Vilas.bichos(lugar):
@@ -902,7 +919,12 @@ func _teste_a_regua_mede_a_lista_de_combate() -> void:
 					membros.append(String(nome))
 			for id: String in membros:
 				var ed := load(PASTA + "%s.tres" % id) as EnemyData
-				if ed == null or Escalonamento.cabe(ed, regiao):
+				## NULO e "NAO SEI"; `cabe` e "ESTA CERTO". Juntas num `or`, a ficha
+				## ilegivel herdava o veredito favoravel e saia COMO SE TIVESSE PASSADO.
+				if ed == null:
+					ilegiveis_grupo.append(id)
+					continue
+				if Escalonamento.cabe(ed, regiao):
 					continue
 				esperado2 += 1
 				if id == lider:
@@ -923,6 +945,10 @@ func _teste_a_regua_mede_a_lista_de_combate() -> void:
 	_ok(divergem.is_empty(),
 		"toda colocação fora da faixa é vista, nas %d do mundo%s" % [
 			medidos, "" if divergem.is_empty() else " — " + "; ".join(divergem)])
+	_ok(ilegiveis_grupo.is_empty(),
+		"e nenhuma ficha de grupo ficou ilegivel%s" % (
+			"" if ilegiveis_grupo.is_empty() else " - %d: %s"
+				% [ilegiveis_grupo.size(), ", ".join(ilegiveis_grupo)]))
 	_ok(sem_dizer_quem.is_empty(),
 		"e o escolta fora da faixa aparece dizendo quem ele escolta%s" % (
 			"" if sem_dizer_quem.is_empty() else " — mudos: " + ", ".join(sem_dizer_quem)))
@@ -949,6 +975,7 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	print("
 [toda masmorra é povoada dentro da faixa da região]")
 	var fora: Array[String] = []
+	var ilegiveis_colocacao: Array[String] = []
 	var medidos := 0
 	var lugares := 0
 	for lugar: String in Vilas.VILAS:
@@ -967,6 +994,7 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 			for nome: Variant in e.get("grupo", [lider]):
 				var ed := load(PASTA + "%s.tres" % String(nome)) as EnemyData
 				if ed == null:
+					ilegiveis_colocacao.append(String(nome))
 					continue
 				medidos += 1
 				if not Escalonamento.cabe(ed, regiao):
@@ -1067,6 +1095,10 @@ func _teste_toda_masmorra_e_povoada_na_faixa() -> void:
 	_ok(medidos >= 30 and lugares >= 5,
 		"e mediu as cinco masmorras de verdade (%d colocações, %d lugares)" % [
 			medidos, lugares])
+	_ok(ilegiveis_colocacao.is_empty(),
+		"e nenhuma colocacao ficou ilegivel%s" % (
+			"" if ilegiveis_colocacao.is_empty() else " - %d: %s"
+				% [ilegiveis_colocacao.size(), ", ".join(ilegiveis_colocacao)]))
 
 
 ## TODA REGIÃO DECLARADA TEM DE ONDE SORTEAR BICHO.
@@ -2025,12 +2057,14 @@ func _teste_o_debuff_sobrevive_a_imunidade() -> void:
 func _teste_todo_papel_tem_habilidade_declarada() -> void:
 	var papeis := {}
 	var sem_kit: Array[String] = []
+	var fichas_ilegiveis: Array[String] = []
 	var fichas := 0
 	for arquivo: String in DirAccess.get_files_at("res://data/enemies"):
 		if not arquivo.ends_with(".tres"):
 			continue
 		var ed := load("res://data/enemies/%s" % arquivo) as EnemyData
 		if ed == null:
+			fichas_ilegiveis.append(arquivo)
 			continue
 		fichas += 1
 		var p := Bestiario.papel_de(ed)
@@ -2076,6 +2110,10 @@ func _teste_todo_papel_tem_habilidade_declarada() -> void:
 	## string vazia fariam as duas passarem sem conferir nada.
 	_ok(papeis.size() >= 5 and fichas >= 40,
 		"e conferiu de verdade (%d fichas, %d papéis distintos)" % [fichas, papeis.size()])
+	_ok(fichas_ilegiveis.is_empty(),
+		"e nenhuma ficha de bicho ficou ilegivel%s" % (
+			"" if fichas_ilegiveis.is_empty() else " - %d: %s"
+				% [fichas_ilegiveis.size(), ", ".join(fichas_ilegiveis)]))
 
 
 ## Nenhum arquivo de texto da árvore tem texto quebrado por encoding.
@@ -2140,12 +2178,14 @@ func _teste_nenhum_arquivo_da_arvore_tem_texto_quebrado() -> void:
 	const MARCA_DE_CITACAO := "TEXTO-QUEBRADO-CITADO"
 	var abridores := [0xC3, 0xC2, 0xE2]
 	var quebrados: Array[String] = []
+	var recusaram: Array[String] = []
 	var arquivos := 0
 	var linhas_lidas := 0
 	for caminho: String in _varrer_texto("res://"):
 		arquivos += 1
 		var f := FileAccess.open(caminho, FileAccess.READ)
 		if f == null:
+			recusaram.append(caminho)
 			continue
 		var n := 0
 		while not f.eof_reached():
@@ -2193,6 +2233,7 @@ func _teste_nenhum_arquivo_da_arvore_tem_texto_quebrado() -> void:
 	for caminho: String in _varrer_texto("res://"):
 		var f := FileAccess.open(caminho, FileAccess.READ)
 		if f == null:
+			recusaram.append(caminho)
 			continue
 		var tres := f.get_buffer(3)
 		f.close()
@@ -2201,6 +2242,16 @@ func _teste_nenhum_arquivo_da_arvore_tem_texto_quebrado() -> void:
 	_ok(com_bom.is_empty(), "e nenhum deles começa com BOM%s" % [
 		"" if com_bom.is_empty() else " — %d: %s" % [
 			com_bom.size(), ", ".join(PackedStringArray(com_bom.slice(0, 4)))]])
+
+	## ESTA COBRANCA MORA DEPOIS DOS DOIS LACOS DE PROPOSITO: o contador
+	## `recusaram` e enchido por AMBOS, e com ela antes do segundo laco o
+	## segundo sitio nunca contava. Descoberto por reversao isolada — o
+	## plantio so no primeiro sitio acendia, o plantio so no segundo dava
+	## VERDE. Juntos teriam acendido e a metade morta passava despercebida.
+	_ok(recusaram.is_empty(),
+		"e nenhum arquivo de texto recusou abrir%s" % (
+			"" if recusaram.is_empty() else " - %d: %s"
+				% [recusaram.size(), ", ".join(recusaram.slice(0, 4))]))
 
 
 ## Todo arquivo de TEXTO debaixo de uma pasta, recursivo. As extensões são
