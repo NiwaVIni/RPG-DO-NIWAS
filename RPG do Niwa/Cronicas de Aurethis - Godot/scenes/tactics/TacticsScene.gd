@@ -689,6 +689,19 @@ func _iniciar_batalha() -> void:
 		## O giro vem DEPOIS da porta: atravessar uma porta remonta o lugar
 		## inteiro, camera incluida, entao um giro pedido antes era desfeito no
 		## caminho — e a captura saia na quina inicial fingindo ser a segunda.
+		## `--demo-escolha <missao>`: abre a tela de escolha de uma missao para
+		## haver captura dela. So em conferencia, e NAO mexe no save - a missao
+		## e aberta num estado de campanha de mentira, montado aqui.
+		var qual_escolha := Snapshot.arg("--demo-escolha", "")
+		if qual_escolha != "" and _vila != null:
+			var finta := Campanha.new()
+			finta.abertura_vista = true
+			finta.abrir_missao(qual_escolha)
+			_vila.campanha = finta
+			_vila._missao_em_escolha = qual_escolha
+			_vila.hud.escolha.abrir(
+				FalasDaCampanha.pergunta_da_missao(qual_escolha),
+				FalasDaCampanha.opcoes_da_missao(qual_escolha))
 		var giros_vila := int(Snapshot.arg("--girar", "0"))
 		if giros_vila != 0 and _vila != null and _vila.cam != null:
 			_vila.cam.girar_conferencia(TacticsCamera.PASSO_GIRO * float(giros_vila))

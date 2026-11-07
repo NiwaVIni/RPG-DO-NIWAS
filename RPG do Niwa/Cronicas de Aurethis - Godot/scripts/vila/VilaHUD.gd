@@ -16,6 +16,8 @@ var caixa: CaixaDeDialogo = null
 var loja: LojaPainel = null
 ## O balcao da estalagem. Irmao do da loja: mesma moldura, mesma tecla de sair.
 var estalagem: EstalagemPainel = null
+## A tela de duas opcoes das missoes secundarias (07/11/2026).
+var escolha: EscolhaPainel = null
 
 var _titulo: Label
 var _dica: Label
@@ -105,6 +107,14 @@ func _montar() -> void:
 	estalagem = EstalagemPainel.new()
 	estalagem.name = "Estalagem"
 	raiz.add_child(estalagem)
+
+	## A escolha das missoes da campanha entra DEPOIS dos outros dois paineis e
+	## ANTES da caixa de fala: ela cobre a loja e a estalagem (nunca estao
+	## abertas ao mesmo tempo, mas a ordem de desenho nao pode depender disso) e
+	## fica por baixo da bolha, que e quem fala por ultimo.
+	escolha = EscolhaPainel.new()
+	escolha.name = "Escolha"
+	raiz.add_child(escolha)
 
 
 func nomear(texto: String) -> void:

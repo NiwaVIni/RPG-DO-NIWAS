@@ -294,5 +294,58 @@ func _init() -> void:
 		if not FalasDaCampanha.reacao(String(dito3), null).is_empty():
 			print("REAGIU SEM CAMPANHA: ", dito3); erros += 1
 
+	## --- O laco inteiro de uma missao, que e o que a demo mostra ---
+
+	## 19. Toda missao tem dono que existe, pergunta e DUAS opcoes cujos ids
+	##     batem com os do save. Id de opcao que nao bate deixaria o painel
+	##     mostrar a escolha e a `fechar_missao` recusa-la depois - escolha que
+	##     o jogador faz e o jogo ignora.
+	for mqz: Variant in Campanha.MISSOES:
+		var mz := String(mqz)
+		var dono := String(GatilhosDaCampanha.DONO_DA_MISSAO.get(mz, ""))
+		var tem_dono := false
+		for lugar2: Variant in Vilas.VILAS.keys():
+			if not Vilas.npc_por_id(String(lugar2), dono).is_empty():
+				tem_dono = true
+				break
+		if not tem_dono:
+			print("DONO DE MISSAO NAO EXISTE: ", mz, " -> ", dono); erros += 1
+		if FalasDaCampanha.pergunta_da_missao(mz).is_empty():
+			print("MISSAO SEM PERGUNTA: ", mz); erros += 1
+		var ops := FalasDaCampanha.opcoes_da_missao(mz)
+		if ops.size() != 2:
+			print("MISSAO SEM DUAS OPCOES NA TELA: ", mz); erros += 1
+			continue
+		for o: Variant in ops:
+			var oid := String((o as Dictionary)["id"])
+			if not (Campanha.ESCOLHAS_DA_MISSAO[mz] as Array).has(oid):
+				print("OPCAO QUE O SAVE NAO ACEITA: ", mz, " / ", oid); erros += 1
+			if String((o as Dictionary)["texto"]).is_empty():
+				print("OPCAO SEM TEXTO: ", mz, " / ", oid); erros += 1
+
+	## 20. O LACO COMPLETO da sq03, degrau a degrau. E o caminho que a demo
+	##     percorre, e cada degrau so pode acontecer depois do anterior.
+	var c4 := Campanha.new()
+	var dono3 := String(GatilhosDaCampanha.DONO_DA_MISSAO["sq03_pomar"])
+	if GatilhosDaCampanha.missao_a_fechar(dono3, c4) != "":
+		print("OFERECEU FECHAR MISSAO QUE NINGUEM ENCONTROU"); erros += 1
+	c4.abrir_missao("sq03_pomar")
+	if GatilhosDaCampanha.missao_a_fechar(dono3, c4) != "sq03_pomar":
+		print("A MISSAO ABERTA NAO APARECE PARA FECHAR"); erros += 1
+	if not c4.fechar_missao("sq03_pomar", "plantar"):
+		print("NAO FECHOU"); erros += 1
+	if GatilhosDaCampanha.missao_a_fechar(dono3, c4) != "":
+		print("OFERECEU FECHAR DE NOVO DEPOIS DE FECHADA"); erros += 1
+	var fim3 := FalasDaCampanha.cena_de_fim("sq03_pomar", "plantar")
+	print("sq03 fechada em plantar -> conclusao: ", fim3)
+	if fim3 != "sq03_pomar_fim_plantar":
+		erros += 1
+	## E a reacao do Herborista, que esperava a missao, acende agora.
+	c4.ver_cena(fim3)
+	if FalasDaCampanha.reacao("pomar_alto_2", c4).is_empty():
+		print("A REACAO DO HERBORISTA NAO ACENDEU COM A MISSAO FECHADA"); erros += 1
+	else:
+		print("e a reacao do morador acende: ok")
+
 	print("ERROS: ", erros)
 	quit(1 if erros > 0 else 0)

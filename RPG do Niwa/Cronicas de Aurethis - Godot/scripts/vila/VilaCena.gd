@@ -101,6 +101,9 @@ var progresso: ProgressoMundo = null
 ## anda. Pode ser nulo: a vila funciona inteira sem ele, e as ferramentas de
 ## captura montam a cena sem passar campanha nenhuma.
 var campanha: Campanha = null
+
+## A missão cuja escolha está na tela agora, ou vazio.
+var _missao_em_escolha := ""
 ## O lojista com quem se está falando: quando a conversa termina, abre o balcão.
 var _loja_pendente := {}
 ## O mesmo, para a estalagem: o balcao abre quando a conversa fecha, e nao por
@@ -534,6 +537,8 @@ func _montar_hud() -> void:
 	hud.loja.fechou.connect(_loja_fechou)
 	hud.loja.comprou.connect(func(_item: String) -> void: progresso_mudou.emit())
 	hud.estalagem.fechou.connect(_loja_fechou)
+	hud.escolha.escolheu.connect(_escolheu_na_missao)
+	hud.escolha.fechou.connect(_loja_fechou)
 	hud.estalagem.descansou.connect(func(_gasto: int) -> void: progresso_mudou.emit())
 
 
@@ -610,7 +615,7 @@ func _process(delta: float) -> void:
 	if hud.caixa.aberta():
 		_ancorar_fala()
 		return
-	if hud.loja.aberta() or hud.estalagem.aberta():
+	if hud.loja.aberta() or hud.estalagem.aberta() or hud.escolha.aberta():
 		return
 
 	var passo := Vector2i.ZERO
@@ -636,6 +641,10 @@ func _tecla(e: InputEventKey) -> void:
 		return
 	if hud.estalagem.aberta():
 		hud.estalagem.tecla(e.keycode)
+		get_viewport().set_input_as_handled()
+		return
+	if hud.escolha.aberta():
+		hud.escolha.tecla(e.keycode)
 		get_viewport().set_input_as_handled()
 		return
 	## Enquanto alguém fala, o teclado inteiro pertence à caixa. Deixar o grupo
@@ -840,7 +849,7 @@ func _passear(delta: float) -> void:
 ## quem anda ao acaso e facil demais; com perseguicao, ele escolhe entre passar
 ## pelo corredor curto e brigar, ou dar a volta.
 func _rondar(delta: float) -> void:
-	if _ronda.is_empty() or _encontro or hud.caixa.aberta() or hud.loja.aberta() or hud.estalagem.aberta():
+	if _ronda.is_empty() or _encontro or hud.caixa.aberta() or hud.loja.aberta() 			or hud.estalagem.aberta() or hud.escolha.aberta():
 		return
 	for chave: String in _ronda:
 		var sp: UnitSprite3D = _bichos.get(chave)
@@ -1267,6 +1276,16 @@ func _falar() -> void:
 	## dizer. A fala cotidiana do `Falas.gd` continua a ser a dele — o pacote é
 	## explícito em não substituir o texto antigo, só acrescentar estados.
 	var dito := String(n["dialogo"])
+	## MISSÃO ABERTA COM ESTE MORADOR VEM PRIMEIRO, antes da fala reativa e
+	## antes da fala de sempre: quem tem uma decisão pendente com o jogador não
+	## comenta o tempo. Se ele cancelar com Esc, a missão continua aberta e a
+	## próxima conversa volta a oferecer.
+	var pendente := GatilhosDaCampanha.missao_a_fechar(dito, campanha)
+	if not pendente.is_empty():
+		_missao_em_escolha = pendente
+		hud.escolha.abrir(FalasDaCampanha.pergunta_da_missao(pendente),
+			FalasDaCampanha.opcoes_da_missao(pendente))
+		return
 	var nova := FalasDaCampanha.reacao(dito, campanha)
 	hud.caixa.abrir(nova if not nova.is_empty() else Falas.conversa(dito))
 	_ancorar_fala()
@@ -1320,6 +1339,31 @@ func abrir_cena(conversa: Array) -> bool:
 	hud.caixa.ancorar(Vector2.INF)
 	hud.caixa.abrir(conversa)
 	return true
+
+
+## O jogador escolheu uma das duas saídas da missão.
+##
+## Fecha a missão no estado e TOCA A CONCLUSÃO. Quando a missão não tem fala de
+## conclusão — só a `sq05_carta`, cuja consequência o pacote põe no epílogo —,
+## o jogo narra a decisão numa linha, como já faz com o baú. Fechar em silêncio
+## deixaria o jogador sem saber se a escolha foi registada.
+func _escolheu_na_missao(opcao: String) -> void:
+	var missao := _missao_em_escolha
+	_missao_em_escolha = ""
+	if campanha == null or missao.is_empty():
+		return
+	if not campanha.fechar_missao(missao, opcao):
+		push_warning("missao \"%s\" recusou a escolha \"%s\"." % [missao, opcao])
+		_atualizar_dica()
+		return
+	progresso_mudou.emit()
+	var cena := FalasDaCampanha.cena_de_fim(missao, opcao)
+	if cena.is_empty():
+		hud.dizer("Decidido.")
+		_atualizar_dica()
+		return
+	campanha.ver_cena(cena)
+	abrir_cena(FalasDaCampanha.conversa(cena))
 
 
 func _fala_terminou() -> void:

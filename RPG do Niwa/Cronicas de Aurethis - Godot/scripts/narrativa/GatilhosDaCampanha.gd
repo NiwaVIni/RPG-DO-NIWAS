@@ -138,6 +138,45 @@ static func missao_de_chegada(lugar: String, campanha: Campanha) -> String:
 	return missao
 
 
+## Missão -> o morador com quem ela se FECHA (id do diálogo dele em `Vilas`).
+##
+## Não é sempre quem a abre, e não é sempre no mesmo lugar. A `sq05_carta`
+## começa no Porto das Velas, pela boca da Mestra do cais, e fecha com o
+## **Recruta**, na Sentinela Rubra — o pacote escreve "Porto das Velas /
+## Sentinela Rubra" justamente porque ela atravessa os dois. As outras quatro
+## fecham com quem as abriu.
+##
+## Os cinco ids foram conferidos contra `Vilas.VILAS` — o contêiner inteiro, e
+## não `ordem()`, porque três destes moradores vivem em interiores.
+const DONO_DA_MISSAO := {
+	"sq01_lanterna": "corvan_lanterneira",
+	"sq02_mapa": "marcos_cartografo",
+	"sq03_pomar": "pomar_alto_2",
+	"sq04_fogo": "aguas_bruma_1",
+	"sq05_carta": "kernvalt_recruta",
+}
+
+
+## A missão que este morador está esperando fechar, ou vazio.
+##
+## Só devolve missão ABERTA: fechada já não tem o que perguntar, e não
+## encontrada ainda não foi oferecida. É isto que impede o painel de escolha de
+## reabrir a decisão depois de tomada.
+static func missao_a_fechar(dialogo_id: String, campanha: Campanha) -> String:
+	if campanha == null:
+		return ""
+	for missao: Variant in DONO_DA_MISSAO.keys():
+		if String(DONO_DA_MISSAO[missao]) != dialogo_id:
+			continue
+		var id := String(missao)
+		if campanha.estado_da_missao(id) != Campanha.MISSAO_ABERTA:
+			return ""
+		if FalasDaCampanha.opcoes_da_missao(id).is_empty():
+			return ""
+		return id
+	return ""
+
+
 ## O capítulo que acontece neste lugar, ou vazio quando o lugar não é de
 ## capítulo nenhum — que é o caso da grande maioria dos lugares do jogo.
 static func capitulo_do_lugar(lugar: String) -> String:

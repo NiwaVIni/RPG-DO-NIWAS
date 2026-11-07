@@ -741,6 +741,67 @@ static func reacao(dialogo_id: String, campanha: Campanha) -> Array:
 	return escolhida
 
 
+## --- A escolha de cada missão ---
+
+## O que a tela de escolha pergunta, e o rótulo de cada saída.
+##
+## **Estes textos são MEUS, e é a única coisa nesta tabela que não saiu da boca
+## da cliente.** O pacote descreve as escolhas em prosa — *"Escolha: consumir as
+## sementes para cura imediata ou plantá-las para recurso futuro na vila"* — e
+## uma tela precisa de uma pergunta curta e de dois rótulos. Escrevi o mais
+## perto possível da frase dela, sem acrescentar consequência que ela não tenha
+## escrito. Se a redação não servir, é trocar aqui: os IDs (`plantar`,
+## `consumir`) são o que o save guarda e o que escolhe a fala de conclusão, e
+## esses não podem mudar sem migrar save.
+const PERGUNTA_DA_MISSAO := {
+	"sq01_lanterna": {
+		"pergunta": "A lanterna fica ou volta com vocês?",
+		"deixar": "Deixar acesa, como guia para quem ainda estiver lá dentro.",
+		"trazer": "Trazer a lanterna de volta.",
+	},
+	"sq02_mapa": {
+		"pergunta": "Qual camada fica no mapa público?",
+		"ambas": "Publicar as duas rotas, lado a lado.",
+		"conhecida": "Manter só a rota conhecida.",
+	},
+	"sq03_pomar": {
+		"pergunta": "As sementes?",
+		"plantar": "Plantar — a vila pode ter cura própria um dia.",
+		"consumir": "Consumir agora, pela cura imediata.",
+	},
+	"sq04_fogo": {
+		"pergunta": "O vapor vai para onde?",
+		"termas": "Preservar as termas.",
+		"ponte": "Preservar o calor da ponte.",
+	},
+	"sq05_carta": {
+		"pergunta": "E a carta de amanhã?",
+		"guardar": "Guardar a carta.",
+		"destruir": "Destruir a carta.",
+	},
+}
+
+
+## As duas opções de uma missão, prontas para o `EscolhaPainel`. Vazio quando
+## a missão não tem pergunta escrita, e a ORDEM é a de `Campanha.ESCOLHAS_DA_MISSAO`
+## — a mesma ordem em que o pacote as escreve.
+static func opcoes_da_missao(missao: String) -> Array:
+	var d: Dictionary = PERGUNTA_DA_MISSAO.get(missao, {})
+	if d.is_empty():
+		return []
+	var saida: Array = []
+	for e: Variant in Campanha.ESCOLHAS_DA_MISSAO.get(missao, []):
+		var id := String(e)
+		if not d.has(id):
+			return []
+		saida.append({"id": id, "texto": String(d[id])})
+	return saida
+
+
+static func pergunta_da_missao(missao: String) -> String:
+	return String(PERGUNTA_DA_MISSAO.get(missao, {}).get("pergunta", ""))
+
+
 ## --- As missões secundárias ---
 ##
 ## Os três momentos de uma missão, pelo id dela em `Campanha.MISSOES`. Todas

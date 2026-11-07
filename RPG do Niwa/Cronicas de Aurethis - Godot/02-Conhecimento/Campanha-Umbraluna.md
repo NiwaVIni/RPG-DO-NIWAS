@@ -21,7 +21,7 @@ uma peça que não foi feita, nem refazer uma que já foi.
 | A cena abre ao chegar | `TacticsScene._cena_da_campanha` | funciona, com captura |
 | As falas das 5 missões | `scripts/narrativa/FalasDaCampanha.gd` | 13 conversas |
 | A missão abre ao chegar | `GatilhosDaCampanha.missao_de_chegada` | funciona, com captura |
-| A escolha da missão | `Campanha.fechar_missao` | guardada; **sem tela ainda** |
+| A escolha da missão | `scripts/vila/EscolhaPainel.gd` | **fecha a missão**, com captura |
 | O prólogo (texto) | `scripts/narrativa/TelaDeAbertura.gd` | toca e é pulável |
 | O prólogo (animação) | — | **não existe**, ver 2-B |
 | Moradores reagem | `FalasDaCampanha.REACOES` | 15 escritas, **3 tocam hoje** |
@@ -184,21 +184,49 @@ confirma que a letra é de Ronin; se destruída, o ciclo permanece sem prova" �
 e nenhuma fala de fechamento. A ausência é o conteúdo. A cobrança agora exige
 conclusão das quatro e exige que a `sq05` **não** tenha.
 
-### O que falta: as missões abrem e não fecham
+### AS MISSÕES FECHAM — a tela de escolha entrou em 07/11
 
-Fechar exige a ESCOLHA, e escolher exige uma tela de duas opções que o jogo não
-tem — a caixa de diálogo é linear, e os únicos painéis com seleção são a loja e
-a estalagem, que escolhem item.
+`scripts/vila/EscolhaPainel.gd`: duas opções, cima e baixo escolhem, Enter
+confirma, **Esc decide depois** (a missão continua aberta — prender o jogador
+até ele decidir transformaria uma conversa numa armadilha).
 
-E os PASSOS não existem: decifrar três padrões de luz, proteger a equipe de
+**O laço completo:** o jogador chega ao lugar → a conversa de entrada toca e a
+missão abre → ele volta a falar com o **dono da missão** → a tela pergunta → ele
+escolhe → a missão fecha com a escolha gravada → toca a conclusão daquela
+escolha → e a reação do morador acende.
+
+O dono nem sempre é quem abriu, nem sempre no mesmo lugar: a `sq05_carta`
+começa no Porto das Velas e fecha com o **Recruta**, na Sentinela Rubra — o
+pacote escreve "Porto das Velas / Sentinela Rubra" porque ela atravessa os dois.
+
+| missão | fecha com | onde |
+|---|---|---|
+| `sq01_lanterna` | Lanterneira | Corvan |
+| `sq02_mapa` | Cartógrafo | Passo das Caravanas |
+| `sq03_pomar` | Herborista | Pomar Alto |
+| `sq04_fogo` | Zeladora das termas | Águas da Bruma |
+| `sq05_carta` | Recruta | **Sentinela Rubra** |
+
+**Os textos das opções são MEUS** — a única coisa em toda a transcrição que não
+saiu da boca da cliente. O pacote descreve as escolhas em prosa; uma tela precisa
+de pergunta curta e dois rótulos. Escrevi o mais perto possível da frase dela,
+sem acrescentar consequência que ela não tenha escrito. Trocar a redação é
+trocar o texto; **os ids não podem mudar** sem migrar save.
+
+**E uma coisa que só a captura pegou:** a primeira versão do painel fixava
+largura E altura, e a moldura ficava com o dobro da altura do conteúdo, texto
+encostado no topo e um vazio enorme por baixo. Nenhuma cobrança veria — não há
+nada errado no estado. Agora a altura vem do conteúdo.
+
+### O que ainda falta nas missões
+
+**Os PASSOS não existem:** decifrar três padrões de luz, proteger a equipe de
 levantamento, conter a criatura sem destruir as sementes. Cada missão é uma hora
-de jogo no pacote; o que está montado é o começo e o fim dela.
+de jogo no pacote; o que está montado é o começo, a decisão e o fim.
 
-**Por isso a escolha não foi ligada à conversa de entrada.** Oferecer as duas
-opções logo depois do "olá" faria uma missão de uma hora caber em duas caixas de
-texto — e o pior disso não é ser pouco, é PARECER pronto. Missão que abre e
-espera é pendência visível; missão que abre, pergunta e fecha em dez segundos é
-missão que alguém marca como feita.
+Então a missão hoje é: conversa de entrada, voltar a falar, escolher, conclusão.
+É um laço inteiro e curto — **não é a missão de uma hora**, e isso tem de estar
+escrito aqui para ninguém a marcar como feita.
 
 ---
 
@@ -342,7 +370,7 @@ existe é medida e leitura, não imagem.
 godot --headless --path . --script res://tools/ConfereGatilhosDaCampanha.gd
 ```
 
-Dezoito conferências, saída 0 quando passa. A que mais vale é a quarta: **com save
+Vinte conferências, saída 0 quando passa. A que mais vale é a quarta: **com save
 zerado, exatamente uma cena pode abrir.** Se a trava de ordem morrer, esse
 número vira 8 — é ele que separa "funciona" de "abre tudo de uma vez".
 
