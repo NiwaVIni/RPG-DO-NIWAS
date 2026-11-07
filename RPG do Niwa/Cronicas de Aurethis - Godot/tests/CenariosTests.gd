@@ -67,6 +67,7 @@ func _ready() -> void:
 	_teste_o_pacote_nao_leva_o_que_nao_deve()
 	_teste_todo_papel_escrito_existe()
 	_teste_todo_retrato_declarado_existe()
+	_teste_nao_ha_plantio_esquecido()
 	_teste_o_mapa_andado()
 	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
@@ -1702,7 +1703,10 @@ func _teste_o_ceu_do_mundo_se_mexe() -> void:
 	cena.montar("campina_do_sol", UnitFactory.do_personagem("Lu", 8))
 
 	var ceu := cena.ceu
-	_ok(ceu != null, "o mapa-mundi monta um ceu")
+	## Se esta reprovar, as cobrancas de ceu abaixo do `return` NAO correm
+	## (4 delas, medidas por `censo_retorno.py` em 06/11/2026). A vermelha
+	## aparece, mas a parcela da marca cai mais do que ela explica.
+	_ok(ceu != null, "o mapa-mundi monta um ceu — se falhar, as cobrancas de ceu abaixo nao correm")
 	if ceu == null:
 		cena.queue_free()
 		return
@@ -2522,7 +2526,13 @@ func _teste_o_pacote_nao_leva_o_que_nao_deve() -> void:
 [o pacote nao leva o que nao deve]")
 
 	var f := FileAccess.open("res://export_presets.cfg", FileAccess.READ)
-	_ok(f != null, "o export_presets.cfg abre para leitura")
+	## ATENCAO A QUEM ATRIBUIR DELTA DE MARCA: se esta linha reprovar, as
+	## QUINZE cobrancas abaixo do `return` nao correm -- e entre elas esta a
+	## das fotos de pessoas reais. Nao e defeito: nao se confere um arquivo
+	## que nao abre. Mas a parcela cai 15 com UMA vermelha, e quem procurar
+	## uma segunda causa nao vai encontrar nenhuma. Numero medido por
+	## `censo_retorno.py`; se ele envelhecer, remeca-o em vez de o acreditar.
+	_ok(f != null, "o export_presets.cfg abre para leitura — se falhar, as cobrancas de pacote abaixo nao correm")
 	if f == null:
 		return
 	var texto := f.get_as_text()
@@ -3990,6 +4000,10 @@ func _teste_a_mascara_do_mundo_liga_as_regioes() -> void:
 	## sem máscara nenhuma ela ficaria verde medindo o nada, que é o defeito que
 	## ela existe para pegar nos outros.
 	if biomas.is_empty():
+		## E as cobrancas de caminhada abaixo do `return` nao correm: 14 delas,
+		## medidas por `censo_retorno.py`. Correcto -- nao ha o que medir sem
+		## pintura com regra -- mas a parcela da marca cai junto, e quem ler so
+		## a vermelha vai atribuir a queda a outra coisa.
 		_ok(MascaraDoMundo.DESLIGADA_PORQUE != "",
 			"NENHUMA pintura tem regra de caminhada, e o motivo está escrito: \"%s\""
 				% MascaraDoMundo.DESLIGADA_PORQUE)
@@ -4925,3 +4939,83 @@ func _teste_todo_retrato_declarado_existe() -> void:
 		"" if ilegiveis.is_empty() else " — nao abriram: " + ", ".join(ilegiveis)))
 	_ok(literais > 0, "ha caminho de retrato declarado para conferir (%d literais)"
 		% literais)
+
+
+func _teste_nao_ha_plantio_esquecido() -> void:
+	print("\n[nao ha plantio de verificacao esquecido na arvore]")
+	## PLANTIO QUE SOBREVIVE A MORTE DA SESSAO, e a proteccao de ontem nao
+	## protegia nada.
+	##
+	## 07/11/2026, incidente do HEROIS GIRD: ela deixou seis defeitos plantados
+	## na `tests/BalancoTests.gd` por **cerca de 20 horas** — 06/11 18:14 a 07/11
+	## 14:19. Ela tinha o restaurar dentro de um `finally`, e disse-me na
+	## vespera, com essas palavras, que "o defeito nao sobrevive ao comando".
+	## **Falso no caso que importa:** a sessao dela caiu durante a corrida do
+	## Godot, o processo foi morto POR FORA (saida 4, log vazio), e **`finally`
+	## nao corre quando o processo e morto**. A escrita do defeito acontece
+	## ANTES da corrida; o restaurar, depois. Entre os dois ha uma janela, e a
+	## janela e do tamanho da vida da sessao.
+	##
+	## **EU TINHA A MESMA EXPOSICAO E APENAS NAO FUI APANHADO.** Os meus
+	## plantios de 06/11 (as 12:50, em `scripts/mundo/CeuDoMundo.gd`, e as
+	## injecoes nesta suite) restauravam por copia na mesma cadeia de comandos.
+	## Se a minha sessao tivesse morrido no meio, o defeito ficava — e com `diff`
+	## vazio relatado em lado nenhum, porque ninguem ficou para o relatar.
+	## Proteccao DENTRO do processo nao protege arvore compartilhada.
+	##
+	## ## A sentinela, e por que ela e um ARQUIVO e nao uma lembranca
+	##
+	## Antes de injetar qualquer coisa, escreve-se `TESTES/PLANTIO-EM-CURSO.txt`
+	## com: setor, hora, arquivos tocados e caminho da copia lateral. Ela e
+	## escrita ANTES do defeito e apagada DEPOIS da restauracao conferida, logo
+	## sobrevive a morte do processo — **o estado tem de ser recuperavel por quem
+	## chega DEPOIS, nao por quem estava a correr.** Formulacao do GIRD.
+	##
+	## ## E por que esta linha existe, em vez de so a sentinela
+	##
+	## Sentinela sozinha depende de alguem LEMBRAR de a ler. Esta cobranca tira
+	## a lembranca do caminho: qualquer corrida de suite acende vermelho e
+	## IMPRIME o conteudo da sentinela. Quem plantou ve; quem chega de fora ve; e
+	## quem herda a arvore de uma sessao morta ve na primeira corrida.
+	##
+	## **A vermelha durante um plantio meu e CORRECTA, nao incomodo.** Ela diz
+	## em voz alta "ha defeito plantado agora", que e exactamente o aviso que a
+	## regra da arvore compartilhada manda dar aos outros setores. O plantio
+	## passa a declarar-se a si mesmo.
+	##
+	## Limite declarado: isto nao impede o esquecimento, mede-o. Se a sentinela
+	## for apagada sem a restauracao, esta linha fica verde sobre uma arvore
+	## suja — a sentinela e uma AFIRMACAO de quem planta, e esta cobranca so
+	## garante que a afirmacao nao fica calada.
+	## UMA COBRANCA QUE EXIGE UM NOME E REGUA MENOR QUE A COISA MEDIDA, e
+	## isto falhou EM VOO no mesmo dia em que a linha foi escrita.
+	##
+	## 07/11/2026: eu escrevi esta cobranca a ler
+	## `TESTES/PLANTIO-EM-CURSO.txt`. O GIRD escrevia a sentinela dela em
+	## `SENTINELA_PLANTIO.json`, no rascunho dela, FORA da arvore.
+	## Construimos cada um metade do mecanismo e as duas metades nao se
+	## tocavam: ela tinha seis defeitos plantados naquele momento e esta
+	## cobranca estava CEGA a eles. **Duas sentinelas sao zero sentinelas.**
+	##
+	## Entao a linha deixou de exigir um NOME e passou a varrer um PREFIXO:
+	## qualquer `TESTES/PLANTIO*` conta, e TODAS as achadas vao na mensagem.
+	## Acordo sobre pasta e prefixo e acoplamento mais fraco que acordo sobre
+	## nome exato, e tolera o setor que escolha outro sufixo sem me avisar.
+	## Nome exato e ponto unico de combinacao: basta um dos dois lados
+	## escrever diferente e o mecanismo inteiro cala -- sem erro, sem
+	## vermelha, sem aviso. Foi o que aconteceu.
+	var achadas: Array[String] = []
+	for nome: String in DirAccess.get_files_at("res://TESTES"):
+		if not nome.begins_with("PLANTIO"):
+			continue
+		var f := FileAccess.open("res://TESTES/" + nome, FileAccess.READ)
+		## Sentinela que existe e nao abre tambem e informacao, e nao motivo
+		## para passar verde: entra na lista como ILEGIVEL.
+		achadas.append("%s:%s" % [nome, " ILEGIVEL" if f == null
+			else " " + f.get_as_text().strip_edges().replace("\n", " | ")])
+		if f != null:
+			f.close()
+	_ok(achadas.is_empty(),
+		"nao ha plantio de verificacao esquecido na arvore%s" % (
+			"" if achadas.is_empty()
+			else " — SENTINELA DE PE: " + ", ".join(achadas)))
