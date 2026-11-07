@@ -3,7 +3,8 @@
 Página de passagem de bastão. Quem chega lê esta, o [STATUS](../STATUS.md) e o
 [CLAUDE.md](../CLAUDE.md), e já sabe onde pisar.
 
-**Última passagem:** 03/11/2026 — escrita pelo setor **HERÓIS GIRD**, e não
+**Última passagem:** 07/11/2026 — o quadro das aprovadas, pelo **DIRETOR**.
+A anterior foi 03/11/2026 — escrita pelo setor **HERÓIS GIRD**, e não
 pelo Diretor, porque a sessão dele caiu. Ver a seção seguinte.
 
 > **Esta página passou sete semanas mandando caçar defeito que não existia**, e
@@ -115,25 +116,93 @@ reversão e ainda não commitadas.
 > `git diff --cached --name-status` **e** `git diff --name-status` — o segundo
 > é o que mostra o que ficou fora do índice.
 
-### A marca das cobranças, medida com a árvore suja
+### O quadro das APROVADAS — provisório, e por que não é a marca
 
-**1.973 cobranças, 3 falhas**, as sete suítes rodadas uma a uma em 03/11:
+> **Atualizado em 07/11/2026.** A versão anterior desta seção ficou quatro dias
+> parada e dizia **"1.973 cobranças"** — e aquele número nunca foi de cobranças:
+> é de **aprovadas**. A correção já existia cinquenta linhas abaixo, nesta mesma
+> página, e a página contradizia-se a si mesma. A primeira coisa que uma sessão
+> nova lê é o cabeçalho, não a errata.
 
-| suíte | passou | falhou |
-|---|---|---|
-| AnimacoesTests | 22 | 0 |
-| BalancoTests | 181 | 1 |
-| CenariosTests | 727 | 0 |
-| InvocacoesTests | 54 | 2 |
-| OpcoesTests | 71 | 0 |
-| ProgressionTests | 381 | 0 |
-| TacticsTests | 537 | 0 |
+**Hoje, somando os sete: 1.990 aprovadas / 1 falha.** Contra a marca gravada de
+**1.973 / 3**.
 
-**O total CAIU de 2.013 e isso não é defeito:** as 37 cobranças da `Tests.tscn`
-saíram com a suíte morta. *Total que despenca é normalmente arquivo que não
-compila* — este caiu de propósito. **A marca em
-`TESTES/cobrancas_esperadas.txt` ainda NÃO foi regravada**, porque era passo do
-Diretor.
+> **Estas linhas EXPIRAM, e uma expirou enquanto eu a escrevia.** Pus
+> `CenariosTests 735` na tabela abaixo e, antes de salvar, o SISTEMAS avisou que
+> já eram **736** — ele tinha acrescentado mais uma cobrança nesse intervalo.
+> Número colhido de árvore viva envelhece entre medir e publicar. Por isso cada
+> linha traz a data: linha sem data não distingue "é assim" de "era assim".
+
+**ISTO NÃO É A MARCA, e a diferença é inteira:** são sete corridas de **três
+mãos diferentes**, em **dois dias**, com a árvore **em movimento** e trabalho
+não commitado dentro dela. A marca é uma corrida só, das sete, com a árvore
+parada, feita no fechamento. Cada número abaixo traz **quem o mediu e quando**,
+porque número sem dono não se pode reconferir:
+
+| suíte | aprovadas | falhas | medido por | quando |
+|---|---|---|---|---|
+| AnimacoesTests | 22 | 0 | Diretor | 07/11 |
+| BalancoTests | 187 | 1 | **GIRD** (relatado pelo SISTEMAS — não medi) | 06/11 |
+| CenariosTests | 736 | 0 | **SISTEMAS** | 07/11 |
+| InvocacoesTests | 56 | 0 | Diretor | 06/11 |
+| OpcoesTests | 71 | 0 | Diretor | 07/11 |
+| ProgressionTests | 381 | 0 | Diretor | 06/11 |
+| TacticsTests | 537 | 0 | Diretor | 07/11 |
+
+**O +17 de aprovadas, parcela a parcela:** `CenariosTests` +9 (3 da guarda de
+retratos, 5 das desistências caladas, 1 da sentinela de plantio),
+`BalancoTests` +6 (as seis do censo do GIRD), `InvocacoesTests` +2 (as duas que
+reprovavam passaram — saldo ZERO em cobranças). **As falhas de 3 para 1:** as duas do degrau foram consertadas;
+sobra a dívida de conteúdo dos quatro Ancestrais fora da faixa.
+
+**DUAS VERMELHAS FORAM MINHAS E DO MESMO ARQUIVO, em dois dias.** A
+`TelaDeAbertura`, que entrou com a campanha Umbraluna, não declarou rota na
+`Navegacao` (`ProgressionTests` 380/1, consertado) e não chamava
+`Controles.na_porta` (`OpcoesTests` 70/1, consertado — sem isso a tela ignora o
+remapeamento de teclas do jogador). **Tela nova tem pelo menos duas obrigações
+que nenhum compilador cobra, e as duas estão escritas em suítes.** Eu copiei o
+`_input` da `TelaDeTitulo` e deixei de fora exatamente a primeira linha dela.
+
+### O PLANTIO AGORA SE DECLARA — leia isto antes de rodar qualquer suíte
+
+**Em 06/11 o GIRD deixou seis defeitos plantados na `BalancoTests` por vinte
+horas.** A restauração estava num `finally`, e **`finally` não corre quando o
+processo é morto por fora**. Quem rodasse aquela suíte naquela janela via seis
+vermelhas reais que não eram do jogo — e, para quem chega de fora, defeito
+plantado é idêntico a defeito verdadeiro.
+
+O SISTEMAS declarou ter tido a **mesma exposição** e não ter sido apanhado por
+sorte. A resposta dos dois é um mecanismo, e não uma promessa de lembrar:
+
+- `TESTES/PLANTIO-EM-CURSO.txt`, escrito **ANTES** de injetar qualquer defeito;
+- uma cobrança que **lê a sentinela e reprova** imprimindo o conteúdo dela.
+
+Assim qualquer corrida de suíte acende vermelho dizendo que há plantio em curso
+e de quem é. Verificado por reversão: com a sentinela de pé, 735/1 e só aquela
+linha; sem ela, 736/0.
+
+**A regra que fica:** restauração não pode viver só em `finally` nem só na
+memória de quem plantou. Ou é sentinela em arquivo, ou é commit antes de
+plantar.
+
+### As três etiquetas, e por que não se extrapolam
+
+A forma lê-se **sítio a sítio** — a contagem de asserções puladas NÃO determina
+a queda de aprovadas sem se saber onde está o `_ok`:
+
+| suíte | puladas | queda de aprovadas | vermelhas novas | lido por |
+|---|---|---|---|---|
+| CenariosTests | 33 | 34 | 0 | SISTEMAS |
+| BalancoTests | 6 | 6 | 1 | GIRD |
+
+E há um sítio na `CenariosTests` que **cai 13 sem acender uma única vermelha**.
+As outras cinco suítes **não foram lidas por ninguém** — não extrapolar.
+
+**O total caiu de 2.013 para 1.973 em 31/10 e isso não foi defeito:** as 37
+cobranças da `Tests.tscn` saíram com a suíte morta. *Total que despenca é
+normalmente arquivo que não compila* — este caiu de propósito. **A marca em
+`TESTES/cobrancas_esperadas.txt` FOI regravada** em 05/11 e de novo em 06/11,
+com a legenda que diz o que a parcela conta.
 
 **As três falhas, por nome:** as quatro colocações de Ancestrais fora da faixa
 (dívida de conteúdo declarada, item 4.3) e as **duas** perguntas do degrau do
