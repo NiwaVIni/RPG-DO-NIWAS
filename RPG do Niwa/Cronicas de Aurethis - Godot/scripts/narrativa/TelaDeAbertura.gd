@@ -160,6 +160,18 @@ func _encerrar() -> void:
 ## por baixo do prólogo. Sem isso, o Enter que avança uma fala também mexeria
 ## na tela que estiver montada atrás.
 func _input(evento: InputEvent) -> void:
+	## A PORTA, primeiro de tudo. `Controles.na_porta` traduz a tecla que o
+	## jogador escolheu para a tecla de fábrica, e sem esta linha o prólogo
+	## ignora o remapeamento: quem trocou o Enter não consegue avançar, e o
+	## Esc pode não pular. Não é convenção — é a tela a desobedecer à
+	## configuração do jogador.
+	##
+	## Esta linha entrou porque a `OpcoesTests` reprovou: "toda tela que le
+	## tecla chama Controles.na_porta (sem porta: TelaDeAbertura.gd)". É a
+	## SEGUNDA vermelha que esta mesma tela deu em dois dias, e a outra foi a
+	## rota em falta na `Navegacao`. Tela nova tem duas obrigações que nenhum
+	## compilador cobra, e as duas estão escritas em suítes que eu não corri.
+	evento = Controles.na_porta(evento)
 	if not visible:
 		return
 	if not (evento is InputEventKey) or not evento.pressed or evento.echo:
