@@ -139,15 +139,23 @@ não commitado dentro dela. A marca é uma corrida só, das sete, com a árvore
 parada, feita no fechamento. Cada número abaixo traz **quem o mediu e quando**,
 porque número sem dono não se pode reconferir:
 
-| suíte | aprovadas | falhas | medido por | quando |
-|---|---|---|---|---|
-| AnimacoesTests | 22 | 0 | Diretor | 07/11 |
-| BalancoTests | 187 | 1 | **GIRD** (relatado pelo SISTEMAS — não medi) | 06/11 |
-| CenariosTests | 736 | 0 | **SISTEMAS** | 07/11 |
-| InvocacoesTests | 56 | 0 | Diretor | 06/11 |
-| OpcoesTests | 71 | 0 | Diretor | 07/11 |
-| ProgressionTests | 381 | 0 | Diretor | 06/11 |
-| TacticsTests | 537 | 0 | Diretor | 07/11 |
+| suíte | aprovadas | falhas | medido por | quando | está no HEAD? |
+|---|---|---|---|---|---|
+| AnimacoesTests | 22 | 0 | Diretor | 07/11 | sim |
+| BalancoTests | 187 | 1 | **GIRD** | 07/11 | **NÃO** |
+| CenariosTests | 736 | 0 | **SISTEMAS** | 07/11 | **NÃO** |
+| InvocacoesTests | 56 | 0 | Diretor | 06/11 | sim |
+| OpcoesTests | 71 | 0 | Diretor | 07/11 | sim |
+| ProgressionTests | 381 | 0 | Diretor | 06/11 | sim |
+| TacticsTests | 537 | 0 | Diretor | 07/11 | sim |
+
+> **DUAS LINHAS NÃO EXISTEM NO HEAD, e esta coluna entrou porque o GIRD a
+> pediu.** `tests/BalancoTests.gd` está modificado e não commitado (+52/−1) e
+> `tests/CenariosTests.gd` também (+96/−2). **Quem fizer um checkout limpo e
+> rodar mede OUTROS números** — segundo o GIRD, a `BalancoTests` dá 181 lá, que
+> é a marca. Sem esta coluna, a tabela convidava a ler uma queda como
+> regressão quando é só trabalho que ainda não foi commitado.
+> Isto é decisão da cliente: ela pede o commit quando quiser.
 
 **O +17 de aprovadas, parcela a parcela:** `CenariosTests` +9 (3 da guarda de
 retratos, 5 das desistências caladas, 1 da sentinela de plantio),
