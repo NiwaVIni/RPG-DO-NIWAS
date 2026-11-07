@@ -152,10 +152,29 @@ porque número sem dono não se pode reconferir:
 > **DUAS LINHAS NÃO EXISTEM NO HEAD, e esta coluna entrou porque o GIRD a
 > pediu.** `tests/BalancoTests.gd` está modificado e não commitado (+52/−1) e
 > `tests/CenariosTests.gd` também (+96/−2). **Quem fizer um checkout limpo e
-> rodar mede OUTROS números** — segundo o GIRD, a `BalancoTests` dá 181 lá, que
-> é a marca. Sem esta coluna, a tabela convidava a ler uma queda como
-> regressão quando é só trabalho que ainda não foi commitado.
+> rodar mede OUTROS números.** Sem esta coluna, a tabela convidava a ler uma
+> queda como regressão quando é só trabalho que ainda não foi commitado — e o
+> alarme a disparar no sentido errado é o erro de que ninguém desconfia.
 > Isto é decisão da cliente: ela pede o commit quando quiser.
+>
+> **Quanto dá a `BalancoTests` no HEAD — com a procedência inteira.** A versão
+> anterior desta nota dizia *"segundo o GIRD, dá 181 lá"*, e isso estava errado
+> de duas maneiras: ele **nunca rodou a suíte no HEAD** (fez 187 − 6 e disse-o),
+> e o 181 nem é dele — **fui eu que o medi, em 06/11: "181 passou, 1 falhou"**.
+>
+> O que eu **não** fiz foi fotografar o estado do arquivo naquele instante, por
+> isso não posso jurar que ele estava igual ao HEAD quando eu o corri. O que
+> sustenta o 181 é uma auditoria do diff, feita agora: a **única linha removida**
+> é `if ed == null or Escalonamento.cabe(ed, regiao):` — uma condição, não uma
+> asserção — e as linhas acrescentadas contêm exatamente **seis** `_ok(`, com a
+> contagem estática a ir de **159 para 165**.
+>
+> **E a ressalva que esta casa já pagou duas vezes esta semana:** contagem
+> estática de `_ok(` **não é** contagem de cobranças em execução — as que vivem
+> dentro de laço contam muitas vezes. As seis novas são planas por construção
+> (uma lista, um `append` no ramo que desiste, e um `_ok` depois do laço), então
+> +6 deve ser exato. *Deve* é a palavra certa: ninguém rodou a suíte no HEAD, e
+> o número não decide nada hoje.
 
 **O +17 de aprovadas, parcela a parcela:** `CenariosTests` +9 (3 da guarda de
 retratos, 5 das desistências caladas, 1 da sentinela de plantio),
