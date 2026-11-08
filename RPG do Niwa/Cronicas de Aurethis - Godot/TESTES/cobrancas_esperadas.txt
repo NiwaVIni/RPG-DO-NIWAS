@@ -379,14 +379,78 @@ rem se le como padrao, e um zero que eu nao medi viraria expectativa. As linhas
 rem de falha entram no PROXIMO FECHAMENTO, com as sete medidas na mesma corrida
 rem e a arvore parada, que e quando todos os numeros daqui nascem.
 rem
+rem --- FECHAMENTO DE 08/11/2026 ---------------------------------------------
+rem
+rem 1990 APROVADAS, 1 falha. As SETE suites numa corrida so, arvore PARADA
+rem (HEAD 7a644e91, zero arquivos sujos), 20:49:16 as 21:03:54. As duas fotos
+rem de mtime de tests/scripts/scenes/data/TESTES sairam IDENTICAS.
+rem
+rem VEIO DE 1973/3 em 05/11. O +17 e todo de cobranca nova ou de falha
+rem consertada, parcela a parcela:
+rem   CenariosTests  727 -> 736  (+9: 3 da guarda de retratos declarados,
+rem                               5 das desistencias caladas, 1 da sentinela)
+rem   BalancoTests   181 -> 187  (+6: os seis sitios onde ficha ilegivel saia
+rem                               da conta sem registro)
+rem   InvocacoesTests 54 -> 56   (+2: as duas que REPROVAVAM passaram; saldo
+rem                               ZERO em cobrancas - ver a legenda abaixo)
+rem   as outras quatro, iguais.
+rem
+rem AS FALHAS, de 3 para 1: as duas do degrau do Lucca foram consertadas.
+rem Sobra uma, e tem nome - ver as linhas _falhas abaixo.
+rem
+rem --- QUANTO CADA SUITE DEMORA, medido nesta corrida -------------------------
+rem
+rem Isto entra porque me custou duas corridas mortas: eu matei a TacticsTests
+rem aos 6 minutos e aos 3, achando que estava pendurada. Ela leva SETE E DEZ.
+rem A referencia que eu usava - "a suite inteira leva 125 s" - era de 05/11, de
+rem uma arvore sem a arte que entrou depois. DURACAO CONHECIDA ENVELHECE.
+rem
+rem   TacticsTests ...... 7 min 10 s   <- 8,4 min so do bestiario: 6.000 cargas
+rem                                       de textura a 84 ms cada, medido
+rem   CenariosTests ..... 2 min 56 s
+rem   BalancoTests ...... 2 min 00 s
+rem   ProgressionTests .. 1 min 52 s
+rem   InvocacoesTests ....... 15 s
+rem   AnimacoesTests ........ 12 s
+rem   OpcoesTests ........... 11 s
+rem   TOTAL .............. ~14 min 38 s
+rem
+rem COMO SE DECIDE SE UMA CORRIDA TRAVOU, sem matar nada: NAO e pelo log - a
+rem cobranca do bestiario imprime DUAS vezes, cabecalho e resultado, e fica
+rem calada no meio dure o que durar. NAO e por "zero leituras de disco" - as
+rem texturas vem da cache em RAM depois da primeira passagem. E pelo ESPERADO:
+rem custo unitario vezes carga, calculado ANTES, e comparado com o relogio.
+rem
+rem --- A FALHA ESPERADA, POR SUITE --------------------------------------------
+rem
+rem Entram agora porque so agora eu medi as sete na MESMA corrida. Em 06/11 eu
+rem recusei grava-las com zeros que eu nao tinha medido: nesta casa linha
+rem ausente le-se como padrao, e zero inventado vira expectativa.
+rem
+rem E CADA UMA LEVA O MOTIVO COLADO, por um aviso do GIRD que vale repetir: uma
+rem expectativa de falha presa a divida de CONTEUDO reprova no dia em que a
+rem divida for paga. Sem o motivo ao lado, a guarda nova vira ruido no primeiro
+rem dia bom.
+BalancoTests_falhas=1
+rem   ^ as quatro colocacoes de Ancestrais de nivel 20 em regioes de faixa
+rem     [22,24]. E divida de CONTEUDO, declarada no item 4.3 da lista do beta,
+rem     e nao defeito de codigo. SE CAIR PARA ZERO, a divida foi paga e esta
+rem     linha tem de ir para 0 junto - nao e regressao, e o contrario.
+CenariosTests_falhas=0
+TacticsTests_falhas=0
+ProgressionTests_falhas=0
+InvocacoesTests_falhas=0
+AnimacoesTests_falhas=0
+OpcoesTests_falhas=0
+rem
 rem CADA PARCELA E O NUMERO DE APROVADAS daquela suite, nao o de cobrancas.
 rem As falhas NAO entram aqui: vao no cabecalho, em "N aprovadas, M falhas".
 rem Entao suite que ganha uma cobranca que REPROVA nao mexe na parcela dela, e
 rem suite cuja falha e consertada SOBE a parcela sem ganhar cobranca nenhuma.
-CenariosTests=727
+CenariosTests=736
 TacticsTests=537
 ProgressionTests=381
-BalancoTests=181
-InvocacoesTests=54
+BalancoTests=187
+InvocacoesTests=56
 AnimacoesTests=22
 OpcoesTests=71
