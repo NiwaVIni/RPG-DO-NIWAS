@@ -4845,6 +4845,25 @@ func _teste_todo_retrato_declarado_existe() -> void:
 	## contato que nada carrega — a folha pesa mais que os dois conjuntos
 	## somados, e e por isso que o corte certo sao as folhas.
 	##
+	## ## OS DOIS CORTES FORAM DISPENSADOS PELA CLIENTE. Nao reabrir.
+	##
+	## 10/11/2026: ela conferiu o beta exportado, aprovou as pinturas de cidade
+	## e fechou os dois cortes com as palavras "pode dispensar as duas, fecha
+	## como esta". Entao as 17 folhas de contato e o conjunto de 512 **ficam
+	## dentro do pacote por decisao, nao por esquecimento.**
+	##
+	## A razao, que e aritmetica e nao gosto: juntos sao **1,7 MiB** num pacote
+	## medido em **493,9 MB** — 0,34%. No mesmo dia, trocar as 112 pinturas de
+	## cidade para lossy q90 poupou **208,4 MB**, e foi essa a decisao que
+	## mexeu no tamanho. Gastar uma exportacao de oito minutos por 1,7 MiB
+	## seria confundir o que se pode medir com o que vale medir.
+	##
+	## E ESTA NOTA EXISTE POR UM MOTIVO ESPECIFICO: medida sem a decisao ao
+	## lado **volta como pendencia**. Quem ler "1.254 KiB que nada carrega" sem
+	## este paragrafo conclui que ninguem olhou, e reabre um assunto fechado —
+	## que e a mesma forma do Handoff que passou sete semanas a mandar cacar
+	## defeito ja resolvido.
+	##
 	## ## O que esta linha cobre, e o que so o leitor de `.pck` cobre
 	##
 	## Esta cobranca roda na ARVORE DE FONTE e pega renomeacao, pasta movida,
