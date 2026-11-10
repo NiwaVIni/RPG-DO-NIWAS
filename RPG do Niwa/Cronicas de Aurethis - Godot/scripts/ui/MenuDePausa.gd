@@ -37,6 +37,14 @@ signal abrir_opcoes
 signal voltar_ao_titulo
 signal sair
 
+## O jogador pediu para gravar AGORA. Quem grava é a `TacticsScene`, que é
+## quem tem o loadout; este menu só pergunta e mostra a resposta.
+##
+## Entrou em 10/11/2026 pelo item 3.5 da lista do beta: "o jogo salva em quatro
+## momentos, e nenhum é 'quando você quer'". Gravava na vitória, na troca de
+## arma, na compra e na tela de progressão — nunca por pedido.
+signal salvar_agora
+
 const TITULO := "PAUSA"
 
 const COR_ESCOLHIDA := Color(0.97, 0.90, 0.63)
@@ -45,6 +53,8 @@ const COR_PARADA := Color(0.72, 0.75, 0.82)
 var _raiz: Control = null
 var _miolo: VBoxContainer = null
 var _coluna: VBoxContainer = null
+## A resposta ao "SALVAR": gravou, ou por que não.
+var _aviso: Label = null
 var _rodape: Label = null
 var _rotulos: Array[Label] = []
 var _opcoes: Array[String] = []
@@ -110,6 +120,13 @@ func _montar() -> void:
 	_coluna.add_theme_constant_override("separation", 10)
 	_miolo.add_child(_coluna)
 
+	## A confirmação da gravação. Fica logo abaixo das opções e não no rodapé:
+	## o rodapé diz o que as teclas fazem e está lá sempre, então uma resposta
+	## a uma acção do jogador misturada com ele passa despercebida.
+	_aviso = TelaEstilo.rotulo_linha("", 15, TelaEstilo.BOM)
+	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_miolo.add_child(_aviso)
+
 	var abaixo := Control.new()
 	abaixo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	abaixo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -122,9 +139,23 @@ func _montar() -> void:
 	_miolo.add_child(_rodape)
 
 
+## Diz ao jogador o que aconteceu com o pedido de gravar. Texto vazio apaga.
+##
+## Público porque quem GRAVA é a `TacticsScene` — este menu não sabe se havia
+## partida, se o disco recusou, nem se a corrida é de conferência. Mostrar
+## "gravado" sem saber disso seria o menu a responder por outro.
+func dizer(texto: String, bom := true) -> void:
+	if _aviso == null:
+		return
+	_aviso.text = texto
+	_aviso.add_theme_color_override("font_color",
+		TelaEstilo.BOM if bom else TelaEstilo.RUIM)
+
+
 func _nome(id: String) -> String:
 	match id:
 		"continuar": return "CONTINUAR"
+		"salvar": return "SALVAR"
 		"opcoes": return "OPÇÕES"
 		"titulo": return "VOLTAR AO TÍTULO"
 		"sair": return "SAIR DO JOGO"
@@ -139,7 +170,12 @@ func _nome(id: String) -> String:
 ## a pausa não deixou acontecer. Jogando, isso não existe — o que está atrás já
 ## estava pronto muito antes de alguém apertar a pausa.
 func abrir(parar := true) -> void:
-	_opcoes = ["continuar", "opcoes", "titulo", "sair"]
+	_opcoes = ["continuar", "salvar", "opcoes", "titulo", "sair"]
+	if _aviso != null:
+		## O aviso da gravação ANTERIOR não sobrevive a reabrir a pausa: ler
+		## "Partida gravada." numa pausa em que não se gravou nada é pior que
+		## não ler nada.
+		_aviso.text = ""
 	_i = 0
 	_montar_opcoes()
 	_ajustar()
@@ -223,6 +259,10 @@ func _confirmar() -> void:
 		"continuar":
 			fechar()
 			continuar.emit()
+		"salvar":
+			## NÃO fecha o menu: o jogador fica a ver a confirmação. Fechar e
+			## gravar ao mesmo tempo deixaria a dúvida de sempre — gravou?
+			salvar_agora.emit()
 		"opcoes":
 			esconder()
 			abrir_opcoes.emit()

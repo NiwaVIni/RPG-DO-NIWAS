@@ -155,8 +155,14 @@ func _ready() -> void:
 func abrir(p: ProgressoMundo) -> void:
 	_progresso = p
 	_bioma_visto = MundoMapa.bioma_de(p.regiao)
-	## O boneco reaparece em cima do lugar onde o grupo esta.
-	if MundoMapa.existe(p.regiao):
+	## O boneco reaparece ONDE PAROU, e só cai na âncora da região quando não há
+	## posição guardada — save de antes de 10/11, ou grupo que nunca pisou aqui.
+	##
+	## Até 10/11 esta linha era só a âncora, sempre, e por isso andar pela
+	## pintura não valia nada entre uma sessão e a seguinte.
+	if p.pos_mundo != ProgressoMundo.SEM_POSICAO:
+		heroi = p.pos_mundo
+	elif MundoMapa.existe(p.regiao):
 		heroi = MundoMapa.REGIOES[p.regiao]["pos"]
 	visible = true
 	_remontar()
@@ -253,6 +259,13 @@ func andar(dir: Vector2, delta: float) -> void:
 	var antes := heroi
 	heroi = _ate_onde_da(antes,
 		Vector2(dir.x, dir.y * PROPORCAO_ARTE) * VELOCIDADE_HEROI * delta)
+	## O progresso acompanha o passo. Guardar aqui e não ao sair é de
+	## propósito: sair da tela tem muitas portas (vila, masmorra, campo,
+	## fronteira, Esc), e uma delas um dia seria esquecida. O passo é uma porta
+	## só. Isto NÃO grava em disco — só mantém o estado certo; quem grava é o
+	## `salvar()`, e é por isso que existe "SALVAR" na pausa.
+	if _progresso != null:
+		_progresso.pos_mundo = heroi
 	## O chão coberto, na mesma unidade da passada: fração da LARGURA. O passo
 	## em Y é corrigido por `PROPORCAO_ARTE` lá em cima justamente para que as
 	## duas direções andem o mesmo NA TELA, então aqui a correção é desfeita
@@ -469,6 +482,10 @@ func seguir_fronteira() -> String:
 	_progresso.regiao = para
 	_bioma_visto = MundoMapa.bioma_de(para)
 	heroi = MundoMapa.REGIOES[para]["pos"]
+	## A travessia MUDA de pintura, então a posição guardada tem de mudar com
+	## ela: deixar a antiga poria o boneco, na próxima partida, numa coordenada
+	## da pintura de onde ele saiu.
+	_progresso.pos_mundo = heroi
 	_remontar()
 	return ""
 

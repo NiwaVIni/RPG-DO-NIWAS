@@ -62,6 +62,20 @@ const MOEDAS_MAXIMAS := 9999
 const BOLSA_MAXIMA_POR_ITEM := 9
 
 var regiao := MundoMapa.INICIO
+
+## Onde o boneco PAROU na pintura do mapa-múndi, em coordenada da arte.
+##
+## Entrou em 10/11/2026 e fecha um buraco maior do que parecia: a posição
+## andada não era "gravada tarde" — **não era guardada em lado nenhum**. Ela
+## vivia só na `MundoScreen`, e o `abrir()` punha o boneco em cima da âncora da
+## região, todas as vezes. Quem andasse meia hora pela pintura e fechasse o
+## jogo não perdia "o último trecho": voltava ao ponto de partida da região.
+##
+## `Vector2(-1, -1)` quer dizer SEM POSIÇÃO — save antigo, ou grupo que nunca
+## pisou no mapa —, e aí vale a âncora da região, como antes. O valor não é um
+## palpite: é o mesmo que a `MundoScreen` já usava como "ainda não sei onde".
+const SEM_POSICAO := Vector2(-1.0, -1.0)
+var pos_mundo := SEM_POSICAO
 var vencidos: Array[String] = []
 var provisoes := PROVISAO_INICIAL
 var moedas := MOEDAS_INICIAIS
@@ -395,7 +409,11 @@ func descansar() -> void:
 
 
 func para_dicionario() -> Dictionary:
-	return {"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes,
+	## A posição vai como DOIS números e não como `Vector2`: o save é JSON, e
+	## `JSON.stringify` de um `Vector2` devolve a representação de texto do
+	## Godot, que volta como String e não como posição. Dois floats atravessam.
+	return {"pos_mundo_x": pos_mundo.x, "pos_mundo_y": pos_mundo.y,
+		"regiao": regiao, "vencidos": vencidos, "provisoes": provisoes,
 		"moedas": moedas, "bolsa": bolsa.duplicate(), "achados": achados.duplicate(),
 		"esferas_compradas": esferas_compradas.duplicate(),
 		"compras_de_equipamento": compras_de_equipamento.duplicate(),
@@ -419,6 +437,19 @@ static func de_dicionario(d: Variant) -> ProgressoMundo:
 
 	var reg := String(dic.get("regiao", MundoMapa.INICIO))
 	p.regiao = reg if MundoMapa.existe(reg) else MundoMapa.INICIO
+
+	## Save anterior a 10/11 não tem as duas chaves, e a ausência das duas é
+	## exatamente SEM_POSICAO — o jogador volta à âncora da região, que é o que
+	## aquele save sempre fez. Uma chave só, sem a outra, também cai em
+	## SEM_POSICAO: meia posição não é posição.
+	if dic.has("pos_mundo_x") and dic.has("pos_mundo_y"):
+		var px := float(dic["pos_mundo_x"])
+		var py := float(dic["pos_mundo_y"])
+		## `is_finite` barra o NaN e o infinito que um save corrompido traria —
+		## um NaN aqui poria o boneco fora de qualquer pintura e ele nunca mais
+		## apareceria na tela, sem erro nenhum no log.
+		if is_finite(px) and is_finite(py) and px >= 0.0 and py >= 0.0:
+			p.pos_mundo = Vector2(px, py)
 
 	var lista: Variant = dic.get("vencidos", [])
 	if typeof(lista) == TYPE_ARRAY:

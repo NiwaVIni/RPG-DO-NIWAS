@@ -543,6 +543,7 @@ func _montar_hud() -> void:
 	pausa.continuar.connect(_ao_continuar_da_pausa)
 	pausa.abrir_opcoes.connect(_ao_abrir_opcoes_da_pausa)
 	pausa.voltar_ao_titulo.connect(_ao_voltar_ao_titulo)
+	pausa.salvar_agora.connect(_ao_pedir_para_salvar)
 	pausa.sair.connect(_ao_sair_do_jogo)
 
 	opcoes = TelaDeOpcoes.new()
@@ -846,6 +847,26 @@ func _ao_fim_da_abertura() -> void:
 
 
 ## --- Pausa e opções (29/10/2026) ---
+
+## O jogador pediu "SALVAR" na pausa (item 3.5 da lista do beta, 10/11/2026).
+##
+## Até aqui o jogo gravava em quatro momentos — vitória, troca de arma, compra
+## e tela de progressão — e **nenhum era "quando você quer"**. Quem andasse pelo
+## mapa-múndi e fechasse o jogo não tinha como pedir a gravação.
+##
+## A resposta vai para a TELA, e os três casos são diferentes de propósito:
+## gravou, não havia partida, ou o disco recusou. "Gravado" dito sem olhar o
+## resultado seria a mesma mentira tranquilizadora que a guarda do `.bat`
+## dizia quando nunca disparava.
+func _ao_pedir_para_salvar() -> void:
+	if _loadout == null:
+		pausa.dizer("Não há partida para gravar.", false)
+		return
+	var erro := _loadout.salvar()
+	if erro == OK:
+		pausa.dizer("Partida gravada.")
+	else:
+		pausa.dizer("O disco recusou a gravação (erro %d)." % erro, false)
 
 ## O jogador pediu pausa (tecla da pausa, ou o Esc onde não havia nada para
 ## cancelar). Recusa calada em três casos, e os três são deliberados:
