@@ -379,7 +379,24 @@ rem se le como padrao, e um zero que eu nao medi viraria expectativa. As linhas
 rem de falha entram no PROXIMO FECHAMENTO, com as sete medidas na mesma corrida
 rem e a arvore parada, que e quando todos os numeros daqui nascem.
 rem
-rem --- FECHAMENTO DE 08/11/2026 ---------------------------------------------
+rem --- FECHAMENTO DE 11/11/2026 ---------------------------------------------
+rem
+rem 1999 APROVADAS, 1 falha. As SETE numa corrida so, arvore PARADA (HEAD
+rem 33c71b23, zero sujos antes e depois), corrida do HEROIS GIRD a pedido da
+rem cliente. As duas fotos de mtime sairam IDENTICAS: md5
+rem c8444bf91fed563dff63df9f2e6bc453, 449 arquivos nas duas, zero ausentes.
+rem
+rem O PRE-REGISTO BATEU SUITE A SUITE - e so bateu porque foi CORRIGIDO ANTES
+rem do resultado: ele previa CenariosTests 736 e nao tinha contado as tres
+rem cobrancas do SISTEMAS em 9b7db8ae. Eu avisei, ele conferiu no commit (73
+rem linhas, 3 `_ok` acrescentados, 0 removidos) e trocou o numero antes de
+rem correr. Corrigir previsao DEPOIS de ver o resultado seria escolher a
+rem leitura; antes, e escrituracao.
+rem
+rem VEIO DE 1990/1 em 08/11: +3 da CenariosTests (a guarda da compressao das
+rem pinturas) e +6 da BalancoTests (vestes, dominacao e os tres eixos).
+rem
+rem --- o fechamento anterior, de 08/11/2026 ---
 rem
 rem 1990 APROVADAS, 1 falha. As SETE suites numa corrida so, arvore PARADA
 rem (HEAD 7a644e91, zero arquivos sujos), 20:49:16 as 21:03:54. As duas fotos
@@ -398,22 +415,30 @@ rem
 rem AS FALHAS, de 3 para 1: as duas do degrau do Lucca foram consertadas.
 rem Sobra uma, e tem nome - ver as linhas _falhas abaixo.
 rem
-rem --- QUANTO CADA SUITE DEMORA, medido nesta corrida -------------------------
+rem --- QUANTO CADA SUITE DEMORA -----------------------------------------------
 rem
-rem Isto entra porque me custou duas corridas mortas: eu matei a TacticsTests
-rem aos 6 minutos e aos 3, achando que estava pendurada. Ela leva SETE E DEZ.
-rem A referencia que eu usava - "a suite inteira leva 125 s" - era de 05/11, de
-rem uma arvore sem a arte que entrou depois. DURACAO CONHECIDA ENVELHECE.
+rem CORRIGIDO EM 11/11, e a correcao e do GIRD: os numeros que estavam aqui
+rem foram medidos SOB CONTENCAO - com um Godot meu pendurado a queimar 13% de
+rem um nucleo e com a arvore a ser escrita. Na corrida oficial, arvore parada e
+rem mais ninguem a mexer, a TacticsTests deu 111,4 SEGUNDOS, nao 7 min 10 s.
 rem
-rem   TacticsTests ...... 7 min 10 s   <- 8,4 min so do bestiario: 6.000 cargas
-rem                                       de textura a 84 ms cada, medido
-rem   CenariosTests ..... 2 min 56 s
-rem   BalancoTests ...... 2 min 00 s
-rem   ProgressionTests .. 1 min 52 s
-rem   InvocacoesTests ....... 15 s
-rem   AnimacoesTests ........ 12 s
-rem   OpcoesTests ........... 11 s
-rem   TOTAL .............. ~14 min 38 s
+rem   TacticsTests ...... 111,4 s      (eu media 7 min 10 s sob contencao)
+rem   CenariosTests ......  47,1 s
+rem   InvocacoesTests ....  11,1 s
+rem   ProgressionTests ...  11,6 s
+rem   BalancoTests .......   8,4 s
+rem   AnimacoesTests .....   3,5 s
+rem   OpcoesTests ........   2,4 s
+rem   TOTAL ............. 3,3 min
+rem
+rem DURACAO MEDIDA SOB CONTENCAO NAO E A DURACAO DA SUITE. E a mesma familia de
+rem "medir no cenario errado", no eixo da MAQUINA - e importa para o tecto: um
+rem tecto calibrado em 7 minutos sobre uma suite de 2 e quatro vezes maior do
+rem que precisa, e deixa de avisar.
+rem
+rem E O QUE CONTINUA VALENDO da medicao antiga: so o bestiario da TacticsTests
+rem sao 6.000 cargas de textura a 84 ms cada. Esse 84 ms foi medido com sonda,
+rem numa maquina tambem contendida - entao ele tambem deve estar alto.
 rem
 rem COMO SE DECIDE SE UMA CORRIDA TRAVOU, sem matar nada: NAO e pelo log - a
 rem cobranca do bestiario imprime DUAS vezes, cabecalho e resultado, e fica
@@ -447,10 +472,10 @@ rem CADA PARCELA E O NUMERO DE APROVADAS daquela suite, nao o de cobrancas.
 rem As falhas NAO entram aqui: vao no cabecalho, em "N aprovadas, M falhas".
 rem Entao suite que ganha uma cobranca que REPROVA nao mexe na parcela dela, e
 rem suite cuja falha e consertada SOBE a parcela sem ganhar cobranca nenhuma.
-CenariosTests=736
+CenariosTests=739
 TacticsTests=537
 ProgressionTests=381
-BalancoTests=187
+BalancoTests=193
 InvocacoesTests=56
 AnimacoesTests=22
 OpcoesTests=71
