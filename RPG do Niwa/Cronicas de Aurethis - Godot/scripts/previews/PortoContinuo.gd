@@ -17,7 +17,33 @@ extends Control
 ## o herói, N mostra/esconde os moradores, F liga/desliga os efeitos, Esc sai.
 ## `-- --heroi Nome` abre com aquele herói.
 
+## O jogador saiu da cidade. Só serve quando a cena está DENTRO do jogo; na
+## prévia solta, Esc continua a fechar a janela.
+signal saiu
+
 const PortoModelo := preload("res://scripts/previews/PortoModelo.gd")
+
+## Quem anda. Vazio = a prévia escolhe pelo `--heroi`, como sempre fez.
+##
+## Entrou em 11/11/2026, quando esta cena deixou de ser só prévia e passou a ser
+## a cidade do jogo: lá fora quem anda é `_loadout.ordem[0]`, e a cena não tem
+## como saber disso sozinha.
+var heroi_pedido := ""
+
+## SOLTA quer dizer "aberta por fora, como prévia". Dentro do jogo é `false`, e
+## aí o Esc **não fecha a janela** — devolve ao mapa-múndi. Fechar o jogo
+## inteiro porque o jogador quis sair de uma cidade seria o pior defeito que
+## esta integração podia trazer.
+var solta := true
+
+## A caixa de fala, só dentro do jogo.
+##
+## A prévia nunca precisou dela — era para olhar a cidade andar. Dentro do jogo
+## é por aqui que a campanha fala: a cena das docas toca na primeira chegada ao
+## Porto, e sem caixa ela não teria onde aparecer. É a MESMA `CaixaDeDialogo`
+## da vila 3D, e isso é de propósito: dois jeitos de mostrar uma fala divergem
+## no dia em que um deles ganhar uma melhoria.
+var caixa: CaixaDeDialogo = null
 const FUNDO := Color("#151c21")
 const TEXTO := Color("#eee6d2")
 const TEXTO_FRACO := Color("#acbdbd")
@@ -52,7 +78,7 @@ func _ready() -> void:
 	for id: String in modelo.dados.rooms.keys():
 		_pinturas[id] = load(PortoModelo.RAIZ + String(modelo.dados.rooms[id].image))
 	herois = PortoModelo.herois_do_cadastro()
-	var pedido := _argumento("--heroi", "Alan")
+	var pedido := heroi_pedido if heroi_pedido != "" else _argumento("--heroi", "Alan")
 	heroi = PortoModelo.ator_de_heroi(herois[maxi(0, herois.find(pedido))])
 	heroi.p = PortoModelo.vetor(modelo.dados.exterior.start)
 	rng.seed = 20260915
@@ -63,6 +89,25 @@ func _ready() -> void:
 	_frente = _camada(CanvasItem.TEXTURE_FILTER_NEAREST, _desenhar_frente)
 	_posicionar_camadas()
 	resized.connect(_posicionar_camadas)
+	if not solta:
+		caixa = CaixaDeDialogo.new()
+		caixa.name = "CaixaDeDialogo"
+		add_child(caixa)
+		caixa.ancorar(Vector2.INF)
+
+
+## Abre uma conversa aqui dentro. Devolve `false` quando não havia nada para
+## abrir — conversa vazia abriria uma caixa em branco, que é pior que nada.
+func abrir_cena(conversa: Array) -> bool:
+	if caixa == null or conversa.is_empty():
+		return false
+	caixa.ancorar(Vector2.INF)
+	caixa.abrir(conversa)
+	return true
+
+
+func falando() -> bool:
+	return caixa != null and caixa.aberta()
 
 
 func _argumento(nome: String, padrao: String) -> String:
@@ -113,7 +158,12 @@ func _process(delta: float) -> void:
 	_frente.queue_redraw()
 
 
+## Enquanto alguém fala, ninguém anda — a mesma regra da vila 3D, e pelo mesmo
+## motivo: o grupo andar durante a fala poria o jogador longe de quem está a
+## falar com ele.
 func _teclas() -> Vector2:
+	if falando():
+		return Vector2.ZERO
 	var d := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		d.x += 1.0
@@ -127,6 +177,17 @@ func _teclas() -> Vector2:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	## A caixa fica com o teclado inteiro enquanto está aberta: Enter e espaço
+	## avançam, Esc fecha a FALA e não a cidade. Sem esta porta, o Esc de quem
+	## quer pular uma conversa mandava o jogador para o mapa-múndi.
+	if falando():
+		if event is InputEventKey and event.pressed and not event.echo:
+			match (event as InputEventKey).keycode:
+				KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+					caixa.avancar()
+				KEY_ESCAPE:
+					caixa.fechar()
+		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
 		return
@@ -134,13 +195,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_E, KEY_ENTER:
 			usar_porta()
 		KEY_TAB:
-			escolher_heroi(herois[(herois.find(heroi.nome) + 1) % herois.size()])
+			## Trocar de herói é ferramenta de prévia. Dentro do jogo quem anda
+			## é o primeiro da ordem do grupo, e deixar o Tab trocar aqui faria
+			## a cidade mostrar alguém que a party montada não tem na frente.
+			if solta:
+				escolher_heroi(herois[(herois.find(heroi.nome) + 1) % herois.size()])
 		KEY_N:
 			mostrar_moradores = not mostrar_moradores
 		KEY_F:
 			efeitos = not efeitos
 		KEY_ESCAPE:
-			get_tree().quit()
+			if solta:
+				get_tree().quit()
+			else:
+				saiu.emit()
 		_:
 			var n := int(k.physical_keycode) - int(KEY_1)
 			if n >= 0 and n < modelo.destinos().size():
@@ -335,6 +403,11 @@ func _draw() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 24, TEXTO)
 	var perto := modelo.perto(heroi)
 	var dica := "Setas/WASD andar · E porta · 1–7 caminhar até · Tab herói · N moradores · F efeitos · Esc sair"
+	if not solta:
+		## Dentro do jogo a dica não pode prometer "sair" como quem fecha o
+		## jogo, nem oferecer trocar de herói: quem anda é o primeiro da ordem,
+		## e trocar aqui mentiria sobre a party montada lá fora.
+		dica = "Setas/WASD andar · E porta · 1–7 caminhar até · N moradores · F efeitos · Esc volta ao mapa"
 	if perto != "":
 		dica = "E: sair para a rua" if heroi.sala != "" else "E: entrar em " + String(modelo.portal(perto).name)
 	draw_string(_fonte, Vector2(tela.position.x, tela.end.y + 30.0), dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXTO)

@@ -33,8 +33,16 @@ interiores** e contém, para a área de fora:
 - 4 portais e 6 conexões entre áreas
 
 As regras disso estão traduzidas em `PortoModelo.gd` (721 linhas) e
-`PortoContinuo.gd` (347) — **1.068 linhas, sem desenho e sem nó**, cobertas por
-`tests/porto_continuo_test.gd`.
+`PortoContinuo.gd` (347).
+
+> **CORRIGIDO EM 11/11:** esta linha dizia que as duas somavam *"1.068 linhas,
+> sem desenho e sem nó"*. **Falso, e a metade errada era a que importava.** Só o
+> `PortoModelo` é regra pura. O `PortoContinuo` **desenha** — duas camadas,
+> oclusores, elenco real — e tem cena (`scenes/previews/PortoContinuo.tscn`),
+> testada em 15/09 com 79/0 e GIFs. Eu li o nome da pasta (`previews/`) e
+> concluí "é prévia, não desenha"; bastava abrir o arquivo. **O erro inflava o
+> trabalho que faltava:** eu disse que era preciso construir a cena que desenha,
+> e ela já existia.
 
 ### O 3D que sairia
 
@@ -183,8 +191,8 @@ pergunta de formato e torna a conta abaixo possível.
 
 ## 6.2 O que falta, UMA VEZ SÓ (não por cidade)
 
-1. **A cena que DESENHA.** O modelo é regra pura, sem nó. Precisa de uma cena
-   que mostre a pintura, o enquadramento e os sprites por cima.
+1. ~~A cena que DESENHA.~~ **JÁ EXISTIA** — ver a correção acima. O que faltava
+   era ligá-la ao jogo, e isso foi feito em 11/11.
 2. **Trazer do `VilaCena` o que não depende de terreno** — e é quase tudo o que
    o jogador faz: diálogo, loja, estalagem, baú, encontro de bicho, ronda. Nada
    disso usa o 3D; usa posição e colisão, que o modelo já dá.

@@ -70,6 +70,8 @@ var mapa_mundi: MundoScreen = null
 ## A vila aberta agora, ou `null`. Existe enquanto o jogador esta dentro de um
 ## povoado e e destruida ao sair — ver `_ao_escolher_vila`.
 var _vila: VilaCena = null
+## O Porto das Velas pintado, quando aberto. Vive no lugar da `VilaCena`.
+var _porto: Control = null
 ## Os inimigos que um encontro de masmorra trouxe, para a batalha seguinte.
 var _grupo_do_encontro: Array[String] = []
 ## Para onde a batalha de masmorra VOLTA: {"id", "cell", "bicho"}. Vazio numa
@@ -3175,6 +3177,20 @@ func _ao_escolher_vila(id: String) -> void:
 	## estado, so na ordem de desenho.
 	if hud != null:
 		hud.visible = false
+	## PORTO DAS VELAS ENTRA PINTADO, e não em 3D (cliente, 11/11/2026).
+	##
+	## É a primeira cidade do caminho pintado — a decisão de 23/09 que esperava
+	## desde então. A arte e as regras já existiam: a pintura contínua de
+	## 2172×724 do Codex, os quatro interiores, o `cidade.json` com o polígono
+	## de caminhada e a máscara de oclusão. O que faltava era isto: o jogo abrir
+	## aquilo em vez da praça gerada por código.
+	##
+	## As outras quinze continuam em 3D até terem a mesma arte. **O jogo fica
+	## com duas linguagens visuais enquanto isso durar**, e isso é consequência
+	## assumida de fazer uma cidade primeiro em vez de dezesseis de uma vez.
+	if id == PORTO_PINTADO:
+		_abrir_porto_pintado()
+		return
 	_vila = VilaCena.new()
 	_vila.name = "Vila"
 	_vila.vencidos = _vencidos_na_masmorra.get(id, [])
@@ -3248,6 +3264,79 @@ func _cena_da_campanha(lugar: String) -> void:
 	if not missao.is_empty():
 		campanha.abrir_missao(missao)
 	_loadout.salvar()
+
+
+## A cidade que já é pintada. Uma só, por enquanto.
+const PORTO_PINTADO := "selane_docas"
+const CENA_DO_PORTO := "res://scenes/previews/PortoContinuo.tscn"
+
+
+## Abre o Porto das Velas pintado como a cidade do jogo.
+##
+## A cena nasce igual à `VilaCena`: filha desta, dona da tela enquanto existe, e
+## destruída ao sair. A diferença é que ela não gera terreno — desenha uma
+## pintura e põe os bonecos por cima.
+func _abrir_porto_pintado() -> void:
+	var cena: PackedScene = load(CENA_DO_PORTO)
+	if cena == null:
+		push_warning("a cena do Porto pintado não abriu; nada a mostrar.")
+		return
+	mapa_mundi.visible = false
+	if hud != null:
+		hud.visible = false
+	_porto = cena.instantiate() as Control
+	_porto.name = "PortoPintado"
+	## Quem anda é o PRIMEIRO DA ORDEM, como na vila 3D — e é por isso que a
+	## cliente pôs o Lucca em primeiro: a decisão dela chega aqui sozinha.
+	_porto.set("heroi_pedido", String(_loadout.ordem[0]))
+	## Dentro do jogo, Esc devolve ao mapa e não fecha a janela.
+	_porto.set("solta", false)
+	add_child(_porto)
+	_porto.connect("saiu", _ao_sair_do_porto)
+	## A CAMPANHA FALA AQUI TAMBÉM. Sem esta linha, trocar a praça 3D pela
+	## pintura apagaria em silêncio a cena das docas e a missão da carta — e o
+	## Porto é exactamente onde as duas acontecem.
+	_cena_da_campanha_no_porto()
+
+
+## A cena de campanha devida no Porto pintado.
+##
+## Faz o mesmo que `_cena_da_campanha`, com uma diferença só: a conversa abre na
+## caixa do Porto e não na HUD da vila. A decisão de QUAL cena toca é a mesma
+## função de sempre — `GatilhosDaCampanha` — porque a história não muda por o
+## cenário ser pintado.
+func _cena_da_campanha_no_porto() -> void:
+	if _porto == null or _loadout == null or _loadout.campanha == null:
+		return
+	var conferindo := _modo_conferencia()
+	if conferindo and not OS.get_cmdline_user_args().has("--demo-cena"):
+		return
+	var campanha := _loadout.campanha
+	var cena := GatilhosDaCampanha.cena_de_chegada(PORTO_PINTADO, campanha)
+	var missao := ""
+	if cena.is_empty():
+		missao = GatilhosDaCampanha.missao_de_chegada(PORTO_PINTADO, campanha)
+		if missao.is_empty():
+			return
+		cena = FalasDaCampanha.cena_de_inicio(missao)
+	if not bool(_porto.call("abrir_cena", FalasDaCampanha.conversa(cena))):
+		return
+	if conferindo:
+		return
+	campanha.ver_cena(cena)
+	if not missao.is_empty():
+		campanha.abrir_missao(missao)
+	_loadout.salvar()
+
+
+func _ao_sair_do_porto() -> void:
+	if _porto != null:
+		_porto.queue_free()
+		_porto = null
+	if hud != null:
+		hud.visible = true
+	mapa_mundi.visible = true
+	mapa_mundi.abrir(_loadout.mundo)
 
 
 ## Bicho de masmorra encostou no grupo: a masmorra sai de cena e a batalha
