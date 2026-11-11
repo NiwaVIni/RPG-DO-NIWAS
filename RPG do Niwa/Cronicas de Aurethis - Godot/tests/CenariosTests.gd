@@ -68,6 +68,7 @@ func _ready() -> void:
 	_teste_todo_papel_escrito_existe()
 	_teste_todo_retrato_declarado_existe()
 	_teste_nao_ha_plantio_esquecido()
+	_teste_toda_pintura_de_cidade_e_lossy()
 	_teste_o_mapa_andado()
 	_teste_a_perna_anda_no_mapa_mundi()
 	_teste_a_batalha_no_lugar()
@@ -5038,3 +5039,75 @@ func _teste_nao_ha_plantio_esquecido() -> void:
 		"nao ha plantio de verificacao esquecido na arvore%s" % (
 			"" if achadas.is_empty()
 			else " — SENTINELA DE PE: " + ", ".join(achadas)))
+
+
+func _teste_toda_pintura_de_cidade_e_lossy() -> void:
+	print("\n[toda pintura de cidade entra no pacote comprimida]")
+	## A DECISAO DA CLIENTE FOI APLICADA ARQUIVO POR ARQUIVO. ARQUIVO QUE NASCE
+	## DEPOIS NAO A HERDA.
+	##
+	## 10/11/2026 ela aprovou as 112 pinturas de cidade em lossy q90, depois de
+	## olhar um recorte 1:1: **273,2 MiB de textura viraram 74,4 MiB, poupanca
+	## medida de 208,4 MB**, e o pacote caiu de 699,9 para 493,9 MB sem perder um
+	## pixel de resolucao (continuam 1536x1024).
+	##
+	## 11/11/2026, um dia depois, entrou a especificacao de **49 pinturas novas**
+	## ("Rua continua por cidade"). Elas ainda nao existem como arquivo — conferi,
+	## o commit mexeu num documento e em zero `.png`. Mas quando entrarem, vem
+	## com o PADRAO do projeto, que e `compress/mode=0`, sem perda. A 2,44 MiB
+	## cada em vez de 0,66, sao **~87 MiB** devolvidos ao pacote **em silencio**:
+	## 42% da poupanca de ontem, desfeita sem ninguem decidir nada.
+	##
+	## **Decisao que nao e cobrada por instrumento e desfeita pelo crescimento.**
+	## E o modo de falha mais barato de prevenir e o mais caro de descobrir: ele
+	## nao reprova nada, nao quebra nada, so faz o pacote crescer de novo — e a
+	## proxima pessoa a medir conclui que a compressao "nao funcionou".
+	##
+	## ## Por que SO `Cidades/`, e nunca o projeto todo
+	##
+	## Existe um ajuste global de padrao de importacao, e usa-lo aqui seria
+	## estrago: as folhas de personagem e os bichos sao PIXEL ART, e lossy num
+	## pixel art de 1x destroi a borda dura que e o estilo inteiro do jogo. A
+	## decisao da cliente foi sobre PINTURA DE CENARIO, e esta cobranca tem o
+	## mesmo alcance que a decisao — nem mais, nem menos.
+	##
+	## ## O que esta linha NAO cobre, declarado
+	##
+	## Ela le o `.import`, que e ARVORE DE FONTE. Nao prova que o pacote
+	## exportado ficou leve — isso so o `tools/LeOPacote.py` contra um `.pck`
+	## responde, e foi assim que se mediu os 493,9 MB. Dois instrumentos, dois
+	## dominios, como na guarda dos retratos.
+	var sem_perda: Array[String] = []
+	var qualidade_torta: Array[String] = []
+	var conferidas := 0
+	for arquivo: String in DirAccess.get_files_at("res://Cidades"):
+		if not arquivo.ends_with(".png.import"):
+			continue
+		var f := FileAccess.open("res://Cidades/" + arquivo, FileAccess.READ)
+		if f == null:
+			## Desistencia CONTADA, nao calada: ver a cobranca do papel.
+			sem_perda.append(arquivo + " (nao abriu)")
+			continue
+		var texto := f.get_as_text()
+		f.close()
+		conferidas += 1
+		var nome := arquivo.trim_suffix(".png.import")
+		if not texto.contains("compress/mode=1"):
+			sem_perda.append(nome)
+		elif not texto.contains("compress/lossy_quality=0.9"):
+			## Qualidade diferente da aprovada tambem e desvio da decisao: ela
+			## olhou q90 e nao outro numero.
+			qualidade_torta.append(nome)
+	## A LINHA QUE NOMEIA O DEFEITO VEM PRIMEIRO.
+	_ok(sem_perda.is_empty(), "toda pintura de Cidades/ esta em lossy (modo 1)%s" % (
+		"" if sem_perda.is_empty()
+		else " — SEM PERDA, e cada uma devolve ~1,8 MiB ao pacote: "
+			+ ", ".join(sem_perda)))
+	_ok(qualidade_torta.is_empty(),
+		"e na qualidade que a cliente aprovou, 0.9%s" % (
+			"" if qualidade_torta.is_empty()
+			else " — fora do aprovado: " + ", ".join(qualidade_torta)))
+	## Guarda de vacuidade: se a pasta for renomeada ou esvaziada, as duas linhas
+	## de cima passam sobre NADA. Acende so no zero, porque exigir numero fixo
+	## reprovaria a entrada legitima das 49 novas.
+	_ok(conferidas > 0, "ha pintura de cidade para conferir (%d)" % conferidas)
