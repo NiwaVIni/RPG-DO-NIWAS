@@ -157,3 +157,87 @@ entre telas, outro com rua contínua.
 **Enquanto isso não for decidido, nenhum tamanho é confiável**, porque as duas
 saídas têm custos de ordem diferente: usar o que existe é engenharia, pedir
 contínuos é arte nova para 16 cidades.
+
+---
+
+# 6. A DECISÃO FOI TOMADA: rua contínua por cidade (11/11/2026)
+
+A cliente escolheu o modelo do Codex — **uma pintura contínua por cidade**, com
+as câmeras enquadrando pedaços dela, como no Porto das Velas. Isto fecha a
+pergunta de formato e torna a conta abaixo possível.
+
+## 6.1 O que o modelo do Codex JÁ resolve
+
+`PortoModelo.gd` não é um esboço. Ele já implementa, em 721 linhas sem desenho:
+
+- **piso e validade** — por onde se pode andar (`pisos`, `valido`)
+- **caminho** — grafo e rota entre dois pontos (`nos`, `_grafo_de`, `caminho`)
+- **portas** — portal, proximidade, entrar, sair, soleira
+- **câmera** — qual enquadramento vale, e a troca entre eles
+- **passo** — o andar, com velocidade por tipo de piso
+- **moradores** — `vaguear` e `ponto_de_passeio`: o guia diz que *"o herói e os
+  vinte moradores andam pelas mesmas regras"*
+- **interagir**
+
+É a parte difícil, e está feita e coberta por `tests/porto_continuo_test.gd`.
+
+## 6.2 O que falta, UMA VEZ SÓ (não por cidade)
+
+1. **A cena que DESENHA.** O modelo é regra pura, sem nó. Precisa de uma cena
+   que mostre a pintura, o enquadramento e os sprites por cima.
+2. **Trazer do `VilaCena` o que não depende de terreno** — e é quase tudo o que
+   o jogador faz: diálogo, loja, estalagem, baú, encontro de bicho, ronda. Nada
+   disso usa o 3D; usa posição e colisão, que o modelo já dá.
+3. **A máscara de profundidade** — dizer a partir de que linha o cenário passa
+   à frente do boneco. É o que travou o caminho pintado em 23/09. Para o Porto,
+   o Codex resolveu com `porto_oclusao.json`, que **já existe na árvore**.
+
+## 6.3 E AGORA O NÚMERO, POR CIDADE
+
+Medido, com a média das 16:
+
+| por cidade | quantidade | quem faz |
+|---|---|---|
+| exterior contínuo | **1 pintura** (~2172×724) | arte |
+| interiores | **2,4** (1448×1086) | arte |
+| `cidade.json` | 1 (~20 KB: polígono ~34 pontos, câmeras, rota, portais) | **Codex** |
+| máscara de oclusão | 1 (`*_oclusao.json`) | **Codex** |
+| NPCs a reancorar | **6,4** | migração |
+| portas a reancorar | **2,4** | migração |
+
+**Nas dezesseis, descontando o Porto das Velas, que já está pronto:**
+
+| | total | falta |
+|---|---|---|
+| exteriores contínuos | 16 | **15** |
+| interiores pintados | 38 | **34** |
+| `cidade.json` | 16 | **15** |
+| máscaras de oclusão | 16 | **15** |
+| NPCs a reancorar | 102 | **~92** |
+| portas a reancorar | 38 | **~34** |
+
+**49 pinturas novas** (15 exteriores + 34 interiores) é o número que manda. É
+quase metade do que já foi feito em `Cidades/` (112), e aquilo não saiu em dois
+dias.
+
+## 6.4 O que fica de fora desta conta, e tem de ser dito
+
+- **A batalha continua sem resposta.** Não há arte de arena, e o campo tático
+  não é fundo: o desenho ASCII é regra, cobrada por 17 asserções por campo. A
+  decisão de hoje é sobre **cidades**; a batalha é outra conversa.
+- **As 112 pinturas que já existem não entram neste caminho.** Elas são sete
+  telas separadas por cidade, e o modelo escolhido pede uma contínua. Não se
+  perdem — ficam como o que já são: o mapa-múndi.
+- **Não converti nada disto em dias.** Não sei quanto o Codex leva por cidade
+  nem quanto a arte leva por pintura, e chutar seria pior que não dizer.
+
+## 6.5 A ordem que eu recomendo
+
+**Uma cidade inteira primeiro, da arte ao jogo, antes de pedir as outras
+quinze.** O Porto das Velas já tem a arte e o `cidade.json`; o que falta nele é
+só a cena que desenha e a migração do conteúdo. Fazer o Porto rodar DENTRO do
+jogo responde, com uma cidade, perguntas que nenhuma estimativa responde: se a
+máscara chega, se o passo parece certo, se 6 NPCs vagueando bastam para a praça
+parecer viva.
+
+E se a resposta for não, o custo foi uma cidade — não dezesseis.
