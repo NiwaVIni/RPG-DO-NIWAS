@@ -570,6 +570,50 @@ static func fala_do_final(final_id: String) -> String:
 ## A sequência de abertura, que toca uma vez antes do jogo começar.
 const CENA_DA_ABERTURA := "cin00_abertura"
 
+## O que se VÊ durante cada fala da abertura, caixa por caixa.
+##
+## Entrou em 10/11/2026, por teste da cliente: *"está ficando numa tela toda
+## preta sem mostrar o prólogo completo"*. Ela tem razão, e a culpa é de uma
+## decisão minha que eu defendi por escrito — pus o texto sobre PRETO e
+## escrevi que o preto era "a ausência da animação, assumida em vez de
+## disfarçada". Assumir a ausência é honesto num documento; **na tela é só uma
+## tela preta.**
+##
+## As pinturas são as que já existem: 7 por cidade, 16 cidades, 112 no total.
+## Nenhuma arte nova foi pedida nem feita.
+##
+## ## As escolhas, e o que nelas é meu
+##
+## O pacote descreve imagens que NÃO existem — o mapa desenhado a tinta, o
+## eclipse, a cidade submersa. Escolhi, de entre o que há, o que menos mente:
+## o **Lago de Vidro** para os séculos antigos, porque é a cidade de espelho e
+## de vidro, e a **doca de Porto das Velas** para o presente, porque é onde a
+## carta chega e onde o jogo começa. **Isto é direção de arte minha, não da
+## cliente** — trocar é trocar o caminho nesta tabela, e nada mais.
+const IMAGEM_DA_ABERTURA := {
+	"cin00_abertura": [
+		"res://Cidades/lago_de_vidro_05_mirante_envidracado.png",
+		"res://Cidades/lago_de_vidro_07_teatro_da_margem.png",
+		"res://Cidades/terracos_cinza_04_patio_afundado.png",
+		"res://Cidades/lago_de_vidro_07_teatro_da_margem.png",
+		"res://Cidades/terracos_cinza_07_mirante_cinzento.png",
+		"res://Cidades/selane_docas_04_cais_da_lota.png",
+	],
+}
+
+
+## A pintura da caixa `qual` desta cena, ou vazio.
+##
+## Vazio quando a cena não tem imagens, e também quando tem menos imagens que
+## caixas — e nesse caso vale a ÚLTIMA, que é o que faz uma fala a mais não
+## apagar o quadro. Devolver vazio aí deixaria a tela preta no meio da cena,
+## que é exatamente o defeito que esta tabela existe para consertar.
+static func imagem_da_cena(cena: String, qual: int) -> String:
+	var lista: Array = IMAGEM_DA_ABERTURA.get(cena, [])
+	if lista.is_empty() or qual < 0:
+		return ""
+	return String(lista[min(qual, lista.size() - 1)])
+
 ## A primeira cena jogável, no Porto das Velas.
 const CENA_DAS_DOCAS := "cin01_docas"
 

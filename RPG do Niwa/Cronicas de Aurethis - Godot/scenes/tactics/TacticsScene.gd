@@ -759,7 +759,8 @@ func _iniciar_batalha() -> void:
 	## começada, e nenhuma captura chega lá sozinha. Aqui ele abre direto, sem
 	## passar pelo save: a conferência não pode marcar a abertura como vista.
 	if _demo_tela == "abertura":
-		abertura.abrir(FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA))
+		abertura.abrir(FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA),
+			FalasDaCampanha.CENA_DA_ABERTURA)
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return
@@ -831,7 +832,8 @@ func _tocar_abertura() -> bool:
 	if _modo_conferencia() 			and not OS.get_cmdline_user_args().has("--demo-cena"):
 		return false
 	return abertura.abrir(
-		FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA))
+		FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA),
+		FalasDaCampanha.CENA_DA_ABERTURA)
 
 
 ## O prólogo acabou — por ter chegado ao fim ou por ter sido pulado. As duas
@@ -843,7 +845,16 @@ func _ao_fim_da_abertura() -> void:
 		_loadout.campanha.ver_cena(FalasDaCampanha.CENA_DA_ABERTURA)
 		if not _modo_conferencia():
 			_loadout.salvar()
-	acampamento.abrir(_loadout)
+	## DEPOIS DA ABERTURA O JOGO COMEÇA NO PORTO, e não no acampamento.
+	##
+	## Decisão da cliente em 10/11/2026, depois de testar: *"não pode começar na
+	## batalha simplesmente"*. O caminho era abertura -> acampamento ->
+	## preparação -> batalha, e o jogador caía numa luta sem ter visto o mundo.
+	##
+	## Porto das Velas é onde a carta chega — é a cena `cin01_docas` do próprio
+	## pacote, que toca sozinha na primeira chegada. O acampamento continua a
+	## existir e a ser alcançável; deixou é de ser a primeira coisa.
+	_ao_escolher_vila(GatilhosDaCampanha.LUGAR_DAS_DOCAS)
 
 
 ## --- Pausa e opções (29/10/2026) ---

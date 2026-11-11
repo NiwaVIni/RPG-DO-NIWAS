@@ -40,15 +40,27 @@ extends CanvasLayer
 ## Quem ouve é que grava o save; esta tela não sabe o que é um save.
 signal terminou
 
-## O cartaz que o pacote pede no fim da sequência.
-const CARTAZ := "UMBRALUNA"
-const CARTAZ_SUB := "A OUTRA MARGEM"
+## O cartaz do fim da sequência.
+##
+## **CORRIGIDO EM 10/11/2026, por teste da cliente.** Dizia só "UMBRALUNA /
+## A OUTRA MARGEM", e num jogo chamado *Crônicas de Aurethis* um cartaz com
+## outro nome em letra grande lê-se como **o nome do jogo**. Umbraluna é a
+## CAMPANHA, não o jogo. O pacote pede o cartaz da campanha e está certo em
+## pedi-lo; o que estava errado era ele aparecer sozinho.
+const CARTAZ := "CRÔNICAS DE AURETHIS"
+const CARTAZ_SUB := "Umbraluna · A Outra Margem"
 
 const DICA_ANDAR := "Enter avança   ·   Esc pula a abertura"
 const DICA_FIM := "Enter começa"
 
 var _raiz: Control = null
 var _fundo: ColorRect = null
+## A pintura de fundo da caixa de agora.
+var _quadro: TextureRect = null
+## Qual caixa da conversa está na tela, para escolher a pintura.
+var _caixa_atual := -1
+## A cena aberta, para perguntar a pintura de cada caixa.
+var _cena := ""
 var _caixa: CaixaDeDialogo = null
 var _cartaz: VBoxContainer = null
 var _dica: Label = null
@@ -80,6 +92,29 @@ func _montar() -> void:
 	_fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raiz.add_child(_fundo)
+
+	## A PINTURA, por cima do preto e por baixo de tudo o resto.
+	##
+	## O preto fica em baixo de propósito: ele é o fundo de quando não há
+	## pintura para aquela caixa, e é também o que aparece nas bordas se a
+	## proporção da tela não for a da arte.
+	_quadro = TextureRect.new()
+	_quadro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_quadro.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	## `COVER` e não `KEEP_ASPECT`: a pintura enche a tela e o corte fica nas
+	## bordas. Numa cena de abertura, barra preta ao lado da arte é pior que
+	## perder um pedaço da margem.
+	_quadro.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_quadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(_quadro)
+
+	## Um véu escuro entre a pintura e o texto. Sem ele, texto claro sobre
+	## pintura clara some — e a fala é o conteúdo da cena.
+	var veu := ColorRect.new()
+	veu.color = Color(0.0, 0.0, 0.0, 0.45)
+	veu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(veu)
 
 	_cartaz = VBoxContainer.new()
 	_cartaz.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -116,7 +151,7 @@ func _montar() -> void:
 ## Abre o prólogo. Conversa vazia NÃO abre a tela: uma tela preta sem fala é
 ## um jogo que não arranca, e é exatamente o que aconteceria se o id da cena
 ## fosse trocado.
-func abrir(conversa: Array) -> bool:
+func abrir(conversa: Array, cena := "") -> bool:
 	if conversa.is_empty():
 		return false
 	_no_cartaz = false
@@ -126,7 +161,42 @@ func abrir(conversa: Array) -> bool:
 	set_process_input(true)
 	_caixa.ancorar(Vector2.INF)
 	_caixa.abrir(conversa)
+	_cena = cena
+	_caixa_atual = -1
+	_mostrar_quadro(0)
+	set_process(true)
 	return true
+
+
+## Troca a pintura quando a caixa muda.
+##
+## Pergunta à caixa em que fala ela está, a cada quadro, em vez de contar os
+## Enter: `avancar()` ora enche a caixa de uma vez, ora passa à seguinte, e
+## quem conta os toques fica desalinhado na primeira vez que o jogador apressa
+## o texto. A caixa sabe; eu pergunto.
+##
+## Lê um campo privado da `CaixaDeDialogo` (`_qual`) e isso é dívida declarada:
+## a caixa não publica em que fala está, e eu não quis acrescentar método a um
+## arquivo que outra mão está a editar. Se o campo mudar de nome, a guarda
+## abaixo faz a abertura continuar a funcionar **sem pintura** em vez de
+## quebrar — falha para o lado seguro.
+func _process(_delta: float) -> void:
+	if not visible or _caixa == null or _no_cartaz:
+		return
+	if not ("_qual" in _caixa):
+		return
+	var q: int = _caixa._qual
+	if q != _caixa_atual:
+		_mostrar_quadro(q)
+
+
+func _mostrar_quadro(qual: int) -> void:
+	_caixa_atual = qual
+	var caminho := FalasDaCampanha.imagem_da_cena(_cena, qual)
+	if caminho.is_empty() or not ResourceLoader.exists(caminho):
+		_quadro.texture = null
+		return
+	_quadro.texture = load(caminho) as Texture2D
 
 
 func aberta() -> bool:
@@ -148,6 +218,10 @@ func _ao_fim_da_conversa() -> void:
 	_no_cartaz = true
 	_cartaz.visible = true
 	_dica.text = DICA_FIM
+	## O cartaz volta ao PRETO: o nome do jogo sobre uma pintura de cidade
+	## disputaria a atenção com ela, e este é o único quadro da sequência em
+	## que não há nada para ver além do nome.
+	_quadro.texture = null
 
 
 func _encerrar() -> void:

@@ -247,7 +247,16 @@ static func sugestao() -> PartyLoadout:
 	## O grupo inicial de campo é ESCRITO, e não fatiado do elenco: `nomes()`
 	## vem em ordem alfabética, e fatiar dali daria os cinco primeiros do
 	## alfabeto em vez de cinco funções que se completam.
-	for nome in ["Lu", "Thauan", "Alan", "Gabideus", "Lucca"]:
+	##
+	## **O LUCCA VEM PRIMEIRO desde 10/11/2026, por decisão da cliente:** *"quero
+	## que inicie com o primeiro herói, o Lucca"*. Ele era o ÚLTIMO dos cinco, e
+	## o primeiro da lista não é só o primeiro da fila — é **quem anda na vila e
+	## no mapa-múndi**, porque `_lider_do_grupo()` monta o boneco a partir de
+	## `ordem[0]`. Trocar a ordem troca o protagonista na tela.
+	##
+	## Os outros quatro mantêm a ordem anterior entre si: a decisão foi sobre
+	## quem começa, não sobre o resto da formação.
+	for nome in ["Lucca", "Lu", "Thauan", "Alan", "Gabideus"]:
 		if l.elenco.has(nome) and l.ordem.size() < EM_CAMPO:
 			l.ordem.append(nome)
 	for nome in l.elenco:

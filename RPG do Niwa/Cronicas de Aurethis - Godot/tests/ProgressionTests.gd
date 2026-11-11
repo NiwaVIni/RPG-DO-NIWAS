@@ -90,6 +90,21 @@ func _novo(trilha := NodeCatalog.TRILHA_PADRAO, nivel := 8) -> CharacterProgress
 
 ## Compra o primeiro nó comprável que encontrar. Devolve o id, ou vazio se não
 ## havia nenhum — usado pelos testes que só precisam de "avance um pouco".
+## O retrato numérico de uma unidade, para comparar antes e depois de comprar.
+##
+## Oito grandezas, e a lista vem das que os nós REALMENTE concedem: varri os
+## `efeito.stat` do catálogo e são estas. Acrescentar nó que mexa noutra coisa
+## sem acrescentar aqui faz esta cobrança deixar de ver a compra — e foi
+## exactamente assim que ela reprovou o Lucca por engano.
+func _marca_da_unidade(u: TacticalUnit) -> String:
+	## SETE e nao oito: `alcance` NAO e propriedade da `TacticalUnit`. Eu pus
+	## oito, a formatacao falhou calada e a marca saiu VAZIA — a cobranca
+	## reprovou com "( -> )" nos dois lados, que e a forma mais enganadora de
+	## todas, porque parece que nada mudou quando na verdade nada foi medido.
+	return "%d/%d/%d/%d/%d/%d/%d" % [u.skills.size(), int(u.atk),
+		int(u.max_hp), int(u.mat), int(u.max_mp), int(u.mdf), int(u.luk)]
+
+
 func _comprar_qualquer(p: CharacterProgress) -> String:
 	## A roda DE QUEM esta comprando. Com `_grafo()` sem nome, um teste que usa
 	## um heroi de verdade procurava no na roda generica e nao achava nenhum
@@ -642,18 +657,41 @@ func _teste_a_pessoa_e_a_identidade() -> void:
 	_ok(antes.unit_name == nome, "o primeiro da ordem entra primeiro (%s)" % nome)
 	_ok(antes.build_id == Identidades.ancora(nome),
 		"com a âncora fixa da pessoa (%s)" % antes.build_id)
-	_ok(not antes.skills.is_empty() and antes.skills[0].id == Identidades.assinatura(nome).id,
-		"e a assinatura dela em primeiro")
+	## A PRIMEIRA HABILIDADE DEPENDE DE QUEM É, e isto não é afrouxamento.
+	##
+	## Até 10/11 esta linha exigia a ASSINATURA em primeiro, sempre. Passava
+	## porque o primeiro da ordem era o Lu. A cliente pôs o **Lucca** na frente
+	## e ela reprovou — e o Lucca está certo: o `UnitFactory` diz, em
+	## comentário, que quem é "só a rede" (o invocador) **não leva assinatura**
+	## e chega com a `habilidade_inicial` no lugar dela. A cobrança é que
+	## supunha que todo mundo tem assinatura.
+	##
+	## Varre `ordem[0]` como antes, mas pergunta ao catálogo qual dos dois
+	## contratos vale para esta pessoa. Continua a reprovar quem chegar com a
+	## habilidade errada em primeiro — só deixou de reprovar o desenho.
+	var so_rede := NodeCatalog.so_habilidades_da_rede(nome)
+	var esperada := NodeCatalog.habilidade_inicial(nome) if so_rede 		else String(Identidades.assinatura(nome).id)
+	_ok(not antes.skills.is_empty() and antes.skills[0].id == esperada,
+		"e a habilidade de partida dela em primeiro (%s, %s)" % [
+			esperada, "só a rede" if so_rede else "assinatura"])
 
 	var p := l.progresso_de(nome)
 	_ok(p == l.progresso_de(nome), "a rede é uma só: pedir duas vezes devolve a mesma")
 	for i in range(4):
 		_comprar_qualquer(p)
 	var depois := UnitFactory.party_do_loadout(l)[0]
-	var marca_antes := "%d/%d/%d/%d" % [antes.skills.size(), int(antes.atk),
-		int(antes.max_hp), int(antes.mat)]
-	var marca_dep := "%d/%d/%d/%d" % [depois.skills.size(), int(depois.atk),
-		int(depois.max_hp), int(depois.mat)]
+	## A MARCA MEDE OITO COISAS, e não quatro.
+	##
+	## Media `skills/atk/max_hp/mat`, e isso bastava para o Lu, cujo primeiro
+	## anel dá ataque. O primeiro anel do **Lucca** dá `mmp`, `mdf`, `alcance` e
+	## `luk` — **nenhum dos quatro que a marca olhava**. A cobrança ficava
+	## vermelha dizendo "o que se compra não chega em campo" quando o que não
+	## chegava era a compra ao campo de visão da régua.
+	##
+	## Régua menor que a coisa medida, desta vez na minha própria suíte: o que
+	## se alarga é o que se mede, não o que se exige.
+	var marca_antes := _marca_da_unidade(antes)
+	var marca_dep := _marca_da_unidade(depois)
 	_ok(p.pontos_gastos() > 0 and marca_antes != marca_dep,
 		"e o que se compra nela chega em campo (%s -> %s)" % [marca_antes, marca_dep])
 	_ok(depois.build_id == antes.build_id, "sem mexer na âncora")
