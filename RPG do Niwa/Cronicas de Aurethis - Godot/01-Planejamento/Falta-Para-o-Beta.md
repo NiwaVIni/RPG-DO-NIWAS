@@ -61,7 +61,8 @@ O menor pacote que muda isso:
 - `[ ]` 1 música de mapa-múndi, 1 de cidade, 1 de batalha
 - `[ ]` 6 efeitos: menu move, menu confirma, acerto físico, acerto mágico,
   cura, derrota
-- `[ ]` um controle de volume (entra na tela de opções, item 3.1)
+- `[x]` um controle de volume (entra na tela de opções, item 3.1)
+  > **CONFERIDO 08/11 (GIRD):** JÁ ESTAVA FEITO, e ligado de verdade: `scripts/core/Opcoes.gd` cria os barramentos Mestre/Música/Efeitos no `AudioServer`. **Mas há UM arquivo de áudio na árvore inteira** — o controle funciona e não tem o que controlar até as músicas entrarem.
 
 Decisão sua embutida: **de onde vem o som.** Comprado em pacote, feito por
 alguém, ou gerado. O projeto nunca usou arte de terceiros (ver
@@ -195,7 +196,8 @@ que foi conferido é o `.png` e a configuração, não a tela. O mesmo vale para
 escolhe na barra. Para medir de verdade é preciso capturar a área de trabalho
 durante o arranque, **na sua máquina e com a sua autorização.**
 
-- `[ ]` `export_path` ainda aponta para `../Builds/alpha-0.1/`
+- `[x]` `export_path` ainda aponta para `../Builds/alpha-0.1/`
+  > **CONFERIDO 08/11 (GIRD):** FEITO pelo Diretor em `24287528` — aponta agora para `../Builds/beta/`. A alpha de 18/09 (109.268.480 bytes) continua intacta.
 
 ### 2.4 [x] As licenças de terceiros não iam no pacote — FEITO em 29/10
 
@@ -212,7 +214,8 @@ entram no jogo exportado.**
 Os três addons são MIT, e o próprio `TERCEIROS.md` diz a regra: *"exige que o
 aviso de copyright acompanhe o jogo publicado"*. Hoje não acompanha.
 
-- `[ ]` acrescentar ao `include_filter`: `TERCEIROS.md, addons/*/LICENSE`
+- `[x]` acrescentar ao `include_filter`: `TERCEIROS.md, addons/*/LICENSE`
+  > **CONFERIDO 08/11 (GIRD):** JÁ ESTAVA FEITO. O `include_filter` do `export_presets.cfg` traz `TERCEIROS.md, addons/psx_style/LICENSE, addons/psx_visuals_gd4/LICENSE`.
 - `[ ]` ou uma tela de créditos no jogo que inclua os três avisos (item 4.7)
 
 ### 2.5 [x] As fotos de pessoas reais estavam protegidas só por coincidência — FECHADO em 29/10
@@ -241,8 +244,9 @@ oculto de zero byte, e:
 - quem apagar o arquivo sem saber não vê nada quebrar, e o defeito só aparece
   depois de publicar.
 
-- `[ ]` nomear `art/referencias_rostos_npcs/*` no `exclude_filter` (cinto e
+- `[x]` nomear `art/referencias_rostos_npcs/*` no `exclude_filter` (cinto e
   suspensório, custo zero)
+  > **CONFERIDO 08/11 (GIRD):** JÁ ESTAVA FEITO — `art/referencias_rostos_npcs/*` está no `exclude_filter`. As fotos de pessoas reais não vão no pacote.
 - `[ ]` uma cobrança que falhe se o `.gdignore` sumir ou se aparecer `.import`
   nessa pasta
 
@@ -1085,9 +1089,11 @@ pastas de backup — mas **não** tira:
 | `art/npcs_historia` | 9,1 MB | **ninguém** |
 | `art/herois_vitoria` | 765 KB | **ninguém** |
 
-- `[ ]` acrescentar as quatro ao `exclude_filter`, ou pôr `.gdignore` nelas
-- `[ ]` excluir `scenes/previews/*` também (hoje a cena de conferência do Porto
+- `[x]` acrescentar as quatro ao `exclude_filter`, ou pôr `.gdignore` nelas
+  > **CONFERIDO 08/11 (GIRD):** JÁ ESTAVA FEITO — as quatro (`cidades_conceitos`, `areas_conectadas`, `npcs_historia`, `herois_vitoria`) estão no `exclude_filter`.
+- `[x]` excluir `scenes/previews/*` também (hoje a cena de conferência do Porto
   vai no jogo publicado)
+  > **CONFERIDO 08/11 (GIRD):** JÁ ESTAVA FEITO — `scenes/previews/*` está no `exclude_filter`.
 
 `art/herois_movimento_aprovacao` (71 MB) **é usada pelo jogo** (`ArteImportada`
 e `ArteMovimento`) — essa fica, apesar do nome.
@@ -1233,7 +1239,8 @@ perdeu é leitura: linhas de 200 caracteres onde havia três.
 Veio do commit `11e829be` de 11/09/2026 ("Salva projeto Godot completo"), que é
 o mesmo commit do item 6.4. **É dano de ferramenta, não trabalho de ninguém.**
 
-- `[ ]` desfazer as 45, uma passada só
+- `[x]` desfazer as 45, uma passada só
+  > **CONFERIDO 08/11 (GIRD):** as 45 JÁ FORAM DESFEITAS. Medido pelo critério que este item declara (tabulação no meio da linha): **7 linhas em 5 arquivos**, e os cinco são do trabalho de campanha de 06-07/11 — `ConfereGatilhosDaCampanha` (3), `TacticsScene`, `FalasDaCampanha`, `GatilhosDaCampanha`, `VilaCena` (1 cada). **População nova, não as 45 antigas.**
 
 ### 6.4 [x] O `window/stretch/mode` estava morto desde 11/09 — resolvido em 29/10
 

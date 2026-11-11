@@ -90,6 +90,9 @@ func _ready() -> void:
 	_teste_exp_vira_nivel_e_nivel_vira_bp()
 	_teste_o_suporte_realmente_cura()
 	_teste_toda_familia_esta_registrada()
+	_teste_orcamento_das_vestes()
+	_teste_ninguem_e_outra_pessoa_menos_alguma_coisa()
+	_teste_nenhuma_ancora_e_outra_menos_alguma_coisa()
 	_teste_o_mirim_e_o_debuffer()
 	_teste_o_debuff_sobrevive_a_imunidade()
 	_teste_nenhum_arquivo_da_arvore_tem_texto_quebrado()
@@ -2279,3 +2282,163 @@ func _varrer_texto(pasta: String) -> Array[String]:
 			continue
 		saida.append_array(_varrer_texto(pasta.path_join(sub)))
 	return saida
+
+
+
+## AS VESTES FECHAM O ORCAMENTO DO GRAU, como as armas — e ate hoje ninguem
+## conferia. O `_teste_orcamento_das_armas` da TacticsTests percorre
+## `Armory.ids()`, que itera **so o CATALOGO**: as dez `VESTES` ficavam de fora.
+## Medidas em 10/11: as dez fechavam exatamente. O dado estava certo e
+## desguardado, que e o estado em que a proxima peca torta entra calada.
+func _teste_orcamento_das_vestes() -> void:
+	print("
+[toda veste fecha o orcamento do grau dela]")
+	var fora: Array[String] = []
+	var contadas := 0
+	for id: Variant in Armory.VESTES.keys():
+		var i := String(id)
+		contadas += 1
+		if Armory.pontos(i) != Armory.orcamento(i):
+			fora.append("%s (%d de %d)" % [i, Armory.pontos(i), Armory.orcamento(i)])
+	_ok(fora.is_empty(), "toda veste vale o que o grau dela permite%s" % (
+		"" if fora.is_empty() else " — fora: " + ", ".join(fora)))
+	## Guarda de vacuidade: se `VESTES` mudar de nome ou esvaziar, a linha de
+	## cima passa sem ter olhado nada.
+	_ok(contadas >= 10, "e conferiu as dez de verdade (%d)" % contadas)
+
+
+## NINGUEM E OUTRA PESSOA MENOS ALGUMA COISA.
+##
+## O bestiario tem `PROMESSAS` por papel e testes que as cobram. Os dezesseis
+## herois tem papel ESCRITO em `BuildLibrary` e, ate hoje, **nada media** se a
+## ficha entrega — nome da regra nao e a regra.
+##
+## A pergunta que esta cobranca faz nao inventa regua: e sobre os proprios
+## dados. Se uma pessoa e pior-ou-igual em TODOS os oito multiplicadores e pior
+## em algum, ela e a outra menos alguma coisa — a nao ser que a ANCORA compense.
+##
+## Medido em 10/11: o Lucca e dominado pelo Bill (igual em seis, pior em `mdf`
+## 1,15 contra 1,25 e em `agi` 0,85 contra 0,95). **Nao e defeito**, porque a
+## ancora `raiz` da alcance 2 contra o 1 da `vigilia`. Mas essa compensacao nao
+## estava escrita em lugar nenhum que reprovasse: mexer na ancora deixaria o
+## Lucca estritamente pior sem nada acender.
+func _teste_ninguem_e_outra_pessoa_menos_alguma_coisa() -> void:
+	print("
+[ninguem e outra pessoa menos alguma coisa]")
+	var atribs: Array[String] = ["mhp", "mmp", "atk", "def", "mat", "mdf", "agi", "luk"]
+	var nomes: Array[String] = []
+	for n: Variant in Identidades.PERFIL.keys():
+		nomes.append(String(n))
+	var sem_saida: Array[String] = []
+	var compensados: Array[String] = []
+	for a: String in nomes:
+		for c: String in nomes:
+			if a == c:
+				continue
+			var pa: Dictionary = Identidades.PERFIL[a]
+			var pc: Dictionary = Identidades.PERFIL[c]
+			var pior_ou_igual := true
+			var pior_em_algum := false
+			for k: String in atribs:
+				var va := float(pa.get(k, 0.0))
+				var vc := float(pc.get(k, 0.0))
+				if va > vc:
+					pior_ou_igual = false
+					break
+				if va < vc:
+					pior_em_algum = true
+			if not pior_ou_igual or not pior_em_algum:
+				continue
+			var anc_a := Identidades.ancora(a)
+			var anc_c := Identidades.ancora(c)
+			var ba: Dictionary = BuildLibrary.BUILDS.get(anc_a, {})
+			var bc: Dictionary = BuildLibrary.BUILDS.get(anc_c, {})
+			var mais_alcance := int(ba.get("alcance", 0)) > int(bc.get("alcance", 0))
+			var mais_mobil := int(ba.get("mobilidade", 0)) > int(bc.get("mobilidade", 0))
+			if mais_alcance or mais_mobil:
+				compensados.append("%s<%s, e a ancora %s compensa" % [a, c, anc_a])
+			else:
+				sem_saida.append("%s e %s menos alguma coisa, e a ancora nao devolve nada" % [a, c])
+	_ok(sem_saida.is_empty(),
+		"nenhuma ficha e outra ficha menos alguma coisa (%d dominacoes, todas compensadas%s)%s" % [
+			compensados.size(), "" if compensados.is_empty() else ": " + ", ".join(compensados),
+			"" if sem_saida.is_empty() else " — SEM SAIDA: " + ", ".join(sem_saida)])
+	## Guarda de vacuidade: dezesseis pessoas, ou a linha de cima nao olhou o elenco.
+	_ok(nomes.size() >= 16, "e olhou o elenco inteiro (%d pessoas)" % nomes.size())
+
+
+
+## NENHUMA ANCORA E OUTRA ANCORA MENOS ALGUMA COISA.
+##
+## Irma da cobranca das pessoas, no eixo da HABILIDADE. Duas habilidades de
+## ancora so se comparam quando tem a MESMA forma e o MESMO alvo — comparar um
+## golpe unico com uma area seria regua menor que a coisa medida.
+##
+## Medido em 11/11, e a primeira leitura estava ERRADA por um campo:
+##   · `chamado_telurico` (raiz) parecia dominada por `lanca_de_cinzas` (cinza)
+##     — menos poder, mais mp, menos alcance. **Nao esta:** a da raiz alcanca a
+##     partir de **1** casa e a da cinza so a partir de **2**. `alcance_min`
+##     menor e vantagem, e eu nao a tinha comparado;
+##   · `baque_de_escudo` (baluarte) E dominada por `palma_ascendente` (punho):
+##     **identicas em todos os campos** — elemento, custo 5, recarga 1, alcance
+##     1-1, forma, alvo, tipo — menos o poder, 1,25 contra 1,30.
+##
+## A compensacao da segunda existe e vive FORA da habilidade: o baluarte tem
+## mhp 1,35 e def 1,35 contra 1,05 e 0,95 do punho. Paga-se o golpe mais fraco
+## com couro mais grosso. Esta linha exige que esse pagamento EXISTA — se
+## alguem baixar a guarda do baluarte, a habilidade fica pior de graca e acende.
+func _teste_nenhuma_ancora_e_outra_menos_alguma_coisa() -> void:
+	print("
+[nenhuma ancora e outra ancora menos alguma coisa]")
+	var atribs: Array[String] = ["mhp", "mmp", "atk", "def", "mat", "mdf", "agi", "luk"]
+	var ids: Array[String] = []
+	for k: Variant in BuildLibrary.BUILDS.keys():
+		ids.append(String(k))
+	var sem_saida: Array[String] = []
+	var pagas: Array[String] = []
+	for a: String in ids:
+		for c: String in ids:
+			if a == c:
+				continue
+			var ba: Dictionary = BuildLibrary.BUILDS[a]
+			var bc: Dictionary = BuildLibrary.BUILDS[c]
+			var ha: Dictionary = ba.get("habilidade", {})
+			var hc: Dictionary = bc.get("habilidade", {})
+			if ha.is_empty() or hc.is_empty():
+				continue
+			## So se comparam golpes da mesma forma e do mesmo alvo.
+			if String(ha.get("forma", "")) != String(hc.get("forma", "")):
+				continue
+			if String(ha.get("alvo", "")) != String(hc.get("alvo", "")):
+				continue
+			var pior := (float(hc.get("poder", 0.0)) >= float(ha.get("poder", 0.0))
+				and float(hc.get("custo_mp", 0.0)) <= float(ha.get("custo_mp", 0.0))
+				and int(hc.get("recarga", 0)) <= int(ha.get("recarga", 0))
+				and int(hc.get("alcance_max", 0)) >= int(ha.get("alcance_max", 0))
+				and int(hc.get("alcance_min", 99)) <= int(ha.get("alcance_min", 99))
+				and int(hc.get("tamanho", 0)) >= int(ha.get("tamanho", 0)))
+			var estrito := (float(hc.get("poder", 0.0)) > float(ha.get("poder", 0.0))
+				or float(hc.get("custo_mp", 0.0)) < float(ha.get("custo_mp", 0.0))
+				or int(hc.get("recarga", 0)) < int(ha.get("recarga", 0))
+				or int(hc.get("alcance_max", 0)) > int(ha.get("alcance_max", 0))
+				or int(hc.get("alcance_min", 99)) < int(ha.get("alcance_min", 99))
+				or int(hc.get("tamanho", 0)) > int(ha.get("tamanho", 0)))
+			if not pior or not estrito:
+				continue
+			## Golpe dominado. So passa se a FICHA pagar: algum multiplicador
+			## da build dominada tem de ser estritamente maior.
+			var paga := false
+			for k: String in atribs:
+				if float(ba.get(k, 0.0)) > float(bc.get(k, 0.0)):
+					paga = true
+					break
+			if paga:
+				pagas.append("%s<%s, e a ficha do %s paga" % [a, c, a])
+			else:
+				sem_saida.append("%s e %s menos alguma coisa, e a ficha nao paga nada" % [a, c])
+	_ok(sem_saida.is_empty(),
+		"nenhum golpe de ancora e outro menos alguma coisa de graca (%d dominados, todos pagos%s)%s" % [
+			pagas.size(), "" if pagas.is_empty() else ": " + ", ".join(pagas),
+			"" if sem_saida.is_empty() else " — SEM SAIDA: " + ", ".join(sem_saida)])
+	## Guarda de vacuidade: oito ancoras, ou a linha de cima nao comparou nada.
+	_ok(ids.size() >= 8, "e comparou as oito ancoras (%d)" % ids.size())
