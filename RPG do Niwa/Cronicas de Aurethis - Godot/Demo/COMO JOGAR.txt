@@ -1,0 +1,81 @@
+CRÔNICAS DE AURETHIS — DEMO
+===========================
+
+Obrigado por testar! O jogo ainda está sendo feito. Vai ter coisa faltando,
+coisa feia e defeito — é exatamente isso que a gente quer achar com você.
+
+
+COMO INSTALAR
+-------------
+Descompacte o zip INTEIRO em qualquer lugar e dê dois cliques em
+"INSTALAR.bat". Ele pergunta onde instalar, copia o jogo e cria um atalho na
+sua Área de Trabalho. Não precisa de administrador e não mexe em nada do
+sistema.
+
+Se preferir não instalar: os dois arquivos abaixo precisam ficar JUNTOS na
+mesma pasta, e aí é só dar dois cliques no .exe.
+
+    Cronicas de Aurethis.exe
+    Cronicas de Aurethis.pck
+
+Se o Windows mostrar "O Windows protegeu o computador": isso acontece com todo
+jogo feito em casa, que não tem assinatura de empresa. Clique em "Mais
+informações" e depois em "Executar assim mesmo".
+
+Precisa de Windows 10 ou 11, 64 bits. A primeira abertura demora um pouco
+mais, porque o jogo prepara os gráficos.
+
+
+PARA DESINSTALAR
+----------------
+Apague a pasta onde você instalou e o atalho. O jogo não escreve em mais lugar
+nenhum, fora o save, que fica em:
+
+    %APPDATA%\Godot\app_userdata\
+
+
+O QUE VOCÊ VAI VER DE NOVO
+--------------------------
+* O PRÓLOGO. Começa contando a história, sobre as pinturas do mundo. Enter
+  avança, Esc pula — e se você pular, ele não volta a aparecer.
+
+* PORTO DAS VELAS PINTADO. A primeira cidade é arte pintada, com o grupo
+  andando por cima dela. Entre nas portas: a Botica das Ervas é a loja, e a
+  Estalagem deixa o grupo descansar pagando.
+
+* VOCÊ COMEÇA COM O LUCCA, o invocador. É ele que anda na cidade e no mapa.
+
+* SALVAR QUANDO QUISER. Aperte a tecla de pausa e escolha SALVAR. Antes, o
+  jogo só gravava sozinho em quatro momentos — e andar pelo mapa não era um
+  deles.
+
+
+O QUE AINDA NÃO ESTÁ PRONTO — leia antes de reportar
+-----------------------------------------------------
+Estas não são falhas. São coisas que a gente já sabe:
+
+* O JOGO NÃO TEM SOM NENHUM. Nem música, nem passo, nem espada. Nada.
+
+* AS OUTRAS QUINZE CIDADES AINDA SÃO 3D. Só Porto das Velas é pintado, então
+  o jogo muda de cara quando você viaja. É de propósito: fizemos uma cidade
+  inteira primeiro para ver se o caminho está certo, antes de fazer as outras.
+
+* O CENÁRIO DE BATALHA é geometria gerada por código, e destoa dos bonecos
+  desenhados. É a próxima coisa grande.
+
+* A CAMPANHA NÃO FECHA. As cenas dos oito capítulos tocam quando você chega
+  aos lugares, e as cinco missões secundárias abrem e fecham — mas os
+  capítulos ainda não terminam, então os três finais não são alcançáveis.
+
+* AS LOJAS SÃO QUASE A MESMA LOJA em todas as cidades, e os preços ainda não
+  foram ajustados.
+
+
+O QUE AJUDA MUITO VOCÊ CONTAR
+-----------------------------
+1. Travou, fechou sozinho ou ficou preso em algum lugar? Diga ONDE.
+2. Alguma coisa que você não entendeu o que era pra fazer.
+3. Alguma luta fácil demais ou impossível — e em que ponto do jogo.
+4. Qualquer texto errado, cortado ou em cima de outro.
+
+Print da tela ajuda mais que descrição. Obrigado!
