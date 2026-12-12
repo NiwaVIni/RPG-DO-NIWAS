@@ -77,10 +77,28 @@ const POR_REGIAO := {
 
 	## Trecho VII — o fim, que o cliente ainda vai fechar.
 	"mosteiro_aurora": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
-	"forja_geleira": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	## A FAIXA DE BICHO DESTAS DUAS COMECA EM 20, e nao em 22 (cliente,
+	## 11/11/2026). As outras tres do trecho VII continuam em [22, 24].
+	##
+	## Porque: os quatro Ancestrais colocados aqui e na Cidadela sao de nivel
+	## 20, e eram a UNICA falha da marca - "nenhum bicho fora da faixa nas 88
+	## colocacoes". A cliente escolheu baixar a faixa em vez de trocar os
+	## bichos, e a razao e medida: **subir o nivel deles nao mudaria nada**. A
+	## rampa de ofensa SATURA em 16, e vida, def, mdf, agi e sorte nunca foram
+	## governadas pelo `level`. Levar os quatro de 20 para 22 seria conserto de
+	## rotulo - o bicho ficaria identico em campo e a cobranca ficaria verde.
+	##
+	## O QUE ISSO CUSTA, e esta escrito para ninguem descobrir depois: as duas
+	## masmorras passam a aceitar bicho dois niveis mais fraco do que estava
+	## declarado. Como a ofensa ja satura, a luta nao muda; o que muda e a
+	## PROMESSA. A faixa do GRUPO continua [22, 25] - quem desce ali continua a
+	## ser esperado no nivel 22.
+	"forja_geleira": {"trecho": 6, "grupo": [22, 25], "bichos": [20, 24]},
 	"lago_de_vidro": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
 	"bastiao_fornalhas": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
-	"cidadela_cinza": {"trecho": 6, "grupo": [22, 25], "bichos": [22, 24]},
+	## Mesma decisao de 11/11 que a `forja_geleira`, pelo mesmo motivo: dois
+	## dos quatro Ancestrais de nivel 20 estao aqui.
+	"cidadela_cinza": {"trecho": 6, "grupo": [22, 25], "bichos": [20, 24]},
 }
 
 
