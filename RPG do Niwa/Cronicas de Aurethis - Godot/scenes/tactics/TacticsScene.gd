@@ -3291,8 +3291,11 @@ func _abrir_porto_pintado() -> void:
 	_porto.set("heroi_pedido", String(_loadout.ordem[0]))
 	## Dentro do jogo, Esc devolve ao mapa e não fecha a janela.
 	_porto.set("solta", false)
+	_porto.set("progresso", _loadout.mundo)
 	add_child(_porto)
 	_porto.connect("saiu", _ao_sair_do_porto)
+	_porto.connect("entrou_na_sala", _ao_entrar_na_sala_do_porto)
+	_porto.connect("progresso_mudou", func() -> void: _loadout.salvar())
 	## A CAMPANHA FALA AQUI TAMBÉM. Sem esta linha, trocar a praça 3D pela
 	## pintura apagaria em silêncio a cena das docas e a missão da carta — e o
 	## Porto é exactamente onde as duas acontecem.
@@ -3327,6 +3330,33 @@ func _cena_da_campanha_no_porto() -> void:
 	if not missao.is_empty():
 		campanha.abrir_missao(missao)
 	_loadout.salvar()
+
+
+## O jogador entrou numa das quatro portas da pintura.
+##
+## As salas são as do `cidade.json` do Codex, e **duas delas são balcão**
+## (cliente, 11/11/2026): a Botica das Ervas é a loja do Porto e a Estalagem é
+## a hospedaria que o Porto não tinha. As outras duas abrem e mostram o
+## interior pintado, sem serviço — e isso é dito aqui para ninguém procurar o
+## balcão que não existe.
+##
+## O NOME que aparece no balcão é o da PINTURA, não o do cadastro: quem entra
+## numa porta escrita "Botica das Ervas" não pode ser atendido por um letreiro
+## que diz outra coisa.
+const SALAS_COM_BALCAO := {
+	"botica": "Botica das Ervas",
+	"estalagem": "Estalagem",
+}
+
+
+func _ao_entrar_na_sala_do_porto(sala: String) -> void:
+	if _porto == null or not SALAS_COM_BALCAO.has(sala):
+		return
+	var nome := String(SALAS_COM_BALCAO[sala])
+	if sala == "estalagem":
+		_porto.call("abrir_estalagem", nome)
+	else:
+		_porto.call("abrir_loja", nome, PORTO_PINTADO)
 
 
 func _ao_sair_do_porto() -> void:

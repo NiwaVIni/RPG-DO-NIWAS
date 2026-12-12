@@ -44,6 +44,35 @@ var solta := true
 ## da vila 3D, e isso é de propósito: dois jeitos de mostrar uma fala divergem
 ## no dia em que um deles ganhar uma melhoria.
 var caixa: CaixaDeDialogo = null
+
+## O balcão da loja e o da hospedaria, só dentro do jogo.
+##
+## **As QUATRO PORTAS DA PINTURA passam a ser os interiores do Porto** (cliente,
+## 11/11/2026), no lugar dos quatro que o jogo tinha. Duas delas ganham balcão:
+##
+##   Botica das Ervas → a loja do Porto. A loja de `Vilas` é da "Vendedora do
+##     cais" e vende erva, essência e pedra; a Botica é literalmente uma loja de
+##     ervas na pintura. O balcão é a PORTA, e não um morador: pôr o lojista
+##     dentro pediria uma posição na pintura que ninguém desenhou.
+##   Estalagem → hospedaria com descanso pago (decisão da cliente no mesmo dia).
+##     **O Porto não tinha nenhuma** — só 2 das 16 cidades têm —, e esta é a
+##     primeira cidade do jogo: ter onde descansar logo no começo ajuda quem
+##     está a aprender.
+##
+## Oficina Naval e Casa do Pescador abrem e mostram o interior pintado, sem
+## balcão. Não é esquecimento: não há serviço do jogo que caiba nelas hoje.
+var loja: LojaPainel = null
+var estalagem: EstalagemPainel = null
+
+## O progresso do grupo — moedas, bolsa, desgaste. Vem de fora; sem ele os dois
+## balcões não abrem, porque não há a quem cobrar nem quem descansar.
+var progresso: ProgressoMundo = null
+
+## Alguma coisa mudou no progresso (compra ou descanso). Quem ouve é que grava.
+signal progresso_mudou
+
+## A sala em que se entrou, para quem está de fora decidir o que abrir.
+signal entrou_na_sala(id: String)
 const FUNDO := Color("#151c21")
 const TEXTO := Color("#eee6d2")
 const TEXTO_FRACO := Color("#acbdbd")
@@ -94,6 +123,14 @@ func _ready() -> void:
 		caixa.name = "CaixaDeDialogo"
 		add_child(caixa)
 		caixa.ancorar(Vector2.INF)
+		loja = LojaPainel.new()
+		loja.name = "Loja"
+		add_child(loja)
+		estalagem = EstalagemPainel.new()
+		estalagem.name = "Estalagem"
+		add_child(estalagem)
+		loja.comprou.connect(func(_i: String) -> void: progresso_mudou.emit())
+		estalagem.descansou.connect(func(_g: int) -> void: progresso_mudou.emit())
 
 
 ## Abre uma conversa aqui dentro. Devolve `false` quando não havia nada para
@@ -162,7 +199,7 @@ func _process(delta: float) -> void:
 ## motivo: o grupo andar durante a fala poria o jogador longe de quem está a
 ## falar com ele.
 func _teclas() -> Vector2:
-	if falando():
+	if falando() or no_balcao():
 		return Vector2.ZERO
 	var d := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
@@ -187,6 +224,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					caixa.avancar()
 				KEY_ESCAPE:
 					caixa.fechar()
+		return
+	## O balcão fica com o teclado inteiro, como na vila 3D. Esc fecha o
+	## BALCÃO e não a cidade — quem quer sair da loja não quer sair do Porto.
+	if no_balcao():
+		if event is InputEventKey and event.pressed and not event.echo:
+			var cod := (event as InputEventKey).keycode
+			if loja != null and loja.aberta():
+				loja.tecla(cod)
+			else:
+				estalagem.tecla(cod)
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -216,7 +263,36 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func usar_porta() -> bool:
-	return modelo.interagir(heroi)
+	var antes := heroi.sala
+	var foi := modelo.interagir(heroi)
+	## Só avisa quando ENTROU numa sala, nunca ao sair: sair é voltar à rua, e
+	## abrir um balcão na rua seria a loja a perseguir o jogador.
+	if foi and heroi.sala != "" and heroi.sala != antes:
+		entrou_na_sala.emit(heroi.sala)
+	return foi
+
+
+## Algum balcão está aberto? Enquanto estiver, ninguém anda e o teclado é dele.
+func no_balcao() -> bool:
+	return (loja != null and loja.aberta()) \
+		or (estalagem != null and estalagem.aberta())
+
+
+## Abre a loja desta cidade no balcão da Botica.
+func abrir_loja(quem: String, cidade: String) -> bool:
+	if loja == null or progresso == null:
+		return false
+	loja.abrir(quem, [], progresso, cidade)
+	return true
+
+
+## Abre a hospedaria. O preço não é de tabela: sai do tamanho do buraco do
+## grupo — ver `Descanso`.
+func abrir_estalagem(quem: String) -> bool:
+	if estalagem == null or progresso == null:
+		return false
+	estalagem.abrir(quem, progresso)
+	return true
 
 
 func caminhar_ate(id: String) -> bool:
