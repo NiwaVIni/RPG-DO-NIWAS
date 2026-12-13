@@ -446,11 +446,15 @@ func _teste_leo_e_gabideus_sem_sombra_pintada() -> void:
 				continue
 			var img := t.get_image()
 			img.decompress()
+			## Mesma correção de escala do teste do Ronin, e pelo mesmo motivo:
+			## a arte foi para 256x320 e as constantes 152, 14, 40 e 150 eram
+			## de 1x. Largura escala pelo lado; área, pelo lado ao quadrado.
+			var escala := img.get_height() / 160
 			var fundo := _fundo_visivel(img)
-			if absi(fundo - 152) > 1:
+			if absi(fundo - 152 * escala) > escala:
 				achados.append("%s_%d pé em %d" % [arq, c, fundo])
-			var maior := _maior_mancha_neutra(img, fundo - 14, fundo, float(escuras.get(arq, 0.33)))
-			if maior.x >= 40 and maior.y >= 150:
+			var maior := _maior_mancha_neutra(img, fundo - 14 * escala, fundo, float(escuras.get(arq, 0.33)))
+			if maior.x >= 40 * escala and maior.y >= 150 * escala * escala:
 				achados.append("%s_%d sombra %d px" % [arq, c, maior.y])
 	_ok(achados.is_empty(), "nove heróis sem elipse cinza embaixo dos pés, pisando no 152%s" % (
 		"" if achados.is_empty() else " — " + ", ".join(achados)))
@@ -507,12 +511,18 @@ func _teste_o_ronin_nao_tem_sombra_pintada() -> void:
 		if img.is_compressed():
 			img.decompress()
 		var fim := img.get_used_rect().end.y
+		## A folha de combate passou de 128x160 para 256x320 em 13/12/2026 e
+		## esta régua tinha ficado em 1x: cravava 152, 145 e 3 linhas, e a arte
+		## HD certa, com o pé em 304, reprovava. A irmã
+		## `_teste_o_pe_de_todo_heroi_fica_no_152` já escalava e passou na mesma
+		## arte — foi a discordância entre as duas que apontou a régua.
+		var escala := img.get_height() / 160
 		## Borda azulada clara e miolo cinza-esverdeado nas 3 linhas de baixo: a
 		## borda só existe na sombra (nenhum outro herói tem), o miolo sozinho
 		## confunde com bota escura.
 		var borda := 0
 		var miolo := 0
-		for y in range(maxi(0, fim - 3), fim):
+		for y in range(maxi(0, fim - 3 * escala), fim):
 			for x in img.get_width():
 				var p := img.get_pixel(x, y)
 				if p.a < 0.5:
@@ -522,11 +532,12 @@ func _teste_o_ronin_nao_tem_sombra_pintada() -> void:
 				if absi(p.r8 - 74) <= 6 and absi(p.g8 - 81) <= 6 and absi(p.b8 - 79) <= 6:
 					miolo += 1
 		var no_ar := c in [6, 8]
-		if borda >= 4 and miolo >= 20:
+		## Contagem de pixel é ÁREA: dobrar o lado quadruplica o que cabe nela.
+		if borda >= 4 * escala * escala and miolo >= 20 * escala * escala:
 			fora.append("célula %d com sombra (borda %d, miolo %d)" % [c, borda, miolo])
-		if no_ar and fim > 145:
+		if no_ar and fim > 145 * escala:
 			fora.append("célula %d devia estar no ar, pé em %d" % [c, fim])
-		if not no_ar and absi(fim - 152) > 1:
+		if not no_ar and absi(fim - 152 * escala) > escala:
 			fora.append("célula %d com o pé em %d" % [c, fim])
 	_ok(fora.is_empty(), "nenhuma pose do Ronin tem sombra pintada; no chão pisa no 152, no ar continua no ar%s" % (
 		"" if fora.is_empty() else " — " + ", ".join(fora)))

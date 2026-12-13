@@ -12,8 +12,8 @@ NADA de forma, pose, nome, sprite, ícone ou composição de jogo existente.
 Tudo autoral; o jogo será publicado.
 
 Formato obrigatório:
-- canvas 128×160 px por pose
-- corpo SD/chibi de 2 a 2,5 cabeças, 105–115 px de altura em pé
+- canvas 256×320 px por pose
+- corpo SD/chibi de 2 a 2,5 cabeças, 210–230 px de altura em pé
 - A ARMA NÃO DEFINE A ESCALA DO CORPO
 - contorno escuro limpo e consistente, sombreamento chapado (cel-shading simples)
 - paleta limitada e contrastada; fundo transparente

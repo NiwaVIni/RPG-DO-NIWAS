@@ -1,3 +1,11 @@
 *.exe filter=lfs diff=lfs merge=lfs -text
 *.dll filter=lfs diff=lfs merge=lfs -text
 RPG[[:space:]]do[[:space:]]Niwa/RPG-Maker-MZ/nwjs-mac/nwjs.app/Contents/Frameworks/nwjs[[:space:]]Framework.framework/Versions/80.0.3987.149/nwjs[[:space:]]Framework filter=lfs diff=lfs merge=lfs -text
+
+# Arte: o git ja detecta PNG como binario pelo byte nulo, mas depender de
+# heuristica e depender de sorte. Com 135 folhas de heroi na arvore, uma
+# normalizacao de quebra de linha corromperia a arte sem erro nenhum.
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
