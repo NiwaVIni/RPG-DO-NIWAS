@@ -2626,6 +2626,21 @@ func _aplicar_visual_do_golpe(autor: TacticalUnit, g: TacticalCombat.Golpe, pos:
 	## onde a arma veio. Era o que faltava — o creme claro sumia contra a
 	## pedra e o golpe acabava sem nada acontecer na tela.
 	BattleFX.impacto(fx, pos, Color(1.0, 0.46, 0.24))
+	## O NUMERO MOSTRA A FORCA DO GOLPE, E NAO O QUE A BARRA PERDE.
+	##
+	## `g.dano` e o valor CALCULADO. Quem tira vida e `receber_dano`, que
+	## devolve o APLICADO — ja cortado pelo que restava de vida. Alvo com 3
+	## de vida levando 50 ve "50" na tela e perde 3 na barra.
+	##
+	## **ISSO E ESCOLHA DA CLIENTE, de 13/12/2026**, levada a ela com as duas
+	## opcoes: o numero bate com a barra, ou o numero diz a forca do golpe.
+	## Ela escolheu a forca, que e o que quase todo JRPG faz — e no golpe que
+	## mata, o alvo sai de cena e a diferenca morre com ele.
+	##
+	## Esta nota existe porque a divergencia E MEDIVEL e parece defeito: sem
+	## ela, alguem mede "o numero nao bate com a barra", chama de erro e
+	## conserta uma decisao. Trocar para o retorno de `receber_dano` e uma
+	## linha — e so se a cliente mudar de ideia.
 	BattleFX.numero(fx, pos, str(int(g.dano)), Color(1.0, 0.85, 0.55) if not g.critico else Color(1.0, 0.55, 0.35), g.critico)
 
 	var rot_elem := Elements.rotulo(g.fator_elemental)
