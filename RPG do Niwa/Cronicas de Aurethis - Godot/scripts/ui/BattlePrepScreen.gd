@@ -352,20 +352,85 @@ func _linha(i: int) -> PanelContainer:
 	## que o jogador estava fazendo à tela — quem começa.
 	v.add_child(TelaEstilo.rotulo_linha("%dº  %s" % [i + 1, nome], int(15.0 * _escala),
 		TelaEstilo.TEXTO if ativo else TelaEstilo.TEXTO_FRACO))
-	v.add_child(TelaEstilo.rotulo_linha(u.role_name, int(11.0 * _escala),
-		TelaEstilo.TEXTO_FRACO))
+	## O Lv entra na linha do PAPEL, e nao na do nome: o "1º" tem de ficar na
+	## frente, porque e ele que responde "quem comeca", e nome comprido com Lv
+	## atras empurrava a ordem para fora da linha em janela pequena.
+	v.add_child(TelaEstilo.rotulo_linha("%s · Lv %d" % [u.role_name, u.level],
+		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
 	var n := NodeCatalog.nome_de_atributo
 	## A PRESTEZA entra na linha porque é ela que decide a ordem, e era o único
 	## número da fila que a tela não mostrava. O Movimento saiu daqui e continua
 	## no detalhe, à direita: a linha tem lugar para quatro números, e entre
 	## "anda 4 casas" e "age antes de todo mundo" quem manda na leitura desta
 	## tela é o segundo.
-	v.add_child(TelaEstilo.rotulo_linha("%s %d · %s %d · %s %d · %s %d" % [
-		n.call("mhp"), int(u.max_hp), n.call("atk"), int(u.atk),
+	## O `mhp` SAIU desta linha e nao se perdeu: ele virou o denominador do
+	## "atual / maximo" logo abaixo, que diz tudo o que ele dizia e mais.
+	v.add_child(TelaEstilo.rotulo_linha("%s %d · %s %d · %s %d" % [
+		n.call("atk"), int(u.atk),
 		n.call("def"), int(u.def), n.call("agi"), int(u.agi)],
 		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
 
+	## HP E MP NA LISTA, e nao so no detalhe — e esta e a razao da tela.
+	##
+	## A cliente escolheu acrescentar estes numeros por um problema de jogo que
+	## ela nomeou: entra na luta e descobre TARDE que alguem esta com a vida
+	## baixa. Isso so se resolve se der para varrer o grupo inteiro de uma vez.
+	## Num painel de detalhe, ver quem esta ferido exigiria clicar nos dezesseis,
+	## um a um — a tela responderia a pergunta errada, com a resposta certa.
+	##
+	## E o numero carrega informacao porque o descanso foi para a estalagem e e
+	## PAGO (`Descanso.gd`, `EstalagemPainel`): quem nao pagou chega ferido. Se
+	## a cura voltasse a ser de graca na entrada, estas barras passariam a dizer
+	## sempre "cheio" e viravam enfeite — entao esta linha depende daquela
+	## decisao de economia, e quem a mudar tem de olhar para ca.
+	v.add_child(TelaEstilo.rotulo_linha("%s %d/%d · %s %d/%d" % [
+		n.call("mhp"), int(u.hp), int(u.max_hp),
+		n.call("mmp"), int(u.mp), int(u.max_mp)],
+		int(11.0 * _escala), TelaEstilo.TEXTO_FRACO))
+
+	## LARGURA PRESA, e isto so apareceu na CAPTURA.
+	##
+	## `TelaEstilo.barra` nasce com EXPAND_FILL, entao as duas esticavam pela
+	## linha inteira. Com o grupo inteiro curado — que e o estado comum — elas
+	## ficavam solidas de ponta a ponta e liam-se como um SUBLINHADO do texto,
+	## nao como medidor. Barra que so parece barra quando o valor esta baixo
+	## falha justamente no estado em que ninguem precisa dela.
+	var barras := HBoxContainer.new()
+	barras.add_theme_constant_override("separation", 8)
+	barras.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(barras)
+	var b_hp := TelaEstilo.barra(TelaEstilo.cor_hp(u.hp_ratio()),
+		5.0 * _escala)
+	b_hp.value = u.hp_ratio()
+	b_hp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b_hp.custom_minimum_size.x = 132.0 * _escala
+	barras.add_child(b_hp)
+	## MP zerado de nascenca (o Bill nao tem anima) desenharia uma barra vazia
+	## que parece dano. Quem nao tem MP nenhum nao mostra barra de MP.
+	if u.max_mp > 0.0:
+		var b_mp := TelaEstilo.barra(TelaEstilo.MP_COR, 5.0 * _escala)
+		b_mp.value = u.mp_ratio()
+		b_mp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		## Mais estreita que a de Vigor de proposito: a vida decide se entra na
+		## luta, a anima decide o que faz la dentro. Tamanho segue importancia.
+		b_mp.custom_minimum_size.x = 96.0 * _escala
+		barras.add_child(b_mp)
+
 	return linha
+
+
+## Um rotulo com a barra por baixo. Existe para as tres barras do detalhe
+## saiRem iguais: tres copias do mesmo empilhamento divergiriam na primeira
+## vez que alguem mexesse numa delas.
+func _medidor(texto: String, fracao: float, cor: Color) -> VBoxContainer:
+	var cx := VBoxContainer.new()
+	cx.add_theme_constant_override("separation", 1)
+	cx.add_child(TelaEstilo.rotulo_linha(texto, int(12.0 * _escala),
+		TelaEstilo.TEXTO))
+	var b := TelaEstilo.barra(cor, 7.0 * _escala)
+	b.value = fracao
+	cx.add_child(b)
+	return cx
 
 
 func _montar_detalhe() -> void:
@@ -385,6 +450,23 @@ func _montar_detalhe() -> void:
 	topo.add_child(cab)
 	cab.add_child(TelaEstilo.rotulo_linha(nome, int(19.0 * _escala), TelaEstilo.TEXTO))
 	cab.add_child(TelaEstilo.rotulo(u.role_name, int(12.0 * _escala), TelaEstilo.BOM))
+	cab.add_child(TelaEstilo.rotulo_linha("Lv %d" % u.level,
+		int(13.0 * _escala), TelaEstilo.TEXTO))
+
+	## As tres barras do video, no detalhe, onde ha largura para elas terem
+	## numero ao lado. A da lista responde "quem esta ferido"; estas respondem
+	## "quanto", que e outra pergunta e pede outro tamanho.
+	_conteudo.add_child(_medidor("%s %d/%d" % [
+		NodeCatalog.nome_de_atributo.call("mhp"), int(u.hp), int(u.max_hp)],
+		u.hp_ratio(), TelaEstilo.cor_hp(u.hp_ratio())))
+	if u.max_mp > 0.0:
+		_conteudo.add_child(_medidor("%s %d/%d" % [
+			NodeCatalog.nome_de_atributo.call("mmp"), int(u.mp), int(u.max_mp)],
+			u.mp_ratio(), TelaEstilo.MP_COR))
+	## A EXP vai por ULTIMA de proposito: ela nao muda a decisao de entrar na
+	## luta, e HP e MP mudam. Ordem de leitura segue a ordem de importancia.
+	_conteudo.add_child(_medidor("EXP %d/%d" % [u.exp_no_nivel(),
+		u.exp_do_nivel()], u.exp_ratio(), TelaEstilo.EXP_COR))
 
 	_conteudo.add_child(TelaEstilo.separador())
 	_conteudo.add_child(TelaEstilo.rotulo("Entra em campo assim",
