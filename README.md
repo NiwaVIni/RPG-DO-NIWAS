@@ -4,7 +4,9 @@ RPG tático de turnos feito em Godot 4.7, para Windows.
 
 ## Baixar a demo
 
-**[➜ Baixar a demo (beta 0.1)](https://github.com/NiwaVIni/RPG-DO-NIWAS/releases/tag/beta-0.1)** — 398 MB
+**[➜ Baixar a demo (beta 0.3)](https://github.com/NiwaVIni/RPG-DO-NIWAS/releases/tag/beta-0.3)** — 412 MB
+
+A demo vai da introdução ao fim do **Capítulo I**. Se você baixou a beta 0.1, troque: ela tinha um defeito nosso e ficava com a tela vazia depois da abertura.
 
 1. Baixe o zip e **descompacte a pasta inteira** antes de rodar qualquer coisa.
 2. Rode `INSTALAR.bat`. Não pede administrador; instala na sua pasta de usuário e cria atalho na Área de Trabalho.
@@ -21,10 +23,10 @@ Fora da batalha há mapa-múndi percorrido a pé, vilas com lojas e estalagem, m
 
 ## O que ainda não está pronto nesta demo
 
-- **Não há som nenhum** — nem música, nem efeito.
-- Somente Porto das Velas tem cenário pintado. As outras quinze cidades continuam em 3D, então o jogo muda de aparência quando se viaja.
+- Não há música. Os efeitos sonoros já existem.
+- Porto das Velas, Campina do Sol e Passo das Caravanas têm cenário pintado. As outras cidades continuam em 3D, então o jogo muda de aparência quando se viaja.
 - O cenário de batalha ainda é 3D e destoa do resto.
-- A campanha não fecha: os três finais ainda não são alcançáveis.
+- Só o Capítulo I fecha; os três finais ainda não são alcançáveis.
 
 ## Reportar problema
 
