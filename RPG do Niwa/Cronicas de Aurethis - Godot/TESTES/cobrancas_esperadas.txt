@@ -456,7 +456,7 @@ rem E CADA UMA LEVA O MOTIVO COLADO, por um aviso do GIRD que vale repetir: uma
 rem expectativa de falha presa a divida de CONTEUDO reprova no dia em que a
 rem divida for paga. Sem o motivo ao lado, a guarda nova vira ruido no primeiro
 rem dia bom.
-BalancoTests_falhas=1
+BalancoTests_falhas=0
 rem   ^ as quatro colocacoes de Ancestrais de nivel 20 em regioes de faixa
 rem     [22,24]. E divida de CONTEUDO, declarada no item 4.3 da lista do beta,
 rem     e nao defeito de codigo. SE CAIR PARA ZERO, a divida foi paga e esta
@@ -472,10 +472,14 @@ rem CADA PARCELA E O NUMERO DE APROVADAS daquela suite, nao o de cobrancas.
 rem As falhas NAO entram aqui: vao no cabecalho, em "N aprovadas, M falhas".
 rem Entao suite que ganha uma cobranca que REPROVA nao mexe na parcela dela, e
 rem suite cuja falha e consertada SOBE a parcela sem ganhar cobranca nenhuma.
+rem
+rem Fechamento de 23/12/2026: 2019 aprovadas, 0 falhas. BalancoTests 193 -> 194 com
+rem a falha indo a zero: a divida dos Ancestrais foi paga em 12/12 (54c8738b).
+rem OpcoesTests 71 -> 90: manche analogico, creditos e o som de interface.
 CenariosTests=739
 TacticsTests=537
 ProgressionTests=381
-BalancoTests=193
+BalancoTests=194
 InvocacoesTests=56
 AnimacoesTests=22
-OpcoesTests=71
+OpcoesTests=90

@@ -220,6 +220,10 @@ func _montar_render() -> void:
 	add_child(_retro)
 
 	_mundo = SubViewport.new()
+	## Mundo 3D PRÓPRIO. Sem isto a vila e o campo de batalha dividem o mesmo, e
+	## toda cidade ou sala visitada depois de uma luta aparecia com as pedras do
+	## campo no meio dela (fotografado na Taberna da Campina, 23/12/2026).
+	_mundo.own_world_3d = true
 	_mundo.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_mundo.handle_input_locally = false
 	_mundo.msaa_3d = Viewport.MSAA_DISABLED

@@ -112,6 +112,12 @@ func _montar() -> void:
 	_raiz = Control.new()
 	_raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_raiz)
+	## Fundo opaco: `moldura_de_tela` dá margem e coluna, não dá fundo, e esta
+	## tela também abre por cima da vila, no fim da demo.
+	var fundo := ColorRect.new()
+	fundo.color = TelaEstilo.FUNDO_FORTE
+	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raiz.add_child(fundo)
 	var miolo := TelaEstilo.moldura_de_tela(_raiz, _escala)
 
 	## ROLAGEM, porque o texto da licenca nao cabe em tela pequena e cortar

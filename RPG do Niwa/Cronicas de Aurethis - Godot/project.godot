@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Crônicas de Aurethis"
-config/version="0.2-beta"
+config/version="0.3-beta"
 ;; A MARCA DO JOGO, 29/10/2026. Desenhada por codigo (tools/DesenhaMarca.gd):
 ;; sol de ouro atras de duas serras, com a estrada descendo do passo. O icone
 ;; e gravado em seis tamanhos porque icone se julga REDUZIDO — a 32 px a

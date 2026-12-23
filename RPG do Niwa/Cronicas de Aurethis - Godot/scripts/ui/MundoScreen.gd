@@ -635,6 +635,7 @@ func _desenhar_mapa() -> void:
 					"Enter / A: %s" % fazer_aqui, int(12.0 * _escala),
 					TelaEstilo.PONTO, true)
 
+	_desenhar_rumo(area)
 	_desenhar_heroi(area)
 
 	## Região ainda fechada: a pintura aparece, escurecida, com o motivo.
@@ -655,6 +656,25 @@ func _desenhar_mapa() -> void:
 ## A plaquinha do canto: onde o grupo está, a provisão e, quando ele pisa num
 ## lugar com batalhas, a lista numerada delas. É o canto de baixo da foto do
 ## cliente, e nada mais que isso.
+## A região para onde a história aponta agora. Quem diz é o `RumoDaCampanha`;
+## o mapa só põe o sinal.
+var rumo := ""
+
+
+func _desenhar_rumo(area: Rect2) -> void:
+	if rumo == "" or not MundoMapa.existe(rumo) \
+			or MundoMapa.bioma_de(rumo) != _bioma_visto:
+		return
+	var c := _ponto(rumo, area) + Vector2(0.0,
+		(-26.0 - 5.0 * sin(Time.get_ticks_msec() * 0.004)) * _escala)
+	var r := 11.0 * _escala
+	var losango := PackedVector2Array([c + Vector2(0.0, -r * 1.3), c + Vector2(r, 0.0),
+		c + Vector2(0.0, r * 1.3), c + Vector2(-r, 0.0)])
+	_mapa.draw_colored_polygon(losango, TelaEstilo.PONTO)
+	losango.append(losango[0])
+	_mapa.draw_polyline(losango, Color(0.10, 0.08, 0.02), 2.0 * _escala, true)
+
+
 func _desenhar_placa(tam: Vector2) -> void:
 	var corpo := int(13.0 * _escala)
 	var linha := 22.0 * _escala

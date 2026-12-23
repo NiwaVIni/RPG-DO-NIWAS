@@ -54,6 +54,14 @@ const ROTAS := {
 		"de": "", "como": "o jogo abre",
 		"porta": "TacticsScene._abrir_titulo",
 	},
+	"FaixaDeRumo": {
+		"de": "MundoScreen", "como": "sozinha, no alto, enquanto o jogador anda",
+		"porta": "TacticsScene._atualizar_rumo",
+	},
+	"TelaFimDaDemo": {
+		"de": "VilaHUD", "como": "o Capítulo I fecha (só no pacote da demo)",
+		"porta": "TacticsScene._fechar_o_capitulo",
+	},
 	"TelaDeCreditos": {
 		"de": "TelaDeTitulo", "como": "“CRÉDITOS” no menu",
 		"porta": "TacticsScene._abrir_creditos",

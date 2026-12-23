@@ -290,6 +290,43 @@ const CONVERSAS := {
 	## preta. É o prólogo que dá para ter hoje, não o prólogo que o pacote
 	## descreve, e a diferença está escrita também na documentação para ninguém
 	## marcar a abertura como feita.
+	## --- A introdução, de 23/12/2026 --------------------------------------
+	##
+	## Regra da cliente: *"o jogo nunca deve começar na batalha, tem que ter a
+	## introdução de mundo com a história e depois os diálogos, andar no mapa"*.
+	## O `cin00_abertura` é dela e continua palavra por palavra; ele fala de um
+	## mapa e de uma porta sem dizer que mundo é esse. O `cin00_mundo` diz, e o
+	## `cin00_lucca` apresenta quem o jogador vai controlar.
+	##
+	## Os dois contam só o que Aurethis SABE no começo. Que o outro lado é um
+	## mundo vivo é a virada central da campanha, e não se entrega aqui.
+	"cin00_mundo": [
+		{"quem": "Narrador", "texto":
+			"Aurethis é um mundo de portos, minas e fortalezas.{p} Quem mantém "
+			+ "tudo unido são as estradas, e quem mantém as estradas são os mapas."},
+		{"quem": "Narrador", "texto":
+			"Os mapas mais velhos desenham duas Aurethis,{p} lado a lado,{p} e "
+			+ "entre elas uma fronteira chamada Umbra."},
+		{"quem": "Narrador", "texto":
+			"Quando a lua escurecia, a Umbra afinava.{p} Coisas de um lado "
+			+ "apareciam no outro."},
+		{"quem": "Narrador", "texto":
+			"Então o Primeiro Cartógrafo fechou a passagem com um selo.{p} O "
+			+ "outro lado saiu dos mapas,{p} e depois saiu da memória."},
+	],
+	"cin00_lucca": [
+		{"quem": "Narrador", "texto": "Porto das Velas.{p} Hoje."},
+		{"quem": "Narrador", "texto":
+			"Lucca é invocador.{p} Abre o grimório, chama um Eco,{p} e alguma "
+			+ "coisa responde."},
+		{"quem": "Narrador", "texto":
+			"Ninguém nunca soube dizer a ele quem é que responde."},
+		{"quem": "Lucca", "texto":
+			"Três noites seguidas o livro se abriu sozinho.{p} Sempre na mesma "
+			+ "página:{p} Porto das Velas."},
+		{"quem": "Lucca", "texto":
+			"Eu não chamei ninguém.{p} Desta vez, estão me chamando."},
+	],
 	"cin00_abertura": [
 		{"quem": "Narrador", "texto":
 			"Um mapa não diz onde o mundo termina.{p} Diz onde alguém teve medo "
@@ -319,6 +356,85 @@ const CONVERSAS := {
 			"Se tivesse,{p} o que você faria?"},
 		{"quem": "Ronin", "texto":
 			"Perguntaria por que mandaram a carta."},
+		## Daqui para baixo é acréscimo de 23/12/2026: o jogador controla o
+		## Lucca e ele não dizia nada na primeira cena. As sete falas de cima
+		## são da cliente e não mudaram.
+		{"quem": "Lucca", "texto":
+			"A tinta da carta mexe quando eu chego perto do livro."},
+		{"quem": "Mestra do cais", "texto":
+			"Você não é o primeiro a contar coisa estranha hoje.{p} Uma "
+			+ "carroceira passou por aqui falando de uma estrada nova."},
+		{"quem": "Mestra do cais", "texto":
+			"Foi para a Campina do Sol, pelo Caminho da Enseada."},
+		{"quem": "Lucca", "texto": "Então é por lá que a gente começa."},
+	],
+	"cin02_campina": [
+		{"quem": "Lu", "texto":
+			"Praça cheia e ninguém comprando nada.{p} Estão todos olhando para "
+			+ "o mesmo lado."},
+		{"quem": "Gabideus", "texto": "Para a carroceira."},
+		{"quem": "Lucca", "texto": "É ela.{p} Vamos conversar."},
+	],
+	"cin02_carroceira": [
+		{"quem": "Carroceira", "texto":
+			"Saí do Passo das Caravanas de manhã e cheguei antes do "
+			+ "almoço.{p} Essa viagem leva três dias."},
+		{"quem": "Alan", "texto": "Isso não é possível."},
+		{"quem": "Carroceira", "texto":
+			"Foi o que eu disse à estrada.{p} Ontem ela não existia."},
+		{"quem": "Lucca", "texto": "Tinha alguém nela?"},
+		{"quem": "Carroceira", "texto":
+			"Pegadas.{p} Todas vindo para cá."},
+		{"quem": "Carroceira", "texto":
+			"Vou voltar.{p} O Cartógrafo do Passo precisa saber. Se quiserem "
+			+ "ver, subam na carroça."},
+	],
+	"cin03_estrada": [
+		{"quem": "Carroceira", "texto":
+			"Os animais pararam.{p} Eles nunca param aqui."},
+		{"quem": "Lucca", "texto":
+			"São Ecos.{p} E esses não fui eu que chamei."},
+		{"quem": "Lu", "texto": "Atrás da carroça! A gente abre caminho."},
+	],
+	## As três coisas que se precisa saber para a primeira luta, uma por caixa.
+	"cin03_como_lutar": [
+		{"quem": "Como lutar", "texto":
+			"Na sua vez, escolha Mover e ande pela área azul.{p} Depois "
+			+ "escolha Atacar ou uma habilidade."},
+		{"quem": "Como lutar", "texto":
+			"Golpe pelas costas ou pelo lado dói mais.{p} No fim do turno, "
+			+ "escolha para onde o herói fica olhando."},
+		{"quem": "Como lutar", "texto":
+			"Lucca luta de longe.{p} Deixe quem tem mais Vigor na frente "
+			+ "dele."},
+	],
+	"cin03_estrada_pos": [
+		{"quem": "Lucca", "texto":
+			"Quando o último caiu, o livro virou a página sozinho."},
+		{"quem": "Gabideus", "texto": "Isso costuma acontecer?"},
+		{"quem": "Lucca", "texto": "Nunca."},
+		{"quem": "Carroceira", "texto":
+			"O Passo é logo ali.{p} O Cartógrafo fica no largo, depois da "
+			+ "guarita."},
+	],
+	"m01_mirante": [
+		{"quem": "Lucca", "texto":
+			"Daqui dá para ver a estrada inteira."},
+		{"quem": "Ronin", "texto":
+			"E tem uma carroça parada no meio.{p} Com alguém enorme do lado."},
+		{"quem": "Lucca", "texto":
+			"Ele não anda.{p} O livro está quente."},
+		{"quem": "Lu", "texto": "Ficar olhando daqui não resolve."},
+	],
+	"m01_fecho": [
+		{"quem": "Cartógrafo", "texto": "A linha parou de crescer."},
+		{"quem": "Lucca", "texto": "Onde?"},
+		{"quem": "Cartógrafo", "texto":
+			"Em cima do Veio de Ferro.{p} Bem na boca da mina."},
+		{"quem": "Lucca", "texto":
+			"Se eu não abri essa estrada,{p} alguém abriu."},
+		{"quem": "Cartógrafo", "texto":
+			"E sabia o caminho até você."},
 	],
 
 	## --- As cinco missões secundárias -----------------------------------
@@ -591,6 +707,16 @@ const CENA_DA_ABERTURA := "cin00_abertura"
 ## carta chega e onde o jogo começa. **Isto é direção de arte minha, não da
 ## cliente** — trocar é trocar o caminho nesta tabela, e nada mais.
 const IMAGEM_DA_ABERTURA := {
+	"cin00_mundo": [
+		"res://art/world_maps_conceitos/v1/01-costa-de-valeclaro.png",
+		"res://Cidades/lago_de_vidro_05_mirante_envidracado.png",
+		"res://Cidades/terracos_cinza_07_mirante_cinzento.png",
+		"res://Cidades/terracos_cinza_04_patio_afundado.png",
+	],
+	"cin00_lucca": ["res://Cidades/selane_docas_04_cais_da_lota.png"],
+	"cin03_estrada": ["res://Cidades/marcos_posto_03_encruzilhada_caravanas.png"],
+	"cin03_como_lutar": ["res://Cidades/marcos_posto_03_encruzilhada_caravanas.png"],
+	"cin03_estrada_pos": ["res://Cidades/marcos_posto_03_encruzilhada_caravanas.png"],
 	"cin00_abertura": [
 		"res://Cidades/lago_de_vidro_05_mirante_envidracado.png",
 		"res://Cidades/lago_de_vidro_07_teatro_da_margem.png",

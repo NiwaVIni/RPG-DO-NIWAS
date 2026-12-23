@@ -64,6 +64,8 @@ var _cena := ""
 var _caixa: CaixaDeDialogo = null
 var _cartaz: VBoxContainer = null
 var _dica: Label = null
+## Fecha com o nome do jogo? Só o prólogo.
+var _com_cartaz := true
 var _no_cartaz := false
 
 
@@ -151,9 +153,10 @@ func _montar() -> void:
 ## Abre o prólogo. Conversa vazia NÃO abre a tela: uma tela preta sem fala é
 ## um jogo que não arranca, e é exatamente o que aconteceria se o id da cena
 ## fosse trocado.
-func abrir(conversa: Array, cena := "") -> bool:
+func abrir(conversa: Array, cena := "", com_cartaz := true) -> bool:
 	if conversa.is_empty():
 		return false
+	_com_cartaz = com_cartaz
 	_no_cartaz = false
 	_cartaz.visible = false
 	_dica.text = DICA_ANDAR
@@ -215,6 +218,13 @@ func fechar() -> void:
 func _ao_fim_da_conversa() -> void:
 	if _no_cartaz:
 		return
+	## Cena curta no meio do jogo não repete o nome dele no fim.
+	if not _com_cartaz:
+		## O Esc já fechou a tela, e a caixa avisa por tabela: não encerrar duas
+		## vezes, senão a cena SEGUINTE é que sai.
+		if visible:
+			_encerrar.call_deferred()
+		return
 	_no_cartaz = true
 	_cartaz.visible = true
 	_dica.text = DICA_FIM
@@ -225,6 +235,8 @@ func _ao_fim_da_conversa() -> void:
 
 
 func _encerrar() -> void:
+	if not visible:
+		return
 	fechar()
 	terminou.emit()
 

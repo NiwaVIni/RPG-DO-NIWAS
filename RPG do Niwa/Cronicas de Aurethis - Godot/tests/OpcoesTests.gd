@@ -371,6 +371,8 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 	## As que leem tecla de propósito SEM a porta, e o motivo de cada uma.
 	var fora := {
 		"scripts/ui/TelaDeOpcoes.gd": "é ela que captura a tecla crua para remapear",
+		"scripts/ui/SomDeInterface.gd":
+			"não é tela: só escuta para dar o clique, e ouve ANTES de todas. Pela porta, ele abriria a pausa e o mesmo toque a fecharia em seguida",
 		"scripts/ui/MenuDePausa.gd": "chama traduzir direto; a pausa já está aberta",
 		"scripts/progression/NodeCanvas.gd": "é _gui_input de um nó de desenho, não tela",
 		"scripts/tactics3d/AnimacaoVitoria.gd": "só ui_accept, para encerrar a festa",
@@ -453,7 +455,8 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 	## inteiro por decisão da cliente. E esta cobrança FEZ O TRABALHO DELA no
 	## caminho — ela reprovou no instante em que o arquivo sumiu, que é
 	## exatamente o estado em que uma exceção VIVA deve reprovar.
-	for caminho: String in ["scripts/ui/TelaDeOpcoes.gd", "scripts/ui/MenuDePausa.gd"]:
+	for caminho: String in ["scripts/ui/TelaDeOpcoes.gd", "scripts/ui/MenuDePausa.gd",
+			"scripts/ui/SomDeInterface.gd"]:
 		_ok(bool(alcancadas.get(caminho, false)),
 			"a exceção VIVA “%s” foi alcançada pela varredura — %s" % [
 				caminho, fora.get(caminho, "")])

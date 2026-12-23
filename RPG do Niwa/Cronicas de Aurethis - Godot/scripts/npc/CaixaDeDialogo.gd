@@ -451,6 +451,9 @@ func _datilografar(delta: float) -> void:
 	for i in range(_pedaco):
 		antes += String(_pedacos[i]["texto"]).length()
 	var quantas: int = mini(int(_letras), atual.length())
+	## Um estalo a cada três letras: por letra vira zumbido.
+	if (antes + quantas) / 3 != _texto.visible_characters / 3:
+		Som.tocar("fala", -12.0)
 	_texto.visible_characters = antes + quantas
 	if quantas < atual.length():
 		return

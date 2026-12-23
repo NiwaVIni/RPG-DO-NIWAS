@@ -126,6 +126,7 @@ func comprar_selecionado() -> String:
 	_aviso.text = motivo
 	_redesenhar()
 	if motivo.is_empty():
+		Som.tocar("moeda")
 		comprou.emit(item)
 	return motivo
 

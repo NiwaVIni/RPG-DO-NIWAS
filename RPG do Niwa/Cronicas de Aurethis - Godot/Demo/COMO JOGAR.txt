@@ -34,41 +34,43 @@ nenhum, fora o save, que fica em:
     %APPDATA%\Godot\app_userdata\
 
 
-O QUE VOCÊ VAI VER DE NOVO
---------------------------
-* O PRÓLOGO. Começa contando a história, sobre as pinturas do mundo. Enter
-  avança, Esc pula — e se você pular, ele não volta a aparecer.
+O QUE TEM NESTA DEMO (versão 0.3)
+---------------------------------
+Se você baixou a versão de 12/12: ela tinha um defeito nosso que deixava a tela
+vazia logo depois da abertura. Não era o seu computador. Troque por esta.
 
-* PORTO DAS VELAS PINTADO. A primeira cidade é arte pintada, com o grupo
-  andando por cima dela. Entre nas portas: a Botica das Ervas é a loja, e a
-  Estalagem deixa o grupo descansar pagando.
+* A HISTÓRIA COMEÇA DO COMEÇO. O que é Aurethis, quem é o Lucca, e só depois a
+  primeira luta. Enter avança, Esc pula a cena.
 
-* VOCÊ COMEÇA COM O LUCCA, o invocador. É ele que anda na cidade e no mapa.
+* O CAPÍTULO I INTEIRO: Porto das Velas, a Campina do Sol, o Passo das
+  Caravanas e a luta que fecha o capítulo. No fim dele aparece a tela de "Fim
+  da demonstração", e dá para continuar explorando.
 
-* SALVAR QUANDO QUISER. Aperte a tecla de pausa e escolha SALVAR. Antes, o
-  jogo só gravava sozinho em quatro momentos — e andar pelo mapa não era um
-  deles.
+* PARA ONDE IR. Uma faixa no alto, à direita, diz o próximo passo, e um losango
+  amarelo marca o lugar no mapa e a pessoa com quem falar.
+
+* EFEITOS SONOROS. O volume fica em Opções.
+
+* CONTROLE. O direcional e o manche esquerdo andam e navegam nos menus. Ainda
+  não testamos com um controle de verdade: se você tiver um, conte para a gente.
+
+* SALVAR QUANDO QUISER. Aperte a tecla de pausa e escolha SALVAR.
 
 
 O QUE AINDA NÃO ESTÁ PRONTO — leia antes de reportar
 -----------------------------------------------------
 Estas não são falhas. São coisas que a gente já sabe:
 
-* O JOGO NÃO TEM SOM NENHUM. Nem música, nem passo, nem espada. Nada.
+* NÃO TEM MÚSICA. Ela vem depois.
 
-* AS OUTRAS QUINZE CIDADES AINDA SÃO 3D. Só Porto das Velas é pintado, então
-  o jogo muda de cara quando você viaja. É de propósito: fizemos uma cidade
-  inteira primeiro para ver se o caminho está certo, antes de fazer as outras.
+* TRÊS CIDADES SÃO PINTADAS: Porto das Velas, Campina do Sol e Passo das
+  Caravanas. As outras ainda são 3D, e o jogo muda de cara quando você viaja.
 
 * O CENÁRIO DE BATALHA é geometria gerada por código, e destoa dos bonecos
-  desenhados. É a próxima coisa grande.
+  desenhados.
 
-* A CAMPANHA NÃO FECHA. As cenas dos oito capítulos tocam quando você chega
-  aos lugares, e as cinco missões secundárias abrem e fecham — mas os
-  capítulos ainda não terminam, então os três finais não são alcançáveis.
-
-* AS LOJAS SÃO QUASE A MESMA LOJA em todas as cidades, e os preços ainda não
-  foram ajustados.
+* SÓ O CAPÍTULO I FECHA. As cenas dos outros capítulos tocam quando você chega
+  aos lugares, mas eles ainda não terminam.
 
 
 O QUE AJUDA MUITO VOCÊ CONTAR

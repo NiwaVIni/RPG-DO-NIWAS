@@ -72,6 +72,21 @@ var mapa_mundi: MundoScreen = null
 var _vila: VilaCena = null
 ## O Porto das Velas pintado, quando aberto. Vive no lugar da `VilaCena`.
 var _porto: Control = null
+## A vila pintada aberta agora (ver `VilasPintadas`). Como as duas de cima, só
+## existe enquanto o jogador está dentro dela.
+var _pintada: VilaPintada = null
+## A luta que a HISTÓRIA pediu, e para onde ela volta: {"luta", "vila", "tela",
+## "em"}. Vazio em toda batalha que o jogador escolheu sozinho.
+var _volta_historia := {}
+## O campo foi escolhido no mapa-múndi? Então a batalha devolve o jogador a ele.
+var _veio_do_mapa := false
+## O que fazer quando a conversa ou a cena em quadro aberta agora terminar.
+var _depois_da_fala := Callable()
+var _depois_da_cena := Callable()
+var creditos: TelaDeCreditos = null
+var fim_da_demo: TelaFimDaDemo = null
+var faixa_de_rumo: FaixaDeRumo = null
+var _espera_do_rumo := 0.0
 ## Os inimigos que um encontro de masmorra trouxe, para a batalha seguinte.
 var _grupo_do_encontro: Array[String] = []
 ## Para onde a batalha de masmorra VOLTA: {"id", "cell", "bicho"}. Vazio numa
@@ -554,6 +569,27 @@ func _montar_hud() -> void:
 	opcoes.fechou.connect(_ao_fechar_opcoes)
 
 	titulo.abrir_opcoes.connect(_ao_abrir_opcoes_do_titulo)
+
+	fim_da_demo = TelaFimDaDemo.new()
+	fim_da_demo.name = "FimDaDemo"
+	add_child(fim_da_demo)
+	fim_da_demo.escolheu.connect(_ao_escolher_no_fim_da_demo)
+
+	creditos = TelaDeCreditos.new()
+	creditos.name = "Creditos"
+	add_child(creditos)
+	creditos.fechou.connect(_ao_fechar_creditos)
+	titulo.abrir_creditos.connect(_abrir_creditos)
+
+	faixa_de_rumo = FaixaDeRumo.new()
+	faixa_de_rumo.name = "FaixaDeRumo"
+	add_child(faixa_de_rumo)
+
+	## Por último de todos: ver `SomDeInterface`.
+	var cliques := SomDeInterface.new()
+	cliques.name = "SomDeInterface"
+	cliques.em_menu = _ha_menu_aberto
+	add_child(cliques)
 	Controles.ao_pedir_pausa = _pedir_pausa
 
 
@@ -620,7 +656,7 @@ func _iniciar_batalha() -> void:
 		_abrir_bau_de(quem)
 		return
 	if _demo_tela == "mundo":
-		mapa_mundi.abrir(_loadout.mundo)
+		_abrir_mapa()
 		## `--demo-bioma <id>` folheia até outra pintura, para capturar uma região
 		## ainda fechada sem jogar a campanha até lá.
 		var bioma := Snapshot.arg("--demo-bioma", "")
@@ -761,8 +797,18 @@ func _iniciar_batalha() -> void:
 	## começada, e nenhuma captura chega lá sozinha. Aqui ele abre direto, sem
 	## passar pelo save: a conferência não pode marcar a abertura como vista.
 	if _demo_tela == "abertura":
-		abertura.abrir(FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA),
-			FalasDaCampanha.CENA_DA_ABERTURA)
+		var qual_cena := Snapshot.arg("--cena", FalasDaCampanha.CENA_DA_ABERTURA)
+		_contar_em_quadro(qual_cena, Callable(), qual_cena == FalasDaCampanha.CENA_DA_ABERTURA)
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
+	if _demo_tela == "creditos":
+		creditos.abrir()
+		if Snapshot.pedido():
+			Snapshot.capturar_e_sair(self)
+		return
+	if _demo_tela == "fim-da-demo":
+		fim_da_demo.abrir()
 		if Snapshot.pedido():
 			Snapshot.capturar_e_sair(self)
 		return
@@ -833,15 +879,32 @@ func _tocar_abertura() -> bool:
 	## `--demo-cena`, que existe para haver captura da abertura.
 	if _modo_conferencia() 			and not OS.get_cmdline_user_args().has("--demo-cena"):
 		return false
-	return abertura.abrir(
-		FalasDaCampanha.conversa(FalasDaCampanha.CENA_DA_ABERTURA),
-		FalasDaCampanha.CENA_DA_ABERTURA)
+	## Três quadros em fila: que mundo é este, o prólogo da cliente (que termina
+	## no nome do jogo) e quem é o Lucca. Esc pula um quadro, e não os três.
+	return _contar_em_quadro("cin00_mundo", func() -> void:
+		_contar_em_quadro(FalasDaCampanha.CENA_DA_ABERTURA, func() -> void:
+			_contar_em_quadro("cin00_lucca", _comecar_no_porto), true))
 
 
 ## O prólogo acabou — por ter chegado ao fim ou por ter sido pulado. As duas
 ## saídas marcam igual: quem pulou VIU a abertura e decidiu não assistir, e
 ## fazê-la voltar na próxima partida seria cobrar duas vezes pela mesma decisão.
+## Uma cena em tela cheia, com pintura atrás, e o que vem depois dela.
+func _contar_em_quadro(cena: String, depois: Callable, com_cartaz := false) -> bool:
+	if abertura == null:
+		return false
+	_depois_da_cena = depois
+	return abertura.abrir(FalasDaCampanha.conversa(cena), cena, com_cartaz)
+
+
 func _ao_fim_da_abertura() -> void:
+	var depois := _depois_da_cena
+	_depois_da_cena = Callable()
+	if depois.is_valid():
+		depois.call()
+
+
+func _comecar_no_porto() -> void:
 	if _loadout != null and _loadout.campanha != null:
 		_loadout.campanha.abertura_vista = true
 		_loadout.campanha.ver_cena(FalasDaCampanha.CENA_DA_ABERTURA)
@@ -1171,6 +1234,12 @@ func _montar_batalha() -> void:
 	if _env != null:
 		terreno.aplicar_ambiente(_env)
 	overlay.montar(terreno)
+	## Os bonecos da luta ANTERIOR saem aqui. O terreno se refaz sozinho e eles
+	## não: ficavam de pé no campo novo, sem unidade nenhuma por trás.
+	for velho: Node in _mundo.get_children():
+		if velho is UnitSprite3D:
+			velho.queue_free()
+	_sprites.clear()
 	cam.montar(_mundo.get_camera_3d(), terreno)
 	## A distância que o jogador escolheu na batalha passada vale nesta também.
 	cam.lembrar_zoom()
@@ -2607,6 +2676,7 @@ func _aplicar_visual_do_golpe(autor: TacticalUnit, g: TacticalCombat.Golpe, pos:
 		## deixa de ser a única prova de que o ataque falhou.
 		if alvo_sprite:
 			alvo_sprite.esquivar(terreno.topo(autor.cell))
+		Som.tocar("errou")
 		BattleFX.etiqueta(fx, pos, "Errou", Color(0.82, 0.84, 0.90))
 		return
 
@@ -2625,6 +2695,7 @@ func _aplicar_visual_do_golpe(autor: TacticalUnit, g: TacticalCombat.Golpe, pos:
 	## que cobre metade do alvo por oito quadros e se desfaz para o lado de
 	## onde a arma veio. Era o que faltava — o creme claro sumia contra a
 	## pedra e o golpe acabava sem nada acontecer na tela.
+	Som.tocar("critico" if g.critico else "golpe")
 	BattleFX.impacto(fx, pos, Color(1.0, 0.46, 0.24))
 	## O NUMERO MOSTRA A FORCA DO GOLPE, E NAO O QUE A BARRA PERDE.
 	##
@@ -2697,6 +2768,7 @@ func _parada_de_impacto(segundos: float) -> void:
 
 func _ao_cair(u: TacticalUnit) -> void:
 	var s: UnitSprite3D = _sprites.get(u, null)
+	Som.tocar("queda")
 	if s:
 		s.cair()
 	_sprites.erase(u)
@@ -2718,6 +2790,7 @@ func _subir_de_nivel(u: TacticalUnit, quantos: int) -> void:
 	var sprite: UnitSprite3D = _sprites.get(u, null)
 	if sprite:
 		sprite.definir_pose("magia", 1.0)
+	Som.tocar("nivel")
 	BattleFX.nivel(fx, terreno.topo(u.cell))
 	cam.tremer(0.35)
 	hud.avisar("Nível %d" % u.level if quantos == 1 else "Nível %d!" % u.level,
@@ -3002,6 +3075,15 @@ func _ao_fim(vitoria: bool) -> void:
 
 	## O rodape volta a falar do grupo. Terminar a partida com a ficha do ultimo
 	## inimigo morto na tela e um detalhe pequeno que estraga o desfecho inteiro.
+	Som.tocar("vitoria" if vitoria else "derrota")
+	if vitoria:
+		## Marca o campo como vencido no mapa-múndi. É isto que ganha a barca e as
+		## passagens entre as quatro regiões, e até 23/12/2026 NINGUÉM chamava: o
+		## teste do mundo aberto simulava as vitórias e o jogo não as contava.
+		## Antes de `_guardar_recompensa`, que é quem grava.
+		if _veio_do_mapa and _volta_masmorra.is_empty() and _volta_historia.is_empty() \
+				and TerrainMaps.existe(_mapa_id):
+			_loadout.mundo.vencer(_mapa_id)
 	var vivos_agora := batalha.vivos(batalha.aliados)
 	if not vivos_agora.is_empty():
 		hud.mostrar_unidade(vivos_agora[0])
@@ -3061,6 +3143,16 @@ func _ao_fim(vitoria: bool) -> void:
 		await _animacao_de_vitoria()
 	if not _volta_masmorra.is_empty():
 		_voltar_a_masmorra(vitoria)
+	elif not _volta_historia.is_empty():
+		_voltar_da_historia(vitoria)
+	elif not _modo_conferencia() and not _demonstracao:
+		## Toda batalha devolve o jogador. Até 23/12/2026 só a de masmorra
+		## devolvia: quem vencia um campo escolhido no mapa ficava olhando o
+		## campo vazio, e a única saída era a pausa e o título.
+		if _veio_do_mapa:
+			_abrir_mapa()
+		else:
+			acampamento.abrir(_loadout)
 
 
 ## Depois da batalha de masmorra, de volta para ela (cliente, 22/09/2026: "quando
@@ -3130,6 +3222,7 @@ func _voltar_a_masmorra(vitoria: bool) -> void:
 ## pagamento cheio, e é o que as ferramentas de medição chamam para começar uma
 ## descida do zero.
 func _ao_sair_do_acampamento() -> void:
+	_veio_do_mapa = false
 	if acampamento != null:
 		acampamento.fechar()
 	## A preparação mostra só quem vai (pedido do cliente em 13/09/2026).
@@ -3137,10 +3230,19 @@ func _ao_sair_do_acampamento() -> void:
 
 
 ## Acampamento -> mapa-mundi.
+## Abre o mapa-múndi com o LÍDER do grupo andando nele. As artes dos dezesseis
+## existiam desde 22/09/2026 e o mapa mostrava sempre o Niwa: ninguém dizia quem.
+func _abrir_mapa() -> void:
+	var arte := ArteImportada.arquetipo_de(_lider_do_grupo())
+	if ResourceLoader.exists("res://art/mundo_herois/%s_0.png" % arte):
+		mapa_mundi.arte_do_heroi = arte
+	mapa_mundi.abrir(_loadout.mundo)
+
+
 func _ao_abrir_mundo() -> void:
 	if acampamento != null:
 		acampamento.fechar()
-	mapa_mundi.abrir(_loadout.mundo)
+	_abrir_mapa()
 
 
 ## Mapa-mundi -> preparacao, com o campo que o jogador escolheu.
@@ -3150,6 +3252,7 @@ func _ao_abrir_mundo() -> void:
 ## e o jogador pode voltar dela.
 func _ao_escolher_campo(id: String) -> void:
 	mapa_mundi.visible = false
+	_veio_do_mapa = true
 	_mapa_id = id
 	prep.abrir(_loadout)
 
@@ -3166,6 +3269,8 @@ func _ao_escolher_campo(id: String) -> void:
 ## ela e o jogo inteiro — por isso o mapa-mundi some, e por isso `_ao_sair_da_vila`
 ## devolve o jogador exatamente onde ele estava.
 func _ao_escolher_vila(id: String) -> void:
+	if _pintada != null:
+		return
 	if _vila != null:
 		return
 	## Povoado que nao existe nao monta NADA.
@@ -3205,6 +3310,9 @@ func _ao_escolher_vila(id: String) -> void:
 	## assumida de fazer uma cidade primeiro em vez de dezesseis de uma vez.
 	if id == PORTO_PINTADO:
 		_abrir_porto_pintado()
+		return
+	if VilasPintadas.existe(id):
+		_abrir_vila_pintada(id)
 		return
 	_vila = VilaCena.new()
 	_vila.name = "Vila"
@@ -3381,7 +3489,7 @@ func _ao_sair_do_porto() -> void:
 	if hud != null:
 		hud.visible = true
 	mapa_mundi.visible = true
-	mapa_mundi.abrir(_loadout.mundo)
+	_abrir_mapa()
 
 
 ## Bicho de masmorra encostou no grupo: a masmorra sai de cena e a batalha
@@ -3436,7 +3544,7 @@ func _ao_sair_da_vila() -> void:
 	if hud != null:
 		hud.visible = true
 	mapa_mundi.visible = true
-	mapa_mundi.abrir(_loadout.mundo)
+	_abrir_mapa()
 
 
 ## Esc no mapa devolve ao acampamento, e nao a lugar nenhum. Tela que se fecha
@@ -3457,6 +3565,15 @@ func _ao_fechar_mundo() -> void:
 ## build precisa de um caminho de volta, e não de um beco.
 func _voltar_ao_acampamento() -> void:
 	prep.fechar()
+	## Desistir na preparação larga a luta combinada. Sem isto o grupo do
+	## encontro ficava guardado e aparecia na batalha seguinte, noutro campo.
+	_grupo_do_encontro.clear()
+	if not _volta_masmorra.is_empty():
+		_voltar_a_masmorra(false)
+		return
+	if not _volta_historia.is_empty():
+		_voltar_da_historia(false)
+		return
 	if acampamento != null:
 		acampamento.abrir(_loadout)
 
@@ -3917,6 +4034,14 @@ func _atualizar_candidatos_camera() -> void:
 
 
 func _process(delta: float) -> void:
+	_espera_do_rumo -= delta
+	if _espera_do_rumo <= 0.0:
+		_espera_do_rumo = 0.25
+		_atualizar_rumo()
+	## Manche segurado repete na lista, como a seta. Só em menu: quem anda já o
+	## lê a cada quadro, e receberia as duas coisas (ver `Controles.bombear`).
+	if _ha_menu_aberto():
+		Controles.bombear()
 	## Shift + setas (ou WASD) arrastam a câmera enquanto estiverem seguradas.
 	## Lido a cada quadro, e não por evento, pelo mesmo motivo da caminhada da
 	## vila: evento de tecla dá um toque só, e a câmera tem de andar enquanto a
@@ -4049,3 +4174,233 @@ func _rodar_demo_se_pedida() -> void:
 ## some com o jogo antes de a cena acontecer.
 func _tem_gatilho_proprio() -> bool:
 	return _demo_auto or _demo_magia or _demo_critico or _demo_golpe or _demo_andar
+
+
+## --- A história andando: vilas pintadas, a carroça e o Capítulo I ----------
+
+## As duas lutas que a história pede. Os grupos foram MEDIDOS no nível em que o
+## jogador chega (`tools/MedeAberturaDoCapitulo.gd`): a da estrada dura umas 2
+## rodadas e ensina; a do capítulo dura umas 13 e deixa o grupo com ~60% da vida.
+const LUTAS_DA_HISTORIA := {
+	"estrada": {"campo": "passo", "grupo": ["Eco_Comum", "Eco_Comum", "Eco_Comum"]},
+	"c1_linha_que_falta": {"campo": "passo",
+		"grupo": ["Colosso_Elite", "Eco_Comum", "Eco_Comum"]},
+}
+
+
+func _abrir_vila_pintada(id: String, tela := "", onde := Vector2.INF) -> void:
+	mapa_mundi.visible = false
+	if hud != null:
+		hud.visible = false
+	_pintada = VilaPintada.new()
+	_pintada.name = "VilaPintada"
+	add_child(_pintada)
+	_pintada.progresso = _loadout.mundo
+	_pintada.campanha = _loadout.campanha
+	_pintada.saiu.connect(_ao_sair_da_pintada)
+	_pintada.progresso_mudou.connect(_gravar_partida)
+	_pintada.gesto.connect(_ao_gesto_da_vila)
+	_pintada.montar(id, _lider_do_grupo(), tela, onde)
+	if tela == "":
+		_cena_da_chegada_pintada()
+
+
+func _fechar_vila_pintada() -> void:
+	_depois_da_fala = Callable()
+	if _pintada != null:
+		_pintada.queue_free()
+		_pintada = null
+
+
+func _ao_sair_da_pintada() -> void:
+	_fechar_vila_pintada()
+	if hud != null:
+		hud.visible = true
+	_abrir_mapa()
+
+
+## A cena da campanha que este lugar deve, se deve alguma. No Passo ela espera o
+## largo: é lá que o Cartógrafo está, e o grupo chega pela guarita.
+func _cena_da_chegada_pintada() -> void:
+	if _pintada == null or _loadout.campanha == null:
+		return
+	if _modo_conferencia() and not OS.get_cmdline_user_args().has("--demo-cena"):
+		return
+	var campanha := _loadout.campanha
+	if _pintada.id == RumoDaCampanha.CAMPINA:
+		if campanha.comecou() and not campanha.cena_vista(RumoDaCampanha.CENA_DA_CAMPINA):
+			_contar_na_vila(RumoDaCampanha.CENA_DA_CAMPINA, _pintada.reunir)
+		return
+	if _pintada.id == RumoDaCampanha.PASSO and _pintada.qual != "praca":
+		return
+	var cena := GatilhosDaCampanha.cena_de_chegada(_pintada.id, campanha)
+	if cena != "":
+		_contar_na_vila(cena)
+		return
+	var missao := GatilhosDaCampanha.missao_de_chegada(_pintada.id, campanha)
+	if missao != "" and _contar_na_vila(FalasDaCampanha.cena_de_inicio(missao)):
+		campanha.abrir_missao(missao)
+		_gravar_partida()
+
+
+## Uma conversa da campanha dentro da vila, marcada como vista.
+func _contar_na_vila(cena: String, depois := Callable()) -> bool:
+	if _pintada == null or not _pintada.abrir_cena(FalasDaCampanha.conversa(cena)):
+		return false
+	_depois_da_fala = depois
+	_loadout.campanha.ver_cena(cena)
+	_gravar_partida()
+	return true
+
+
+func _ao_gesto_da_vila(gesto: String) -> void:
+	match gesto:
+		"fala_terminou":
+			var depois := _depois_da_fala
+			_depois_da_fala = Callable()
+			if depois.is_valid():
+				depois.call()
+		"chegou_praca":
+			_cena_da_chegada_pintada()
+		"carroca":
+			if _loadout.campanha.cena_vista(RumoDaCampanha.CENA_DA_CARROCEIRA):
+				_perguntar_da_carroca()
+			else:
+				_contar_na_vila(RumoDaCampanha.CENA_DA_CARROCEIRA, _perguntar_da_carroca)
+		"viajar:sim":
+			_partir_na_carroca()
+		"mirante":
+			if _loadout.campanha.cena_vista(RumoDaCampanha.CENA_DO_MIRANTE):
+				_perguntar_da_estrada_nova()
+			else:
+				_contar_na_vila(RumoDaCampanha.CENA_DO_MIRANTE, _perguntar_da_estrada_nova)
+		"descer:sim":
+			_lutar_pela_historia(RumoDaCampanha.CAPITULO_UM)
+
+
+func _perguntar_da_carroca() -> void:
+	_pintada.perguntar("viajar", "Subir na carroça e ir para o Passo das Caravanas?",
+		[{"id": "sim", "texto": "Subir na carroça"}, {"id": "nao", "texto": "Ainda não"}])
+
+
+func _perguntar_da_estrada_nova() -> void:
+	_pintada.perguntar("descer", "Descer até a estrada nova? Lá embaixo vai ter luta.",
+		[{"id": "sim", "texto": "Descer agora"}, {"id": "nao", "texto": "Ainda não"}])
+
+
+func _partir_na_carroca() -> void:
+	var campanha := _loadout.campanha
+	if campanha.cena_vista(RumoDaCampanha.CENA_DEPOIS_DA_ESTRADA):
+		_fechar_vila_pintada()
+		_abrir_vila_pintada(RumoDaCampanha.PASSO)
+		return
+	## Quem perdeu a luta da estrada e tenta de novo já ouviu a cena.
+	if campanha.cena_vista(RumoDaCampanha.CENA_DA_ESTRADA):
+		_lutar_pela_historia("estrada")
+		return
+	_contar_em_quadro(RumoDaCampanha.CENA_DA_ESTRADA, func() -> void:
+		_contar_em_quadro("cin03_como_lutar", func() -> void:
+			campanha.ver_cena(RumoDaCampanha.CENA_DA_ESTRADA)
+			_lutar_pela_historia("estrada")))
+
+
+func _lutar_pela_historia(luta: String) -> void:
+	var dados: Dictionary = LUTAS_DA_HISTORIA[luta]
+	var lugar := _pintada.lugar_do_grupo()
+	_volta_historia = {"luta": luta, "vila": _pintada.id,
+		"tela": lugar["tela"], "em": lugar["em"]}
+	_fechar_vila_pintada()
+	if hud != null:
+		hud.visible = true
+	_veio_do_mapa = false
+	_mapa_id = String(dados["campo"])
+	_grupo_do_encontro.assign(dados["grupo"])
+	Som.tocar("encontro")
+	prep.abrir(_loadout)
+
+
+## Depois da luta da história. Derrota (ou desistência na preparação) devolve ao
+## lugar de onde se saiu, e a mesma conversa oferece a luta de novo.
+func _voltar_da_historia(vitoria: bool) -> void:
+	var volta := _volta_historia
+	_volta_historia = {}
+	_mapa_id = ""
+	if vitoria and String(volta["luta"]) == "estrada":
+		_contar_em_quadro(RumoDaCampanha.CENA_DEPOIS_DA_ESTRADA, func() -> void:
+			_loadout.campanha.ver_cena(RumoDaCampanha.CENA_DEPOIS_DA_ESTRADA)
+			_gravar_partida()
+			_abrir_vila_pintada(RumoDaCampanha.PASSO))
+		return
+	_abrir_vila_pintada(String(volta["vila"]), String(volta["tela"]), Vector2(volta["em"]))
+	if vitoria:
+		_fechar_o_capitulo(String(volta["luta"]))
+
+
+## O fim de um capítulo: a conversa do depois, o fecho, e só então ele conta como
+## fechado. Fechar antes da conversa perderia a cena de quem saísse no meio.
+func _fechar_o_capitulo(capitulo: String) -> void:
+	var fim := func() -> void:
+		_loadout.campanha.fechar_capitulo(capitulo)
+		_gravar_partida()
+		Som.tocar("rumo")
+		if TelaFimDaDemo.e_demo():
+			fim_da_demo.abrir()
+	var fecho := func() -> void:
+		if capitulo != RumoDaCampanha.CAPITULO_UM \
+				or not _contar_na_vila(RumoDaCampanha.CENA_DO_FECHO, fim):
+			fim.call()
+	if not _contar_na_vila(FalasDaCampanha.cena_pos_batalha(capitulo), fecho):
+		fecho.call()
+
+
+func _ao_escolher_no_fim_da_demo(id: String) -> void:
+	match id:
+		"creditos":
+			fim_da_demo.fechar()
+			_abrir_creditos()
+		"titulo":
+			fim_da_demo.fechar()
+			_ao_voltar_ao_titulo()
+		_:
+			fim_da_demo.fechar()
+
+
+func _abrir_creditos() -> void:
+	creditos.abrir()
+
+
+## Créditos abertos do fim da demo voltam para ele; os do título, para o título.
+func _ao_fechar_creditos() -> void:
+	if titulo != null and not titulo.aberto() and _pintada != null:
+		fim_da_demo.abrir()
+
+
+## A faixa com o próximo passo, só onde o jogador está livre para andar.
+func _atualizar_rumo() -> void:
+	if faixa_de_rumo == null or mapa_mundi == null:
+		return
+	var rumo := RumoDaCampanha.atual(_loadout.campanha) if _loadout != null else {}
+	mapa_mundi.rumo = String(rumo.get("regiao", ""))
+	var andando := mapa_mundi.visible or _porto != null or _pintada != null
+	if _porto != null and (bool(_porto.call("falando")) or bool(_porto.call("no_balcao"))):
+		andando = false
+	if _pintada != null and _pintada.ocupada():
+		andando = false
+	for tela: Node in [titulo, prep, acampamento, pausa, opcoes, bau, rede, fim_da_demo]:
+		if tela != null and bool(tela.call("aberto")):
+			andando = false
+	if (abertura != null and abertura.aberta()) or (creditos != null and creditos.visible):
+		andando = false
+	if andando:
+		faixa_de_rumo.mostrar(String(rumo.get("texto", "")))
+	else:
+		faixa_de_rumo.esconder()
+
+
+func _ha_menu_aberto() -> bool:
+	for tela: Node in [titulo, prep, acampamento, pausa, opcoes, bau, rede, fim_da_demo]:
+		if tela != null and bool(tela.call("aberto")):
+			return true
+	if _pintada != null and _pintada.ocupada() and not _pintada.hud.caixa.aberta():
+		return true
+	return hud != null and hud.visible and hud.menu_aberto()

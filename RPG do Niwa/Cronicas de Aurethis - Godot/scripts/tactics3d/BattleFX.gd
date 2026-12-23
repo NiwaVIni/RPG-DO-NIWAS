@@ -160,6 +160,7 @@ static func fx_de(s: TacticalSkill) -> String:
 
 static func habilidade(pai: Node3D, pos: Vector3, cor: Color, fx: String,
 		assinatura := "", casas: Array = []) -> void:
+	Som.tocar("cura" if fx == "cura" else ("apoio" if fx in ["escudo", "apoio"] else "magia"))
 	## Folha DESENHADA da habilidade, quando a arte já chegou (f9, 13/09/2026).
 	## Vem antes de tudo: arte pintada ganha do gesto de malha. Sem folha (ou sem
 	## o PNG), segue o procedural de sempre.
