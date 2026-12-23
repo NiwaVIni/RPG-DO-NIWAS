@@ -153,6 +153,58 @@ const NOME_DO_BOTAO := {
 }
 
 ## verbo -> Array[int] de códigos de tecla.
+## --- O MANCHE ESQUERDO -------------------------------------------------
+##
+## Ate 23/12/2026 o manche nao fazia NADA: `VERBOS` so lista `botoes`, e o
+## direcional de um controle e botao, enquanto o manche e EIXO. Quem pegava
+## o controle e empurrava o manche — que e o gesto que todo mundo tenta
+## primeiro — nao via o boneco sair do lugar, e concluia que o controle nao
+## funcionava.
+##
+## ## Zona morta COM HISTERESE, e nao um corte so
+##
+## Manche analogico nao volta a zero: ele descansa em 0,05 a 0,15, e o valor
+## treme. Com um corte unico, a mao parada em cima do limite gera
+## liga-desliga-liga dezenas de vezes por segundo — no menu isso e a seta a
+## disparar sozinha. Entao sao DOIS limites: precisa de %s para ACENDER e so
+## apaga abaixo de %s. A faixa entre os dois e onde o tremor morre.
+##
+## ## Por que 0,5 para acender e nao 0,2
+##
+## O manche tambem anda na diagonal. Com um limite baixo, empurrar para cima
+## acende "cima" E "direita" ao menor desvio, e no menu o cursor pula duas
+## casas num gesto so. 0,5 exige intencao: metade do curso.
+const MANCHE_ACENDE := 0.5
+const MANCHE_APAGA := 0.35
+
+## Primeira repeticao demorada, as seguintes rapidas — o mesmo ritmo que o
+## teclado do sistema usa, para a navegacao por manche e por seta parecerem
+## a mesma coisa na mao de quem joga.
+const MANCHE_ESPERA_MS := 420
+const MANCHE_INTERVALO_MS := 110
+
+## Qual verbo cada ponta de cada eixo aciona. O Y do manche e invertido em
+## relacao a intuicao: empurrar para CIMA devolve valor NEGATIVO.
+const MANCHE_VERBOS := {
+	"esquerda": [JOY_AXIS_LEFT_X, -1.0],
+	"direita": [JOY_AXIS_LEFT_X, 1.0],
+	"cima": [JOY_AXIS_LEFT_Y, -1.0],
+	"baixo": [JOY_AXIS_LEFT_Y, 1.0],
+}
+
+## Que verbos do manche estao ACESOS agora, e desde quando (ms). O estado e
+## static de proposito, como o resto desta classe: ele atravessa a remontagem
+## da cena no "voltar ao titulo", igual as teclas do jogador.
+## A memoria de um evento so, para a traducao de eixo ser repetivel. Ver o
+## comentario dentro de `traduzir`.
+static var _ultimo_eixo_id: int = 0
+static var _ultima_saida_eixo: InputEvent = null
+
+static var _manche_aceso: Dictionary = {}
+static var _manche_desde: Dictionary = {}
+static var _manche_proximo: Dictionary = {}
+
+
 static var _teclas: Dictionary = {}
 ## verbo -> Array[int] de botões de controle.
 static var _botoes: Dictionary = {}
@@ -171,6 +223,17 @@ static func padrao() -> void:
 	for v: Dictionary in VERBOS:
 		_teclas[String(v["id"])] = (v["teclas"] as Array).duplicate()
 		_botoes[String(v["id"])] = (v["botoes"] as Array).duplicate()
+	## O MANCHE TAMBEM VOLTA AO PADRAO. Sem isto, "voltar ao titulo" com o
+	## manche empurrado deixava o verbo ACESO do outro lado — e, nas cobrancas,
+	## um bloco contaminava o seguinte: a traducao devolvia o SOLTAR de um verbo
+	## aceso em teste anterior, em vez do apertar que se pedia. Estado que
+	## atravessa a remontagem da cena e vantagem desta classe; estado que
+	## atravessa um "voltar ao padrao" e defeito.
+	_manche_aceso.clear()
+	_manche_desde.clear()
+	_manche_proximo.clear()
+	_ultimo_eixo_id = 0
+	_ultima_saida_eixo = null
 
 
 static func ids() -> Array[String]:
@@ -331,6 +394,58 @@ static func traduzir(evento: InputEvent) -> InputEvent:
 		tecla.echo = false
 		tecla.device = b.device
 		return tecla
+	if evento is InputEventJoypadMotion:
+		## TRADUCAO REPETIVEL PARA O MESMO EVENTO, e sem isto ela nao era.
+		##
+		## Achado do Diretor em 23/12/2026, horas depois de eu escrever isto: a
+		## decisao do limiar MUDA ESTADO (e a histerese que precisa saber onde
+		## estava), entao o primeiro que perguntasse CONSUMIA a travessia e o
+		## segundo via "nada mudou". Uma tela com `_input` e `_unhandled_input`
+		## perdia o toque no segundo, calada. Ele teve de por `SomDeInterface` a
+		## ignorar eixo para contornar — ou seja, o meu defeito estava a espalhar
+		## remendo pelas telas dos outros.
+		##
+		## A memoria de UM evento resolve: o motor entrega a MESMA instancia a
+		## todos os ouvintes, entao perguntar duas vezes pelo mesmo evento devolve
+		## a mesma resposta, e a travessia so e decidida uma vez. Funcao de
+		## traducao tem de ser pergunta, nao consumo.
+		var id_evento := evento.get_instance_id()
+		if id_evento == _ultimo_eixo_id:
+			return _ultima_saida_eixo if _ultima_saida_eixo != null else evento
+		_ultimo_eixo_id = id_evento
+		_ultima_saida_eixo = null
+		## A BORDA: um empurrao vira UM toque. O evento de eixo chega muitas
+		## vezes enquanto o manche se move, e traduzir cada um daria uma rajada
+		## de teclas num gesto so. So a TRAVESSIA do limite vira tecla.
+		##
+		## Devolve o evento original quando nao houve travessia — e nao `null` —
+		## porque quem chama poe o resultado direto no `match`, e `null` ali
+		## derruba a tela. Evento de eixo que nenhuma tela entende e ignorado,
+		## que e o que se quer.
+		var m := evento as InputEventJoypadMotion
+		for id: String in MANCHE_VERBOS:
+			var par: Array = MANCHE_VERBOS[id]
+			if int(par[0]) != m.axis:
+				continue
+			## DECIDE PELO VALOR DO EVENTO, e nao pelo eixo do aparelho.
+			##
+			## A primeira versao perguntava `manche_aceso(id)`, que le
+			## `Input.get_joy_axis`. Funcionou na sonda por acidente de ORDEM: la o
+			## evento tinha sido injetado antes, e o eixo ja estava movido. Um evento
+			## traz o proprio valor — ignora-lo para ir perguntar ao aparelho e
+			## responder a outra pergunta, e torna a traducao impossivel de conferir
+			## nesta maquina, que nao tem controle.
+			var antes := bool(_manche_aceso.get(id, false))
+			var depois := manche_acenderia(id, m.axis_value * float(par[1]))
+			if depois == antes:
+				continue
+			var k := InputEventKey.new()
+			k.keycode = canonica(id)
+			k.pressed = depois
+			k.echo = false
+			k.device = m.device
+			_ultima_saida_eixo = k
+			return k
 	return evento
 
 
@@ -381,7 +496,97 @@ static func segurado(id: String) -> bool:
 	for b: int in botoes(id):
 		if Input.is_joy_button_pressed(0, b as JoyButton):
 			return true
+	## O MANCHE ENTRA AQUI, e e este o ponto que faz a caminhada funcionar sem
+	## mexer numa unica tela: a vila e o mapa-mundi ja perguntam por aqui a cada
+	## quadro. Ligar o manche no evento resolveria o menu e deixaria o boneco
+	## parado, que e metade do pedido.
+	if manche_aceso(id):
+		return true
 	return false
+
+
+## O manche esta empurrado neste verbo, AGORA? Le o eixo direto e aplica a
+## histerese: quem ja esta aceso so apaga abaixo do limite de baixo.
+##
+## Nao pergunta por evento nenhum — e consulta de estado, como
+## `Input.is_key_pressed`. Por isso serve tanto a quem le por quadro quanto a
+## quem quer saber "ainda esta empurrado?" depois de uma borda.
+static func manche_aceso(id: String) -> bool:
+	if not MANCHE_VERBOS.has(id):
+		return false
+	var par: Array = MANCHE_VERBOS[id]
+	return manche_acenderia(id,
+		Input.get_joy_axis(0, int(par[0]) as JoyAxis) * float(par[1]))
+
+
+## A DECISAO DO LIMIAR, SEPARADA DA LEITURA DO EIXO — e a separacao existe por
+## um motivo de verificacao, nao de estilo.
+##
+## Nao ha controle nesta maquina. `Input.parse_input_event` move o estado do
+## motor de verdade (medido com `tools/_sonda_manche.gd`), mas so no quadro
+## SEGUINTE: ele e enfileirado. Cobranca sincrona que injetasse e lesse na
+## mesma linha veria o eixo em zero e passaria verde sobre nada — cobranca que
+## nao pode reprovar.
+##
+## Com o limiar numa funcao PURA, zona morta, histerese e diagonal conferem-se
+## com valores, sem motor e sem hardware. O que fica por conferir assim e so a
+## leitura do eixo em si, e essa a sonda ja mediu.
+##
+## MUDA ESTADO, apesar do nome parecer pergunta: e aqui que o verbo acende e
+## apaga, porque a histerese precisa de saber em que estado estava.
+static func manche_acenderia(id: String, valor: float) -> bool:
+	var limite: float = MANCHE_APAGA if bool(_manche_aceso.get(id, false)) \
+		else MANCHE_ACENDE
+	var agora := valor >= limite
+	_marcar_manche(id, agora)
+	return agora
+
+
+## Guarda o estado e o relogio da repeticao. Separado de `manche_aceso` para
+## a leitura por quadro e a borda por evento gravarem no MESMO lugar: dois
+## estados paralelos divergiriam, e o menu veria uma seta presa.
+static func _marcar_manche(id: String, aceso: bool) -> void:
+	var antes := bool(_manche_aceso.get(id, false))
+	if aceso == antes:
+		return
+	_manche_aceso[id] = aceso
+	if aceso:
+		_manche_desde[id] = Time.get_ticks_msec()
+		_manche_proximo[id] = Time.get_ticks_msec() + MANCHE_ESPERA_MS
+	else:
+		_manche_desde.erase(id)
+		_manche_proximo.erase(id)
+
+
+## A REPETICAO EM MENU, que precisa de relogio e por isso nao cabe em evento.
+##
+## Godot manda `InputEventJoypadMotion` so quando o VALOR MUDA. Manche
+## empurrado e parado no canto nao manda mais nada — entao nao ha fluxo de
+## eventos onde pendurar a repeticao, e ela tem de ser batida por quem tem
+## quadro. A tela chama isto no `_process` e nao precisa saber mais nada: o
+## evento injetado entra pela mesma porta das teclas e cai no `match` que ja
+## existe, que e a estrategia deste arquivo inteiro.
+##
+## LIMITE DECLARADO: injeta evento GLOBAL. Quem chamar isto numa tela que
+## tambem le o manche por quadro recebe as duas coisas — o passo continuo E o
+## toque repetido. Por isso quem anda (vila, mapa) NAO chama; so quem navega
+## lista chama.
+static func bombear() -> void:
+	var agora := Time.get_ticks_msec()
+	for id: String in MANCHE_VERBOS:
+		if not manche_aceso(id):
+			continue
+		if agora < int(_manche_proximo.get(id, 0)):
+			continue
+		_manche_proximo[id] = agora + MANCHE_INTERVALO_MS
+		var baixa := InputEventKey.new()
+		baixa.keycode = canonica(id)
+		baixa.pressed = true
+		Input.parse_input_event(baixa)
+		var alta := InputEventKey.new()
+		alta.keycode = canonica(id)
+		alta.pressed = false
+		Input.parse_input_event(alta)
 
 
 ## O verbo de quem tem ESTA tecla como canônica. Pergunta à tabela de fábrica, e

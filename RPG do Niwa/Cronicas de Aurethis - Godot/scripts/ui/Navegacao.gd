@@ -54,6 +54,10 @@ const ROTAS := {
 		"de": "", "como": "o jogo abre",
 		"porta": "TacticsScene._abrir_titulo",
 	},
+	"TelaDeCreditos": {
+		"de": "TelaDeTitulo", "como": "“CRÉDITOS” no menu",
+		"porta": "TacticsScene._abrir_creditos",
+	},
 	"CampScreen": {
 		"de": "TelaDeTitulo", "como": "“Continuar” ou “Novo jogo”",
 		"porta": "TacticsScene._ao_escolher_no_titulo",

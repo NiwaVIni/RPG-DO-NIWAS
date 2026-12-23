@@ -62,6 +62,12 @@ signal comecar(continuar: bool)
 ## conhece as outras telas.
 signal abrir_opcoes
 
+## O jogador quer ver os créditos. Mesmo arranjo do `abrir_opcoes`: a tela
+## de título não conhece a tela de créditos, e quem abre é o `TacticsScene`.
+## O fim da demo chama a MESMA tela por outro caminho — por isso ela expõe
+## `abrir()` e `fechou` em vez de ser montada aqui dentro.
+signal abrir_creditos
+
 const TITULO := "Crônicas de Aurethis"
 const SUBTITULO := "O Santuário do Luar"
 
@@ -176,6 +182,11 @@ func abrir(tem_save: bool) -> void:
 		_opcoes.append("continuar")
 	_opcoes.append("novo")
 	_opcoes.append("opcoes")
+	## Entre "Opções" e "Sair", por pedido da cliente em 23/12/2026. A ordem
+	## importa: "Sair" é a última linha em todo menu deste jogo, e entrada
+	## nova depois dela faria o jogador passar por cima de sair para chegar
+	## ao que quer.
+	_opcoes.append("creditos")
 	_opcoes.append("sair")
 	_i = 0
 	_montar_opcoes()
@@ -204,6 +215,7 @@ func _nome_da_opcao(id: String) -> String:
 		"continuar": return "CONTINUAR"
 		"novo": return "NOVO JOGO"
 		"opcoes": return "OPÇÕES"
+		"creditos": return "CRÉDITOS"
 		"sair": return "SAIR"
 	return id.to_upper()
 
@@ -338,6 +350,11 @@ func _confirmar() -> void:
 			## NÃO fecha o título: as opções abrem por cima, na camada 90, e ao
 			## voltar o jogador está onde estava, com a mesma linha escolhida.
 			abrir_opcoes.emit()
+		"creditos":
+			## Também NÃO fecha o título, pela mesma razão das opções: os
+			## créditos abrem por cima e ao voltar a linha escolhida continua a
+			## mesma.
+			abrir_creditos.emit()
 		"sair":
 			get_tree().quit()
 

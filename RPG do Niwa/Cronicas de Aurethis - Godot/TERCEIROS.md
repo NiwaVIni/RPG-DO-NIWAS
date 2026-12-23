@@ -6,8 +6,17 @@ acompanhe o jogo publicado** — por isso cada addon guarda o seu `LICENSE` na
 própria pasta, e este arquivo tem que ir junto no pacote de distribuição.
 
 Nada aqui contém arte, som, texto ou personagem. São apenas shaders e
-ferramentas de editor. Todo o conteúdo do jogo — modelos, texturas, paletas,
-cenário, nomes, interface e efeitos — é gerado por código escrito no projeto.
+ferramentas de editor.
+
+> **Correção de 23/12/2026.** Este arquivo dizia que *todo* o conteúdo do
+> jogo era gerado por código escrito no projeto. **Deixou de ser verdade** e
+> ficou assim escrito por meses. Parte da arte — pinturas de cenário,
+> retratos e folhas de personagem — foi produzida **com apoio de
+> inteligência artificial (Codex)**, a partir de direção, referências e
+> revisão humanas. Os sprites, modelos, paletas e efeitos restantes
+> continuam gerados por código do projeto. A mesma informação aparece na
+> tela de créditos do jogo, porque um aviso que só existe num arquivo do
+> repositório não alcança quem joga.
 
 | Componente | Origem | Licença | Para que serve |
 |---|---|---|---|

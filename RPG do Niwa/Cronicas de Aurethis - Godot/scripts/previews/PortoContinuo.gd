@@ -201,19 +201,36 @@ func _process(delta: float) -> void:
 func _teclas() -> Vector2:
 	if falando() or no_balcao():
 		return Vector2.ZERO
+	## PELA PORTA, e nao por tecla FISICA.
+	##
+	## Ate 23/12/2026 esta funcao perguntava `Input.is_physical_key_pressed`, que
+	## pula DUAS coisas de uma vez: o remapeamento (quem trocou as setas por
+	## I/J/K/L via o boneco obedecer a seta antiga) e o controle INTEIRO —
+	## direcional e manche —, porque botao de controle nao e tecla fisica de
+	## nada. O Porto era a cidade onde o controle nao funcionava.
+	##
+	## `canonica_segurada` recebe a tecla DE FABRICA que este codigo ja citava e
+	## responde pelo verbo dela, consultando tecla, botao e manche. Uma troca de
+	## chamada; nenhum outro ajuste.
 	var d := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Controles.canonica_segurada(KEY_RIGHT):
 		d.x += 1.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Controles.canonica_segurada(KEY_LEFT):
 		d.x -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if Controles.canonica_segurada(KEY_DOWN):
 		d.y += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	if Controles.canonica_segurada(KEY_UP):
 		d.y -= 1.0
 	return d
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+## `_unhandled_input` E NAO `_unhandled_key_input`, e a diferenca e o pedido
+## inteiro: a versao com `_key_` so recebe `InputEventKey`. Botao de controle
+## NUNCA chegava aqui — nao era filtro mal escrito, era evento que o motor nem
+## entrega. Com a porta na primeira linha, o botao vira a tecla canonica do
+## verbo e cai no mesmo `match` que ja existia.
+func _unhandled_input(event: InputEvent) -> void:
+	event = Controles.na_porta(event)
 	## A caixa fica com o teclado inteiro enquanto está aberta: Enter e espaço
 	## avançam, Esc fecha a FALA e não a cidade. Sem esta porta, o Esc de quem
 	## quer pular uma conversa mandava o jogador para o mapa-múndi.

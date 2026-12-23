@@ -38,6 +38,8 @@ func _ready() -> void:
 	_teste_a_tabela_de_verbos_e_coerente()
 	_teste_o_tradutor_devolve_a_tecla_de_fabrica()
 	_teste_o_botao_do_controle_vira_tecla()
+	_teste_o_manche_tem_zona_morta_e_histerese()
+	_teste_o_manche_anda_e_navega()
 	_teste_tecla_de_ninguem_passa_intocada()
 	_teste_o_evento_traduzido_nao_carrega_o_codigo_fisico()
 	_teste_remapear_vale_na_tecla_segurada()
@@ -459,8 +461,15 @@ func _teste_toda_tela_que_le_tecla_passa_pela_porta() -> void:
 	## AS TRÊS QUE O FILTRO NÃO ALCANÇA, com o motivo medido em cada uma.
 	for par: Array in [
 			["scripts/progression/NodeCanvas.gd", "tem tratador e nenhum InputEventKey"],
-			["scripts/tactics3d/AnimacaoVitoria.gd", "tem tratador e nenhum InputEventKey"],
-			["scripts/previews/PortoContinuo.gd", "tem InputEventKey e nenhum tratador"]]:
+			["scripts/tactics3d/AnimacaoVitoria.gd", "tem tratador e nenhum InputEventKey"]]:
+		## O `PortoContinuo` SAIU desta lista em 23/12/2026, e a cobranca apanhou
+		## o instante exacto: ele era dispensado por "tem InputEventKey e nenhum
+		## tratador" — lia tecla FISICA e tinha `_unhandled_key_input`, que nem
+		## recebe botao de controle. Ao ganhar `_unhandled_input` com a porta na
+		## primeira linha, a dispensa ficou FALSA e esta linha reprovou na mesma
+		## corrida, dizendo "a dispensa precisa ser decidida de novo". Decidida:
+		## deixou de ser excecao e passou a ser tela normal, examinada pela
+		## varredura e cumprindo a regra como as outras dezoito.
 		var caminho := String(par[0])
 		_ok(FileAccess.file_exists("res://" + caminho),
 			"a exceção “%s” ainda existe no disco" % caminho)
@@ -512,3 +521,117 @@ func _arquivos_de_script() -> Array[String]:
 			nome = d.get_next()
 		d.list_dir_end()
 	return saida
+
+
+func _teste_o_manche_tem_zona_morta_e_histerese() -> void:
+	print("\n[o manche esquerdo tem zona morta, e com histerese]")
+	## NAO HA CONTROLE NESTA MAQUINA, e isto esta escrito aqui de proposito.
+	##
+	## O que estas linhas conferem e a DECISAO DO LIMIAR, com valores de eixo
+	## dados a mao. O que elas NAO conferem e que um controle fisico produza
+	## esses valores — isso nenhuma cobranca desta maquina pode dizer, e quem
+	## ler o verde daqui nao pode concluir "testado com controle".
+	##
+	## O que FOI medido ao lado, com `tools/_sonda_manche.gd`: evento sintetico
+	## de eixo move `Input.get_joy_axis` de 0,000 para 0,800, o tradutor devolve
+	## a tecla canonica e `segurado()` passa a responder verdadeiro. Ou seja, a
+	## ponte entre eixo e verbo existe de verdade; o que falta e so o hardware.
+	##
+	## A razao de o limiar ser funcao pura esta na propria `Controles`:
+	## `parse_input_event` e enfileirado, entao injetar e ler na mesma linha
+	## leria zero e esta cobranca passaria verde sobre nada.
+	Controles.padrao()
+
+	## Repouso: manche analogico descansa fora do zero e treme. Nada acende.
+	_ok(not Controles.manche_acenderia("direita", 0.12),
+		"manche em repouso (0,12) nao acende verbo nenhum")
+	_ok(not Controles.manche_acenderia("direita", 0.49),
+		"empurrao incompleto (0,49) ainda nao acende")
+
+	## Metade do curso acende.
+	_ok(Controles.manche_acenderia("direita", 0.60),
+		"meio curso (0,60) acende 'direita'")
+
+	## A HISTERESE, e e esta a linha que distingue um limiar de dois: com UM
+	## corte, 0,40 apagaria e a mao parada em cima do limite geraria
+	## liga-desliga dezenas de vezes por segundo — no menu, seta disparando
+	## sozinha. Como ja esta aceso, 0,40 CONTINUA aceso.
+	_ok(Controles.manche_acenderia("direita", 0.40),
+		"ja aceso, 0,40 CONTINUA aceso: o tremor nao vira repeticao")
+	_ok(not Controles.manche_acenderia("direita", 0.30),
+		"e so abaixo de 0,35 e que apaga")
+
+	## E depois de apagar, 0,40 nao acende de novo: o limite voltou a ser o de
+	## cima. Sem esta linha, a histerese poderia estar invertida e as duas de
+	## cima passariam iguais.
+	_ok(not Controles.manche_acenderia("direita", 0.40),
+		"apagado, 0,40 NAO acende: o limite de cima voltou a valer")
+
+	## DIAGONAL: o eixo Y nao pode acender verbo do eixo X. Sem isto, empurrar
+	## para cima com um desvio minimo andaria na diagonal sem ninguem pedir.
+	Controles.padrao()
+	_ok(not Controles.manche_acenderia("cima", -0.90),
+		"valor ja convertido: 'cima' nao acende com sinal trocado")
+	_ok(Controles.manche_acenderia("cima", 0.90),
+		"e acende com o sinal certo (o Y do manche e invertido na tabela)")
+
+
+func _teste_o_manche_anda_e_navega() -> void:
+	print("\n[o manche anda e navega, pelas duas portas certas]")
+	## DUAS PORTAS, e a razao de serem duas esta na diferenca entre andar e
+	## navegar: a vila e o mapa perguntam "esta segurado?" a cada quadro, e o
+	## menu espera um EVENTO. Ligar so uma resolveria metade do pedido.
+	Controles.padrao()
+
+	## A porta da caminhada: `segurado` tem de consultar o manche. Esta cobranca
+	## le a tabela e nao o eixo — o que ela garante e que o verbo do manche
+	## EXISTE e aponta para o eixo certo, que e o que faltava antes de 23/12.
+	for id: String in ["cima", "baixo", "esquerda", "direita"]:
+		_ok(Controles.MANCHE_VERBOS.has(id),
+			"o manche aciona '%s'" % id)
+	_ok(not Controles.MANCHE_VERBOS.has("confirmar"),
+		"e NAO aciona 'confirmar': manche e direcao, botao e acao")
+
+	## A porta do menu: a borda. Um empurrao vira UM toque, e por isso o
+	## tradutor so devolve tecla na TRAVESSIA. Aqui confiro que a travessia
+	## produz a tecla CANONICA do verbo — que e o que os `match` das telas
+	## esperam — e nao o codigo do eixo.
+	Controles.padrao()
+	_ok(Controles.manche_acenderia("esquerda", 0.80),
+		"empurrar para a esquerda acende o verbo")
+	_ok(Controles.canonica("esquerda") == KEY_LEFT,
+		"e o verbo entrega a seta canonica, que e o que o `match` da tela le")
+
+	## O relogio da repeticao: primeiro passo demorado, os seguintes rapidos.
+	## Numero solto em codigo nao se confere sozinho; aqui pelo menos a ordem
+	## entre os dois fica presa — espera MAIOR que intervalo. Invertidos, o
+	## cursor dispararia antes de a pessoa decidir e depois arrastaria.
+	_ok(Controles.MANCHE_ESPERA_MS > Controles.MANCHE_INTERVALO_MS,
+		"a primeira repeticao demora mais que as seguintes (%d > %d)"
+			% [Controles.MANCHE_ESPERA_MS, Controles.MANCHE_INTERVALO_MS])
+	_ok(Controles.MANCHE_ACENDE > Controles.MANCHE_APAGA,
+		"e o limite de acender e maior que o de apagar (%.2f > %.2f)"
+			% [Controles.MANCHE_ACENDE, Controles.MANCHE_APAGA])
+
+	## TRADUZIR O MESMO EVENTO DUAS VEZES DA A MESMA COISA.
+	##
+	## Achado do Diretor em 23/12/2026: a decisao do limiar muda estado, entao a
+	## primeira versao CONSUMIA a travessia — quem perguntasse segundo via "nada
+	## mudou" e perdia o toque, calado. Uma tela com `_input` e
+	## `_unhandled_input` perde metade dos gestos assim, e o contorno que estava
+	## a nascer era cada tela ignorar evento de eixo. Funcao de traducao tem de
+	## ser pergunta, nao consumo.
+	Controles.padrao()
+	var m := InputEventJoypadMotion.new()
+	m.axis = JOY_AXIS_LEFT_X
+	m.axis_value = 0.9
+	var primeira := Controles.traduzir(m)
+	var segunda := Controles.traduzir(m)
+	_ok(primeira is InputEventKey,
+		"empurrao no eixo X vira tecla na primeira traducao")
+	_ok(segunda is InputEventKey,
+		"E NA SEGUNDA TAMBEM: dois ouvintes do mesmo evento veem o mesmo toque")
+	_ok(primeira is InputEventKey and segunda is InputEventKey
+			and (primeira as InputEventKey).keycode == KEY_RIGHT
+			and (segunda as InputEventKey).keycode == KEY_RIGHT,
+		"e as duas entregam a MESMA tecla canonica")
